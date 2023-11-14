@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:playchess2earn/src/screens/signin_screen.dart';
 
 void main() {
   runApp(const ProviderScope(
@@ -42,32 +42,16 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final _googleSignIn = GoogleSignIn(
-    clientId:
-        '46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com',
-    scopes: [
-      'email',
-    ],
-  );
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        title: Text(widget.title),
+    return const Scaffold(
+      // appBar: AppBar(
+      //   backgroundColor: Theme.of(context).colorScheme.primary,
+      //   title: Text(widget.title),
+      // ),
+      body: Center(
+        child: SigninScreen(),
       ),
-      body: const Center(
-        child: SizedBox.shrink(),
-      ),
-      floatingActionButton: FloatingActionButton(onPressed: () async {
-        try {
-          final acc = await _googleSignIn.signIn();
-          print(acc);
-        } catch (error) {
-          print(error);
-        }
-      }),
     );
   }
 }
