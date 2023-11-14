@@ -1,4 +1,4 @@
-package com.example.playchess2earn
+package com.playchess2earn
 
 import io.flutter.embedding.android.FlutterActivity
 

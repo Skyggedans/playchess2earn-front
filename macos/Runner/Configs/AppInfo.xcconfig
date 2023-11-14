@@ -8,7 +8,7 @@
 PRODUCT_NAME = playchess2earn
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.playchess2earn
+PRODUCT_BUNDLE_IDENTIFIER = com.playchess2earn
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2023 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2023 playchess2earn.com. All rights reserved.
