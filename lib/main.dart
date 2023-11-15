@@ -20,6 +20,16 @@ class ChessApp extends StatelessWidget {
             primary: Color(0xff12214f),
             secondary: Color(0xffdea259),
             background: Color(0xff121638)),
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: Colors.white,
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          border: OutlineInputBorder(
+            borderSide: BorderSide(
+              width: 2,
+            ),
+          ),
+        ),
         textTheme: const TextTheme(
           titleMedium: TextStyle(
             color: Color(0xffdea259),

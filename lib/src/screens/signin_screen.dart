@@ -19,14 +19,15 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
     return Scaffold(
       body: Center(
         child: SizedBox(
-          height: 300,
+          height: 400,
           width: 300,
           child: Card(
             color: Theme.of(context).colorScheme.secondary,
             child: Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+              padding: const EdgeInsets.all(20.0),
+              child: Flex(
+                direction: Axis.vertical,
+                // mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text(
                     'Sign in to your account',
@@ -34,16 +35,44 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
                       fontSize: 20,
                     ),
                   ),
-                  const SizedBox(
-                    height: 50,
+                  const Expanded(
+                    // flex: 1,
+                    child: SizedBox.shrink(),
                   ),
-                  SignInButton(
-                    Buttons.Email,
-                    onPressed: () {},
+                  const SizedBox(
+                    height: 40,
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'E-mail',
+                      ),
+                    ),
                   ),
                   const SizedBox(
                     height: 10,
                   ),
+                  const SizedBox(
+                    height: 40,
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Password',
+                      ),
+                      obscureText: true,
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  const Text('OR'),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  // SignInButton(
+                  //   Buttons.Email,
+                  //   onPressed: () {},
+                  // ),
+                  // const SizedBox(
+                  //   height: 10,
+                  // ),
                   SignInButton(
                     Buttons.Google,
                     onPressed: () async {
@@ -65,21 +94,25 @@ class _SigninScreenState extends ConsumerState<SigninScreen> {
                   const SizedBox(
                     height: 10,
                   ),
+                  SignInButton(
+                    Buttons.Microsoft,
+                    onPressed: () {},
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text('Don\'t have an account?'),
                       SizedBox(
-                          // width: 10,
-                          ),
+                        width: 10,
+                      ),
                       InkWell(
-                        child: Padding(
-                          padding: EdgeInsets.all(16.0),
-                          child: Text(
-                            'Sign up',
-                            style: TextStyle(
-                              color: Colors.blue,
-                            ),
+                        child: Text(
+                          'Sign up',
+                          style: TextStyle(
+                            color: Colors.blue,
                           ),
                         ),
                         // onTap: () {},
