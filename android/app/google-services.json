@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "46428390551",
+    "project_id": "playchess2earn-7c5da",
+    "storage_bucket": "playchess2earn-7c5da.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:46428390551:android:8c650b3dabc205ee4955d2",
+        "android_client_info": {
+          "package_name": "com.playchess2earn"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlh1dXz7pZ1W69dp-imXD2EPzkDNdSmtA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
