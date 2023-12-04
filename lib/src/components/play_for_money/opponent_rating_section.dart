@@ -36,11 +36,8 @@ class OpponentRatingSection extends StatelessWidget {
           const SizedBox(
             height: 10,
           ),
-          Container(
-            constraints: const BoxConstraints.tightForFinite(),
-            child: GameSideButtonBar(
-              onChanged: onGameSideChaged,
-            ),
+          GameSideButtonBar(
+            onChanged: onGameSideChaged,
           ),
         ],
       ),
@@ -121,10 +118,6 @@ class _RatingRangeSlider extends StatelessWidget {
               activeTrackBarHeight: 30,
               inactiveTrackBarHeight: 30,
               activeTrackBar: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(4),
-                  topLeft: Radius.circular(4),
-                ),
                 color: context.theme.colorScheme.background,
               ),
               inactiveTrackBar: const BoxDecoration(
@@ -206,10 +199,6 @@ class _RatingRangeSlider extends StatelessWidget {
               activeTrackBarHeight: 30,
               inactiveTrackBarHeight: 30,
               activeTrackBar: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                  bottomRight: Radius.circular(4),
-                  topRight: Radius.circular(4),
-                ),
                 color: context.theme.colorScheme.background,
               ),
               inactiveTrackBar: const BoxDecoration(
@@ -247,40 +236,40 @@ class _RatingRangeSlider extends StatelessWidget {
       ],
     );
   }
-}
 
-FlutterSliderHatchMarkLabel _buildLabelAndHatchMark(
-  String text,
-  double percent, {
-  bool rtl = false,
-  bool showMark = true,
-}) {
-  final children = [
-    DefaultTextStyle(
-      style: const TextStyle(
-        color: Colors.grey,
+  FlutterSliderHatchMarkLabel _buildLabelAndHatchMark(
+    String text,
+    double percent, {
+    bool rtl = false,
+    bool showMark = true,
+  }) {
+    final children = [
+      DefaultTextStyle(
+        style: const TextStyle(
+          color: Colors.grey,
+        ),
+        child: Text(text),
       ),
-      child: Text(text),
-    ),
-    const SizedBox(
-      width: 4,
-    ),
-    if (showMark)
-      Container(
-        height: 30,
-        width: 1,
-        color: Colors.grey.shade300,
+      const SizedBox(
+        width: 4,
       ),
-  ];
+      if (showMark)
+        Container(
+          height: 30,
+          width: 1,
+          color: Colors.grey.shade300,
+        ),
+    ];
 
-  return FlutterSliderHatchMarkLabel(
-    label: FractionalTranslation(
-      translation: rtl ? const Offset(0.5, 0) : const Offset(-0.5, 0),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: rtl ? children.reversed.toList() : children,
+    return FlutterSliderHatchMarkLabel(
+      label: FractionalTranslation(
+        translation: rtl ? const Offset(0.5, 0) : const Offset(-0.5, 0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: rtl ? children.reversed.toList() : children,
+        ),
       ),
-    ),
-    percent: percent,
-  );
+      percent: percent,
+    );
+  }
 }

@@ -1,17 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/components/play_for_money/play_for_money.dart';
+import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
-class PlayForMoneyCard extends StatefulWidget {
+class PlayForMoneyCard extends ConsumerStatefulWidget {
   const PlayForMoneyCard({super.key});
 
   @override
-  State<PlayForMoneyCard> createState() => _PlayForMoneyCardState();
+  ConsumerState<PlayForMoneyCard> createState() => _PlayForMoneyCardState();
 }
 
-class _PlayForMoneyCardState extends State<PlayForMoneyCard> {
+class _PlayForMoneyCardState extends ConsumerState<PlayForMoneyCard> {
+  late Money _bet;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // FIXME: just for initial currency registration
+    // ignore: unused_local_variable
+    final currencies = ref.read(currenciesProvider);
+
+    _bet = Money.fromNum(0, code: 'USDT');
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -26,13 +42,21 @@ class _PlayForMoneyCardState extends State<PlayForMoneyCard> {
               BalanceAndGameTypeSection(
                 onGameTypeChanged: (gameType) {},
               ),
-              const GameAmountSection(),
+              GameAmountSection(
+                onChangeAmount: (amount) {
+                  setState(() {
+                    _bet = amount;
+                  });
+                },
+              ),
               const GameTimeSection(),
               const WebCamAndMicSection(),
               OpponentRatingSection(
                 onGameSideChaged: (gameSide) {},
               ),
-              const BetAndStartGameSection(),
+              BetAndStartGameSection(
+                bet: _bet,
+              ),
             ],
           ),
         ),

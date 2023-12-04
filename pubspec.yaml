@@ -35,6 +35,7 @@ dependencies:
   icons_plus: ^4.0.0
   json_annotation: ^4.8.1
   material_design_icons_flutter: ^7.0.7296
+  money2: ^4.0.0
   riverpod_annotation: ^2.3.1
 
 dev_dependencies:

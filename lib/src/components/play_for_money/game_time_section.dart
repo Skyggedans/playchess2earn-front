@@ -29,9 +29,9 @@ class GameTimeSection extends StatefulWidget {
 }
 
 class _GameTimeSectionState extends State<GameTimeSection> {
-  final double _secSliderValue = 0;
+  bool _isSecsIncrementSliderVisible = false;
 
-  final List<double> values = [
+  final List<double> _minutes = [
     0,
     0.25,
     0.5,
@@ -89,7 +89,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
             child: FlutterSlider(
               min: 0,
               max: 34,
-              values: values,
+              values: _minutes,
               handlerHeight: 14,
               handlerWidth: 14,
               decoration: const BoxDecoration(
@@ -131,7 +131,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                 custom: (value) {
                   final tooltipValue = switch (value) {
                     >= 1 && <= 3 => ['¼', '½', '¾'][value - 1],
-                    _ => values[value].toString(),
+                    _ => _minutes[value].toString(),
                   };
 
                   final tooltipText = context.l10n.minutes(tooltipValue);
@@ -181,18 +181,93 @@ class _GameTimeSectionState extends State<GameTimeSection> {
             ),
             child: const _MinutesIncrementButtons(),
           ),
-          TextButton(
-            onPressed: () {},
-            child: Text(context.l10n.gameTimeCard$addIncrement),
-          ),
-          // Slider(
-          //   value: _secSliderValue,
-          //   min: 0,
-          //   max: 180,
-          //   onChanged: (value) {
-          //     _secSliderValue = value;
-          //   },
-          // ),
+          const Spacer10(),
+          _isSecsIncrementSliderVisible
+              ? TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _isSecsIncrementSliderVisible = false;
+                    });
+                  },
+                  child: Text(context.l10n.gameTimeCard$removeIncrement),
+                )
+              : TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _isSecsIncrementSliderVisible = true;
+                    });
+                  },
+                  child: Text(context.l10n.gameTimeCard$addIncrement),
+                ),
+          if (_isSecsIncrementSliderVisible)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 30, 0, 0),
+              child: FlutterSlider(
+                min: 0,
+                max: 180,
+                values: _minutes,
+                handlerHeight: 14,
+                handlerWidth: 14,
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.only(
+                    bottomRight: Radius.circular(4),
+                    topRight: Radius.circular(4),
+                  ),
+                ),
+                handler: FlutterSliderHandler(
+                  child: Container(
+                    height: 14,
+                    width: 14,
+                    decoration: BoxDecoration(
+                      color: context.theme.colorScheme.background,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                trackBar: FlutterSliderTrackBar(
+                  activeTrackBarHeight: 8,
+                  inactiveTrackBarHeight: 8,
+                  activeTrackBar: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                    color: Colors.white,
+                  ),
+                  inactiveTrackBar: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                    color: Colors.white,
+                  ),
+                ),
+                onDragging: (handlerIndex, lowerValue, upperValue) {
+                  // _lowerValue = lowerValue;
+                  // _upperValue = upperValue;
+                  // setState(() {});
+                },
+                tooltip: FlutterSliderTooltip(
+                  alwaysShowTooltip: true,
+                  positionOffset: FlutterSliderTooltipPositionOffset(top: -20),
+                  custom: (value) {
+                    final tooltipText = context.l10n.seconds(value);
+
+                    return FractionalTranslation(
+                      translation: switch (value) {
+                        < 5 => const Offset(0.2, 0),
+                        > 175 => const Offset(-0.2, 0),
+                        _ => const Offset(0, 0),
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 4,
+                          right: 4,
+                        ),
+                        child: DefaultTextStyle(
+                          style: context.theme.textTheme.titleLarge!,
+                          child: Text(tooltipText),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
         ],
       ),
     );
