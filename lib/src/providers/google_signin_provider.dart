@@ -1,47 +1,49 @@
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:googleapis/people/v1.dart';
+import 'package:googleapis_auth/googleapis_auth.dart';
+import 'package:http/http.dart';
+import 'package:playchess2earn/src/models/models.dart';
+import 'package:playchess2earn/src/services/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 part 'google_signin_provider.g.dart';
 
-const List<String> scopes = <String>[
-  'email',
-  'profile',
-];
-
 @riverpod
-GoogleSignIn googleSignIn(GoogleSignInRef ref) {
-  return GoogleSignIn(
-    clientId: kIsWeb
-        ? '46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com'
-        : '46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com',
-    scopes: scopes,
-  );
+SignInService googleSignIn(GoogleSignInRef ref) {
+  return GoogleSignInService();
 }
 
 @riverpod
-Future<bool> isSignedIn(IsSignedInRef ref) async {
+Raw<Stream<AuthUser?>> googleAuthUser(GoogleAuthUserRef ref) {
   final googleSignIn = ref.watch(googleSignInProvider);
+  final tokenChanges = googleSignIn.accessTokenChanges;
 
-  return googleSignIn.isSignedIn();
+  return tokenChanges.asyncMap((token) async => _getAuthUserFromToken(token));
 }
 
-@riverpod
-Stream<GoogleSignInAccount?> currentUser(CurrentUserRef ref) async* {
-  final googleSignIn = ref.watch(googleSignInProvider);
-
-  yield googleSignIn.currentUser;
-
-  final userChanges = googleSignIn.onCurrentUserChanged;
-
-  await for (final account in userChanges) {
-    bool isAuthorized = account != null;
-
-    if (kIsWeb && account != null) {
-      isAuthorized = await googleSignIn.canAccessScopes(scopes);
-      print(isAuthorized);
-    }
-
-    yield account;
+Future<AuthUser?> _getAuthUserFromToken(String? accessToken) async {
+  if (accessToken == null) {
+    return null;
   }
+
+  final credentials = AccessCredentials(
+    AccessToken(
+      'Bearer',
+      accessToken,
+      DateTime.now().toUtc().add(const Duration(days: 365)),
+    ),
+    null, // We don't have a refreshToken
+    [],
+  );
+
+  final httpClient = authenticatedClient(Client(), credentials);
+  final peopleApi = PeopleServiceApi(httpClient);
+
+  final person = await peopleApi.people.get(
+    'people/me',
+    personFields: 'emailAddresses,names,nicknames,photos',
+  );
+
+  final authUser = AuthUser.fromGoogleApisPerson(person);
+
+  return authUser.copyWith(accessToken: accessToken);
 }

@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_signin_button/button_list.dart';
 import 'package:flutter_signin_button/button_view.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
 class SigninScreen extends StatelessWidget {
@@ -22,10 +20,8 @@ class SigninScreen extends StatelessWidget {
 class _SignInInner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final googleSignIn = ref.watch(googleSignInProvider);
-
     return Container(
-      color: Theme.of(context).colorScheme.secondary,
+      // color: Theme.of(context).colorScheme.secondary,
       child: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Flex(
@@ -40,25 +36,21 @@ class _SignInInner extends ConsumerWidget {
             const Expanded(
               child: SizedBox.expand(),
             ),
-            const SizedBox(
-              height: 40,
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'E-mail',
-                ),
+            const TextField(
+              decoration: InputDecoration(
+                hintText: 'E-mail',
+                prefixIcon: Icon(Icons.email),
               ),
             ),
             const SizedBox(
               height: 10,
             ),
-            const SizedBox(
-              height: 40,
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'Password',
-                ),
-                obscureText: true,
+            const TextField(
+              decoration: InputDecoration(
+                hintText: 'Password',
+                prefixIcon: Icon(Icons.password),
               ),
+              obscureText: true,
             ),
             const SizedBox(
               height: 10,
@@ -71,17 +63,9 @@ class _SignInInner extends ConsumerWidget {
               Buttons.Google,
               onPressed: () async {
                 try {
-                  if (Platform.isWindows) {
-                    // final result =
-                    //     await DesktopWebviewAuth.signIn(GoogleSignInArgs(
-                    //   clientId:
-                    //       '46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com',
-                    //   redirectUri: 'http://localhost:8080/login/auth/google',
-                    //   scope: 'email',
-                    // ));
-                  } else {
-                    await googleSignIn.signIn();
-                  }
+                  await ref
+                      .read(authControllerProvider.notifier)
+                      .signInGoogle();
 
                   if (context.mounted) Navigator.pop(context);
                 } catch (error) {
@@ -131,15 +115,12 @@ class _SignInInner extends ConsumerWidget {
   }
 }
 
-void showSignInDialog(BuildContext context, GoogleSignIn googleSignIn) {
+void showSignInDialog(BuildContext context, void Function() signIn) {
   unawaited(showGeneralDialog(
     context: context,
     barrierDismissible: true,
     barrierLabel: '',
     pageBuilder: (context, animation, secondaryAnimation) => Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
-      ),
       child: SizedBox(
         height: 450,
         width: 300,

@@ -1,0 +1,74 @@
+{
+    "appTitle": "PlayChess2Earn",
+    "minutes": "{count} min",
+    "@minutes": {
+        "placeholders": {
+            "count": {
+                "type": "String",
+                "format": "compact"
+            }
+        }
+    },
+    "seconds": "{count} sec",
+    "@seconds": {
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "gameType$antiChess": "Antichess",
+    "gameType$atomic": "Atomic",
+    "gameType$blitz": "Blitz",
+    "gameType$chess360": "Chess360",
+    "gameType$classic": "Classic Chess",
+    "gameType$crazyHouse": "Crazyhouse",
+    "gameType$horde": "Horde",
+    "gameType$kingOfTheHill": "King of the Hill",
+    "gameType$racingKings": "Racing Kings",
+    "gameType$rapid": "Rapid",
+    "gameType$threeCheck": "Three-check",
+    "gameType$ultraBullet": "Ultra Bullet",
+    "mainMenu$play": "Play",
+    "mainMenu$learn": "Learn",
+    "mainMenu$watch": "Watch",
+    "mainMenu$community": "Community",
+    "mainMenu$more": "More",
+    "balanceCard$yourBalance": "Your balance",
+    "balanceCard$addFunds": "Add funds",
+    "balanceCard$frozenAmount": "Frozen {amount}",
+    "@balanceCard$frozenAmount": {
+        "placeholders": {
+            "amount": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "balanceCard$frozenComment": "Money is frozen pending consideration of the complaint",
+    "randomPlayCard$title": "Play for Money",
+    "randomPlayCard_yourBet": "Your bet on this game",
+    "randomPlayCard$selectChessColor": "Select chess color",
+    "randomPlayCard$startBattle": "START THE BATTLE AND WIN",
+    "gameAmountCard$title": "Set game amount",
+    "gameAmountCard$setAmountForStartGame": "Set amount for start game",
+    "gameAmountCard$orChooseQuickBet": "or choose quick bet",
+    "gameTimeCard$title": "Game time",
+    "gameTimeCard$unlimited": "Unlimited",
+    "gameTimeCard$limited": "Limited",
+    "gameTimeCard$addIncrement": "+ add increment",
+    "gameTimeCard$removeIncrement": "- remove increment",
+    "webCamAndMicCard$title": "Web Camera and Microphone",
+    "webCamAndMicCard$requirement": "Require the player to turn on the camera at the start of the game",
+    "webCamAndMicCard$show": "Show in game",
+    "webCamAndMicCard$dontShow": "Don't show in game",
+    "webCamAndMicCard$grantAccess": "For each game you should grant access to",
+    "webCamAndMicCard$screenSharing": "Screen sharing",
+    "webCamAndMicCard$webCam": "Web Camera",
+    "webCamAndMicCard$mic": "Microphone",
+    "webCamAndMicCard$storageComment": "The video recording is stored for 3 days, so as not to lose it, you can save the recording to your computer",
+    "opponentRatingCard$title": "Select an opponent rating range",
+    "opponentRatingCard$selectChessColor": "Select chess color"
+
+}

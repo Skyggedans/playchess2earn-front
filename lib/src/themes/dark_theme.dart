@@ -1,0 +1,306 @@
+import 'package:flutter/material.dart';
+import 'package:playchess2earn/src/themes/themes.dart';
+import 'package:playchess2earn/src/utils/colors.dart';
+
+const _primaryColor = Color(0xffdf8e2d);
+const _backgroundColor = Color(0xff101332);
+const _errorColor = Color(0xfff86544);
+const _green = Color(0xff37c85b);
+const _yellow = Color(0xffd7a76c);
+
+final _primarySwatch = getMaterialColor(_primaryColor);
+final _backgroundSwatch = getMaterialColor(_backgroundColor);
+
+final darkTheme = ThemeData(
+  fontFamily: 'Lato',
+  // fontFamily: GoogleFonts.lato().fontFamily,
+  colorScheme: ColorScheme.fromSwatch(
+    primarySwatch: _primarySwatch,
+    accentColor: _primarySwatch,
+    backgroundColor: _backgroundSwatch,
+    cardColor: _primarySwatch,
+    errorColor: _errorColor,
+    brightness: Brightness.dark,
+  ),
+  appBarTheme: AppBarTheme(
+    backgroundColor: _backgroundColor,
+    foregroundColor: _primarySwatch,
+    titleTextStyle: TextStyle(
+      color: _primarySwatch.shade500,
+      fontFamily: 'Roboto Vidaloka',
+      fontSize: 22,
+    ),
+  ),
+  buttonTheme: const ButtonThemeData(
+    textTheme: ButtonTextTheme.accent,
+  ),
+  cardTheme: CardTheme(
+    // color: _backgroundSwatch.shade600,
+    surfaceTintColor: Colors.transparent,
+    shadowColor: Colors.transparent,
+    elevation: 0,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(4),
+    ),
+  ),
+  chipTheme: ChipThemeData(
+    backgroundColor: _primarySwatch.shade200,
+    // color: MaterialStatePropertyAll(backgroundSwatch.shade500),
+    shape: const StadiumBorder(),
+    labelStyle: TextStyle(color: _backgroundSwatch),
+  ),
+  dataTableTheme: const DataTableThemeData(),
+  dialogTheme: DialogTheme(
+    shadowColor: Colors.transparent,
+    elevation: 10,
+    surfaceTintColor: Colors.transparent,
+    // backgroundColor: primarySwatch,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(4),
+      side: BorderSide(
+        color: _primarySwatch,
+        width: 2,
+      ),
+    ),
+  ),
+  dividerTheme: DividerThemeData(
+    color: _backgroundSwatch.shade900,
+    thickness: 1,
+    space: 1,
+  ),
+  elevatedButtonTheme: ElevatedButtonThemeData(
+    style: ButtonStyle(
+      iconSize: const MaterialStatePropertyAll<double>(18),
+      shape: MaterialStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+      backgroundColor: MaterialStateProperty.resolveWith((states) {
+        if (states.contains(MaterialState.hovered)) {
+          return _primarySwatch.shade700;
+        }
+
+        return _primarySwatch;
+      }),
+    ),
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: ButtonStyle(
+      iconSize: const MaterialStatePropertyAll<double>(18),
+      shape: MaterialStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+      backgroundColor: MaterialStateProperty.resolveWith((states) {
+        if (states.contains(MaterialState.hovered)) {
+          return _primarySwatch.shade700;
+        }
+
+        return _primarySwatch;
+      }),
+    ),
+  ),
+  iconButtonTheme: IconButtonThemeData(
+    style: ButtonStyle(
+      backgroundColor: MaterialStatePropertyAll(_backgroundSwatch),
+    ),
+  ),
+  iconTheme: IconThemeData(
+    color: _primarySwatch,
+    size: 20,
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    contentPadding: const EdgeInsets.all(6),
+    constraints: const BoxConstraints(maxHeight: 30),
+    fillColor: _primarySwatch.shade700,
+    filled: true,
+    focusColor: _primarySwatch.shade900,
+    hintStyle: TextStyle(
+      color: _backgroundSwatch.shade500.withAlpha(50),
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+    ),
+    hoverColor: _primarySwatch.shade900,
+    prefixIconColor: _backgroundColor,
+    suffixIconColor: _backgroundColor,
+    enabledBorder: const OutlineInputBorder(
+      borderSide: BorderSide.none,
+    ),
+    outlineBorder: BorderSide(
+      color: _primarySwatch.shade100,
+      width: 1,
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderSide: BorderSide(
+        color: _primarySwatch.shade900,
+        width: 1,
+      ),
+    ),
+  ),
+  popupMenuTheme: PopupMenuThemeData(
+    color: _backgroundSwatch,
+    labelTextStyle: MaterialStatePropertyAll(
+      TextStyle(color: _backgroundSwatch),
+    ),
+    surfaceTintColor: _backgroundSwatch,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(4),
+    ),
+  ),
+  segmentedButtonTheme: SegmentedButtonThemeData(
+    style: ButtonStyle(
+      backgroundColor: MaterialStatePropertyAll(_primarySwatch),
+      shape: const MaterialStatePropertyAll(
+        StadiumBorder(),
+      ),
+      side: MaterialStateProperty.resolveWith((Set<MaterialState> states) {
+        if (states.contains(MaterialState.disabled)) {
+          return const BorderSide(color: Colors.red);
+        }
+        return null;
+      }),
+      maximumSize: const MaterialStatePropertyAll(
+        Size(10, 10),
+      ),
+    ),
+  ),
+  sliderTheme: SliderThemeData(
+    inactiveTrackColor: _primarySwatch.shade700,
+    secondaryActiveTrackColor: _primarySwatch.shade700,
+    overlayColor: Colors.transparent,
+    overlayShape: SliderComponentShape.noThumb,
+    showValueIndicator: ShowValueIndicator.always,
+    thumbColor: _primarySwatch.shade900,
+    thumbShape: const RoundSliderThumbShape(
+      enabledThumbRadius: 7,
+    ),
+    trackHeight: 8,
+    valueIndicatorColor: Colors.transparent,
+    valueIndicatorTextStyle: const TextStyle(
+      fontSize: 26,
+      fontWeight: FontWeight.w900,
+    ),
+  ),
+  switchTheme: SwitchThemeData(
+    thumbColor: MaterialStateProperty.resolveWith((states) {
+      if (states.contains(MaterialState.disabled)) {
+        return _primarySwatch.shade700;
+      } else {
+        return _primarySwatch;
+      }
+    }),
+    trackOutlineColor: MaterialStatePropertyAll(_primarySwatch.shade400),
+    trackOutlineWidth: const MaterialStatePropertyAll(2),
+  ),
+  textButtonTheme: TextButtonThemeData(
+    style: ButtonStyle(
+      backgroundColor: const MaterialStatePropertyAll(
+        Colors.transparent,
+      ),
+      // foregroundColor: MaterialStatePropertyAll(ThemeConstants.accentColor1),
+      overlayColor: const MaterialStatePropertyAll(
+        Colors.transparent,
+      ),
+      foregroundColor: MaterialStateProperty.resolveWith((states) {
+        if (states.contains(MaterialState.hovered)) {
+          return _primarySwatch.shade700;
+        }
+
+        return _primarySwatch;
+      }),
+    ),
+  ),
+  textSelectionTheme: TextSelectionThemeData(
+    cursorColor: _backgroundSwatch,
+  ),
+  textTheme: TextTheme(
+    headlineLarge: TextStyle(
+      fontFamily: 'Roboto Vidaloka',
+      fontSize: 42,
+      fontWeight: FontWeight.w100,
+      color: _primarySwatch,
+    ),
+    headlineMedium: TextStyle(
+      fontFamily: 'Roboto Vidaloka',
+      fontSize: 38,
+      fontWeight: FontWeight.w100,
+      color: _primarySwatch,
+    ),
+    headlineSmall: TextStyle(
+      fontFamily: 'Roboto Vidaloka',
+      fontSize: 34,
+      fontWeight: FontWeight.w100,
+      color: _primarySwatch,
+    ),
+    titleLarge: TextStyle(
+      // fontFamily: 'Roboto Vidaloka',
+      fontSize: 22,
+      fontWeight: FontWeight.bold,
+      color: _primarySwatch,
+    ),
+    titleMedium: TextStyle(
+      // fontFamily: 'Roboto Vidaloka',
+      fontSize: 18,
+      fontWeight: FontWeight.bold,
+      color: _primarySwatch,
+    ),
+    titleSmall: TextStyle(
+      // fontFamily: 'Roboto Vidaloka',
+      fontSize: 16,
+      fontWeight: FontWeight.bold,
+      color: _primarySwatch,
+    ),
+    bodyLarge: TextStyle(
+      // fontFamily: 'Lato',
+      fontSize: 16,
+      fontWeight: FontWeight.w400,
+      color: _backgroundSwatch,
+    ),
+    bodyMedium: TextStyle(
+      // fontFamily: 'Lato',
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: _primarySwatch,
+    ),
+    bodySmall: TextStyle(
+      // fontFamily: 'Lato',
+      fontSize: 13,
+      fontWeight: FontWeight.w400,
+      color: _primarySwatch,
+    ),
+    labelLarge: TextStyle(
+      // fontFamily: 'Lato',
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: _primarySwatch,
+    ),
+    labelSmall: TextStyle(
+      // fontFamily: 'Lato',
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: _primarySwatch,
+    ),
+  ),
+  toggleButtonsTheme: ToggleButtonsThemeData(
+    borderRadius: BorderRadius.circular(40),
+    selectedColor: _backgroundSwatch,
+    fillColor: Colors.white,
+    hoverColor: Colors.white,
+  ),
+  extensions: [
+    AppColorsExtension(
+      activeToggleColor: Colors.white,
+      backgroundSwatch: _backgroundSwatch,
+      okColor: _green,
+      evenRowColor: _backgroundSwatch.shade700,
+      evenRowVariantColor: _primarySwatch.shade300,
+      oddRowColor: _backgroundSwatch.shade600,
+      oddRowVariantColor: _primarySwatch,
+      primarySwatch: _primarySwatch,
+      toggleColor: _primarySwatch.shade900,
+      warningColor: _yellow,
+    ),
+  ],
+);

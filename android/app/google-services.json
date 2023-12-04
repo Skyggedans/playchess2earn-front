@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "46428390551-42915u665k83ln0mknu9730ojafalsrr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.playchess2earn",
+            "certificate_hash": "95bab7442770fbc0cdc8cab5d036a622dae1b626"
+          }
+        },
+        {
+          "client_id": "46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.playchess2earn",
+            "certificate_hash": "e28e9c3d33e09aa51775effdc7b2d14cee11806f"
+          }
+        },
+        {
           "client_id": "46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +45,13 @@
             {
               "client_id": "46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "46428390551-5djhk08a5ee39fh0m94gu201cal46h1g.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.playchess2earn.RunnerTests"
+              }
             }
           ]
         }
