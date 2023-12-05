@@ -1,5 +1,13 @@
 {
     "appTitle": "PlayChess2Earn",
+    "welcomeMessage": "Hi {name}. Let's play and win money!",
+    "@welcomeMessage": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
     "minutes": "{count} min",
     "@minutes": {
         "placeholders": {

@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/components/icons/icons.dart';
 import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/types/types.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
+import 'package:time/time.dart';
 
 const Map<int, Widget> _minutesIncrement = {
   1: GameTypeIcon(gameType: GameType.ultraBullet),
@@ -22,7 +23,12 @@ class GameTimeSection extends StatefulWidget {
   const GameTimeSection({
     // ignore: unused_element
     super.key,
+    required this.onChangeGameTime,
+    required this.onChangeGameDuration,
   });
+
+  final void Function(GameTime gameTime) onChangeGameTime;
+  final void Function(Duration gameDuration) onChangeGameDuration;
 
   @override
   State<GameTimeSection> createState() => _GameTimeSectionState();
@@ -30,6 +36,9 @@ class GameTimeSection extends StatefulWidget {
 
 class _GameTimeSectionState extends State<GameTimeSection> {
   bool _isSecsIncrementSliderVisible = false;
+  Duration _durationInMinutes = const Duration();
+  int _minsValue = 0;
+  int _secsValue = 0;
 
   final List<double> _minutes = [
     0,
@@ -60,14 +69,16 @@ class _GameTimeSectionState extends State<GameTimeSection> {
             height: 30,
             child: ToggleButtonBar(
               selectedIndex: 0,
+              onChangeIndex: (index) {
+                widget.onChangeGameTime(
+                    index == 0 ? GameTime.unlimited : GameTime.limited);
+              },
               children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(MdiIcons.infinity),
-                    const SizedBox(
-                      width: 8,
-                    ),
+                    const Spacer8(),
                     Text(context.l10n.gameTimeCard$unlimited),
                   ],
                 ),
@@ -75,9 +86,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(MdiIcons.clock),
-                    const SizedBox(
-                      width: 8,
-                    ),
+                    const Spacer8(),
                     Text(context.l10n.gameTimeCard$limited),
                   ],
                 ),
@@ -89,7 +98,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
             child: FlutterSlider(
               min: 0,
               max: 34,
-              values: _minutes,
+              values: [_minsValue.toDouble()],
               handlerHeight: 14,
               handlerWidth: 14,
               decoration: const BoxDecoration(
@@ -120,10 +129,21 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                   color: Colors.white,
                 ),
               ),
-              onDragging: (handlerIndex, lowerValue, upperValue) {
-                // _lowerValue = lowerValue;
-                // _upperValue = upperValue;
-                // setState(() {});
+              onDragCompleted: (handlerIndex, lowerValue, upperValue) {
+                final minutes = _minutes[lowerValue];
+
+                final duration = Duration(
+                  minutes: minutes.truncate(),
+                  seconds: (60 * (minutes - minutes.truncate())).toInt(),
+                );
+
+                setState(() {
+                  _minsValue = lowerValue;
+                  _secsValue = 0;
+                  _durationInMinutes = duration;
+                });
+
+                widget.onChangeGameDuration(duration);
               },
               tooltip: FlutterSliderTooltip(
                 alwaysShowTooltip: true,
@@ -179,14 +199,24 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                 }),
               ),
             ),
-            child: const _MinutesIncrementButtons(),
+            child: _MinutesIncrementButtons(
+              onSelectMinutes: (minutes) {
+                setState(() {
+                  _durationInMinutes = Duration(minutes: minutes);
+                  _minsValue = _minutes.indexOf(minutes.toDouble());
+                  _secsValue = 0;
+                });
+              },
+            ),
           ),
           const Spacer10(),
           _isSecsIncrementSliderVisible
               ? TextButton(
                   onPressed: () {
                     setState(() {
+                      _secsValue = 0;
                       _isSecsIncrementSliderVisible = false;
+                      widget.onChangeGameDuration(_durationInMinutes);
                     });
                   },
                   child: Text(context.l10n.gameTimeCard$removeIncrement),
@@ -205,7 +235,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
               child: FlutterSlider(
                 min: 0,
                 max: 180,
-                values: _minutes,
+                values: [_secsValue.toDouble()],
                 handlerHeight: 14,
                 handlerWidth: 14,
                 decoration: const BoxDecoration(
@@ -236,10 +266,15 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                     color: Colors.white,
                   ),
                 ),
-                onDragging: (handlerIndex, lowerValue, upperValue) {
-                  // _lowerValue = lowerValue;
-                  // _upperValue = upperValue;
-                  // setState(() {});
+                onDragCompleted: (handlerIndex, lowerValue, upperValue) {
+                  final overallDuration =
+                      _durationInMinutes + (lowerValue as int).seconds;
+
+                  setState(() {
+                    _secsValue = lowerValue;
+                  });
+
+                  widget.onChangeGameDuration(overallDuration);
                 },
                 tooltip: FlutterSliderTooltip(
                   alwaysShowTooltip: true,
@@ -277,7 +312,10 @@ class _GameTimeSectionState extends State<GameTimeSection> {
 class _MinutesIncrementButtons extends StatelessWidget {
   const _MinutesIncrementButtons({
     super.key,
+    required this.onSelectMinutes,
   });
+
+  final void Function(int minutes) onSelectMinutes;
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +325,9 @@ class _MinutesIncrementButtons extends StatelessWidget {
       children: _minutesIncrement.entries
           .map(
             (entry) => FilledButton(
-              onPressed: () {},
+              onPressed: () {
+                onSelectMinutes(entry.key);
+              },
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.start,

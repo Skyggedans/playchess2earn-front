@@ -1,0 +1,4 @@
+enum GameTime {
+  limited,
+  unlimited,
+}

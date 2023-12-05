@@ -49,7 +49,10 @@ class _PlayForMoneyCardState extends ConsumerState<PlayForMoneyCard> {
                   });
                 },
               ),
-              const GameTimeSection(),
+              GameTimeSection(
+                onChangeGameTime: (gameTime) {},
+                onChangeGameDuration: (gameDuration) {},
+              ),
               const WebCamAndMicSection(),
               OpponentRatingSection(
                 onGameSideChaged: (gameSide) {},

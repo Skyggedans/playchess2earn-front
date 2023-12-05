@@ -8,14 +8,16 @@ class ToggleButtonBar extends StatefulWidget {
     super.key,
     this.selectedIndex,
     this.toggleSize,
-    required this.children,
     this.gap = 4,
+    required this.children,
+    required this.onChangeIndex,
   });
 
   final List<Widget> children;
+  final double gap;
+  final void Function(int index) onChangeIndex;
   final int? selectedIndex;
   final Size? toggleSize;
-  final double gap;
 
   @override
   State<ToggleButtonBar> createState() => _ToggleButtonBarState();
@@ -46,16 +48,16 @@ class _ToggleButtonBarState extends State<ToggleButtonBar> {
         );
 
         return ToggleButtons(
+          borderRadius: const BorderRadius.all(Radius.zero),
+          color: context.theme.colorScheme.background,
+          constraints: buttonConstraints,
+          fillColor: Colors.transparent,
+          hoverColor: Colors.transparent,
           isSelected: List.generate(
             widget.children.length,
             (index) => index == _selectedIndex,
           ),
-          constraints: buttonConstraints,
           renderBorder: false,
-          borderRadius: const BorderRadius.all(Radius.zero),
-          color: context.theme.colorScheme.background,
-          hoverColor: Colors.transparent,
-          fillColor: Colors.transparent,
           splashColor: Colors.transparent,
           children: widget.children
               .mapIndexed(
@@ -91,12 +93,12 @@ class _ButtonContainer extends StatefulWidget {
     required this.child,
   });
 
-  final ToggleButtonBar widget;
+  final Widget child;
   final BoxConstraints constraints;
-  final bool selected;
   final bool isFirst;
   final bool isLast;
-  final Widget child;
+  final bool selected;
+  final ToggleButtonBar widget;
 
   @override
   State<_ButtonContainer> createState() => _ButtonContainerState();

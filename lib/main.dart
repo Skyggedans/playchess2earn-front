@@ -28,35 +28,31 @@ class ChessApp extends ConsumerWidget {
     final themeData = ref.watch(themeDataProvider);
 
     return MaterialApp(
-      title: 'PlayChess2Earn',
       theme: themeData,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const HomePage(title: 'PlayChess2Earn'),
+      home: const HomePage(),
       onGenerateTitle: (context) => context.l10n.appTitle,
     );
   }
 }
 
 class HomePage extends ConsumerStatefulWidget {
-  const HomePage({super.key, required this.title});
-
-  final String title;
+  const HomePage({
+    super.key,
+  });
 
   @override
   ConsumerState<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
-  bool switchState = false;
-  int switcherIndex1 = 0;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.title,
+          context.l10n.appTitle,
           style: TextStyle(
             color: Theme.of(context).colorScheme.primary,
           ),
