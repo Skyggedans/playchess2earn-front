@@ -55,7 +55,9 @@ class _PlayForMoneyCardState extends ConsumerState<PlayForMoneyCard> {
               ),
               const WebCamAndMicSection(),
               OpponentRatingSection(
+                playerRating: 0,
                 onGameSideChaged: (gameSide) {},
+                onOpponentRatingRangeChanged: (ratingRange) {},
               ),
               BetAndStartGameSection(
                 bet: _bet,
@@ -77,9 +79,9 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(15),
       child: DefaultTextStyle(
-        style: context.theme.textTheme.titleLarge!,
+        style: context.theme.textTheme.titleMedium!,
         child: Text(context.l10n.randomPlayCard$title),
       ),
     );

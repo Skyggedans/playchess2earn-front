@@ -162,7 +162,6 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                       > 29 => const Offset(-0.2, 0),
                       _ => const Offset(0, 0),
                     },
-                    // translation: const Offset(0, 0),
                     child: Padding(
                       padding: const EdgeInsets.only(
                         left: 4,

@@ -11,10 +11,14 @@ class OpponentRatingSection extends StatelessWidget {
   const OpponentRatingSection({
     // ignore: unused_element
     super.key,
+    required this.playerRating,
     required this.onGameSideChaged,
+    required this.onOpponentRatingRangeChanged,
   });
 
+  final int playerRating;
   final void Function(GameSide gameSide) onGameSideChaged;
+  final void Function((int, int) ratingRange) onOpponentRatingRangeChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +32,10 @@ class OpponentRatingSection extends StatelessWidget {
             context.l10n.opponentRatingCard$title,
             style: context.theme.textTheme.titleMedium,
           ),
-          const _RatingRangeSlider(),
+          _RatingRangeSlider(
+            rating: playerRating,
+            onChanged: onOpponentRatingRangeChanged,
+          ),
           Text(
             context.l10n.opponentRatingCard$selectChessColor,
             style: context.theme.textTheme.titleMedium,
@@ -45,10 +52,23 @@ class OpponentRatingSection extends StatelessWidget {
   }
 }
 
-class _RatingRangeSlider extends StatelessWidget {
+class _RatingRangeSlider extends StatefulWidget {
   const _RatingRangeSlider({
     super.key,
+    required this.rating,
+    required this.onChanged,
   });
+
+  final int rating;
+  final void Function((int, int) ratingRange) onChanged;
+
+  @override
+  State<_RatingRangeSlider> createState() => _RatingRangeSliderState();
+}
+
+class _RatingRangeSliderState extends State<_RatingRangeSlider> {
+  int _leftValue = 0;
+  int _rightValue = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +113,7 @@ class _RatingRangeSlider extends StatelessWidget {
             min: 0,
             max: 750,
             rtl: true,
-            values: const [0, 250, 500, 750],
+            values: [_leftValue.toDouble()],
             handlerHeight: 44,
             handlerWidth: 2,
             decoration: const BoxDecoration(
@@ -128,10 +148,11 @@ class _RatingRangeSlider extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
-            onDragging: (handlerIndex, lowerValue, upperValue) {
-              // _lowerValue = lowerValue;
-              // _upperValue = upperValue;
-              // setState(() {});
+            onDragCompleted: (handlerIndex, lowerValue, upperValue) {
+              setState(() {
+                _leftValue = lowerValue.toInt();
+                widget.onChanged((-_leftValue, _rightValue));
+              });
             },
             tooltip: FlutterSliderTooltip(
               alwaysShowTooltip: true,
@@ -160,7 +181,7 @@ class _RatingRangeSlider extends StatelessWidget {
           ),
           child: Column(
             children: [
-              const Text('250'),
+              Text(widget.rating.toString()),
               Container(
                 height: 34,
                 width: 50,
@@ -177,7 +198,7 @@ class _RatingRangeSlider extends StatelessWidget {
           child: FlutterSlider(
             max: 750,
             min: 0,
-            values: const [0, 250, 500, 750],
+            values: [_rightValue.toDouble()],
             handlerHeight: 44,
             handlerWidth: 2,
             decoration: const BoxDecoration(
@@ -209,10 +230,11 @@ class _RatingRangeSlider extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
-            onDragging: (handlerIndex, lowerValue, upperValue) {
-              // _lowerValue = lowerValue;
-              // _upperValue = upperValue;
-              // setState(() {});
+            onDragCompleted: (handlerIndex, lowerValue, upperValue) {
+              setState(() {
+                _rightValue = lowerValue.toInt();
+                widget.onChanged((-_leftValue, _rightValue));
+              });
             },
             tooltip: FlutterSliderTooltip(
               alwaysShowTooltip: true,

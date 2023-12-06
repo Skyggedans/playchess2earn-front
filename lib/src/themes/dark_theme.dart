@@ -95,10 +95,10 @@ final darkTheme = ThemeData(
       ),
       backgroundColor: MaterialStateProperty.resolveWith((states) {
         if (states.contains(MaterialState.hovered)) {
-          return _primarySwatch.shade700;
+          return _primarySwatch.shade900;
         }
 
-        return _primarySwatch;
+        return _primarySwatch.shade700;
       }),
     ),
   ),
@@ -205,82 +205,83 @@ final darkTheme = ThemeData(
       ),
       foregroundColor: MaterialStateProperty.resolveWith((states) {
         if (states.contains(MaterialState.hovered)) {
-          return _primarySwatch.shade700;
+          return _primarySwatch.shade900;
         }
 
-        return _primarySwatch;
+        return _primarySwatch.shade700;
       }),
     ),
   ),
   textSelectionTheme: TextSelectionThemeData(
     cursorColor: _backgroundSwatch,
+    selectionColor: _primarySwatch.shade900,
   ),
   textTheme: TextTheme(
     headlineLarge: TextStyle(
       fontFamily: 'Roboto Vidaloka',
       fontSize: 42,
       fontWeight: FontWeight.w100,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
     headlineMedium: TextStyle(
       fontFamily: 'Roboto Vidaloka',
       fontSize: 38,
       fontWeight: FontWeight.w100,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
     headlineSmall: TextStyle(
       fontFamily: 'Roboto Vidaloka',
       fontSize: 34,
       fontWeight: FontWeight.w100,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
     titleLarge: TextStyle(
       // fontFamily: 'Roboto Vidaloka',
       fontSize: 22,
       fontWeight: FontWeight.bold,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
     titleMedium: TextStyle(
       // fontFamily: 'Roboto Vidaloka',
       fontSize: 18,
       fontWeight: FontWeight.bold,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
     titleSmall: TextStyle(
       // fontFamily: 'Roboto Vidaloka',
       fontSize: 16,
       fontWeight: FontWeight.bold,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
     bodyLarge: TextStyle(
       // fontFamily: 'Lato',
       fontSize: 16,
       fontWeight: FontWeight.w400,
-      color: _backgroundSwatch,
+      color: _backgroundSwatch.shade700,
     ),
     bodyMedium: TextStyle(
       // fontFamily: 'Lato',
       fontSize: 14,
       fontWeight: FontWeight.w400,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
     bodySmall: TextStyle(
       // fontFamily: 'Lato',
       fontSize: 13,
       fontWeight: FontWeight.w400,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
     labelLarge: TextStyle(
       // fontFamily: 'Lato',
       fontSize: 14,
       fontWeight: FontWeight.w600,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
     labelSmall: TextStyle(
       // fontFamily: 'Lato',
       fontSize: 13,
       fontWeight: FontWeight.w600,
-      color: _primarySwatch,
+      color: _primarySwatch.shade700,
     ),
   ),
   toggleButtonsTheme: ToggleButtonsThemeData(

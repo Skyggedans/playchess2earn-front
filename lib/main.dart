@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/components/lobby/lobby_card.dart';
 import 'package:playchess2earn/src/components/play_for_money/play_for_money_card.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
@@ -66,9 +67,15 @@ class _HomePageState extends ConsumerState<HomePage> {
         ],
       ),
       body: const SingleChildScrollView(
-        child: Row(
+        child: Column(
           children: [
-            PlayForMoneyCard(),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PlayForMoneyCard(),
+                LobbyCard(),
+              ],
+            ),
           ],
         ),
       ),

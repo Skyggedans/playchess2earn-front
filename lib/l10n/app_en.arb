@@ -77,6 +77,6 @@
     "webCamAndMicCard$mic": "Microphone",
     "webCamAndMicCard$storageComment": "The video recording is stored for 3 days, so as not to lose it, you can save the recording to your computer",
     "opponentRatingCard$title": "Select an opponent rating range",
-    "opponentRatingCard$selectChessColor": "Select chess color"
-
+    "opponentRatingCard$selectChessColor": "Select chess color",
+    "lobby$title": "Lobby"
 }
