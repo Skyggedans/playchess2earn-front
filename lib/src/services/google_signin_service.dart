@@ -5,19 +5,23 @@ import 'package:desktop_webview_auth/desktop_webview_auth.dart';
 import 'package:desktop_webview_auth/google.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:googleapis/people/v1.dart';
+import 'package:googleapis_auth/googleapis_auth.dart';
+import 'package:http/http.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 
 import 'services.dart';
 
 class GoogleSignInService implements SignInService {
   GoogleSignInService()
-      : googleSignIn = GoogleSignIn(
+      : _googleSignIn = GoogleSignIn(
           clientId: kIsWeb
               ? '46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com'
               : '46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com',
           scopes: scopes,
         ),
         _tokenStreamController = StreamController() {
-    final userChanges = googleSignIn.onCurrentUserChanged;
+    final userChanges = _googleSignIn.onCurrentUserChanged;
 
     userChanges.listen((account) async {
       final authentication = await account?.authentication;
@@ -31,12 +35,15 @@ class GoogleSignInService implements SignInService {
     'https://www.googleapis.com/auth/userinfo.profile',
   ];
 
-  final GoogleSignIn googleSignIn;
-
+  final GoogleSignIn _googleSignIn;
   final StreamController<String?> _tokenStreamController;
 
   @override
   get accessTokenChanges => _tokenStreamController.stream;
+
+  @override
+  get authUserChanges => _tokenStreamController.stream
+      .asyncMap((token) => _getAuthUserFromToken(token));
 
   // @override
   // Future<bool> get isSignedIn => accessTokenChanges
@@ -62,7 +69,7 @@ class GoogleSignInService implements SignInService {
 
       _tokenStreamController.sink.add(result?.accessToken);
     } else {
-      final account = await googleSignIn.signIn();
+      final account = await _googleSignIn.signIn();
       final authentication = await account?.authentication;
 
       _tokenStreamController.sink.add(authentication?.accessToken);
@@ -71,7 +78,35 @@ class GoogleSignInService implements SignInService {
 
   @override
   Future<void> signOut() async {
-    googleSignIn.signOut();
+    _googleSignIn.signOut();
     _tokenStreamController.sink.add(null);
+  }
+
+  Future<AuthUser?> _getAuthUserFromToken(String? accessToken) async {
+    if (accessToken == null) {
+      return null;
+    }
+
+    final credentials = AccessCredentials(
+      AccessToken(
+        'Bearer',
+        accessToken,
+        DateTime.now().toUtc().add(const Duration(days: 365)),
+      ),
+      null,
+      [],
+    );
+
+    final httpClient = authenticatedClient(Client(), credentials);
+    final peopleApi = PeopleServiceApi(httpClient);
+
+    final person = await peopleApi.people.get(
+      'people/me',
+      personFields: 'emailAddresses,names,nicknames,photos',
+    );
+
+    final authUser = AuthUser.fromGoogleApisPerson(person);
+
+    return authUser.copyWith(accessToken: accessToken);
   }
 }

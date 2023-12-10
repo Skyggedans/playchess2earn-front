@@ -1,11 +1,10 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-class AuthController extends StateNotifier<AsyncValue<void>> {
-  AuthController(this.ref) : super(const AsyncData(null));
+part 'auth_controller_provider.g.dart';
 
-  final Ref ref;
-
+@riverpod
+class AuthController extends _$AuthController {
   Future<void> signInGoogle() async {
     final googleSignIn = ref.read(googleSignInProvider);
 
@@ -22,9 +21,7 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
       state = await AsyncValue.guard(googleSignIn.signOut);
     }
   }
-}
 
-final authControllerProvider =
-    StateNotifierProvider<AuthController, AsyncValue<void>>((ref) {
-  return AuthController(ref);
-});
+  @override
+  FutureOr<void> build() {}
+}

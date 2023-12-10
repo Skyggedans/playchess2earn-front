@@ -1,4 +1,4 @@
-import 'package:playchess2earn/src/models/models.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

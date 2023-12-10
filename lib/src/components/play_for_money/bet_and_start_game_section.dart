@@ -1,6 +1,6 @@
+import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:icons_plus/icons_plus.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/themes/themes.dart';
@@ -44,7 +44,7 @@ class _BetAndStartGameSectionState extends State<BetAndStartGameSection> {
               ),
               const Spacer6(),
               const Icon(
-                BoxIcons.bx_dollar_circle,
+                Boxicons.bx_dollar_circle,
                 size: 20,
               ),
             ],

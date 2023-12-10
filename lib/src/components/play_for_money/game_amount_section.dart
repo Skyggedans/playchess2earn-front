@@ -1,7 +1,7 @@
+import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:icons_plus/icons_plus.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
@@ -62,7 +62,7 @@ class _GameAmountSectionState extends State<GameAmountSection> {
                   controller: _textController,
                   decoration: const InputDecoration(
                     suffixIcon: Icon(
-                      BoxIcons.bx_dollar_circle,
+                      Boxicons.bx_dollar_circle,
                       size: 20,
                     ),
                   ),

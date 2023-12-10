@@ -35,10 +35,10 @@ class GameTimeSection extends StatefulWidget {
 }
 
 class _GameTimeSectionState extends State<GameTimeSection> {
-  bool _isSecsIncrementSliderVisible = false;
+  bool _isIncrementSliderVisible = false;
   Duration _durationInMinutes = const Duration();
-  int _minsValue = 0;
-  int _secsValue = 0;
+  int _durationValue = 0;
+  int _incrementValue = 0;
 
   final List<double> _minutes = [
     0,
@@ -47,7 +47,9 @@ class _GameTimeSectionState extends State<GameTimeSection> {
     0.75,
     1.0,
     1.5,
-    ...List.generate(29, (index) => index.toDouble() + 2)
+    ...List.generate(18, (index) => index.toDouble() + 2),
+    ...List.generate(6, (index) => index.toDouble() * 5 + 20),
+    ...List.generate(10, (index) => index.toDouble() * 15 + 45),
   ];
 
   @override
@@ -97,8 +99,8 @@ class _GameTimeSectionState extends State<GameTimeSection> {
             padding: const EdgeInsets.fromLTRB(0, 40, 0, 10),
             child: FlutterSlider(
               min: 0,
-              max: 34,
-              values: [_minsValue.toDouble()],
+              max: _minutes.length - 1,
+              values: [_durationValue.toDouble()],
               handlerHeight: 14,
               handlerWidth: 14,
               decoration: const BoxDecoration(
@@ -138,8 +140,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                 );
 
                 setState(() {
-                  _minsValue = lowerValue;
-                  _secsValue = 0;
+                  _durationValue = lowerValue;
                   _durationInMinutes = duration;
                 });
 
@@ -202,19 +203,18 @@ class _GameTimeSectionState extends State<GameTimeSection> {
               onSelectMinutes: (minutes) {
                 setState(() {
                   _durationInMinutes = Duration(minutes: minutes);
-                  _minsValue = _minutes.indexOf(minutes.toDouble());
-                  _secsValue = 0;
+                  _durationValue = _minutes.indexOf(minutes.toDouble());
                 });
               },
             ),
           ),
           const Spacer10(),
-          _isSecsIncrementSliderVisible
+          _isIncrementSliderVisible
               ? TextButton(
                   onPressed: () {
                     setState(() {
-                      _secsValue = 0;
-                      _isSecsIncrementSliderVisible = false;
+                      _incrementValue = 0;
+                      _isIncrementSliderVisible = false;
                       widget.onChangeGameDuration(_durationInMinutes);
                     });
                   },
@@ -223,18 +223,18 @@ class _GameTimeSectionState extends State<GameTimeSection> {
               : TextButton(
                   onPressed: () {
                     setState(() {
-                      _isSecsIncrementSliderVisible = true;
+                      _isIncrementSliderVisible = true;
                     });
                   },
                   child: Text(context.l10n.gameTimeCard$addIncrement),
                 ),
-          if (_isSecsIncrementSliderVisible)
+          if (_isIncrementSliderVisible)
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 30, 0, 0),
               child: FlutterSlider(
                 min: 0,
                 max: 180,
-                values: [_secsValue.toDouble()],
+                values: [_incrementValue.toDouble()],
                 handlerHeight: 14,
                 handlerWidth: 14,
                 decoration: const BoxDecoration(
@@ -270,7 +270,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                       _durationInMinutes + (lowerValue as int).seconds;
 
                   setState(() {
-                    _secsValue = lowerValue;
+                    _incrementValue = lowerValue;
                   });
 
                   widget.onChangeGameDuration(overallDuration);

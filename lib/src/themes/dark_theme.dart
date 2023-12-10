@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/utils/colors.dart';
 
@@ -12,8 +13,7 @@ final _primarySwatch = getMaterialColor(_primaryColor);
 final _backgroundSwatch = getMaterialColor(_backgroundColor);
 
 final darkTheme = ThemeData(
-  fontFamily: 'Lato',
-  // fontFamily: GoogleFonts.lato().fontFamily,
+  fontFamily: GoogleFonts.lato().fontFamily,
   colorScheme: ColorScheme.fromSwatch(
     primarySwatch: _primarySwatch,
     accentColor: _primarySwatch,
@@ -235,52 +235,43 @@ final darkTheme = ThemeData(
       fontWeight: FontWeight.w100,
       color: _primarySwatch.shade700,
     ),
-    titleLarge: TextStyle(
-      // fontFamily: 'Roboto Vidaloka',
+    titleLarge: GoogleFonts.lato(
       fontSize: 22,
       fontWeight: FontWeight.bold,
       color: _primarySwatch.shade700,
     ),
-    titleMedium: TextStyle(
-      // fontFamily: 'Roboto Vidaloka',
+    titleMedium: GoogleFonts.lato(
       fontSize: 18,
       fontWeight: FontWeight.bold,
       color: _primarySwatch.shade700,
     ),
-    titleSmall: TextStyle(
-      // fontFamily: 'Roboto Vidaloka',
+    titleSmall: GoogleFonts.lato(
       fontSize: 16,
       fontWeight: FontWeight.bold,
       color: _primarySwatch.shade700,
     ),
-    bodyLarge: TextStyle(
-      // fontFamily: 'Lato',
+    bodyLarge: GoogleFonts.lato(
       fontSize: 16,
-      fontWeight: FontWeight.w400,
       color: _backgroundSwatch.shade700,
     ),
-    bodyMedium: TextStyle(
-      // fontFamily: 'Lato',
+    bodyMedium: GoogleFonts.lato(
       fontSize: 14,
-      fontWeight: FontWeight.w400,
       color: _primarySwatch.shade700,
     ),
-    bodySmall: TextStyle(
-      // fontFamily: 'Lato',
+    bodySmall: GoogleFonts.lato(
       fontSize: 13,
-      fontWeight: FontWeight.w400,
       color: _primarySwatch.shade700,
     ),
-    labelLarge: TextStyle(
-      // fontFamily: 'Lato',
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-      color: _primarySwatch.shade700,
-    ),
-    labelSmall: TextStyle(
-      // fontFamily: 'Lato',
+    labelLarge: GoogleFonts.lato(
       fontSize: 13,
-      fontWeight: FontWeight.w600,
+      color: _primarySwatch.shade700,
+    ),
+    labelMedium: GoogleFonts.lato(
+      fontSize: 12,
+      color: _primarySwatch.shade700,
+    ),
+    labelSmall: GoogleFonts.lato(
+      fontSize: 11,
       color: _primarySwatch.shade700,
     ),
   ),
