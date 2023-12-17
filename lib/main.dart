@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/components/lobby/lobby_card.dart';
 import 'package:playchess2earn/src/components/play_for_money/play_for_money_card.dart';
@@ -10,13 +12,25 @@ import 'package:playchess2earn/src/utils/utils.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  Logger.root.level = Level.ALL;
+
+  Logger.root.onRecord.listen((record) {
+    if (kDebugMode) {
+      debugPrint(
+          '${record.level.name}: ${record.time}: [${record.loggerName}] ${record.message}');
+    }
+  });
+
   // await Firebase.initializeApp(
   //   options: DefaultFirebaseOptions.currentPlatform,
   // );
 
   runApp(
-    const ProviderScope(
-      child: ChessApp(),
+    ProviderScope(
+      observers: [
+        AppObserver(),
+      ],
+      child: const ChessApp(),
     ),
   );
 }
@@ -30,6 +44,7 @@ class ChessApp extends ConsumerWidget {
 
     return MaterialApp(
       theme: themeData,
+      debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: const HomePage(),

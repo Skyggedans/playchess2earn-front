@@ -150,15 +150,17 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                 alwaysShowTooltip: true,
                 positionOffset: FlutterSliderTooltipPositionOffset(top: -20),
                 custom: (value) {
+                  final intValue = (value as double).truncate();
+
                   final tooltipValue = switch (value) {
-                    >= 1 && <= 3 => ['¼', '½', '¾'][value - 1],
-                    _ => _minutes[value].toString(),
+                    >= 1 && <= 3 => ['¼', '½', '¾'][intValue - 1],
+                    _ => _minutes[intValue].toString(),
                   };
 
                   final tooltipText = context.l10n.minutes(tooltipValue);
 
                   return FractionalTranslation(
-                    translation: switch (value) {
+                    translation: switch (intValue) {
                       < 5 => const Offset(0.2, 0),
                       > 29 => const Offset(-0.2, 0),
                       _ => const Offset(0, 0),
@@ -266,11 +268,11 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                   ),
                 ),
                 onDragCompleted: (handlerIndex, lowerValue, upperValue) {
-                  final overallDuration =
-                      _durationInMinutes + (lowerValue as int).seconds;
+                  final intValue = (lowerValue as double).truncate();
+                  final overallDuration = _durationInMinutes + intValue.seconds;
 
                   setState(() {
-                    _incrementValue = lowerValue;
+                    _incrementValue = intValue;
                   });
 
                   widget.onChangeGameDuration(overallDuration);
@@ -279,10 +281,11 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                   alwaysShowTooltip: true,
                   positionOffset: FlutterSliderTooltipPositionOffset(top: -20),
                   custom: (value) {
-                    final tooltipText = context.l10n.seconds(value);
+                    final intValue = (value as double).truncate();
+                    final tooltipText = context.l10n.seconds(intValue);
 
                     return FractionalTranslation(
-                      translation: switch (value) {
+                      translation: switch (intValue) {
                         < 5 => const Offset(0.2, 0),
                         > 175 => const Offset(-0.2, 0),
                         _ => const Offset(0, 0),

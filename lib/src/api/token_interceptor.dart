@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
 class TokenInterceptor extends Interceptor {
-  TokenInterceptor(this.ref);
+  TokenInterceptor(this._ref);
 
-  final Ref ref;
+  final Ref _ref;
 
   @override
   Future onError(
@@ -15,11 +15,11 @@ class TokenInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     if (err.response?.statusCode == 401) {
-      final authController = ref.read(authControllerProvider.notifier);
-      final authRepository = ref.read(authRepositoryProvider);
+      final authController = _ref.read(authControllerProvider.notifier);
+      final authRepo = _ref.read(authRepositoryProvider);
 
       authController.signOut();
-      await authRepository.clearAccessToken();
+      await authRepo.clearAccessToken();
     }
 
     super.onError(err, handler);
@@ -30,8 +30,8 @@ class TokenInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final authRepository = ref.read(authRepositoryProvider);
-    final accessToken = await authRepository.getAccessToken();
+    final authRepo = _ref.read(authRepositoryProvider);
+    final accessToken = await authRepo.accessToken;
 
     options.headers[HttpHeaders.authorizationHeader] = 'Bearer $accessToken';
 

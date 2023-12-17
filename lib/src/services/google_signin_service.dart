@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/people/v1.dart';
 import 'package:googleapis_auth/googleapis_auth.dart';
 import 'package:http/http.dart';
+import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 
 import 'services.dart';
@@ -15,9 +16,8 @@ import 'services.dart';
 class GoogleSignInService implements SignInService {
   GoogleSignInService()
       : _googleSignIn = GoogleSignIn(
-          clientId: kIsWeb
-              ? '46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com'
-              : '46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com',
+          clientId:
+              kIsWeb ? AppConfig.googleclientidweb : AppConfig.googleclientid,
           scopes: scopes,
         ),
         _tokenStreamController = StreamController() {
@@ -60,9 +60,8 @@ class GoogleSignInService implements SignInService {
         (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
       final result = await DesktopWebviewAuth.signIn(
         GoogleSignInArgs(
-          clientId:
-              '46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com',
-          redirectUri: 'http://localhost:8080/oauth2/authorization/google',
+          clientId: AppConfig.googleclientidweb,
+          redirectUri: AppConfig.googleauthredirecturi,
           scope: 'profile',
         ),
       );
@@ -105,8 +104,6 @@ class GoogleSignInService implements SignInService {
       personFields: 'emailAddresses,names,nicknames,photos',
     );
 
-    final authUser = AuthUser.fromGoogleApisPerson(person);
-
-    return authUser.copyWith(accessToken: accessToken);
+    return AuthUser.fromGoogleApisPerson(person, accessToken);
   }
 }

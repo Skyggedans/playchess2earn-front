@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
@@ -5,22 +6,30 @@ import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/api_provider.dart';
 
 class UserRepository {
-  UserRepository(this.ref);
+  UserRepository(this.ref) {
+    ref.onDispose(() => _cancelToken.cancel());
+  }
 
   final Ref ref;
+
+  final _cancelToken = CancelToken();
 
   RestClient get restClient => ref.read(restClientProvider);
 
   Future<User> getById(int id) async {
-    final userApi = await restClient.getUserById(id: id);
+    final userModel = await restClient.getUserById(
+      id: id,
+      cancelToken: _cancelToken,
+    );
 
-    return User.fromModel(userApi);
+    return User.fromModel(userModel);
   }
 
   Future<User> getCurrent() async {
-    final userApi = await restClient.getCurrentUser();
+    final userModel =
+        await restClient.getCurrentUser(cancelToken: _cancelToken);
 
-    return User.fromModel(userApi);
+    return User.fromModel(userModel);
   }
 
   Future<void> create({
@@ -34,6 +43,7 @@ class UserRepository {
         nickname: nickname,
         password: password,
       ),
+      cancelToken: _cancelToken,
     );
   }
 
@@ -52,23 +62,32 @@ class UserRepository {
         firstName: firstName,
         lastName: lastName,
       ),
+      cancelToken: _cancelToken,
     );
   }
 
   Future<void> delete() async {
-    await restClient.deleteUser();
+    await restClient.deleteUser(cancelToken: _cancelToken);
   }
 
   Future<void> confirmEmail(String token) async {
-    await restClient.confirmEmail(token: token);
+    await restClient.confirmEmail(
+      token: token,
+      cancelToken: _cancelToken,
+    );
   }
 
   Future<void> resetPassword(String email) async {
-    await restClient.resetPassword(email: email);
+    await restClient.resetPassword(
+      email: email,
+      cancelToken: _cancelToken,
+    );
   }
 
   Future<void> changePassword(String password) async {
     await restClient.changePassword(
-        passwordChange: ChangePasswordModel(password: password));
+      passwordChange: ChangePasswordModel(password: password),
+      cancelToken: _cancelToken,
+    );
   }
 }
