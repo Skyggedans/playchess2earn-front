@@ -18,6 +18,8 @@ COPY ./pc2e-front /app/.
 
 WORKDIR /app/
 
+RUN flutter pub get
+RUN dart run dart_define generate --force
 RUN dart run build_runner build --delete-conflicting-outputs
 RUN flutter build web
 # --release
