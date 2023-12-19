@@ -92,7 +92,7 @@ class _MiniToggleButtonsState extends State<MiniToggleButtons> {
         // ),
       ),
       thumbDecoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
+        color: context.colorScheme.primary,
         borderRadius: BorderRadius.circular(10),
 
         // boxShadow: [

@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/pages/pages.dart';
 
 part 'routes.g.dart';
 
-@TypedGoRoute<HomeRoute>(path: '/')
+@TypedGoRoute<HomeRoute>(
+  path: '/',
+  routes: [
+    TypedGoRoute<SignInRoute>(path: 'signin'),
+  ],
+)
 class HomeRoute extends GoRouteData {
   const HomeRoute();
 
@@ -17,6 +23,7 @@ class HomeRoute extends GoRouteData {
 @TypedGoRoute<UserProfileRoute>(path: '/@/:id')
 class UserProfileRoute extends GoRouteData {
   const UserProfileRoute(this.id);
+
   final String id;
 
   @override
@@ -27,9 +34,21 @@ class UserProfileRoute extends GoRouteData {
   }
 }
 
+class SignInRoute extends GoRouteData {
+  const SignInRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return DialogPage(
+      builder: (_) => const SignInDialog(),
+    );
+  }
+}
+
 @TypedGoRoute<TournamentRoute>(path: '/tournament/:id')
 class TournamentRoute extends GoRouteData {
   const TournamentRoute(this.id);
+
   final String id;
 
   @override

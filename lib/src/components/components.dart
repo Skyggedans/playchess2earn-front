@@ -1,3 +1,4 @@
+export 'dialog_page.dart';
 export 'game_side_button_bar.dart';
 export 'game_type_button_bar.dart';
 export 'game_type_text.dart';

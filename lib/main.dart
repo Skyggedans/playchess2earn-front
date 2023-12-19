@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_web_plugins/flutter_web_plugins.dart';
 import 'package:logging/logging.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
@@ -9,7 +9,7 @@ import 'package:playchess2earn/src/utils/utils.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  usePathUrlStrategy();
+  initPlatformSpecifics();
 
   Logger.root.level = Level.ALL;
   Logger.root.onRecord.listen((record) {
@@ -52,7 +52,7 @@ class ChessApp extends ConsumerWidget {
             title: Text(
               context.l10n.appTitle,
               style: TextStyle(
-                color: Theme.of(context).colorScheme.primary,
+                color: context.colorScheme.primary,
               ),
             ),
             toolbarHeight: 40,

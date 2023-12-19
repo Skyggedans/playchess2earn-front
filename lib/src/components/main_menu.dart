@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/providers/auth_controller_provider.dart';
-import 'package:playchess2earn/src/providers/auth_user_provider.dart';
-import 'package:playchess2earn/src/pages/pages.dart';
+import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/l10n_extension.dart';
 
 class MainMenu extends StatelessWidget {
@@ -67,7 +66,7 @@ class _LoggedInUserButton extends ConsumerWidget {
     final right = left + renderBox.size.width;
 
     await showMenu<int>(
-      color: Theme.of(context).colorScheme.secondary,
+      color: context.colorScheme.secondary,
       context: context,
       shape: const BeveledRectangleBorder(),
       position: RelativeRect.fromLTRB(
@@ -138,12 +137,12 @@ class _LoggedInUserButton extends ConsumerWidget {
                   const SizedBox(
                     width: 10,
                   ),
-                  Text(
-                    value.nickname ?? '',
-                  ),
+                  Text(value.nickname ?? ''),
                 ],
               ),
-              onTap: () => _showPopup(context, authController.signOut),
+              onTap: () {
+                _showPopup(context, authController.signOut);
+              },
             )
           : _SignInButton(),
       AsyncLoading() => _SignInButton(),
@@ -155,15 +154,12 @@ class _LoggedInUserButton extends ConsumerWidget {
 class _SignInButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authController = ref.watch(authControllerProvider.notifier);
+    final router = ref.watch(routerProvider);
 
     return TextButton.icon(
       icon: const Icon(Icons.login),
-      label: const Text(
-        'Sign in',
-      ),
-      onPressed: () => showSignInDialog(context, authController.signInGoogle),
-      // onTap: () => showSignInDialog(context, authController.signInGoogle),
+      label: const Text('Sign in'),
+      onPressed: () => router.go('/signin'),
     );
   }
 }
