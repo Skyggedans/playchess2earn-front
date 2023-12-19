@@ -1,0 +1,29 @@
+FROM debian:latest AS build-env
+
+RUN apt-get update
+RUN apt-get install -y curl git wget unzip libgconf-2-4 gdb libstdc++6 libglu1-mesa fonts-droid-fallback lib32stdc++6 python3 sed
+RUN apt-get clean
+
+RUN git clone https://github.com/flutter/flutter.git /usr/local/flutter
+
+ENV PATH="${PATH}:/usr/local/flutter/bin:/usr/local/flutter/bin/cache/dart-sdk/bin"
+
+RUN flutter doctor -v
+RUN flutter channel master
+RUN flutter upgrade
+RUN flutter config --enable-web
+
+RUN mkdir /app/
+COPY ./pc2e-front /app/.
+
+WORKDIR /app/
+
+RUN dart run build_runner build --delete-conflicting-outputs
+RUN flutter build web
+# --release
+
+FROM nginx:alpine
+COPY --from=0 /app/build/web /usr/share/nginx/html
+COPY nginx_flutter.conf /etc/nginx/nginx.conf
+
+CMD ["nginx", "-g", "daemon off;"]
