@@ -14,7 +14,7 @@ class UserRepository {
 
   final _cancelToken = CancelToken();
 
-  RestClient get restClient => ref.read(restClientProvider);
+  RestClient get restClient => ref.read(restClientProvider(authorized: false));
 
   Future<User> getById(int id) async {
     final userModel = await restClient.getUserById(

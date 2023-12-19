@@ -29,16 +29,18 @@ class LobbyRepository {
     );
   }
 
-  // void testSend() {
-  //   stompChannel.sink.add(
-  //     (
-  //       '/app/message/event',
-  //       jsonEncode(
-  //         {
-  //           'message': 'test',
-  //         },
-  //       ),
-  //     ),
-  //   );
-  // }
+  void testSend() {
+    stompChannel.sink.add(
+      (
+        '/app/message/event',
+        body: jsonEncode(
+          {
+            'message': 'test',
+          },
+        ),
+        binaryBody: null,
+        headers: null,
+      ),
+    );
+  }
 }

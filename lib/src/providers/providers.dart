@@ -6,6 +6,7 @@ export 'cookie_repository_provider.dart';
 export 'currencies_provider.dart';
 export 'google_signin_provider.dart';
 export 'lobby_repository_provider.dart';
+export 'router_provider.dart';
 export 'shared_prefs_provider.dart';
 export 'stomp_client_provider.dart';
 export 'theme_data_provider.dart';

@@ -6,8 +6,8 @@ import 'package:flutter_signin_button/button_list.dart';
 import 'package:flutter_signin_button/button_view.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
-class SigninScreen extends StatelessWidget {
-  const SigninScreen({Key? key}) : super(key: key);
+class SigninPage extends StatelessWidget {
+  const SigninPage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

@@ -12,6 +12,13 @@ extension StompFrameToString on StompFrame {
   String toStr() => 'StompFrame { command: $command, body: $body }';
 }
 
+typedef SinkMessage = (
+  String destination, {
+  Map<String, String>? headers,
+  String? body,
+  Uint8List? binaryBody,
+});
+
 class StompClientChannel with StreamChannelMixin {
   StompClientChannel(
     this.client,
@@ -25,10 +32,10 @@ class StompClientChannel with StreamChannelMixin {
   final String destination;
 
   final _rxController = StreamController<StompFrame>();
-  final _txController = StreamController<(String, dynamic)>();
+  final _txController = StreamController<SinkMessage>();
 
   @override
-  StreamSink<(String, dynamic)> get sink => _txController.sink;
+  StreamSink<SinkMessage> get sink => _txController.sink;
 
   @override
   Stream<StompFrame> get stream => _rxController.stream;
@@ -36,14 +43,21 @@ class StompClientChannel with StreamChannelMixin {
   @override
   String toString() => 'StompClientChannel { destination: $destination }';
 
+  bool get isConnected => client.isConnected;
+
   void onRxData(StompFrame frame) {
     if (frame.command == 'MESSAGE') {
       _rxController.sink.add(frame);
     }
   }
 
-  void _onTxData((String, dynamic) message) {
-    client.send(destination: message.$1, body: message.$2);
+  void _onTxData(SinkMessage message) {
+    client.send(
+      destination: message.$1,
+      headers: message.headers,
+      body: message.body,
+      binaryBody: message.binaryBody,
+    );
   }
 
   void _onTxDone() {

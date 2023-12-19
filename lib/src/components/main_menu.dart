@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/providers/auth_controller_provider.dart';
 import 'package:playchess2earn/src/providers/auth_user_provider.dart';
-import 'package:playchess2earn/src/screens/screens.dart';
+import 'package:playchess2earn/src/pages/pages.dart';
 import 'package:playchess2earn/src/utils/l10n_extension.dart';
 
 class MainMenu extends StatelessWidget {
