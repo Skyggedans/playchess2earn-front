@@ -81,8 +81,8 @@ class _Title extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(15),
       child: DefaultTextStyle(
-        style: context.theme.textTheme.titleMedium!,
-        child: Text(context.l10n.randomPlayCard$title),
+        style: context.titleMediumTextStyle!,
+        child: Text(context.l10n.randomPlayCard_title),
       ),
     );
   }

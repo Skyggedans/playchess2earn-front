@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/components/components.dart';
-import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class BetAndStartGameSection extends StatefulWidget {
@@ -23,7 +22,7 @@ class _BetAndStartGameSectionState extends State<BetAndStartGameSection> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: context.theme.appColors.primarySwatch.shade800,
+      color: context.appColors.primarySwatch.shade800,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,14 +32,14 @@ class _BetAndStartGameSectionState extends State<BetAndStartGameSection> {
               Expanded(
                 child: Text(
                   context.l10n.randomPlayCard_yourBet,
-                  style: context.theme.textTheme.bodyMedium!.copyWith(
+                  style: context.bodyMediumTextStyle!.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
               Text(
                 widget.bet.toString(),
-                style: context.theme.textTheme.titleMedium!,
+                style: context.titleMediumTextStyle!,
               ),
               const Spacer6(),
               const Icon(
@@ -56,11 +55,11 @@ class _BetAndStartGameSectionState extends State<BetAndStartGameSection> {
               onPressed: () {},
               style: context.theme.filledButtonTheme.style!.copyWith(
                 backgroundColor: MaterialStatePropertyAll(
-                  context.theme.appColors.backgroundSwatch.shade700,
+                  context.appColors.backgroundSwatch.shade700,
                 ),
                 foregroundColor: const MaterialStatePropertyAll(Colors.white),
               ),
-              child: Text(context.l10n.randomPlayCard$startBattle),
+              child: Text(context.l10n.randomPlayCard_startBattle),
             ),
           ),
         ],

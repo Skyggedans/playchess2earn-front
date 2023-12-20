@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
-import 'package:playchess2earn/src/utils/l10n_extension.dart';
+import 'package:playchess2earn/src/utils/context_extension.dart';
 
 class MainMenu extends StatelessWidget {
   const MainMenu({
@@ -15,35 +15,35 @@ class MainMenu extends StatelessWidget {
       children: [
         TextButton(
           onPressed: () {},
-          child: Text(context.l10n.mainMenu$play),
+          child: Text(context.l10n.mainMenu_play),
         ),
         const SizedBox(
           width: 50,
         ),
         TextButton(
           onPressed: () {},
-          child: Text(context.l10n.mainMenu$learn),
+          child: Text(context.l10n.mainMenu_learn),
         ),
         const SizedBox(
           width: 50,
         ),
         TextButton(
           onPressed: () {},
-          child: Text(context.l10n.mainMenu$watch),
+          child: Text(context.l10n.mainMenu_watch),
         ),
         const SizedBox(
           width: 50,
         ),
         TextButton(
           onPressed: () {},
-          child: Text(context.l10n.mainMenu$community),
+          child: Text(context.l10n.mainMenu_community),
         ),
         const SizedBox(
           width: 50,
         ),
         TextButton(
           onPressed: () {},
-          child: Text(context.l10n.mainMenu$more),
+          child: Text(context.l10n.mainMenu_more),
         ),
         const SizedBox(
           width: 100,

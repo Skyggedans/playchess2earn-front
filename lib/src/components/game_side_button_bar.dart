@@ -1,9 +1,8 @@
 import 'package:buttons_tabbar/buttons_tabbar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
-import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/types/types.dart';
+import 'package:playchess2earn/src/utils/context_extension.dart';
 
 const _gameSides = [
   GameSide.white,
@@ -37,11 +36,11 @@ class _GameSideButtonBarState extends State<GameSideButtonBar> {
             contentPadding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
             height: 70,
             decoration: BoxDecoration(
-              color: context.theme.appColors.activeToggleColor,
+              color: context.appColors.activeToggleColor,
               borderRadius: BorderRadius.circular(4),
             ),
             unselectedDecoration: BoxDecoration(
-              color: context.theme.appColors.toggleColor,
+              color: context.appColors.toggleColor,
               borderRadius: BorderRadius.circular(4),
             ),
             buttonMargin: const EdgeInsets.all(4),

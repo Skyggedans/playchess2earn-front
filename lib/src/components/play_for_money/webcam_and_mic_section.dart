@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:playchess2earn/src/components/components.dart';
-import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class WebCamAndMicSection extends StatelessWidget {
@@ -19,8 +18,8 @@ class WebCamAndMicSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.l10n.webCamAndMicCard$title,
-            style: context.theme.textTheme.titleMedium,
+            context.l10n.webCamAndMicCard_title,
+            style: context.titleMediumTextStyle,
           ),
           const SizedBox(
             height: 10,
@@ -28,14 +27,14 @@ class WebCamAndMicSection extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(context.l10n.webCamAndMicCard$requirement)),
+              Expanded(child: Text(context.l10n.webCamAndMicCard_requirement)),
               MiniSwitch(value: false, onChanged: (value) {}),
             ],
           ),
           const SizedBox(
             height: 10,
           ),
-          Text(context.l10n.webCamAndMicCard$grantAccess),
+          Text(context.l10n.webCamAndMicCard_grantAccess),
           const SizedBox(
             height: 10,
           ),
@@ -45,7 +44,7 @@ class WebCamAndMicSection extends StatelessWidget {
               const SizedBox(
                 width: 10,
               ),
-              Text(context.l10n.webCamAndMicCard$screenSharing),
+              Text(context.l10n.webCamAndMicCard_screenSharing),
             ],
           ),
           Row(
@@ -54,7 +53,7 @@ class WebCamAndMicSection extends StatelessWidget {
               const SizedBox(
                 width: 10,
               ),
-              Text(context.l10n.webCamAndMicCard$webCam),
+              Text(context.l10n.webCamAndMicCard_webCam),
             ],
           ),
           Row(
@@ -63,7 +62,7 @@ class WebCamAndMicSection extends StatelessWidget {
               const SizedBox(
                 width: 10,
               ),
-              Text(context.l10n.webCamAndMicCard$mic),
+              Text(context.l10n.webCamAndMicCard_mic),
             ],
           ),
           const SizedBox(
@@ -72,11 +71,11 @@ class WebCamAndMicSection extends StatelessWidget {
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(4),
-              color: context.theme.appColors.primarySwatch.shade700,
+              color: context.appColors.primarySwatch.shade700,
             ),
             padding: const EdgeInsets.all(10),
             child: Text(
-              context.l10n.webCamAndMicCard$storageComment,
+              context.l10n.webCamAndMicCard_storageComment,
               style: context.labelMediumTextStyle,
             ),
           ),

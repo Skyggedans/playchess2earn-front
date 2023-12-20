@@ -3,7 +3,6 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
-import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/types/types.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
@@ -23,22 +22,22 @@ class OpponentRatingSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: context.theme.appColors.primarySwatch.shade700,
+      color: context.appColors.primarySwatch.shade700,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.l10n.opponentRatingCard$title,
-            style: context.theme.textTheme.titleMedium,
+            context.l10n.opponentRatingCard_title,
+            style: context.titleMediumTextStyle,
           ),
           _RatingRangeSlider(
             rating: playerRating,
             onChanged: onOpponentRatingRangeChanged,
           ),
           Text(
-            context.l10n.opponentRatingCard$selectChessColor,
-            style: context.theme.textTheme.titleMedium,
+            context.l10n.opponentRatingCard_selectChessColor,
+            style: context.titleMediumTextStyle,
           ),
           const SizedBox(
             height: 10,
@@ -92,7 +91,7 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
       child: Container(
         height: 44,
         width: 2,
-        color: context.theme.colorScheme.background,
+        color: context.backgroundColor,
       ),
       decoration: const BoxDecoration(
         shape: BoxShape.rectangle,
@@ -138,7 +137,7 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
               activeTrackBarHeight: 30,
               inactiveTrackBarHeight: 30,
               activeTrackBar: BoxDecoration(
-                color: context.theme.colorScheme.background,
+                color: context.backgroundColor,
               ),
               inactiveTrackBar: const BoxDecoration(
                 borderRadius: BorderRadius.only(
@@ -176,7 +175,7 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
           ),
         ),
         DefaultTextStyle(
-          style: context.theme.textTheme.bodyLarge!.copyWith(
+          style: context.bodyLargeTextStyle!.copyWith(
             fontWeight: FontWeight.bold,
           ),
           child: Column(
@@ -185,7 +184,7 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
               Container(
                 height: 34,
                 width: 50,
-                color: context.theme.appColors.primarySwatch.shade900,
+                color: context.appColors.primarySwatch.shade900,
                 child: const GameTypeIcon(
                   gameType: GameType.blitz,
                 ),
@@ -220,7 +219,7 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
               activeTrackBarHeight: 30,
               inactiveTrackBarHeight: 30,
               activeTrackBar: BoxDecoration(
-                color: context.theme.colorScheme.background,
+                color: context.backgroundColor,
               ),
               inactiveTrackBar: const BoxDecoration(
                 borderRadius: BorderRadius.only(

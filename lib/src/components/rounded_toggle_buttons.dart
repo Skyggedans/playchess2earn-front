@@ -1,7 +1,7 @@
 import 'package:custom_sliding_segmented_control/custom_sliding_segmented_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/themes/themes.dart';
+import 'package:playchess2earn/src/utils/context_extension.dart';
 
 class RoundedToggleButtons extends StatefulWidget {
   const RoundedToggleButtons({
@@ -33,22 +33,18 @@ class _Themed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconThemeData = context.theme.iconTheme;
+    final iconThemeData = context.iconTheme;
 
     return Theme(
       data: context.theme.copyWith(
         iconTheme: iconThemeData.copyWith(
-          color: isSelected
-              ? context.theme.colorScheme.background
-              : context.theme.colorScheme.primary,
+          color: isSelected ? context.backgroundColor : context.primaryColor,
           size: 14,
         ),
       ),
       child: DefaultTextStyle(
         style: context.bodySmallTextStyle!.copyWith(
-          color: isSelected
-              ? context.theme.colorScheme.background
-              : context.theme.colorScheme.primary,
+          color: isSelected ? context.backgroundColor : context.primaryColor,
         ),
         child: child,
       ),
@@ -89,7 +85,7 @@ class _RoundedToggleButtonsState extends State<RoundedToggleButtons> {
                   width: 80,
                   color: isActive
                       ? Colors.transparent
-                      : context.theme.appColors.toggleColor,
+                      : context.appColors.toggleColor,
                   child: entry.value,
                 ),
               ),
@@ -107,7 +103,7 @@ class _RoundedToggleButtonsState extends State<RoundedToggleButtons> {
             color: Colors.white,
           )),
       decoration: BoxDecoration(
-        color: context.theme.colorScheme.primary,
+        color: context.primaryColor,
 
         // borderRadius: BorderRadius.circular(10),
         // border: Border.all(
@@ -116,7 +112,7 @@ class _RoundedToggleButtonsState extends State<RoundedToggleButtons> {
         // ),
       ),
       thumbDecoration: BoxDecoration(
-        color: Colors.white, //context.theme.appColors.toggleColor,
+        color: Colors.white, //context.appColors.toggleColor,
         borderRadius: BorderRadius.circular(4),
 
         // boxShadow: [

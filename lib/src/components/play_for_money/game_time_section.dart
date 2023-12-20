@@ -4,7 +4,6 @@ import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
-import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/types/types.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 import 'package:time/time.dart';
@@ -55,14 +54,14 @@ class _GameTimeSectionState extends State<GameTimeSection> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: context.theme.appColors.primarySwatch.shade700,
+      color: context.appColors.primarySwatch.shade700,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.l10n.gameTimeCard$title,
-            style: context.theme.textTheme.titleMedium,
+            context.l10n.gameTimeCard_title,
+            style: context.titleMediumTextStyle,
           ),
           const SizedBox(
             height: 10,
@@ -81,7 +80,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                   children: [
                     Icon(MdiIcons.infinity),
                     const Spacer8(),
-                    Text(context.l10n.gameTimeCard$unlimited),
+                    Text(context.l10n.gameTimeCard_unlimited),
                   ],
                 ),
                 Row(
@@ -89,7 +88,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                   children: [
                     Icon(MdiIcons.clock),
                     const Spacer8(),
-                    Text(context.l10n.gameTimeCard$limited),
+                    Text(context.l10n.gameTimeCard_limited),
                   ],
                 ),
               ],
@@ -114,7 +113,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                   height: 14,
                   width: 14,
                   decoration: BoxDecoration(
-                    color: context.theme.colorScheme.background,
+                    color: context.backgroundColor,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -171,7 +170,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                         right: 4,
                       ),
                       child: DefaultTextStyle(
-                        style: context.theme.textTheme.titleLarge!,
+                        style: context.titleLargeTextStyle!,
                         child: Text(tooltipText),
                       ),
                     ),
@@ -194,10 +193,10 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                 ),
                 backgroundColor: MaterialStateProperty.resolveWith((states) {
                   if (states.contains(MaterialState.hovered)) {
-                    return context.theme.appColors.activeToggleColor;
+                    return context.appColors.activeToggleColor;
                   }
 
-                  return context.theme.appColors.primarySwatch.shade900;
+                  return context.appColors.primarySwatch.shade900;
                 }),
               ),
             ),
@@ -220,7 +219,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                       widget.onChangeGameDuration(_durationInMinutes);
                     });
                   },
-                  child: Text(context.l10n.gameTimeCard$removeIncrement),
+                  child: Text(context.l10n.gameTimeCard_removeIncrement),
                 )
               : TextButton(
                   onPressed: () {
@@ -228,7 +227,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                       _isIncrementSliderVisible = true;
                     });
                   },
-                  child: Text(context.l10n.gameTimeCard$addIncrement),
+                  child: Text(context.l10n.gameTimeCard_addIncrement),
                 ),
           if (_isIncrementSliderVisible)
             Padding(
@@ -250,7 +249,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                     height: 14,
                     width: 14,
                     decoration: BoxDecoration(
-                      color: context.theme.colorScheme.background,
+                      color: context.backgroundColor,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -296,7 +295,7 @@ class _GameTimeSectionState extends State<GameTimeSection> {
                           right: 4,
                         ),
                         child: DefaultTextStyle(
-                          style: context.theme.textTheme.titleLarge!,
+                          style: context.titleLargeTextStyle!,
                           child: Text(tooltipText),
                         ),
                       ),

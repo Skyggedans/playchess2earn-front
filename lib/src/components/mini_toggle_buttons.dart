@@ -32,22 +32,18 @@ class _Themed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconThemeData = context.theme.iconTheme;
+    final iconThemeData = context.iconTheme;
 
     return Theme(
       data: context.theme.copyWith(
         iconTheme: iconThemeData.copyWith(
-          color: isSelected
-              ? context.theme.colorScheme.background
-              : context.theme.colorScheme.primary,
+          color: isSelected ? context.backgroundColor : context.primaryColor,
           size: 14,
         ),
       ),
       child: DefaultTextStyle(
         style: context.bodySmallTextStyle!.copyWith(
-          color: isSelected
-              ? context.theme.colorScheme.background
-              : context.theme.colorScheme.primary,
+          color: isSelected ? context.backgroundColor : context.primaryColor,
         ),
         child: child,
       ),
@@ -83,7 +79,7 @@ class _MiniToggleButtonsState extends State<MiniToggleButtons> {
           child.$1: child.$2
       },
       decoration: BoxDecoration(
-        color: context.theme.colorScheme.background,
+        color: context.backgroundColor,
 
         borderRadius: BorderRadius.circular(14),
         // border: Border.all(

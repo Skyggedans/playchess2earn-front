@@ -15,18 +15,18 @@ class GameTypeText extends StatelessWidget {
     final t = context.l10n;
 
     return Text(switch (gameType) {
-      GameType.antiChess => t.gameType$antiChess,
-      GameType.atomic => t.gameType$atomic,
-      GameType.blitz => t.gameType$blitz,
-      GameType.chess360 => t.gameType$chess360,
-      GameType.classic => t.gameType$classic,
-      GameType.crazyHouse => t.gameType$crazyHouse,
-      GameType.horde => t.gameType$horde,
-      GameType.kingOfTheHill => t.gameType$kingOfTheHill,
-      GameType.racingKings => t.gameType$racingKings,
-      GameType.rapid => t.gameType$rapid,
-      GameType.threeCheck => t.gameType$threeCheck,
-      GameType.ultraBullet => t.gameType$ultraBullet,
+      GameType.antiChess => t.gameType_antiChess,
+      GameType.atomic => t.gameType_atomic,
+      GameType.blitz => t.gameType_blitz,
+      GameType.chess360 => t.gameType_chess360,
+      GameType.classic => t.gameType_classic,
+      GameType.crazyHouse => t.gameType_crazyHouse,
+      GameType.horde => t.gameType_horde,
+      GameType.kingOfTheHill => t.gameType_kingOfTheHill,
+      GameType.racingKings => t.gameType_racingKings,
+      GameType.rapid => t.gameType_rapid,
+      GameType.threeCheck => t.gameType_threeCheck,
+      GameType.ultraBullet => t.gameType_ultraBullet,
     });
   }
 }

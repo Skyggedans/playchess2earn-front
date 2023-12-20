@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/themes/app_colors_extension.dart';
+import 'package:playchess2earn/src/utils/context_extension.dart';
 
 class ToggleButtonBar extends StatefulWidget {
   const ToggleButtonBar({
@@ -49,7 +49,7 @@ class _ToggleButtonBarState extends State<ToggleButtonBar> {
 
         return ToggleButtons(
           borderRadius: const BorderRadius.all(Radius.zero),
-          color: context.theme.colorScheme.background,
+          color: context.backgroundColor,
           constraints: buttonConstraints,
           fillColor: Colors.transparent,
           hoverColor: Colors.transparent,
@@ -133,10 +133,10 @@ class _ButtonContainerState extends State<_ButtonContainer> {
             Radius.circular(4),
           ),
           color: isHovered
-              ? context.theme.toggleButtonsTheme.hoverColor
+              ? context.toggleButtonsTheme.hoverColor
               : (widget.selected
-                  ? context.theme.toggleButtonsTheme.fillColor
-                  : context.theme.appColors.toggleColor),
+                  ? context.toggleButtonsTheme.fillColor
+                  : context.appColors.toggleColor),
         ),
         child: Center(
           child: widget.child,

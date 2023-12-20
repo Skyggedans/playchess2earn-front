@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/components/components.dart';
-import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/types/types.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
@@ -17,7 +16,7 @@ class BalanceAndGameTypeSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: context.theme.appColors.primarySwatch.shade700,
+      color: context.appColors.primarySwatch.shade700,
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
@@ -25,7 +24,7 @@ class BalanceAndGameTypeSection extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.all(Radius.circular(4)),
               border: Border.all(
-                color: context.theme.appColors.primarySwatch.shade900,
+                color: context.appColors.primarySwatch.shade900,
               ),
             ),
             child: ClipRRect(
@@ -33,7 +32,7 @@ class BalanceAndGameTypeSection extends StatelessWidget {
               child: Column(
                 children: [
                   Container(
-                    color: context.theme.primaryColor,
+                    color: context.primaryColor,
                     padding: const EdgeInsets.all(15),
                     child: Row(
                       children: [
@@ -42,12 +41,12 @@ class BalanceAndGameTypeSection extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                context.l10n.balanceCard$yourBalance,
-                                style: context.theme.textTheme.titleMedium,
+                                context.l10n.balanceCard_yourBalance,
+                                style: context.titleMediumTextStyle,
                               ),
                               Text(
                                 '\$10.00',
-                                style: context.theme.textTheme.titleMedium,
+                                style: context.titleMediumTextStyle,
                               ),
                             ],
                           ),
@@ -57,7 +56,7 @@ class BalanceAndGameTypeSection extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    color: context.theme.appColors.primarySwatch.shade700,
+                    color: context.appColors.primarySwatch.shade700,
                     padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -65,12 +64,12 @@ class BalanceAndGameTypeSection extends StatelessWidget {
                         Flexible(
                           flex: 8,
                           child:
-                              Text(context.l10n.balanceCard$frozenAmount(10)),
+                              Text(context.l10n.balanceCard_frozenAmount(10)),
                         ),
                         Flexible(
                           flex: 10,
                           child: Text(
-                            context.l10n.balanceCard$frozenComment,
+                            context.l10n.balanceCard_frozenComment,
                             maxLines: 2,
                             style: context.labelMediumTextStyle,
                           ),
@@ -119,8 +118,8 @@ class _AddFundsButton extends StatelessWidget {
             backgroundColor: MaterialStatePropertyAll(Colors.transparent),
           ),
           child: Text(
-            context.l10n.balanceCard$addFunds,
-            style: context.theme.textTheme.bodyMedium!.copyWith(
+            context.l10n.balanceCard_addFunds,
+            style: context.bodyMediumTextStyle!.copyWith(
               color: Colors.white,
             ),
           ),

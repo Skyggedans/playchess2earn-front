@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:money2/money2.dart';
-import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class GameAmountSection extends StatefulWidget {
@@ -34,14 +33,14 @@ class _GameAmountSectionState extends State<GameAmountSection> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: context.theme.appColors.primarySwatch.shade500,
+      color: context.appColors.primarySwatch.shade500,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.l10n.gameAmountCard$title,
-            style: context.theme.textTheme.titleMedium,
+            context.l10n.gameAmountCard_title,
+            style: context.titleMediumTextStyle,
           ),
           const SizedBox(
             height: 10,
@@ -50,8 +49,8 @@ class _GameAmountSectionState extends State<GameAmountSection> {
             children: [
               Expanded(
                 child: Text(
-                  context.l10n.gameAmountCard$setAmountForStartGame,
-                  style: context.theme.textTheme.bodyMedium!.copyWith(
+                  context.l10n.gameAmountCard_setAmountForStartGame,
+                  style: context.bodyMediumTextStyle!.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -83,19 +82,18 @@ class _GameAmountSectionState extends State<GameAmountSection> {
           const SizedBox(
             height: 10,
           ),
-          Text(context.l10n.gameAmountCard$orChooseQuickBet),
+          Text(context.l10n.gameAmountCard_orChooseQuickBet),
           const SizedBox(
             height: 10,
           ),
           FilledButtonTheme(
             data: FilledButtonThemeData(
               style: context.theme.filledButtonTheme.style!.copyWith(
-                iconColor: MaterialStatePropertyAll(
-                    context.theme.colorScheme.background),
+                iconColor: MaterialStatePropertyAll(context.backgroundColor),
                 backgroundColor: MaterialStateProperty.resolveWith((states) =>
                     states.contains(MaterialState.hovered)
-                        ? context.theme.appColors.activeToggleColor
-                        : context.theme.appColors.primarySwatch.shade700),
+                        ? context.appColors.activeToggleColor
+                        : context.appColors.primarySwatch.shade700),
               ),
             ),
             child: Row(
