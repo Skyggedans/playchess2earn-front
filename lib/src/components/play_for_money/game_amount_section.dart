@@ -2,10 +2,11 @@ import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
-class GameAmountSection extends StatefulWidget {
+class GameAmountSection extends HookWidget {
   const GameAmountSection({
     // ignore: unused_element
     super.key,
@@ -15,23 +16,17 @@ class GameAmountSection extends StatefulWidget {
   final void Function(Money amount) onChangeAmount;
 
   @override
-  State<GameAmountSection> createState() => _GameAmountSectionState();
-}
-
-class _GameAmountSectionState extends State<GameAmountSection> {
-  final _textController = TextEditingController();
-  late Money _amount;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _amount = Money.fromNum(0, code: 'USDT');
-    _textController.text = _amount.toString();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final amount = useState(Money.fromNum(0, code: 'USDT'));
+    final textController =
+        useTextEditingController(text: amount.value.toString());
+
+    useEffect(() {
+      textController.text = amount.value.toString();
+
+      return null;
+    }, [amount.value]);
+
     return Container(
       color: context.appColors.primarySwatch.shade500,
       padding: const EdgeInsets.all(20),
@@ -58,7 +53,7 @@ class _GameAmountSectionState extends State<GameAmountSection> {
               SizedBox(
                 width: 100,
                 child: TextField(
-                  controller: _textController,
+                  controller: textController,
                   decoration: const InputDecoration(
                     suffixIcon: Icon(
                       Boxicons.bx_dollar_circle,
@@ -70,10 +65,8 @@ class _GameAmountSectionState extends State<GameAmountSection> {
                     FilteringTextInputFormatter.allow(RegExp('[0-9.]'))
                   ],
                   onChanged: (value) {
-                    setState(() {
-                      _amount = Money.parse(value, code: 'USDT');
-                      widget.onChangeAmount(_amount);
-                    });
+                    amount.value = Money.parse(value, code: 'USDT');
+                    onChangeAmount(amount.value);
                   },
                 ),
               ),
@@ -101,15 +94,13 @@ class _GameAmountSectionState extends State<GameAmountSection> {
               // mainAxisSize: MainAxisSize.min,
               children: [10, 20, 50, 75, 100]
                   .map(
-                    (amount) => FilledButton(
+                    (selectedAmount) => FilledButton(
                       onPressed: () {
-                        setState(() {
-                          _amount = Money.fromNum(amount, code: 'USDT');
-                          _textController.text = _amount.toString();
-                          widget.onChangeAmount(_amount);
-                        });
+                        amount.value =
+                            Money.fromNum(selectedAmount, code: 'USDT');
+                        onChangeAmount(amount.value);
                       },
-                      child: Text(amount.toString()),
+                      child: Text(selectedAmount.toString()),
                     ),
                   )
                   .toList(),
