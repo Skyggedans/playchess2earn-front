@@ -5,7 +5,7 @@ import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
-class BetAndStartGameSection extends StatefulWidget {
+class BetAndStartGameSection extends StatelessWidget {
   const BetAndStartGameSection({
     // ignore: unused_element
     super.key,
@@ -14,11 +14,6 @@ class BetAndStartGameSection extends StatefulWidget {
 
   final Money bet;
 
-  @override
-  State<BetAndStartGameSection> createState() => _BetAndStartGameSectionState();
-}
-
-class _BetAndStartGameSectionState extends State<BetAndStartGameSection> {
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -38,7 +33,7 @@ class _BetAndStartGameSectionState extends State<BetAndStartGameSection> {
                 ),
               ),
               Text(
-                widget.bet.toString(),
+                bet.toString(),
                 style: context.titleMediumTextStyle!,
               ),
               const Spacer6(),

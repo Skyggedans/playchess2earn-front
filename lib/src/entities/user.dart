@@ -3,22 +3,25 @@ import 'package:playchess2earn/src/models/models.dart';
 
 part 'user.freezed.dart';
 
-@Freezed(toJson: false, fromJson: false)
+@Freezed(
+  toJson: false,
+  fromJson: false,
+)
 class User with _$User {
   const factory User({
     required int id,
     required String email,
     required String nickname,
     // required List<Role> roles,
-    required String country,
-    required String bio,
-    required String firstName,
-    required String lastName,
-    required String fide,
-    required String uscf,
-    required String ecf,
-    required bool enabled,
-    required String avatarUrl,
+    String? country,
+    String? bio,
+    String? firstName,
+    String? lastName,
+    String? fide,
+    String? uscf,
+    String? ecf,
+    bool? enabled,
+    String? avatarUrl,
   }) = _User;
 
   factory User.fromModel(UserModel userApi) => User(

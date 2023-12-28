@@ -9,6 +9,7 @@ part 'routes.g.dart';
   path: '/',
   routes: [
     TypedGoRoute<SignInRoute>(path: 'signin'),
+    TypedGoRoute<SignUpRoute>(path: 'signup'),
   ],
 )
 class HomeRoute extends GoRouteData {
@@ -41,6 +42,17 @@ class SignInRoute extends GoRouteData {
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return DialogPage(
       builder: (_) => const SignInDialog(),
+    );
+  }
+}
+
+class SignUpRoute extends GoRouteData {
+  const SignUpRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return DialogPage(
+      builder: (_) => const SignUpDialog(),
     );
   }
 }

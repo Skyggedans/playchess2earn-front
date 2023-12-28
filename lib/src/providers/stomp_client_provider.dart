@@ -15,10 +15,10 @@ ChanneledStompClient channeledStompClient(
   Map<String, String> headers = {};
 
   if (authorized) {
-    final authUser = ref.watch(authUserProvider);
+    final accessToken = ref.watch(accessTokenStateProvider);
 
     headers = {
-      HttpHeaders.authorizationHeader: authUser.value?.accessToken ?? '',
+      HttpHeaders.authorizationHeader: accessToken.value ?? '',
     };
   }
 

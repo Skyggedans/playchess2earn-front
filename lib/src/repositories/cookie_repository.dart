@@ -1,33 +1,37 @@
 import 'package:cookie_jar/cookie_jar.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:playchess2earn/src/providers/providers.dart';
 
 class CookieRepository implements Storage {
-  CookieRepository(this.sharedPrefs);
+  CookieRepository(this.ref);
 
-  final SharedPreferences sharedPrefs;
+  final Ref ref;
+
+  FlutterSecureStorage get _secureStorage => ref.read(secureStorageProvider);
 
   @override
   Future<void> init(bool persistSession, bool ignoreExpires) async {}
 
   @override
   Future<String?> read(String key) async {
-    return sharedPrefs.getString('cookie.$key');
+    return _secureStorage.read(key: 'cookie.$key');
   }
 
   @override
   Future<void> write(String key, String value) async {
-    await sharedPrefs.setString('cookie.$key', value);
+    await _secureStorage.write(key: 'cookie.$key', value: value);
   }
 
   @override
   Future<void> delete(String key) async {
-    await sharedPrefs.remove('cookie.$key');
+    await _secureStorage.delete(key: 'cookie.$key');
   }
 
   @override
   Future<void> deleteAll(List<String> keys) async {
     final futures =
-        keys.map((key) => sharedPrefs.remove('cookie.$key')).toList();
+        keys.map((key) => _secureStorage.delete(key: 'cookie.$key')).toList();
 
     await Future.wait(futures);
   }

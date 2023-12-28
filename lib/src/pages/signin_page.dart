@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart' hide NavigatorDtx;
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_signin_button/button_list.dart';
 import 'package:flutter_signin_button/button_view.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
+import 'package:playchess2earn/src/utils/utils.dart';
 
 class SigninPage extends StatelessWidget {
   const SigninPage({Key? key}) : super(key: key);
@@ -21,7 +27,6 @@ class SignInDialog extends StatelessWidget {
     return const Dialog(
       elevation: 0.0,
       child: SizedBox(
-        height: 450,
         width: 300,
         child: _SignInInner(),
       ),
@@ -29,92 +34,109 @@ class SignInDialog extends StatelessWidget {
   }
 }
 
-class _SignInInner extends ConsumerWidget {
+class _SignInInner extends HookConsumerWidget {
+  // ignore: unused_element
   const _SignInInner({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userNameController = useTextEditingController();
+    final passwordController = useTextEditingController();
+
     return Padding(
       padding: const EdgeInsets.all(20.0),
-      child: Flex(
-        direction: Axis.vertical,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Sign in to your account',
-            style: TextStyle(
-              fontSize: 20,
+          Text(
+            context.l10n.signIn_title,
+            style: context.titleMediumTextStyle,
+          ),
+          SizedBox(
+            height: 150,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: SvgPicture.asset('assets/svg/deco3.svg'),
             ),
           ),
-          const Expanded(
-            child: SizedBox.expand(),
-          ),
-          const TextField(
+          TextField(
+            controller: userNameController,
             decoration: InputDecoration(
-              hintText: 'E-mail',
-              prefixIcon: Icon(Icons.email),
+              hintText: context.l10n.signIn_email,
+              prefixIcon: const Icon(Icons.email),
+              prefixIconConstraints: BoxConstraints.tight(
+                const Size.square(30),
+              ),
             ),
           ),
-          const SizedBox(
-            height: 10,
-          ),
-          const TextField(
+          const Spacer10(),
+          TextField(
+            controller: passwordController,
             decoration: InputDecoration(
-              hintText: 'Password',
-              prefixIcon: Icon(Icons.password),
+              hintText: context.l10n.signIn_password,
+              prefixIcon: const Icon(Icons.password),
+              prefixIconConstraints: BoxConstraints.tight(
+                const Size.square(30),
+              ),
             ),
             obscureText: true,
           ),
-          const SizedBox(
-            height: 10,
+          const Spacer10(),
+          FilledButton(
+            onPressed: () async {
+              final userName = userNameController.text.trim();
+              final password = passwordController.text.trim();
+              final authController = ref.read(authControllerProvider.notifier);
+
+              if (userName.isNotEmpty && password.isNotEmpty) {
+                await authController.signInWithPassword(userName, password);
+
+                if (context.mounted) {
+                  context.pop();
+                }
+              }
+            },
+            child: Text(context.l10n.signIn_signIn),
           ),
-          const Text('OR'),
-          const SizedBox(
-            height: 10,
-          ),
+          const Spacer10(),
+          Text(context.l10n.signIn_or),
+          const Spacer10(),
           SignInButton(
             Buttons.Google,
             onPressed: () async {
-              try {
-                await ref.read(authControllerProvider.notifier).signInGoogle();
+              await ref.read(authControllerProvider.notifier).signInGoogle();
 
-                if (context.mounted) Navigator.pop(context);
-              } catch (error) {
-                print(error);
+              if (context.mounted) {
+                context.pop();
               }
             },
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const Spacer10(),
           SignInButton(
             Buttons.Facebook,
             onPressed: () {},
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const Spacer10(),
           SignInButton(
             Buttons.Microsoft,
             onPressed: () {},
           ),
-          const SizedBox(
-            height: 10,
-          ),
-          const Row(
+          const Spacer10(),
+          Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('Don\'t have an account?'),
-              SizedBox(
-                width: 10,
-              ),
-              InkWell(
+              Text(context.l10n.signIn_noAccount),
+              const Spacer10(),
+              TextButton(
+                onPressed: () {
+                  context.go('/signup');
+                },
                 child: Text(
-                  'Sign up',
-                  style: TextStyle(
+                  context.l10n.signIn_signUp,
+                  style: const TextStyle(
                     color: Colors.blue,
                   ),
                 ),
-                // onTap: () {},
               )
             ],
           ),

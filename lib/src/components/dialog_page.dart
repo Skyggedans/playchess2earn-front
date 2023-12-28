@@ -35,4 +35,9 @@ class DialogPage<T> extends Page<T> {
         useSafeArea: useSafeArea,
         themes: themes,
       );
+
+  @override
+  bool canUpdate(Page<dynamic> other) {
+    return false;
+  }
 }

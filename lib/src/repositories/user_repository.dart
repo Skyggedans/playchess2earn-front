@@ -15,6 +15,8 @@ class UserRepository {
   final _cancelToken = CancelToken();
 
   RestClient get restClient => ref.read(restClientProvider(authorized: false));
+  RestClient get restClientAuthorized =>
+      ref.read(restClientProvider(authorized: true));
 
   Future<User> getById(int id) async {
     final userModel = await restClient.getUserById(
@@ -27,7 +29,7 @@ class UserRepository {
 
   Future<User> getCurrent() async {
     final userModel =
-        await restClient.getCurrentUser(cancelToken: _cancelToken);
+        await restClientAuthorized.getCurrentUser(cancelToken: _cancelToken);
 
     return User.fromModel(userModel);
   }
@@ -38,7 +40,7 @@ class UserRepository {
     required String password,
   }) async {
     await restClient.createUser(
-      user: CreateUserModel(
+      request: CreateUserRequest(
         email: email,
         nickname: nickname,
         password: password,
@@ -55,7 +57,7 @@ class UserRepository {
     required String lastName,
   }) async {
     await restClient.updateUser(
-      user: UpdateUserModel(
+      request: UpdateUserRequest(
         nickname: nickname,
         country: country,
         bio: bio,
@@ -86,7 +88,7 @@ class UserRepository {
 
   Future<void> changePassword(String password) async {
     await restClient.changePassword(
-      passwordChange: ChangePasswordModel(password: password),
+      request: ChangePasswordRequest(password: password),
       cancelToken: _cancelToken,
     );
   }

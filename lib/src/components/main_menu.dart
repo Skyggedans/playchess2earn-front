@@ -48,65 +48,50 @@ class MainMenu extends StatelessWidget {
         const SizedBox(
           width: 100,
         ),
-        _LoggedInUserButton(),
+        _SignedInUserButton(),
       ],
     );
   }
 }
 
-class _LoggedInUserButton extends ConsumerWidget {
-  void _showPopup(
-    BuildContext context,
-    void Function() onSignOut,
-  ) async {
+class _SignedInUserButton extends ConsumerWidget {
+  void _showPopup(BuildContext context, WidgetRef ref) async {
+    final router = ref.watch(routerProvider);
     final renderBox = context.findRenderObject() as RenderBox;
     final offset = renderBox.localToGlobal(Offset.zero);
     final left = offset.dx;
-    final top = offset.dy + renderBox.size.height;
     final right = left + renderBox.size.width;
 
     await showMenu<int>(
       color: context.colorScheme.secondary,
-      context: context,
+      context: router.configuration.navigatorKey.currentContext ?? context,
       shape: const BeveledRectangleBorder(),
+      useRootNavigator: true,
       position: RelativeRect.fromLTRB(
         left,
-        top,
+        0,
         right,
-        0.0,
+        0,
       ),
       items: [
         PopupMenuItem<int>(
           value: 0,
           height: 20,
-          onTap: onSignOut,
-          child: const Row(
+          onTap: () {
+            final authController = ref.read(authControllerProvider.notifier);
+
+            authController.signOut();
+          },
+          child: Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.logout,
                 size: 20,
               ),
-              SizedBox(
+              const SizedBox(
                 width: 10,
               ),
-              Text('Sign out'),
-            ],
-          ),
-        ),
-        PopupMenuItem<int>(
-          value: 0,
-          height: 20,
-          onTap: onSignOut,
-          child: const Row(
-            children: [
-              Icon(
-                Icons.logout,
-                size: 20,
-              ),
-              SizedBox(
-                width: 10,
-              ),
-              Text('Settings'),
+              Text(context.l10n.mainMenu_signOut),
             ],
           ),
         ),
@@ -116,8 +101,7 @@ class _LoggedInUserButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUser = ref.watch(authUserProvider);
-    final authController = ref.watch(authControllerProvider.notifier);
+    final authUser = ref.watch(authControllerProvider);
 
     return switch (authUser) {
       AsyncData(:final value) => value != null
@@ -129,19 +113,19 @@ class _LoggedInUserButton extends ConsumerWidget {
                     child: SizedBox(
                       height: 30,
                       width: 30,
-                      child: value.photoUrl != null
-                          ? Image.network(value.photoUrl!)
+                      child: value.avatarUrl != null
+                          ? Image.network(value.avatarUrl!)
                           : const Icon(Icons.person),
                     ),
                   ),
                   const SizedBox(
                     width: 10,
                   ),
-                  Text(value.nickname ?? ''),
+                  Text(value.nickname),
                 ],
               ),
               onTap: () {
-                _showPopup(context, authController.signOut);
+                _showPopup(context, ref);
               },
             )
           : _SignInButton(),
@@ -158,8 +142,10 @@ class _SignInButton extends ConsumerWidget {
 
     return TextButton.icon(
       icon: const Icon(Icons.login),
-      label: const Text('Sign in'),
-      onPressed: () => router.go('/signin'),
+      label: Text(context.l10n.mainMenu_signIn),
+      onPressed: () {
+        router.go('/signin');
+      },
     );
   }
 }

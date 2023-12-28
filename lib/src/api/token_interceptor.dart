@@ -2,24 +2,71 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
 class TokenInterceptor extends Interceptor {
-  TokenInterceptor(this._ref);
+  TokenInterceptor(this.ref);
 
-  final Ref _ref;
+  final Ref ref;
+
+  final _dio = Dio(
+    BaseOptions(
+      baseUrl: AppConfig.baseurl,
+    ),
+  );
 
   @override
   Future onError(
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (err.response?.statusCode == 401) {
-      final authController = _ref.read(authControllerProvider.notifier);
-      final authRepo = _ref.read(authRepositoryProvider);
+    if (err.response?.statusCode == HttpStatus.unauthorized) {
+      final authController = ref.read(authControllerProvider.notifier);
+      final authRepo = ref.read(authRepositoryProvider);
+      final requestOptions = err.response?.requestOptions;
 
-      authController.signOut();
-      await authRepo.clearAccessToken();
+      if (requestOptions?.headers['Retry-Count'] == 1) {
+        authRepo.clearAllTokens();
+        authController.signOut();
+
+        super.onError(err, handler);
+      }
+
+      final accessToken = await authRepo.accessToken;
+      final refreshToken = await authRepo.refreshToken;
+
+      if (accessToken != null &&
+          refreshToken != null &&
+          !JwtDecoder.isExpired(refreshToken)) {
+        try {
+          final response = await _refreshToken(accessToken, refreshToken);
+
+          await authRepo.setAccessToken(response.accessToken);
+          await authRepo.setRefreshToken(response.refreshToken);
+
+          requestOptions?.headers['Retry-Count'] = 1;
+
+          handler.resolve(await _retryWithToken(
+            requestOptions!,
+            response.accessToken,
+          ));
+        } on DioException catch (err) {
+          await authRepo.clearAllTokens();
+          authController.signOut();
+
+          super.onError(err, handler);
+        }
+
+        return;
+      } else {
+        await authRepo.clearAllTokens();
+        authController.signOut();
+
+        super.onError(err, handler);
+      }
     }
 
     super.onError(err, handler);
@@ -30,11 +77,45 @@ class TokenInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final authRepo = _ref.read(authRepositoryProvider);
+    final authRepo = ref.read(authRepositoryProvider);
     final accessToken = await authRepo.accessToken;
 
     options.headers[HttpHeaders.authorizationHeader] = 'Bearer $accessToken';
 
     super.onRequest(options, handler);
+  }
+
+  Future<RefreshTokenResponse> _refreshToken(
+    String accessToken,
+    String refreshToken,
+  ) async {
+    final response = await _dio.get(
+      '/auth/token',
+      data: {
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      },
+    );
+
+    return RefreshTokenResponse.fromJson(response.data);
+  }
+
+  Future<Response<dynamic>> _retryWithToken(
+    RequestOptions requestOptions,
+    String token,
+  ) async {
+    final options = Options(
+      method: requestOptions.method,
+      headers: {
+        HttpHeaders.authorizationHeader: 'Bearer $token',
+      },
+    );
+
+    return _dio.request<dynamic>(
+      requestOptions.path,
+      data: requestOptions.data,
+      queryParameters: requestOptions.queryParameters,
+      options: options,
+    );
   }
 }

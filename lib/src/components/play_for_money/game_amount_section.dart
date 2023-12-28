@@ -62,7 +62,7 @@ class GameAmountSection extends HookWidget {
                   ),
                   keyboardType: TextInputType.number,
                   inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.allow(RegExp('[0-9.]'))
+                    FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
                   ],
                   onChanged: (value) {
                     amount.value = Money.parse(value, code: 'USDT');

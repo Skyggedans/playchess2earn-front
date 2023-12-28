@@ -18,7 +18,7 @@ final _gameTypes = [
   GameType.racingKings
 ];
 
-class GameTypeButtonBar extends StatefulWidget {
+class GameTypeButtonBar extends StatelessWidget {
   const GameTypeButtonBar({
     super.key,
     required this.onChanged,
@@ -26,11 +26,6 @@ class GameTypeButtonBar extends StatefulWidget {
 
   final void Function(GameType gameType) onChanged;
 
-  @override
-  State<GameTypeButtonBar> createState() => _GameTypeButtonBarState();
-}
-
-class _GameTypeButtonBarState extends State<GameTypeButtonBar> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -73,7 +68,7 @@ class _GameTypeButtonBarState extends State<GameTypeButtonBar> {
             )
             .toList(),
         onTap: (index) {
-          widget.onChanged(_gameTypes[index]);
+          onChanged(_gameTypes[index]);
         },
       ),
     );

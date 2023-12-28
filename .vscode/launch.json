@@ -6,7 +6,7 @@
             "request": "launch",
             "type": "dart",
             "toolArgs": [
-                "--dart-define-from-file=config.json"
+                "--dart-define-from-file", "config.json"
             ],
             "args": [
                 "-d",
@@ -20,7 +20,7 @@
             "request": "launch",
             "type": "dart",
             "toolArgs": [
-                "--dart-define-from-file=config.json"
+                "--dart-define-from-file", "config.json"
             ],
             "args": [
                 "-d",

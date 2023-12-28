@@ -10,7 +10,7 @@ const _gameSides = [
   GameSide.black,
 ];
 
-class GameSideButtonBar extends StatefulWidget {
+class GameSideButtonBar extends StatelessWidget {
   const GameSideButtonBar({
     super.key,
     required this.onChanged,
@@ -18,11 +18,6 @@ class GameSideButtonBar extends StatefulWidget {
 
   final void Function(GameSide gameSide) onChanged;
 
-  @override
-  State<GameSideButtonBar> createState() => _GameSideButtonBarState();
-}
-
-class _GameSideButtonBarState extends State<GameSideButtonBar> {
   @override
   Widget build(BuildContext context) {
     // buttonMargin * 2 * (button count - 1)
@@ -60,7 +55,7 @@ class _GameSideButtonBarState extends State<GameSideButtonBar> {
                 )
                 .toList(),
             onTap: (index) {
-              widget.onChanged(_gameSides[index]);
+              onChanged(_gameSides[index]);
             },
           );
         },

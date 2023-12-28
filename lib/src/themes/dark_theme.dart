@@ -109,11 +109,25 @@ final darkTheme = ThemeData(
   ),
   iconTheme: IconThemeData(
     color: _primarySwatch,
-    size: 20,
+    size: 18,
   ),
   inputDecorationTheme: InputDecorationTheme(
-    contentPadding: const EdgeInsets.all(6),
-    constraints: const BoxConstraints(maxHeight: 30),
+    contentPadding: const EdgeInsets.all(10),
+    constraints: const BoxConstraints(
+      minHeight: 30,
+    ),
+    errorBorder: const OutlineInputBorder(
+      borderSide: BorderSide(
+        color: _errorColor,
+        width: 1,
+      ),
+    ),
+    focusedErrorBorder: const OutlineInputBorder(
+      borderSide: BorderSide(
+        color: _errorColor,
+        width: 1,
+      ),
+    ),
     fillColor: _primarySwatch.shade700,
     filled: true,
     focusColor: _primarySwatch.shade900,
@@ -123,10 +137,16 @@ final darkTheme = ThemeData(
       fontWeight: FontWeight.w400,
     ),
     hoverColor: _primarySwatch.shade900,
+    isDense: true,
     prefixIconColor: _backgroundColor,
     suffixIconColor: _backgroundColor,
     enabledBorder: const OutlineInputBorder(
       borderSide: BorderSide.none,
+    ),
+    errorStyle: const TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w400,
+      height: 0.8,
     ),
     outlineBorder: BorderSide(
       color: _primarySwatch.shade100,
@@ -251,7 +271,7 @@ final darkTheme = ThemeData(
       color: _primarySwatch.shade700,
     ),
     bodyLarge: GoogleFonts.lato(
-      fontSize: 16,
+      fontSize: 14,
       color: _backgroundSwatch.shade700,
     ),
     bodyMedium: GoogleFonts.lato(

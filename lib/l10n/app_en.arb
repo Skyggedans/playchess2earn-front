@@ -1,4 +1,6 @@
 {
+    "ok": "OK",
+    "cancel": "Cancel",
     "appTitle": "PlayChess2Earn",
     "welcomeMessage": "Hi {name}. Let's play and win money!",
     "@welcomeMessage": {
@@ -43,6 +45,35 @@
     "mainMenu_watch": "Watch",
     "mainMenu_community": "Community",
     "mainMenu_more": "More",
+    "mainMenu_signIn": "Sign in",
+    "mainMenu_signOut": "Sign out",
+    "signIn_title": "Sign in to account",
+    "signIn_email": "E-mail",
+    "signIn_password": "Password",
+    "signIn_or": "OR",
+    "signIn_signIn": "Sign in",
+    "signIn_noAccount": "Don't have an account?",
+    "signIn_signUp": "Sign up",
+    "signUp_title": "Sign up to PlayChess2Earn",
+    "signUp_userName": "Name",
+    "signUp_email": "E-mail",
+    "signUp_password": "Password",
+    "signUp_confirmPassword": "Confirm password",
+    "signUp_signUp": "Sign up",
+    "signUp_terms": "Terms of Service",
+    "signUp_invalidUserNameLength": "Name should be 5-16 charactes long",
+    "signUp_invalidEmail": "Email should contain @ character",
+    "signUp_passwordTooShort": "Password should be at least 5 charactes long",
+    "signUp_passwordsDontMatch": "Passwords don't match",
+    "signUp_congrats": "Congratulations!",
+    "signUp_emailSent": "You have successfully registered to PlayChess2Earn!\nConfirmation E-mail has been sent to {email}",
+    "@signUp_emailSent": {
+        "placeholders": {
+            "email": {
+                "type": "String"
+            }
+        }
+    },
     "balanceCard_yourBalance": "Your balance",
     "balanceCard_addFunds": "Add funds",
     "balanceCard_frozenAmount": "Frozen {amount}",

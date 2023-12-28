@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
@@ -51,7 +52,7 @@ class OpponentRatingSection extends StatelessWidget {
   }
 }
 
-class _RatingRangeSlider extends StatefulWidget {
+class _RatingRangeSlider extends HookWidget {
   const _RatingRangeSlider({
     super.key,
     required this.rating,
@@ -62,15 +63,10 @@ class _RatingRangeSlider extends StatefulWidget {
   final void Function((int, int) ratingRange) onChanged;
 
   @override
-  State<_RatingRangeSlider> createState() => _RatingRangeSliderState();
-}
-
-class _RatingRangeSliderState extends State<_RatingRangeSlider> {
-  int _leftValue = 0;
-  int _rightValue = 0;
-
-  @override
   Widget build(BuildContext context) {
+    final left = useState(0);
+    final right = useState(0);
+
     const bigLine = FlutterSliderSizedBox(
       height: 1,
       width: 1,
@@ -112,7 +108,7 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
             min: 0,
             max: 750,
             rtl: true,
-            values: [_leftValue.toDouble()],
+            values: [left.value.toDouble()],
             handlerHeight: 44,
             handlerWidth: 2,
             decoration: const BoxDecoration(
@@ -148,10 +144,8 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
               ),
             ),
             onDragCompleted: (handlerIndex, lowerValue, upperValue) {
-              setState(() {
-                _leftValue = lowerValue.toInt();
-                widget.onChanged((-_leftValue, _rightValue));
-              });
+              left.value = lowerValue.toInt();
+              onChanged((-left.value, right.value));
             },
             tooltip: FlutterSliderTooltip(
               alwaysShowTooltip: true,
@@ -180,7 +174,7 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
           ),
           child: Column(
             children: [
-              Text(widget.rating.toString()),
+              Text(rating.toString()),
               Container(
                 height: 34,
                 width: 50,
@@ -197,7 +191,7 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
           child: FlutterSlider(
             max: 750,
             min: 0,
-            values: [_rightValue.toDouble()],
+            values: [right.value.toDouble()],
             handlerHeight: 44,
             handlerWidth: 2,
             decoration: const BoxDecoration(
@@ -230,10 +224,8 @@ class _RatingRangeSliderState extends State<_RatingRangeSlider> {
               ),
             ),
             onDragCompleted: (handlerIndex, lowerValue, upperValue) {
-              setState(() {
-                _rightValue = lowerValue.toInt();
-                widget.onChanged((-_leftValue, _rightValue));
-              });
+              right.value = lowerValue.toInt();
+              onChanged((-left.value, right.value));
             },
             tooltip: FlutterSliderTooltip(
               alwaysShowTooltip: true,

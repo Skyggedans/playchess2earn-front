@@ -1,0 +1,211 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart' hide NavigatorDtx;
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/providers/providers.dart';
+import 'package:playchess2earn/src/utils/utils.dart';
+
+class SignUpPage extends StatelessWidget {
+  const SignUpPage({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return _SignUpInner();
+  }
+}
+
+class SignUpDialog extends StatelessWidget {
+  const SignUpDialog({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      elevation: 0.0,
+      child: SizedBox(
+        width: 350,
+        child: _SignUpInner(),
+      ),
+    );
+  }
+}
+
+class _SignUpInner extends HookConsumerWidget {
+  // ignore: unused_element
+  _SignUpInner({super.key});
+
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final userNameController = useTextEditingController();
+    final emailController = useTextEditingController();
+    final passwordController = useTextEditingController();
+    final confirmPasswordController = useTextEditingController();
+    final isSignUpComplete = useState(false);
+
+    return Padding(
+      padding: const EdgeInsets.all(20.0),
+      child: !isSignUpComplete.value
+          ? Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    context.l10n.signUp_title,
+                    style: context.titleMediumTextStyle,
+                  ),
+                  SizedBox(
+                    height: 150,
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: SvgPicture.asset('assets/svg/deco3.svg'),
+                    ),
+                  ),
+                  TextFormField(
+                    controller: userNameController,
+                    decoration: InputDecoration(
+                      hintText: context.l10n.signUp_userName,
+                      prefixIcon: const Icon(Icons.person),
+                      prefixIconConstraints: BoxConstraints.tight(
+                        const Size.square(30),
+                      ),
+                    ),
+                    keyboardType: TextInputType.name,
+                    validator: (text) {
+                      if (text == null || text.length < 5 || text.length > 16) {
+                        return context.l10n.signUp_invalidUserNameLength;
+                      }
+
+                      return null;
+                    },
+                  ),
+                  const Spacer10(),
+                  TextFormField(
+                    controller: emailController,
+                    decoration: InputDecoration(
+                      hintText: context.l10n.signUp_email,
+                      prefixIcon: const Icon(Icons.email),
+                      prefixIconConstraints: BoxConstraints.tight(
+                        const Size.square(30),
+                      ),
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (text) {
+                      if (text == null || text.isEmpty || !text.contains('@')) {
+                        return context.l10n.signUp_invalidEmail;
+                      }
+
+                      return null;
+                    },
+                  ),
+                  const Spacer10(),
+                  TextFormField(
+                    controller: passwordController,
+                    decoration: InputDecoration(
+                      hintText: context.l10n.signUp_password,
+                      prefixIcon: const Icon(Icons.password),
+                      prefixIconConstraints: BoxConstraints.tight(
+                        const Size.square(30),
+                      ),
+                    ),
+                    obscureText: true,
+                    validator: (text) {
+                      if (text == null || text.length < 5) {
+                        return context.l10n.signUp_passwordTooShort;
+                      }
+
+                      return null;
+                    },
+                  ),
+                  const Spacer10(),
+                  TextFormField(
+                    controller: confirmPasswordController,
+                    decoration: InputDecoration(
+                      hintText: context.l10n.signUp_confirmPassword,
+                      prefixIcon: const Icon(Icons.password),
+                      prefixIconConstraints: BoxConstraints.tight(
+                        const Size.square(30),
+                      ),
+                    ),
+                    obscureText: true,
+                    validator: (text) {
+                      if (text != passwordController.text) {
+                        return context.l10n.signUp_passwordsDontMatch;
+                      }
+
+                      return null;
+                    },
+                  ),
+                  const Spacer10(),
+                  FilledButton(
+                    onPressed: () async {
+                      final userName = userNameController.text.trim();
+                      final email = emailController.text.trim();
+                      final password = passwordController.text.trim();
+
+                      if (_formKey.currentState!.validate()) {
+                        final authController =
+                            ref.read(authControllerProvider.notifier);
+
+                        final result = await authController.signUp(
+                            userName, email, password);
+
+                        isSignUpComplete.value = !result.hasError;
+                      }
+                    },
+                    child: Text(context.l10n.signUp_signUp),
+                  ),
+                  const Spacer10(),
+                  TextButton(
+                    onPressed: () {
+                      context.go('/terms');
+                    },
+                    child: Text(
+                      context.l10n.signUp_terms,
+                      style: const TextStyle(
+                        color: Colors.blue,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : SizedBox(
+              height: 300,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    context.l10n.signUp_congrats,
+                    style: context.titleMediumTextStyle,
+                  ),
+                  SizedBox(
+                    height: 150,
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: SvgPicture.asset('assets/svg/deco3.svg'),
+                    ),
+                  ),
+                  Text(
+                    context.l10n.signUp_emailSent(emailController.text.trim()),
+                    textAlign: TextAlign.center,
+                  ),
+                  const Spacer(),
+                  FilledButton(
+                    onPressed: () async {
+                      if (context.mounted) {
+                        context.replace('/signin');
+                      }
+                    },
+                    child: Text(context.l10n.ok),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
