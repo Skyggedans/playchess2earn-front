@@ -6,5 +6,6 @@ export 'main_menu.dart';
 export 'mini_switch.dart';
 export 'mini_toggle_buttons.dart';
 export 'rounded_toggle_buttons.dart';
+export 'shakeable_dialog.dart';
 export 'spacers.dart';
 export 'toggle_button_bar.dart';

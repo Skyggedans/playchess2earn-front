@@ -1,25 +1,31 @@
-import 'package:playchess2earn/src/entities/entities.dart';
-import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/repositories/repositories.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'access_token_state_provider.g.dart';
 
 @riverpod
-class AccessTokenState extends _$AccessTokenState {
-  AuthRepository get _authRepository => ref.read(authRepositoryProvider);
+TokenRepository tokenRepository(TokenRepositoryRef ref) {
+  return TokenRepository(ref);
+}
 
-  Future<void> persistTokens(AuthTokens tokens) async {
+@riverpod
+class AccessTokenState extends _$AccessTokenState {
+  TokenRepository get _tokenRepository => ref.read(tokenRepositoryProvider);
+
+  Future<void> persistTokens(
+    String accessToken, {
+    String? refreshToken,
+  }) async {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(() async {
-      await _authRepository.setAccessToken(tokens.accessToken);
+      await _tokenRepository.setAccessToken(accessToken);
 
-      if (tokens.refreshToken != null) {
-        await _authRepository.setRefreshToken(tokens.refreshToken!);
+      if (refreshToken != null) {
+        await _tokenRepository.setRefreshToken(refreshToken);
       }
 
-      return tokens.accessToken;
+      return accessToken;
     });
   }
 
@@ -27,7 +33,7 @@ class AccessTokenState extends _$AccessTokenState {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(() async {
-      await _authRepository.clearAllTokens();
+      await _tokenRepository.clearAllTokens();
 
       return null;
     });
@@ -35,6 +41,6 @@ class AccessTokenState extends _$AccessTokenState {
 
   @override
   FutureOr<String?> build() {
-    return _authRepository.accessToken;
+    return _tokenRepository.accessToken;
   }
 }

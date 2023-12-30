@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
@@ -12,20 +10,19 @@ ChanneledStompClient channeledStompClient(
   ChanneledStompClientRef ref, {
   bool authorized = false,
 }) {
-  Map<String, String> headers = {};
+  final Map<String, dynamic> queryParams = {};
 
   if (authorized) {
-    final accessToken = ref.watch(accessTokenStateProvider);
+    final accessToken = ref.watch(accessTokenStateProvider).value;
 
-    headers = {
-      HttpHeaders.authorizationHeader: accessToken.value ?? '',
-    };
+    assert(accessToken != null, 'No access token!');
+    queryParams['token'] = accessToken;
   }
 
-  final client = ChanneledStompClient(
-    AppConfig.websocketurl,
-    headers: headers,
-  );
+  final uri =
+      Uri.parse(AppConfig.websocketurl).replace(queryParameters: queryParams);
+
+  final client = ChanneledStompClient(uri.toString());
 
   ref.onDispose(() {
     client.dispose();

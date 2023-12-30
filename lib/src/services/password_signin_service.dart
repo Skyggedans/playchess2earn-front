@@ -16,7 +16,10 @@ class PasswordSignInService with TokenManager {
     try {
       final tokens = await _signInRepo.signIn(userName, password);
 
-      await persistTokens(tokens);
+      await persistTokens(
+        tokens.$1,
+        refreshToken: tokens.$2,
+      );
     } catch (error) {
       _log.warning('Unable to sign in: $error');
       await clearTokens();

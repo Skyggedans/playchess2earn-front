@@ -6,13 +6,16 @@
             "request": "launch",
             "type": "dart",
             "toolArgs": [
-                "--dart-define-from-file", "config.json"
+                "--dart-define-from-file", "config.json",
+                "--web-port=8081",
             ],
             "args": [
                 "-d",
                 "chrome",
                 "--web-renderer",
                 "html",
+                "--web-browser-flag",
+                "--disable-web-security",
             ]
         },
         {

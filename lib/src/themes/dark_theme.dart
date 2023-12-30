@@ -159,14 +159,21 @@ final darkTheme = ThemeData(
       ),
     ),
   ),
+  listTileTheme: const ListTileThemeData(
+    dense: true,
+    iconColor: _backgroundColor,
+    selectedColor: _backgroundColor,
+    selectedTileColor: _backgroundColor,
+    tileColor: _primaryColor,
+    textColor: _backgroundColor,
+  ),
   popupMenuTheme: PopupMenuThemeData(
-    color: _backgroundSwatch,
-    labelTextStyle: MaterialStatePropertyAll(
-      TextStyle(color: _backgroundSwatch),
-    ),
+    color: Colors.transparent,
+    labelTextStyle:
+        MaterialStatePropertyAll(TextStyle(color: _backgroundSwatch)),
     surfaceTintColor: _backgroundSwatch,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(14),
     ),
   ),
   segmentedButtonTheme: SegmentedButtonThemeData(

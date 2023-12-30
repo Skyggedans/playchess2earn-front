@@ -17,19 +17,17 @@ class SignUpPage extends StatelessWidget {
   }
 }
 
-class SignUpDialog extends StatelessWidget {
-  const SignUpDialog({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      elevation: 0.0,
-      child: SizedBox(
-        width: 350,
-        child: _SignUpInner(),
-      ),
-    );
-  }
+class SignUpDialog extends ShakeableDialog {
+  SignUpDialog({super.key})
+      : super(
+          child: Dialog(
+            elevation: 0.0,
+            child: SizedBox(
+              width: 350,
+              child: _SignUpInner(),
+            ),
+          ),
+        );
 }
 
 class _SignUpInner extends HookConsumerWidget {
@@ -155,6 +153,14 @@ class _SignUpInner extends HookConsumerWidget {
                             userName, email, password);
 
                         isSignUpComplete.value = !result.hasError;
+
+                        if (result.hasError) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            ShakeNotification().dispatch(context);
+                          });
+                        }
+                      } else {
+                        ShakeNotification().dispatch(context);
                       }
                     },
                     child: Text(context.l10n.signUp_signUp),

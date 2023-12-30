@@ -19,19 +19,17 @@ class SigninPage extends StatelessWidget {
   }
 }
 
-class SignInDialog extends StatelessWidget {
-  const SignInDialog({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Dialog(
-      elevation: 0.0,
-      child: SizedBox(
-        width: 300,
-        child: _SignInInner(),
-      ),
-    );
-  }
+class SignInDialog extends ShakeableDialog {
+  const SignInDialog({super.key})
+      : super(
+          child: const Dialog(
+            elevation: 0.0,
+            child: SizedBox(
+              width: 300,
+              child: _SignInInner(),
+            ),
+          ),
+        );
 }
 
 class _SignInInner extends HookConsumerWidget {
@@ -89,11 +87,22 @@ class _SignInInner extends HookConsumerWidget {
               final authController = ref.read(authControllerProvider.notifier);
 
               if (userName.isNotEmpty && password.isNotEmpty) {
-                await authController.signInWithPassword(userName, password);
+                final result =
+                    await authController.signInWithPassword(userName, password);
+
+                if (result.hasError) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    ShakeNotification().dispatch(context);
+                  });
+
+                  return;
+                }
 
                 if (context.mounted) {
                   context.pop();
                 }
+              } else {
+                ShakeNotification().dispatch(context);
               }
             },
             child: Text(context.l10n.signIn_signIn),

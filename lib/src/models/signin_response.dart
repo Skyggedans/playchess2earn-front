@@ -13,7 +13,7 @@ SignInResponse deserializeSignInResponse(Map<String, dynamic> json) =>
 class SignInResponse with _$SignInResponse {
   const factory SignInResponse({
     required String accessToken,
-    required String refreshToken,
+    String? refreshToken,
   }) = _SignInResponse;
 
   factory SignInResponse.fromJson(Map<String, dynamic> json) =>

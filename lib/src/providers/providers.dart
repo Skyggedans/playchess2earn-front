@@ -1,7 +1,6 @@
 export 'access_token_state_provider.dart';
 export 'api_provider.dart';
 export 'auth_controller_provider.dart';
-export 'auth_repository_provider.dart';
 export 'cookie_repository_provider.dart';
 export 'currencies_provider.dart';
 export 'google_signin_provider.dart';
@@ -9,7 +8,6 @@ export 'lobby_repository_provider.dart';
 export 'password_signin_provider.dart';
 export 'router_provider.dart';
 export 'secure_storage_provider.dart';
-export 'signin_repository_provider.dart';
 export 'stomp_client_provider.dart';
 export 'theme_data_provider.dart';
 export 'user_repository_provider.dart';

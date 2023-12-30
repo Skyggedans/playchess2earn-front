@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<title>Authentication complete</title>
+<p>Authentication is complete. If this does not happen automatically, please
+close the window.
+<script>
+  function postAuthenticationMessage() {
+    const params = new URLSearchParams(document.location.search);
+    const accessToken = params.get("accessToken");
+    const refreshToken = params.get("refreshToken");
+    const tokenJson = JSON.stringify({accessToken, refreshToken});
+
+    const message = {
+      'flutter-web-auth-2': tokenJson
+    };
+
+    if (window.opener) {
+      window.opener.postMessage(message, window.location.origin);
+      window.close();
+    } else if (window.parent && window.parent !== window) {
+      window.parent.postMessage(message, window.location.origin);
+    } else {
+      localStorage.setItem('flutter-web-auth-2', tokenJson);
+      window.close();
+    }
+  }
+
+  postAuthenticationMessage();
+</script>

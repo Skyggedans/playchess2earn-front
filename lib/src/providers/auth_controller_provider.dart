@@ -61,12 +61,18 @@ class AuthController extends _$AuthController {
 
   @override
   FutureOr<User?> build() async {
+    final tokenRepo = ref.watch(tokenRepositoryProvider);
     final userRepo = ref.watch(userRepositoryProvider);
+    final maybeAuthenticated = (await tokenRepo.accessToken) != null;
 
-    try {
-      return await userRepo.getCurrent();
-    } catch (error) {
-      return null;
+    if (maybeAuthenticated) {
+      try {
+        return await userRepo.getCurrent();
+      } catch (error) {
+        return null;
+      }
     }
+
+    return null;
   }
 }

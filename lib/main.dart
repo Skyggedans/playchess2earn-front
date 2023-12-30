@@ -26,7 +26,9 @@ void main() async {
       observers: [
         AppObserver(),
       ],
-      child: const ChessApp(),
+      child: const _EagerInitialization(
+        child: ChessApp(),
+      ),
     ),
   );
 }
@@ -67,5 +69,20 @@ class ChessApp extends ConsumerWidget {
         );
       },
     );
+  }
+}
+
+class _EagerInitialization extends ConsumerWidget {
+  const _EagerInitialization({
+    required this.child,
+  });
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(currenciesProvider);
+
+    return child;
   }
 }

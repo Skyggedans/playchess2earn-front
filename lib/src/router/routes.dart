@@ -52,7 +52,7 @@ class SignUpRoute extends GoRouteData {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return DialogPage(
-      builder: (_) => const SignUpDialog(),
+      builder: (_) => SignUpDialog(),
     );
   }
 }

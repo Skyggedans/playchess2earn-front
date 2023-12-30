@@ -1,9 +1,10 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:playchess2earn/src/utils/context_extension.dart';
 
-class ToggleButtonBar extends StatefulWidget {
+class ToggleButtonBar extends HookWidget {
   const ToggleButtonBar({
     super.key,
     this.selectedIndex,
@@ -20,31 +21,18 @@ class ToggleButtonBar extends StatefulWidget {
   final Size? toggleSize;
 
   @override
-  State<ToggleButtonBar> createState() => _ToggleButtonBarState();
-}
-
-class _ToggleButtonBarState extends State<ToggleButtonBar> {
-  int? _selectedIndex;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _selectedIndex = widget.selectedIndex;
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final selected = useState(selectedIndex);
     const defaultSize = Size(40, 40);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final toggleWidth = (constraints.maxWidth / widget.children.length) -
-            ((widget.children.length - 1) * widget.gap);
+        final toggleWidth = (constraints.maxWidth / children.length) -
+            ((children.length - 1) * gap);
 
         final buttonConstraints = BoxConstraints(
-          minHeight: widget.toggleSize?.height ?? defaultSize.height,
-          minWidth: widget.toggleSize?.width ?? toggleWidth,
+          minHeight: toggleSize?.height ?? defaultSize.height,
+          minWidth: toggleSize?.width ?? toggleWidth,
         );
 
         return ToggleButtons(
@@ -54,27 +42,26 @@ class _ToggleButtonBarState extends State<ToggleButtonBar> {
           fillColor: Colors.transparent,
           hoverColor: Colors.transparent,
           isSelected: List.generate(
-            widget.children.length,
-            (index) => index == _selectedIndex,
+            children.length,
+            (index) => index == selected.value,
           ),
           renderBorder: false,
           splashColor: Colors.transparent,
-          children: widget.children
+          children: children
               .mapIndexed(
                 (int index, Widget child) => _ButtonContainer(
-                  widget: widget,
+                  widget: this,
                   constraints: buttonConstraints,
-                  selected: index == _selectedIndex,
+                  selected: index == selected.value,
                   isFirst: index == 0,
-                  isLast: index == widget.children.length - 1,
+                  isLast: index == children.length - 1,
                   child: child,
                 ),
               )
               .toList(),
           onPressed: (int index) {
-            setState(() {
-              _selectedIndex = index;
-            });
+            selected.value = index;
+            onChangeIndex(index);
           },
         );
       },
@@ -82,7 +69,7 @@ class _ToggleButtonBarState extends State<ToggleButtonBar> {
   }
 }
 
-class _ButtonContainer extends StatefulWidget {
+class _ButtonContainer extends HookWidget {
   const _ButtonContainer({
     super.key,
     required this.widget,
@@ -101,45 +88,35 @@ class _ButtonContainer extends StatefulWidget {
   final ToggleButtonBar widget;
 
   @override
-  State<_ButtonContainer> createState() => _ButtonContainerState();
-}
-
-class _ButtonContainerState extends State<_ButtonContainer> {
-  bool isHovered = false;
-
-  @override
   Widget build(BuildContext context) {
-    final halfGap = widget.widget.gap / 2;
+    final isHovered = useState(false);
+    final halfGap = widget.gap / 2;
 
     return MouseRegion(
       onEnter: (event) {
-        setState(() {
-          isHovered = true;
-        });
+        isHovered.value = true;
       },
       onExit: (event) {
-        setState(() {
-          isHovered = false;
-        });
+        isHovered.value = false;
       },
       child: Container(
-        constraints: widget.constraints,
+        constraints: constraints,
         margin: EdgeInsets.only(
-          left: widget.isFirst ? 0 : halfGap,
-          right: widget.isLast ? 0 : halfGap,
+          left: isFirst ? 0 : halfGap,
+          right: isLast ? 0 : halfGap,
         ),
         decoration: BoxDecoration(
           borderRadius: const BorderRadius.all(
             Radius.circular(4),
           ),
-          color: isHovered
+          color: isHovered.value
               ? context.toggleButtonsTheme.hoverColor
-              : (widget.selected
+              : (selected
                   ? context.toggleButtonsTheme.fillColor
                   : context.appColors.toggleColor),
         ),
         child: Center(
-          child: widget.child,
+          child: child,
         ),
       ),
     );

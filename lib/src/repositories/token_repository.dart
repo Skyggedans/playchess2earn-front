@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
-class AuthRepository {
-  AuthRepository(this.ref);
+class TokenRepository {
+  TokenRepository(this.ref);
 
   static const _accessTokenKey = 'accessToken';
   static const _refreshTokenKey = 'refreshToken';

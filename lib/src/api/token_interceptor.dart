@@ -25,18 +25,18 @@ class TokenInterceptor extends Interceptor {
   ) async {
     if (err.response?.statusCode == HttpStatus.unauthorized) {
       final authController = ref.read(authControllerProvider.notifier);
-      final authRepo = ref.read(authRepositoryProvider);
+      final tokenRepo = ref.read(tokenRepositoryProvider);
       final requestOptions = err.response?.requestOptions;
 
       if (requestOptions?.headers['Retry-Count'] == 1) {
-        authRepo.clearAllTokens();
+        tokenRepo.clearAllTokens();
         authController.signOut();
 
         super.onError(err, handler);
       }
 
-      final accessToken = await authRepo.accessToken;
-      final refreshToken = await authRepo.refreshToken;
+      final accessToken = await tokenRepo.accessToken;
+      final refreshToken = await tokenRepo.refreshToken;
 
       if (accessToken != null &&
           refreshToken != null &&
@@ -44,8 +44,8 @@ class TokenInterceptor extends Interceptor {
         try {
           final response = await _refreshToken(accessToken, refreshToken);
 
-          await authRepo.setAccessToken(response.accessToken);
-          await authRepo.setRefreshToken(response.refreshToken);
+          await tokenRepo.setAccessToken(response.accessToken);
+          await tokenRepo.setRefreshToken(response.refreshToken);
 
           requestOptions?.headers['Retry-Count'] = 1;
 
@@ -54,7 +54,7 @@ class TokenInterceptor extends Interceptor {
             response.accessToken,
           ));
         } on DioException catch (err) {
-          await authRepo.clearAllTokens();
+          await tokenRepo.clearAllTokens();
           authController.signOut();
 
           super.onError(err, handler);
@@ -62,7 +62,7 @@ class TokenInterceptor extends Interceptor {
 
         return;
       } else {
-        await authRepo.clearAllTokens();
+        await tokenRepo.clearAllTokens();
         authController.signOut();
 
         super.onError(err, handler);
@@ -77,8 +77,8 @@ class TokenInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final authRepo = ref.read(authRepositoryProvider);
-    final accessToken = await authRepo.accessToken;
+    final tokenRepo = ref.read(tokenRepositoryProvider);
+    final accessToken = await tokenRepo.accessToken;
 
     options.headers[HttpHeaders.authorizationHeader] = 'Bearer $accessToken';
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
+import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/utils/context_extension.dart';
 
 class MainMenu extends StatelessWidget {
@@ -63,7 +64,6 @@ class _SignedInUserButton extends ConsumerWidget {
     final right = left + renderBox.size.width;
 
     await showMenu<int>(
-      color: context.colorScheme.secondary,
       context: router.configuration.navigatorKey.currentContext ?? context,
       shape: const BeveledRectangleBorder(),
       useRootNavigator: true,
@@ -77,22 +77,27 @@ class _SignedInUserButton extends ConsumerWidget {
         PopupMenuItem<int>(
           value: 0,
           height: 20,
-          onTap: () {
-            final authController = ref.read(authControllerProvider.notifier);
+          padding: const EdgeInsets.all(0),
+          labelTextStyle:
+              MaterialStatePropertyAll(context.bodyMediumTextStyle!),
+          textStyle: context.bodyMediumTextStyle!,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 0,
+            ),
+            dense: true,
+            hoverColor: context.theme.appColors.primarySwatch.shade700,
+            leading: const Icon(
+              Icons.logout,
+            ),
+            title: Text(context.l10n.mainMenu_signOut),
+            onTap: () async {
+              final authController = ref.read(authControllerProvider.notifier);
 
-            authController.signOut();
-          },
-          child: Row(
-            children: [
-              const Icon(
-                Icons.logout,
-                size: 20,
-              ),
-              const SizedBox(
-                width: 10,
-              ),
-              Text(context.l10n.mainMenu_signOut),
-            ],
+              await authController.signOut();
+            },
+            visualDensity: const VisualDensity(vertical: -4),
           ),
         ),
       ],
