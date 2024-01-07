@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:collection/collection.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
+import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/repositories/repositories.dart';
 import 'package:playchess2earn/src/types/types.dart';
@@ -8,6 +11,21 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:stream_transform/stream_transform.dart';
 
 part 'lobby_controller_provider.g.dart';
+
+@riverpod
+Raw<Stream<Game>> lobbyGameUpdates(LobbyGameUpdatesRef ref) {
+  final lobbyChannel = ref.watch(lobbyChannelProvider);
+
+  return lobbyChannel.stream.map(
+    (frame) {
+      final gameModelJson = jsonDecode(frame.body!) as Map<String, dynamic>;
+      final gameModel = GameModel.fromJson(gameModelJson);
+      final game = gameModel.toEntity();
+
+      return game;
+    },
+  );
+}
 
 @riverpod
 class LobbyController extends _$LobbyController {
@@ -87,13 +105,13 @@ class LobbyController extends _$LobbyController {
 
   @override
   Stream<IList<Game>> build() {
-    final lobbyRepo = ref.watch(lobbyRepositoryProvider);
+    final lobbyGameUpdates = ref.watch(lobbyGameUpdatesProvider);
 
     final allGames = Stream.fromFuture(
-      lobbyRepo.getGamesByStatus(GameStatus.waiting),
+      _lobbyRepo.getGamesByStatus(GameStatus.waiting),
     );
 
-    return allGames.followedBy(lobbyRepo.gameUpdates.asyncMap(
+    return allGames.followedBy(lobbyGameUpdates.asyncMap(
       (update) async {
         final previousState = await future;
 

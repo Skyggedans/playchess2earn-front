@@ -10,7 +10,7 @@ class PasswordSignInService with TokenManager {
   @override
   final Ref ref;
 
-  final _log = Logger('PasswordSignInService');
+  static final _log = Logger('PasswordSignInService');
 
   Future<void> signIn(String userName, String password) async {
     try {
@@ -37,5 +37,6 @@ class PasswordSignInService with TokenManager {
   }
 
   SignInRepository get _signInRepo => ref.read(signInRepositoryProvider);
+
   UserRepository get _userRepo => ref.read(userRepositoryProvider);
 }

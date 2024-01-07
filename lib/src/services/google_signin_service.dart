@@ -12,7 +12,7 @@ class GoogleSignInService with TokenManager implements AuthProviderService {
   @override
   final Ref ref;
 
-  final _log = Logger('GoogleSignInService');
+  static final _log = Logger('GoogleSignInService');
 
   @override
   Future<void> signIn() async {

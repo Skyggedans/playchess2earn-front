@@ -15,6 +15,8 @@ ChanneledStompClient channeledStompClient(
   if (authorized) {
     final accessToken = ref.watch(accessTokenStateProvider);
 
+    assert(!accessToken.hasError, 'No access token');
+
     if (accessToken.hasValue) {
       queryParams['token'] = accessToken.value;
     }

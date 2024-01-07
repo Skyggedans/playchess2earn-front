@@ -90,8 +90,9 @@ class ChanneledStompClient {
     }
   }
 
+  static final _log = Logger('ChanneledStompClient');
+
   final List<StompClientChannel> _channels = [];
-  final _log = Logger('ChanneledStompClient');
   late final StompClient _plainClient;
   final Map<StompClientChannel, StompUnsubscribe> _subscribedChannels = {};
 

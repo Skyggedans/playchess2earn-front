@@ -1331,7 +1331,7 @@ packages:
     source: hosted
     version: "1.2.0"
   talker:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: talker
       sha256: "1e4351253560219859a8e757f5b8dbd266d5c289a50dd90d12da4f3041184392"

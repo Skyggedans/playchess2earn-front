@@ -115,4 +115,10 @@ abstract class RestClient {
   Future<void> cancelAllChallenges({
     @CancelRequest() CancelToken? cancelToken,
   });
+
+  @PUT('/lobby/commission')
+  Future<GameModel> setGameCommission({
+    @Body() required SetCommissionRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
 }

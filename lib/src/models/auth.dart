@@ -13,6 +13,9 @@ RefreshTokenResponse deserializeRefreshTokenResponse(
         Map<String, dynamic> json) =>
     RefreshTokenResponse.fromJson(json);
 
+SignInResponse deserializeSignInResponse(Map<String, dynamic> json) =>
+    SignInResponse.fromJson(json);
+
 @Freezed(
   copyWith: false,
   equal: false,
@@ -25,9 +28,6 @@ class SignInRequest with _$SignInRequest {
     required String password,
   }) = _SignInRequest;
 }
-
-SignInResponse deserializeSignInResponse(Map<String, dynamic> json) =>
-    SignInResponse.fromJson(json);
 
 @Freezed(
   copyWith: false,

@@ -30,7 +30,6 @@ class TokenInterceptor extends Interceptor {
       final requestOptions = err.response?.requestOptions;
 
       if (requestOptions?.headers['Retry-Count'] == 1) {
-        tokenRepo.clearAllTokens();
         authController.signOut();
 
         super.onError(err, handler);
@@ -55,19 +54,13 @@ class TokenInterceptor extends Interceptor {
             response.accessToken,
           ));
         } on DioException catch (err) {
-          await tokenRepo.clearAllTokens();
           authController.signOut();
-
-          super.onError(err, handler);
         }
-
-        return;
       } else {
-        await tokenRepo.clearAllTokens();
         authController.signOut();
-
-        super.onError(err, handler);
       }
+
+      return;
     }
 
     super.onError(err, handler);

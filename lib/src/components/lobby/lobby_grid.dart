@@ -29,9 +29,10 @@ class _LobbyGridState extends ConsumerState<LobbyGrid> {
           ),
         ),
       AsyncLoading() => const Text('loading'),
-      AsyncError(:final error, :final stackTrace) => Text(
-          error.toString(),
-        ),
+      // AsyncError(:final error, :final stackTrace) => Text(
+      //     error.toString(),
+      //   ),
+      AsyncError(:final error, :final stackTrace) => const SizedBox.shrink(),
       _ => const Text('else'),
     };
   }

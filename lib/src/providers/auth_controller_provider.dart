@@ -39,8 +39,10 @@ class AuthController extends _$AuthController {
   Future<AsyncValue<void>> signOut() async {
     state = const AsyncValue.data(null);
 
-    return AsyncValue.guard(() async =>
-        await ref.read(accessTokenStateProvider.notifier).clearTokens());
+    return AsyncValue.guard(
+      () async =>
+          await ref.read(accessTokenStateProvider.notifier).clearTokens(),
+    );
   }
 
   @override

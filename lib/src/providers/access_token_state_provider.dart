@@ -30,6 +30,13 @@ class AccessTokenState extends _$AccessTokenState {
   }
 
   Future<void> clearTokens() async {
+    final accessToken = await _tokenRepository.accessToken;
+    final refreshToken = await _tokenRepository.refreshToken;
+
+    if (accessToken == null || refreshToken == null) {
+      return;
+    }
+
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(() async {

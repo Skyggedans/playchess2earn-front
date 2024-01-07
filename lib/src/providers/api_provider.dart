@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/api/api.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:talker/talker.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 part 'api_provider.g.dart';
@@ -48,8 +49,22 @@ RestClient restClient(
   // }
 
   if (kDebugMode) {
+    final talker = Talker(
+      settings: TalkerSettings(
+        enabled: true,
+        useHistory: true,
+        maxHistoryItems: 100,
+        useConsoleLogs: true,
+      ),
+      logger: TalkerLogger(
+        output: (message) =>
+            message.split('\n').forEach((v) => stdout.writeln(v)),
+      ),
+    );
+
     dio.interceptors.add(
       TalkerDioLogger(
+        talker: talker,
         settings: const TalkerDioLoggerSettings(
           printRequestHeaders: true,
           printResponseHeaders: true,

@@ -1,3 +1,6 @@
+import 'dart:developer';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -12,10 +15,15 @@ void main() async {
   await initPlatformSpecifics();
 
   Logger.root.level = Level.ALL;
-  Logger.root.onRecord.listen((record) {
-    debugPrint(
-        '${record.level.name}: ${record.time}: [${record.loggerName}] ${record.message}');
-  });
+  // Logger.root.onRecord.listen((record) {
+  // log(
+  //   record.message,
+  //   name: record.loggerName,
+  //   time: record.time,
+  //   level: record.level.value,
+  // );
+  // stdout.writeln(record.message);
+  // });
 
   // await Firebase.initializeApp(
   //   options: DefaultFirebaseOptions.currentPlatform,

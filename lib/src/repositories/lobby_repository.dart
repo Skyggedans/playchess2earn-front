@@ -11,15 +11,9 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/types/types.dart';
 
 class LobbyRepository {
-  LobbyRepository(
-    this.ref, {
-    required this.stompChannel,
-  }) {
-    // ref.onDispose(() => _cancelToken.cancel());
-  }
+  LobbyRepository(this.ref);
 
   final Ref ref;
-  final StompClientChannel stompChannel;
 
   final _cancelToken = CancelToken();
 
@@ -27,18 +21,6 @@ class LobbyRepository {
 
   RestClient get restClientAuthorized =>
       ref.read(restClientProvider(authorized: true));
-
-  Stream<Game> get gameUpdates {
-    return stompChannel.stream.map(
-      (frame) {
-        final gameModelJson = jsonDecode(frame.body!) as Map<String, dynamic>;
-        final gameModel = GameModel.fromJson(gameModelJson);
-        final game = gameModel.toEntity();
-
-        return game;
-      },
-    );
-  }
 
   Future<Game> getGameById(String id) async {
     final response = await restClient.getGameById(
@@ -91,18 +73,18 @@ class LobbyRepository {
     await restClient.cancelAllChallenges(cancelToken: _cancelToken);
   }
 
-  void testSend() {
-    stompChannel.sink.add(
-      (
-        '/app/message/event',
-        body: jsonEncode(
-          {
-            'message': 'test',
-          },
-        ),
-        binaryBody: null,
-        headers: null,
-      ),
-    );
-  }
+  // void testSend() {
+  //   stompChannel.sink.add(
+  //     (
+  //       '/app/message/event',
+  //       body: jsonEncode(
+  //         {
+  //           'message': 'test',
+  //         },
+  //       ),
+  //       binaryBody: null,
+  //       headers: null,
+  //     ),
+  //   );
+  // }
 }
