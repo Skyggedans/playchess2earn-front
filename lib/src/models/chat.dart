@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'chat_message.freezed.dart';
-part 'chat_message.g.dart';
+part 'chat.freezed.dart';
+part 'chat.g.dart';
 
 Map<String, dynamic> serializeChatMessage(ChatMessage value) => value.toJson();
 
