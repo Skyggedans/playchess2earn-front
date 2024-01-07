@@ -10,6 +10,6 @@ GoogleSignInRepository googleSignInRepository(GoogleSignInRepositoryRef ref) {
 }
 
 @riverpod
-SignInService googleSignIn(GoogleSignInRef ref) {
+AuthProviderService googleSignIn(GoogleSignInRef ref) {
   return GoogleSignInService(ref);
 }

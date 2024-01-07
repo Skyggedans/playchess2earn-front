@@ -40,7 +40,7 @@ class AccessTokenState extends _$AccessTokenState {
   }
 
   @override
-  FutureOr<String?> build() {
-    return _tokenRepository.accessToken;
+  FutureOr<String?> build() async {
+    return await _tokenRepository.accessToken;
   }
 }

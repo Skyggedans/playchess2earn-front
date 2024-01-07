@@ -1,3 +1,4 @@
+import 'package:dot_cast/dot_cast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -144,16 +145,16 @@ class _RatingRangeSlider extends HookWidget {
               ),
             ),
             onDragCompleted: (handlerIndex, lowerValue, upperValue) {
-              left.value = lowerValue.toInt();
+              left.value = tryCast<int>(lowerValue) ?? 0;
               onChanged((-left.value, right.value));
             },
             tooltip: FlutterSliderTooltip(
               alwaysShowTooltip: true,
               custom: (value) {
-                value = -value;
+                final sliderValue = -(tryCast<int>(value) ?? 0);
 
                 return FractionalTranslation(
-                  translation: value < -375
+                  translation: sliderValue < -375
                       ? const Offset(0.5, 0)
                       : const Offset(-0.5, 0),
                   child: Padding(
@@ -161,7 +162,7 @@ class _RatingRangeSlider extends HookWidget {
                       left: 4,
                       right: 4,
                     ),
-                    child: Text(value < 0 ? value.toString() : ''),
+                    child: Text(sliderValue < 0 ? sliderValue.toString() : ''),
                   ),
                 );
               },
@@ -224,14 +225,16 @@ class _RatingRangeSlider extends HookWidget {
               ),
             ),
             onDragCompleted: (handlerIndex, lowerValue, upperValue) {
-              right.value = lowerValue.toInt();
+              right.value = tryCast<int>(lowerValue) ?? 0;
               onChanged((-left.value, right.value));
             },
             tooltip: FlutterSliderTooltip(
               alwaysShowTooltip: true,
               custom: (value) {
+                final sliderValue = tryCast<int>(value) ?? 0;
+
                 return FractionalTranslation(
-                  translation: value > 375
+                  translation: sliderValue > 375
                       ? const Offset(-0.5, 0)
                       : const Offset(0.5, 0),
                   child: Padding(
@@ -239,7 +242,7 @@ class _RatingRangeSlider extends HookWidget {
                       left: 4,
                       right: 4,
                     ),
-                    child: Text(value > 0 ? value.toString() : ''),
+                    child: Text(sliderValue > 0 ? sliderValue.toString() : ''),
                   ),
                 );
               },

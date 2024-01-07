@@ -1,9 +1,11 @@
 export 'access_token_state_provider.dart';
 export 'api_provider.dart';
+export 'app_links_provider.dart';
 export 'auth_controller_provider.dart';
 export 'cookie_repository_provider.dart';
 export 'currencies_provider.dart';
 export 'google_signin_provider.dart';
+export 'lobby_controller_provider.dart';
 export 'lobby_repository_provider.dart';
 export 'password_signin_provider.dart';
 export 'router_provider.dart';

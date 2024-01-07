@@ -9,7 +9,7 @@ import 'package:playchess2earn/src/utils/utils.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  initPlatformSpecifics();
+  await initPlatformSpecifics();
 
   Logger.root.level = Level.ALL;
   Logger.root.onRecord.listen((record) {
@@ -51,6 +51,7 @@ class ChessApp extends ConsumerWidget {
       builder: (context, child) {
         return Scaffold(
           appBar: AppBar(
+            backgroundColor: context.appColors.backgroundSwatch.shade500,
             title: Text(
               context.l10n.appTitle,
               style: TextStyle(
@@ -60,12 +61,23 @@ class ChessApp extends ConsumerWidget {
             toolbarHeight: 40,
             actions: const [
               MainMenu(),
-              SizedBox(
-                width: 10,
-              ),
+              Spacer10(),
             ],
           ),
-          body: child,
+          body: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, 0.2],
+                colors: [
+                  context.appColors.backgroundSwatch.shade500,
+                  context.appColors.backgroundSwatch.shade600,
+                ],
+              ),
+            ),
+            child: child,
+          ),
         );
       },
     );
@@ -82,6 +94,7 @@ class _EagerInitialization extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(currenciesProvider);
+    ref.watch(accessTokenStateProvider);
 
     return child;
   }

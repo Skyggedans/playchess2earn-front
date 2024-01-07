@@ -84,7 +84,6 @@ class _SignedInUserButton extends ConsumerWidget {
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 10,
-              vertical: 0,
             ),
             dense: true,
             hoverColor: context.theme.appColors.primarySwatch.shade700,

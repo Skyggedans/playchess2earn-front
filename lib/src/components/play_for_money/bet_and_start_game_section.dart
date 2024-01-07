@@ -10,9 +10,11 @@ class BetAndStartGameSection extends StatelessWidget {
     // ignore: unused_element
     super.key,
     required this.bet,
+    required this.onStartGame,
   });
 
   final Money bet;
+  final void Function() onStartGame;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +49,7 @@ class BetAndStartGameSection extends StatelessWidget {
           SizedBox(
             height: 50,
             child: FilledButton(
-              onPressed: () {},
+              onPressed: onStartGame,
               style: context.theme.filledButtonTheme.style!.copyWith(
                 backgroundColor: MaterialStatePropertyAll(
                   context.appColors.backgroundSwatch.shade700,

@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'change_password_request.freezed.dart';
-part 'change_password_request.g.dart';
+part 'change_password.freezed.dart';
+part 'change_password.g.dart';
 
 Map<String, dynamic> serializeChangePasswordRequest(
         ChangePasswordRequest value) =>
@@ -10,12 +10,11 @@ Map<String, dynamic> serializeChangePasswordRequest(
 @Freezed(
   copyWith: false,
   equal: false,
+  fromJson: false,
+  toJson: true,
 )
 class ChangePasswordRequest with _$ChangePasswordRequest {
   const factory ChangePasswordRequest({
     required String password,
   }) = _ChangePasswordRequest;
-
-  factory ChangePasswordRequest.fromJson(Map<String, dynamic> json) =>
-      _$ChangePasswordRequestFromJson(json);
 }

@@ -5,7 +5,7 @@ class AppConfig {
   /// Server base URL
   static const baseurl = String.fromEnvironment('baseUrl');
 
-  /// Web socket path for lobby
+  /// Websocket URL
   static const websocketurl = String.fromEnvironment('webSocketUrl');
 
   /// Google Services client ID
@@ -15,7 +15,10 @@ class AppConfig {
   static const googleclientidweb = String.fromEnvironment('googleClientIdWeb');
 
   /// Redirect URI for Google Authentication
-  static const googleauthredirecturi = String.fromEnvironment('googleAuthRedirectUri');
+  static const googleauthurl = String.fromEnvironment('googleAuthUrl');
+
+  /// Callback URL scheme for Google Authentication
+  static const callbackurlscheme = String.fromEnvironment('callbackUrlScheme');
 }
 
     

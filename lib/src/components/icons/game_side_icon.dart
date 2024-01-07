@@ -16,7 +16,6 @@ class GameSideIcon extends StatelessWidget {
       'assets/svg/${switch (gameSide) {
         GameSide.black => 'playb.svg',
         GameSide.white => 'playw.svg',
-        GameSide.blackWhite => 'playbw.svg',
         GameSide.random => 'playr.svg',
       }}',
       height: 40,

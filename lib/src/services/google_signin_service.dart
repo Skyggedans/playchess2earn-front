@@ -6,16 +6,13 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/repositories/repositories.dart';
 import 'package:playchess2earn/src/services/services.dart';
 
-class GoogleSignInService with TokenManager implements SignInService {
+class GoogleSignInService with TokenManager implements AuthProviderService {
   GoogleSignInService(this.ref);
 
   @override
   final Ref ref;
 
   final _log = Logger('GoogleSignInService');
-
-  @override
-  Future<bool> get isSignedIn => Future.value(true);
 
   @override
   Future<void> signIn() async {
@@ -32,11 +29,6 @@ class GoogleSignInService with TokenManager implements SignInService {
 
       rethrow;
     }
-  }
-
-  @override
-  Future<void> signOut() async {
-    await clearTokens();
   }
 
   GoogleSignInRepository get _googleSignInRepo =>

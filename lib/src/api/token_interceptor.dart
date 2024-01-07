@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
@@ -19,7 +20,7 @@ class TokenInterceptor extends Interceptor {
   );
 
   @override
-  Future onError(
+  Future<void> onError(
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
@@ -73,7 +74,7 @@ class TokenInterceptor extends Interceptor {
   }
 
   @override
-  Future onRequest(
+  Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
@@ -89,15 +90,15 @@ class TokenInterceptor extends Interceptor {
     String accessToken,
     String refreshToken,
   ) async {
-    final response = await _dio.get(
-      '/auth/token',
-      data: {
+    return await RestClient(
+      _dio,
+      baseUrl: AppConfig.baseurl,
+    ).refreshToken(
+      request: RefreshTokenRequest(
         accessToken: accessToken,
         refreshToken: refreshToken,
-      },
+      ),
     );
-
-    return RefreshTokenResponse.fromJson(response.data);
   }
 
   Future<Response<dynamic>> _retryWithToken(

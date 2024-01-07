@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'create_user_request.freezed.dart';
-part 'create_user_request.g.dart';
+part 'create_user.freezed.dart';
+part 'create_user.g.dart';
 
 Map<String, dynamic> serializeCreateUserRequest(CreateUserRequest value) =>
     value.toJson();
@@ -9,6 +9,8 @@ Map<String, dynamic> serializeCreateUserRequest(CreateUserRequest value) =>
 @Freezed(
   copyWith: false,
   equal: false,
+  fromJson: false,
+  toJson: true,
 )
 class CreateUserRequest with _$CreateUserRequest {
   const factory CreateUserRequest({
@@ -16,7 +18,4 @@ class CreateUserRequest with _$CreateUserRequest {
     required String nickname,
     required String password,
   }) = _CreateUserRequest;
-
-  factory CreateUserRequest.fromJson(Map<String, dynamic> json) =>
-      _$CreateUserRequestFromJson(json);
 }

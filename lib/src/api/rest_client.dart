@@ -26,19 +26,20 @@ abstract class RestClient {
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  @POST('/logout')
-  Future<void> signOut({
+  @POST('/auth/token')
+  Future<RefreshTokenResponse> refreshToken({
+    @Body() required RefreshTokenRequest request,
     @CancelRequest() CancelToken? cancelToken,
   });
 
   @GET('/user/{id}')
-  Future<UserModel> getUserById({
+  Future<UserResponse> getUserById({
     @Path('id') required int id,
     @CancelRequest() CancelToken? cancelToken,
   });
 
   @GET('/user/@me')
-  Future<UserModel> getCurrentUser({
+  Future<UserResponse> getCurrentUser({
     @CancelRequest() CancelToken? cancelToken,
   });
 
@@ -53,36 +54,65 @@ abstract class RestClient {
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  @DELETE('/confirm')
-  Future<void> confirmEmail({
-    @Query('token') required String token,
-    @CancelRequest() CancelToken? cancelToken,
-  });
-
-  @GET('/password/reset')
+  @GET('/user/password/reset')
   Future<void> resetPassword({
     @Query('email') required String email,
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  @POST('/password/change')
+  @POST('/user/password/change')
   Future<void> changePassword({
     @Body() required ChangePasswordRequest request,
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  @GET('/avatar')
-  Future<AvatarModel> getAvatar({
+  @GET('/user/avatar')
+  Future<UserAvatar> getAvatar({
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  @POST('/avatar')
-  Future<AvatarModel> uploadAvatar({
+  @POST('/user/avatar')
+  Future<UserAvatar> uploadAvatar({
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  @DELETE('/avatar')
+  @DELETE('/user/avatar')
   Future<void> deleteAvatar({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/lobby')
+  Future<List<GameModel>> getGamesByStatus({
+    @Query('status') required LobbyStatus status,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/lobby/{id}')
+  Future<GameModel> getGameById({
+    @Path('id') required String id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/lobby')
+  Future<GameModel> createGame({
+    @Body() required CreateGameRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/lobby/{id}')
+  Future<void> cancelGame({
+    @Path() required String id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @PUT('/lobby/accept/{id}')
+  Future<GameModel> acceptGame({
+    @Path() required String id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/lobby/challenge')
+  Future<void> cancelAllChallenges({
     @CancelRequest() CancelToken? cancelToken,
   });
 }

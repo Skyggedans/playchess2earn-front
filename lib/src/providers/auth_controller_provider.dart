@@ -8,55 +8,39 @@ part 'auth_controller_provider.g.dart';
 class AuthController extends _$AuthController {
   Future<AsyncValue<void>> signUp(
       String userName, String email, String password) async {
-    final userService = ref.read(passwordSignInProvider);
-
-    return AsyncValue.guard(
-      () => userService.signUp(
-        userName,
-        email,
-        password,
-      ),
-    );
+    return AsyncValue.guard(() => ref.read(passwordSignInProvider).signUp(
+          userName,
+          email,
+          password,
+        ));
   }
 
   Future<AsyncValue<void>> signInWithPassword(
       String userName, String password) async {
-    final passwordSignIn = ref.read(passwordSignInProvider);
-
     state = const AsyncLoading();
 
     return AsyncValue.guard(() async {
-      await passwordSignIn.signIn(userName, password);
+      await ref.read(passwordSignInProvider).signIn(userName, password);
 
       ref.invalidateSelf();
     });
   }
 
   Future<AsyncValue<void>> signInGoogle() async {
-    final googleSignIn = ref.read(googleSignInProvider);
-
     state = const AsyncLoading();
 
     return AsyncValue.guard(() async {
-      await googleSignIn.signIn();
+      await ref.read(googleSignInProvider).signIn();
 
       ref.invalidateSelf();
     });
   }
 
   Future<AsyncValue<void>> signOut() async {
-    final passwordSignIn = ref.read(passwordSignInProvider);
-    // final googleSignIn = ref.read(googleSignInProvider);
-
     state = const AsyncValue.data(null);
 
-    return AsyncValue.guard(() async {
-      // if (await googleSignIn.isSignedIn) {
-      //   await googleSignIn.signOut();
-      // }
-
-      await passwordSignIn.signOut();
-    });
+    return AsyncValue.guard(() async =>
+        await ref.read(accessTokenStateProvider.notifier).clearTokens());
   }
 
   @override

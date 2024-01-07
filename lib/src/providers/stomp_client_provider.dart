@@ -13,10 +13,11 @@ ChanneledStompClient channeledStompClient(
   final Map<String, dynamic> queryParams = {};
 
   if (authorized) {
-    final accessToken = ref.watch(accessTokenStateProvider).value;
+    final accessToken = ref.watch(accessTokenStateProvider);
 
-    assert(accessToken != null, 'No access token!');
-    queryParams['token'] = accessToken;
+    if (accessToken.hasValue) {
+      queryParams['token'] = accessToken.value;
+    }
   }
 
   final uri =
@@ -34,7 +35,7 @@ ChanneledStompClient channeledStompClient(
 @riverpod
 StompClientChannel lobbyChannel(LobbyChannelRef ref) {
   final client = ref.watch(channeledStompClientProvider(authorized: true));
-  final channel = client.getChannelFor('/topic/event');
+  final channel = client.getChannelFor('/topic/game');
 
   ref.onDispose(() => channel.sink.close());
 

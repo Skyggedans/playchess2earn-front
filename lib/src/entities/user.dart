@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:playchess2earn/src/models/models.dart';
 
 part 'user.freezed.dart';
 
@@ -23,19 +22,4 @@ class User with _$User {
     bool? enabled,
     String? avatarUrl,
   }) = _User;
-
-  factory User.fromModel(UserModel userApi) => User(
-        id: userApi.id,
-        email: userApi.email,
-        nickname: userApi.nickname,
-        country: userApi.country,
-        bio: userApi.bio,
-        firstName: userApi.firstName,
-        lastName: userApi.lastName,
-        fide: userApi.fide,
-        uscf: userApi.uscf,
-        ecf: userApi.ecf,
-        enabled: userApi.enabled,
-        avatarUrl: userApi.avatarUrl,
-      );
 }

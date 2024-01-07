@@ -9,7 +9,7 @@ import 'package:stomp_dart_client/stomp_handler.dart';
 import 'package:stream_channel/stream_channel.dart';
 
 extension StompFrameToString on StompFrame {
-  String toStr() => 'StompFrame { command: $command, body: $body }';
+  String toStr() => 'StompFrame(command: $command, body: $body)';
 }
 
 typedef SinkMessage = (
@@ -19,7 +19,7 @@ typedef SinkMessage = (
   Uint8List? binaryBody,
 });
 
-class StompClientChannel with StreamChannelMixin {
+class StompClientChannel with StreamChannelMixin<dynamic> {
   StompClientChannel(
     this.client,
     this.destination, {

@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'update_user_request.freezed.dart';
-part 'update_user_request.g.dart';
+part 'update_user.freezed.dart';
+part 'update_user.g.dart';
 
 Map<String, dynamic> serializeUpdateUserRequest(UpdateUserRequest value) =>
     value.toJson();
@@ -9,6 +9,8 @@ Map<String, dynamic> serializeUpdateUserRequest(UpdateUserRequest value) =>
 @Freezed(
   copyWith: false,
   equal: false,
+  fromJson: false,
+  toJson: true,
 )
 class UpdateUserRequest with _$UpdateUserRequest {
   const factory UpdateUserRequest({
@@ -18,7 +20,4 @@ class UpdateUserRequest with _$UpdateUserRequest {
     required String firstName,
     required String lastName,
   }) = _UpdateUserRequest;
-
-  factory UpdateUserRequest.fromJson(Map<String, dynamic> json) =>
-      _$UpdateUserRequestFromJson(json);
 }

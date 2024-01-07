@@ -36,10 +36,6 @@ class PasswordSignInService with TokenManager {
     );
   }
 
-  Future<void> signOut() async {
-    clearTokens();
-  }
-
   SignInRepository get _signInRepo => ref.read(signInRepositoryProvider);
   UserRepository get _userRepo => ref.read(userRepositoryProvider);
 }

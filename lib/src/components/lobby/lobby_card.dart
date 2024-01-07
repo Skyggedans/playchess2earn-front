@@ -15,7 +15,7 @@ class _LobbyCardState extends State<LobbyCard> {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 600,
-      width: 100,
+      width: 400,
       child: Card(
         color: context.appColors.backgroundSwatch.shade600,
         child: const Column(

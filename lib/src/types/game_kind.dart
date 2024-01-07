@@ -1,0 +1,4 @@
+enum GameKind {
+  public,
+  challenge,
+}
