@@ -41,7 +41,7 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
   Stream<StompFrame> get stream => _rxController.stream;
 
   @override
-  String toString() => 'StompClientChannel { destination: $destination }';
+  String toString() => 'StompClientChannel(destination: $destination)';
 
   bool get isConnected => client.isConnected;
 

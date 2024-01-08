@@ -11,21 +11,25 @@ ChanneledStompClient channeledStompClient(
   bool authorized = false,
 }) {
   final Map<String, dynamic> queryParams = {};
+  bool startConnected = true;
 
   if (authorized) {
     final accessToken = ref.watch(accessTokenStateProvider);
 
-    assert(!accessToken.hasError, 'No access token');
-
     if (accessToken.hasValue) {
       queryParams['token'] = accessToken.value;
+    } else {
+      startConnected = false;
     }
   }
 
   final uri =
       Uri.parse(AppConfig.websocketurl).replace(queryParameters: queryParams);
 
-  final client = ChanneledStompClient(uri.toString());
+  final client = ChanneledStompClient(
+    uri.toString(),
+    startConnected: startConnected,
+  );
 
   ref.onDispose(() {
     client.dispose();

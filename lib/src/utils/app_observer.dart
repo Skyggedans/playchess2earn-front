@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
 class AppObserver extends ProviderObserver {
-  final _log = Logger('AppObserver');
+  static final _log = Logger('AppObserver');
 
   @override
   void didAddProvider(
