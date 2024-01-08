@@ -1,4 +1,6 @@
-import 'package:flutter/widgets.dart';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker/talker.dart';
 
@@ -12,6 +14,11 @@ Talker talker(TalkerRef ref) {
       useHistory: true,
       maxHistoryItems: 100,
       useConsoleLogs: true,
+    ),
+    logger: TalkerLogger(
+      output: (message) => message.split('\n').forEach(
+            (v) => !kIsWeb ? stdout.writeln(v) : debugPrint(v),
+          ),
     ),
   );
 
