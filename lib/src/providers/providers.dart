@@ -11,5 +11,6 @@ export 'password_signin_provider.dart';
 export 'router_provider.dart';
 export 'secure_storage_provider.dart';
 export 'stomp_client_provider.dart';
+export 'talker_provider.dart';
 export 'theme_data_provider.dart';
 export 'user_repository_provider.dart';

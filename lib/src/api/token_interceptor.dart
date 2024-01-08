@@ -53,7 +53,8 @@ class TokenInterceptor extends Interceptor {
             requestOptions!,
             response.accessToken,
           ));
-        } on DioException catch (err) {
+        } on DioException catch (error, stackTrace) {
+          ref.read(talkerProvider).handle(error, stackTrace);
           authController.signOut();
         }
       } else {

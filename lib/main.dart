@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -9,22 +11,8 @@ import 'package:playchess2earn/src/utils/utils.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initPlatformSpecifics();
-
   Logger.root.level = Level.ALL;
-  // Logger.root.onRecord.listen((record) {
-  // log(
-  //   record.message,
-  //   name: record.loggerName,
-  //   time: record.time,
-  //   level: record.level.value,
-  // );
-  // stdout.writeln(record.message);
-  // });
-
-  // await Firebase.initializeApp(
-  //   options: DefaultFirebaseOptions.currentPlatform,
-  // );
+  await initPlatformSpecifics();
 
   runApp(
     ProviderScope(
@@ -98,6 +86,7 @@ class _EagerInitialization extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(talkerProvider);
     ref.watch(currenciesProvider);
     ref.watch(accessTokenStateProvider);
 

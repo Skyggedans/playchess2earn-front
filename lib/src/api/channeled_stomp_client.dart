@@ -181,6 +181,6 @@ class ChanneledStompClient {
   }
 
   void _onWebSocketError(dynamic error) {
-    _log.info('WebSocket error: $error');
+    // _log.info('WebSocket error: $error');
   }
 }

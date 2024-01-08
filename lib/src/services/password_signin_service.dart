@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:logging/logging.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/repositories/repositories.dart';
 import 'package:playchess2earn/src/services/services.dart';
@@ -10,8 +9,6 @@ class PasswordSignInService with TokenManager {
   @override
   final Ref ref;
 
-  static final _log = Logger('PasswordSignInService');
-
   Future<void> signIn(String userName, String password) async {
     try {
       final tokens = await _signInRepo.signIn(userName, password);
@@ -21,7 +18,6 @@ class PasswordSignInService with TokenManager {
         refreshToken: tokens.$2,
       );
     } catch (error) {
-      _log.warning('Unable to sign in: $error');
       await clearTokens();
 
       rethrow;

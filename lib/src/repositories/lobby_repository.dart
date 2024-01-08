@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
@@ -11,7 +10,9 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/types/types.dart';
 
 class LobbyRepository {
-  LobbyRepository(this.ref);
+  LobbyRepository(this.ref) {
+    // ref.onDispose(() => _cancelToken.cancel());
+  }
 
   final Ref ref;
 
