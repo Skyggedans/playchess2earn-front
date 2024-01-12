@@ -312,6 +312,7 @@ final darkTheme = ThemeData(
     AppColorsExtension(
       activeToggleColor: Colors.white,
       backgroundSwatch: _backgroundSwatch,
+      columnTitleColor: Colors.white,
       okColor: _green,
       evenRowColor: _backgroundSwatch.shade700,
       evenRowVariantColor: _primarySwatch.shade300,

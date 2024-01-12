@@ -82,7 +82,7 @@ class _TypeAndTime extends StatelessWidget {
   });
 
   final GameType gameType;
-  final GameTime gameTime;
+  final GameTimeLimit gameTime;
 
   @override
   Widget build(BuildContext context) {

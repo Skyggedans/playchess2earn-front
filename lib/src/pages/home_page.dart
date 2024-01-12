@@ -2,27 +2,27 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/components/lobby/lobby.dart';
 import 'package:playchess2earn/src/components/play_for_money/play_for_money.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
+import 'package:playchess2earn/src/providers/providers.dart';
 
-class HomePage extends ConsumerStatefulWidget {
+class HomePage extends ConsumerWidget {
   const HomePage({
     super.key,
   });
 
   @override
-  ConsumerState<HomePage> createState() => _HomePageState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authUser = ref.watch(authControllerProvider);
 
-class _HomePageState extends ConsumerState<HomePage> {
-  @override
-  Widget build(BuildContext context) {
-    return const SingleChildScrollView(
+    return SingleChildScrollView(
       child: Column(
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PlayForMoneyCard(),
-              LobbyCard(),
+              const PlayForMoneyCard(),
+              if (authUser.hasValue && authUser.value is User)
+                const LobbyCard(),
             ],
           ),
         ],

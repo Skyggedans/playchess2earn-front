@@ -43,10 +43,11 @@ class PlayForMoneyCard extends HookConsumerWidget {
                 },
               ),
               GameTimeSection(
-                onChangeGameTime: (gameTime) {},
-                onChangeGameDuration: (gameDuration) {
+                onChangeGameTimeLimit: (gameTime) {},
+                onChangeGameTime: (gameDuration) {
                   game.value = game.value.copyWith(time: gameDuration);
                 },
+                onChangeGameTimeIncrement: (increment) {},
               ),
               const WebCamAndMicSection(),
               OpponentRatingSection(

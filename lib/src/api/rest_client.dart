@@ -33,13 +33,13 @@ abstract class RestClient {
   });
 
   @GET('/user/{id}')
-  Future<UserResponse> getUserById({
+  Future<UserModel> getUserById({
     @Path('id') required int id,
     @CancelRequest() CancelToken? cancelToken,
   });
 
   @GET('/user/@me')
-  Future<UserResponse> getCurrentUser({
+  Future<UserModel> getCurrentUser({
     @CancelRequest() CancelToken? cancelToken,
   });
 
@@ -82,8 +82,12 @@ abstract class RestClient {
   });
 
   @GET('/lobby')
-  Future<List<GameModel>> getGamesByStatus({
-    @Query('status') required LobbyStatus status,
+  Future<PageModel<GameModel>> getGames({
+    @Query('status') LobbyStatus? status,
+    @Query('owner') String? owner,
+    @Query('page') int? page,
+    @Query('size') int? size,
+    @Query('sort') String? sort,
     @CancelRequest() CancelToken? cancelToken,
   });
 

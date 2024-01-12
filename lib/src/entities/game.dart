@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:money2/money2.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/types/types.dart';
 
 part 'game.freezed.dart';
@@ -12,18 +13,21 @@ class Game with _$Game {
   const factory Game({
     required String id,
     required Money bet,
-    // required int timePerMove,
     required GameKind kind,
-    required GameRecordingMode recordingMode,
     required GameSide side,
-    required GameStatus status,
     required Duration time,
+    required GameTimeLimit timeLimit,
     required GameType type,
-    required String creatorNickname,
+    required bool recordable,
+    String? creatorNickname,
+    DateTime? createdAt,
+    User? creator,
     int? ratingRangeMin,
     int? ratingRangeMax,
-    String? whitePlayer,
-    String? blackPlayer,
+    GameStatus? status,
+    Duration? timeIncrement,
+    User? whitePlayer,
+    User? blackPlayer,
     bool? whitePlayerOnline,
     bool? blackPlayerOnline,
     Money? commission,
@@ -37,10 +41,10 @@ class Game with _$Game {
         ratingRangeMin: 0,
         ratingRangeMax: 0,
         kind: GameKind.public,
-        recordingMode: GameRecordingMode.none,
+        recordable: false,
         side: GameSide.black,
-        status: GameStatus.waiting,
         time: const Duration(),
+        timeLimit: GameTimeLimit.unlimited,
         type: GameType.classic,
       );
 }

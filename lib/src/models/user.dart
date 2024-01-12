@@ -20,8 +20,8 @@ Map<String, dynamic> serializeChangePasswordRequest(
 
 Map<String, dynamic> serializeUserAvatar(UserAvatar value) => value.toJson();
 
-UserResponse deserializeUserResponse(Map<String, dynamic> json) =>
-    UserResponse.fromJson(json);
+UserModel deserializeUserModel(Map<String, dynamic> json) =>
+    UserModel.fromJson(json);
 
 UserAvatar deserializeUserAvatar(Map<String, dynamic> json) =>
     UserAvatar.fromJson(json);
@@ -35,10 +35,8 @@ enum Role {
   copyWith: false,
   equal: false,
 )
-class UserResponse with _$UserResponse {
-  const UserResponse._();
-
-  const factory UserResponse({
+class UserModel with _$UserModel {
+  const factory UserModel({
     required int id,
     required String email,
     required String nickname,
@@ -52,10 +50,14 @@ class UserResponse with _$UserResponse {
     String? ecf,
     bool? enabled,
     String? avatarUrl,
-  }) = _UserResponse;
+  }) = _UserModel;
 
-  factory UserResponse.fromJson(Map<String, dynamic> json) =>
-      _$UserResponseFromJson(json);
+  const UserModel._();
+
+  factory UserModel.fromEntity(User entity) => UserMapper().convert(entity);
+
+  factory UserModel.fromJson(Map<String, dynamic> json) =>
+      _$UserModelFromJson(json);
 
   User toEntity() => UserMapper().convert(this);
 }
@@ -116,6 +118,6 @@ class CreateUserRequest with _$CreateUserRequest {
 }
 
 @AutoMappr([
-  MapType<UserResponse, User>(),
+  MapType<UserModel, User>(),
 ])
 class UserMapper extends $UserMapper {}

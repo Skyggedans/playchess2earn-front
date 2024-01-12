@@ -109,5 +109,14 @@
     "webCamAndMicCard_storageComment": "The video recording is stored for 3 days, so as not to lose it, you can save the recording to your computer",
     "opponentRatingCard_title": "Select an opponent rating range",
     "opponentRatingCard_selectChessColor": "Select chess color",
-    "lobby_title": "Lobby"
+    "lobby_title": "Lobby",
+    "lobbyGrid_playerColumn": "Player",
+    "lobbyGrid_reputationColumn": "Reputation",
+    "lobbyGrid_awaitingColumn": "Awaiting",
+    "lobbyGrid_modeColumn": "Mode",
+    "lobbyGrid_recordableColumn": "Video mode",
+    "lobbyGrid_actionsColumn": "Actions",
+    "lobbyGrid_betColumn": "Bet",
+    "lobbyGrid_sortBy": "Sort by:",
+    "lobbyGrid_boost": "Boost"
 }

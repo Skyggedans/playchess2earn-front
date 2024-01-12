@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:collection/collection.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/models/models.dart';
@@ -29,100 +28,152 @@ Raw<Stream<Game>> lobbyGameUpdates(LobbyGameUpdatesRef ref) {
 
 @riverpod
 class LobbyController extends _$LobbyController {
-  LobbyRepository get _lobbyRepo => ref.read(lobbyRepositoryProvider);
+  static const pageSize = 16;
 
-  Future<void> createGame(Game game) async {
-    // final newGame = await _lobbyRepo.createGame(game);
-
-    final previousState = await future;
-
-    state = const AsyncValue.loading();
-
-    state = await AsyncValue.guard(() async {
-      final newGame = await _lobbyRepo.createGame(game);
-
-      return [
-        ...previousState,
-        newGame,
-      ].lock;
-    });
+  Future<Game> createGame(Game game) async {
+    return await _lobbyRepo.createGame(game);
   }
 
-  Future<void> acceptGame(String id) async {
-    final previousState = await future;
-
-    state = const AsyncValue.loading();
-
-    state = await AsyncValue.guard(() async {
-      await _lobbyRepo.acceptGame(id);
-
-      final existingGame =
-          previousState.firstWhereOrNull((game) => game.id == id);
-
-      if (existingGame == null) {
-        return previousState;
-      }
-
-      final retained = previousState.retainWhere((game) => game.id != id);
-
-      return [
-        ...retained,
-        existingGame.copyWith(
-          status: GameStatus.accepted,
-        ),
-      ].lock;
-    });
+  Future<Game> acceptGame(String id) async {
+    return await _lobbyRepo.acceptGame(id);
   }
 
   Future<void> cancelGame(String id) async {
+    await _lobbyRepo.cancelGame(id);
+  }
+
+  Future<void> firstPage() async {
     final previousState = await future;
+
+    if (previousState.pageNumber == 0) {
+      return;
+    }
 
     state = const AsyncValue.loading();
 
     state = await AsyncValue.guard(() async {
-      await _lobbyRepo.acceptGame(id);
-
-      final existingGame = previousState.firstWhereOrNull(
-        (game) => game.id == id,
+      return _lobbyRepo.getGames(
+        status: GameStatus.waiting,
+        pageNumber: 0,
+        pageSize: pageSize,
+        sorting: previousState.sorting,
       );
-
-      if (existingGame == null) {
-        return previousState;
-      }
-
-      final retained = previousState.retainWhere(
-        (game) => game.id != id,
-      );
-
-      return [
-        ...retained,
-        existingGame.copyWith(
-          status: GameStatus.canceled,
-        ),
-      ].lock;
     });
   }
 
+  Future<void> prevPage() async {
+    final previousState = await future;
+
+    if (previousState.pageNumber == 0) {
+      return;
+    }
+
+    state = const AsyncValue.loading();
+
+    state = await AsyncValue.guard(() async {
+      return _lobbyRepo.getGames(
+        status: GameStatus.waiting,
+        pageNumber: previousState.pageNumber - 1,
+        pageSize: pageSize,
+        sorting: previousState.sorting,
+      );
+    });
+  }
+
+  Future<void> nextPage() async {
+    final previousState = await future;
+
+    if (previousState.pageNumber == previousState.totalPages - 1) {
+      return;
+    }
+
+    state = const AsyncValue.loading();
+
+    state = await AsyncValue.guard(() async {
+      return _lobbyRepo.getGames(
+        status: GameStatus.waiting,
+        pageNumber: previousState.pageNumber + 1,
+        pageSize: pageSize,
+        sorting: previousState.sorting,
+      );
+    });
+  }
+
+  Future<void> lastPage() async {
+    final previousState = await future;
+
+    if (previousState.pageNumber == previousState.totalPages - 1) {
+      return;
+    }
+
+    state = const AsyncValue.loading();
+
+    state = await AsyncValue.guard(() async {
+      return _lobbyRepo.getGames(
+        status: GameStatus.waiting,
+        pageNumber: previousState.totalPages - 1,
+        pageSize: pageSize,
+        sorting: previousState.sorting,
+      );
+    });
+  }
+
+  Future<void> sortBy(LobbySorting? sorting) async {
+    final previousState = await future;
+
+    if (previousState.pageNumber == previousState.totalPages - 1) {
+      return;
+    }
+
+    state = const AsyncValue.loading();
+
+    state = await AsyncValue.guard(() async {
+      return _lobbyRepo.getGames(
+        status: GameStatus.waiting,
+        pageNumber: previousState.pageNumber,
+        pageSize: pageSize,
+        sorting: sorting?.field,
+      );
+    });
+  }
+
+  LobbyRepository get _lobbyRepo => ref.read(lobbyRepositoryProvider);
+
   @override
-  Stream<IList<Game>> build() {
+  Stream<Page<Game>> build() {
     final lobbyGameUpdates = ref.watch(lobbyGameUpdatesProvider);
 
     final allGames = Stream.fromFuture(
-      _lobbyRepo.getGamesByStatus(GameStatus.waiting),
+      _lobbyRepo.getGames(
+        status: GameStatus.waiting,
+        pageNumber: 0,
+        pageSize: pageSize,
+      ),
     );
 
     return allGames.followedBy(lobbyGameUpdates.asyncMap(
       (update) async {
         final previousState = await future;
 
-        final retained = previousState.retainWhere(
-          (game) => game.id != update.id,
-        );
+        if (previousState.content.length < pageSize) {
+          return previousState.copyWith(
+            content: [
+              ...previousState.content,
+              update,
+            ].lock,
+          );
+        } else {
+          final retained = previousState.content.retainWhere(
+            (game) => game.id != update.id,
+          );
 
-        return [
-          ...retained,
-          update,
-        ].lock;
+          return previousState.copyWith(
+            content: [
+              ...retained,
+              update,
+            ].lock,
+          );
+        }
       },
     ));
   }

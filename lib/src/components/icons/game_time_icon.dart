@@ -8,7 +8,7 @@ class GameTimeIcon extends StatelessWidget {
     required this.gameTime,
   });
 
-  final GameTime gameTime;
+  final GameTimeLimit gameTime;
 
   @override
   Widget build(BuildContext context) {
@@ -16,8 +16,8 @@ class GameTimeIcon extends StatelessWidget {
       height: 20,
       width: 20,
       child: Icon(switch (gameTime) {
-        GameTime.limited => MdiIcons.infinity,
-        GameTime.unlimited => MdiIcons.clock,
+        GameTimeLimit.limited => MdiIcons.infinity,
+        GameTimeLimit.unlimited => MdiIcons.clock,
       }),
     );
   }

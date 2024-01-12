@@ -41,7 +41,7 @@ ChanneledStompClient channeledStompClient(
 @riverpod
 StompClientChannel lobbyChannel(LobbyChannelRef ref) {
   final client = ref.watch(channeledStompClientProvider(authorized: true));
-  final channel = client.getChannelFor('/topic/game');
+  final channel = client.getChannelFor('/topic/lobby');
 
   ref.onDispose(() => channel.sink.close());
 

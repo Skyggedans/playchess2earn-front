@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
@@ -32,17 +31,36 @@ class LobbyRepository {
     return response.toEntity();
   }
 
-  Future<IList<Game>> getGamesByStatus(GameStatus status) async {
-    final response = await restClientAuthorized.getGamesByStatus(
-      status: switch (status) {
-        GameStatus.waiting => LobbyStatus.WAIT,
-        GameStatus.accepted => LobbyStatus.ACCEPTED,
-        GameStatus.canceled => LobbyStatus.CANCELED,
-      },
+  Future<Page<Game>> getGames({
+    GameStatus? status,
+    String? owner,
+    int? pageNumber,
+    int? pageSize,
+    String? sorting,
+    // LobbySorting? sorting,
+  }) async {
+    final response = await restClientAuthorized.getGames(
+      status: gameStatusToLobbyStatus(status ?? GameStatus.waiting),
+      owner: owner,
+      page: pageNumber,
+      size: pageSize,
+      sort: sorting,
+      // sort: sorting?.field,
       cancelToken: _cancelToken,
     );
 
-    return response.map((model) => model.toEntity()).toList().lock;
+    return response.toEntity();
+  }
+
+  Future<Page<Game>> getMyGames({
+    GameStatus? status,
+  }) async {
+    return await getGames(
+      status: status,
+      owner: '@me',
+      pageNumber: 0,
+      pageSize: -1,
+    );
   }
 
   Future<Game> createGame(Game game) async {
@@ -73,19 +91,4 @@ class LobbyRepository {
   Future<void> cancelAllChallenges() async {
     await restClient.cancelAllChallenges(cancelToken: _cancelToken);
   }
-
-  // void testSend() {
-  //   stompChannel.sink.add(
-  //     (
-  //       '/app/message/event',
-  //       body: jsonEncode(
-  //         {
-  //           'message': 'test',
-  //         },
-  //       ),
-  //       binaryBody: null,
-  //       headers: null,
-  //     ),
-  //   );
-  // }
 }

@@ -5,6 +5,7 @@ export 'game_type_text.dart';
 export 'main_menu.dart';
 export 'mini_switch.dart';
 export 'mini_toggle_buttons.dart';
+export 'pagination_bar.dart';
 export 'rounded_toggle_buttons.dart';
 export 'shakeable_dialog.dart';
 export 'spacers.dart';
