@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
-import 'package:playchess2earn/src/types/types.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 
 part 'game.freezed.dart';
 

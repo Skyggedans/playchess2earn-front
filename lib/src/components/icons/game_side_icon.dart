@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:playchess2earn/src/types/types.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 
 class GameSideIcon extends StatelessWidget {
   const GameSideIcon({

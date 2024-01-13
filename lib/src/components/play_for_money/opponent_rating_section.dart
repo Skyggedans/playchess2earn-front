@@ -5,7 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
-import 'package:playchess2earn/src/types/types.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class OpponentRatingSection extends StatelessWidget {

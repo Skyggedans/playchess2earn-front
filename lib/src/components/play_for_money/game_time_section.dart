@@ -6,7 +6,7 @@ import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
-import 'package:playchess2earn/src/types/types.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class GameTimeSection extends HookWidget {

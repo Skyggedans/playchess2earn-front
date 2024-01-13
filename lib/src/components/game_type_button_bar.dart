@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
-import 'package:playchess2earn/src/types/types.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/context_extension.dart';
 
 final _gameTypes = [

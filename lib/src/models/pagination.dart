@@ -2,6 +2,7 @@ import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
+import 'package:playchess2earn/src/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/models/lobby.dart';
 
 import 'pagination.auto_mappr.dart';
@@ -77,12 +78,12 @@ class PageModel<T> with _$PageModel<T> {
           Map<String, dynamic> json, T Function(Object?) fromJsonT) =>
       _$PageModelFromJson(json, fromJsonT);
 
-  Page<E> toEntity<E>() => PaginationMapper().convert(this);
+  Page<E, S> toEntity<E, S>() => PaginationMapper().convert(this);
 }
 
 @AutoMappr(
   [
-    MapType<PageModel<GameModel>, Page<Game>>(
+    MapType<PageModel<GameModel>, Page<Game, LobbySorting>>(
       fields: [
         Field('content',
             custom: PaginationMapper.mapGameModelContentToGameContent),

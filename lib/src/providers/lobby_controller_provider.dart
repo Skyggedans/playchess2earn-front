@@ -5,7 +5,7 @@ import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/repositories/repositories.dart';
-import 'package:playchess2earn/src/types/types.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:stream_transform/stream_transform.dart';
 
@@ -121,10 +121,6 @@ class LobbyController extends _$LobbyController {
   Future<void> sortBy(LobbySorting? sorting) async {
     final previousState = await future;
 
-    if (previousState.pageNumber == previousState.totalPages - 1) {
-      return;
-    }
-
     state = const AsyncValue.loading();
 
     state = await AsyncValue.guard(() async {
@@ -132,7 +128,7 @@ class LobbyController extends _$LobbyController {
         status: GameStatus.waiting,
         pageNumber: previousState.pageNumber,
         pageSize: pageSize,
-        sorting: sorting?.field,
+        sorting: sorting,
       );
     });
   }
@@ -140,7 +136,7 @@ class LobbyController extends _$LobbyController {
   LobbyRepository get _lobbyRepo => ref.read(lobbyRepositoryProvider);
 
   @override
-  Stream<Page<Game>> build() {
+  Stream<Page<Game, LobbySorting>> build() {
     final lobbyGameUpdates = ref.watch(lobbyGameUpdatesProvider);
 
     final allGames = Stream.fromFuture(
@@ -166,6 +162,11 @@ class LobbyController extends _$LobbyController {
           final retained = previousState.content.retainWhere(
             (game) => game.id != update.id,
           );
+
+          if (retained.length == previousState.content.length) {
+            // Nothing to update on this page
+            return previousState;
+          }
 
           return previousState.copyWith(
             content: [

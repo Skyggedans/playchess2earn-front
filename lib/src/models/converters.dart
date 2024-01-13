@@ -1,8 +1,8 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/models/models.dart';
-import 'package:playchess2earn/src/types/types.dart';
 
 const converters = [
   TypeConverter<int, double>(intToDouble),

@@ -6,7 +6,7 @@ import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
-import 'package:playchess2earn/src/types/types.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 
 class LobbyRepository {
   LobbyRepository(this.ref) {
@@ -31,28 +31,26 @@ class LobbyRepository {
     return response.toEntity();
   }
 
-  Future<Page<Game>> getGames({
+  Future<Page<Game, LobbySorting>> getGames({
     GameStatus? status,
     String? owner,
     int? pageNumber,
     int? pageSize,
-    String? sorting,
-    // LobbySorting? sorting,
+    LobbySorting? sorting,
   }) async {
     final response = await restClientAuthorized.getGames(
       status: gameStatusToLobbyStatus(status ?? GameStatus.waiting),
       owner: owner,
       page: pageNumber,
       size: pageSize,
-      sort: sorting,
-      // sort: sorting?.field,
+      sort: sorting?.field,
       cancelToken: _cancelToken,
     );
 
     return response.toEntity();
   }
 
-  Future<Page<Game>> getMyGames({
+  Future<Page<Game, LobbySorting>> getMyGames({
     GameStatus? status,
   }) async {
     return await getGames(
@@ -60,6 +58,7 @@ class LobbyRepository {
       owner: '@me',
       pageNumber: 0,
       pageSize: -1,
+      sorting: LobbySorting.awaiting,
     );
   }
 

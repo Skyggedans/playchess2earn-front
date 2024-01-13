@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:playchess2earn/src/types/types.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class GameTypeText extends StatelessWidget {

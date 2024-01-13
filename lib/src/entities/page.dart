@@ -8,12 +8,12 @@ part 'page.freezed.dart';
   toJson: false,
   genericArgumentFactories: true,
 )
-class Page<T> with _$Page<T> {
+class Page<T, S> with _$Page<T, S> {
   const factory Page({
     required IList<T> content,
     required int pageNumber,
     required int totalPages,
     required int totalElements,
-    String? sorting,
-  }) = _Page<T>;
+    S? sorting,
+  }) = _Page<T, S>;
 }
