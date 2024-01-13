@@ -5,11 +5,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'google_signin_provider.g.dart';
 
 @riverpod
-GoogleSignInRepository googleSignInRepository(GoogleSignInRepositoryRef ref) {
-  return GoogleSignInRepository(ref);
-}
+GoogleSignInRepository googleSignInRepository(GoogleSignInRepositoryRef ref) =>
+    GoogleSignInRepository(ref);
 
 @riverpod
-AuthProviderService googleSignIn(GoogleSignInRef ref) {
-  return GoogleSignInService(ref);
-}
+AuthProviderService googleSignIn(GoogleSignInRef ref) =>
+    GoogleSignInService(ref);

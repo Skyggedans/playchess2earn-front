@@ -120,5 +120,5 @@ dart_define:
       required: false
     - name: callbackUrlScheme
       description: Callback URL scheme for Google Authentication
-      default: pc2e
+      default: http://localhost:38321/auth
       required: false
