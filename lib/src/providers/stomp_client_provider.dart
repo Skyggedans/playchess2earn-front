@@ -1,3 +1,4 @@
+import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
@@ -29,6 +30,19 @@ ChanneledStompClient channeledStompClient(
   final client = ChanneledStompClient(
     uri.toString(),
     startConnected: startConnected,
+    onWebSocketError: (error) async {
+      if (!authorized) {
+        return;
+      }
+
+      final accessToken = ref.read(accessTokenStateProvider);
+
+      if (!accessToken.hasError &&
+          accessToken.hasValue &&
+          JwtDecoder.isExpired(accessToken.value!)) {
+        await ref.read(accessTokenStateProvider.notifier).refreshTokens();
+      }
+    },
   );
 
   ref.onDispose(() {

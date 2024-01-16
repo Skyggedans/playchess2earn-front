@@ -26,39 +26,29 @@ class TokenInterceptor extends Interceptor {
   ) async {
     if (err.response?.statusCode == HttpStatus.unauthorized) {
       final authController = ref.read(authControllerProvider.notifier);
-      final tokenRepo = ref.read(tokenRepositoryProvider);
       final requestOptions = err.response?.requestOptions;
 
       if (requestOptions?.headers['Retry-Count'] == 1) {
-        authController.signOut();
+        await authController.signOut();
 
         super.onError(err, handler);
       }
 
-      final accessToken = await tokenRepo.accessToken;
-      final refreshToken = await tokenRepo.refreshToken;
+      requestOptions?.headers['Retry-Count'] = 1;
 
-      if (accessToken != null &&
-          refreshToken != null &&
-          !JwtDecoder.isExpired(refreshToken)) {
-        try {
-          final response = await _refreshToken(accessToken, refreshToken);
+      await ref.read(accessTokenStateProvider.notifier).refreshTokens();
 
-          await tokenRepo.setAccessToken(response.accessToken);
-          await tokenRepo.setRefreshToken(response.refreshToken);
+      final accessTokenState = ref.read(accessTokenStateProvider);
 
-          requestOptions?.headers['Retry-Count'] = 1;
-
-          handler.resolve(await _retryWithToken(
-            requestOptions!,
-            response.accessToken,
-          ));
-        } on DioException catch (error, stackTrace) {
-          ref.read(talkerProvider).handle(error, stackTrace);
-          authController.signOut();
-        }
+      if (!accessTokenState.hasError &&
+          accessTokenState.hasValue &&
+          accessTokenState.value != null) {
+        handler.resolve(await _retryWithToken(
+          requestOptions!,
+          accessTokenState.value!,
+        ));
       } else {
-        authController.signOut();
+        await authController.signOut();
       }
 
       return;

@@ -8,32 +8,38 @@ part 'auth_controller_provider.g.dart';
 class AuthController extends _$AuthController {
   Future<AsyncValue<void>> signUp(
       String userName, String email, String password) async {
-    return AsyncValue.guard(() => ref.read(passwordSignInProvider).signUp(
-          userName,
-          email,
-          password,
-        ));
+    return AsyncValue.guard(
+      () => ref.read(passwordSignInProvider).signUp(
+            userName,
+            email,
+            password,
+          ),
+    );
   }
 
   Future<AsyncValue<void>> signInWithPassword(
       String userName, String password) async {
     state = const AsyncLoading();
 
-    return AsyncValue.guard(() async {
-      await ref.read(passwordSignInProvider).signIn(userName, password);
+    return AsyncValue.guard(
+      () async {
+        await ref.read(passwordSignInProvider).signIn(userName, password);
 
-      ref.invalidateSelf();
-    });
+        ref.invalidateSelf();
+      },
+    );
   }
 
   Future<AsyncValue<void>> signInGoogle() async {
     state = const AsyncLoading();
 
-    return AsyncValue.guard(() async {
-      await ref.read(googleSignInProvider).signIn();
+    return AsyncValue.guard(
+      () async {
+        await ref.read(googleSignInProvider).signIn();
 
-      ref.invalidateSelf();
-    });
+        ref.invalidateSelf();
+      },
+    );
   }
 
   Future<AsyncValue<void>> signOut() async {

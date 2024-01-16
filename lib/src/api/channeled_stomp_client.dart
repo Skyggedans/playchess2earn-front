@@ -70,6 +70,7 @@ class ChanneledStompClient {
     String url, {
     Map<String, String> headers = const {},
     bool startConnected = true,
+    required void Function(dynamic error) onWebSocketError,
   }) {
     _plainClient = StompClient(
       config: StompConfig.sockJS(
@@ -81,7 +82,7 @@ class ChanneledStompClient {
         onConnect: _onConnect,
         onDisconnect: _onDisconnect,
         onStompError: _onStompError,
-        onWebSocketError: _onWebSocketError,
+        onWebSocketError: onWebSocketError,
       ),
     );
 
@@ -178,9 +179,5 @@ class ChanneledStompClient {
 
   void _onStompError(StompFrame frame) {
     _log.info('STOMP error: $frame');
-  }
-
-  void _onWebSocketError(dynamic error) {
-    // _log.info('WebSocket error: $error');
   }
 }
