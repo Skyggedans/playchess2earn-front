@@ -1,0 +1,81 @@
+import 'package:boxicons/boxicons.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:playchess2earn/src/utils/context_extension.dart';
+
+class PopUpMenu<I> extends HookWidget {
+  const PopUpMenu({
+    super.key,
+    required this.items,
+    required this.itemBuilder,
+    required this.onItemSelected,
+    this.customButton,
+    this.rememberSelection = false,
+    this.dropdownWidth,
+    this.dropdownDirection = DropdownDirection.textDirection,
+  });
+
+  final Widget? customButton;
+  final DropdownDirection dropdownDirection;
+  final double? dropdownWidth;
+  final Widget Function(BuildContext context, I item) itemBuilder;
+  final List<I> items;
+  final void Function(I? value) onItemSelected;
+  final bool rememberSelection;
+
+  @override
+  Widget build(BuildContext context) {
+    final selectedValue = useState<I?>(null);
+
+    return DropdownButtonHideUnderline(
+      child: DropdownButton2<I>(
+        isExpanded: true,
+        value: selectedValue.value,
+        onChanged: (I? value) {
+          if (rememberSelection) {
+            selectedValue.value = value;
+          }
+
+          onItemSelected(value);
+        },
+        customButton: customButton,
+        items: items
+            .map(
+              (item) => DropdownMenuItem<I>(
+                value: item,
+                child: itemBuilder(context, item),
+              ),
+            )
+            .toList(),
+        dropdownStyleData: DropdownStyleData(
+          direction: dropdownDirection,
+          decoration: BoxDecoration(
+            color: context.appColors.backgroundSwatch.shade800,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          padding: const EdgeInsets.all(6),
+          width: dropdownWidth,
+        ),
+        iconStyleData: IconStyleData(
+          icon: const Icon(Boxicons.bx_chevron_down),
+          iconEnabledColor: context.primaryColor,
+        ),
+        menuItemStyleData: MenuItemStyleData(
+          height: 30,
+          overlayColor: MaterialStatePropertyAll(context.primaryColor),
+          selectedMenuItemBuilder: (context, child) => DefaultTextStyle(
+            style: context.bodyMediumTextStyle!.copyWith(
+              color: context.primaryColor,
+            ),
+            child: child,
+          ),
+        ),
+        style: context.bodyMediumTextStyle!.copyWith(
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}

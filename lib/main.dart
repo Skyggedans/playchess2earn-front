@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
-import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
@@ -39,38 +37,6 @@ class ChessApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
       theme: themeData,
-      builder: (context, child) {
-        return Scaffold(
-          appBar: AppBar(
-            backgroundColor: context.appColors.backgroundSwatch.shade500,
-            title: Text(
-              context.l10n.appTitle,
-              style: TextStyle(
-                color: context.colorScheme.primary,
-              ),
-            ),
-            toolbarHeight: 40,
-            actions: const [
-              MainMenu(),
-              Spacer10(),
-            ],
-          ),
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0, 0.2],
-                colors: [
-                  context.appColors.backgroundSwatch.shade500,
-                  context.appColors.backgroundSwatch.shade600,
-                ],
-              ),
-            ),
-            child: child,
-          ),
-        );
-      },
     );
   }
 }

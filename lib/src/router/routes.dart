@@ -5,15 +5,38 @@ import 'package:playchess2earn/src/pages/pages.dart';
 
 part 'routes.g.dart';
 
-@TypedGoRoute<HomeRoute>(
-  path: '/',
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
+
+@TypedShellRoute<RootShellRouteData>(
   routes: [
-    TypedGoRoute<SignInRoute>(path: 'signin'),
-    TypedGoRoute<SignUpRoute>(path: 'signup'),
+    TypedGoRoute<HomeRoute>(
+      path: '/',
+      routes: [
+        TypedGoRoute<SignInRoute>(path: 'signin'),
+        TypedGoRoute<SignUpRoute>(path: 'signup'),
+      ],
+    ),
+    TypedGoRoute<UserProfileRoute>(path: '/@/:id'),
+    TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
   ],
 )
+class RootShellRouteData extends ShellRouteData {
+  const RootShellRouteData();
+
+  static final GlobalKey<NavigatorState> $navigatorKey = shellNavigatorKey;
+
+  @override
+  Widget builder(BuildContext context, GoRouterState state, Widget navigator) {
+    return MainScaffold(child: navigator);
+  }
+}
+
 class HomeRoute extends GoRouteData {
   const HomeRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -21,9 +44,11 @@ class HomeRoute extends GoRouteData {
   }
 }
 
-@TypedGoRoute<UserProfileRoute>(path: '/@/:id')
 class UserProfileRoute extends GoRouteData {
   const UserProfileRoute(this.id);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
 
   final String id;
 
@@ -38,6 +63,9 @@ class UserProfileRoute extends GoRouteData {
 class SignInRoute extends GoRouteData {
   const SignInRoute();
 
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return DialogPage(
@@ -49,6 +77,9 @@ class SignInRoute extends GoRouteData {
 class SignUpRoute extends GoRouteData {
   const SignUpRoute();
 
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return DialogPage(
@@ -57,9 +88,11 @@ class SignUpRoute extends GoRouteData {
   }
 }
 
-@TypedGoRoute<TournamentRoute>(path: '/tournament/:id')
 class TournamentRoute extends GoRouteData {
   const TournamentRoute(this.id);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
 
   final String id;
 

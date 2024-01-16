@@ -6,7 +6,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
@@ -59,7 +59,7 @@ class LobbyGrid extends ConsumerWidget {
   }
 }
 
-class _NavigationBar extends ConsumerWidget {
+class _NavigationBar extends HookConsumerWidget {
   const _NavigationBar({
     // ignore: unused_element
     super.key,
@@ -68,6 +68,7 @@ class _NavigationBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final page = ref.watch(lobbyControllerProvider);
+    final sorting = useState<LobbySorting?>(null);
 
     return Container(
       decoration: BoxDecoration(
@@ -106,14 +107,58 @@ class _NavigationBar extends ConsumerWidget {
           ),
           const Spacer(),
           Text(context.l10n.lobbyGrid_sortBy),
-          _SortingMenu(
-            onChanged: (value) =>
-                ref.read(lobbyControllerProvider.notifier).sortBy(value),
+          PopUpMenu(
+            rememberSelection: true,
+            customButton: SizedBox(
+              width: 140,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    Text(
+                      sorting.value != null
+                          ? _getLabelForSorting(context, sorting.value!)
+                          : '',
+                      style: context.bodyMediumTextStyle!.copyWith(
+                        color: context.primaryColor,
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Boxicons.bx_chevron_down,
+                      size: 24,
+                      color: context.primaryColor,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            items: LobbySorting.values,
+            itemBuilder: (context, item) => Text(
+              _getLabelForSorting(context, item),
+              style: const TextStyle(
+                fontSize: 14,
+              ),
+            ),
+            onItemSelected: (value) {
+              sorting.value = value;
+              ref.read(lobbyControllerProvider.notifier).sortBy(value);
+            },
           ),
         ],
       ),
     );
   }
+
+  String _getLabelForSorting(BuildContext context, LobbySorting sorting) =>
+      switch (sorting) {
+        LobbySorting.creator => context.l10n.lobbyGrid_playerColumn,
+        LobbySorting.reputation => context.l10n.lobbyGrid_reputationColumn,
+        LobbySorting.awaiting => context.l10n.lobbyGrid_awaitingColumn,
+        LobbySorting.mode => context.l10n.lobbyGrid_modeColumn,
+        LobbySorting.recordable => context.l10n.lobbyGrid_recordableColumn,
+        LobbySorting.bet => context.l10n.lobbyGrid_betColumn,
+      };
 }
 
 class _SortingMenu extends HookWidget {
@@ -191,9 +236,10 @@ class _SortingMenu extends HookWidget {
         ),
         dropdownStyleData: DropdownStyleData(
           decoration: BoxDecoration(
-            color: context.appColors.backgroundSwatch.shade700,
+            color: context.appColors.backgroundSwatch.shade800,
+            borderRadius: BorderRadius.circular(4),
           ),
-          padding: const EdgeInsets.all(0),
+          padding: const EdgeInsets.all(6),
         ),
         iconStyleData: IconStyleData(
           icon: const Icon(Boxicons.bx_chevron_down),
