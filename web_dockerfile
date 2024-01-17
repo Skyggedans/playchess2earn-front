@@ -22,7 +22,7 @@ WORKDIR /app/
 RUN flutter pub get
 RUN dart run dart_define generate --force
 RUN dart run build_runner build --delete-conflicting-outputs
-RUN flutter build web
+RUN flutter build web --dart-define-from-file=config.json
 # --release
 
 FROM nginx:alpine
