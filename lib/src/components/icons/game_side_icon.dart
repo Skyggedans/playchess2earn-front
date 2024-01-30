@@ -8,15 +8,15 @@ class GameSideIcon extends StatelessWidget {
     required this.gameSide,
   });
 
-  final GameSide gameSide;
+  final GameSideSelection gameSide;
 
   @override
   Widget build(BuildContext context) {
     return SvgPicture.asset(
       'assets/svg/${switch (gameSide) {
-        GameSide.black => 'playb.svg',
-        GameSide.white => 'playw.svg',
-        GameSide.random => 'playr.svg',
+        GameSideSelection.black => 'playb.svg',
+        GameSideSelection.white => 'playw.svg',
+        GameSideSelection.random => 'playr.svg',
       }}',
       height: 40,
       width: 40,

@@ -76,9 +76,10 @@ class PageModel<T> with _$PageModel<T> {
 
   factory PageModel.fromJson(
           Map<String, dynamic> json, T Function(Object?) fromJsonT) =>
-      _$PageModelFromJson(json, fromJsonT);
+      _$PageModelFromJson<T>(json, fromJsonT);
 
-  Page<E, S> toEntity<E, S>() => PaginationMapper().convert(this);
+  Page<E, S> toEntity<E, S>() =>
+      PaginationMapper().convert<PageModel<T>, Page<E, S>>(this);
 }
 
 @AutoMappr(
@@ -87,7 +88,6 @@ class PageModel<T> with _$PageModel<T> {
       fields: [
         Field('content',
             custom: PaginationMapper.mapGameModelContentToGameContent),
-        Field('pageNumber', from: 'number'),
       ],
     ),
   ],

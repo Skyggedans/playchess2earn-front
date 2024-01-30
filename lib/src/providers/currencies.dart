@@ -1,9 +1,9 @@
 import 'package:money2/money2.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'currencies_provider.g.dart';
+part 'currencies.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 Currencies currencies(CurrenciesRef ref) {
   final currencies = Currencies();
 

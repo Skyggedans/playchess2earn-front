@@ -4,7 +4,7 @@ import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'stomp_client_provider.g.dart';
+part 'stomp.g.dart';
 
 @riverpod
 ChanneledStompClient channeledStompClient(
@@ -53,9 +53,39 @@ ChanneledStompClient channeledStompClient(
 }
 
 @riverpod
-StompClientChannel lobbyChannel(LobbyChannelRef ref) {
+StompClientChannel lobbyChannel(LobbyChannelRef ref, String topic) {
   final client = ref.watch(channeledStompClientProvider(authorized: true));
-  final channel = client.getChannelFor('/topic/lobby');
+  final channel = client.getChannelFor(topic);
+
+  ref.onDispose(() => channel.sink.close());
+
+  return channel;
+}
+
+@riverpod
+StompClientChannel gameStateChannel(GameStateChannelRef ref, String id) {
+  final client = ref.watch(channeledStompClientProvider(authorized: true));
+  final channel = client.getChannelFor('/topic/game/$id');
+
+  ref.onDispose(() => channel.sink.close());
+
+  return channel;
+}
+
+@riverpod
+StompClientChannel gameMoveChannel(GameMoveChannelRef ref, String id) {
+  final client = ref.watch(channeledStompClientProvider(authorized: true));
+  final channel = client.getChannelFor('/topic/game/move/$id');
+
+  ref.onDispose(() => channel.sink.close());
+
+  return channel;
+}
+
+@riverpod
+StompClientChannel gameErrorChannel(GameErrorChannelRef ref, String id) {
+  final client = ref.watch(channeledStompClientProvider(authorized: true));
+  final channel = client.getChannelFor('/topic/game/error/$id');
 
   ref.onDispose(() => channel.sink.close());
 

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/models/models.dart';
-import 'package:playchess2earn/src/providers/api_provider.dart';
+import 'package:playchess2earn/src/providers/api.dart';
 
 class UserRepository {
   UserRepository(this.ref) {
@@ -14,7 +14,7 @@ class UserRepository {
 
   final _cancelToken = CancelToken();
 
-  RestClient get restClient => ref.read(restClientProvider(authorized: false));
+  RestClient get restClient => ref.read(restClientProvider());
 
   RestClient get restClientAuthorized =>
       ref.read(restClientProvider(authorized: true));

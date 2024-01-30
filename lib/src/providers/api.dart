@@ -8,7 +8,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
-part 'api_provider.g.dart';
+part 'api.g.dart';
 
 @riverpod
 RestClient restClient(

@@ -5,9 +5,9 @@ import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/context_extension.dart';
 
 const _gameSides = [
-  GameSide.white,
-  GameSide.random,
-  GameSide.black,
+  GameSideSelection.white,
+  GameSideSelection.random,
+  GameSideSelection.black,
 ];
 
 class GameSideButtonBar extends StatelessWidget {
@@ -16,7 +16,7 @@ class GameSideButtonBar extends StatelessWidget {
     required this.onChanged,
   });
 
-  final void Function(GameSide gameSide) onChanged;
+  final void Function(GameSideSelection gameSide) onChanged;
 
   @override
   Widget build(BuildContext context) {

@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker/talker.dart';
 
-part 'talker_provider.g.dart';
+part 'talker.g.dart';
 
 @riverpod
 Talker talker(TalkerRef ref) {

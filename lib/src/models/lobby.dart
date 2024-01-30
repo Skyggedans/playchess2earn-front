@@ -8,7 +8,8 @@ import 'package:playchess2earn/src/models/models.dart';
 part 'lobby.freezed.dart';
 part 'lobby.g.dart';
 
-String? serializeLobbyStatus(LobbyStatus? value) => _$LobbyStatusEnumMap[value];
+String? serializeGameModelStatus(GameModelStatus? value) =>
+    _$GameModelStatusEnumMap[value];
 
 Map<String, dynamic> serializeCreateGameRequest(CreateGameRequest value) =>
     value.toJson();
@@ -17,36 +18,59 @@ Map<String, dynamic> serializeSetCommissionRequest(
         SetCommissionRequest value) =>
     value.toJson();
 
+LobbyResponse deserializeLobbyResponse(Map<String, dynamic> json) =>
+    LobbyResponse.fromJson(json);
+
 GameModel deserializeGameModel(Map<String, dynamic> json) =>
     GameModel.fromJson(json);
 
 List<GameModel> deserializeGameModelList(List<Map<String, dynamic>> json) =>
     json.map((modelJson) => deserializeGameModel(modelJson)).toList();
 
-enum LobbyGameMode {
+enum GameModelMode {
   CLASSIC,
 }
 
-enum LobbyColor {
+enum GameModelColor {
   RANDOM,
   WHITE,
   BLACK,
 }
 
-enum LobbyStatus {
+enum GameModelStatus {
   WAIT,
   ACCEPTED,
   CANCELED,
 }
 
-enum LobbyType {
+enum GameModelType {
   PUBLIC,
   CHALLENGE,
 }
 
-enum LobbyGameTime {
+enum GameModelTime {
   LIMITED,
   UNLIMITED,
+}
+
+@Freezed(
+  copyWith: false,
+  equal: false,
+  fromJson: true,
+  toJson: false,
+)
+class LobbyResponse with _$LobbyResponse {
+  const factory LobbyResponse({
+    required String topicFilterName,
+    required PageModel<GameModel> page,
+  }) = _LobbyResponse;
+
+  const LobbyResponse._();
+
+  factory LobbyResponse.fromJson(Map<String, dynamic> json) =>
+      _$LobbyResponseFromJson(json);
+
+  Lobby toEntity() => LobbyMapper().convert(this);
 }
 
 @Freezed(
@@ -57,12 +81,13 @@ class GameModel with _$GameModel {
   const factory GameModel({
     required String id,
     required double bet,
-    required LobbyColor color,
-    required LobbyGameMode mode,
-    required LobbyGameTime gameTime,
-    required LobbyType type,
+    required GameModelColor color,
+    required GameModelMode mode,
+    required GameModelTime gameTime,
+    required GameModelType type,
+    required String createdAt,
     @Default(0) int time,
-    @Default(0) int? timeIncrement,
+    @Default(0) int timeIncrement,
     @Default(false) bool recordMode,
     @Default(0) double? commission,
     double? ratingRangeMin,
@@ -75,7 +100,8 @@ class GameModel with _$GameModel {
     bool? whitePlayerOnline,
     bool? blackPlayerOnline,
     String? nicknameToChallenge,
-    LobbyStatus? status,
+    GameModelStatus? status,
+    int? position,
   }) = _GameModel;
 
   const GameModel._();
@@ -97,15 +123,15 @@ class GameModel with _$GameModel {
 class CreateGameRequest with _$CreateGameRequest {
   const factory CreateGameRequest({
     required double bet,
-    required LobbyColor color,
-    required LobbyGameMode mode,
-    required LobbyType type,
-    required LobbyGameTime gameTime,
+    required GameModelColor color,
+    required GameModelMode mode,
+    required GameModelType type,
+    required GameModelTime gameTime,
     @Default(0) int time,
-    @Default(0) int? timeIncrement,
+    @Default(0) int timeIncrement,
     @Default(false) bool recordMode,
-    double? ratingRangeMin,
-    double? ratingRangeMax,
+    int? ratingRangeMin,
+    int? ratingRangeMax,
     String? nicknameToChallenge,
   }) = _CreateGameRequest;
 
@@ -143,16 +169,6 @@ class SetCommissionRequest with _$SetCommissionRequest {
         Field('type', from: 'mode'),
       ],
     ),
-    MapType<Game, GameModel>(
-      fields: [
-        Field('creatorUser', from: 'creator'),
-        Field('color', from: 'side'),
-        Field('gameTime', from: 'timeLimit'),
-        Field('mode', from: 'type'),
-        Field('recordMode', from: 'recordable'),
-        Field('type', from: 'kind'),
-      ],
-    ),
     MapType<Game, CreateGameRequest>(
       fields: [
         Field('creatorUser', from: 'creator'),
@@ -161,6 +177,12 @@ class SetCommissionRequest with _$SetCommissionRequest {
         Field('mode', from: 'type'),
         Field('recordMode', from: 'recordable'),
         Field('type', from: 'kind'),
+        Field('createdAt', ignore: true),
+      ],
+    ),
+    MapType<LobbyResponse, Lobby>(
+      fields: [
+        Field('filteredTopic', from: 'topicFilterName'),
       ],
     ),
   ],

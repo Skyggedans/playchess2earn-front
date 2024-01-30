@@ -22,5 +22,5 @@ class SignInRepository {
 
   Future<void> signOut() async {}
 
-  RestClient get _restClient => ref.read(restClientProvider(authorized: false));
+  RestClient get _restClient => ref.read(restClientProvider());
 }

@@ -11,7 +11,7 @@ part 'page.freezed.dart';
 class Page<T, S> with _$Page<T, S> {
   const factory Page({
     required IList<T> content,
-    required int pageNumber,
+    required int number,
     required int totalPages,
     required int totalElements,
     S? sorting,

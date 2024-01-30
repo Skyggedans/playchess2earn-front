@@ -1,5 +1,10 @@
 enum GameStatus {
-  waiting,
-  accepted,
+  started,
+  inProgress,
+  finished,
+  drawOffered,
+  draw,
+  givenUp,
+  revertMoveOffered,
   canceled,
 }

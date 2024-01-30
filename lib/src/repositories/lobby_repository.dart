@@ -23,7 +23,7 @@ class LobbyRepository {
       ref.read(restClientProvider(authorized: true));
 
   Future<Game> getGameById(String id) async {
-    final response = await restClient.getGameById(
+    final response = await restClientAuthorized.getGameById(
       id: id,
       cancelToken: _cancelToken,
     );
@@ -31,15 +31,15 @@ class LobbyRepository {
     return response.toEntity();
   }
 
-  Future<Page<Game, LobbySorting>> getGames({
-    GameStatus? status,
+  Future<Lobby> getGames({
+    LobbyStatus? status,
     String? owner,
     int? pageNumber,
     int? pageSize,
     LobbySorting? sorting,
   }) async {
     final response = await restClientAuthorized.getGames(
-      status: gameStatusToLobbyStatus(status ?? GameStatus.waiting),
+      status: gameStatusToGameModelStatus(status ?? LobbyStatus.waiting),
       owner: owner,
       page: pageNumber,
       size: pageSize,
@@ -50,8 +50,8 @@ class LobbyRepository {
     return response.toEntity();
   }
 
-  Future<Page<Game, LobbySorting>> getMyGames({
-    GameStatus? status,
+  Future<Lobby> getMyGames({
+    LobbyStatus? status,
   }) async {
     return await getGames(
       status: status,
@@ -72,7 +72,7 @@ class LobbyRepository {
   }
 
   Future<Game> acceptGame(String id) async {
-    final response = await restClient.acceptGame(
+    final response = await restClientAuthorized.acceptGame(
       id: id,
       cancelToken: _cancelToken,
     );
@@ -81,13 +81,13 @@ class LobbyRepository {
   }
 
   Future<void> cancelGame(String id) async {
-    await restClient.cancelGame(
+    await restClientAuthorized.cancelGame(
       id: id,
       cancelToken: _cancelToken,
     );
   }
 
   Future<void> cancelAllChallenges() async {
-    await restClient.cancelAllChallenges(cancelToken: _cancelToken);
+    await restClientAuthorized.cancelAllChallenges(cancelToken: _cancelToken);
   }
 }

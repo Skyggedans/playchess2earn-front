@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
-class WebCamAndMicSection extends StatelessWidget {
+class WebCamAndMicSection extends HookWidget {
   const WebCamAndMicSection({
     // ignore: unused_element
     super.key,
+    required this.onChanged,
   });
+
+  final void Function(bool value) onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final isEnabled = useState(true);
+
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -28,7 +34,13 @@ class WebCamAndMicSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: Text(context.l10n.webCamAndMicCard_requirement)),
-              MiniSwitch(value: false, onChanged: (value) {}),
+              MiniSwitch(
+                value: isEnabled.value,
+                onChanged: (value) {
+                  isEnabled.value = value;
+                  onChanged(value);
+                },
+              ),
             ],
           ),
           const SizedBox(

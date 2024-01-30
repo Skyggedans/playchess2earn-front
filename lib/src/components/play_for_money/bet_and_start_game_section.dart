@@ -1,23 +1,26 @@
 import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:money2/money2.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
+import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
-class BetAndStartGameSection extends StatelessWidget {
+class BetAndStartGameSection extends HookConsumerWidget {
   const BetAndStartGameSection({
     // ignore: unused_element
     super.key,
-    required this.bet,
-    required this.onStartGame,
+    required this.game,
   });
 
-  final Money bet;
-  final void Function() onStartGame;
+  final Game game;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isInProgress = useState(false);
+
     return Container(
       color: context.appColors.primarySwatch.shade800,
       padding: const EdgeInsets.all(20),
@@ -35,7 +38,7 @@ class BetAndStartGameSection extends StatelessWidget {
                 ),
               ),
               Text(
-                bet.toString(),
+                game.bet.toString(),
                 style: context.titleMediumTextStyle!,
               ),
               const Spacer6(),
@@ -49,18 +52,36 @@ class BetAndStartGameSection extends StatelessWidget {
           SizedBox(
             height: 50,
             child: FilledButton(
-              onPressed: onStartGame,
+              onPressed: !isInProgress.value
+                  ? () => _handleStartGame(ref, isInProgress)
+                  : null,
               style: context.theme.filledButtonTheme.style!.copyWith(
                 backgroundColor: MaterialStatePropertyAll(
                   context.appColors.backgroundSwatch.shade700,
                 ),
                 foregroundColor: const MaterialStatePropertyAll(Colors.white),
               ),
-              child: Text(context.l10n.randomPlayCard_startBattle),
+              child: !isInProgress.value
+                  ? Text(context.l10n.randomPlayCard_startBattle)
+                  : const SizedBox(
+                      height: 30,
+                      width: 30,
+                      child: CircularProgressIndicator(),
+                    ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  void _handleStartGame(WidgetRef ref, ValueNotifier<bool> blocker) async {
+    blocker.value = true;
+
+    try {
+      await ref.read(lobbyControllerProvider.notifier).createGame(game);
+    } finally {
+      blocker.value = false;
+    }
   }
 }

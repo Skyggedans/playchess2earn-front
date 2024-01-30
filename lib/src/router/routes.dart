@@ -18,6 +18,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
       ],
     ),
     TypedGoRoute<UserProfileRoute>(path: '/@/:id'),
+    TypedGoRoute<GameRoute>(path: '/game/:id'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
   ],
 )
@@ -85,6 +86,20 @@ class SignUpRoute extends GoRouteData {
     return DialogPage(
       builder: (_) => SignUpDialog(),
     );
+  }
+}
+
+class GameRoute extends GoRouteData {
+  const GameRoute(this.id);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return GamePage(gameId: id);
   }
 }
 

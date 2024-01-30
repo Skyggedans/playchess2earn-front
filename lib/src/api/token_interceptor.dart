@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/models/models.dart';

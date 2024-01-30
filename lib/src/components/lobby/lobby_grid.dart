@@ -6,6 +6,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/components/components.dart';
@@ -20,7 +21,7 @@ class LobbyGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final page = ref.watch(lobbyControllerProvider);
+    final page = ref.watch(lobbyProvider);
 
     return SizedBox(
       height: 600,
@@ -42,8 +43,8 @@ class LobbyGrid extends ConsumerWidget {
               SizedBox(
                 height: 500,
                 child: switch (page) {
-                  AsyncData(value: final page) => _Table(
-                      data: page.content,
+                  AsyncData(value: final lobby) => _Table(
+                      data: lobby.page.content,
                     ),
                   AsyncLoading() => const Center(
                       child: CircularProgressIndicator(),
@@ -67,7 +68,8 @@ class _NavigationBar extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final page = ref.watch(lobbyControllerProvider);
+    final lobbyController = ref.watch(lobbyControllerProvider.notifier);
+    final lobby = ref.watch(lobbyProvider);
     final sorting = useState<LobbySorting?>(null);
 
     return Container(
@@ -96,14 +98,12 @@ class _NavigationBar extends HookConsumerWidget {
             width: 20,
           ),
           PaginationBar(
-            current: page.value?.pageNumber ?? 0,
-            total: page.value?.totalPages ?? 0,
-            onFirst: () =>
-                ref.read(lobbyControllerProvider.notifier).firstPage(),
-            onPrevious: () =>
-                ref.read(lobbyControllerProvider.notifier).prevPage(),
-            onNext: () => ref.read(lobbyControllerProvider.notifier).nextPage(),
-            onLast: () => ref.read(lobbyControllerProvider.notifier).lastPage(),
+            current: lobby.value?.page.number ?? 0,
+            total: lobby.value?.page.totalPages ?? 0,
+            onFirst: () => lobbyController.firstPage(),
+            onPrevious: () => lobbyController.prevPage(),
+            onNext: () => lobbyController.nextPage(),
+            onLast: () => lobbyController.lastPage(),
           ),
           const Spacer(),
           Text(context.l10n.lobbyGrid_sortBy),
@@ -284,6 +284,14 @@ class _Table extends StatelessWidget {
             ),
             cells: [
               DataCell(
+                Text(
+                  '${game.position ?? ''}.',
+                  style: context.bodyMediumTextStyle!.copyWith(
+                    color: Colors.grey,
+                  ),
+                ),
+              ),
+              DataCell(
                 _Player(
                   nickName: game.creatorNickname ?? '',
                   rating: 1000,
@@ -296,7 +304,7 @@ class _Table extends StatelessWidget {
               ),
               DataCell(
                 _Awaiting(
-                  time: game.time,
+                  since: game.createdAt ?? DateTime.now(),
                 ),
               ),
               DataCell(
@@ -305,15 +313,21 @@ class _Table extends StatelessWidget {
                   gameTime: game.timeLimit,
                 ),
               ),
-              const DataCell(
-                _RecordingMode(),
+              DataCell(
+                _RecordingMode(
+                  isEnabled: game.recordable,
+                ),
               ),
               DataCell(
                 _BetButton(
+                  gameId: game.id,
                   bet: game.bet,
                 ),
               ),
             ],
+            onSelectChanged: (value) {
+              context.go('/game/${game.id}');
+            },
           ),
         )
         .toList();
@@ -328,7 +342,13 @@ class _Table extends StatelessWidget {
         horizontalMargin: 12,
         minWidth: 600,
         dividerThickness: 0,
+        rows: rows,
+        showCheckboxColumn: false,
         columns: [
+          const DataColumn2(
+            label: SizedBox.shrink(),
+            fixedWidth: 40,
+          ),
           DataColumn2(
             label: _ColumnTitle(context.l10n.lobbyGrid_playerColumn),
             size: ColumnSize.L,
@@ -356,23 +376,24 @@ class _Table extends StatelessWidget {
             size: ColumnSize.S,
           ),
         ],
-        rows: rows,
       ),
     );
   }
 }
 
-class _BetButton extends StatelessWidget {
+class _BetButton extends ConsumerWidget {
   const _BetButton({
     // ignore: unused_element
     super.key,
+    required this.gameId,
     required this.bet,
   });
 
+  final String gameId;
   final Money bet;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       height: 30,
       decoration: const BoxDecoration(
@@ -386,7 +407,9 @@ class _BetButton extends StatelessWidget {
       ),
       child: SizedBox(
         child: FilledButton.icon(
-          onPressed: () {},
+          onPressed: () async {
+            await ref.read(lobbyControllerProvider.notifier).acceptGame(gameId);
+          },
           style: const ButtonStyle(
             backgroundColor: MaterialStatePropertyAll(Colors.transparent),
           ),
@@ -439,7 +462,12 @@ class _Player extends StatelessWidget {
       children: [
         const AvatarIcon(),
         const Spacer6(),
-        Text(nickName),
+        Text(
+          nickName,
+          style: context.bodyMediumTextStyle!.copyWith(
+            color: Colors.white,
+          ),
+        ),
         const Spacer6(),
         Container(
           decoration: ShapeDecoration(
@@ -481,17 +509,23 @@ class _ColumnTitle extends StatelessWidget {
   }
 }
 
-class _Awaiting extends StatelessWidget {
+class _Awaiting extends HookWidget {
   const _Awaiting({
     // ignore: unused_element
     super.key,
-    required this.time,
+    required this.since,
   });
 
-  final Duration time;
+  final DateTime since;
 
   @override
   Widget build(BuildContext context) {
+    final time = useState(DateTime.now().difference(since));
+
+    useInterval(() {
+      time.value = DateTime.now().difference(since);
+    }, const Duration(seconds: 5));
+
     return Row(
       children: [
         const Icon(
@@ -500,7 +534,7 @@ class _Awaiting extends StatelessWidget {
         ),
         const Spacer6(),
         Text(
-          formatDurationInHhMm(time),
+          formatDurationInHhMm(time.value),
           style: context.bodyMediumTextStyle!.copyWith(
             color: Colors.white,
           ),
@@ -580,7 +614,10 @@ class _RecordingMode extends StatelessWidget {
   const _RecordingMode({
     // ignore: unused_element
     super.key,
+    required this.isEnabled,
   });
+
+  final bool isEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -595,7 +632,7 @@ class _RecordingMode extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Boxicons.bx_camera),
+          Icon(isEnabled ? Boxicons.bx_camera : Boxicons.bx_camera_off),
           const Spacer6(),
           Text(
             'Rec',

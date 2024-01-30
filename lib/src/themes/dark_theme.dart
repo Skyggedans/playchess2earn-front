@@ -223,6 +223,7 @@ final darkTheme = ThemeData(
   ),
   textButtonTheme: TextButtonThemeData(
     style: ButtonStyle(
+      iconSize: const MaterialStatePropertyAll(16),
       backgroundColor: const MaterialStatePropertyAll(
         Colors.transparent,
       ),

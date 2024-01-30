@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
+import 'package:intl/intl.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
@@ -120,7 +121,7 @@ class GameTimeSection extends HookWidget {
                 ),
               ),
               onDragCompleted: (handlerIndex, lowerValue, upperValue) {
-                final minutes = _minutes[tryCast<int>(lowerValue) ?? 0];
+                final minutes = _minutes[cast<double>(lowerValue).truncate()];
 
                 final duration = Duration(
                   minutes: minutes.truncate(),
@@ -137,10 +138,14 @@ class GameTimeSection extends HookWidget {
                 positionOffset: FlutterSliderTooltipPositionOffset(top: -20),
                 custom: (value) {
                   final intValue = (value as double).truncate();
+                  final formatter = NumberFormat();
+
+                  formatter.minimumFractionDigits = 0;
+                  formatter.maximumFractionDigits = 2;
 
                   final tooltipValue = switch (value) {
                     >= 1 && <= 3 => ['¼', '½', '¾'][intValue - 1],
-                    _ => _minutes[intValue].toString(),
+                    _ => formatter.format(_minutes[intValue]),
                   };
 
                   final tooltipText = context.l10n.minutes(tooltipValue);
@@ -200,7 +205,7 @@ class GameTimeSection extends HookWidget {
                   onPressed: () {
                     incrementValue.value = 0;
                     isIncrementSliderVisible.value = false;
-                    onChangeGameTime(durationInMinutes.value);
+                    onChangeGameTimeIncrement(durationInMinutes.value);
                   },
                   child: Text(context.l10n.gameTimeCard_removeIncrement),
                 )
@@ -248,10 +253,10 @@ class GameTimeSection extends HookWidget {
                   ),
                 ),
                 onDragCompleted: (handlerIndex, lowerValue, upperValue) {
-                  final sliderValue = tryCast<int>(lowerValue) ?? 0;
+                  final sliderValue = cast<double>(lowerValue).truncate();
 
                   incrementValue.value = sliderValue;
-                  // onChangeGameTimeIncrement(sliderValue);
+                  onChangeGameTimeIncrement(Duration(seconds: sliderValue));
                 },
                 tooltip: FlutterSliderTooltip(
                   alwaysShowTooltip: true,

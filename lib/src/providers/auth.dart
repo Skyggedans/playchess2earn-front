@@ -1,12 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:playchess2earn/src/api/api.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/repositories/repositories.dart';
+import 'package:playchess2earn/src/services/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'access_token_state_provider.g.dart';
+part 'auth.g.dart';
 
 @riverpod
 TokenRepository tokenRepository(TokenRepositoryRef ref) => TokenRepository(ref);
@@ -96,5 +98,86 @@ class AccessTokenState extends _$AccessTokenState {
   @override
   FutureOr<String?> build() async {
     return await _tokenRepo.accessToken;
+  }
+}
+
+@riverpod
+SignInRepository signInRepository(SignInRepositoryRef ref) =>
+    SignInRepository(ref);
+
+@riverpod
+PasswordSignInService passwordSignIn(PasswordSignInRef ref) =>
+    PasswordSignInService(ref);
+
+@riverpod
+GoogleSignInRepository googleSignInRepository(GoogleSignInRepositoryRef ref) =>
+    GoogleSignInRepository(ref);
+
+@riverpod
+AuthProviderService googleSignIn(GoogleSignInRef ref) =>
+    GoogleSignInService(ref);
+
+@riverpod
+class AuthController extends _$AuthController {
+  Future<AsyncValue<void>> signUp(
+      String userName, String email, String password) async {
+    return AsyncValue.guard(
+      () => ref.read(passwordSignInProvider).signUp(
+            userName,
+            email,
+            password,
+          ),
+    );
+  }
+
+  Future<AsyncValue<void>> signInWithPassword(
+      String userName, String password) async {
+    state = const AsyncLoading();
+
+    return AsyncValue.guard(
+      () async {
+        await ref.read(passwordSignInProvider).signIn(userName, password);
+
+        ref.invalidateSelf();
+      },
+    );
+  }
+
+  Future<AsyncValue<void>> signInGoogle() async {
+    state = const AsyncLoading();
+
+    return AsyncValue.guard(
+      () async {
+        await ref.read(googleSignInProvider).signIn();
+
+        ref.invalidateSelf();
+      },
+    );
+  }
+
+  Future<AsyncValue<void>> signOut() async {
+    state = const AsyncValue.data(null);
+
+    return AsyncValue.guard(
+      () async =>
+          await ref.read(accessTokenStateProvider.notifier).clearTokens(),
+    );
+  }
+
+  @override
+  FutureOr<User?> build() async {
+    final tokenRepo = ref.watch(tokenRepositoryProvider);
+    final userRepo = ref.watch(userRepositoryProvider);
+    final maybeAuthenticated = (await tokenRepo.accessToken) != null;
+
+    if (maybeAuthenticated) {
+      try {
+        return await userRepo.getCurrent();
+      } catch (error) {
+        return null;
+      }
+    }
+
+    return null;
   }
 }

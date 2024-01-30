@@ -82,8 +82,8 @@ abstract class RestClient {
   });
 
   @GET('/lobby')
-  Future<PageModel<GameModel>> getGames({
-    @Query('status') LobbyStatus? status,
+  Future<LobbyResponse> getGames({
+    @Query('status') GameModelStatus? status,
     @Query('owner') String? owner,
     @Query('page') int? page,
     @Query('size') int? size,

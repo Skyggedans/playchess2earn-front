@@ -14,18 +14,29 @@ const converters = [
   TypeConverter<double, Money>(doubleToMoney),
   TypeConverter<Money, double>(moneyToDouble),
   TypeConverter<User, UserModel>(userToUserModel),
-  TypeConverter<LobbyColor, GameSide>(lobbyColorToGameSide),
-  TypeConverter<GameSide, LobbyColor>(gameSideToLobbyColor),
-  TypeConverter<LobbyType, GameKind>(lobbyTypeToGameKind),
-  TypeConverter<GameKind, LobbyType>(gameKindToLobbyType),
-  TypeConverter<LobbyGameMode, GameType>(lobbyGameModeToGameType),
-  TypeConverter<GameType, LobbyGameMode>(gameTypeToLobbyGameMode),
-  TypeConverter<LobbyStatus, GameStatus>(lobbyStatusToGameStatus),
-  TypeConverter<GameStatus, LobbyStatus>(gameStatusToLobbyStatus),
-  TypeConverter<LobbyStatus, GameStatus>(lobbyStatusToGameStatus),
-  TypeConverter<LobbyGameTime, GameTimeLimit>(lobbyGameTimeToGameTimeLimit),
-  TypeConverter<GameTimeLimit, LobbyGameTime>(gameTimeLimitToLobbyGameTime),
+  TypeConverter<GameModelColor, GameSideSelection>(gameModelColorToGameSide),
+  TypeConverter<GameSideSelection, GameModelColor>(gameSideToGameModelColor),
+  TypeConverter<GameModelType, GameKind>(gameModelTypeToGameKind),
+  TypeConverter<GameKind, GameModelType>(gameKindToGameModelType),
+  TypeConverter<GameModelMode, GameType>(gameModelModeToGameType),
+  TypeConverter<GameType, GameModelMode>(gameTypeToGameModelMode),
+  TypeConverter<GameModelStatus, LobbyStatus>(gameModelStatusToGameStatus),
+  TypeConverter<LobbyStatus, GameModelStatus>(gameStatusToGameModelStatus),
+  TypeConverter<GameModelTime, GameTimeLimit>(gameModelTimeToGameTimeLimit),
+  TypeConverter<GameTimeLimit, GameModelTime>(gameTimeLimitToGameModelTime),
+  TypeConverter<GameStateModelSide, GameSide>(gameStateModelSideToGameSide),
+  TypeConverter<GameSide, GameStateModelSide>(gameSideToGameStateModelSide),
+  TypeConverter<GameStateModelStatus, GameStatus>(
+      gameStateModelStatusToGameStatus),
+  TypeConverter<GameStatus, GameStateModelStatus>(
+      gameStatusToGameStateModelStatus),
+  TypeConverter<User, UserModel>(userToUserModel),
   TypeConverter<UserModel, User>(userModelToUser),
+  TypeConverter<Game, GameModel>(gameToGameModel),
+  TypeConverter<PageModel<GameModel>, Page<Game, LobbySorting>>(
+      pageModelWithGameModelToPageWithGameAndLobbySorting),
+  TypeConverter<GameModel, Game>(gameModelToGame),
+  TypeConverter<GameStateModel, GameState>(gameStateModelToGameState),
 ];
 
 int doubleToInt(double source) => source.truncate();
@@ -49,68 +60,121 @@ Money doubleToMoney(double source) =>
 
 double moneyToDouble(Money source) => source.amount.toDecimal().toDouble();
 
-GameSide lobbyColorToGameSide(LobbyColor source) => switch (source) {
-      LobbyColor.BLACK => GameSide.black,
-      LobbyColor.WHITE => GameSide.white,
-      LobbyColor.RANDOM => GameSide.random,
-    };
-
-LobbyColor gameSideToLobbyColor(GameSide source) => switch (source) {
-      GameSide.black => LobbyColor.BLACK,
-      GameSide.white => LobbyColor.WHITE,
-      GameSide.random => LobbyColor.RANDOM,
-    };
-
-GameKind lobbyTypeToGameKind(LobbyType source) => switch (source) {
-      LobbyType.CHALLENGE => GameKind.challenge,
-      LobbyType.PUBLIC => GameKind.public,
-    };
-
-LobbyType gameKindToLobbyType(GameKind source) => switch (source) {
-      GameKind.challenge => LobbyType.CHALLENGE,
-      GameKind.public => LobbyType.PUBLIC,
-    };
-
-GameType lobbyGameModeToGameType(LobbyGameMode source) => switch (source) {
-      LobbyGameMode.CLASSIC => GameType.classic,
-    };
-
-LobbyGameMode gameTypeToLobbyGameMode(GameType source) => switch (source) {
-      GameType.classic => LobbyGameMode.CLASSIC,
-      GameType.crazyHouse => LobbyGameMode.CLASSIC,
-      GameType.chess360 => LobbyGameMode.CLASSIC,
-      GameType.kingOfTheHill => LobbyGameMode.CLASSIC,
-      GameType.threeCheck => LobbyGameMode.CLASSIC,
-      GameType.antiChess => LobbyGameMode.CLASSIC,
-      GameType.atomic => LobbyGameMode.CLASSIC,
-      GameType.horde => LobbyGameMode.CLASSIC,
-      _ => LobbyGameMode.CLASSIC,
-    };
-
-GameStatus lobbyStatusToGameStatus(LobbyStatus source) => switch (source) {
-      LobbyStatus.WAIT => GameStatus.waiting,
-      LobbyStatus.ACCEPTED => GameStatus.accepted,
-      LobbyStatus.CANCELED => GameStatus.canceled,
-    };
-
-LobbyStatus gameStatusToLobbyStatus(GameStatus source) => switch (source) {
-      GameStatus.waiting => LobbyStatus.WAIT,
-      GameStatus.accepted => LobbyStatus.ACCEPTED,
-      GameStatus.canceled => LobbyStatus.CANCELED,
-    };
-
-GameTimeLimit lobbyGameTimeToGameTimeLimit(LobbyGameTime source) =>
+GameSideSelection gameModelColorToGameSide(GameModelColor source) =>
     switch (source) {
-      LobbyGameTime.UNLIMITED => GameTimeLimit.unlimited,
-      LobbyGameTime.LIMITED => GameTimeLimit.limited,
+      GameModelColor.BLACK => GameSideSelection.black,
+      GameModelColor.WHITE => GameSideSelection.white,
+      GameModelColor.RANDOM => GameSideSelection.random,
     };
 
-LobbyGameTime gameTimeLimitToLobbyGameTime(GameTimeLimit source) =>
+GameModelColor gameSideToGameModelColor(GameSideSelection source) =>
     switch (source) {
-      GameTimeLimit.unlimited => LobbyGameTime.UNLIMITED,
-      GameTimeLimit.limited => LobbyGameTime.LIMITED,
+      GameSideSelection.black => GameModelColor.BLACK,
+      GameSideSelection.white => GameModelColor.WHITE,
+      GameSideSelection.random => GameModelColor.RANDOM,
     };
+
+GameKind gameModelTypeToGameKind(GameModelType source) => switch (source) {
+      GameModelType.CHALLENGE => GameKind.challenge,
+      GameModelType.PUBLIC => GameKind.public,
+    };
+
+GameModelType gameKindToGameModelType(GameKind source) => switch (source) {
+      GameKind.challenge => GameModelType.CHALLENGE,
+      GameKind.public => GameModelType.PUBLIC,
+    };
+
+GameType gameModelModeToGameType(GameModelMode source) => switch (source) {
+      GameModelMode.CLASSIC => GameType.classic,
+    };
+
+GameModelMode gameTypeToGameModelMode(GameType source) => switch (source) {
+      GameType.classic => GameModelMode.CLASSIC,
+      GameType.crazyHouse => GameModelMode.CLASSIC,
+      GameType.chess360 => GameModelMode.CLASSIC,
+      GameType.kingOfTheHill => GameModelMode.CLASSIC,
+      GameType.threeCheck => GameModelMode.CLASSIC,
+      GameType.antiChess => GameModelMode.CLASSIC,
+      GameType.atomic => GameModelMode.CLASSIC,
+      GameType.horde => GameModelMode.CLASSIC,
+      _ => GameModelMode.CLASSIC,
+    };
+
+LobbyStatus gameModelStatusToGameStatus(GameModelStatus source) =>
+    switch (source) {
+      GameModelStatus.WAIT => LobbyStatus.waiting,
+      GameModelStatus.ACCEPTED => LobbyStatus.accepted,
+      GameModelStatus.CANCELED => LobbyStatus.canceled,
+    };
+
+GameModelStatus gameStatusToGameModelStatus(LobbyStatus source) =>
+    switch (source) {
+      LobbyStatus.waiting => GameModelStatus.WAIT,
+      LobbyStatus.accepted => GameModelStatus.ACCEPTED,
+      LobbyStatus.canceled => GameModelStatus.CANCELED,
+    };
+
+GameTimeLimit gameModelTimeToGameTimeLimit(GameModelTime source) =>
+    switch (source) {
+      GameModelTime.UNLIMITED => GameTimeLimit.unlimited,
+      GameModelTime.LIMITED => GameTimeLimit.limited,
+    };
+
+GameModelTime gameTimeLimitToGameModelTime(GameTimeLimit source) =>
+    switch (source) {
+      GameTimeLimit.unlimited => GameModelTime.UNLIMITED,
+      GameTimeLimit.limited => GameModelTime.LIMITED,
+    };
+
+GameSide gameStateModelSideToGameSide(GameStateModelSide source) =>
+    switch (source) {
+      GameStateModelSide.BLACK => GameSide.black,
+      GameStateModelSide.WHITE => GameSide.white,
+    };
+
+GameStateModelSide gameSideToGameStateModelSide(GameSide source) =>
+    switch (source) {
+      GameSide.black => GameStateModelSide.BLACK,
+      GameSide.white => GameStateModelSide.WHITE,
+    };
+
+GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
+    switch (source) {
+      GameStateModelStatus.CANCEL => GameStatus.canceled,
+      GameStateModelStatus.DRAW => GameStatus.draw,
+      GameStateModelStatus.FINISH => GameStatus.finished,
+      GameStateModelStatus.GIVE_UP => GameStatus.givenUp,
+      GameStateModelStatus.OFFER_DRAW => GameStatus.drawOffered,
+      GameStateModelStatus.OFFER_REVERT_MOVE => GameStatus.revertMoveOffered,
+      GameStateModelStatus.PROGRESS => GameStatus.inProgress,
+      GameStateModelStatus.START => GameStatus.started,
+    };
+
+GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
+    switch (source) {
+      GameStatus.canceled => GameStateModelStatus.CANCEL,
+      GameStatus.draw => GameStateModelStatus.DRAW,
+      GameStatus.drawOffered => GameStateModelStatus.OFFER_DRAW,
+      GameStatus.finished => GameStateModelStatus.FINISH,
+      GameStatus.givenUp => GameStateModelStatus.GIVE_UP,
+      GameStatus.inProgress => GameStateModelStatus.PROGRESS,
+      GameStatus.revertMoveOffered => GameStateModelStatus.OFFER_REVERT_MOVE,
+      GameStatus.started => GameStateModelStatus.START,
+    };
+
+User userModelToUser(UserModel source) => source.toEntity();
 
 UserModel userToUserModel(User source) => UserModel.fromEntity(source);
 
-User userModelToUser(UserModel source) => source.toEntity();
+Game gameModelToGame(GameModel source) => source.toEntity();
+
+GameModel gameToGameModel(Game source) => GameModel.fromEntity(source);
+
+Page<Game, LobbySorting> pageModelWithGameModelToPageWithGameAndLobbySorting(
+        PageModel<GameModel> source) =>
+    _pageModelToPage(source);
+
+GameState gameStateModelToGameState(GameStateModel source) => source.toEntity();
+
+Page<E, S> _pageModelToPage<T, E, S>(PageModel<T> source) =>
+    source.toEntity<E, S>();

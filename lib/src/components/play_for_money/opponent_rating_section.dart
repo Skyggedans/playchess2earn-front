@@ -18,7 +18,7 @@ class OpponentRatingSection extends StatelessWidget {
   });
 
   final int playerRating;
-  final void Function(GameSide gameSide) onGameSideChaged;
+  final void Function(GameSideSelection gameSide) onGameSideChaged;
   final void Function((int, int) ratingRange) onOpponentRatingRangeChanged;
 
   @override
@@ -145,7 +145,7 @@ class _RatingRangeSlider extends HookWidget {
               ),
             ),
             onDragCompleted: (handlerIndex, lowerValue, upperValue) {
-              left.value = tryCast<int>(lowerValue) ?? 0;
+              left.value = cast<double>(lowerValue).truncate();
               onChanged((-left.value, right.value));
             },
             tooltip: FlutterSliderTooltip(
@@ -225,7 +225,7 @@ class _RatingRangeSlider extends HookWidget {
               ),
             ),
             onDragCompleted: (handlerIndex, lowerValue, upperValue) {
-              right.value = tryCast<int>(lowerValue) ?? 0;
+              right.value = cast<double>(lowerValue).truncate();
               onChanged((-left.value, right.value));
             },
             tooltip: FlutterSliderTooltip(
