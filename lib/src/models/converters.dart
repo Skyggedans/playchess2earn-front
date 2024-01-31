@@ -18,8 +18,8 @@ const converters = [
   TypeConverter<GameSideSelection, GameModelColor>(gameSideToGameModelColor),
   TypeConverter<GameModelType, GameKind>(gameModelTypeToGameKind),
   TypeConverter<GameKind, GameModelType>(gameKindToGameModelType),
-  TypeConverter<GameModelMode, GameType>(gameModelModeToGameType),
-  TypeConverter<GameType, GameModelMode>(gameTypeToGameModelMode),
+  TypeConverter<GameModelMode, GameVariant>(gameModelModeToGameVariant),
+  TypeConverter<GameVariant, GameModelMode>(gameVariantToGameModelMode),
   TypeConverter<GameModelStatus, LobbyStatus>(gameModelStatusToGameStatus),
   TypeConverter<LobbyStatus, GameModelStatus>(gameStatusToGameModelStatus),
   TypeConverter<GameModelTime, GameTimeLimit>(gameModelTimeToGameTimeLimit),
@@ -84,19 +84,21 @@ GameModelType gameKindToGameModelType(GameKind source) => switch (source) {
       GameKind.public => GameModelType.PUBLIC,
     };
 
-GameType gameModelModeToGameType(GameModelMode source) => switch (source) {
-      GameModelMode.CLASSIC => GameType.classic,
+GameVariant gameModelModeToGameVariant(GameModelMode source) =>
+    switch (source) {
+      GameModelMode.CLASSIC => GameVariant.classic,
     };
 
-GameModelMode gameTypeToGameModelMode(GameType source) => switch (source) {
-      GameType.classic => GameModelMode.CLASSIC,
-      GameType.crazyHouse => GameModelMode.CLASSIC,
-      GameType.chess360 => GameModelMode.CLASSIC,
-      GameType.kingOfTheHill => GameModelMode.CLASSIC,
-      GameType.threeCheck => GameModelMode.CLASSIC,
-      GameType.antiChess => GameModelMode.CLASSIC,
-      GameType.atomic => GameModelMode.CLASSIC,
-      GameType.horde => GameModelMode.CLASSIC,
+GameModelMode gameVariantToGameModelMode(GameVariant source) =>
+    switch (source) {
+      GameVariant.classic => GameModelMode.CLASSIC,
+      GameVariant.crazyHouse => GameModelMode.CLASSIC,
+      GameVariant.chess360 => GameModelMode.CLASSIC,
+      GameVariant.kingOfTheHill => GameModelMode.CLASSIC,
+      GameVariant.threeCheck => GameModelMode.CLASSIC,
+      GameVariant.antiChess => GameModelMode.CLASSIC,
+      GameVariant.atomic => GameModelMode.CLASSIC,
+      GameVariant.horde => GameModelMode.CLASSIC,
       _ => GameModelMode.CLASSIC,
     };
 
@@ -141,7 +143,7 @@ GameStateModelSide gameSideToGameStateModelSide(GameSide source) =>
 GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
     switch (source) {
       GameStateModelStatus.CANCEL => GameStatus.canceled,
-      GameStateModelStatus.DRAW => GameStatus.draw,
+      GameStateModelStatus.DRAW => GameStatus.drawn,
       GameStateModelStatus.FINISH => GameStatus.finished,
       GameStateModelStatus.GIVE_UP => GameStatus.givenUp,
       GameStateModelStatus.OFFER_DRAW => GameStatus.drawOffered,
@@ -153,7 +155,7 @@ GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
 GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
     switch (source) {
       GameStatus.canceled => GameStateModelStatus.CANCEL,
-      GameStatus.draw => GameStateModelStatus.DRAW,
+      GameStatus.drawn => GameStateModelStatus.DRAW,
       GameStatus.drawOffered => GameStateModelStatus.OFFER_DRAW,
       GameStatus.finished => GameStateModelStatus.FINISH,
       GameStatus.givenUp => GameStateModelStatus.GIVE_UP,

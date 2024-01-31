@@ -4,14 +4,14 @@ import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
-class BalanceAndGameTypeSection extends StatelessWidget {
-  const BalanceAndGameTypeSection({
+class BalanceAndGameVariantSection extends StatelessWidget {
+  const BalanceAndGameVariantSection({
     // ignore: unused_element
     super.key,
-    required this.onGameTypeChanged,
+    required this.onGameVariantChanged,
   });
 
-  final void Function(GameType gameType) onGameTypeChanged;
+  final void Function(GameVariant gameVariant) onGameVariantChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -84,8 +84,8 @@ class BalanceAndGameTypeSection extends StatelessWidget {
           const SizedBox(
             height: 10,
           ),
-          GameTypeButtonBar(
-            onChanged: onGameTypeChanged,
+          GameVariantButtonBar(
+            onChanged: onGameVariantChanged,
           ),
         ],
       ),

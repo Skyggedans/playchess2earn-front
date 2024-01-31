@@ -21,7 +21,7 @@ class GameState with _$GameState {
     String? fen,
     GameSide? currentSide,
     GameTimeLimit? gameTime,
-    Game? lobby,
+    Game? lobbyGame,
     List<Move>? moves,
     GameStatus? status,
     GameSide? winnerSide,

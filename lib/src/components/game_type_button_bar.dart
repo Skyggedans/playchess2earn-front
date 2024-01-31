@@ -6,30 +6,30 @@ import 'package:playchess2earn/src/components/icons/icons.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/context_extension.dart';
 
-final _gameTypes = [
-  GameType.classic,
-  GameType.crazyHouse,
-  GameType.chess360,
-  GameType.kingOfTheHill,
-  GameType.threeCheck,
-  GameType.antiChess,
-  GameType.atomic,
-  GameType.horde,
-  GameType.racingKings
-];
-
-class GameTypeButtonBar extends StatelessWidget {
-  const GameTypeButtonBar({
+class GameVariantButtonBar extends StatelessWidget {
+  const GameVariantButtonBar({
     super.key,
     required this.onChanged,
   });
 
-  final void Function(GameType gameType) onChanged;
+  final void Function(GameVariant gameVariant) onChanged;
+
+  static const _gameVariants = [
+    GameVariant.classic,
+    GameVariant.crazyHouse,
+    GameVariant.chess360,
+    GameVariant.kingOfTheHill,
+    GameVariant.threeCheck,
+    GameVariant.antiChess,
+    GameVariant.atomic,
+    GameVariant.horde,
+    GameVariant.racingKings
+  ];
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: _gameTypes.length,
+      length: _gameVariants.length,
       child: ButtonsTabBar(
         buttonMargin: const EdgeInsets.all(4),
         contentPadding: const EdgeInsets.all(10),
@@ -42,23 +42,23 @@ class GameTypeButtonBar extends StatelessWidget {
           color: context.appColors.toggleColor,
           borderRadius: BorderRadius.circular(4),
         ),
-        tabs: _gameTypes
+        tabs: _gameVariants
             .map(
-              (gameType) => Tab(
+              (gameVariant) => Tab(
                 height: 70,
                 child: Center(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      GameTypeIcon(
-                        gameType: gameType,
+                      GameVariantIcon(
+                        gameVariant: gameVariant,
                       ),
                       DefaultTextStyle(
                         style: context.bodyMediumTextStyle!.copyWith(
                           color: context.colorScheme.background,
                         ),
-                        child: GameTypeText(
-                          gameType: gameType,
+                        child: GameVariantText(
+                          gameVariant: gameVariant,
                         ),
                       ),
                     ],
@@ -68,7 +68,7 @@ class GameTypeButtonBar extends StatelessWidget {
             )
             .toList(),
         onTap: (index) {
-          onChanged(_gameTypes[index]);
+          onChanged(_gameVariants[index]);
         },
       ),
     );

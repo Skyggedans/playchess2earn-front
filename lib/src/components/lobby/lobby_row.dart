@@ -77,19 +77,19 @@ class _TypeAndTime extends StatelessWidget {
   const _TypeAndTime({
     // ignore: unused_element
     super.key,
-    required this.gameType,
+    required this.gameVariant,
     required this.gameTime,
   });
 
-  final GameType gameType;
+  final GameVariant gameVariant;
   final GameTimeLimit gameTime;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        GameTypeIcon(
-          gameType: gameType,
+        GameVariantIcon(
+          gameVariant: gameVariant,
         ),
         const Spacer6(),
         GameTimeIcon(

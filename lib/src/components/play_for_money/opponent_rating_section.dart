@@ -180,8 +180,8 @@ class _RatingRangeSlider extends HookWidget {
                 height: 34,
                 width: 50,
                 color: context.appColors.primarySwatch.shade900,
-                child: const GameTypeIcon(
-                  gameType: GameType.blitz,
+                child: const GameRatingIcon(
+                  gameRating: GameRating.blitz,
                 ),
               ),
               const Text('you'),

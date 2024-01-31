@@ -23,10 +23,10 @@ class PlayForMoneyCard extends HookConsumerWidget {
             children: [
               const _Title(),
               const Divider(),
-              BalanceAndGameTypeSection(
-                onGameTypeChanged: (gameType) {
+              BalanceAndGameVariantSection(
+                onGameVariantChanged: (gameVariant) {
                   game.value = game.value.copyWith(
-                    type: gameType,
+                    variant: gameVariant,
                   );
                 },
               ),

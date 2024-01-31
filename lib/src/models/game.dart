@@ -175,7 +175,7 @@ class GameStateModel with _$GameStateModel {
   [
     MapType<GameStateModel, GameState>(
       fields: [
-        Field('game', from: 'lobby'),
+        Field('lobbyGame', from: 'lobby'),
       ],
     ),
     MapType<MoveModel, Move>(

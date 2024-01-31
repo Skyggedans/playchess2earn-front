@@ -263,7 +263,7 @@ class _SortingMenu extends HookWidget {
   }
 }
 
-class _Table extends StatelessWidget {
+class _Table extends ConsumerWidget {
   const _Table({
     // ignore: unused_element
     super.key,
@@ -273,7 +273,7 @@ class _Table extends StatelessWidget {
   final IList<Game> data;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final rows = data
         .mapIndexed(
           (index, game) => DataRow(
@@ -309,7 +309,7 @@ class _Table extends StatelessWidget {
               ),
               DataCell(
                 _TypeAndTime(
-                  gameType: game.type,
+                  gameVariant: game.variant,
                   gameTime: game.timeLimit,
                 ),
               ),
@@ -319,9 +319,8 @@ class _Table extends StatelessWidget {
                 ),
               ),
               DataCell(
-                _BetButton(
-                  gameId: game.id,
-                  bet: game.bet,
+                _GameAction(
+                  game: game,
                 ),
               ),
             ],
@@ -378,6 +377,27 @@ class _Table extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _GameAction extends ConsumerWidget {
+  const _GameAction({
+    super.key,
+    required this.game,
+  });
+
+  final Game game;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authUser = ref.watch(authControllerProvider);
+
+    return switch (authUser) {
+      AsyncData(value: final user) => game.creatorNickname == user?.nickname
+          ? const _BoostButton()
+          : _BetButton(gameId: game.id, bet: game.bet),
+      _ => const SizedBox.shrink(),
+    };
   }
 }
 
@@ -439,7 +459,7 @@ class _BoostButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilledButton.icon(
       onPressed: () {},
-      icon: const Icon(Icons.arrow_upward_rounded),
+      icon: const Icon(Boxicons.bx_chevrons_up),
       label: const Text('Boost'),
     );
   }
@@ -584,20 +604,20 @@ class _TypeAndTime extends StatelessWidget {
   const _TypeAndTime({
     // ignore: unused_element
     super.key,
-    required this.gameType,
+    required this.gameVariant,
     required this.gameTime,
   });
 
   final GameTimeLimit gameTime;
-  final GameType gameType;
+  final GameVariant gameVariant;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        GameTypeIcon(
-          gameType: gameType,
+        GameVariantIcon(
+          gameVariant: gameVariant,
           size: 14,
           color: Colors.white,
         ),

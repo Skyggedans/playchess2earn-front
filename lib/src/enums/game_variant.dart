@@ -1,14 +1,11 @@
-enum GameType {
+enum GameVariant {
   antiChess,
   atomic,
-  blitz,
   chess360,
   classic,
   crazyHouse,
   horde,
   kingOfTheHill,
   racingKings,
-  rapid,
   threeCheck,
-  ultraBullet,
 }

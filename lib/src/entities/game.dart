@@ -18,7 +18,7 @@ class Game with _$Game {
     required Duration time,
     required Duration timeIncrement,
     required GameTimeLimit timeLimit,
-    required GameType type,
+    required GameVariant variant,
     required bool recordable,
     String? creatorNickname,
     DateTime? createdAt,
@@ -47,6 +47,6 @@ class Game with _$Game {
         time: const Duration(),
         timeIncrement: const Duration(),
         timeLimit: GameTimeLimit.unlimited,
-        type: GameType.classic,
+        variant: GameVariant.classic,
       );
 }

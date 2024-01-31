@@ -41,14 +41,14 @@ class GameSideButtonBar extends StatelessWidget {
             buttonMargin: const EdgeInsets.all(4),
             tabs: _gameSides
                 .map(
-                  (gameType) => Tab(
+                  (gameSideSelection) => Tab(
                     iconMargin: const EdgeInsets.all(0),
                     child: SizedBox(
                       width:
                           (constraints.maxWidth - marginsPlusInternalPaddings) /
                               _gameSides.length,
                       child: GameSideIcon(
-                        gameSide: gameType,
+                        gameSide: gameSideSelection,
                       ),
                     ),
                   ),

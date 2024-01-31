@@ -2,31 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
-class GameTypeText extends StatelessWidget {
-  const GameTypeText({
+class GameVariantText extends StatelessWidget {
+  const GameVariantText({
     super.key,
-    required this.gameType,
+    required this.gameVariant,
   });
 
-  final GameType gameType;
+  final GameVariant gameVariant;
 
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
 
-    return Text(switch (gameType) {
-      GameType.antiChess => t.gameType_antiChess,
-      GameType.atomic => t.gameType_atomic,
-      GameType.blitz => t.gameType_blitz,
-      GameType.chess360 => t.gameType_chess360,
-      GameType.classic => t.gameType_classic,
-      GameType.crazyHouse => t.gameType_crazyHouse,
-      GameType.horde => t.gameType_horde,
-      GameType.kingOfTheHill => t.gameType_kingOfTheHill,
-      GameType.racingKings => t.gameType_racingKings,
-      GameType.rapid => t.gameType_rapid,
-      GameType.threeCheck => t.gameType_threeCheck,
-      GameType.ultraBullet => t.gameType_ultraBullet,
+    return Text(switch (gameVariant) {
+      GameVariant.antiChess => t.gameVariant_antiChess,
+      GameVariant.atomic => t.gameVariant_atomic,
+      GameVariant.chess360 => t.gameVariant_chess360,
+      GameVariant.classic => t.gameVariant_classic,
+      GameVariant.crazyHouse => t.gameVariant_crazyHouse,
+      GameVariant.horde => t.gameVariant_horde,
+      GameVariant.kingOfTheHill => t.gameVariant_kingOfTheHill,
+      GameVariant.racingKings => t.gameVariant_racingKings,
+      GameVariant.threeCheck => t.gameVariant_threeCheck,
     });
   }
 }

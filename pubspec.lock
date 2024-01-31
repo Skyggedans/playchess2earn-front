@@ -105,6 +105,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
+  bishop:
+    dependency: "direct main"
+    description:
+      name: bishop
+      sha256: "0b6581310e3e7f4769499d1e0537972914de294dc12d6d667529c87c2d975f1c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.4.0"
   boolean_selector:
     dependency: transitive
     description:
@@ -361,14 +369,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.3"
-  dartchess:
-    dependency: "direct main"
-    description:
-      name: dartchess
-      sha256: c79e79f279e09b3b6e4cb870ea0b178964d6e4cde6190d100f690dbff196527a
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.6.0"
   data_table_2:
     dependency: "direct main"
     description:

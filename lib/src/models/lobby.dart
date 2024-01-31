@@ -166,7 +166,7 @@ class SetCommissionRequest with _$SetCommissionRequest {
         Field('recordable', from: 'recordMode'),
         Field('side', from: 'color'),
         Field('timeLimit', from: 'gameTime'),
-        Field('type', from: 'mode'),
+        Field('variant', from: 'mode'),
       ],
     ),
     MapType<Game, CreateGameRequest>(
@@ -174,7 +174,7 @@ class SetCommissionRequest with _$SetCommissionRequest {
         Field('creatorUser', from: 'creator'),
         Field('color', from: 'side'),
         Field('gameTime', from: 'timeLimit'),
-        Field('mode', from: 'type'),
+        Field('mode', from: 'variant'),
         Field('recordMode', from: 'recordable'),
         Field('type', from: 'kind'),
         Field('createdAt', ignore: true),
