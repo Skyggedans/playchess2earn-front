@@ -50,6 +50,15 @@ class UserRepository {
     );
   }
 
+  Future<void> confirmEmail({
+    required String token,
+  }) async {
+    await restClient.confirmEmail(
+      token: token,
+      cancelToken: _cancelToken,
+    );
+  }
+
   Future<void> update({
     required String nickname,
     required String country,

@@ -15,7 +15,7 @@ class AvatarIcon extends StatelessWidget {
       height: 24,
       width: 24,
       child: SvgPicture.asset(
-        'assets/svg/avatar.svg',
+        'svg/playr.svg', //temp, to fix exception of missing file
         theme: theme,
       ),
     );
