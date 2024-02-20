@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/themes/app_colors_extension.dart';
+import 'package:playchess2earn/src/utils/utils.dart';
 
 class InvertedTheme extends StatelessWidget {
   const InvertedTheme({

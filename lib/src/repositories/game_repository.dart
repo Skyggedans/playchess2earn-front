@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/api/api.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
@@ -33,20 +34,21 @@ class GameRepository {
     ));
   }
 
-  void move(String from, String to) {
-    final moveModel = MoveModel(fromSquare: from, toSquare: to);
-    final moveModelJson = moveModel.toJson();
+  void move(
+    String from,
+    String to,
+    String uci, {
+    String? san,
+    Piece? promotion,
+  }) {
+    final moveModel = MoveModel(
+      fromSquare: from,
+      toSquare: to,
+      uci: uci,
+      san: san,
+      promotion: promotion?.symbol,
+    );
 
-    _gameMoveChannel.sink.add((
-      '/app/game/move/$gameId',
-      body: jsonEncode(moveModelJson),
-      binaryBody: null,
-      headers: null,
-    ));
-  }
-
-  void preMove(String from, String to) {
-    final moveModel = MoveModel(fromSquare: from, toSquare: to);
     final moveModelJson = moveModel.toJson();
 
     _gameMoveChannel.sink.add((

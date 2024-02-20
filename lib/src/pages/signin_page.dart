@@ -6,7 +6,7 @@ import 'package:flutter_signin_button/button_view.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 

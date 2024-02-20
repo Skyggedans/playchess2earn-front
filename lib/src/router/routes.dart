@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/src/components/components.dart';
 import 'package:playchess2earn/src/pages/pages.dart';
+import 'package:playchess2earn/src/router/pages/pages.dart';
 
 part 'routes.g.dart';
 

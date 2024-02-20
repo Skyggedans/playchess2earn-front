@@ -10,20 +10,23 @@ const converters = [
   TypeConverter<String, DateTime>(stringToDateTime),
   TypeConverter<DateTime, String>(dateTimeToString),
   TypeConverter<int, Duration>(intToDuration),
+  TypeConverter<int?, Duration>(intNullToDuration),
   TypeConverter<Duration, int>(durationToInt),
   TypeConverter<double, Money>(doubleToMoney),
   TypeConverter<Money, double>(moneyToDouble),
   TypeConverter<User, UserModel>(userToUserModel),
   TypeConverter<GameModelColor, GameSideSelection>(gameModelColorToGameSide),
   TypeConverter<GameSideSelection, GameModelColor>(gameSideToGameModelColor),
-  TypeConverter<GameModelType, GameKind>(gameModelTypeToGameKind),
-  TypeConverter<GameKind, GameModelType>(gameKindToGameModelType),
+  TypeConverter<GameModelType, GameType>(gameModelTypeToGameType),
+  TypeConverter<GameType, GameModelType>(gameTypeToGameModelType),
   TypeConverter<GameModelMode, GameVariant>(gameModelModeToGameVariant),
   TypeConverter<GameVariant, GameModelMode>(gameVariantToGameModelMode),
   TypeConverter<GameModelStatus, LobbyStatus>(gameModelStatusToGameStatus),
   TypeConverter<LobbyStatus, GameModelStatus>(gameStatusToGameModelStatus),
   TypeConverter<GameModelTime, GameTimeLimit>(gameModelTimeToGameTimeLimit),
   TypeConverter<GameTimeLimit, GameModelTime>(gameTimeLimitToGameModelTime),
+  TypeConverter<GameModelRating, GameRating>(gameModelRatingToGameRating),
+  TypeConverter<GameRating, GameModelRating>(gameRatingToGameModelRating),
   TypeConverter<GameStateModelSide, GameSide>(gameStateModelSideToGameSide),
   TypeConverter<GameSide, GameStateModelSide>(gameSideToGameStateModelSide),
   TypeConverter<GameStateModelStatus, GameStatus>(
@@ -53,6 +56,9 @@ String dateTimeToString(DateTime source) => source.toIso8601String();
 
 Duration intToDuration(int source) => Duration(seconds: source);
 
+Duration intNullToDuration(int? source) =>
+    source != null ? Duration(seconds: source) : Duration.zero;
+
 int durationToInt(Duration source) => source.inSeconds;
 
 Money doubleToMoney(double source) =>
@@ -74,14 +80,14 @@ GameModelColor gameSideToGameModelColor(GameSideSelection source) =>
       GameSideSelection.random => GameModelColor.RANDOM,
     };
 
-GameKind gameModelTypeToGameKind(GameModelType source) => switch (source) {
-      GameModelType.CHALLENGE => GameKind.challenge,
-      GameModelType.PUBLIC => GameKind.public,
+GameType gameModelTypeToGameType(GameModelType source) => switch (source) {
+      GameModelType.CHALLENGE => GameType.challenge,
+      GameModelType.PUBLIC => GameType.public,
     };
 
-GameModelType gameKindToGameModelType(GameKind source) => switch (source) {
-      GameKind.challenge => GameModelType.CHALLENGE,
-      GameKind.public => GameModelType.PUBLIC,
+GameModelType gameTypeToGameModelType(GameType source) => switch (source) {
+      GameType.challenge => GameModelType.CHALLENGE,
+      GameType.public => GameModelType.PUBLIC,
     };
 
 GameVariant gameModelModeToGameVariant(GameModelMode source) =>
@@ -132,6 +138,18 @@ GameSide gameStateModelSideToGameSide(GameStateModelSide source) =>
     switch (source) {
       GameStateModelSide.BLACK => GameSide.black,
       GameStateModelSide.WHITE => GameSide.white,
+    };
+
+GameModelRating gameRatingToGameModelRating(GameRating source) =>
+    switch (source) {
+      GameRating.casual => GameModelRating.CASUAL,
+      GameRating.rated => GameModelRating.RATED,
+    };
+
+GameRating gameModelRatingToGameRating(GameModelRating source) =>
+    switch (source) {
+      GameModelRating.CASUAL => GameRating.casual,
+      GameModelRating.RATED => GameRating.rated,
     };
 
 GameStateModelSide gameSideToGameStateModelSide(GameSide source) =>

@@ -1,3 +1,4 @@
-export 'app_colors_extension.dart';
+export 'app_colors_theme.dart';
+export 'app_text_theme.dart';
 export 'dark_theme.dart';
 export 'inverted_theme.dart';

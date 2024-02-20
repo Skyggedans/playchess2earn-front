@@ -1,21 +1,17 @@
 import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/components/common/common.dart';
 
-class PaginationBar extends StatelessWidget {
-  const PaginationBar({
+class NavigationBar extends StatelessWidget {
+  const NavigationBar({
     super.key,
-    required this.current,
-    required this.total,
     required this.onFirst,
     required this.onPrevious,
     required this.onNext,
     required this.onLast,
   });
 
-  final int current;
-  final int total;
   final VoidCallback onFirst;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
@@ -36,27 +32,22 @@ class PaginationBar extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            onPressed: current > 0 ? onFirst : null,
+            onPressed: onFirst,
             icon: const Icon(Boxicons.bx_chevrons_left),
           ),
           const Spacer10(),
           IconButton(
-            onPressed: current > 0 ? onPrevious : null,
+            onPressed: onPrevious,
             icon: const Icon(Boxicons.bx_chevron_left),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-            ),
-            child: Text('${current + 1} / $total'),
-          ),
+          const Spacer10(),
           IconButton(
-            onPressed: current < total - 1 ? onNext : null,
+            onPressed: onNext,
             icon: const Icon(Boxicons.bx_chevron_right),
           ),
           const Spacer10(),
           IconButton(
-            onPressed: current < total - 1 ? onLast : null,
+            onPressed: onLast,
             icon: const Icon(Boxicons.bx_chevrons_right),
           ),
         ],

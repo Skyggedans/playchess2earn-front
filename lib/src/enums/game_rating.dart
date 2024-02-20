@@ -1,6 +1,4 @@
 enum GameRating {
-  bullet,
-  ultraBullet,
-  blitz,
-  rapid,
+  rated,
+  casual,
 }

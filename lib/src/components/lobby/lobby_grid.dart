@@ -9,8 +9,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
-import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
+import 'package:playchess2earn/src/components/user/user.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
@@ -263,7 +264,7 @@ class _SortingMenu extends HookWidget {
   }
 }
 
-class _Table extends ConsumerWidget {
+class _Table extends StatelessWidget {
   const _Table({
     // ignore: unused_element
     super.key,
@@ -273,7 +274,7 @@ class _Table extends ConsumerWidget {
   final IList<Game> data;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final rows = data
         .mapIndexed(
           (index, game) => DataRow(
@@ -292,9 +293,12 @@ class _Table extends ConsumerWidget {
                 ),
               ),
               DataCell(
-                _Player(
-                  nickName: game.creatorNickname ?? '',
-                  rating: 1000,
+                Tooltip(
+                  message: game.id,
+                  child: _Player(
+                    nickName: game.creatorNickname ?? '',
+                    rating: 1000,
+                  ),
                 ),
               ),
               const DataCell(
@@ -395,7 +399,10 @@ class _GameAction extends ConsumerWidget {
     return switch (authUser) {
       AsyncData(value: final user) => game.creatorNickname == user?.nickname
           ? const _BoostButton()
-          : _BetButton(gameId: game.id, bet: game.bet),
+          : _BetButton(
+              gameId: game.id,
+              bet: game.bet,
+            ),
       _ => const SizedBox.shrink(),
     };
   }
@@ -480,7 +487,7 @@ class _Player extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const AvatarIcon(),
+        const UserAvatar(),
         const Spacer6(),
         Text(
           nickName,

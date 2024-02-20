@@ -70,8 +70,8 @@ class PlayForMoneyCard extends HookConsumerWidget {
                 },
                 onOpponentRatingRangeChanged: (ratingRange) {
                   game.value = game.value.copyWith(
-                    ratingRangeMin: ratingRange.$1,
-                    ratingRangeMax: ratingRange.$2,
+                    opponentRatingRangeMin: ratingRange.$1,
+                    opponentRatingRangeMax: ratingRange.$2,
                   );
                 },
               ),

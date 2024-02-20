@@ -17,24 +17,16 @@ class GameRatingIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fileName = switch (gameRating) {
-      GameRating.bullet => 'ic_bullet.svg',
-      GameRating.ultraBullet => 'ic_ultrabullet.svg',
-      GameRating.blitz => 'ic_blitz.svg',
-      GameRating.rapid => 'ic_rapid.svg',
+      GameRating.casual => 'casual.svg',
+      GameRating.rated => 'rated.svg',
     };
 
-    return SizedBox(
+    return SvgPicture.asset(
+      'assets/svg/$fileName',
       height: size,
       width: size,
-      child: SvgPicture.asset(
-        'assets/svg/$fileName',
-        colorFilter: color != null
-            ? const ColorFilter.mode(
-                Colors.white,
-                BlendMode.srcIn,
-              )
-            : null,
-      ),
+      colorFilter:
+          color != null ? ColorFilter.mode(color!, BlendMode.srcIn) : null,
     );
   }
 }

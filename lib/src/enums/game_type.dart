@@ -1,4 +1,4 @@
-enum GameKind {
+enum GameType {
   public,
   challenge,
 }

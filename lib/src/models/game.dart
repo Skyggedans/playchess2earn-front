@@ -45,30 +45,17 @@ enum GameStateModelStatus {
   CANCEL,
 }
 
-enum Piece {
-  WHITE_PAWN,
-  WHITE_KNIGHT,
-  WHITE_BISHOP,
-  WHITE_ROOK,
-  WHITE_QUEEN,
-  WHITE_KING,
-  BLACK_PAWN,
-  BLACK_KNIGHT,
-  BLACK_BISHOP,
-  BLACK_ROOK,
-  BLACK_QUEEN,
-  BLACK_KING,
-  NONE,
-}
-
 @Freezed(
   copyWith: false,
   equal: false,
 )
 class MoveModel with _$MoveModel {
   const factory MoveModel({
-    required String fromSquare,
-    required String toSquare,
+    @JsonKey(name: 'f') String? fromSquare,
+    @JsonKey(name: 't') String? toSquare,
+    @JsonKey(name: 'u') String? uci,
+    @JsonKey(name: 's') String? san,
+    @JsonKey(name: 'p') String? promotion,
   }) = _MoveModel;
 
   const MoveModel._();
@@ -147,20 +134,25 @@ class GameInteractionModel with _$GameInteractionModel {
 class GameStateModel with _$GameStateModel {
   const factory GameStateModel({
     String? id,
-    String? blackPlayerNickname,
-    GameStateModelSide? currentSide,
-    String? fen,
-    GameModelTime? gameTime,
-    GameModel? lobby,
-    List<MoveModel>? moves,
-    String? offerNickname,
-    GameStateModelStatus? status,
-    int? timeWhitePlayer,
-    int? timeBlackPlayer,
-    int? time,
-    int? timeIncrement,
-    String? whitePlayerNickname,
-    GameStateModelSide? winnerSide,
+    @JsonKey(name: 'bp') String? blackPlayerNickname,
+    @JsonKey(name: 'cs') GameStateModelSide? currentSide,
+    // @JsonKey(name: 'f') String? fen,
+    @JsonKey(name: 'gt') GameModelTime? gameTime,
+    @JsonKey(name: 'lm') MoveModel? lastMove,
+    @JsonKey(name: 'l') GameModel? lobby,
+    @JsonKey(name: 'm') List<MoveModel>? moves,
+    @JsonKey(name: 'on') String? offerNickname,
+    @JsonKey(name: 's') GameStateModelStatus? status,
+    @JsonKey(name: 'tw') int? timeWhitePlayer,
+    @JsonKey(name: 'tb') int? timeBlackPlayer,
+    @JsonKey(name: 't') int? time,
+    @JsonKey(name: 'ti') int? timeIncrement,
+    @JsonKey(name: 'wp') String? whitePlayerNickname,
+    @JsonKey(name: 'ws') GameStateModelSide? winnerSide,
+    @JsonKey(name: 'v') @Default(0) int viewers,
+    @JsonKey(name: 'b') @Default(0) int bets,
+    @JsonKey(name: 'hm') @Default(0) int halfMoves,
+    @JsonKey(name: 'fm') @Default(1) int fullMoves,
   }) = _GameStateModel;
 
   const GameStateModel._();
@@ -176,6 +168,9 @@ class GameStateModel with _$GameStateModel {
     MapType<GameStateModel, GameState>(
       fields: [
         Field('lobbyGame', from: 'lobby'),
+        Field('blackPlayerTime', from: 'timeBlackPlayer'),
+        Field('whitePlayerTime', from: 'timeWhitePlayer'),
+        Field('receivedAt', custom: GameMapper.getReceivedAt),
       ],
     ),
     MapType<MoveModel, Move>(
@@ -193,4 +188,6 @@ class GameStateModel with _$GameStateModel {
   ],
   converters: converters,
 )
-class GameMapper extends $GameMapper {}
+class GameMapper extends $GameMapper {
+  static DateTime getReceivedAt(_) => DateTime.now();
+}

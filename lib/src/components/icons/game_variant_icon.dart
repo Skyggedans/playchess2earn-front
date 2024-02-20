@@ -33,12 +33,8 @@ class GameVariantIcon extends StatelessWidget {
       width: size,
       child: SvgPicture.asset(
         'assets/svg/$fileName',
-        colorFilter: color != null
-            ? const ColorFilter.mode(
-                Colors.white,
-                BlendMode.srcIn,
-              )
-            : null,
+        colorFilter:
+            color != null ? ColorFilter.mode(color!, BlendMode.srcIn) : null,
       ),
     );
   }

@@ -119,5 +119,12 @@
     "lobbyGrid_actionsColumn": "Actions",
     "lobbyGrid_betColumn": "Bet",
     "lobbyGrid_sortBy": "Sort by:",
-    "lobbyGrid_boost": "Boost"
+    "lobbyGrid_boost": "Boost",
+    "gameStats_playingNow": "Rated, playing now",
+    "gameStats_requirements": "Requirements",
+    "gameStats_bet": "Bet",
+    "gameStats_viewers": "Viewers",
+    "gameStats_bets": "Bets on this game",
+    "playerTimer_yourTurn": "Your turn",
+    "playerTimer_waitingForOpponent": "Waiting for opponent"
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class WebCamAndMicSection extends HookWidget {
@@ -61,20 +61,20 @@ class WebCamAndMicSection extends HookWidget {
           ),
           Row(
             children: [
-              Icon(MdiIcons.cameraOutline),
-              const SizedBox(
-                width: 10,
-              ),
-              Text(context.l10n.webCamAndMicCard_webCam),
-            ],
-          ),
-          Row(
-            children: [
               const Icon(Icons.mic_outlined),
               const SizedBox(
                 width: 10,
               ),
               Text(context.l10n.webCamAndMicCard_mic),
+            ],
+          ),
+          Row(
+            children: [
+              Icon(MdiIcons.cameraOutline),
+              const SizedBox(
+                width: 10,
+              ),
+              Text(context.l10n.webCamAndMicCard_webCam),
             ],
           ),
           const SizedBox(

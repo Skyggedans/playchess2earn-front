@@ -37,14 +37,14 @@ class TokenInterceptor extends Interceptor {
 
       await ref.read(accessTokenStateProvider.notifier).refreshTokens();
 
-      final accessTokenState = ref.read(accessTokenStateProvider);
+      final accessTokenAsync = ref.read(accessTokenStateProvider);
 
-      if (!accessTokenState.hasError &&
-          accessTokenState.hasValue &&
-          accessTokenState.value != null) {
+      if (!accessTokenAsync.hasError &&
+          accessTokenAsync.hasValue &&
+          accessTokenAsync.value != null) {
         handler.resolve(await _retryWithToken(
           requestOptions!,
-          accessTokenState.value!,
+          accessTokenAsync.value!,
         ));
       } else {
         await authController.signOut();

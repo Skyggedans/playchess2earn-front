@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
@@ -10,20 +11,33 @@ part 'game_state.freezed.dart';
 )
 class GameState with _$GameState {
   const factory GameState({
+    required DateTime receivedAt,
     String? id,
     String? blackPlayerNickname,
     String? offerNickname,
-    Duration? timeWhitePlayer,
-    Duration? timeBlackPlayer,
-    Duration? time,
-    Duration? timeIncrement,
     String? whitePlayerNickname,
-    String? fen,
     GameSide? currentSide,
     GameTimeLimit? gameTime,
+    Move? lastMove,
     Game? lobbyGame,
-    List<Move>? moves,
     GameStatus? status,
     GameSide? winnerSide,
+    @Default(Duration.zero) Duration whitePlayerTime,
+    @Default(Duration.zero) Duration blackPlayerTime,
+    @Default(Duration.zero) Duration time,
+    @Default(Duration.zero) Duration timeIncrement,
+    @Default([]) List<Move> moves,
+    @Default(0) int viewers,
+    @Default(0) int bets,
+    @Default(0) int halfMoves,
+    @Default(1) int fullMoves,
+    // Calculated fields
+    @Default(IListConst([])) IList<Move> history,
+    @Default(IMapConst({})) IMap<String, ISet<String>> legalMoves,
+    @Default(IMapConst({})) IMap<Piece, int> capturedPieces,
+    @Default(false) bool inCheck,
+    @Default(true) bool isSpectator,
+    String? fen,
+    GameSide? mySide,
   }) = _GameState;
 }

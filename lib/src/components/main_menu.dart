@@ -2,10 +2,10 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/components/components.dart';
-import 'package:playchess2earn/src/components/icons/icons.dart';
+import 'package:playchess2earn/src/components/common/common.dart';
+import 'package:playchess2earn/src/components/user/user.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
-import 'package:playchess2earn/src/utils/context_extension.dart';
+import 'package:playchess2earn/src/utils/extensions.dart';
 
 class MainMenu extends ConsumerWidget {
   const MainMenu({
@@ -92,7 +92,7 @@ class _SignedInUserButton extends ConsumerWidget {
               customButton: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const AvatarIcon(),
+                  const UserAvatar(),
                   const Spacer6(),
                   Text(value.nickname),
                 ],

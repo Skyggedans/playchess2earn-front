@@ -39,6 +39,7 @@ final darkTheme = ThemeData(
     surfaceTintColor: Colors.transparent,
     shadowColor: Colors.transparent,
     elevation: 0,
+    margin: const EdgeInsets.all(2),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(4),
     ),
@@ -102,9 +103,11 @@ final darkTheme = ThemeData(
       }),
     ),
   ),
-  iconButtonTheme: IconButtonThemeData(
+  iconButtonTheme: const IconButtonThemeData(
     style: ButtonStyle(
-      backgroundColor: MaterialStatePropertyAll(_backgroundSwatch),
+      backgroundColor: MaterialStatePropertyAll(Colors.transparent),
+      overlayColor: MaterialStatePropertyAll(Colors.transparent),
+      surfaceTintColor: MaterialStatePropertyAll(Colors.transparent),
     ),
   ),
   iconTheme: IconThemeData(
@@ -310,9 +313,10 @@ final darkTheme = ThemeData(
     hoverColor: Colors.white,
   ),
   extensions: [
-    AppColorsExtension(
+    AppColorsTheme(
       activeToggleColor: Colors.white,
       backgroundSwatch: _backgroundSwatch,
+      blackPieceColor: Colors.grey.shade700,
       columnTitleColor: Colors.white,
       okColor: _green,
       evenRowColor: _backgroundSwatch.shade700,
@@ -322,6 +326,14 @@ final darkTheme = ThemeData(
       primarySwatch: _primarySwatch,
       toggleColor: _primarySwatch.shade900,
       warningColor: _yellow,
+      whitePieceColor: Colors.white,
+    ),
+    const AppTextTheme(
+      algebraic: TextStyle(
+        fontFamily: 'Chess',
+        fontSize: 16,
+        color: Colors.white,
+      ),
     ),
   ],
 );

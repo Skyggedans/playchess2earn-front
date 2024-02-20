@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/utils/colors.dart';
 
-class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
-  AppColorsExtension({
+class AppColorsTheme extends ThemeExtension<AppColorsTheme> {
+  AppColorsTheme({
     required this.activeToggleColor,
     required this.backgroundSwatch,
+    required this.blackPieceColor,
     required this.columnTitleColor,
     required this.evenRowColor,
     required this.evenRowVariantColor,
@@ -14,9 +15,11 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.primarySwatch,
     required this.toggleColor,
     required this.warningColor,
+    required this.whitePieceColor,
   });
 
   final Color activeToggleColor;
+  final Color blackPieceColor;
   final Color columnTitleColor;
   final Color evenRowColor;
   final Color evenRowVariantColor;
@@ -25,12 +28,14 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   final Color okColor;
   final Color toggleColor;
   final Color warningColor;
+  final Color whitePieceColor;
   final MaterialColor backgroundSwatch;
   final MaterialColor primarySwatch;
 
   @override
-  ThemeExtension<AppColorsExtension> copyWith({
+  ThemeExtension<AppColorsTheme> copyWith({
     Color? activeToggleColor,
+    Color? blackPieceColor,
     Color? columnTitleColor,
     Color? evenRowColor,
     Color? evenRowVariantColor,
@@ -39,11 +44,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? oddRowVariantColor,
     Color? toggleColor,
     Color? warningColor,
+    Color? whitePieceColor,
     MaterialColor? backgroundSwatch,
     MaterialColor? primarySwatch,
   }) {
-    return AppColorsExtension(
+    return AppColorsTheme(
       activeToggleColor: activeToggleColor ?? this.activeToggleColor,
+      blackPieceColor: blackPieceColor ?? this.blackPieceColor,
       backgroundSwatch: backgroundSwatch ?? this.backgroundSwatch,
       columnTitleColor: columnTitleColor ?? this.columnTitleColor,
       evenRowColor: evenRowColor ?? this.evenRowColor,
@@ -54,23 +61,25 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       primarySwatch: primarySwatch ?? this.primarySwatch,
       toggleColor: toggleColor ?? this.toggleColor,
       warningColor: warningColor ?? this.warningColor,
+      whitePieceColor: whitePieceColor ?? this.whitePieceColor,
     );
   }
 
   @override
-  ThemeExtension<AppColorsExtension> lerp(
-    covariant ThemeExtension<AppColorsExtension>? other,
+  ThemeExtension<AppColorsTheme> lerp(
+    covariant ThemeExtension<AppColorsTheme>? other,
     double t,
   ) {
-    if (other is! AppColorsExtension) {
+    if (other is! AppColorsTheme) {
       return this;
     }
 
-    return AppColorsExtension(
+    return AppColorsTheme(
       activeToggleColor:
           Color.lerp(activeToggleColor, other.activeToggleColor, t)!,
       backgroundSwatch:
           lerpMaterialColor(backgroundSwatch, other.backgroundSwatch, t),
+      blackPieceColor: Color.lerp(blackPieceColor, other.blackPieceColor, t)!,
       columnTitleColor:
           Color.lerp(columnTitleColor, other.columnTitleColor, t)!,
       evenRowColor: Color.lerp(evenRowColor, other.evenRowColor, t)!,
@@ -83,10 +92,7 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       primarySwatch: lerpMaterialColor(primarySwatch, other.primarySwatch, t),
       toggleColor: Color.lerp(toggleColor, other.toggleColor, t)!,
       warningColor: Color.lerp(warningColor, other.warningColor, t)!,
+      whitePieceColor: Color.lerp(whitePieceColor, other.whitePieceColor, t)!,
     );
   }
-}
-
-extension AppThemeExtension on ThemeData {
-  AppColorsExtension get appColors => extension<AppColorsExtension>()!;
 }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
-import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
@@ -180,8 +180,8 @@ class _RatingRangeSlider extends HookWidget {
                 height: 34,
                 width: 50,
                 color: context.appColors.primarySwatch.shade900,
-                child: const GameRatingIcon(
-                  gameRating: GameRating.blitz,
+                child: const GameSpeedIcon(
+                  gameSpeed: GameSpeed.blitz,
                 ),
               ),
               const Text('you'),

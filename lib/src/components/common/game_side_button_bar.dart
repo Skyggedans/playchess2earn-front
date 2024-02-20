@@ -2,7 +2,7 @@ import 'package:buttons_tabbar/buttons_tabbar.dart';
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
-import 'package:playchess2earn/src/utils/context_extension.dart';
+import 'package:playchess2earn/src/utils/extensions.dart';
 
 const _gameSides = [
   GameSideSelection.white,

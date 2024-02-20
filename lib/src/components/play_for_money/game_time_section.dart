@@ -5,7 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:intl/intl.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
@@ -137,21 +137,21 @@ class GameTimeSection extends HookWidget {
                 alwaysShowTooltip: true,
                 positionOffset: FlutterSliderTooltipPositionOffset(top: -20),
                 custom: (value) {
-                  final intValue = (value as double).truncate();
+                  final index = cast<double>(value).truncate();
                   final formatter = NumberFormat();
 
                   formatter.minimumFractionDigits = 0;
                   formatter.maximumFractionDigits = 2;
 
                   final tooltipValue = switch (value) {
-                    >= 1 && <= 3 => ['¼', '½', '¾'][intValue - 1],
-                    _ => formatter.format(_minutes[intValue]),
+                    >= 1 && <= 3 => ['¼', '½', '¾'][index - 1],
+                    _ => formatter.format(_minutes[index]),
                   };
 
                   final tooltipText = context.l10n.minutes(tooltipValue);
 
                   return FractionalTranslation(
-                    translation: switch (intValue) {
+                    translation: switch (index) {
                       < 5 => const Offset(0.2, 0),
                       > 29 => const Offset(-0.2, 0),
                       _ => const Offset(0, 0),
@@ -262,13 +262,13 @@ class GameTimeSection extends HookWidget {
                   alwaysShowTooltip: true,
                   positionOffset: FlutterSliderTooltipPositionOffset(top: -20),
                   custom: (value) {
-                    final intValue = (value as double).truncate();
-                    final tooltipText = context.l10n.seconds(intValue);
+                    final seconds = cast<double>(value).truncate();
+                    final tooltipText = context.l10n.seconds(seconds);
 
                     return FractionalTranslation(
-                      translation: switch (intValue) {
-                        < 5 => const Offset(0.2, 0),
-                        > 175 => const Offset(-0.2, 0),
+                      translation: switch (seconds) {
+                        < 5 => const Offset(.2, 0),
+                        > 175 => const Offset(-.2, 0),
                         _ => const Offset(0, 0),
                       },
                       child: Padding(
@@ -302,13 +302,13 @@ class _MinutesIncrementButtons extends StatelessWidget {
   final void Function(int minutes) onSelectMinutes;
 
   static const Map<int, Widget> _minutesIncrement = {
-    1: GameRatingIcon(gameRating: GameRating.ultraBullet),
-    2: GameRatingIcon(gameRating: GameRating.bullet),
-    3: GameRatingIcon(gameRating: GameRating.blitz),
-    5: GameRatingIcon(gameRating: GameRating.blitz),
-    10: GameRatingIcon(gameRating: GameRating.blitz),
-    15: GameRatingIcon(gameRating: GameRating.rapid),
-    30: GameRatingIcon(gameRating: GameRating.rapid),
+    1: GameSpeedIcon(gameSpeed: GameSpeed.ultraBullet),
+    2: GameSpeedIcon(gameSpeed: GameSpeed.bullet),
+    3: GameSpeedIcon(gameSpeed: GameSpeed.blitz),
+    5: GameSpeedIcon(gameSpeed: GameSpeed.blitz),
+    10: GameSpeedIcon(gameSpeed: GameSpeed.blitz),
+    15: GameSpeedIcon(gameSpeed: GameSpeed.rapid),
+    30: GameSpeedIcon(gameSpeed: GameSpeed.rapid),
   };
 
   @override

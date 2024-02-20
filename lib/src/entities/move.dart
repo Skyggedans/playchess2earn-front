@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
 
 part 'move.freezed.dart';
 
@@ -8,7 +9,14 @@ part 'move.freezed.dart';
 )
 class Move with _$Move {
   const factory Move({
-    required String from,
-    required String to,
+    String? from,
+    String? to,
+    String? uci,
+    String? san,
+    // Piece? capturedPiece,
+    // Piece? promotedPiece,
+    // Piece? piece,
+    // bool? enPassant,
+    // bool? castling,
   }) = _Move;
 }

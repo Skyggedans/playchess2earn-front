@@ -53,6 +53,11 @@ enum GameModelTime {
   UNLIMITED,
 }
 
+enum GameModelRating {
+  CASUAL,
+  RATED,
+}
+
 @Freezed(
   copyWith: false,
   equal: false,
@@ -85,6 +90,7 @@ class GameModel with _$GameModel {
     required GameModelMode mode,
     required GameModelTime gameTime,
     required GameModelType type,
+    @Default(GameModelRating.CASUAL) GameModelRating rating,
     required String createdAt,
     @Default(0) int time,
     @Default(0) int timeIncrement,
@@ -162,7 +168,8 @@ class SetCommissionRequest with _$SetCommissionRequest {
     MapType<GameModel, Game>(
       fields: [
         Field('creator', from: 'creatorUser'),
-        Field('kind', from: 'type'),
+        Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
+        Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
         Field('recordable', from: 'recordMode'),
         Field('side', from: 'color'),
         Field('timeLimit', from: 'gameTime'),
@@ -175,8 +182,9 @@ class SetCommissionRequest with _$SetCommissionRequest {
         Field('color', from: 'side'),
         Field('gameTime', from: 'timeLimit'),
         Field('mode', from: 'variant'),
+        Field('ratingRangeMin', from: 'opponentRatingRangeMin'),
+        Field('ratingRangeMax', from: 'opponentRatingRangeMax'),
         Field('recordMode', from: 'recordable'),
-        Field('type', from: 'kind'),
         Field('createdAt', ignore: true),
       ],
     ),
