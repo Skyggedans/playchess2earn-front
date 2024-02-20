@@ -38,6 +38,12 @@ abstract class RestClient {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/user/confirm')
+  Future<UserModel> confirmEmail({
+    @Query('token') required String token,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/user/@me')
   Future<UserModel> getCurrentUser({
     @CancelRequest() CancelToken? cancelToken,

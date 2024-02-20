@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/src/components/components.dart';
+import 'package:playchess2earn/src/pages/email_confirm_page.dart';
 import 'package:playchess2earn/src/pages/pages.dart';
 import 'package:playchess2earn/src/router/pages/pages.dart';
 
@@ -20,6 +21,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     ),
     TypedGoRoute<UserProfileRoute>(path: '/@/:id'),
     TypedGoRoute<GameRoute>(path: '/game/:id'),
+    TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
   ],
 )
@@ -101,6 +103,20 @@ class GameRoute extends GoRouteData {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return GamePage(gameId: id);
+  }
+}
+
+class EmailConfirmRoute extends GoRouteData {
+  const EmailConfirmRoute(this.token);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String token;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return EmailConfirmPage(token: token);
   }
 }
 
