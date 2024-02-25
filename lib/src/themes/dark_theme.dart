@@ -65,7 +65,7 @@ final darkTheme = ThemeData(
     ),
   ),
   dividerTheme: DividerThemeData(
-    color: _backgroundSwatch.shade900,
+    color: _backgroundSwatch.shade100,
     thickness: 1,
     space: 1,
   ),

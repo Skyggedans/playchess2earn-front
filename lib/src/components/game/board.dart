@@ -2,6 +2,7 @@ import 'package:chessground/chessground.dart' as cg;
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
@@ -32,6 +33,13 @@ class Board extends HookConsumerWidget {
         null => null,
       };
 
+  cg.Move? _getLastMove(Move? move) => move != null
+      ? cg.Move(
+          from: move.from!,
+          to: move.to!,
+        )
+      : null;
+
   Piece? _getPieceFromRoleAndGameSide(cg.Role role, GameSide gameSide) =>
       gameSide == GameSide.black
           ? switch (role) {
@@ -51,19 +59,21 @@ class Board extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameStateAsync = ref.watch(gameControllerProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateSwitcherProvider(gameId));
     final premove = useState<cg.Move?>(null);
 
     return LayoutBuilder(
-      builder: (context, constraints) => gameStateAsync.when(
+      builder: (context, constraints) => gameStateAsync.maybeWhen(
         data: (gameState) {
           final interactableSide = _getInteractableSide(gameState.mySide);
           final orientation = _getOrientation(gameState.mySide);
           final sideToMove = _getSideToMove(gameState.currentSide);
+          final lastMove = _getLastMove(gameState.lastMove);
 
           return cg.Board(
             size: constraints.maxHeight,
             data: cg.BoardData(
+              lastMove: lastMove,
               fen: gameState.fen!,
               interactableSide: interactableSide,
               isCheck: gameState.inCheck,
@@ -90,7 +100,7 @@ class Board extends HookConsumerWidget {
             },
           );
         },
-        loading: () => Stack(
+        orElse: () => Stack(
           children: [
             cg.Board(
               size: constraints.maxWidth,
@@ -105,7 +115,6 @@ class Board extends HookConsumerWidget {
             ),
           ],
         ),
-        error: (_, __) => const SizedBox.shrink(),
       ),
     );
   }

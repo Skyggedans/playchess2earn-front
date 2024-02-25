@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
-import 'package:playchess2earn/src/utils/context_extension.dart';
 
 class EmailConfirmPage extends HookConsumerWidget {
   const EmailConfirmPage({

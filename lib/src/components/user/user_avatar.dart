@@ -15,7 +15,7 @@ class UserAvatar extends StatelessWidget {
       height: 24,
       width: 24,
       child: SvgPicture.asset(
-        'svg/playr.svg', //temp, to fix exception of missing file
+        'assets/svg/avatar.svg',
         theme: theme,
       ),
     );

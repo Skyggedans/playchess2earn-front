@@ -9,6 +9,7 @@ part 'move.freezed.dart';
 )
 class Move with _$Move {
   const factory Move({
+    int? number,
     String? from,
     String? to,
     String? uci,

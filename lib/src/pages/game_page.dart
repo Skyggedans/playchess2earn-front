@@ -30,7 +30,7 @@ class GamePage extends HookConsumerWidget {
                 ),
               ),
               SizedBox(
-                width: 300,
+                width: 400,
                 child: GameHistoryCard(
                   gameId: gameId,
                 ),

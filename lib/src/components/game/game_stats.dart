@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/components/game/game.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
+import 'package:playchess2earn/src/providers/game.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
 class GameStats extends ConsumerWidget {
@@ -14,7 +15,7 @@ class GameStats extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameStateAsync = ref.watch(gameControllerProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateSwitcherProvider(gameId));
     final screenWidth = MediaQuery.of(context).size.width;
 
     return SizedBox(
