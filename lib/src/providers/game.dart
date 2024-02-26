@@ -20,99 +20,8 @@ GameRepository gameRepository(GameRepositoryRef ref, String gameId) =>
     GameRepository(ref, gameId);
 
 @riverpod
-Raw<Stream<GameState>> gameStateUpdates(
-  GameStateUpdatesRef ref,
-  String gameId,
-) {
-  final gameStateChannel = ref.watch(gameStateChannelProvider(gameId));
-
-  return gameStateChannel.stream.map(
-    (frame) {
-      final gameStateModelJson =
-          jsonDecode(frame.body!) as Map<String, dynamic>;
-      final gameStateModel = GameStateModel.fromJson(gameStateModelJson);
-      final gameState = gameStateModel.toEntity();
-
-      return gameState;
-    },
-  ).asBroadcastStream();
-}
-
-@riverpod
-Raw<Future<bishop.Game>> bishopGame(
-  BishopGameRef ref,
-  String gameId,
-) async {
-  final game = await ref.watch(gameByIdProvider(gameId).future);
-
-  return bishop.Game(
-    variant: _mapGameVariantToVariant(game.variant),
-  );
-}
-
-@riverpod
-class GameController extends _$GameController {
-  Future<void> cancelDraw() async {
-    (await _getGameRepo()).cancelDraw();
-  }
-
-  Future<void> cancelGame() async {
-    (await _getGameRepo()).cancelGame();
-  }
-
-  Future<void> cancelRevertMove() async {
-    (await _getGameRepo()).cancelRevertMove();
-  }
-
-  Future<void> confirmDraw() async {
-    (await _getGameRepo()).confirmDraw();
-  }
-
-  Future<void> confirmRevertMove() async {
-    (await _getGameRepo()).confirmRevertMove();
-  }
-
-  Future<void> giveUp() async {
-    (await _getGameRepo()).giveUp();
-  }
-
-  Future<void> resign() async {
-    (await _getGameRepo()).giveUp();
-  }
-
-  Future<void> move(
-    String from,
-    String to,
-    String uci, {
-    Piece? promotion,
-  }) async {
-    final bishopGame = await ref.read(bishopGameProvider(gameId));
-    final bishopMove = bishopGame.getMove(uci);
-
-    (await _getGameRepo()).move(
-      from,
-      to,
-      uci,
-      san: bishopMove != null ? bishopGame.toSan(bishopMove) : null,
-      promotion: promotion,
-    );
-  }
-
-  Future<void> offerDraw() async {
-    (await _getGameRepo()).offerDraw();
-  }
-
-  Future<void> offerRevertMove() async {
-    (await _getGameRepo()).offerRevertMove();
-  }
-
-  Future<GameRepository> _getGameRepo() async {
-    final previousState = await future;
-
-    return ref.read(gameRepositoryProvider(previousState.id!));
-  }
-
-  IList<Move> _getHistory(bishop.Game bishopGame) => IterableZip([
+class GameStateFeed extends _$GameStateFeed {
+  IList<Move> _getHistoryFromBishop(bishop.Game bishopGame) => IterableZip([
         bishopGame.moveHistory,
         bishopGame.moveHistorySan,
         bishopGame.moveHistoryAlgebraic,
@@ -137,7 +46,7 @@ class GameController extends _$GameController {
           .toList()
           .lock;
 
-  IMap<String, ISet<String>> _getLegalMoves(bishop.Game game) =>
+  IMap<String, ISet<String>> _getLegalMovesFromBishop(bishop.Game game) =>
       game.algebraicMoves().fold(IMap(), (map, move) {
         final fromSquare = move.substring(0, 2);
         final toSquare = move.substring(2, 4);
@@ -170,10 +79,19 @@ class GameController extends _$GameController {
 
   @override
   Stream<GameState> build(String gameId) async* {
-    final gameStateUpdates = ref.watch(gameStateUpdatesProvider(gameId));
+    final gameStateChannel = ref.watch(gameStateChannelProvider(gameId));
     final bishopGameAsync = ref.watch(bishopGameProvider(gameId));
 
-    yield* gameStateUpdates.asyncMap((gameState) async {
+    yield* gameStateChannel.stream.map(
+      (frame) {
+        final gameStateModelJson =
+            jsonDecode(frame.body!) as Map<String, dynamic>;
+        final gameStateModel = GameStateModel.fromJson(gameStateModelJson);
+        final gameState = gameStateModel.toEntity();
+
+        return gameState;
+      },
+    ).asyncMap((gameState) async {
       final bishopGame = await bishopGameAsync;
       GameState newState;
 
@@ -187,7 +105,10 @@ class GameController extends _$GameController {
         newState = previousState.copyWith(
           receivedAt: gameState.receivedAt,
           currentSide: gameState.currentSide,
+          halfMoves: gameState.halfMoves,
           fen: bishopGame.fen,
+          fullMoves: gameState.fullMoves,
+          lastMove: gameState.lastMove,
           winnerSide: gameState.winnerSide,
           blackPlayerTime: gameState.blackPlayerTime,
           whitePlayerTime: gameState.whitePlayerTime,
@@ -224,14 +145,94 @@ class GameController extends _$GameController {
           .handleGameUpdated(bishopGame);
 
       newState = newState.copyWith(
-        legalMoves: _getLegalMoves(bishopGame),
-        capturedPieces: _getCapturedPieces(bishopGame.state),
-        history: _getHistory(bishopGame),
+        legalMoves: _getLegalMovesFromBishop(bishopGame),
+        capturedPieces: _getCapturedPiecesFromBishop(bishopGame.state),
+        history: _getHistoryFromBishop(bishopGame),
         inCheck: bishopGame.inCheck,
       );
 
       return newState;
     });
+  }
+}
+
+@riverpod
+Raw<Future<bishop.Game>> bishopGame(
+  BishopGameRef ref,
+  String gameId,
+) async {
+  final game = await ref.watch(gameByIdProvider(gameId).future);
+
+  return bishop.Game(variant: _mapGameVariantToVariant(game.variant));
+}
+
+@riverpod
+class GameController extends _$GameController {
+  GameRepository get _gameRepo => ref.read(gameRepositoryProvider(gameId));
+
+  void cancelDraw() {
+    _gameRepo.cancelDraw();
+  }
+
+  void cancelGame() {
+    _gameRepo.cancelGame();
+  }
+
+  void cancelRevertMove() {
+    _gameRepo.cancelRevertMove();
+  }
+
+  void confirmDraw() {
+    _gameRepo.confirmDraw();
+  }
+
+  void confirmRevertMove() {
+    _gameRepo.confirmRevertMove();
+  }
+
+  void giveUp() {
+    _gameRepo.giveUp();
+  }
+
+  Future<void> move(
+    String from,
+    String to,
+    String uci, {
+    Piece? promotion,
+  }) async {
+    final bishopGame = await ref.read(bishopGameProvider(gameId));
+    final bishopMove = bishopGame.getMove(uci);
+
+    _gameRepo.move(
+      from,
+      to,
+      uci,
+      san: bishopMove != null ? bishopGame.toSan(bishopMove) : null,
+      promotion: promotion,
+    );
+  }
+
+  void offerDraw() {
+    _gameRepo.offerDraw();
+  }
+
+  void offerRevertMove() => _gameRepo.offerRevertMove();
+
+  void resign() => _gameRepo.giveUp();
+
+  @override
+  Stream<GameState> build(String gameId) async* {
+    final controller = StreamController<GameState>();
+
+    ref.listen(gameStateFeedProvider(gameId), (prev, next) {
+      if (next.hasValue) {
+        controller.sink.add(next.requireValue);
+      }
+    });
+
+    ref.onDispose(() => controller.close());
+
+    yield* controller.stream;
   }
 }
 
@@ -250,18 +251,8 @@ class BishopNavigator extends _$BishopNavigator {
 @riverpod
 class GameNavigationController extends _$GameNavigationController {
   Future<bishop.Game> get bishopGame => ref.read(bishopGameProvider(gameId))!;
-
   bishop.GameNavigator get bishopNavigator =>
       ref.read(bishopNavigatorProvider(gameId));
-
-  Future<void> go(int index) async {
-    final bishopState = bishopNavigator.go(index, emit: false).gameState;
-
-    state = await AsyncValue.guard(
-      () async =>
-          await _updateGameStateWithBishopState(await bishopGame, bishopState),
-    );
-  }
 
   Future<void> first() async {
     final bishopState = bishopNavigator.go(0, emit: false).gameState;
@@ -272,26 +263,13 @@ class GameNavigationController extends _$GameNavigationController {
     );
   }
 
-  Future<void> previous() async {
-    final bishopState = bishopNavigator.previous(emit: false)?.gameState;
+  Future<void> go(int index) async {
+    final bishopState = bishopNavigator.go(index, emit: false).gameState;
 
-    if (bishopState != null) {
-      state = await AsyncValue.guard(
-        () async => await _updateGameStateWithBishopState(
-            await bishopGame, bishopState),
-      );
-    }
-  }
-
-  Future<void> next() async {
-    final bishopState = bishopNavigator.next(emit: false)?.gameState;
-
-    if (bishopState != null) {
-      state = await AsyncValue.guard(
-        () async => await _updateGameStateWithBishopState(
-            await bishopGame, bishopState),
-      );
-    }
+    state = await AsyncValue.guard(
+      () async =>
+          await _updateGameStateWithBishopState(await bishopGame, bishopState),
+    );
   }
 
   Future<void> last() async {
@@ -305,12 +283,34 @@ class GameNavigationController extends _$GameNavigationController {
     );
   }
 
+  Future<void> next() async {
+    final bishopState = bishopNavigator.next(emit: false)?.gameState;
+
+    if (bishopState != null) {
+      state = await AsyncValue.guard(
+        () async => await _updateGameStateWithBishopState(
+            await bishopGame, bishopState),
+      );
+    }
+  }
+
+  Future<void> previous() async {
+    final bishopState = bishopNavigator.previous(emit: false)?.gameState;
+
+    if (bishopState != null) {
+      state = await AsyncValue.guard(
+        () async => await _updateGameStateWithBishopState(
+            await bishopGame, bishopState),
+      );
+    }
+  }
+
   Future<GameState> _updateGameStateWithBishopState(
       bishop.Game bishopGame, bishop.BishopState bishopState) async {
-    final gameState = await ref.read(gameControllerProvider(gameId).future);
+    final gameState = await ref.read(gameStateFeedProvider(gameId).future);
 
     return gameState.copyWith(
-      capturedPieces: _getCapturedPieces(bishopState),
+      capturedPieces: _getCapturedPiecesFromBishop(bishopState),
       currentSide: _mapColourToGameSide(bishopState.turn),
       inCheck: bishopState.meta?.inCheck[bishopState.turn] ?? false,
       mySide: null,
@@ -335,40 +335,11 @@ class GameNavigationController extends _$GameNavigationController {
 }
 
 @riverpod
-Stream<GameState> gameState(
-  GameStateRef ref,
-  String gameId, {
-  bool useHistoryStateFeed = false,
-}) async* {
-  final controller = StreamController<GameState>();
-
-  if (useHistoryStateFeed) {
-    ref.listen(gameControllerProvider(gameId), (prev, next) {
-      if (next.hasValue) {
-        controller.sink.add(next.requireValue);
-      }
-    });
-  } else {
-    ref.listen(gameNavigationControllerProvider(gameId), (prev, next) {
-      if (next.hasValue) {
-        controller.sink.add(next.requireValue);
-      }
-    });
-  }
-
-  ref.onDispose(() {
-    controller.close();
-  });
-
-  yield* controller.stream;
-}
-
-@riverpod
 class GameStateSwitcher extends _$GameStateSwitcher {
-  void setFeed(GameStateFeed feed) {
-    if (feed == GameStateFeed.realtime) {
+  void setFeed(GameStateSource feed) {
+    if (feed == GameStateSource.realtime) {
       ref.listen(
-        gameControllerProvider(gameId),
+        gameStateFeedProvider(gameId),
         (prev, next) {
           state = next;
         },
@@ -387,7 +358,7 @@ class GameStateSwitcher extends _$GameStateSwitcher {
   Stream<GameState> build(String gameId) async* {
     final controller = StreamController<GameState>();
 
-    ref.listen(gameControllerProvider(gameId), (prev, next) {
+    ref.listen(gameStateFeedProvider(gameId), (prev, next) {
       if (next.hasValue) {
         controller.sink.add(next.requireValue);
       }
@@ -418,7 +389,7 @@ bishop.Variant _mapGameVariantToVariant(GameVariant gameVariant) =>
       GameVariant.threeCheck => bishop.CommonVariants.threeCheck(),
     };
 
-IMap<Piece, int> _getCapturedPieces(bishop.BishopState bishopState) =>
+IMap<Piece, int> _getCapturedPiecesFromBishop(bishop.BishopState bishopState) =>
     bishopState
         .capturedPieces()
         .map((symbol, count) => MapEntry(_mapPieceSymbolToPiece(symbol), count))

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' hide NavigationBar;
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:linear_timer/linear_timer.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
@@ -18,12 +19,20 @@ class GameHistoryCard extends HookConsumerWidget {
 
   final String gameId;
 
+  void _handleMoveSelected(WidgetRef ref, GameState gameState, Move move) {
+    final feed = move.number == gameState.lastMove?.number
+        ? GameStateSource.realtime
+        : GameStateSource.history;
+
+    ref.read(gameStateSwitcherProvider(gameId).notifier).setFeed(feed);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameStateAsync = ref.watch(gameControllerProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
     final navigatorGameStateAsync =
         ref.watch(gameNavigationControllerProvider(gameId));
-    final gameStateFeed = useState(GameStateFeed.realtime);
+    final gameStateFeed = useState(GameStateSource.realtime);
 
     // Just for keeping it alive
     ref.watch(bishopNavigatorProvider(gameId));
@@ -41,9 +50,9 @@ class GameHistoryCard extends HookConsumerWidget {
                   icon: const Icon(Icons.cached),
                   onPressed: () {
                     gameStateFeed.value =
-                        gameStateFeed.value == GameStateFeed.realtime
-                            ? GameStateFeed.history
-                            : GameStateFeed.realtime;
+                        gameStateFeed.value == GameStateSource.realtime
+                            ? GameStateSource.history
+                            : GameStateSource.realtime;
 
                     ref
                         .read(gameStateSwitcherProvider(gameId).notifier)
@@ -102,33 +111,8 @@ class GameHistoryCard extends HookConsumerWidget {
               ),
             ),
             const Divider(),
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed: () async => await ref
-                      .read(gameControllerProvider(gameId).notifier)
-                      .giveUp(),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.reply),
-                  onPressed: () async => await ref
-                      .read(gameControllerProvider(gameId).notifier)
-                      .offerRevertMove(),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.handshake),
-                  onPressed: () async => await ref
-                      .read(gameControllerProvider(gameId).notifier)
-                      .offerDraw(),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.flag),
-                  onPressed: () async => await ref
-                      .read(gameControllerProvider(gameId).notifier)
-                      .resign(),
-                ),
-              ],
+            _GameControls(
+              gameId: gameId,
             ),
           ],
         ),
@@ -138,13 +122,193 @@ class GameHistoryCard extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  void _handleMoveSelected(WidgetRef ref, GameState gameState, Move move) {
-    final feed = move.number == gameState.lastMove?.number
-        ? GameStateFeed.realtime
-        : GameStateFeed.history;
+class _GameControls extends HookConsumerWidget {
+  const _GameControls({
+    // ignore: unused_element
+    super.key,
+    required this.gameId,
+  });
 
-    ref.read(gameStateSwitcherProvider(gameId).notifier).setFeed(feed);
+  final String gameId;
+
+  Widget _renderConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+    String title,
+    VoidCallback onConfirm, {
+    bool isRequest = true,
+    ValueNotifier<Widget?>? placeholder,
+    VoidCallback? onDeny,
+  }) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Text(
+            title,
+            style: context.bodyMediumTextStyle!.copyWith(
+              color: Colors.white,
+            ),
+          ),
+        ),
+        if (isRequest)
+          LinearTimer(
+            backgroundColor: Colors.transparent,
+            duration: const Duration(seconds: 5),
+            forward: false,
+            onTimerEnd: () => placeholder?.value = null,
+          ),
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              TextButton.icon(
+                icon: const Icon(Icons.check),
+                label:
+                    Text(isRequest ? context.l10n.send : context.l10n.accept),
+                onPressed: () {
+                  placeholder?.value = null;
+                  onConfirm();
+                },
+              ),
+              TextButton.icon(
+                icon: const Icon(Icons.close),
+                label: Text(
+                    isRequest ? context.l10n.cancel : context.l10n.decline),
+                onPressed: () {
+                  placeholder?.value = null;
+                  onDeny?.call();
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _renderDrawConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+    ValueNotifier<Widget?> holder,
+  ) =>
+      _renderConfirmation(
+        context,
+        ref,
+        context.l10n.gameControls_drawOfferReceived,
+        isRequest: false,
+        () => ref.read(gameControllerProvider(gameId).notifier).confirmDraw(),
+        onDeny: () =>
+            ref.read(gameControllerProvider(gameId).notifier).cancelDraw(),
+      );
+
+  Widget _renderOfferDrawConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+    ValueNotifier<Widget?> holder,
+  ) =>
+      _renderConfirmation(
+        context,
+        ref,
+        context.l10n.gameControls_offerDraw,
+        placeholder: holder,
+        () => ref.read(gameControllerProvider(gameId).notifier).offerDraw(),
+      );
+
+  Widget _renderOfferRevertMoveConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+    ValueNotifier<Widget?> holder,
+  ) =>
+      _renderConfirmation(
+        context,
+        ref,
+        context.l10n.gameControls_offerRevertMove,
+        placeholder: holder,
+        () =>
+            ref.read(gameControllerProvider(gameId).notifier).offerRevertMove(),
+      );
+
+  Widget _renderResignConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+    ValueNotifier<Widget?> holder,
+  ) =>
+      _renderConfirmation(
+        context,
+        ref,
+        context.l10n.gameControls_resign,
+        placeholder: holder,
+        () => ref.read(gameControllerProvider(gameId).notifier).resign(),
+      );
+
+  Widget _renderRevertMoveConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+    ValueNotifier<Widget?> holder,
+  ) =>
+      _renderConfirmation(
+        context,
+        ref,
+        context.l10n.gameControls_revertMoveOfferReceived,
+        isRequest: false,
+        () => ref
+            .read(gameControllerProvider(gameId).notifier)
+            .confirmRevertMove(),
+        onDeny: () => ref
+            .read(gameControllerProvider(gameId).notifier)
+            .cancelRevertMove(),
+      );
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
+    final confirmationHolder = useState<Widget?>(null);
+
+    return gameStateAsync.maybeWhen(
+      data: (gameState) => switch (gameState.status) {
+        GameStatus.drawOffered =>
+          _renderDrawConfirmation(context, ref, confirmationHolder),
+        GameStatus.revertMoveOffered =>
+          _renderRevertMoveConfirmation(context, ref, confirmationHolder),
+        _ => confirmationHolder.value != null
+            ? confirmationHolder.value!
+            : Row(
+                children: [
+                  if (gameState.lastMove == null)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => ref
+                          .read(gameControllerProvider(gameId).notifier)
+                          .giveUp(),
+                    ),
+                  if (gameState.lastMove != null)
+                    IconButton(
+                      icon: const Icon(Icons.reply),
+                      onPressed: () => confirmationHolder.value =
+                          _renderOfferRevertMoveConfirmation(
+                              context, ref, confirmationHolder),
+                    ),
+                  IconButton(
+                    icon: const Icon(Icons.handshake),
+                    onPressed: () => confirmationHolder.value =
+                        _renderOfferDrawConfirmation(
+                            context, ref, confirmationHolder),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.flag),
+                    onPressed: () => confirmationHolder.value =
+                        _renderResignConfirmation(
+                            context, ref, confirmationHolder),
+                  ),
+                ],
+              ),
+      },
+      orElse: () => const SizedBox.shrink(),
+    );
   }
 }
 
@@ -160,8 +324,8 @@ class _Move extends ConsumerWidget {
 
   final String gameId;
   final Move move;
-  final bool selected;
   final void Function(Move move) onMoveSelected;
+  final bool selected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

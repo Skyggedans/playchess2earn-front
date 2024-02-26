@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/components/game/game.dart';
 
-class GamePage extends HookConsumerWidget {
+class GamePage extends StatelessWidget {
   const GamePage({
     super.key,
     required this.gameId,
@@ -11,7 +10,7 @@ class GamePage extends HookConsumerWidget {
   final String gameId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,

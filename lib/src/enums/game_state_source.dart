@@ -1,4 +1,4 @@
-enum GameStateFeed {
+enum GameStateSource {
   realtime,
   history,
 }

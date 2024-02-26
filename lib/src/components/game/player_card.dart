@@ -15,7 +15,7 @@ class PlayerCard extends StatelessWidget {
     required this.gameSide,
   });
 
-  static const maybeCapturedPieces = {
+  static const _maybeCapturedPieces = {
     GameSide.black: [
       Piece.whitePawn,
       Piece.whiteRook,
@@ -34,7 +34,7 @@ class PlayerCard extends StatelessWidget {
     ]
   };
 
-  static const oppositePieces = {
+  static const _oppositePieces = {
     Piece.blackPawn: Piece.whitePawn,
     Piece.blackRook: Piece.whiteRook,
     Piece.blackKnight: Piece.whiteKnight,
@@ -65,7 +65,7 @@ class PlayerCard extends StatelessWidget {
   }
 
   Widget _buildCapturedPieces(BuildContext context) {
-    final children = maybeCapturedPieces[gameSide]!
+    final children = _maybeCapturedPieces[gameSide]!
         .map(
           (piece) {
             final piecesOfType = _countCapturedPiecesOfType(piece);
@@ -152,7 +152,7 @@ class PlayerCard extends StatelessWidget {
   int _countCapturedPiecesOfType(Piece piece) {
     final pieceCount = gameState.capturedPieces.get(piece) ?? 0;
     final oppositePieceCount =
-        gameState.capturedPieces.get(oppositePieces[piece]!) ?? 0;
+        gameState.capturedPieces.get(_oppositePieces[piece]!) ?? 0;
 
     return pieceCount < oppositePieceCount
         ? 0

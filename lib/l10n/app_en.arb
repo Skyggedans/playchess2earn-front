@@ -1,6 +1,9 @@
 {
     "ok": "OK",
     "cancel": "Cancel",
+    "accept": "Accept",
+    "decline": "Decline",
+    "send": "Send",
     "appTitle": "PlayChess2Earn",
     "welcomeMessage": "Hi {name}. Let's play and win money!",
     "@welcomeMessage": {
@@ -126,5 +129,10 @@
     "gameStats_viewers": "Viewers",
     "gameStats_bets": "Bets on this game",
     "playerTimer_yourTurn": "Your turn",
-    "playerTimer_waitingForOpponent": "Waiting for opponent"
+    "playerTimer_waitingForOpponent": "Waiting for opponent",
+    "gameControls_resign": "Resign",
+    "gameControls_offerRevertMove": "Offer revert move",
+    "gameControls_revertMoveOfferReceived": "Your opponent proposes a takeback",
+    "gameControls_offerDraw": "Offer draw",
+    "gameControls_drawOfferReceived": "Your opponent offers a draw"
 }

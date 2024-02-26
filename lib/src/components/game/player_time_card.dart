@@ -19,7 +19,7 @@ class PlayerTimeCard extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameStateAsync = ref.watch(gameControllerProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
 
     return SizedBox(
       width: 130,

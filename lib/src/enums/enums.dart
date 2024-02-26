@@ -3,7 +3,7 @@ export 'game_recording_mode.dart';
 export 'game_side.dart';
 export 'game_side_selection.dart';
 export 'game_speed.dart';
-export 'game_state_feed.dart';
+export 'game_state_source.dart';
 export 'game_status.dart';
 export 'game_time_limit.dart';
 export 'game_type.dart';

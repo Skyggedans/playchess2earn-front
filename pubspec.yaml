@@ -48,6 +48,7 @@ dependencies:
   intl: ^0.18.0
   json_annotation: ^4.8.1
   jwt_decoder: ^2.0.1
+  linear_timer: ^2.0.0
   logging: ^1.2.0
   material_design_icons_flutter: ^7.0.7296
   money2: ^4.0.0

@@ -14,42 +14,43 @@ class Board extends HookConsumerWidget {
 
   final String gameId;
 
-  cg.InteractableSide _getInteractableSide(GameSide? gameSide) =>
-      switch (gameSide) {
+  cg.InteractableSide _getInteractableSide(GameState gameState) =>
+      switch (gameState.mySide) {
         GameSide.black => cg.InteractableSide.black,
         GameSide.white => cg.InteractableSide.white,
         null => cg.InteractableSide.none,
       };
 
-  cg.Side _getOrientation(GameSide? gameSide) => switch (gameSide) {
+  cg.Side _getOrientation(GameState gameState) => switch (gameState.mySide) {
         GameSide.black => cg.Side.black,
         GameSide.white => cg.Side.white,
         null => cg.Side.white,
       };
 
-  cg.Side? _getSideToMove(GameSide? gameSide) => switch (gameSide) {
+  cg.Side? _getSideToMove(GameState gameState) =>
+      switch (gameState.currentSide) {
         GameSide.black => cg.Side.black,
         GameSide.white => cg.Side.white,
         null => null,
       };
 
-  cg.Move? _getLastMove(Move? move) => move != null
+  cg.Move? _getLastMove(GameState gameState) => gameState.lastMove != null
       ? cg.Move(
-          from: move.from!,
-          to: move.to!,
+          from: gameState.lastMove!.from!,
+          to: gameState.lastMove!.to!,
         )
       : null;
 
-  Piece? _getPieceFromRoleAndGameSide(cg.Role role, GameSide gameSide) =>
-      gameSide == GameSide.black
-          ? switch (role) {
+  Piece? _getPieceFromRoleAndGameSide(cg.Move move, GameState gameState) =>
+      gameState.mySide == GameSide.black
+          ? switch (move.promotion) {
               cg.Role.knight => Piece.blackKnight,
               cg.Role.queen => Piece.blackQueen,
               cg.Role.rook => Piece.blackRook,
               cg.Role.bishop => Piece.blackBishop,
               _ => null,
             }
-          : switch (role) {
+          : switch (move.promotion) {
               cg.Role.knight => Piece.whiteKnight,
               cg.Role.queen => Piece.whiteQueen,
               cg.Role.rook => Piece.whiteRook,
@@ -65,10 +66,10 @@ class Board extends HookConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) => gameStateAsync.maybeWhen(
         data: (gameState) {
-          final interactableSide = _getInteractableSide(gameState.mySide);
-          final orientation = _getOrientation(gameState.mySide);
-          final sideToMove = _getSideToMove(gameState.currentSide);
-          final lastMove = _getLastMove(gameState.lastMove);
+          final interactableSide = _getInteractableSide(gameState);
+          final orientation = _getOrientation(gameState);
+          final sideToMove = _getSideToMove(gameState);
+          final lastMove = _getLastMove(gameState);
 
           return cg.Board(
             size: constraints.maxHeight,
@@ -82,22 +83,14 @@ class Board extends HookConsumerWidget {
               sideToMove: sideToMove,
               validMoves: gameState.legalMoves,
             ),
-            onMove: (move, {isDrop, isPremove}) {
-              ref.read(gameControllerProvider(gameId).notifier).move(
-                    move.from,
-                    move.to,
-                    move.uci,
-                    promotion: move.promotion != null
-                        ? _getPieceFromRoleAndGameSide(
-                            move.promotion!,
-                            gameState.mySide!,
-                          )
-                        : null,
-                  );
-            },
-            onPremove: (move) {
-              premove.value = move;
-            },
+            onMove: (move, {isDrop, isPremove}) =>
+                ref.read(gameControllerProvider(gameId).notifier).move(
+                      move.from,
+                      move.to,
+                      move.uci,
+                      promotion: _getPieceFromRoleAndGameSide(move, gameState),
+                    ),
+            onPremove: (move) => premove.value = move,
           );
         },
         orElse: () => Stack(

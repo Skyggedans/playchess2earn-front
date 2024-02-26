@@ -13,22 +13,85 @@ class GameRepository {
     this.gameId,
   );
 
-  final Ref ref;
   final String gameId;
+  final Ref ref;
 
-  StompClientChannel get _gameStateChannel =>
-      ref.read(gameStateChannelProvider(gameId));
+  static const _interactionDestination = '/app/game/interaction';
+  static const _moveDestination = '/app/game/move';
 
   StompClientChannel get _gameMoveChannel =>
       ref.read(gameMoveChannelProvider(gameId));
 
-  void sendMove(Move move) {
-    final moveModel = MoveModel.fromEntity(move);
-    final moveModelJson = moveModel.toJson();
+  StompClientChannel get _gameStateChannel =>
+      ref.read(gameStateChannelProvider(gameId));
 
-    _gameMoveChannel.sink.add((
-      '/app/game/move/$gameId',
-      body: jsonEncode(moveModelJson),
+  void cancelDraw() {
+    final interactionModel = GameInteractionModel.cancelDraw();
+    final interactionModelJson = interactionModel.toJson();
+
+    _gameStateChannel.sink.add((
+      '$_interactionDestination/$gameId',
+      body: jsonEncode(interactionModelJson),
+      binaryBody: null,
+      headers: null,
+    ));
+  }
+
+  void cancelGame() {
+    final interactionModel = GameInteractionModel.cancelGame();
+    final interactionModelJson = interactionModel.toJson();
+
+    _gameStateChannel.sink.add((
+      '$_interactionDestination/$gameId',
+      body: jsonEncode(interactionModelJson),
+      binaryBody: null,
+      headers: null,
+    ));
+  }
+
+  void cancelRevertMove() {
+    final interactionModel = GameInteractionModel.cancelRevertMove();
+    final interactionModelJson = interactionModel.toJson();
+
+    _gameStateChannel.sink.add((
+      '$_interactionDestination/$gameId',
+      body: jsonEncode(interactionModelJson),
+      binaryBody: null,
+      headers: null,
+    ));
+  }
+
+  void confirmDraw() {
+    final interactionModel = GameInteractionModel.confirmDraw();
+    final interactionModelJson = interactionModel.toJson();
+
+    _gameStateChannel.sink.add((
+      '$_interactionDestination/$gameId',
+      body: jsonEncode(interactionModelJson),
+      binaryBody: null,
+      headers: null,
+    ));
+  }
+
+  void confirmRevertMove() {
+    final interactionModel = GameInteractionModel.cancelRevertMove();
+    final interactionModelJson = interactionModel.toJson();
+
+    _gameStateChannel.sink.add((
+      '$_interactionDestination/$gameId',
+      body: jsonEncode(interactionModelJson),
+      binaryBody: null,
+      headers: null,
+    ));
+  }
+
+  void giveUp() {
+    final interactionModel = GameInteractionModel.giveUp();
+    final interactionModelJson = interactionModel.toJson();
+
+    _gameStateChannel.sink.add((
+      '$_interactionDestination/$gameId',
+      body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
     ));
@@ -52,32 +115,8 @@ class GameRepository {
     final moveModelJson = moveModel.toJson();
 
     _gameMoveChannel.sink.add((
-      '/app/game/move/$gameId',
+      '$_moveDestination/$gameId',
       body: jsonEncode(moveModelJson),
-      binaryBody: null,
-      headers: null,
-    ));
-  }
-
-  void giveUp() {
-    final interactionModel = GameInteractionModel.giveUp();
-    final interactionModelJson = interactionModel.toJson();
-
-    _gameStateChannel.sink.add((
-      '/app/game/interaction/$gameId',
-      body: interactionModelJson.toString(),
-      binaryBody: null,
-      headers: null,
-    ));
-  }
-
-  void cancelGame() {
-    final interactionModel = GameInteractionModel.cancelGame();
-    final interactionModelJson = interactionModel.toJson();
-
-    _gameStateChannel.sink.add((
-      '/app/game/interaction/$gameId',
-      body: interactionModelJson.toString(),
       binaryBody: null,
       headers: null,
     ));
@@ -88,8 +127,8 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '/app/game/interaction/$gameId',
-      body: interactionModelJson.toString(),
+      '$_interactionDestination/$gameId',
+      body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
     ));
@@ -100,56 +139,20 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '/app/game/interaction/$gameId',
-      body: interactionModelJson.toString(),
+      '$_interactionDestination/$gameId',
+      body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
     ));
   }
 
-  void confirmDraw() {
-    final interactionModel = GameInteractionModel.confirmDraw();
-    final interactionModelJson = interactionModel.toJson();
+  void sendMove(Move move) {
+    final moveModel = MoveModel.fromEntity(move);
+    final moveModelJson = moveModel.toJson();
 
-    _gameStateChannel.sink.add((
-      '/app/game/interaction/$gameId',
-      body: interactionModelJson.toString(),
-      binaryBody: null,
-      headers: null,
-    ));
-  }
-
-  void confirmRevertMove() {
-    final interactionModel = GameInteractionModel.cancelRevertMove();
-    final interactionModelJson = interactionModel.toJson();
-
-    _gameStateChannel.sink.add((
-      '/app/game/interaction/$gameId',
-      body: interactionModelJson.toString(),
-      binaryBody: null,
-      headers: null,
-    ));
-  }
-
-  void cancelDraw() {
-    final interactionModel = GameInteractionModel.cancelDraw();
-    final interactionModelJson = interactionModel.toJson();
-
-    _gameStateChannel.sink.add((
-      '/app/game/interaction/$gameId',
-      body: interactionModelJson.toString(),
-      binaryBody: null,
-      headers: null,
-    ));
-  }
-
-  void cancelRevertMove() {
-    final interactionModel = GameInteractionModel.cancelRevertMove();
-    final interactionModelJson = interactionModel.toJson();
-
-    _gameStateChannel.sink.add((
-      '/app/game/interaction/$gameId',
-      body: interactionModelJson.toString(),
+    _gameMoveChannel.sink.add((
+      '$_moveDestination/$gameId',
+      body: jsonEncode(moveModelJson),
       binaryBody: null,
       headers: null,
     ));
