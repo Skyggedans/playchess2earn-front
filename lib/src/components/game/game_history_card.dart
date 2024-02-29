@@ -65,47 +65,52 @@ class GameHistoryCard extends HookConsumerWidget {
                 maxHeight: 226,
               ),
               padding: const EdgeInsets.all(8),
-              child: SingleChildScrollView(
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.start,
-                  runSpacing: 8,
-                  runAlignment: WrapAlignment.start,
-                  spacing: 8,
-                  children: gameState.history
-                      .slices(2)
-                      .mapIndexed(
-                        (index, moves) => Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '${index + 1}. ',
-                              style: context.bodyLargeTextStyle!.copyWith(
-                                color: Colors.grey,
-                              ),
-                            ),
-                            ...moves
-                                .map(
-                                  (move) => historyGameStateAsync.maybeWhen(
-                                    data: (historyGameState) => _Move(
-                                      gameId: gameId,
-                                      selected:
-                                          historyGameState.lastMove?.number ==
-                                              move.number,
-                                      move: move,
-                                    ),
-                                    orElse: () => _Move(
-                                      gameId: gameId,
-                                      move: move,
+              child: gameState.lastMove == null
+                  ? _Greeting(
+                      gameState: gameState,
+                    )
+                  : SingleChildScrollView(
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.start,
+                        runSpacing: 8,
+                        runAlignment: WrapAlignment.start,
+                        spacing: 8,
+                        children: gameState.history
+                            .slices(2)
+                            .mapIndexed(
+                              (index, moves) => Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${index + 1}. ',
+                                    style: context.bodyLargeTextStyle!.copyWith(
+                                      color: Colors.grey,
                                     ),
                                   ),
-                                )
-                                .toList(),
-                          ],
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
+                                  ...moves
+                                      .map(
+                                        (move) =>
+                                            historyGameStateAsync.maybeWhen(
+                                          data: (historyGameState) => _Move(
+                                            gameId: gameId,
+                                            selected: historyGameState
+                                                    .lastMove?.number ==
+                                                move.number,
+                                            move: move,
+                                          ),
+                                          orElse: () => _Move(
+                                            gameId: gameId,
+                                            move: move,
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                ],
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
             ),
             const Divider(),
             _GameControls(
@@ -353,6 +358,43 @@ class _Move extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _Greeting extends StatelessWidget {
+  const _Greeting({
+    super.key,
+    required this.gameState,
+  });
+
+  final GameState gameState;
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTextStyle(
+      style: context.bodySmallTextStyle!.copyWith(
+        color: Colors.white,
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.info,
+            color: Colors.white,
+            size: 30,
+          ),
+          const Spacer8(),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.l10n.youPlayPieces(gameState.mySide!.name)),
+              if (gameState.currentSide == gameState.mySide)
+                Text(context.l10n.itsYourTurn),
+            ],
+          ),
+        ],
       ),
     );
   }
