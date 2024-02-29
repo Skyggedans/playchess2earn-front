@@ -63,7 +63,7 @@ class GameHistoryCard extends HookConsumerWidget {
                 maxHeight: 226,
               ),
               padding: const EdgeInsets.all(8),
-              child: gameState.lastMove == null
+              child: gameState.lastMove == null && gameState.mySide != null
                   ? _Greeting(
                       gameState: gameState,
                     )
@@ -131,7 +131,7 @@ class _MovePair extends ConsumerWidget {
               (move) => historyGameStateAsync.maybeWhen(
                 data: (historyGameState) => _Move(
                   gameId: gameId,
-                  selected: historyGameState.lastMove?.number == move.number,
+                  isSelected: historyGameState.lastMove?.number == move.number,
                   move: move,
                 ),
                 orElse: () => _Move(
@@ -349,17 +349,17 @@ class _Move extends ConsumerWidget {
     super.key,
     required this.gameId,
     required this.move,
-    this.selected = false,
+    this.isSelected = false,
   });
 
   final String gameId;
   final Move move;
-  final bool selected;
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Material(
-      color: selected ? context.primaryColor : Colors.transparent,
+      color: isSelected ? context.primaryColor : Colors.transparent,
       child: InkWell(
         hoverColor: context.primaryColor,
         onTap: () {
