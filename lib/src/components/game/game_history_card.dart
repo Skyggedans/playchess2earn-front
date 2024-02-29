@@ -21,8 +21,6 @@ class GameHistoryCard extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
-    final historyGameStateAsync =
-        ref.watch(gameHistoryControllerProvider(gameId));
 
     // Just for keeping it alive
     ref.watch(bishopNavigatorProvider(gameId));
@@ -78,35 +76,10 @@ class GameHistoryCard extends HookConsumerWidget {
                         children: gameState.history
                             .slices(2)
                             .mapIndexed(
-                              (index, moves) => Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '${index + 1}. ',
-                                    style: context.bodyLargeTextStyle!.copyWith(
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                  ...moves
-                                      .map(
-                                        (move) =>
-                                            historyGameStateAsync.maybeWhen(
-                                          data: (historyGameState) => _Move(
-                                            gameId: gameId,
-                                            selected: historyGameState
-                                                    .lastMove?.number ==
-                                                move.number,
-                                            move: move,
-                                          ),
-                                          orElse: () => _Move(
-                                            gameId: gameId,
-                                            move: move,
-                                          ),
-                                        ),
-                                      )
-                                      .toList(),
-                                ],
-                              ),
+                              (index, moves) => _MovePair(
+                                  index: index,
+                                  gameId: gameId,
+                                  movePair: moves),
                             )
                             .toList(),
                       ),
@@ -122,6 +95,53 @@ class GameHistoryCard extends HookConsumerWidget {
           child: CircularProgressIndicator(),
         ),
       ),
+    );
+  }
+}
+
+class _MovePair extends ConsumerWidget {
+  const _MovePair({
+    // ignore: unused_element
+    super.key,
+    required this.index,
+    required this.gameId,
+    required this.movePair,
+  });
+
+  final String gameId;
+  final int index;
+  final List<Move> movePair;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final historyGameStateAsync =
+        ref.watch(gameHistoryControllerProvider(gameId));
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '${index + 1}. ',
+          style: context.bodyLargeTextStyle!.copyWith(
+            color: Colors.grey,
+          ),
+        ),
+        ...movePair
+            .map(
+              (move) => historyGameStateAsync.maybeWhen(
+                data: (historyGameState) => _Move(
+                  gameId: gameId,
+                  selected: historyGameState.lastMove?.number == move.number,
+                  move: move,
+                ),
+                orElse: () => _Move(
+                  gameId: gameId,
+                  move: move,
+                ),
+              ),
+            )
+            .toList(),
+      ],
     );
   }
 }
