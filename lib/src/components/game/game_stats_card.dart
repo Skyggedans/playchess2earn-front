@@ -23,20 +23,20 @@ class GameStatsCard extends ConsumerWidget {
       color: context.appColors.backgroundSwatch.shade600,
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: switch (gameStateAsync) {
-          AsyncData(value: final gameState) => Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                _buildBet(context, gameState),
-                _buildViewers(context, gameState),
-                _buildBets(context, gameState),
-              ],
-            ),
-          _ => const Center(
-              child: CircularProgressIndicator(),
-            ),
-        },
+        child: gameStateAsync.maybeWhen(
+          data: (gameState) => Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _buildBet(context, gameState),
+              _buildViewers(context, gameState),
+              _buildBets(context, gameState),
+            ],
+          ),
+          orElse: () => const Center(
+            child: CircularProgressIndicator(),
+          ),
+        ),
       ),
     );
   }

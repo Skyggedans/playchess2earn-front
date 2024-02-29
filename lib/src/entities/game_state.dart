@@ -14,7 +14,7 @@ class GameState with _$GameState {
     required DateTime receivedAt,
     String? id,
     String? blackPlayerNickname,
-    String? offerNickname,
+    String? offererNickname,
     String? whitePlayerNickname,
     GameSide? currentSide,
     GameTimeLimit? gameTime,

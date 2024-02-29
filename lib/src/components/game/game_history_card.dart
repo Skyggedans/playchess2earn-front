@@ -7,7 +7,6 @@ import 'package:linear_timer/linear_timer.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
-import 'package:playchess2earn/src/providers/game.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
@@ -19,20 +18,11 @@ class GameHistoryCard extends HookConsumerWidget {
 
   final String gameId;
 
-  void _handleMoveSelected(WidgetRef ref, GameState gameState, Move move) {
-    final feed = move.number == gameState.lastMove?.number
-        ? GameStateSource.realtime
-        : GameStateSource.history;
-
-    ref.read(gameStateSwitcherProvider(gameId).notifier).setFeed(feed);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
-    final navigatorGameStateAsync =
-        ref.watch(gameNavigationControllerProvider(gameId));
-    final gameStateFeed = useState(GameStateSource.realtime);
+    final historyGameStateAsync =
+        ref.watch(gameHistoryControllerProvider(gameId));
 
     // Just for keeping it alive
     ref.watch(bishopNavigatorProvider(gameId));
@@ -48,30 +38,21 @@ class GameHistoryCard extends HookConsumerWidget {
               children: [
                 IconButton(
                   icon: const Icon(Icons.cached),
-                  onPressed: () {
-                    gameStateFeed.value =
-                        gameStateFeed.value == GameStateSource.realtime
-                            ? GameStateSource.history
-                            : GameStateSource.realtime;
-
-                    ref
-                        .read(gameStateSwitcherProvider(gameId).notifier)
-                        .setFeed(gameStateFeed.value);
-                  },
+                  onPressed: () {},
                 ),
                 const Spacer(),
                 NavigationBar(
                   onFirst: () => ref
-                      .read(gameNavigationControllerProvider(gameId).notifier)
+                      .read(gameHistoryControllerProvider(gameId).notifier)
                       .first(),
                   onPrevious: () => ref
-                      .read(gameNavigationControllerProvider(gameId).notifier)
+                      .read(gameHistoryControllerProvider(gameId).notifier)
                       .previous(),
                   onNext: () => ref
-                      .read(gameNavigationControllerProvider(gameId).notifier)
+                      .read(gameHistoryControllerProvider(gameId).notifier)
                       .next(),
                   onLast: () => ref
-                      .read(gameNavigationControllerProvider(gameId).notifier)
+                      .read(gameHistoryControllerProvider(gameId).notifier)
                       .last(),
                 ),
               ],
@@ -81,33 +62,49 @@ class GameHistoryCard extends HookConsumerWidget {
               color: context.appColors.backgroundSwatch.shade800,
               constraints: const BoxConstraints(
                 minHeight: 70,
+                maxHeight: 226,
               ),
               padding: const EdgeInsets.all(8),
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.start,
-                runSpacing: 8,
-                runAlignment: WrapAlignment.start,
-                spacing: 8,
-                children: gameState.history
-                    .mapIndexed(
-                      (index, move) => navigatorGameStateAsync.maybeWhen(
-                        data: (navigatorGameState) => _Move(
-                          gameId: gameId,
-                          selected: navigatorGameState.lastMove?.number ==
-                              move.number,
-                          move: move,
-                          onMoveSelected: (move) =>
-                              _handleMoveSelected(ref, gameState, move),
+              child: SingleChildScrollView(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.start,
+                  runSpacing: 8,
+                  runAlignment: WrapAlignment.start,
+                  spacing: 8,
+                  children: gameState.history
+                      .slices(2)
+                      .mapIndexed(
+                        (index, moves) => Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${index + 1}. ',
+                              style: context.bodyLargeTextStyle!.copyWith(
+                                color: Colors.grey,
+                              ),
+                            ),
+                            ...moves
+                                .map(
+                                  (move) => historyGameStateAsync.maybeWhen(
+                                    data: (historyGameState) => _Move(
+                                      gameId: gameId,
+                                      selected:
+                                          historyGameState.lastMove?.number ==
+                                              move.number,
+                                      move: move,
+                                    ),
+                                    orElse: () => _Move(
+                                      gameId: gameId,
+                                      move: move,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                          ],
                         ),
-                        orElse: () => _Move(
-                          gameId: gameId,
-                          move: move,
-                          onMoveSelected: (move) =>
-                              _handleMoveSelected(ref, gameState, move),
-                        ),
-                      ),
-                    )
-                    .toList(),
+                      )
+                      .toList(),
+                ),
               ),
             ),
             const Divider(),
@@ -139,7 +136,7 @@ class _GameControls extends HookConsumerWidget {
     String title,
     VoidCallback onConfirm, {
     bool isRequest = true,
-    ValueNotifier<Widget?>? placeholder,
+    ValueNotifier<Widget?>? holder,
     VoidCallback? onDeny,
   }) {
     return Column(
@@ -158,7 +155,7 @@ class _GameControls extends HookConsumerWidget {
             backgroundColor: Colors.transparent,
             duration: const Duration(seconds: 5),
             forward: false,
-            onTimerEnd: () => placeholder?.value = null,
+            onTimerEnd: () => holder?.value = null,
           ),
         Padding(
           padding: const EdgeInsets.all(8),
@@ -170,7 +167,7 @@ class _GameControls extends HookConsumerWidget {
                 label:
                     Text(isRequest ? context.l10n.send : context.l10n.accept),
                 onPressed: () {
-                  placeholder?.value = null;
+                  holder?.value = null;
                   onConfirm();
                 },
               ),
@@ -179,7 +176,7 @@ class _GameControls extends HookConsumerWidget {
                 label: Text(
                     isRequest ? context.l10n.cancel : context.l10n.decline),
                 onPressed: () {
-                  placeholder?.value = null;
+                  holder?.value = null;
                   onDeny?.call();
                 },
               ),
@@ -194,85 +191,94 @@ class _GameControls extends HookConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     ValueNotifier<Widget?> holder,
-  ) =>
-      _renderConfirmation(
-        context,
-        ref,
-        context.l10n.gameControls_drawOfferReceived,
-        isRequest: false,
-        () => ref.read(gameControllerProvider(gameId).notifier).confirmDraw(),
-        onDeny: () =>
-            ref.read(gameControllerProvider(gameId).notifier).cancelDraw(),
-      );
+  ) {
+    return _renderConfirmation(
+      context,
+      ref,
+      context.l10n.gameControls_drawOfferReceived,
+      isRequest: false,
+      () => ref.read(gameControllerProvider(gameId).notifier).confirmDraw(),
+      onDeny: () =>
+          ref.read(gameControllerProvider(gameId).notifier).cancelDraw(),
+    );
+  }
 
   Widget _renderOfferDrawConfirmation(
     BuildContext context,
     WidgetRef ref,
     ValueNotifier<Widget?> holder,
-  ) =>
-      _renderConfirmation(
-        context,
-        ref,
-        context.l10n.gameControls_offerDraw,
-        placeholder: holder,
-        () => ref.read(gameControllerProvider(gameId).notifier).offerDraw(),
-      );
+  ) {
+    return _renderConfirmation(
+      context,
+      ref,
+      context.l10n.gameControls_offerDraw,
+      holder: holder,
+      () => ref.read(gameControllerProvider(gameId).notifier).offerDraw(),
+    );
+  }
 
   Widget _renderOfferRevertMoveConfirmation(
     BuildContext context,
     WidgetRef ref,
     ValueNotifier<Widget?> holder,
-  ) =>
-      _renderConfirmation(
-        context,
-        ref,
-        context.l10n.gameControls_offerRevertMove,
-        placeholder: holder,
-        () =>
-            ref.read(gameControllerProvider(gameId).notifier).offerRevertMove(),
-      );
+  ) {
+    return _renderConfirmation(
+      context,
+      ref,
+      context.l10n.gameControls_offerRevertMove,
+      holder: holder,
+      () => ref.read(gameControllerProvider(gameId).notifier).offerRevertMove(),
+    );
+  }
 
   Widget _renderResignConfirmation(
     BuildContext context,
     WidgetRef ref,
     ValueNotifier<Widget?> holder,
-  ) =>
-      _renderConfirmation(
-        context,
-        ref,
-        context.l10n.gameControls_resign,
-        placeholder: holder,
-        () => ref.read(gameControllerProvider(gameId).notifier).resign(),
-      );
+  ) {
+    return _renderConfirmation(
+      context,
+      ref,
+      context.l10n.gameControls_resign,
+      holder: holder,
+      () => ref.read(gameControllerProvider(gameId).notifier).resign(),
+    );
+  }
 
   Widget _renderRevertMoveConfirmation(
     BuildContext context,
     WidgetRef ref,
     ValueNotifier<Widget?> holder,
-  ) =>
-      _renderConfirmation(
-        context,
-        ref,
-        context.l10n.gameControls_revertMoveOfferReceived,
-        isRequest: false,
-        () => ref
-            .read(gameControllerProvider(gameId).notifier)
-            .confirmRevertMove(),
-        onDeny: () => ref
-            .read(gameControllerProvider(gameId).notifier)
-            .cancelRevertMove(),
-      );
+  ) {
+    return _renderConfirmation(
+      context,
+      ref,
+      context.l10n.gameControls_revertMoveOfferReceived,
+      isRequest: false,
+      () =>
+          ref.read(gameControllerProvider(gameId).notifier).confirmRevertMove(),
+      onDeny: () =>
+          ref.read(gameControllerProvider(gameId).notifier).cancelRevertMove(),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final authUserAsync = ref.watch(authControllerProvider);
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
     final confirmationHolder = useState<Widget?>(null);
 
+    final meIsOfferer = authUserAsync.hasValue &&
+        gameStateAsync.hasValue &&
+        gameStateAsync.value != null &&
+        gameStateAsync.requireValue.offererNickname ==
+            authUserAsync.requireValue!.nickname;
+
     return gameStateAsync.maybeWhen(
       data: (gameState) => switch (gameState.status) {
-        GameStatus.drawOffered =>
+        GameStatus.drawOffered when !meIsOfferer =>
           _renderDrawConfirmation(context, ref, confirmationHolder),
-        GameStatus.revertMoveOffered =>
+        GameStatus.revertMoveOffered when !meIsOfferer =>
           _renderRevertMoveConfirmation(context, ref, confirmationHolder),
         _ => confirmationHolder.value != null
             ? confirmationHolder.value!
@@ -318,13 +324,11 @@ class _Move extends ConsumerWidget {
     super.key,
     required this.gameId,
     required this.move,
-    required this.onMoveSelected,
     this.selected = false,
   });
 
   final String gameId;
   final Move move;
-  final void Function(Move move) onMoveSelected;
   final bool selected;
 
   @override
@@ -335,31 +339,18 @@ class _Move extends ConsumerWidget {
         hoverColor: context.primaryColor,
         onTap: () {
           ref
-              .read(gameNavigationControllerProvider(gameId).notifier)
+              .read(gameHistoryControllerProvider(gameId).notifier)
               .go(move.number!);
-
-          onMoveSelected(move);
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: 4,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${move.number}. ',
-                style: context.bodyLargeTextStyle!.copyWith(
-                  color: Colors.grey,
-                ),
-              ),
-              Text(
-                move.san ?? '',
-                style: context.appText.algebraic.copyWith(
-                  color: Colors.white,
-                ),
-              )
-            ],
+          child: Text(
+            move.san ?? '',
+            style: context.appText.algebraic.copyWith(
+              color: Colors.white,
+            ),
           ),
         ),
       ),

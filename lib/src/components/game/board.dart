@@ -14,12 +14,21 @@ class Board extends HookConsumerWidget {
 
   final String gameId;
 
-  cg.InteractableSide _getInteractableSide(GameState gameState) =>
-      switch (gameState.mySide) {
-        GameSide.black => cg.InteractableSide.black,
-        GameSide.white => cg.InteractableSide.white,
-        null => cg.InteractableSide.none,
-      };
+  cg.InteractableSide _getInteractableSide(GameState gameState) {
+    if ([
+      GameStatus.canceled,
+      GameStatus.finished,
+      GameStatus.givenUp,
+    ].contains(gameState.status)) {
+      return cg.InteractableSide.none;
+    }
+
+    return switch (gameState.mySide) {
+      GameSide.black => cg.InteractableSide.black,
+      GameSide.white => cg.InteractableSide.white,
+      null => cg.InteractableSide.none,
+    };
+  }
 
   cg.Side _getOrientation(GameState gameState) => switch (gameState.mySide) {
         GameSide.black => cg.Side.black,

@@ -170,6 +170,7 @@ class GameStateModel with _$GameStateModel {
         Field('lobbyGame', from: 'lobby'),
         Field('blackPlayerTime', from: 'timeBlackPlayer'),
         Field('whitePlayerTime', from: 'timeWhitePlayer'),
+        Field('offererNickname', from: 'offerNickname'),
         Field('receivedAt', custom: GameMapper.getReceivedAt),
       ],
     ),
