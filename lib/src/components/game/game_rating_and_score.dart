@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
@@ -16,8 +15,8 @@ class GameRatingAndScore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        const Spacer8(),
         Container(
           height: 40,
           width: 40,
@@ -33,7 +32,6 @@ class GameRatingAndScore extends StatelessWidget {
             ),
           ),
         ),
-        const Spacer6(),
         Container(
           height: 20,
           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -47,17 +45,15 @@ class GameRatingAndScore extends StatelessWidget {
             children: [
               Text(
                 '0',
-                style: context.labelSmallTextStyle!.copyWith(
+                style: context.bodyMediumTextStyle!.copyWith(
                   color: context.appColors.okColor,
-                  decoration: TextDecoration.underline,
                 ),
               ),
               const Text(' - '),
               Text(
                 '0',
-                style: context.labelSmallTextStyle!.copyWith(
+                style: context.bodyMediumTextStyle!.copyWith(
                   color: context.appColors.okColor,
-                  decoration: TextDecoration.underline,
                 ),
               ),
             ],

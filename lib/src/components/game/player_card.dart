@@ -34,21 +34,6 @@ class PlayerCard extends StatelessWidget {
     ]
   };
 
-  static const _oppositePieces = {
-    Piece.blackPawn: Piece.whitePawn,
-    Piece.blackRook: Piece.whiteRook,
-    Piece.blackKnight: Piece.whiteKnight,
-    Piece.blackBishop: Piece.whiteBishop,
-    Piece.blackQueen: Piece.whiteQueen,
-    Piece.blackKing: Piece.whiteKing,
-    Piece.whitePawn: Piece.blackPawn,
-    Piece.whiteRook: Piece.blackRook,
-    Piece.whiteKnight: Piece.blackKnight,
-    Piece.whiteBishop: Piece.blackBishop,
-    Piece.whiteQueen: Piece.blackQueen,
-    Piece.whiteKing: Piece.blackKing,
-  };
-
   final GameSide gameSide;
   final GameState gameState;
 
@@ -152,7 +137,7 @@ class PlayerCard extends StatelessWidget {
   int _countCapturedPiecesOfType(Piece piece) {
     final pieceCount = gameState.capturedPieces.get(piece) ?? 0;
     final oppositePieceCount =
-        gameState.capturedPieces.get(_oppositePieces[piece]!) ?? 0;
+        gameState.capturedPieces.get(piece.opposite) ?? 0;
 
     return pieceCount < oppositePieceCount
         ? 0

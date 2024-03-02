@@ -167,7 +167,9 @@ GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
       GameStateModelStatus.OFFER_DRAW => GameStatus.drawOffered,
       GameStateModelStatus.OFFER_REVERT_MOVE => GameStatus.revertMoveOffered,
       GameStateModelStatus.PROGRESS => GameStatus.inProgress,
+      GameStateModelStatus.RESIGN => GameStatus.resigned,
       GameStateModelStatus.START => GameStatus.started,
+      GameStateModelStatus.TIMEOUT => GameStatus.timedOut,
     };
 
 GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
@@ -178,8 +180,10 @@ GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
       GameStatus.finished => GameStateModelStatus.FINISH,
       GameStatus.givenUp => GameStateModelStatus.GIVE_UP,
       GameStatus.inProgress => GameStateModelStatus.PROGRESS,
+      GameStatus.resigned => GameStateModelStatus.RESIGN,
       GameStatus.revertMoveOffered => GameStateModelStatus.OFFER_REVERT_MOVE,
       GameStatus.started => GameStateModelStatus.START,
+      GameStatus.timedOut => GameStateModelStatus.TIMEOUT,
     };
 
 User userModelToUser(UserModel source) => source.toEntity();

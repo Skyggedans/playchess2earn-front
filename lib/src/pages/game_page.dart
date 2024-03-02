@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/game/game.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
+import 'package:playchess2earn/src/themes/themes.dart';
+import 'package:playchess2earn/src/utils/extensions.dart';
 
 class GamePage extends StatelessWidget {
   const GamePage({
@@ -32,7 +36,7 @@ class GamePage extends StatelessWidget {
                     Board(
                       gameId: gameId,
                     ),
-                    _BoardPopUps(
+                    _BoardOverlay(
                       gameId: gameId,
                     ),
                   ],
@@ -52,8 +56,8 @@ class GamePage extends StatelessWidget {
   }
 }
 
-class _BoardPopUps extends ConsumerWidget {
-  const _BoardPopUps({
+class _BoardOverlay extends ConsumerWidget {
+  const _BoardOverlay({
     super.key,
     required this.gameId,
   });
@@ -68,10 +72,45 @@ class _BoardPopUps extends ConsumerWidget {
       data: (gameState) => switch (gameState.status) {
         GameStatus.drawn => Container(
             decoration: const BoxDecoration(
-              color: Color.fromRGBO(0, 0, 0, 0.3),
+              color: Color.fromRGBO(0, 0, 0, 0.4),
             ),
-            child: const Center(
-              child: Text('drawn'),
+            child: Center(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    context.l10n.thanksForTheGame,
+                    style: context.titleLargeTextStyle,
+                  ),
+                  const Spacer10(),
+                  GameEndingText(
+                    gameState: gameState,
+                    style: context.bodySmallTextStyle,
+                  ),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  InvertedTheme(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FilledButton(
+                          onPressed: () {},
+                          child: Text(context.l10n.rematch),
+                        ),
+                        if (false) ...[
+                          const Spacer8(),
+                          FilledButton(
+                            onPressed: () {},
+                            child: Text(context.l10n.decline),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         _ => const SizedBox.shrink(),

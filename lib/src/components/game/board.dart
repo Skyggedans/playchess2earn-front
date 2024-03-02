@@ -17,20 +17,21 @@ class Board extends HookConsumerWidget {
   cg.InteractableSide _getInteractableSide(GameState gameState) {
     if ([
       GameStatus.canceled,
+      GameStatus.drawn,
       GameStatus.finished,
       GameStatus.givenUp,
     ].contains(gameState.status)) {
       return cg.InteractableSide.none;
     }
 
-    return switch (gameState.mySide) {
+    return switch (gameState.ownSide) {
       GameSide.black => cg.InteractableSide.black,
       GameSide.white => cg.InteractableSide.white,
       null => cg.InteractableSide.none,
     };
   }
 
-  cg.Side _getOrientation(GameState gameState) => switch (gameState.mySide) {
+  cg.Side _getOrientation(GameState gameState) => switch (gameState.ownSide) {
         GameSide.black => cg.Side.black,
         GameSide.white => cg.Side.white,
         null => cg.Side.white,
@@ -51,7 +52,7 @@ class Board extends HookConsumerWidget {
       : null;
 
   Piece? _getPieceFromRoleAndGameSide(cg.Move move, GameState gameState) =>
-      gameState.mySide == GameSide.black
+      gameState.ownSide == GameSide.black
           ? switch (move.promotion) {
               cg.Role.knight => Piece.blackKnight,
               cg.Role.queen => Piece.blackQueen,
@@ -81,7 +82,7 @@ class Board extends HookConsumerWidget {
           final lastMove = _getLastMove(gameState);
 
           return cg.Board(
-            size: constraints.maxHeight,
+            size: constraints.biggest.shortestSide,
             data: cg.BoardData(
               lastMove: lastMove,
               fen: gameState.fen!,

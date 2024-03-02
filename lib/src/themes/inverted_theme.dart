@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
@@ -17,6 +19,18 @@ class InvertedTheme extends StatelessWidget {
         cardColor: context.theme.colorScheme.primary,
         iconTheme: context.iconTheme.copyWith(
           color: context.theme.colorScheme.background,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: context.theme.filledButtonTheme.style!.copyWith(
+            foregroundColor: MaterialStatePropertyAll(context.primaryColor),
+            backgroundColor: MaterialStateProperty.resolveWith((states) {
+              if (states.contains(MaterialState.hovered)) {
+                return context.appColors.backgroundSwatch.shade900;
+              }
+
+              return context.appColors.backgroundSwatch.shade700;
+            }),
+          ),
         ),
         sliderTheme: context.sliderTheme.copyWith(
           thumbColor: context.theme.colorScheme.background,

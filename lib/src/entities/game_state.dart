@@ -14,7 +14,7 @@ class GameState with _$GameState {
     required DateTime receivedAt,
     String? id,
     String? blackPlayerNickname,
-    String? offererNickname,
+    String? offerNickname,
     String? whitePlayerNickname,
     GameSide? currentSide,
     GameTimeLimit? gameTime,
@@ -36,8 +36,10 @@ class GameState with _$GameState {
     @Default(IMapConst({})) IMap<String, ISet<String>> legalMoves,
     @Default(IMapConst({})) IMap<Piece, int> capturedPieces,
     @Default(false) bool inCheck,
+    @Default(false) bool checkmate,
+    @Default(false) bool stalemate,
     @Default(true) bool isSpectator,
     String? fen,
-    GameSide? mySide,
+    GameSide? ownSide,
   }) = _GameState;
 }

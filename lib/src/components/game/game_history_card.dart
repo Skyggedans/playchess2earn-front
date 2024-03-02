@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:linear_timer/linear_timer.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
+import 'package:playchess2earn/src/components/game/game.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
@@ -28,69 +29,98 @@ class GameHistoryCard extends HookConsumerWidget {
     return Card(
       color: context.appColors.backgroundSwatch.shade700,
       child: gameStateAsync.maybeWhen(
-        data: (gameState) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.cached),
-                  onPressed: () {},
+        data: (gameState) {
+          final isBottomBarVisible = ![
+            GameStatus.canceled,
+            GameStatus.drawn,
+            GameStatus.finished,
+            GameStatus.givenUp,
+          ].contains(gameState.status);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.cached),
+                    onPressed: () {},
+                  ),
+                  const Spacer(),
+                  NavigationBar(
+                    onFirst: () => ref
+                        .read(gameHistoryControllerProvider(gameId).notifier)
+                        .first(),
+                    onPrevious: () => ref
+                        .read(gameHistoryControllerProvider(gameId).notifier)
+                        .previous(),
+                    onNext: () => ref
+                        .read(gameHistoryControllerProvider(gameId).notifier)
+                        .next(),
+                    onLast: () => ref
+                        .read(gameHistoryControllerProvider(gameId).notifier)
+                        .last(),
+                  ),
+                ],
+              ),
+              const Divider(),
+              Container(
+                constraints: const BoxConstraints(
+                  minHeight: 70,
+                  maxHeight: 226,
                 ),
-                const Spacer(),
-                NavigationBar(
-                  onFirst: () => ref
-                      .read(gameHistoryControllerProvider(gameId).notifier)
-                      .first(),
-                  onPrevious: () => ref
-                      .read(gameHistoryControllerProvider(gameId).notifier)
-                      .previous(),
-                  onNext: () => ref
-                      .read(gameHistoryControllerProvider(gameId).notifier)
-                      .next(),
-                  onLast: () => ref
-                      .read(gameHistoryControllerProvider(gameId).notifier)
-                      .last(),
+                decoration: BoxDecoration(
+                  color: context.appColors.backgroundSwatch.shade800,
+                  borderRadius: !isBottomBarVisible
+                      ? const BorderRadius.only(
+                          bottomLeft: Radius.circular(4),
+                          bottomRight: Radius.circular(4),
+                        )
+                      : null,
+                ),
+                padding: const EdgeInsets.all(8),
+                child: gameState.lastMove == null && gameState.ownSide != null
+                    ? _Greeting(
+                        gameState: gameState,
+                      )
+                    : SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.start,
+                              runSpacing: 8,
+                              runAlignment: WrapAlignment.start,
+                              spacing: 8,
+                              children: gameState.history
+                                  .slices(2)
+                                  .mapIndexed(
+                                    (index, moves) => _MovePair(
+                                      index: index,
+                                      gameId: gameId,
+                                      movePair: moves,
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                            const Spacer10(),
+                            _GameStatus(
+                              gameState: gameState,
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+              if (isBottomBarVisible) ...[
+                const Divider(),
+                _GameControls(
+                  gameId: gameId,
                 ),
               ],
-            ),
-            const Divider(),
-            Container(
-              color: context.appColors.backgroundSwatch.shade800,
-              constraints: const BoxConstraints(
-                minHeight: 70,
-                maxHeight: 226,
-              ),
-              padding: const EdgeInsets.all(8),
-              child: gameState.lastMove == null && gameState.mySide != null
-                  ? _Greeting(
-                      gameState: gameState,
-                    )
-                  : SingleChildScrollView(
-                      child: Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.start,
-                        runSpacing: 8,
-                        runAlignment: WrapAlignment.start,
-                        spacing: 8,
-                        children: gameState.history
-                            .slices(2)
-                            .mapIndexed(
-                              (index, moves) => _MovePair(
-                                  index: index,
-                                  gameId: gameId,
-                                  movePair: moves),
-                            )
-                            .toList(),
-                      ),
-                    ),
-            ),
-            const Divider(),
-            _GameControls(
-              gameId: gameId,
-            ),
-          ],
-        ),
+            ],
+          );
+        },
         orElse: () => const Center(
           child: CircularProgressIndicator(),
         ),
@@ -296,7 +326,7 @@ class _GameControls extends HookConsumerWidget {
     final meIsOfferer = authUserAsync.hasValue &&
         gameStateAsync.hasValue &&
         gameStateAsync.value != null &&
-        gameStateAsync.requireValue.offererNickname ==
+        gameStateAsync.requireValue.offerNickname ==
             authUserAsync.requireValue!.nickname;
 
     return gameStateAsync.maybeWhen(
@@ -323,12 +353,21 @@ class _GameControls extends HookConsumerWidget {
                           _renderOfferRevertMoveConfirmation(
                               context, ref, confirmationHolder),
                     ),
-                  IconButton(
-                    icon: const Icon(Icons.handshake),
+                  TextButton(
+                    child: Text(
+                      '½',
+                      style: context.titleSmallTextStyle,
+                    ),
                     onPressed: () => confirmationHolder.value =
                         _renderOfferDrawConfirmation(
                             context, ref, confirmationHolder),
                   ),
+                  // IconButton(
+                  //   icon: const Icon(Icons.handshake),
+                  //   onPressed: () => confirmationHolder.value =
+                  //       _renderOfferDrawConfirmation(
+                  //           context, ref, confirmationHolder),
+                  // ),
                   IconButton(
                     icon: const Icon(Icons.flag),
                     onPressed: () => confirmationHolder.value =
@@ -339,6 +378,37 @@ class _GameControls extends HookConsumerWidget {
               ),
       },
       orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _GameStatus extends StatelessWidget {
+  const _GameStatus({
+    super.key,
+    required this.gameState,
+  });
+
+  final GameState gameState;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GameScoreText(
+          gameState: gameState,
+          style: context.bodyMediumTextStyle!.copyWith(
+            color: Colors.white,
+          ),
+        ),
+        GameEndingText(
+          gameState: gameState,
+          style: context.bodySmallTextStyle!.copyWith(
+            color: Colors.white,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -409,8 +479,8 @@ class _Greeting extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.l10n.youPlayPieces(gameState.mySide!.name)),
-              if (gameState.currentSide == gameState.mySide)
+              Text(context.l10n.youPlayPieces(gameState.ownSide!.name)),
+              if (gameState.currentSide == gameState.ownSide)
                 Text(context.l10n.itsYourTurn),
             ],
           ),

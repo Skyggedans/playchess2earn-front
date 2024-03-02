@@ -76,8 +76,8 @@ class ChanneledStompClient {
       config: StompConfig.sockJS(
         url: url,
         connectionTimeout: const Duration(seconds: 30),
-        heartbeatIncoming: const Duration(seconds: 1),
-        heartbeatOutgoing: const Duration(seconds: 1),
+        heartbeatIncoming: const Duration(seconds: 15),
+        heartbeatOutgoing: const Duration(seconds: 15),
         stompConnectHeaders: headers,
         onConnect: _onConnect,
         onDisconnect: _onDisconnect,

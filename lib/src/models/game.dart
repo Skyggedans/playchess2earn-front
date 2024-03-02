@@ -35,14 +35,16 @@ enum GameStateModelSide {
 }
 
 enum GameStateModelStatus {
-  START,
-  PROGRESS,
-  FINISH,
-  OFFER_DRAW,
-  DRAW,
-  GIVE_UP,
-  OFFER_REVERT_MOVE,
   CANCEL,
+  DRAW,
+  FINISH,
+  GIVE_UP,
+  OFFER_DRAW,
+  OFFER_REVERT_MOVE,
+  PROGRESS,
+  RESIGN,
+  START,
+  TIMEOUT,
 }
 
 @Freezed(
@@ -170,7 +172,7 @@ class GameStateModel with _$GameStateModel {
         Field('lobbyGame', from: 'lobby'),
         Field('blackPlayerTime', from: 'timeBlackPlayer'),
         Field('whitePlayerTime', from: 'timeWhitePlayer'),
-        Field('offererNickname', from: 'offerNickname'),
+        // Field('offererNickname', from: 'offerNickname'),
         Field('receivedAt', custom: GameMapper.getReceivedAt),
       ],
     ),

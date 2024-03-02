@@ -16,6 +16,7 @@
     "balanceCard_frozenComment": "Money is frozen pending consideration of the complaint",
     "black": "black",
     "cancel": "Cancel",
+    "checkmate": "Checkmate",
     "decline": "Decline",
     "draw": "Draw",
     "gameAborted": "Game aborted",
@@ -99,7 +100,7 @@
         }
     },
     "send": "Send",
-    "sideResigned": "{side, select, white{white} black{black} other{}} resigned",
+    "sideResigned": "{side, select, white{White} black{Black} other{}} resigned",
     "@sideResigned": {
         "placeholders": {
             "side": {
@@ -107,8 +108,16 @@
             }
         }
     },
-    "sideIsVictorious": "{side, select, white{white} black{black} other{}} is victorious",
+    "sideIsVictorious": "{side, select, white{White} black{Black} other{}} is victorious",
     "@sideIsVictorious": {
+        "placeholders": {
+            "side": {
+                "type": "String"
+            }
+        }
+    },
+    "sideTimedOut": "{side, select, white{White} black{Black} other{}} timeout",
+    "@sideTimedOut": {
         "placeholders": {
             "side": {
                 "type": "String"
@@ -142,6 +151,7 @@
             }
         }
     },
+    "stalemate": "Stalemate",
     "thanksForTheGame": "Thank you for the game",
     "webCamAndMicCard_dontShow": "Don't show in game",
     "webCamAndMicCard_grantAccess": "For each game you should grant access to",

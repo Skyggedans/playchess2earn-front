@@ -118,7 +118,7 @@ class GameStateFeed extends _$GameStateFeed {
           fen: bishopGame.fen,
           fullMoves: gameState.fullMoves,
           lastMove: gameState.lastMove,
-          offererNickname: gameState.offererNickname,
+          offerNickname: gameState.offerNickname,
           receivedAt: gameState.receivedAt,
           status: gameState.status,
           viewers: gameState.viewers,
@@ -147,7 +147,7 @@ class GameStateFeed extends _$GameStateFeed {
 
           newState = newState.copyWith(
             isSpectator: false,
-            mySide: mySide,
+            ownSide: mySide,
           );
         }
       }
@@ -158,6 +158,7 @@ class GameStateFeed extends _$GameStateFeed {
 
       newState = newState.copyWith(
         capturedPieces: _getCapturedPiecesFromBishop(bishopGame.state),
+        checkmate: bishopGame.checkmate,
         history: _getHistoryFromBishop(bishopGame),
         inCheck: bishopGame.inCheck,
         lastMove: newState.lastMove?.copyWith(
@@ -166,6 +167,7 @@ class GameStateFeed extends _$GameStateFeed {
         legalMoves: _getLegalMovesFromBishop(bishopGame),
         fullMoves: bishopGame.state.fullMoves,
         halfMoves: bishopGame.state.halfMoves,
+        stalemate: bishopGame.stalemate,
       );
 
       return newState;
@@ -346,7 +348,7 @@ class GameHistoryController extends _$GameHistoryController {
             )
           : null,
       lobbyGame: gameState.lobbyGame,
-      mySide: null,
+      ownSide: gameState.ownSide,
       receivedAt: DateTime.now(),
     );
   }
@@ -363,7 +365,9 @@ class GameHistoryController extends _$GameHistoryController {
     });
 
     final initialGameState = await _updateGameStateWithBishopState(
-        await bishopGame, bishopNavigator.current.gameState);
+      await bishopGame,
+      bishopNavigator.current.gameState,
+    );
 
     yield initialGameState;
   }

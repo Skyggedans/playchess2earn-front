@@ -15,4 +15,19 @@ enum Piece {
   const Piece(this.symbol);
 
   final String symbol;
+
+  Piece get opposite => switch (this) {
+        Piece.blackPawn => Piece.whitePawn,
+        Piece.blackRook => Piece.whiteRook,
+        Piece.blackKnight => Piece.whiteKnight,
+        Piece.blackBishop => Piece.whiteBishop,
+        Piece.blackQueen => Piece.whiteQueen,
+        Piece.blackKing => Piece.whiteKing,
+        Piece.whitePawn => Piece.blackPawn,
+        Piece.whiteRook => Piece.blackRook,
+        Piece.whiteKnight => Piece.blackKnight,
+        Piece.whiteBishop => Piece.blackBishop,
+        Piece.whiteQueen => Piece.blackQueen,
+        Piece.whiteKing => Piece.blackKing,
+      };
 }
