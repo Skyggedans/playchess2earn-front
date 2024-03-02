@@ -31,6 +31,8 @@ class GameState with _$GameState {
     @Default(0) int bets,
     @Default(0) int halfMoves,
     @Default(1) int fullMoves,
+    @Default(0) int whitePlayerScore,
+    @Default(0) int blackPlayerScore,
     // Calculated fields
     @Default(IListConst([])) IList<Move> history,
     @Default(IMapConst({})) IMap<String, ISet<String>> legalMoves,

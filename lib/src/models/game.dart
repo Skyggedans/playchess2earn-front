@@ -137,8 +137,7 @@ class GameStateModel with _$GameStateModel {
   const factory GameStateModel({
     String? id,
     @JsonKey(name: 'bp') String? blackPlayerNickname,
-    @JsonKey(name: 'cs') GameStateModelSide? currentSide,
-    // @JsonKey(name: 'f') String? fen,
+    @JsonKey(name: 'c') GameStateModelSide? currentSide,
     @JsonKey(name: 'gt') GameModelTime? gameTime,
     @JsonKey(name: 'lm') MoveModel? lastMove,
     @JsonKey(name: 'l') GameModel? lobby,
@@ -150,11 +149,13 @@ class GameStateModel with _$GameStateModel {
     @JsonKey(name: 't') int? time,
     @JsonKey(name: 'ti') int? timeIncrement,
     @JsonKey(name: 'wp') String? whitePlayerNickname,
-    @JsonKey(name: 'ws') GameStateModelSide? winnerSide,
+    @JsonKey(name: 'w') GameStateModelSide? winnerSide,
     @JsonKey(name: 'v') @Default(0) int viewers,
     @JsonKey(name: 'b') @Default(0) int bets,
     @JsonKey(name: 'hm') @Default(0) int halfMoves,
     @JsonKey(name: 'fm') @Default(1) int fullMoves,
+    @JsonKey(name: 'bs') @Default(0) int blackPlayerScore,
+    @JsonKey(name: 'ws') @Default(0) int whitePlayerScore,
   }) = _GameStateModel;
 
   const GameStateModel._();

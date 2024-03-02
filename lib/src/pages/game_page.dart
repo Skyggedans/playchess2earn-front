@@ -26,20 +26,24 @@ class GamePage extends StatelessWidget {
             gameId: gameId,
           ),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SizedBox(
-                height: 500,
-                width: 500,
-                child: Stack(
-                  children: [
-                    Board(
-                      gameId: gameId,
-                    ),
-                    _BoardOverlay(
-                      gameId: gameId,
-                    ),
-                  ],
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: SizedBox(
+                  height: 500,
+                  width: 500,
+                  child: Stack(
+                    children: [
+                      Board(
+                        gameId: gameId,
+                      ),
+                      _BoardOverlay(
+                        gameId: gameId,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               SizedBox(
