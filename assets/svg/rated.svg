@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="20"
+   height="20"
+   viewBox="0 0 20 20"
+   fill="none"
+   version="1.1"
+   id="svg1218"
+   sodipodi:docname="rated.svg"
+   inkscape:version="1.2.1 (9c6d41e410, 2022-07-14)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1222" />
+  <sodipodi:namedview
+     id="namedview1220"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="51.35"
+     inkscape:cx="10"
+     inkscape:cy="9.9902629"
+     inkscape:window-width="3747"
+     inkscape:window-height="2126"
+     inkscape:window-x="82"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1218" />
+  <path
+     d="M6.13374 3.62695L14.0671 11.5603L15.4804 10.147L16.4204 11.087L14.7737 12.7336L16.8937 14.8536C17.1537 15.1136 17.1537 15.5336 16.8937 15.7936L16.4204 16.267C16.3587 16.3288 16.2855 16.3778 16.2048 16.4112C16.1242 16.4447 16.0377 16.4619 15.9504 16.4619C15.8631 16.4619 15.7766 16.4447 15.696 16.4112C15.6153 16.3778 15.5421 16.3288 15.4804 16.267L13.3337 14.1536L11.7071 15.8003L10.7671 14.8603L12.1804 13.447L4.24707 5.51362V3.62695H6.13374ZM12.5937 8.66695L15.7537 5.50695V3.62695H13.8671L10.7071 6.78695L12.5937 8.66695ZM9.29374 12.0003L7.40707 10.087L5.93374 11.5603L4.52041 10.147L3.58041 11.087L5.22707 12.7336L3.10707 14.8603C3.04527 14.922 2.99624 14.9952 2.96278 15.0759C2.92933 15.1565 2.91211 15.243 2.91211 15.3303C2.91211 15.4176 2.92933 15.5041 2.96278 15.5847C2.99624 15.6654 3.04527 15.7386 3.10707 15.8003L3.58041 16.2736C3.84041 16.5336 4.26041 16.5336 4.52041 16.2736L6.66707 14.1536L8.29374 15.8003L9.23374 14.8603L7.8204 13.447L9.29374 12.0003Z"
+     fill="#E3B172"
+     id="path1216"
+     style="fill:#000000;fill-opacity:1" />
+</svg>
