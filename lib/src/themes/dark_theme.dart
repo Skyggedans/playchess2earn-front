@@ -94,6 +94,7 @@ final darkTheme = ThemeData(
           borderRadius: BorderRadius.circular(4),
         ),
       ),
+      foregroundColor: MaterialStatePropertyAll(_backgroundSwatch),
       backgroundColor: MaterialStateProperty.resolveWith((states) {
         if (states.contains(MaterialState.hovered)) {
           return _primarySwatch.shade900;

@@ -17,6 +17,7 @@ class GameEndingText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       switch (gameState.status) {
+        GameStatus.aborted => context.l10n.gameAborted,
         GameStatus.drawn when gameState.stalemate =>
           '${context.l10n.stalemate} • ${context.l10n.draw}',
         GameStatus.drawn => context.l10n.draw,

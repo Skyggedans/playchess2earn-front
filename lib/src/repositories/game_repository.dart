@@ -37,7 +37,7 @@ class GameRepository {
     ));
   }
 
-  void cancelGame() {
+  void abort() {
     final interactionModel = GameInteractionModel.cancelGame();
     final interactionModelJson = interactionModel.toJson();
 
@@ -74,7 +74,7 @@ class GameRepository {
   }
 
   void confirmRevertMove() {
-    final interactionModel = GameInteractionModel.cancelRevertMove();
+    final interactionModel = GameInteractionModel.confirmRevertMove();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((

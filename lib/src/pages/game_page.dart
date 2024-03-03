@@ -19,22 +19,28 @@ class GamePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      scrollDirection: Axis.vertical,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.max,
         children: [
           GameStats(
             gameId: gameId,
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.max,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(4),
-                child: SizedBox(
-                  height: 500,
-                  width: 500,
+              const Flexible(
+                flex: 1,
+                child: Placeholder(),
+              ),
+              Flexible(
+                flex: 2,
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
                   child: Stack(
+                    // fit: StackFit.expand,
                     children: [
                       Board(
                         gameId: gameId,
@@ -46,8 +52,8 @@ class GamePage extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(
-                width: 400,
+              Flexible(
+                flex: 1,
                 child: GameHistoryCard(
                   gameId: gameId,
                 ),
@@ -74,7 +80,14 @@ class _BoardOverlay extends ConsumerWidget {
 
     return gameStateAsync.maybeWhen(
       data: (gameState) => switch (gameState.status) {
-        GameStatus.drawn => Container(
+        GameStatus.aborted ||
+        GameStatus.drawn ||
+        GameStatus.finished ||
+        GameStatus.givenUp ||
+        GameStatus.timedOut ||
+        GameStatus.resigned =>
+          Container(
+            // constraints: const BoxConstraints.tightForFinite(),
             decoration: const BoxDecoration(
               color: Color.fromRGBO(0, 0, 0, 0.4),
             ),
@@ -90,12 +103,14 @@ class _BoardOverlay extends ConsumerWidget {
                   const Spacer10(),
                   GameEndingText(
                     gameState: gameState,
-                    style: context.bodySmallTextStyle,
+                    style: context.bodySmallTextStyle!.copyWith(
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(
                     height: 20,
                   ),
-                  InvertedTheme(
+                  InvertedButtonTheme(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

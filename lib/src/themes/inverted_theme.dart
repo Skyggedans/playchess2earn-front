@@ -20,18 +20,6 @@ class InvertedTheme extends StatelessWidget {
         iconTheme: context.iconTheme.copyWith(
           color: context.theme.colorScheme.background,
         ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: context.theme.filledButtonTheme.style!.copyWith(
-            foregroundColor: MaterialStatePropertyAll(context.primaryColor),
-            backgroundColor: MaterialStateProperty.resolveWith((states) {
-              if (states.contains(MaterialState.hovered)) {
-                return context.appColors.backgroundSwatch.shade900;
-              }
-
-              return context.appColors.backgroundSwatch.shade700;
-            }),
-          ),
-        ),
         sliderTheme: context.sliderTheme.copyWith(
           thumbColor: context.theme.colorScheme.background,
           activeTrackColor: context.theme.appColors.activeToggleColor,
@@ -84,10 +72,7 @@ class InvertedTheme extends StatelessWidget {
           ),
         ),
       ),
-      child: DefaultTextStyle(
-        style: const TextStyle(color: Colors.blue),
-        child: child,
-      ),
+      child: child,
     );
   }
 }

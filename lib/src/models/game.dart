@@ -91,7 +91,7 @@ class GameInteractionModel with _$GameInteractionModel {
       );
 
   factory GameInteractionModel.cancelGame() => const GameInteractionModel(
-        action: GameInteractionModelAction.OFFER,
+        action: GameInteractionModelAction.CONFIRM,
         interaction: GameInteractionModelInteraction.CANCEL_GAME,
       );
 

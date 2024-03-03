@@ -16,7 +16,7 @@ class Board extends HookConsumerWidget {
 
   cg.InteractableSide _getInteractableSide(GameState gameState) {
     if ([
-      GameStatus.canceled,
+      GameStatus.aborted,
       GameStatus.drawn,
       GameStatus.finished,
       GameStatus.givenUp,

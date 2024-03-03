@@ -31,7 +31,7 @@ class GameHistoryCard extends HookConsumerWidget {
       child: gameStateAsync.maybeWhen(
         data: (gameState) {
           final isBottomBarVisible = ![
-            GameStatus.canceled,
+            GameStatus.aborted,
             GameStatus.drawn,
             GameStatus.finished,
             GameStatus.givenUp,
@@ -344,7 +344,7 @@ class _GameControls extends HookConsumerWidget {
                       icon: const Icon(Icons.clear),
                       onPressed: () => ref
                           .read(gameControllerProvider(gameId).notifier)
-                          .cancelGame(),
+                          .abort(),
                     ),
                   if (gameState.fullMoves >= 2)
                     IconButton(

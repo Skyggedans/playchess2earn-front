@@ -160,7 +160,7 @@ GameStateModelSide gameSideToGameStateModelSide(GameSide source) =>
 
 GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
     switch (source) {
-      GameStateModelStatus.CANCEL => GameStatus.canceled,
+      GameStateModelStatus.CANCEL => GameStatus.aborted,
       GameStateModelStatus.DRAW => GameStatus.drawn,
       GameStateModelStatus.FINISH => GameStatus.finished,
       GameStateModelStatus.GIVE_UP => GameStatus.givenUp,
@@ -174,7 +174,7 @@ GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
 
 GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
     switch (source) {
-      GameStatus.canceled => GameStateModelStatus.CANCEL,
+      GameStatus.aborted => GameStateModelStatus.CANCEL,
       GameStatus.drawn => GameStateModelStatus.DRAW,
       GameStatus.drawOffered => GameStateModelStatus.OFFER_DRAW,
       GameStatus.finished => GameStateModelStatus.FINISH,

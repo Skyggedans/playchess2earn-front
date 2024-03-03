@@ -1,5 +1,5 @@
 enum GameStatus {
-  canceled,
+  aborted,
   drawn,
   drawOffered,
   finished,

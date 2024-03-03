@@ -193,8 +193,8 @@ class GameController extends _$GameController {
     _gameRepo.cancelDraw();
   }
 
-  void cancelGame() {
-    _gameRepo.cancelGame();
+  void abort() {
+    _gameRepo.abort();
   }
 
   void cancelRevertMove() {
@@ -281,8 +281,8 @@ class GameHistoryController extends _$GameHistoryController {
     final bishopState = bishopNavigator.go(0, emit: false).gameState;
 
     state = await AsyncValue.guard(
-      () async =>
-          await _updateGameStateWithBishopState(await bishopGame, bishopState),
+      () async => await _recreateGameStateFromBishopState(
+          await bishopGame, bishopState),
     );
   }
 
@@ -290,8 +290,8 @@ class GameHistoryController extends _$GameHistoryController {
     final bishopState = bishopNavigator.go(index, emit: false).gameState;
 
     state = await AsyncValue.guard(
-      () async =>
-          await _updateGameStateWithBishopState(await bishopGame, bishopState),
+      () async => await _recreateGameStateFromBishopState(
+          await bishopGame, bishopState),
     );
   }
 
@@ -301,8 +301,8 @@ class GameHistoryController extends _$GameHistoryController {
         .gameState;
 
     state = await AsyncValue.guard(
-      () async =>
-          await _updateGameStateWithBishopState(await bishopGame, bishopState),
+      () async => await _recreateGameStateFromBishopState(
+          await bishopGame, bishopState),
     );
   }
 
@@ -311,7 +311,7 @@ class GameHistoryController extends _$GameHistoryController {
 
     if (bishopState != null) {
       state = await AsyncValue.guard(
-        () async => await _updateGameStateWithBishopState(
+        () async => await _recreateGameStateFromBishopState(
             await bishopGame, bishopState),
       );
     }
@@ -322,13 +322,13 @@ class GameHistoryController extends _$GameHistoryController {
 
     if (bishopState != null) {
       state = await AsyncValue.guard(
-        () async => await _updateGameStateWithBishopState(
+        () async => await _recreateGameStateFromBishopState(
             await bishopGame, bishopState),
       );
     }
   }
 
-  Future<GameState> _updateGameStateWithBishopState(
+  Future<GameState> _recreateGameStateFromBishopState(
       bishop.Game bishopGame, bishop.BishopState bishopState) async {
     final gameState = await ref.read(gameStateFeedProvider(gameId).future);
 
@@ -358,7 +358,7 @@ class GameHistoryController extends _$GameHistoryController {
     ref.listen(bishopNavigatorProvider(gameId), (prev, next) async {
       if (prev?.index == (prev?.mainLine.length ?? 0) - 1) {
         state = await AsyncValue.guard(
-          () async => await _updateGameStateWithBishopState(
+          () async => await _recreateGameStateFromBishopState(
               await bishopGame, next.current.gameState),
         );
       }
