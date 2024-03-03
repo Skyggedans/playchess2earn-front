@@ -363,13 +363,6 @@ class GameHistoryController extends _$GameHistoryController {
         );
       }
     });
-
-    final initialGameState = await _updateGameStateWithBishopState(
-      await bishopGame,
-      bishopNavigator.current.gameState,
-    );
-
-    yield initialGameState;
   }
 }
 
@@ -437,21 +430,5 @@ bishop.Variant _mapGameVariantToVariant(GameVariant gameVariant) =>
 IMap<Piece, int> _getCapturedPiecesFromBishop(bishop.BishopState bishopState) =>
     bishopState
         .capturedPieces()
-        .map((symbol, count) => MapEntry(_mapPieceSymbolToPiece(symbol), count))
+        .map((symbol, count) => MapEntry(Piece.fromSymbol(symbol), count))
         .lock;
-
-Piece _mapPieceSymbolToPiece(String symbol) => switch (symbol) {
-      'P' => Piece.whitePawn,
-      'R' => Piece.whiteRook,
-      'N' => Piece.whiteKnight,
-      'B' => Piece.whiteBishop,
-      'K' => Piece.whiteKing,
-      'Q' => Piece.whiteQueen,
-      'p' => Piece.blackPawn,
-      'r' => Piece.blackRook,
-      'n' => Piece.blackKnight,
-      'b' => Piece.blackBishop,
-      'k' => Piece.blackKing,
-      'q' => Piece.blackQueen,
-      _ => throw ArgumentError('Invalid piece symbol'),
-    };

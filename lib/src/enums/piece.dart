@@ -30,4 +30,9 @@ enum Piece {
         Piece.whiteQueen => Piece.blackQueen,
         Piece.whiteKing => Piece.blackKing,
       };
+
+  factory Piece.fromSymbol(String symbol) {
+    return values.firstWhere((element) => element.symbol == symbol,
+        orElse: () => throw ArgumentError('Wrong symbol $symbol'));
+  }
 }

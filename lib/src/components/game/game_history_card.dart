@@ -339,14 +339,14 @@ class _GameControls extends HookConsumerWidget {
             ? confirmationHolder.value!
             : Row(
                 children: [
-                  if (gameState.lastMove == null)
+                  if (gameState.fullMoves < 2)
                     IconButton(
                       icon: const Icon(Icons.clear),
                       onPressed: () => ref
                           .read(gameControllerProvider(gameId).notifier)
-                          .giveUp(),
+                          .cancelGame(),
                     ),
-                  if (gameState.lastMove != null)
+                  if (gameState.fullMoves >= 2)
                     IconButton(
                       icon: const Icon(Icons.reply),
                       onPressed: () => confirmationHolder.value =
@@ -362,12 +362,6 @@ class _GameControls extends HookConsumerWidget {
                         _renderOfferDrawConfirmation(
                             context, ref, confirmationHolder),
                   ),
-                  // IconButton(
-                  //   icon: const Icon(Icons.handshake),
-                  //   onPressed: () => confirmationHolder.value =
-                  //       _renderOfferDrawConfirmation(
-                  //           context, ref, confirmationHolder),
-                  // ),
                   IconButton(
                     icon: const Icon(Icons.flag),
                     onPressed: () => confirmationHolder.value =
