@@ -4,7 +4,7 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart' hide NavigatorDtx;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -22,39 +22,32 @@ class LobbyGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final page = ref.watch(lobbyProvider);
+    final lobbyAsync = ref.watch(lobbyProvider);
 
     return SizedBox(
       height: 600,
-      child: Theme(
-        data: context.theme.copyWith(
-          iconTheme: context.theme.iconTheme.copyWith(
-            size: 14,
-            color: Colors.white,
-          ),
+      child: DefaultTextStyle(
+        style: context.bodyMediumTextStyle!.copyWith(
+          color: Colors.white,
         ),
-        child: DefaultTextStyle(
-          style: context.bodyMediumTextStyle!.copyWith(
-            color: Colors.white,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _NavigationBar(),
-              SizedBox(
-                height: 500,
-                child: switch (page) {
-                  AsyncData(value: final lobby) => _Table(
-                      data: lobby.page.content,
-                    ),
-                  AsyncLoading() => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                  _ => const SizedBox.shrink(),
-                },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const _NavigationBar(),
+            SizedBox(
+              height: 500,
+              child: lobbyAsync.when(
+                data: (lobby) => _Table(
+                  data: lobby.page.content,
+                ),
+                loading: () => const Center(
+                  child: CircularProgressIndicator(),
+                ),
+                error: (_, __) => const SizedBox.shrink(),
+                skipError: true,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -328,9 +321,7 @@ class _Table extends StatelessWidget {
                 ),
               ),
             ],
-            onSelectChanged: (value) {
-              context.go('/game/${game.id}');
-            },
+            onSelectChanged: (value) => context.go('/game/${game.id}'),
           ),
         )
         .toList();

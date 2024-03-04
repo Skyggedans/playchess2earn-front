@@ -121,8 +121,13 @@ class GameHistoryCard extends HookConsumerWidget {
             ],
           );
         },
-        orElse: () => const Center(
-          child: CircularProgressIndicator(),
+        orElse: () => ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: 200,
+          ),
+          child: const Center(
+            child: CircularProgressIndicator(),
+          ),
         ),
       ),
     );
@@ -356,7 +361,9 @@ class _GameControls extends HookConsumerWidget {
                   TextButton(
                     child: Text(
                       '½',
-                      style: context.titleSmallTextStyle,
+                      style: context.titleSmallTextStyle!.copyWith(
+                        color: context.primaryColor,
+                      ),
                     ),
                     onPressed: () => confirmationHolder.value =
                         _renderOfferDrawConfirmation(

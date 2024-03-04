@@ -1,6 +1,5 @@
 import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
 
 class NavigationBar extends StatelessWidget {
@@ -19,39 +18,28 @@ class NavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: context.theme.copyWith(
-        iconButtonTheme: IconButtonThemeData(
-          style: ButtonStyle(
-            backgroundColor: const MaterialStatePropertyAll(Colors.transparent),
-            iconColor: MaterialStatePropertyAll(context.primaryColor),
-            iconSize: const MaterialStatePropertyAll(24),
-          ),
+    return Row(
+      children: [
+        IconButton(
+          onPressed: onFirst,
+          icon: const Icon(Boxicons.bx_chevrons_left),
         ),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: onFirst,
-            icon: const Icon(Boxicons.bx_chevrons_left),
-          ),
-          const Spacer10(),
-          IconButton(
-            onPressed: onPrevious,
-            icon: const Icon(Boxicons.bx_chevron_left),
-          ),
-          const Spacer10(),
-          IconButton(
-            onPressed: onNext,
-            icon: const Icon(Boxicons.bx_chevron_right),
-          ),
-          const Spacer10(),
-          IconButton(
-            onPressed: onLast,
-            icon: const Icon(Boxicons.bx_chevrons_right),
-          ),
-        ],
-      ),
+        const Spacer10(),
+        IconButton(
+          onPressed: onPrevious,
+          icon: const Icon(Boxicons.bx_chevron_left),
+        ),
+        const Spacer10(),
+        IconButton(
+          onPressed: onNext,
+          icon: const Icon(Boxicons.bx_chevron_right),
+        ),
+        const Spacer10(),
+        IconButton(
+          onPressed: onLast,
+          icon: const Icon(Boxicons.bx_chevrons_right),
+        ),
+      ],
     );
   }
 }

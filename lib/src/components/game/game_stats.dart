@@ -20,64 +20,64 @@ class GameStats extends ConsumerWidget {
 
     return SizedBox(
       height: 100,
-      child: switch (gameStateAsync) {
-        AsyncData(value: final gameState) => Row(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (screenWidth >= 1100)
-                Flexible(
-                  flex: 1,
-                  child: GameInfoCard(
-                    game: gameState.lobbyGame!,
-                  ),
+      child: gameStateAsync.maybeWhen(
+        data: (gameState) => Row(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (screenWidth >= 1100)
+              Flexible(
+                flex: 1,
+                child: GameInfoCard(
+                  game: gameState.lobbyGame!,
                 ),
-              PlayerTimeCard(
-                gameId: gameId,
-                gameSide: GameSide.black,
               ),
-              Stack(
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      PlayerCard(
-                        gameState: gameState,
-                        gameSide: GameSide.black,
-                      ),
-                      PlayerCard(
-                        gameState: gameState,
-                        gameSide: GameSide.white,
-                      ),
-                    ],
-                  ),
-                  Positioned.fill(
-                    child: Center(
-                      child: GameRatingAndScore(
-                        gameId: gameId,
-                      ),
+            PlayerTimeCard(
+              gameId: gameId,
+              gameSide: GameSide.black,
+            ),
+            Stack(
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PlayerCard(
+                      gameState: gameState,
+                      gameSide: GameSide.black,
+                    ),
+                    PlayerCard(
+                      gameState: gameState,
+                      gameSide: GameSide.white,
+                    ),
+                  ],
+                ),
+                Positioned.fill(
+                  child: Center(
+                    child: GameRatingAndScore(
+                      gameId: gameId,
                     ),
                   ),
-                ],
-              ),
-              PlayerTimeCard(
-                gameId: gameId,
-                gameSide: GameSide.white,
-              ),
-              if (screenWidth >= 1100)
-                Flexible(
-                  flex: 1,
-                  child: GameStatsCard(
-                    gameId: gameId,
-                  ),
                 ),
-            ],
-          ),
-        _ => const Center(
-            child: CircularProgressIndicator(),
-          ),
-      },
+              ],
+            ),
+            PlayerTimeCard(
+              gameId: gameId,
+              gameSide: GameSide.white,
+            ),
+            if (screenWidth >= 1100)
+              Flexible(
+                flex: 1,
+                child: GameStatsCard(
+                  gameId: gameId,
+                ),
+              ),
+          ],
+        ),
+        orElse: () => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      ),
     );
   }
 }

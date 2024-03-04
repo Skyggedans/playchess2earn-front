@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/components.dart';
-import 'package:playchess2earn/src/utils/extensions.dart';
+import 'package:playchess2earn/src/providers/providers.dart';
+import 'package:playchess2earn/src/utils/utils.dart';
 
-class MainScaffold extends StatelessWidget {
+class MainScaffold extends ConsumerWidget {
   const MainScaffold({
     super.key,
     required this.child,
@@ -13,19 +16,31 @@ class MainScaffold extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    final currentLocation = router.routerDelegate.currentConfiguration.uri.path;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: context.appColors.backgroundSwatch.shade500,
-        title: Text(
-          context.l10n.appTitle,
-          style: TextStyle(
-            color: context.colorScheme.primary,
+        leading: currentLocation == '/' ? null : const _BackButton(),
+        title: GestureDetector(
+          onTap: () => router.go('/'),
+          child: Text(
+            context.l10n.appTitle,
+            style: TextStyle(
+              color: context.colorScheme.primary,
+            ),
           ),
         ),
         toolbarHeight: 40,
         actions: const [
           MainMenu(),
+          SizedBox(
+            width: 100,
+          ),
+          MainIcons(),
+          UserTag(),
           Spacer10(),
         ],
       ),
@@ -42,6 +57,43 @@ class MainScaffold extends StatelessWidget {
           ),
         ),
         child: child,
+      ),
+    );
+  }
+}
+
+class _BackButton extends ConsumerWidget {
+  const _BackButton({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
+    if (!router.canPop()) {
+      return const SizedBox.shrink();
+    }
+
+    assert(debugCheckHasMaterialLocalizations(context));
+
+    return IconButtonTheme(
+      data: IconButtonThemeData(
+        style: context.theme.iconButtonTheme.style!.copyWith(
+          overlayColor: const MaterialStatePropertyAll(Colors.transparent),
+          iconSize: const MaterialStatePropertyAll(16),
+        ),
+      ),
+      child: IconButton(
+        icon: const BackButtonIcon(),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        onPressed: () {
+          if (kIsWeb) {
+            navigateBack();
+          } else {
+            router.pop();
+          }
+        },
       ),
     );
   }

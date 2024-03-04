@@ -31,22 +31,52 @@ class GamePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.max,
             children: [
-              const Flexible(
+              Flexible(
                 flex: 1,
-                child: Placeholder(),
+                child: DefaultTextStyle(
+                  style: context.bodySmallTextStyle!.copyWith(
+                    color: Colors.grey,
+                  ),
+                  child: const Column(
+                    children: [
+                      SizedBox(
+                        height: 150,
+                        child: Placeholder(
+                          child: SizedBox.expand(
+                            child: Center(
+                              child: Text('Webcam section'),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Spacer8(),
+                      SizedBox(
+                        height: 300,
+                        child: Placeholder(
+                          child: SizedBox.expand(
+                            child: Center(
+                              child: Text('Bets section'),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
               Flexible(
                 flex: 2,
                 child: Padding(
                   padding: const EdgeInsets.all(4),
                   child: Stack(
-                    // fit: StackFit.expand,
                     children: [
                       Board(
                         gameId: gameId,
                       ),
-                      _BoardOverlay(
-                        gameId: gameId,
+                      Positioned.fill(
+                        child: _BoardOverlay(
+                          gameId: gameId,
+                        ),
                       ),
                     ],
                   ),
@@ -54,8 +84,28 @@ class GamePage extends StatelessWidget {
               ),
               Flexible(
                 flex: 1,
-                child: GameHistoryCard(
-                  gameId: gameId,
+                child: Column(
+                  children: [
+                    GameHistoryCard(
+                      gameId: gameId,
+                    ),
+                    const Spacer8(),
+                    DefaultTextStyle(
+                      style: context.bodySmallTextStyle!.copyWith(
+                        color: Colors.grey,
+                      ),
+                      child: const SizedBox(
+                        height: 300,
+                        child: Placeholder(
+                          child: SizedBox.expand(
+                            child: Center(
+                              child: Text('Chat section'),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -87,49 +137,46 @@ class _BoardOverlay extends ConsumerWidget {
         GameStatus.timedOut ||
         GameStatus.resigned =>
           Container(
-            // constraints: const BoxConstraints.tightForFinite(),
             decoration: const BoxDecoration(
               color: Color.fromRGBO(0, 0, 0, 0.4),
             ),
-            child: Center(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    context.l10n.thanksForTheGame,
-                    style: context.titleLargeTextStyle,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  context.l10n.thanksForTheGame,
+                  style: context.titleLargeTextStyle,
+                ),
+                const Spacer10(),
+                GameEndingText(
+                  gameState: gameState,
+                  style: context.bodySmallTextStyle!.copyWith(
+                    color: Colors.white,
                   ),
-                  const Spacer10(),
-                  GameEndingText(
-                    gameState: gameState,
-                    style: context.bodySmallTextStyle!.copyWith(
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 20,
-                  ),
-                  InvertedButtonTheme(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
+                ),
+                const SizedBox(
+                  height: 20,
+                ),
+                InvertedButtonTheme(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FilledButton(
+                        onPressed: () {},
+                        child: Text(context.l10n.rematch),
+                      ),
+                      if (false) ...[
+                        const Spacer8(),
                         FilledButton(
                           onPressed: () {},
-                          child: Text(context.l10n.rematch),
+                          child: Text(context.l10n.decline),
                         ),
-                        if (false) ...[
-                          const Spacer8(),
-                          FilledButton(
-                            onPressed: () {},
-                            child: Text(context.l10n.decline),
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         _ => const SizedBox.shrink(),

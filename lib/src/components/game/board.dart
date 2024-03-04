@@ -113,8 +113,10 @@ class Board extends HookConsumerWidget {
                 fen: '',
               ),
             ),
-            const Center(
-              child: CircularProgressIndicator(),
+            const Positioned.fill(
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
             ),
           ],
         ),

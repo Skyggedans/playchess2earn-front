@@ -27,3 +27,5 @@ Future<void> registerAppSchemeWin(String scheme) async {
   regKey.createValue(protocolRegValue);
   regKey.createKey(protocolCmdRegKey).createValue(protocolCmdRegValue);
 }
+
+void navigateBack() {}

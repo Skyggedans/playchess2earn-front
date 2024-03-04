@@ -14,6 +14,10 @@ final _backgroundSwatch = getMaterialColor(_backgroundColor);
 
 final darkTheme = ThemeData(
   fontFamily: GoogleFonts.lato().fontFamily,
+  highlightColor: Colors.transparent,
+  hoverColor: Colors.transparent,
+  splashColor: Colors.transparent,
+  splashFactory: NoSplash.splashFactory,
   colorScheme: ColorScheme.fromSwatch(
     primarySwatch: _primarySwatch,
     accentColor: _primarySwatch,
@@ -32,6 +36,7 @@ final darkTheme = ThemeData(
     ),
   ),
   buttonTheme: const ButtonThemeData(
+    hoverColor: Colors.transparent,
     textTheme: ButtonTextTheme.accent,
   ),
   cardTheme: CardTheme(
@@ -77,6 +82,8 @@ final darkTheme = ThemeData(
           borderRadius: BorderRadius.circular(4),
         ),
       ),
+      mouseCursor: const MaterialStatePropertyAll(SystemMouseCursors.click),
+      foregroundColor: MaterialStatePropertyAll(_backgroundSwatch),
       backgroundColor: MaterialStateProperty.resolveWith((states) {
         if (states.contains(MaterialState.hovered)) {
           return _primarySwatch.shade700;
@@ -94,6 +101,7 @@ final darkTheme = ThemeData(
           borderRadius: BorderRadius.circular(4),
         ),
       ),
+      mouseCursor: const MaterialStatePropertyAll(SystemMouseCursors.click),
       foregroundColor: MaterialStatePropertyAll(_backgroundSwatch),
       backgroundColor: MaterialStateProperty.resolveWith((states) {
         if (states.contains(MaterialState.hovered)) {
@@ -109,6 +117,8 @@ final darkTheme = ThemeData(
       backgroundColor: MaterialStatePropertyAll(Colors.transparent),
       overlayColor: MaterialStatePropertyAll(Colors.transparent),
       surfaceTintColor: MaterialStatePropertyAll(Colors.transparent),
+      foregroundColor: MaterialStatePropertyAll(_primaryColor),
+      mouseCursor: MaterialStatePropertyAll(SystemMouseCursors.click),
     ),
   ),
   iconTheme: IconThemeData(
@@ -228,13 +238,9 @@ final darkTheme = ThemeData(
   textButtonTheme: TextButtonThemeData(
     style: ButtonStyle(
       iconSize: const MaterialStatePropertyAll(16),
-      backgroundColor: const MaterialStatePropertyAll(
-        Colors.transparent,
-      ),
-      // foregroundColor: MaterialStatePropertyAll(ThemeConstants.accentColor1),
-      overlayColor: const MaterialStatePropertyAll(
-        Colors.transparent,
-      ),
+      backgroundColor: const MaterialStatePropertyAll(Colors.transparent),
+      overlayColor: const MaterialStatePropertyAll(Colors.transparent),
+      mouseCursor: const MaterialStatePropertyAll(SystemMouseCursors.click),
       foregroundColor: MaterialStateProperty.resolveWith((states) {
         if (states.contains(MaterialState.hovered)) {
           return _primarySwatch.shade900;
