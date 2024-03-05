@@ -43,6 +43,7 @@ enum GameStateModelStatus {
   OFFER_REVERT_MOVE,
   PROGRESS,
   RESIGN,
+  REVERT_MOVE,
   START,
   TIMEOUT,
 }

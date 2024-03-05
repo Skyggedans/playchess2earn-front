@@ -168,6 +168,7 @@ GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
       GameStateModelStatus.OFFER_REVERT_MOVE => GameStatus.revertMoveOffered,
       GameStateModelStatus.PROGRESS => GameStatus.inProgress,
       GameStateModelStatus.RESIGN => GameStatus.resigned,
+      GameStateModelStatus.REVERT_MOVE => GameStatus.moveReverted,
       GameStateModelStatus.START => GameStatus.started,
       GameStateModelStatus.TIMEOUT => GameStatus.timedOut,
     };
@@ -181,6 +182,7 @@ GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
       GameStatus.givenUp => GameStateModelStatus.GIVE_UP,
       GameStatus.inProgress => GameStateModelStatus.PROGRESS,
       GameStatus.resigned => GameStateModelStatus.RESIGN,
+      GameStatus.moveReverted => GameStateModelStatus.REVERT_MOVE,
       GameStatus.revertMoveOffered => GameStateModelStatus.OFFER_REVERT_MOVE,
       GameStatus.started => GameStateModelStatus.START,
       GameStatus.timedOut => GameStateModelStatus.TIMEOUT,

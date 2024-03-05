@@ -106,7 +106,12 @@ class GameStateFeed extends _$GameStateFeed {
       if (state != const AsyncLoading<GameState>()) {
         final previousState = await future;
 
-        if (gameState.lastMove != null) {
+        if (gameState.status == GameStatus.moveReverted &&
+            previousState.lastMove != null &&
+            previousState.lastMove!.uci != gameState.lastMove?.uci &&
+            bishopGame.canUndo) {
+          bishopGame.undo();
+        } else if (gameState.lastMove != null) {
           _loadMove(bishopGame, gameState.lastMove!);
         }
 

@@ -5,6 +5,7 @@ enum GameStatus {
   finished,
   givenUp,
   inProgress,
+  moveReverted,
   resigned,
   revertMoveOffered,
   started,
