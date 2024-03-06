@@ -126,7 +126,15 @@ class _BoardOverlay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final authUserAsync = ref.watch(authControllerProvider);
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
+
+    // TODO: maybe create a provider for this?
+    final meIsOfferer = authUserAsync.hasValue &&
+        gameStateAsync.hasValue &&
+        gameStateAsync.value != null &&
+        gameStateAsync.requireValue.offerNickname ==
+            authUserAsync.requireValue!.nickname;
 
     return gameStateAsync.maybeWhen(
       data: (gameState) => switch (gameState.status) {
@@ -155,27 +163,46 @@ class _BoardOverlay extends ConsumerWidget {
                     color: Colors.white,
                   ),
                 ),
+                const Spacer10(),
+                if (gameState.rematchOffered)
+                  Text(
+                    meIsOfferer
+                        ? context.l10n.rematchOfferSent
+                        : context.l10n.rematchOffered,
+                    style: context.bodySmallTextStyle!.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
                 const SizedBox(
                   height: 20,
                 ),
-                InvertedButtonTheme(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FilledButton(
-                        onPressed: () {},
-                        child: Text(context.l10n.rematch),
-                      ),
-                      if (false) ...[
-                        const Spacer8(),
+                if (!meIsOfferer)
+                  InvertedButtonTheme(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         FilledButton(
-                          onPressed: () {},
-                          child: Text(context.l10n.decline),
+                          onPressed: () => gameState.rematchOffered
+                              ? ref
+                                  .read(gameControllerProvider(gameId).notifier)
+                                  .acceptRematch()
+                              : ref
+                                  .read(gameControllerProvider(gameId).notifier)
+                                  .offerRematch(),
+                          child: Text(context.l10n.rematch),
                         ),
+                        if (gameState.rematchOffered) ...[
+                          const Spacer8(),
+                          FilledButton(
+                            onPressed: () => ref
+                                .read(gameControllerProvider(gameId).notifier)
+                                .declineRematch(),
+                            child: Text(context.l10n.decline),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),

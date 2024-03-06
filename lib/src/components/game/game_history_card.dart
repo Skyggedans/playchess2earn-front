@@ -257,9 +257,9 @@ class _GameControls extends HookConsumerWidget {
       ref,
       context.l10n.gameControls_drawOfferReceived,
       isRequest: false,
-      () => ref.read(gameControllerProvider(gameId).notifier).confirmDraw(),
+      () => ref.read(gameControllerProvider(gameId).notifier).acceptDraw(),
       onDeny: () =>
-          ref.read(gameControllerProvider(gameId).notifier).cancelDraw(),
+          ref.read(gameControllerProvider(gameId).notifier).declineDraw(),
     );
   }
 
@@ -316,9 +316,9 @@ class _GameControls extends HookConsumerWidget {
       context.l10n.gameControls_revertMoveOfferReceived,
       isRequest: false,
       () =>
-          ref.read(gameControllerProvider(gameId).notifier).confirmRevertMove(),
+          ref.read(gameControllerProvider(gameId).notifier).acceptRevertMove(),
       onDeny: () =>
-          ref.read(gameControllerProvider(gameId).notifier).cancelRevertMove(),
+          ref.read(gameControllerProvider(gameId).notifier).declineRevertMove(),
     );
   }
 
@@ -335,48 +335,56 @@ class _GameControls extends HookConsumerWidget {
             authUserAsync.requireValue!.nickname;
 
     return gameStateAsync.maybeWhen(
-      data: (gameState) => switch (gameState.status) {
-        GameStatus.drawOffered when !meIsOfferer =>
-          _renderDrawConfirmation(context, ref, confirmationHolder),
-        GameStatus.revertMoveOffered when !meIsOfferer =>
-          _renderRevertMoveConfirmation(context, ref, confirmationHolder),
-        _ => confirmationHolder.value != null
-            ? confirmationHolder.value!
-            : Row(
-                children: [
-                  if (gameState.fullMoves < 2)
-                    IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () => ref
-                          .read(gameControllerProvider(gameId).notifier)
-                          .abort(),
-                    ),
-                  if (gameState.fullMoves >= 2)
-                    IconButton(
-                      icon: const Icon(Icons.reply),
-                      onPressed: () => confirmationHolder.value =
-                          _renderOfferRevertMoveConfirmation(
-                              context, ref, confirmationHolder),
-                    ),
-                  TextButton(
-                    child: Text(
-                      '½',
-                      style: context.titleSmallTextStyle!.copyWith(
-                        color: context.primaryColor,
+      data: (gameState) {
+        final firstMovesAreMade = gameState.fullMoves >= 2;
+
+        return switch (gameState.status) {
+          GameStatus.drawOffered when !meIsOfferer =>
+            _renderDrawConfirmation(context, ref, confirmationHolder),
+          GameStatus.revertMoveOffered when !meIsOfferer =>
+            _renderRevertMoveConfirmation(context, ref, confirmationHolder),
+          _ => confirmationHolder.value != null
+              ? confirmationHolder.value!
+              : Row(
+                  children: [
+                    if (!firstMovesAreMade)
+                      IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => ref
+                            .read(gameControllerProvider(gameId).notifier)
+                            .abort(),
+                      ),
+                    if (firstMovesAreMade)
+                      IconButton(
+                        icon: const Icon(Icons.reply),
+                        onPressed: () => confirmationHolder.value =
+                            _renderOfferRevertMoveConfirmation(
+                                context, ref, confirmationHolder),
+                      ),
+                    TextButton(
+                      onPressed: firstMovesAreMade
+                          ? () => confirmationHolder.value =
+                              _renderOfferDrawConfirmation(
+                                  context, ref, confirmationHolder)
+                          : null,
+                      child: Text(
+                        '½',
+                        style: context.titleSmallTextStyle!.copyWith(
+                          color: context.primaryColor,
+                        ),
                       ),
                     ),
-                    onPressed: () => confirmationHolder.value =
-                        _renderOfferDrawConfirmation(
-                            context, ref, confirmationHolder),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.flag),
-                    onPressed: () => confirmationHolder.value =
-                        _renderResignConfirmation(
-                            context, ref, confirmationHolder),
-                  ),
-                ],
-              ),
+                    IconButton(
+                      icon: const Icon(Icons.flag),
+                      onPressed: firstMovesAreMade
+                          ? () => confirmationHolder.value =
+                              _renderResignConfirmation(
+                                  context, ref, confirmationHolder)
+                          : null,
+                    ),
+                  ],
+                ),
+        };
       },
       orElse: () => const SizedBox.shrink(),
     );

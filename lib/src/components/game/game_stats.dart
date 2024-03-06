@@ -44,11 +44,11 @@ class GameStats extends ConsumerWidget {
                   children: [
                     PlayerCard(
                       gameState: gameState,
-                      gameSide: GameSide.black,
+                      gameSide: GameSide.white,
                     ),
                     PlayerCard(
                       gameState: gameState,
-                      gameSide: GameSide.white,
+                      gameSide: GameSide.black,
                     ),
                   ],
                 ),

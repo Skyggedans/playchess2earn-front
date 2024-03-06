@@ -22,6 +22,7 @@ enum GameInteractionModelInteraction {
   GIVE_UP,
   REVERT_MOVE,
   CANCEL_GAME,
+  REMATCH,
 }
 
 enum GameMoveStatus {
@@ -83,6 +84,42 @@ class GameInteractionModel with _$GameInteractionModel {
 
   const GameInteractionModel._();
 
+  factory GameInteractionModel.declineDraw() => const GameInteractionModel(
+        action: GameInteractionModelAction.CANCEL,
+        interaction: GameInteractionModelInteraction.DRAW,
+      );
+
+  factory GameInteractionModel.cancelGame() => const GameInteractionModel(
+        action: GameInteractionModelAction.CONFIRM,
+        interaction: GameInteractionModelInteraction.CANCEL_GAME,
+      );
+
+  factory GameInteractionModel.declineRematch() => const GameInteractionModel(
+        action: GameInteractionModelAction.CANCEL,
+        interaction: GameInteractionModelInteraction.REMATCH,
+      );
+
+  factory GameInteractionModel.declineRevertMove() =>
+      const GameInteractionModel(
+        action: GameInteractionModelAction.CANCEL,
+        interaction: GameInteractionModelInteraction.REVERT_MOVE,
+      );
+
+  factory GameInteractionModel.acceptDraw() => const GameInteractionModel(
+        action: GameInteractionModelAction.CONFIRM,
+        interaction: GameInteractionModelInteraction.DRAW,
+      );
+
+  factory GameInteractionModel.acceptRematch() => const GameInteractionModel(
+        action: GameInteractionModelAction.CONFIRM,
+        interaction: GameInteractionModelInteraction.REMATCH,
+      );
+
+  factory GameInteractionModel.acceptRevertMove() => const GameInteractionModel(
+        action: GameInteractionModelAction.CONFIRM,
+        interaction: GameInteractionModelInteraction.REVERT_MOVE,
+      );
+
   factory GameInteractionModel.fromJson(Map<String, dynamic> json) =>
       _$GameInteractionModelFromJson(json);
 
@@ -91,39 +128,18 @@ class GameInteractionModel with _$GameInteractionModel {
         interaction: GameInteractionModelInteraction.GIVE_UP,
       );
 
-  factory GameInteractionModel.cancelGame() => const GameInteractionModel(
-        action: GameInteractionModelAction.CONFIRM,
-        interaction: GameInteractionModelInteraction.CANCEL_GAME,
-      );
-
   factory GameInteractionModel.offerDraw() => const GameInteractionModel(
         action: GameInteractionModelAction.OFFER,
         interaction: GameInteractionModelInteraction.DRAW,
       );
 
+  factory GameInteractionModel.offerRematch() => const GameInteractionModel(
+        action: GameInteractionModelAction.OFFER,
+        interaction: GameInteractionModelInteraction.REMATCH,
+      );
+
   factory GameInteractionModel.offerRevertMove() => const GameInteractionModel(
         action: GameInteractionModelAction.OFFER,
-        interaction: GameInteractionModelInteraction.REVERT_MOVE,
-      );
-
-  factory GameInteractionModel.confirmDraw() => const GameInteractionModel(
-        action: GameInteractionModelAction.CONFIRM,
-        interaction: GameInteractionModelInteraction.DRAW,
-      );
-
-  factory GameInteractionModel.confirmRevertMove() =>
-      const GameInteractionModel(
-        action: GameInteractionModelAction.CONFIRM,
-        interaction: GameInteractionModelInteraction.REVERT_MOVE,
-      );
-
-  factory GameInteractionModel.cancelDraw() => const GameInteractionModel(
-        action: GameInteractionModelAction.CANCEL,
-        interaction: GameInteractionModelInteraction.DRAW,
-      );
-
-  factory GameInteractionModel.cancelRevertMove() => const GameInteractionModel(
-        action: GameInteractionModelAction.CANCEL,
         interaction: GameInteractionModelInteraction.REVERT_MOVE,
       );
 }
@@ -151,12 +167,14 @@ class GameStateModel with _$GameStateModel {
     @JsonKey(name: 'ti') int? timeIncrement,
     @JsonKey(name: 'wp') String? whitePlayerNickname,
     @JsonKey(name: 'w') GameStateModelSide? winnerSide,
+    @JsonKey(name: 'tp') @Default(0) int timesPlayed,
     @JsonKey(name: 'v') @Default(0) int viewers,
     @JsonKey(name: 'b') @Default(0) int bets,
     @JsonKey(name: 'hm') @Default(0) int halfMoves,
     @JsonKey(name: 'fm') @Default(1) int fullMoves,
     @JsonKey(name: 'bs') @Default(0) int blackPlayerScore,
     @JsonKey(name: 'ws') @Default(0) int whitePlayerScore,
+    @JsonKey(name: 'ro') @Default(false) bool rematchOffered,
   }) = _GameStateModel;
 
   const GameStateModel._();
