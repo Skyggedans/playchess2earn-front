@@ -4,16 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:money2/money2.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class GameAmountSection extends HookWidget {
   const GameAmountSection({
     // ignore: unused_element
     super.key,
-    required this.onChangeAmount,
+    required this.game,
+    required this.onGameUpdated,
   });
 
-  final void Function(Money amount) onChangeAmount;
+  final Game game;
+  final void Function(Game) onGameUpdated;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +69,10 @@ class GameAmountSection extends HookWidget {
                   ],
                   onChanged: (value) {
                     amount.value = Money.parse(value, code: 'USDT');
-                    onChangeAmount(amount.value);
+
+                    onGameUpdated(game.copyWith(
+                      bet: amount.value,
+                    ));
                   },
                 ),
               ),
@@ -98,7 +104,10 @@ class GameAmountSection extends HookWidget {
                       onPressed: () {
                         amount.value =
                             Money.fromNum(selectedAmount, code: 'USDT');
-                        onChangeAmount(amount.value);
+
+                        onGameUpdated(game.copyWith(
+                          bet: amount.value,
+                        ));
                       },
                       child: Text(selectedAmount.toString()),
                     ),

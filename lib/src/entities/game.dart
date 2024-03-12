@@ -45,7 +45,7 @@ class Game with _$Game {
         type: GameType.public,
         rating: GameRating.casual,
         recordable: true,
-        side: GameSideSelection.black,
+        side: GameSideSelection.random,
         time: const Duration(),
         timeIncrement: const Duration(),
         timeLimit: GameTimeLimit.unlimited,

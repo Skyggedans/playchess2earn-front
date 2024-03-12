@@ -15,7 +15,7 @@ class GameStats extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameStateAsync = ref.watch(gameStateSwitcherProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
     final screenWidth = MediaQuery.of(context).size.width;
 
     return SizedBox(
@@ -35,7 +35,7 @@ class GameStats extends ConsumerWidget {
               ),
             PlayerTimeCard(
               gameId: gameId,
-              gameSide: GameSide.black,
+              gameSide: GameSide.white,
             ),
             Stack(
               children: [
@@ -63,7 +63,7 @@ class GameStats extends ConsumerWidget {
             ),
             PlayerTimeCard(
               gameId: gameId,
-              gameSide: GameSide.white,
+              gameSide: GameSide.black,
             ),
             if (screenWidth >= 1100)
               Flexible(

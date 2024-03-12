@@ -27,11 +27,11 @@ GameModel deserializeGameModel(Map<String, dynamic> json) =>
 List<GameModel> deserializeGameModelList(List<Map<String, dynamic>> json) =>
     json.map((modelJson) => deserializeGameModel(modelJson)).toList();
 
-enum GameModelMode {
+enum GameModelVariant {
   CLASSIC,
 }
 
-enum GameModelColor {
+enum GameModelSide {
   RANDOM,
   WHITE,
   BLACK,
@@ -48,7 +48,7 @@ enum GameModelType {
   CHALLENGE,
 }
 
-enum GameModelTime {
+enum GameModelTimeLimit {
   LIMITED,
   UNLIMITED,
 }
@@ -86,15 +86,15 @@ class GameModel with _$GameModel {
   const factory GameModel({
     required String id,
     required double bet,
-    required GameModelColor color,
-    required GameModelMode mode,
-    required GameModelTime gameTime,
+    required GameModelSide side,
+    required GameModelVariant variant,
+    required GameModelTimeLimit timeLimit,
     required GameModelType type,
     @Default(GameModelRating.CASUAL) GameModelRating rating,
     required String createdAt,
     @Default(0) int time,
     @Default(0) int timeIncrement,
-    @Default(false) bool recordMode,
+    @Default(false) bool recordable,
     @Default(0) double? commission,
     double? ratingRangeMin,
     double? ratingRangeMax,
@@ -129,13 +129,13 @@ class GameModel with _$GameModel {
 class CreateGameRequest with _$CreateGameRequest {
   const factory CreateGameRequest({
     required double bet,
-    required GameModelColor color,
-    required GameModelMode mode,
+    required GameModelSide side,
+    required GameModelVariant variant,
     required GameModelType type,
-    required GameModelTime gameTime,
+    required GameModelTimeLimit timeLimit,
     @Default(0) int time,
     @Default(0) int timeIncrement,
-    @Default(false) bool recordMode,
+    @Default(false) bool recordable,
     int? ratingRangeMin,
     int? ratingRangeMax,
     String? nicknameToChallenge,
@@ -170,21 +170,13 @@ class SetCommissionRequest with _$SetCommissionRequest {
         Field('creator', from: 'creatorUser'),
         Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
         Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
-        Field('recordable', from: 'recordMode'),
-        Field('side', from: 'color'),
-        Field('timeLimit', from: 'gameTime'),
-        Field('variant', from: 'mode'),
       ],
     ),
     MapType<Game, CreateGameRequest>(
       fields: [
         Field('creatorUser', from: 'creator'),
-        Field('color', from: 'side'),
-        Field('gameTime', from: 'timeLimit'),
-        Field('mode', from: 'variant'),
         Field('ratingRangeMin', from: 'opponentRatingRangeMin'),
         Field('ratingRangeMax', from: 'opponentRatingRangeMax'),
-        Field('recordMode', from: 'recordable'),
         Field('createdAt', ignore: true),
       ],
     ),

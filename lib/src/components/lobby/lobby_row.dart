@@ -92,7 +92,7 @@ class _TypeAndTime extends StatelessWidget {
           gameVariant: gameVariant,
         ),
         const Spacer6(),
-        GameTimeIcon(
+        GameTimeLimitIcon(
           gameTime: gameTime,
         ),
       ],

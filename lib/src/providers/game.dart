@@ -147,7 +147,6 @@ class GameStateFeed extends _$GameStateFeed {
 
           newState = previousState.copyWith(
             bets: gameState.bets,
-            blackPlayerTime: gameState.blackPlayerTime,
             currentSide: gameState.currentSide,
             halfMoves: gameState.halfMoves,
             fullMoves: gameState.fullMoves,
@@ -157,9 +156,17 @@ class GameStateFeed extends _$GameStateFeed {
             rematchOffered: gameState.rematchOffered,
             status: gameState.status,
             viewers: gameState.viewers,
-            whitePlayerTime: gameState.whitePlayerTime,
             winnerSide: gameState.winnerSide,
           );
+
+          if (previousState.blackPlayerTime != gameState.blackPlayerTime ||
+              previousState.whitePlayerTime != gameState.whitePlayerTime) {
+            newState = newState.copyWith(
+              blackPlayerTime: gameState.blackPlayerTime,
+              whitePlayerTime: gameState.whitePlayerTime,
+              timersUpdatedAt: DateTime.now(),
+            );
+          }
         }
       } else {
         // No GameState has been received yet, starting the game from scratch

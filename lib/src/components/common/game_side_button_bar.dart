@@ -13,9 +13,11 @@ const _gameSides = [
 class GameSideButtonBar extends StatelessWidget {
   const GameSideButtonBar({
     super.key,
+    required this.gameSideSelection,
     required this.onChanged,
   });
 
+  final GameSideSelection gameSideSelection;
   final void Function(GameSideSelection gameSide) onChanged;
 
   @override
@@ -24,10 +26,12 @@ class GameSideButtonBar extends StatelessWidget {
     final marginsPlusInternalPaddings = 4 * 2 * (_gameSides.length - 1);
 
     return DefaultTabController(
+      initialIndex: _gameSides.indexOf(gameSideSelection),
       length: _gameSides.length,
       child: LayoutBuilder(
         builder: (context, constraints) {
           return ButtonsTabBar(
+            buttonMargin: const EdgeInsets.all(4),
             contentPadding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
             height: 70,
             decoration: BoxDecoration(
@@ -38,7 +42,6 @@ class GameSideButtonBar extends StatelessWidget {
               color: context.appColors.toggleColor,
               borderRadius: BorderRadius.circular(4),
             ),
-            buttonMargin: const EdgeInsets.all(4),
             tabs: _gameSides
                 .map(
                   (gameSideSelection) => Tab(

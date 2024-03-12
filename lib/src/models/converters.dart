@@ -12,19 +12,22 @@ const converters = [
   TypeConverter<int, Duration>(intToDuration),
   TypeConverter<int?, Duration>(intNullToDuration),
   TypeConverter<Duration, int>(durationToInt),
+  TypeConverter<Duration, int?>(durationToIntNull),
   TypeConverter<double, Money>(doubleToMoney),
   TypeConverter<Money, double>(moneyToDouble),
   TypeConverter<User, UserModel>(userToUserModel),
-  TypeConverter<GameModelColor, GameSideSelection>(gameModelColorToGameSide),
-  TypeConverter<GameSideSelection, GameModelColor>(gameSideToGameModelColor),
+  TypeConverter<GameModelSide, GameSideSelection>(gameModelColorToGameSide),
+  TypeConverter<GameSideSelection, GameModelSide>(gameSideToGameModelColor),
   TypeConverter<GameModelType, GameType>(gameModelTypeToGameType),
   TypeConverter<GameType, GameModelType>(gameTypeToGameModelType),
-  TypeConverter<GameModelMode, GameVariant>(gameModelModeToGameVariant),
-  TypeConverter<GameVariant, GameModelMode>(gameVariantToGameModelMode),
+  TypeConverter<GameModelVariant, GameVariant>(gameModelModeToGameVariant),
+  TypeConverter<GameVariant, GameModelVariant>(gameVariantToGameModelMode),
   TypeConverter<GameModelStatus, LobbyStatus>(gameModelStatusToGameStatus),
   TypeConverter<LobbyStatus, GameModelStatus>(gameStatusToGameModelStatus),
-  TypeConverter<GameModelTime, GameTimeLimit>(gameModelTimeToGameTimeLimit),
-  TypeConverter<GameTimeLimit, GameModelTime>(gameTimeLimitToGameModelTime),
+  TypeConverter<GameModelTimeLimit, GameTimeLimit>(
+      gameModelTimeToGameTimeLimit),
+  TypeConverter<GameTimeLimit, GameModelTimeLimit>(
+      gameTimeLimitToGameModelTime),
   TypeConverter<GameModelRating, GameRating>(gameModelRatingToGameRating),
   TypeConverter<GameRating, GameModelRating>(gameRatingToGameModelRating),
   TypeConverter<GameStateModelSide, GameSide>(gameStateModelSideToGameSide),
@@ -54,30 +57,32 @@ DateTime stringToDateTime(String source) => DateTime.parse(source);
 
 String dateTimeToString(DateTime source) => source.toIso8601String();
 
-Duration intToDuration(int source) => Duration(seconds: source);
+Duration intToDuration(int source) => Duration(milliseconds: source);
 
 Duration intNullToDuration(int? source) =>
-    source != null ? Duration(seconds: source) : Duration.zero;
+    source != null ? Duration(milliseconds: source) : Duration.zero;
 
-int durationToInt(Duration source) => source.inSeconds;
+int durationToInt(Duration source) => source.inMilliseconds;
+
+int? durationToIntNull(Duration source) => source.inMilliseconds;
 
 Money doubleToMoney(double source) =>
     Money.parse(source.toString(), code: 'USDT');
 
 double moneyToDouble(Money source) => source.amount.toDecimal().toDouble();
 
-GameSideSelection gameModelColorToGameSide(GameModelColor source) =>
+GameSideSelection gameModelColorToGameSide(GameModelSide source) =>
     switch (source) {
-      GameModelColor.BLACK => GameSideSelection.black,
-      GameModelColor.WHITE => GameSideSelection.white,
-      GameModelColor.RANDOM => GameSideSelection.random,
+      GameModelSide.BLACK => GameSideSelection.black,
+      GameModelSide.WHITE => GameSideSelection.white,
+      GameModelSide.RANDOM => GameSideSelection.random,
     };
 
-GameModelColor gameSideToGameModelColor(GameSideSelection source) =>
+GameModelSide gameSideToGameModelColor(GameSideSelection source) =>
     switch (source) {
-      GameSideSelection.black => GameModelColor.BLACK,
-      GameSideSelection.white => GameModelColor.WHITE,
-      GameSideSelection.random => GameModelColor.RANDOM,
+      GameSideSelection.black => GameModelSide.BLACK,
+      GameSideSelection.white => GameModelSide.WHITE,
+      GameSideSelection.random => GameModelSide.RANDOM,
     };
 
 GameType gameModelTypeToGameType(GameModelType source) => switch (source) {
@@ -90,22 +95,22 @@ GameModelType gameTypeToGameModelType(GameType source) => switch (source) {
       GameType.public => GameModelType.PUBLIC,
     };
 
-GameVariant gameModelModeToGameVariant(GameModelMode source) =>
+GameVariant gameModelModeToGameVariant(GameModelVariant source) =>
     switch (source) {
-      GameModelMode.CLASSIC => GameVariant.classic,
+      GameModelVariant.CLASSIC => GameVariant.classic,
     };
 
-GameModelMode gameVariantToGameModelMode(GameVariant source) =>
+GameModelVariant gameVariantToGameModelMode(GameVariant source) =>
     switch (source) {
-      GameVariant.classic => GameModelMode.CLASSIC,
-      GameVariant.crazyHouse => GameModelMode.CLASSIC,
-      GameVariant.chess360 => GameModelMode.CLASSIC,
-      GameVariant.kingOfTheHill => GameModelMode.CLASSIC,
-      GameVariant.threeCheck => GameModelMode.CLASSIC,
-      GameVariant.antiChess => GameModelMode.CLASSIC,
-      GameVariant.atomic => GameModelMode.CLASSIC,
-      GameVariant.horde => GameModelMode.CLASSIC,
-      _ => GameModelMode.CLASSIC,
+      GameVariant.classic => GameModelVariant.CLASSIC,
+      GameVariant.crazyHouse => GameModelVariant.CLASSIC,
+      GameVariant.chess360 => GameModelVariant.CLASSIC,
+      GameVariant.kingOfTheHill => GameModelVariant.CLASSIC,
+      GameVariant.threeCheck => GameModelVariant.CLASSIC,
+      GameVariant.antiChess => GameModelVariant.CLASSIC,
+      GameVariant.atomic => GameModelVariant.CLASSIC,
+      GameVariant.horde => GameModelVariant.CLASSIC,
+      _ => GameModelVariant.CLASSIC,
     };
 
 LobbyStatus gameModelStatusToGameStatus(GameModelStatus source) =>
@@ -122,16 +127,16 @@ GameModelStatus gameStatusToGameModelStatus(LobbyStatus source) =>
       LobbyStatus.canceled => GameModelStatus.CANCELED,
     };
 
-GameTimeLimit gameModelTimeToGameTimeLimit(GameModelTime source) =>
+GameTimeLimit gameModelTimeToGameTimeLimit(GameModelTimeLimit source) =>
     switch (source) {
-      GameModelTime.UNLIMITED => GameTimeLimit.unlimited,
-      GameModelTime.LIMITED => GameTimeLimit.limited,
+      GameModelTimeLimit.UNLIMITED => GameTimeLimit.unlimited,
+      GameModelTimeLimit.LIMITED => GameTimeLimit.limited,
     };
 
-GameModelTime gameTimeLimitToGameModelTime(GameTimeLimit source) =>
+GameModelTimeLimit gameTimeLimitToGameModelTime(GameTimeLimit source) =>
     switch (source) {
-      GameTimeLimit.unlimited => GameModelTime.UNLIMITED,
-      GameTimeLimit.limited => GameModelTime.LIMITED,
+      GameTimeLimit.unlimited => GameModelTimeLimit.UNLIMITED,
+      GameTimeLimit.limited => GameModelTimeLimit.LIMITED,
     };
 
 GameSide gameStateModelSideToGameSide(GameStateModelSide source) =>

@@ -2,27 +2,30 @@ import 'package:dot_cast/dot_cast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
+import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
-class OpponentRatingSection extends StatelessWidget {
+class OpponentRatingSection extends ConsumerWidget {
   const OpponentRatingSection({
     // ignore: unused_element
     super.key,
-    required this.playerRating,
-    required this.onGameSideChaged,
-    required this.onOpponentRatingRangeChanged,
+    required this.game,
+    required this.onGameUpdated,
   });
 
-  final int playerRating;
-  final void Function(GameSideSelection gameSide) onGameSideChaged;
-  final void Function((int, int) ratingRange) onOpponentRatingRangeChanged;
+  final Game game;
+  final void Function(Game) onGameUpdated;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authUserAsync = ref.watch(authControllerProvider);
+
     return Container(
       color: context.appColors.primarySwatch.shade700,
       padding: const EdgeInsets.all(20),
@@ -34,8 +37,15 @@ class OpponentRatingSection extends StatelessWidget {
             style: context.titleMediumTextStyle,
           ),
           _RatingRangeSlider(
-            rating: playerRating,
-            onChanged: onOpponentRatingRangeChanged,
+            rating: authUserAsync.hasValue && authUserAsync.value != null
+                ? authUserAsync.requireValue!.rating ?? 0
+                : 0,
+            onChanged: (ratings) {
+              onGameUpdated(game.copyWith(
+                opponentRatingRangeMin: ratings.$1,
+                opponentRatingRangeMax: ratings.$2,
+              ));
+            },
           ),
           Text(
             context.l10n.opponentRatingCard_selectChessColor,
@@ -45,7 +55,12 @@ class OpponentRatingSection extends StatelessWidget {
             height: 10,
           ),
           GameSideButtonBar(
-            onChanged: onGameSideChaged,
+            gameSideSelection: game.side,
+            onChanged: (gameSide) {
+              onGameUpdated(game.copyWith(
+                side: gameSide,
+              ));
+            },
           ),
         ],
       ),
@@ -60,8 +75,44 @@ class _RatingRangeSlider extends HookWidget {
     required this.onChanged,
   });
 
-  final int rating;
   final void Function((int, int) ratingRange) onChanged;
+  final int rating;
+
+  FlutterSliderHatchMarkLabel _buildLabelAndHatchMark(
+    String text,
+    double percent, {
+    bool rtl = false,
+    bool showMark = true,
+  }) {
+    final children = [
+      DefaultTextStyle(
+        style: const TextStyle(
+          color: Colors.grey,
+        ),
+        child: Text(text),
+      ),
+      const SizedBox(
+        width: 4,
+      ),
+      if (showMark)
+        Container(
+          height: 30,
+          width: 1,
+          color: Colors.grey.shade300,
+        ),
+    ];
+
+    return FlutterSliderHatchMarkLabel(
+      label: FractionalTranslation(
+        translation: rtl ? const Offset(0.5, 0) : const Offset(-0.5, 0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: rtl ? children.reversed.toList() : children,
+        ),
+      ),
+      percent: percent,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -250,42 +301,6 @@ class _RatingRangeSlider extends HookWidget {
           ),
         ),
       ],
-    );
-  }
-
-  FlutterSliderHatchMarkLabel _buildLabelAndHatchMark(
-    String text,
-    double percent, {
-    bool rtl = false,
-    bool showMark = true,
-  }) {
-    final children = [
-      DefaultTextStyle(
-        style: const TextStyle(
-          color: Colors.grey,
-        ),
-        child: Text(text),
-      ),
-      const SizedBox(
-        width: 4,
-      ),
-      if (showMark)
-        Container(
-          height: 30,
-          width: 1,
-          color: Colors.grey.shade300,
-        ),
-    ];
-
-    return FlutterSliderHatchMarkLabel(
-      label: FractionalTranslation(
-        translation: rtl ? const Offset(0.5, 0) : const Offset(-0.5, 0),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: rtl ? children.reversed.toList() : children,
-        ),
-      ),
-      percent: percent,
     );
   }
 }

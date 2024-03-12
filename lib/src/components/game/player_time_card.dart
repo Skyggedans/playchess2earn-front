@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
@@ -16,6 +17,12 @@ class PlayerTimeCard extends HookConsumerWidget {
 
   final String gameId;
   final GameSide gameSide;
+
+  Duration _getTimeFromGameState(GameState gameState) {
+    return gameSide == GameSide.black
+        ? gameState.blackPlayerTime
+        : gameState.whitePlayerTime;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,13 +38,18 @@ class PlayerTimeCard extends HookConsumerWidget {
           padding: const EdgeInsets.all(16),
           child: Center(
             child: gameStateAsync.maybeWhen(
-              data: (gameState) => _GameTimer(
-                time: gameSide == GameSide.black
-                    ? gameState.blackPlayerTime
-                    : gameState.whitePlayerTime,
-                since: DateTime.now(),
-                isActive: false,
-              ),
+              data: (gameState) {
+                final time = _getTimeFromGameState(gameState);
+                final since = gameState.timersUpdatedAt ?? DateTime.now();
+                final isActive = gameState.status == GameStatus.inProgress &&
+                    gameSide == gameState.currentSide;
+
+                return _GameTimer(
+                  time: time,
+                  since: since,
+                  isActive: isActive,
+                );
+              },
               orElse: () => const CircularProgressIndicator(),
             ),
           ),
@@ -58,22 +70,6 @@ class _GameTimer extends HookWidget {
   final bool isActive;
   final DateTime since;
   final Duration time;
-
-  @override
-  Widget build(BuildContext context) {
-    final remainingTime = useState(time);
-
-    useInterval(
-      () => remainingTime.value = time - DateTime.now().difference(since),
-      remainingTime.value > Duration.zero
-          ? Duration(
-              milliseconds: remainingTime.value.inSeconds < 10 ? 100 : 500)
-          : Duration.zero,
-    );
-
-    return _buildTime(context, remainingTime.value,
-        blink: isActive && remainingTime.value > Duration.zero);
-  }
 
   Widget _buildTime(BuildContext context, Duration time, {bool blink = false}) {
     final hh = (time.inHours).toString().padLeft(2, '0');
@@ -117,12 +113,41 @@ class _GameTimer extends HookWidget {
           Text(mm),
           colon,
           Text(ss),
-          if (time.inSeconds < 10) ...[
+          if (time.inSeconds > 0 && time.inSeconds < 10) ...[
             dot,
             Text(ms),
           ]
         ],
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final remainingTime = useState(time);
+
+    useEffect(() {
+      remainingTime.value = time;
+
+      return;
+    }, [isActive, time]);
+
+    useInterval(
+      () {
+        if (isActive) {
+          final remaining = time - DateTime.now().difference(since);
+
+          remainingTime.value =
+              remaining.isNegative ? Duration.zero : remaining;
+        }
+      },
+      isActive && remainingTime.value > Duration.zero
+          ? Duration(
+              milliseconds: remainingTime.value.inSeconds < 10 ? 100 : 500)
+          : Duration.zero,
+    );
+
+    return _buildTime(context, remainingTime.value,
+        blink: isActive && remainingTime.value > Duration.zero);
   }
 }

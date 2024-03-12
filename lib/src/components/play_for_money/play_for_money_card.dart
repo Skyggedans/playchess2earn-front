@@ -24,55 +24,33 @@ class PlayForMoneyCard extends HookConsumerWidget {
               const _Title(),
               const Divider(),
               BalanceAndGameVariantSection(
-                onGameVariantChanged: (gameVariant) {
-                  game.value = game.value.copyWith(
-                    variant: gameVariant,
-                  );
+                game: game.value,
+                onGameUpdated: (updatedGame) {
+                  game.value = updatedGame;
                 },
               ),
               GameAmountSection(
-                onChangeAmount: (amount) {
-                  game.value = game.value.copyWith(
-                    bet: amount,
-                  );
+                game: game.value,
+                onGameUpdated: (updatedGame) {
+                  game.value = updatedGame;
                 },
               ),
               GameTimeSection(
-                onChangeGameTimeLimit: (gameTimeLimit) {
-                  game.value = game.value.copyWith(
-                    timeLimit: gameTimeLimit,
-                  );
-                },
-                onChangeGameTime: (gameDuration) {
-                  game.value = game.value.copyWith(
-                    time: gameDuration,
-                  );
-                },
-                onChangeGameTimeIncrement: (increment) {
-                  game.value = game.value.copyWith(
-                    timeIncrement: increment,
-                  );
+                game: game.value,
+                onGameUpdated: (updatedGame) {
+                  game.value = updatedGame;
                 },
               ),
               WebCamAndMicSection(
-                onChanged: (isEnabled) {
-                  game.value = game.value.copyWith(
-                    recordable: isEnabled,
-                  );
+                game: game.value,
+                onGameUpdated: (updatedGame) {
+                  game.value = updatedGame;
                 },
               ),
               OpponentRatingSection(
-                playerRating: 0,
-                onGameSideChaged: (gameSide) {
-                  game.value = game.value.copyWith(
-                    side: gameSide,
-                  );
-                },
-                onOpponentRatingRangeChanged: (ratingRange) {
-                  game.value = game.value.copyWith(
-                    opponentRatingRangeMin: ratingRange.$1,
-                    opponentRatingRangeMax: ratingRange.$2,
-                  );
+                game: game.value,
+                onGameUpdated: (updatedGame) {
+                  game.value = updatedGame;
                 },
               ),
               BetAndStartGameSection(

@@ -21,5 +21,6 @@ class User with _$User {
     String? ecf,
     bool? enabled,
     String? avatarUrl,
+    int? rating,
   }) = _User;
 }

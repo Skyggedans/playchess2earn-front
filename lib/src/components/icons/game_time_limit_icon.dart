@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 
-class GameTimeIcon extends StatelessWidget {
-  const GameTimeIcon({
+class GameTimeLimitIcon extends StatelessWidget {
+  const GameTimeLimitIcon({
     super.key,
     required this.gameTime,
   });
@@ -16,8 +16,8 @@ class GameTimeIcon extends StatelessWidget {
       height: 20,
       width: 20,
       child: Icon(switch (gameTime) {
-        GameTimeLimit.limited => MdiIcons.infinity,
-        GameTimeLimit.unlimited => MdiIcons.clock,
+        GameTimeLimit.limited => MdiIcons.clock,
+        GameTimeLimit.unlimited => MdiIcons.infinity,
       }),
     );
   }

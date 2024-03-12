@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
-import 'package:playchess2earn/src/enums/enums.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class BalanceAndGameVariantSection extends StatelessWidget {
   const BalanceAndGameVariantSection({
     // ignore: unused_element
     super.key,
-    required this.onGameVariantChanged,
+    required this.game,
+    required this.onGameUpdated,
   });
 
-  final void Function(GameVariant gameVariant) onGameVariantChanged;
+  final Game game;
+  final void Function(Game) onGameUpdated;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +87,9 @@ class BalanceAndGameVariantSection extends StatelessWidget {
             height: 10,
           ),
           GameVariantButtonBar(
-            onChanged: onGameVariantChanged,
+            onChanged: (gameVariant) => onGameUpdated(game.copyWith(
+              variant: gameVariant,
+            )),
           ),
         ],
       ),

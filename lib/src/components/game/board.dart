@@ -20,6 +20,7 @@ class Board extends HookConsumerWidget {
       GameStatus.drawn,
       GameStatus.finished,
       GameStatus.givenUp,
+      GameStatus.timedOut,
     ].contains(gameState.status)) {
       return cg.InteractableSide.none;
     }
@@ -87,7 +88,7 @@ class Board extends HookConsumerWidget {
               lastMove: lastMove,
               fen: gameState.fen!,
               interactableSide: interactableSide,
-              isCheck: gameState.inCheck,
+              isCheck: gameState.inCheck ? true : null,
               orientation: orientation,
               premove: premove.value,
               sideToMove: sideToMove,

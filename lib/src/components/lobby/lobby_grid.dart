@@ -611,19 +611,24 @@ class _TypeAndTime extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        GameVariantIcon(
-          gameVariant: gameVariant,
-          size: 14,
-          color: Colors.white,
-        ),
-        const Spacer6(),
-        GameTimeIcon(
-          gameTime: gameTime,
-        ),
-      ],
+    return IconTheme(
+      data: context.iconTheme.copyWith(
+        color: Colors.white,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GameVariantIcon(
+            gameVariant: gameVariant,
+            size: 14,
+            color: Colors.white,
+          ),
+          const Spacer6(),
+          GameTimeLimitIcon(
+            gameTime: gameTime,
+          ),
+        ],
+      ),
     );
   }
 }

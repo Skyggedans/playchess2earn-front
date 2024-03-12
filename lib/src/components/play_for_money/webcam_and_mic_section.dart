@@ -3,16 +3,19 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class WebCamAndMicSection extends HookWidget {
   const WebCamAndMicSection({
     // ignore: unused_element
     super.key,
-    required this.onChanged,
+    required this.game,
+    required this.onGameUpdated,
   });
 
-  final void Function(bool value) onChanged;
+  final Game game;
+  final void Function(Game) onGameUpdated;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +41,10 @@ class WebCamAndMicSection extends HookWidget {
                 value: isEnabled.value,
                 onChanged: (value) {
                   isEnabled.value = value;
-                  onChanged(value);
+
+                  onGameUpdated(game.copyWith(
+                    recordable: value,
+                  ));
                 },
               ),
             ],

@@ -36,6 +36,7 @@ class GameState with _$GameState {
     @Default(0) int timesPlayed,
     @Default(false) bool rematchOffered,
     // Calculated fields
+    DateTime? timersUpdatedAt,
     @Default(IListConst([])) IList<Move> history,
     @Default(IMapConst({})) IMap<String, ISet<String>> legalMoves,
     @Default(IMapConst({})) IMap<Piece, int> capturedPieces,
