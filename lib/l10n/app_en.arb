@@ -28,6 +28,15 @@
     "gameControls_offerRevertMove": "Offer revert move",
     "gameControls_resign": "Resign",
     "gameControls_revertMoveOfferReceived": "Your opponent proposes a takeback",
+    "gameHistory_itsYourTurn": "It's your turn!",
+    "gameHistory_youPlayPieces": "You play {side, select, white{white} black{black} other{}} pieces",
+    "@gameHistory_youPlayPieces": {
+        "placeholders": {
+            "side": {
+                "type": "String"
+            }
+        }
+    },
     "gameRating_blitz": "Blitz",
     "gameRating_bullet": "Bullet",
     "gameRating_rapid": "Rapid",
@@ -51,7 +60,6 @@
     "gameVariant_kingOfTheHill": "King of the Hill",
     "gameVariant_racingKings": "Racing Kings",
     "gameVariant_threeCheck": "Three-check",
-    "itsYourTurn": "It's your turn!",
     "lobby_title": "Lobby",
     "lobbyGrid_actionsColumn": "Actions",
     "lobbyGrid_awaitingColumn": "Awaiting",
@@ -83,6 +91,8 @@
     "opponentRatingCard_title": "Select an opponent rating range",
     "playerTimer_yourTurn": "Your turn",
     "playerTimer_waitingForOpponent": "Waiting for opponent",
+    "playerTurnCard_waitingForOpponent": "Waiting for opponent",
+    "playerTurnCard_yourTurn": "Your turn",
     "randomPlayCard_title": "Play for Money",
     "randomPlayCard_yourBet": "Your bet on this game",
     "randomPlayCard_selectChessColor": "Select chess color",
@@ -170,13 +180,5 @@
             }
         }
     },
-    "white": "white",
-    "youPlayPieces": "You play {side, select, white{white} black{black} other{}} pieces",
-    "@youPlayPieces": {
-        "placeholders": {
-            "side": {
-                "type": "String"
-            }
-        }
-    }
+    "white": "white"
 }

@@ -21,59 +21,73 @@ class GameStats extends ConsumerWidget {
     return SizedBox(
       height: 100,
       child: gameStateAsync.maybeWhen(
-        data: (gameState) => Row(
-          mainAxisSize: MainAxisSize.max,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (screenWidth >= 1100)
-              Flexible(
-                flex: 1,
-                child: GameInfoCard(
-                  game: gameState.lobbyGame!,
-                ),
-              ),
-            PlayerTimeCard(
-              gameId: gameId,
-              gameSide: GameSide.white,
-            ),
-            Stack(
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PlayerCard(
-                      gameState: gameState,
-                      gameSide: GameSide.white,
-                    ),
-                    PlayerCard(
-                      gameState: gameState,
-                      gameSide: GameSide.black,
-                    ),
-                  ],
-                ),
-                Positioned.fill(
-                  child: Center(
-                    child: GameRatingAndScore(
-                      gameId: gameId,
-                    ),
+        data: (gameState) {
+          final gameTimeLimit = gameState.lobbyGame!.timeLimit;
+
+          return Row(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (screenWidth >= 1100)
+                Flexible(
+                  flex: 1,
+                  child: GameInfoCard(
+                    game: gameState.lobbyGame!,
                   ),
                 ),
-              ],
-            ),
-            PlayerTimeCard(
-              gameId: gameId,
-              gameSide: GameSide.black,
-            ),
-            if (screenWidth >= 1100)
-              Flexible(
-                flex: 1,
-                child: GameStatsCard(
-                  gameId: gameId,
-                ),
+              gameTimeLimit == GameTimeLimit.limited
+                  ? PlayerTimeCard(
+                      gameId: gameId,
+                      gameSide: GameSide.white,
+                    )
+                  : PlayerTurnCard(
+                      gameId: gameId,
+                      gameSide: GameSide.white,
+                    ),
+              Stack(
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      PlayerCard(
+                        gameState: gameState,
+                        gameSide: GameSide.white,
+                      ),
+                      PlayerCard(
+                        gameState: gameState,
+                        gameSide: GameSide.black,
+                      ),
+                    ],
+                  ),
+                  Positioned.fill(
+                    child: Center(
+                      child: GameRatingAndScore(
+                        gameId: gameId,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-          ],
-        ),
+              gameTimeLimit == GameTimeLimit.limited
+                  ? PlayerTimeCard(
+                      gameId: gameId,
+                      gameSide: GameSide.black,
+                    )
+                  : PlayerTurnCard(
+                      gameId: gameId,
+                      gameSide: GameSide.black,
+                    ),
+              if (screenWidth >= 1100)
+                Flexible(
+                  flex: 1,
+                  child: GameStatsCard(
+                    gameId: gameId,
+                  ),
+                ),
+            ],
+          );
+        },
         orElse: () => const Center(
           child: CircularProgressIndicator(),
         ),

@@ -8,3 +8,4 @@ export 'game_stats.dart';
 export 'game_stats_card.dart';
 export 'player_card.dart';
 export 'player_time_card.dart';
+export 'player_turn_card.dart';

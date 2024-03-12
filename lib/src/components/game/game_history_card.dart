@@ -488,9 +488,10 @@ class _Greeting extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.l10n.youPlayPieces(gameState.ownSide!.name)),
+              Text(context.l10n
+                  .gameHistory_youPlayPieces(gameState.ownSide!.name)),
               if (gameState.currentSide == gameState.ownSide)
-                Text(context.l10n.itsYourTurn),
+                Text(context.l10n.gameHistory_itsYourTurn),
             ],
           ),
         ],
