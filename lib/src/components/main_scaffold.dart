@@ -40,7 +40,7 @@ class MainScaffold extends ConsumerWidget {
             width: 100,
           ),
           MainIcons(),
-          UserTag(),
+          UserAccountButton(),
           Spacer10(),
         ],
       ),

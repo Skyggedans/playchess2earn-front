@@ -51,14 +51,14 @@ class GameVariantButtonBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GameVariantIcon(
-                        gameVariant: gameVariant,
+                        variant: gameVariant,
                       ),
                       DefaultTextStyle(
                         style: context.bodyMediumTextStyle!.copyWith(
                           color: context.colorScheme.background,
                         ),
                         child: GameVariantText(
-                          gameVariant: gameVariant,
+                          variant: gameVariant,
                         ),
                       ),
                     ],

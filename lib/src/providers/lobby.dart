@@ -143,7 +143,7 @@ Stream<Lobby> lobby(LobbyRef ref) async* {
   yield lobby;
 
   final lobbyUpdates = ref.watch(lobbyUpdatesProvider(lobby.filteredTopic));
-  Lobby previousState = lobby;
+  var previousState = lobby;
 
   await for (final update in lobbyUpdates) {
     if (previousState.page.content.length < pageSize) {

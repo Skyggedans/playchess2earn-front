@@ -36,6 +36,10 @@ const converters = [
       gameStateModelStatusToGameStatus),
   TypeConverter<GameStatus, GameStateModelStatus>(
       gameStatusToGameStateModelStatus),
+  TypeConverter<NotificationType, NotificationModelType>(
+      notificationTypeToNotificationModelType),
+  TypeConverter<NotificationModelType, NotificationType>(
+      notificationModelTypeToNotificationType),
   TypeConverter<User, UserModel>(userToUserModel),
   TypeConverter<UserModel, User>(userModelToUser),
   TypeConverter<Game, GameModel>(gameToGameModel),
@@ -191,6 +195,20 @@ GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
       GameStatus.revertMoveOffered => GameStateModelStatus.OFFER_REVERT_MOVE,
       GameStatus.started => GameStateModelStatus.START,
       GameStatus.timedOut => GameStateModelStatus.TIMEOUT,
+    };
+
+NotificationModelType notificationTypeToNotificationModelType(
+        NotificationType source) =>
+    switch (source) {
+      NotificationType.inviteToGame => NotificationModelType.INVITE_TO_GAME,
+      NotificationType.gameAccepted => NotificationModelType.GAME_ACCEPTED,
+    };
+
+NotificationType notificationModelTypeToNotificationType(
+        NotificationModelType source) =>
+    switch (source) {
+      NotificationModelType.INVITE_TO_GAME => NotificationType.inviteToGame,
+      NotificationModelType.GAME_ACCEPTED => NotificationType.gameAccepted,
     };
 
 User userModelToUser(UserModel source) => source.toEntity();

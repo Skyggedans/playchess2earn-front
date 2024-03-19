@@ -25,7 +25,7 @@ class GameInfoCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             GameVariantIcon(
-              gameVariant: game.variant,
+              variant: game.variant,
               color: Colors.white,
             ),
             const Spacer8(),
@@ -34,12 +34,8 @@ class GameInfoCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${_getGameVariantText(context, game.variant)} • ${_getGameTimes(context, game)}',
-                    style: context.bodyMediumTextStyle!.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                  GameVariantText(
+                    variant: game.variant,
                   ),
                   const Spacer6(),
                   Text(

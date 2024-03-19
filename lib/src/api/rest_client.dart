@@ -115,7 +115,7 @@ abstract class RestClient {
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  @PUT('/lobby/accept/{id}')
+  @PUT('/lobby/{id}/accept')
   Future<GameModel> acceptGame({
     @Path() required String id,
     @CancelRequest() CancelToken? cancelToken,
@@ -129,6 +129,29 @@ abstract class RestClient {
   @PUT('/lobby/commission')
   Future<GameModel> setGameCommission({
     @Body() required SetCommissionRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @PUT('/notification/{id}/accept')
+  Future<void> acceptNotification({
+    @Path() required int id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @PUT('/notification/{id}/decline')
+  Future<void> declineNotification({
+    @Path() required int id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/notification/{id}')
+  Future<void> deleteNotification({
+    @Path() required int id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/notification')
+  Future<void> clearAllNotifications({
     @CancelRequest() CancelToken? cancelToken,
   });
 }

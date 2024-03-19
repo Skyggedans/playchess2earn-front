@@ -51,7 +51,7 @@ class GameSideButtonBar extends StatelessWidget {
                           (constraints.maxWidth - marginsPlusInternalPaddings) /
                               _gameSides.length,
                       child: GameSideIcon(
-                        gameSide: gameSideSelection,
+                        side: gameSideSelection,
                       ),
                     ),
                   ),

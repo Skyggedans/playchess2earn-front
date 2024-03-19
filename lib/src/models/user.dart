@@ -1,4 +1,4 @@
-// ignore_for_file: constant_identifier_names
+// ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -38,18 +38,19 @@ enum Role {
 class UserModel with _$UserModel {
   const factory UserModel({
     required int id,
-    required String email,
-    required String nickname,
-    List<Role>? roles,
-    String? country,
-    String? bio,
-    String? firstName,
-    String? lastName,
-    String? fide,
-    String? uscf,
-    String? ecf,
-    bool? enabled,
-    String? avatarUrl,
+    @JsonKey(name: 'e') required String email,
+    @JsonKey(name: 'n') required String nickname,
+    @JsonKey(name: 'r') List<Role>? roles,
+    @JsonKey(name: 'c') String? country,
+    @JsonKey(name: 'b') String? bio,
+    @JsonKey(name: 'f') String? firstName,
+    @JsonKey(name: 'l') String? lastName,
+    @JsonKey(name: 'fi') String? fide,
+    @JsonKey(name: 'us') String? uscf,
+    @JsonKey(name: 'ec') String? ecf,
+    @JsonKey(name: 'en') bool? enabled,
+    @JsonKey(name: 'a') String? avatarUrl,
+    @JsonKey(name: 'ra') int? rating,
   }) = _UserModel;
 
   const UserModel._();

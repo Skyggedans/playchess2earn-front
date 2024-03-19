@@ -305,13 +305,13 @@ class _MinutesIncrementButtons extends StatelessWidget {
   final void Function(int minutes) onSelectMinutes;
 
   static const Map<int, Widget> _minutesIncrement = {
-    1: GameSpeedIcon(gameSpeed: GameSpeed.ultraBullet),
-    2: GameSpeedIcon(gameSpeed: GameSpeed.bullet),
-    3: GameSpeedIcon(gameSpeed: GameSpeed.blitz),
-    5: GameSpeedIcon(gameSpeed: GameSpeed.blitz),
-    10: GameSpeedIcon(gameSpeed: GameSpeed.blitz),
-    15: GameSpeedIcon(gameSpeed: GameSpeed.rapid),
-    30: GameSpeedIcon(gameSpeed: GameSpeed.rapid),
+    1: GameSpeedIcon(speed: GameSpeed.ultraBullet),
+    2: GameSpeedIcon(speed: GameSpeed.bullet),
+    3: GameSpeedIcon(speed: GameSpeed.blitz),
+    5: GameSpeedIcon(speed: GameSpeed.blitz),
+    10: GameSpeedIcon(speed: GameSpeed.blitz),
+    15: GameSpeedIcon(speed: GameSpeed.rapid),
+    30: GameSpeedIcon(speed: GameSpeed.rapid),
   };
 
   @override

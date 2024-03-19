@@ -85,28 +85,30 @@ class LobbyResponse with _$LobbyResponse {
 class GameModel with _$GameModel {
   const factory GameModel({
     required String id,
-    required double bet,
-    required GameModelSide side,
-    required GameModelVariant variant,
-    required GameModelTimeLimit timeLimit,
-    required GameModelType type,
-    @Default(GameModelRating.CASUAL) GameModelRating rating,
-    required String createdAt,
-    @Default(0) int time,
-    @Default(0) int timeIncrement,
-    @Default(false) bool recordable,
-    @Default(0) double? commission,
-    double? ratingRangeMin,
-    double? ratingRangeMax,
-    String? creatorNickname,
-    UserModel? creatorUser,
-    String? confirmedNickname,
-    UserModel? whitePlayer,
-    UserModel? blackPlayer,
-    bool? whitePlayerOnline,
-    bool? blackPlayerOnline,
-    String? nicknameToChallenge,
-    GameModelStatus? status,
+    @JsonKey(name: 'b') required double bet,
+    @JsonKey(name: 's') required GameModelSide side,
+    @JsonKey(name: 'v') required GameModelVariant variant,
+    @JsonKey(name: 'tl') required GameModelTimeLimit timeLimit,
+    @JsonKey(name: 'ty') required GameModelType type,
+    @JsonKey(name: 'ra')
+    @Default(GameModelRating.CASUAL)
+    GameModelRating rating,
+    @JsonKey(name: 'ca') required String createdAt,
+    @JsonKey(name: 't') @Default(0) int time,
+    @JsonKey(name: 'ti') @Default(0) int timeIncrement,
+    @JsonKey(name: 'r') @Default(false) bool recordable,
+    @JsonKey(name: 'c') @Default(0) double? commission,
+    @JsonKey(name: 'cr') UserModel? creator,
+    @JsonKey(name: 'mi') double? ratingRangeMin,
+    @JsonKey(name: 'ma') double? ratingRangeMax,
+    @JsonKey(name: 'cn') String? creatorNickname,
+    @JsonKey(name: 'ac') String? acceptedNickname,
+    @JsonKey(name: 'wp') UserModel? whitePlayer,
+    @JsonKey(name: 'bp') UserModel? blackPlayer,
+    @JsonKey(name: 'wo') bool? whitePlayerOnline,
+    @JsonKey(name: 'bo') bool? blackPlayerOnline,
+    @JsonKey(name: 'nc') String? nicknameToChallenge,
+    @JsonKey(name: 'st') GameModelStatus? status,
     int? position,
   }) = _GameModel;
 
@@ -167,14 +169,12 @@ class SetCommissionRequest with _$SetCommissionRequest {
   [
     MapType<GameModel, Game>(
       fields: [
-        Field('creator', from: 'creatorUser'),
         Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
         Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
       ],
     ),
     MapType<Game, CreateGameRequest>(
       fields: [
-        Field('creatorUser', from: 'creator'),
         Field('ratingRangeMin', from: 'opponentRatingRangeMin'),
         Field('ratingRangeMax', from: 'opponentRatingRangeMax'),
         Field('createdAt', ignore: true),

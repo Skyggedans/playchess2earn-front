@@ -5,18 +5,18 @@ import 'package:playchess2earn/src/enums/enums.dart';
 class GameRatingIcon extends StatelessWidget {
   const GameRatingIcon({
     super.key,
-    required this.gameRating,
+    required this.rating,
     this.color,
     this.size = 20,
   });
 
-  final GameRating gameRating;
+  final GameRating rating;
   final Color? color;
   final double? size;
 
   @override
   Widget build(BuildContext context) {
-    final fileName = switch (gameRating) {
+    final fileName = switch (rating) {
       GameRating.casual => 'casual.svg',
       GameRating.rated => 'rated.svg',
     };

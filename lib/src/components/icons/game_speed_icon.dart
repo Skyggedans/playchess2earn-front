@@ -5,18 +5,18 @@ import 'package:playchess2earn/src/enums/enums.dart';
 class GameSpeedIcon extends StatelessWidget {
   const GameSpeedIcon({
     super.key,
-    required this.gameSpeed,
+    required this.speed,
     this.color,
     this.size = 20,
   });
 
-  final GameSpeed gameSpeed;
+  final GameSpeed speed;
   final Color? color;
   final double? size;
 
   @override
   Widget build(BuildContext context) {
-    final fileName = switch (gameSpeed) {
+    final fileName = switch (speed) {
       GameSpeed.bullet => 'ic_bullet.svg',
       GameSpeed.ultraBullet => 'ic_ultrabullet.svg',
       GameSpeed.blitz => 'ic_blitz.svg',

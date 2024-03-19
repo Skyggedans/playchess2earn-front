@@ -5,18 +5,18 @@ import 'package:playchess2earn/src/enums/enums.dart';
 class GameVariantIcon extends StatelessWidget {
   const GameVariantIcon({
     super.key,
-    required this.gameVariant,
+    required this.variant,
     this.color,
     this.size = 20,
   });
 
-  final GameVariant gameVariant;
+  final GameVariant variant;
   final Color? color;
   final double? size;
 
   @override
   Widget build(BuildContext context) {
-    final fileName = switch (gameVariant) {
+    final fileName = switch (variant) {
       GameVariant.antiChess => 'ic_anti.svg',
       GameVariant.atomic => 'ic_atomic.svg',
       GameVariant.chess360 => 'ic_360.svg',

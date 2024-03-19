@@ -6,8 +6,8 @@ import 'package:playchess2earn/src/components/user/user.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
-class UserTag extends ConsumerWidget {
-  const UserTag({super.key});
+class UserAccountButton extends ConsumerWidget {
+  const UserAccountButton({super.key});
 
   String _getLabelForItem(BuildContext context, _UserMenuItem item) =>
       switch (item) {

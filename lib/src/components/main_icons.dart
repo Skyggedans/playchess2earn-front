@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:playchess2earn/src/components/components.dart';
 
 class MainIcons extends StatelessWidget {
   const MainIcons({super.key});
@@ -19,10 +20,7 @@ class MainIcons extends StatelessWidget {
             icon: const Icon(Icons.search),
             onPressed: () {},
           ),
-          IconButton(
-            icon: const Icon(Icons.notifications),
-            onPressed: () {},
-          ),
+          const NotificationsButton(),
           IconButton(
             icon: const Icon(Icons.mail),
             onPressed: () {},

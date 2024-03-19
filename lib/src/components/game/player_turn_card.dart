@@ -37,9 +37,8 @@ class PlayerTurnCard extends HookConsumerWidget {
           child: Center(
             child: gameStateAsync.maybeWhen(
               data: (gameState) {
-                return (gameSide == gameState.currentSide &&
-                            gameSide == gameState.ownSide) ||
-                        (gameSide == gameState.currentSide &&
+                return gameSide == gameState.currentSide &&
+                        (gameSide == gameState.ownSide ||
                             gameSide == gameState.ownSide!.opposite)
                     ? Center(
                         child: Text(

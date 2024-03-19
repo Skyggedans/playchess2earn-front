@@ -18,6 +18,7 @@ final darkTheme = ThemeData(
   hoverColor: Colors.transparent,
   splashColor: Colors.transparent,
   splashFactory: NoSplash.splashFactory,
+  useMaterial3: true,
   colorScheme: ColorScheme.fromSwatch(
     primarySwatch: _primarySwatch,
     accentColor: _primarySwatch,
@@ -289,7 +290,7 @@ final darkTheme = ThemeData(
       color: _primarySwatch.shade700,
     ),
     bodyLarge: GoogleFonts.lato(
-      fontSize: 14,
+      fontSize: 15,
       color: _backgroundSwatch.shade700,
     ),
     bodyMedium: GoogleFonts.lato(
@@ -319,6 +320,12 @@ final darkTheme = ThemeData(
     fillColor: Colors.white,
     hoverColor: Colors.white,
   ),
+  tooltipTheme: TooltipThemeData(
+    decoration: BoxDecoration(
+      color: _primarySwatch.shade900,
+      borderRadius: BorderRadius.circular(4),
+    ),
+  ),
   extensions: [
     AppColorsTheme(
       activeToggleColor: Colors.white,
@@ -335,11 +342,15 @@ final darkTheme = ThemeData(
       warningColor: _yellow,
       whitePieceColor: Colors.white,
     ),
-    const AppTextTheme(
-      algebraic: TextStyle(
+    AppTextTheme(
+      algebraic: const TextStyle(
         fontFamily: 'Chess',
         fontSize: 16,
         color: Colors.white,
+      ),
+      badge: GoogleFonts.lato(
+        color: Colors.white,
+        fontSize: 9,
       ),
     ),
   ],

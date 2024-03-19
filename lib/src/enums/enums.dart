@@ -10,6 +10,7 @@ export 'game_type.dart';
 export 'game_variant.dart';
 export 'lobby_sorting.dart';
 export 'lobby_status.dart';
+export 'notification_type.dart';
 export 'piece.dart';
 export 'piece_promotion.dart';
 export 'piece_role.dart';

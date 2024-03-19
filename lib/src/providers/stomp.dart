@@ -91,3 +91,13 @@ StompClientChannel gameErrorChannel(GameErrorChannelRef ref, String id) {
 
   return channel;
 }
+
+@riverpod
+StompClientChannel notificationsChannel(NotificationsChannelRef ref, int id) {
+  final client = ref.watch(channeledStompClientProvider(authorized: true));
+  final channel = client.getChannelFor('/topic/notifications/$id');
+
+  ref.onDispose(() => channel.sink.close());
+
+  return channel;
+}

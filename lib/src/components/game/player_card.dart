@@ -89,18 +89,18 @@ class PlayerCard extends StatelessWidget {
   }
 
   Widget _buildPlayerAvatarWithRating(BuildContext context) {
-    return const SizedBox(
+    return SizedBox(
       width: 80,
       child: Stack(
         children: [
-          Center(
+          const Center(
             child: UserAvatar(),
           ),
           Positioned.fill(
             child: Align(
               alignment: Alignment.centerRight,
               child: UserRating(
-                rating: 3000,
+                rating: player.rating ?? 1500,
               ),
             ),
           ),

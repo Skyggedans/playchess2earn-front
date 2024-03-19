@@ -65,6 +65,7 @@
     "lobbyGrid_awaitingColumn": "Awaiting",
     "lobbyGrid_betColumn": "Bet",
     "lobbyGrid_boost": "Boost",
+    "lobbyGrid_increasePosition": "Increase position in list",
     "lobbyGrid_modeColumn": "Mode",
     "lobbyGrid_playerColumn": "Player",
     "lobbyGrid_recordableColumn": "Video mode",
@@ -86,6 +87,11 @@
             }
         }
     },
+    "notificationsCard_clearAll": "Clear all",
+    "notificationsCard_empty": "No notifications yet",
+    "notificationsCard_title": "Notifications",
+    "notificationTile_accepted": "joined this game",
+    "notificationTile_invited": "invited you to the game",
     "ok": "OK",
     "opponentRatingCard_selectChessColor": "Select chess color",
     "opponentRatingCard_title": "Select an opponent rating range",

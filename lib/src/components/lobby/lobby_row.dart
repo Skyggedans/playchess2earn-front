@@ -89,11 +89,11 @@ class _TypeAndTime extends StatelessWidget {
     return Row(
       children: [
         GameVariantIcon(
-          gameVariant: gameVariant,
+          variant: gameVariant,
         ),
         const Spacer6(),
         GameTimeLimitIcon(
-          gameTime: gameTime,
+          timeLimit: gameTime,
         ),
       ],
     );

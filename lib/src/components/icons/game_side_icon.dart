@@ -5,15 +5,15 @@ import 'package:playchess2earn/src/enums/enums.dart';
 class GameSideIcon extends StatelessWidget {
   const GameSideIcon({
     super.key,
-    required this.gameSide,
+    required this.side,
   });
 
-  final GameSideSelection gameSide;
+  final GameSideSelection side;
 
   @override
   Widget build(BuildContext context) {
     return SvgPicture.asset(
-      'assets/svg/${switch (gameSide) {
+      'assets/svg/${switch (side) {
         GameSideSelection.black => 'playb.svg',
         GameSideSelection.white => 'playw.svg',
         GameSideSelection.random => 'playr.svg',

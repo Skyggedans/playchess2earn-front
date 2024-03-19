@@ -63,7 +63,7 @@ class _NavigationBar extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lobbyController = ref.watch(lobbyControllerProvider.notifier);
-    final lobby = ref.watch(lobbyProvider);
+    final lobbyAsync = ref.watch(lobbyProvider);
     final sorting = useState<LobbySorting?>(null);
 
     return Container(
@@ -92,8 +92,8 @@ class _NavigationBar extends HookConsumerWidget {
             width: 20,
           ),
           PaginationBar(
-            current: lobby.value?.page.number ?? 0,
-            total: lobby.value?.page.totalPages ?? 0,
+            current: lobbyAsync.value?.page.number ?? 0,
+            total: lobbyAsync.value?.page.totalPages ?? 0,
             onFirst: () => lobbyController.firstPage(),
             onPrevious: () => lobbyController.prevPage(),
             onNext: () => lobbyController.nextPage(),
@@ -288,9 +288,8 @@ class _Table extends StatelessWidget {
               DataCell(
                 Tooltip(
                   message: game.id,
-                  child: _Player(
-                    nickName: game.creatorNickname ?? '',
-                    rating: 1000,
+                  child: UserTag(
+                    user: game.creator!,
                   ),
                 ),
               ),
@@ -306,8 +305,7 @@ class _Table extends StatelessWidget {
               ),
               DataCell(
                 _TypeAndTime(
-                  gameVariant: game.variant,
-                  gameTime: game.timeLimit,
+                  game: game,
                 ),
               ),
               DataCell(
@@ -385,17 +383,17 @@ class _GameAction extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUser = ref.watch(authControllerProvider);
+    final authUserAsync = ref.watch(authControllerProvider);
 
-    return switch (authUser) {
-      AsyncData(value: final user) => game.creatorNickname == user?.nickname
+    return authUserAsync.maybeWhen(
+      data: (user) => game.creatorNickname == user?.nickname
           ? const _BoostButton()
           : _BetButton(
               gameId: game.id,
               bet: game.bet,
             ),
-      _ => const SizedBox.shrink(),
-    };
+      orElse: () => const SizedBox.shrink(),
+    );
   }
 }
 
@@ -455,54 +453,13 @@ class _BoostButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton.icon(
-      onPressed: () {},
-      icon: const Icon(Boxicons.bx_chevrons_up),
-      label: const Text('Boost'),
-    );
-  }
-}
-
-class _Player extends StatelessWidget {
-  const _Player({
-    // ignore: unused_element
-    super.key,
-    required this.nickName,
-    required this.rating,
-  });
-
-  final String nickName;
-  final int rating;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const UserAvatar(),
-        const Spacer6(),
-        Text(
-          nickName,
-          style: context.bodyMediumTextStyle!.copyWith(
-            color: Colors.white,
-          ),
-        ),
-        const Spacer6(),
-        Container(
-          decoration: ShapeDecoration(
-            color: context.primaryColor,
-            shape: const StadiumBorder(),
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 4,
-          ),
-          child: Text(
-            rating.toString(),
-            style: context.labelSmallTextStyle!.copyWith(
-              color: context.backgroundColor,
-            ),
-          ),
-        )
-      ],
+    return Tooltip(
+      message: context.l10n.lobbyGrid_increasePosition,
+      child: FilledButton.icon(
+        onPressed: () {},
+        icon: const Icon(Boxicons.bx_chevrons_up),
+        label: Text(context.l10n.lobbyGrid_boost),
+      ),
     );
   }
 }
@@ -602,12 +559,10 @@ class _TypeAndTime extends StatelessWidget {
   const _TypeAndTime({
     // ignore: unused_element
     super.key,
-    required this.gameVariant,
-    required this.gameTime,
+    required this.game,
   });
 
-  final GameTimeLimit gameTime;
-  final GameVariant gameVariant;
+  final Game game;
 
   @override
   Widget build(BuildContext context) {
@@ -619,14 +574,19 @@ class _TypeAndTime extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           GameVariantIcon(
-            gameVariant: gameVariant,
+            variant: game.variant,
             size: 14,
             color: Colors.white,
           ),
           const Spacer6(),
           GameTimeLimitIcon(
-            gameTime: gameTime,
+            timeLimit: game.timeLimit,
           ),
+          if (game.timeLimit == GameTimeLimit.limited)
+            GameTimesShort(
+              time: game.time,
+              timeIncrement: game.timeIncrement,
+            )
         ],
       ),
     );

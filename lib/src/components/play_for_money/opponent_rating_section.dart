@@ -232,7 +232,7 @@ class _RatingRangeSlider extends HookWidget {
                 width: 50,
                 color: context.appColors.primarySwatch.shade900,
                 child: const GameSpeedIcon(
-                  gameSpeed: GameSpeed.blitz,
+                  speed: GameSpeed.blitz,
                 ),
               ),
               const Text('you'),
