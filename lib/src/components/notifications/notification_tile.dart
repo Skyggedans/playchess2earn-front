@@ -81,9 +81,13 @@ abstract class NotificationTile extends HookConsumerWidget {
                 style: context.theme.iconButtonTheme.style!.copyWith(
                   iconColor: const MaterialStatePropertyAll(Colors.white),
                 ),
-                onPressed: () => ref
-                    .read(notificationsControllerProvider.notifier)
-                    .delete(notification),
+                onPressed: () {
+                  ref
+                      .read(notificationsControllerProvider.notifier)
+                      .delete(notification);
+
+                  Navigator.of(context).pop();
+                },
               ),
             ),
         ],
@@ -191,9 +195,13 @@ class _NotificationFooter extends ConsumerWidget {
           color: context.appColors.okColor,
         ),
         label: Text(context.l10n.accept),
-        onPressed: () => ref
-            .read(notificationsControllerProvider.notifier)
-            .accept(notification),
+        onPressed: () {
+          ref
+              .read(notificationsControllerProvider.notifier)
+              .accept(notification);
+
+          Navigator.of(context).pop();
+        },
       ),
       TextButton.icon(
         icon: Icon(
@@ -201,9 +209,13 @@ class _NotificationFooter extends ConsumerWidget {
           color: context.colorSchemeError,
         ),
         label: Text(context.l10n.decline),
-        onPressed: () => ref
-            .read(notificationsControllerProvider.notifier)
-            .decline(notification),
+        onPressed: () {
+          ref
+              .read(notificationsControllerProvider.notifier)
+              .decline(notification);
+
+          Navigator.of(context).pop();
+        },
       ),
     ]);
   }

@@ -6,7 +6,7 @@ import 'package:playchess2earn/src/providers/api.dart';
 
 class NotificationsRepository {
   NotificationsRepository(this.ref) {
-    // ref.onDispose(() => _cancelToken.cancel());
+    ref.onDispose(() => _cancelToken.cancel());
   }
 
   final Ref ref;

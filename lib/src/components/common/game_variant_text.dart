@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
@@ -27,9 +26,6 @@ class GameVariantText extends StatelessWidget {
         GameVariant.racingKings => t.gameVariant_racingKings,
         GameVariant.threeCheck => t.gameVariant_threeCheck,
       },
-      style: context.bodyMediumTextStyle!.copyWith(
-        color: Colors.white,
-      ),
     );
   }
 }

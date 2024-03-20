@@ -48,19 +48,23 @@ class NotificationsCard extends ConsumerWidget {
                       context.l10n.notificationsCard_clearAll,
                       style: context.bodySmallTextStyle,
                     ),
-                    onPressed: () async => ref
-                        .read(notificationsControllerProvider.notifier)
-                        .clearAll(),
+                    onPressed: () async {
+                      ref
+                          .read(notificationsControllerProvider.notifier)
+                          .clearAll();
+
+                      Navigator.of(context).pop();
+                    },
                   ),
                 ],
               ),
             ),
             const Divider(),
             notificationsAsync.maybeWhen(
-              data: (notifications) {
-                return SingleChildScrollView(
-                  child: notifications.isNotEmpty
-                      ? Column(
+              data: (notifications) => notifications.isNotEmpty
+                  ? Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: notifications
                               .mapIndexed(
@@ -75,10 +79,10 @@ class NotificationsCard extends ConsumerWidget {
                                 ),
                               )
                               .toList(),
-                        )
-                      : _buildEmptyText(context),
-                );
-              },
+                        ),
+                      ),
+                    )
+                  : _buildEmptyText(context),
               loading: () => _buildLoading(context),
               orElse: () => _buildEmptyText(context),
             ),

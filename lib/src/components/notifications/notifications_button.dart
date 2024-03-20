@@ -28,7 +28,9 @@ class NotificationsButton extends HookConsumerWidget {
                 child: IgnorePointer(
                   child: Badge(
                     badgeContent: Text(
-                      unreadNotificationsCount.value?.toString() ?? '',
+                      (unreadNotificationsCount.value ?? 0) > 0
+                          ? unreadNotificationsCount.value.toString()
+                          : '',
                       style: context.appText.badge,
                     ),
                     badgeStyle: BadgeStyle(

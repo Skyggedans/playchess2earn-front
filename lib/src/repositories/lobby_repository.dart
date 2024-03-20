@@ -10,7 +10,7 @@ import 'package:playchess2earn/src/enums/enums.dart';
 
 class LobbyRepository {
   LobbyRepository(this.ref) {
-    // ref.onDispose(() => _cancelToken.cancel());
+    ref.onDispose(() => _cancelToken.cancel());
   }
 
   final Ref ref;
@@ -18,9 +18,37 @@ class LobbyRepository {
   final _cancelToken = CancelToken();
 
   RestClient get restClient => ref.read(restClientProvider());
-
   RestClient get restClientAuthorized =>
       ref.read(restClientProvider(authorized: true));
+
+  Future<Game> acceptGame(String id) async {
+    final response = await restClientAuthorized.acceptGame(
+      id: id,
+      cancelToken: _cancelToken,
+    );
+
+    return response.toEntity();
+  }
+
+  Future<void> cancelAllChallenges() async {
+    await restClientAuthorized.cancelAllChallenges(cancelToken: _cancelToken);
+  }
+
+  Future<void> cancelGame(String id) async {
+    await restClientAuthorized.cancelGame(
+      id: id,
+      cancelToken: _cancelToken,
+    );
+  }
+
+  Future<Game> createGame(Game game) async {
+    final response = await restClientAuthorized.createGame(
+      request: CreateGameRequest.fromEntity(game),
+      cancelToken: _cancelToken,
+    );
+
+    return response.toEntity();
+  }
 
   Future<Game> getGameById(String id) async {
     final response = await restClientAuthorized.getGameById(
@@ -60,34 +88,5 @@ class LobbyRepository {
       pageSize: -1,
       sorting: LobbySorting.awaiting,
     );
-  }
-
-  Future<Game> createGame(Game game) async {
-    final response = await restClientAuthorized.createGame(
-      request: CreateGameRequest.fromEntity(game),
-      cancelToken: _cancelToken,
-    );
-
-    return response.toEntity();
-  }
-
-  Future<Game> acceptGame(String id) async {
-    final response = await restClientAuthorized.acceptGame(
-      id: id,
-      cancelToken: _cancelToken,
-    );
-
-    return response.toEntity();
-  }
-
-  Future<void> cancelGame(String id) async {
-    await restClientAuthorized.cancelGame(
-      id: id,
-      cancelToken: _cancelToken,
-    );
-  }
-
-  Future<void> cancelAllChallenges() async {
-    await restClientAuthorized.cancelAllChallenges(cancelToken: _cancelToken);
   }
 }

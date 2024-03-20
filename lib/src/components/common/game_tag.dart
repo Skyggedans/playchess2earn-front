@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
@@ -14,34 +15,41 @@ class GameTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        GameVariantIcon(
-          variant: game.variant,
+    return Theme(
+      data: context.theme.copyWith(
+        iconTheme: context.theme.iconTheme.copyWith(
           color: Colors.grey,
         ),
-        const Spacer6(),
-        GameVariantText(
-          variant: game.variant,
+      ),
+      child: DefaultTextStyle(
+        style: context.bodyMediumTextStyle!.copyWith(
+          color: Colors.white,
         ),
-        if (game.timeLimit == GameTimeLimit.limited) ...[
-          const Spacer6(),
-          GameTimesShort(
-            time: game.time,
-            timeIncrement: game.timeIncrement,
-          ),
-        ],
-        const Spacer6(),
-        const Icon(
-          Icons.circle,
-          size: 8,
-          color: Colors.grey,
+        child: Row(
+          children: [
+            GameVariantIcon(
+              variant: game.variant,
+            ),
+            const Spacer6(),
+            GameVariantText(
+              variant: game.variant,
+            ),
+            if (game.timeLimit == GameTimeLimit.limited) ...[
+              const Spacer6(),
+              GameTimesShort(
+                time: game.time,
+                timeIncrement: game.timeIncrement,
+              ),
+            ],
+            const Spacer6(),
+            const MidDot(),
+            const Spacer6(),
+            GameBet(
+              bet: game.bet,
+            ),
+          ],
         ),
-        const Spacer6(),
-        GameBet(
-          bet: game.bet,
-        ),
-      ],
+      ),
     );
   }
 }

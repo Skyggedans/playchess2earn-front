@@ -23,7 +23,7 @@ class NotificationsController extends _$NotificationsController {
   Future<void> accept(Notification notification) async {
     final previousState = await future;
 
-    // state = const AsyncLoading();
+    state = const AsyncLoading();
 
     state = await AsyncValue.guard(
       () async {
@@ -41,7 +41,7 @@ class NotificationsController extends _$NotificationsController {
   }
 
   Future<void> clearAll() async {
-    // state = const AsyncLoading();
+    state = const AsyncLoading();
 
     state = await AsyncValue.guard(
       () async => List<Notification>.empty().lock,
@@ -51,7 +51,7 @@ class NotificationsController extends _$NotificationsController {
   Future<void> decline(Notification notification) async {
     final previousState = await future;
 
-    // state = const AsyncLoading();
+    state = const AsyncLoading();
 
     state = await AsyncValue.guard(
       () async {
@@ -65,7 +65,7 @@ class NotificationsController extends _$NotificationsController {
   Future<void> delete(Notification notification) async {
     final previousState = await future;
 
-    // state = const AsyncLoading();
+    state = const AsyncLoading();
 
     state = await AsyncValue.guard(
       () async {
@@ -88,6 +88,9 @@ class NotificationsController extends _$NotificationsController {
   @override
   Stream<IList<Notification>> build() async* {
     final authUserAsync = ref.watch(authControllerProvider);
+
+    // Keep the repository alive
+    ref.watch(notificationsRepositoryProvider);
 
     yield List<Notification>.empty().lock;
 

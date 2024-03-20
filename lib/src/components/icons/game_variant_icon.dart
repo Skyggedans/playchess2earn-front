@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 
@@ -33,8 +34,10 @@ class GameVariantIcon extends StatelessWidget {
       width: size,
       child: SvgPicture.asset(
         'assets/svg/$fileName',
-        colorFilter:
-            color != null ? ColorFilter.mode(color!, BlendMode.srcIn) : null,
+        colorFilter: ColorFilter.mode(
+          color ?? context.iconTheme.color ?? context.primaryColor,
+          BlendMode.srcIn,
+        ),
       ),
     );
   }
