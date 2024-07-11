@@ -21,6 +21,7 @@ class Game with _$Game {
     required GameVariant variant,
     required GameRating rating,
     required bool recordable,
+    String? fen,
     String? creatorNickname,
     DateTime? createdAt,
     User? creator,

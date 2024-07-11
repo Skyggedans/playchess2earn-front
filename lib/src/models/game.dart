@@ -8,8 +8,8 @@ import 'package:playchess2earn/src/models/models.dart';
 part 'game.freezed.dart';
 part 'game.g.dart';
 
-GameModel deserializeGameStateModel(Map<String, dynamic> json) =>
-    GameModel.fromJson(json);
+StompGameModel deserializeStompGameStateModel(Map<String, dynamic> json) =>
+    StompGameModel.fromJson(json);
 
 enum GameInteractionModelAction {
   OFFER,
@@ -53,21 +53,24 @@ enum GameStateModelStatus {
   copyWith: false,
   equal: false,
 )
-class MoveModel with _$MoveModel {
-  const factory MoveModel({
+class StompMoveModel with _$StompMoveModel {
+  const factory StompMoveModel({
     @JsonKey(name: 'f') String? fromSquare,
     @JsonKey(name: 't') String? toSquare,
     @JsonKey(name: 'u') String? uci,
     @JsonKey(name: 's') String? san,
     @JsonKey(name: 'p') String? promotion,
-  }) = _MoveModel;
+    @JsonKey(name: 'd') bool? isDrop,
+    @JsonKey(name: 'n') int? number,
+  }) = _StompMoveModel;
 
-  const MoveModel._();
+  const StompMoveModel._();
 
-  factory MoveModel.fromEntity(Move entity) => GameMapper().convert(entity);
+  factory StompMoveModel.fromEntity(Move entity) =>
+      GameMapper().convert(entity);
 
-  factory MoveModel.fromJson(Map<String, dynamic> json) =>
-      _$MoveModelFromJson(json);
+  factory StompMoveModel.fromJson(Map<String, dynamic> json) =>
+      _$StompMoveModelFromJson(json);
 
   Move toEntity() => GameMapper().convert(this);
 }
@@ -76,69 +79,78 @@ class MoveModel with _$MoveModel {
   copyWith: false,
   equal: false,
 )
-class GameInteractionModel with _$GameInteractionModel {
-  const factory GameInteractionModel({
-    required GameInteractionModelAction action,
-    required GameInteractionModelInteraction interaction,
-  }) = _GameInteractionModel;
+class StompGameInteractionModel with _$StompGameInteractionModel {
+  const factory StompGameInteractionModel({
+    @JsonKey(name: 'a') required GameInteractionModelAction action,
+    @JsonKey(name: 'i') required GameInteractionModelInteraction interaction,
+  }) = _StompGameInteractionModel;
 
-  const GameInteractionModel._();
+  const StompGameInteractionModel._();
 
-  factory GameInteractionModel.declineDraw() => const GameInteractionModel(
+  factory StompGameInteractionModel.declineDraw() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.CANCEL,
         interaction: GameInteractionModelInteraction.DRAW,
       );
 
-  factory GameInteractionModel.cancelGame() => const GameInteractionModel(
+  factory StompGameInteractionModel.cancelGame() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.CONFIRM,
         interaction: GameInteractionModelInteraction.CANCEL_GAME,
       );
 
-  factory GameInteractionModel.declineRematch() => const GameInteractionModel(
+  factory StompGameInteractionModel.declineRematch() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.CANCEL,
         interaction: GameInteractionModelInteraction.REMATCH,
       );
 
-  factory GameInteractionModel.declineRevertMove() =>
-      const GameInteractionModel(
+  factory StompGameInteractionModel.declineRevertMove() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.CANCEL,
         interaction: GameInteractionModelInteraction.REVERT_MOVE,
       );
 
-  factory GameInteractionModel.acceptDraw() => const GameInteractionModel(
+  factory StompGameInteractionModel.acceptDraw() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.CONFIRM,
         interaction: GameInteractionModelInteraction.DRAW,
       );
 
-  factory GameInteractionModel.acceptRematch() => const GameInteractionModel(
+  factory StompGameInteractionModel.acceptRematch() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.CONFIRM,
         interaction: GameInteractionModelInteraction.REMATCH,
       );
 
-  factory GameInteractionModel.acceptRevertMove() => const GameInteractionModel(
+  factory StompGameInteractionModel.acceptRevertMove() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.CONFIRM,
         interaction: GameInteractionModelInteraction.REVERT_MOVE,
       );
 
-  factory GameInteractionModel.fromJson(Map<String, dynamic> json) =>
-      _$GameInteractionModelFromJson(json);
+  factory StompGameInteractionModel.fromJson(Map<String, dynamic> json) =>
+      _$StompGameInteractionModelFromJson(json);
 
-  factory GameInteractionModel.giveUp() => const GameInteractionModel(
+  factory StompGameInteractionModel.giveUp() => const StompGameInteractionModel(
         action: GameInteractionModelAction.OFFER,
         interaction: GameInteractionModelInteraction.GIVE_UP,
       );
 
-  factory GameInteractionModel.offerDraw() => const GameInteractionModel(
+  factory StompGameInteractionModel.offerDraw() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.OFFER,
         interaction: GameInteractionModelInteraction.DRAW,
       );
 
-  factory GameInteractionModel.offerRematch() => const GameInteractionModel(
+  factory StompGameInteractionModel.offerRematch() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.OFFER,
         interaction: GameInteractionModelInteraction.REMATCH,
       );
 
-  factory GameInteractionModel.offerRevertMove() => const GameInteractionModel(
+  factory StompGameInteractionModel.offerRevertMove() =>
+      const StompGameInteractionModel(
         action: GameInteractionModelAction.OFFER,
         interaction: GameInteractionModelInteraction.REVERT_MOVE,
       );
@@ -150,15 +162,16 @@ class GameInteractionModel with _$GameInteractionModel {
   fromJson: true,
   toJson: false,
 )
-class GameStateModel with _$GameStateModel {
-  const factory GameStateModel({
+class StompGameStateModel with _$StompGameStateModel {
+  const factory StompGameStateModel({
     String? id,
+    @JsonKey(name: 'f') String? fen,
     @JsonKey(name: 'bp') String? blackPlayerNickname,
     @JsonKey(name: 'c') GameStateModelSide? currentSide,
     @JsonKey(name: 'tl') GameModelTimeLimit? timeLimit,
-    @JsonKey(name: 'lm') MoveModel? lastMove,
-    @JsonKey(name: 'l') GameModel? lobby,
-    @JsonKey(name: 'm') List<MoveModel>? moves,
+    @JsonKey(name: 'lm') StompMoveModel? lastMove,
+    @JsonKey(name: 'l') StompGameModel? lobby,
+    @JsonKey(name: 'm') List<StompMoveModel>? moves,
     @JsonKey(name: 'on') String? offerNickname,
     @JsonKey(name: 's') GameStateModelStatus? status,
     @JsonKey(name: 'wt') int? whitePlayerTime,
@@ -175,32 +188,32 @@ class GameStateModel with _$GameStateModel {
     @JsonKey(name: 'bs') @Default(0) int blackPlayerScore,
     @JsonKey(name: 'ws') @Default(0) int whitePlayerScore,
     @JsonKey(name: 'ro') @Default(false) bool rematchOffered,
-  }) = _GameStateModel;
+  }) = _StompGameStateModel;
 
-  const GameStateModel._();
+  const StompGameStateModel._();
 
-  factory GameStateModel.fromJson(Map<String, dynamic> json) =>
-      _$GameStateModelFromJson(json);
+  factory StompGameStateModel.fromJson(Map<String, dynamic> json) =>
+      _$StompGameStateModelFromJson(json);
 
   GameState toEntity() => GameMapper().convert(this);
 }
 
 @AutoMappr(
   [
-    MapType<GameStateModel, GameState>(
+    MapType<StompGameStateModel, GameState>(
       fields: [
         Field('lobbyGame', from: 'lobby'),
         // Field('offererNickname', from: 'offerNickname'),
         Field('receivedAt', custom: GameMapper.getReceivedAt),
       ],
     ),
-    MapType<MoveModel, Move>(
+    MapType<StompMoveModel, Move>(
       fields: [
         Field('from', from: 'fromSquare'),
         Field('to', from: 'toSquare'),
       ],
     ),
-    MapType<Move, MoveModel>(
+    MapType<Move, StompMoveModel>(
       fields: [
         Field('fromSquare', from: 'from'),
         Field('toSquare', from: 'to'),

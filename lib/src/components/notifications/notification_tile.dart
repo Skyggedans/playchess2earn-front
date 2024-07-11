@@ -181,42 +181,44 @@ class _NotificationFooter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Row(children: [
-      Text(
-        '${DateFormat.E().format(notification.createdAt)} ${DateFormat.Hm().format(notification.createdAt)}',
-        style: context.bodyMediumTextStyle!.copyWith(
-          color: Colors.grey,
+    return Row(
+      children: [
+        Text(
+          '${DateFormat.E().format(notification.createdAt)} ${DateFormat.Hm().format(notification.createdAt)}',
+          style: context.bodyMediumTextStyle!.copyWith(
+            color: Colors.grey,
+          ),
         ),
-      ),
-      const Spacer(),
-      TextButton.icon(
-        icon: Icon(
-          Icons.check,
-          color: context.appColors.okColor,
-        ),
-        label: Text(context.l10n.accept),
-        onPressed: () {
-          ref
-              .read(notificationsControllerProvider.notifier)
-              .accept(notification);
+        const Spacer(),
+        TextButton.icon(
+          icon: Icon(
+            Icons.check,
+            color: context.appColors.okColor,
+          ),
+          label: Text(context.l10n.accept),
+          onPressed: () {
+            ref
+                .read(notificationsControllerProvider.notifier)
+                .accept(notification);
 
-          Navigator.of(context).pop();
-        },
-      ),
-      TextButton.icon(
-        icon: Icon(
-          Icons.close,
-          color: context.colorSchemeError,
+            Navigator.of(context).pop();
+          },
         ),
-        label: Text(context.l10n.decline),
-        onPressed: () {
-          ref
-              .read(notificationsControllerProvider.notifier)
-              .decline(notification);
+        TextButton.icon(
+          icon: Icon(
+            Icons.close,
+            color: context.colorSchemeError,
+          ),
+          label: Text(context.l10n.decline),
+          onPressed: () {
+            ref
+                .read(notificationsControllerProvider.notifier)
+                .decline(notification);
 
-          Navigator.of(context).pop();
-        },
-      ),
-    ]);
+            Navigator.of(context).pop();
+          },
+        ),
+      ],
+    );
   }
 }

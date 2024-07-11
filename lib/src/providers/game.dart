@@ -114,7 +114,7 @@ class GameStateFeed extends _$GameStateFeed {
       (frame) {
         final gameStateModelJson =
             jsonDecode(frame.body!) as Map<String, dynamic>;
-        final gameStateModel = GameStateModel.fromJson(gameStateModelJson);
+        final gameStateModel = StompGameStateModel.fromJson(gameStateModelJson);
         final gameState = gameStateModel.toEntity();
 
         return gameState;
@@ -256,12 +256,14 @@ class GameController extends _$GameController {
     String to,
     String uci, {
     Piece? promotion,
+    bool? isDrop,
   }) async {
     _gameRepo.move(
       from,
       to,
       uci,
       promotion: promotion,
+      isDrop: isDrop,
     );
   }
 

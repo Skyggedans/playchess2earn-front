@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/repositories/repositories.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:stream_transform/stream_transform.dart';
 
 part 'lobby.g.dart';
 
@@ -23,13 +24,29 @@ Future<Game> gameById(GameByIdRef ref, String gameId) async {
 }
 
 @riverpod
-Raw<Stream<Game>> lobbyUpdates(LobbyUpdatesRef ref, String topic) {
-  final lobbyChannel = ref.watch(lobbyChannelProvider(topic));
+Raw<Stream<Game>> lobbyUpdates(LobbyUpdatesRef ref) {
+  final lobbyChannel = ref.watch(lobbyChannelProvider);
 
   return lobbyChannel.stream.map(
     (frame) {
       final gameModelJson = jsonDecode(frame.body!) as Map<String, dynamic>;
-      final gameModel = GameModel.fromJson(gameModelJson);
+      final gameModel = StompGameModel.fromJson(gameModelJson);
+      final game = gameModel.toEntity();
+
+      return game;
+    },
+  );
+}
+
+@riverpod
+Raw<Stream<Game>> lobbyFilteredUpdates(
+    LobbyFilteredUpdatesRef ref, String topic) {
+  final lobbyFilterChannel = ref.watch(lobbyFilterChannelProvider(topic));
+
+  return lobbyFilterChannel.stream.map(
+    (frame) {
+      final gameModelJson = jsonDecode(frame.body!) as Map<String, dynamic>;
+      final gameModel = StompGameModel.fromJson(gameModelJson);
       final game = gameModel.toEntity();
 
       return game;
@@ -146,16 +163,55 @@ Stream<Lobby> lobby(LobbyRef ref) async* {
 
   yield lobby;
 
-  final lobbyUpdates = ref.watch(lobbyUpdatesProvider(lobby.filteredTopic));
+  final lobbyFilteredUpdates =
+      ref.watch(lobbyFilteredUpdatesProvider(lobby.filteredTopic));
+  final lobbyUpdates = ref.watch(lobbyUpdatesProvider);
   var previousState = lobby;
 
-  await for (final update in lobbyUpdates) {
+  // await for (final update in lobbyFilteredUpdates) {
+  //   if (previousState.page.content.length < pageSize) {
+  //     final state = previousState.copyWith(
+  //       page: previousState.page.copyWith(
+  //         content: [
+  //           ...previousState.page.content,
+  //           update,
+  //         ].lock,
+  //       ),
+  //     );
+
+  //     previousState = state;
+
+  //     yield state;
+  //   } else {
+  //     final retained = previousState.page.content.retainWhere(
+  //       (game) => game.id != update.id,
+  //     );
+
+  //     if (retained.length < previousState.page.content.length) {
+  //       final state = previousState.copyWith(
+  //           page: previousState.page.copyWith(
+  //         content: [
+  //           ...retained,
+  //           update,
+  //         ].lock,
+  //       ));
+
+  //       previousState = state;
+
+  //       yield state;
+  //     }
+  //   }
+  // }
+
+  await for (final (filteredUpdate, update)
+      in lobbyFilteredUpdates.combineLatest(
+          lobbyUpdates, (filteredUpdate, update) => (filteredUpdate, update))) {
     if (previousState.page.content.length < pageSize) {
       final state = previousState.copyWith(
         page: previousState.page.copyWith(
           content: [
             ...previousState.page.content,
-            update,
+            filteredUpdate,
           ].lock,
         ),
       );
@@ -165,7 +221,7 @@ Stream<Lobby> lobby(LobbyRef ref) async* {
       yield state;
     } else {
       final retained = previousState.page.content.retainWhere(
-        (game) => game.id != update.id,
+        (game) => game.id != filteredUpdate.id,
       );
 
       if (retained.length < previousState.page.content.length) {
@@ -173,7 +229,7 @@ Stream<Lobby> lobby(LobbyRef ref) async* {
             page: previousState.page.copyWith(
           content: [
             ...retained,
-            update,
+            filteredUpdate,
           ].lock,
         ));
 

@@ -2,8 +2,8 @@ enum LobbySorting {
   creator('creatorNickname'),
   reputation('reputation'),
   awaiting('createdAt'),
-  mode('mode'),
-  recordable('recordMode'),
+  type('type'),
+  recordable('recordable'),
   bet('bet');
 
   const LobbySorting(this.field);

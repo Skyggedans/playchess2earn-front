@@ -18,5 +18,5 @@ class Notification with _$Notification {
     User? toUser,
     Game? lobbyGame,
     bool? read,
-  }) = _User;
+  }) = _Notification;
 }

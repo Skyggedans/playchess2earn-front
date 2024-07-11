@@ -77,16 +77,16 @@ final darkTheme = ThemeData(
   ),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ButtonStyle(
-      iconSize: const MaterialStatePropertyAll<double>(18),
-      shape: MaterialStatePropertyAll(
+      iconSize: const WidgetStatePropertyAll<double>(18),
+      shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
         ),
       ),
-      mouseCursor: const MaterialStatePropertyAll(SystemMouseCursors.click),
-      foregroundColor: MaterialStatePropertyAll(_backgroundSwatch),
-      backgroundColor: MaterialStateProperty.resolveWith((states) {
-        if (states.contains(MaterialState.hovered)) {
+      mouseCursor: const WidgetStatePropertyAll(SystemMouseCursors.click),
+      foregroundColor: WidgetStatePropertyAll(_backgroundSwatch),
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.hovered)) {
           return _primarySwatch.shade700;
         }
 
@@ -96,16 +96,16 @@ final darkTheme = ThemeData(
   ),
   filledButtonTheme: FilledButtonThemeData(
     style: ButtonStyle(
-      iconSize: const MaterialStatePropertyAll<double>(18),
-      shape: MaterialStatePropertyAll(
+      iconSize: const WidgetStatePropertyAll<double>(18),
+      shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
         ),
       ),
-      mouseCursor: const MaterialStatePropertyAll(SystemMouseCursors.click),
-      foregroundColor: MaterialStatePropertyAll(_backgroundSwatch),
-      backgroundColor: MaterialStateProperty.resolveWith((states) {
-        if (states.contains(MaterialState.hovered)) {
+      mouseCursor: const WidgetStatePropertyAll(SystemMouseCursors.click),
+      foregroundColor: WidgetStatePropertyAll(_backgroundSwatch),
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.hovered)) {
           return _primarySwatch.shade900;
         }
 
@@ -115,11 +115,11 @@ final darkTheme = ThemeData(
   ),
   iconButtonTheme: const IconButtonThemeData(
     style: ButtonStyle(
-      backgroundColor: MaterialStatePropertyAll(Colors.transparent),
-      overlayColor: MaterialStatePropertyAll(Colors.transparent),
-      surfaceTintColor: MaterialStatePropertyAll(Colors.transparent),
-      foregroundColor: MaterialStatePropertyAll(_primaryColor),
-      mouseCursor: MaterialStatePropertyAll(SystemMouseCursors.click),
+      backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+      overlayColor: WidgetStatePropertyAll(Colors.transparent),
+      surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+      foregroundColor: WidgetStatePropertyAll(_primaryColor),
+      mouseCursor: WidgetStatePropertyAll(SystemMouseCursors.click),
     ),
   ),
   iconTheme: IconThemeData(
@@ -184,8 +184,7 @@ final darkTheme = ThemeData(
   ),
   popupMenuTheme: PopupMenuThemeData(
     color: Colors.transparent,
-    labelTextStyle:
-        MaterialStatePropertyAll(TextStyle(color: _backgroundSwatch)),
+    labelTextStyle: WidgetStatePropertyAll(TextStyle(color: _backgroundSwatch)),
     surfaceTintColor: _backgroundSwatch,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(14),
@@ -193,19 +192,17 @@ final darkTheme = ThemeData(
   ),
   segmentedButtonTheme: SegmentedButtonThemeData(
     style: ButtonStyle(
-      backgroundColor: MaterialStatePropertyAll(_primarySwatch),
-      shape: const MaterialStatePropertyAll(
+      backgroundColor: WidgetStatePropertyAll(_primarySwatch),
+      shape: const WidgetStatePropertyAll(
         StadiumBorder(),
       ),
-      side: MaterialStateProperty.resolveWith((Set<MaterialState> states) {
-        if (states.contains(MaterialState.disabled)) {
+      side: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.disabled)) {
           return const BorderSide(color: Colors.red);
         }
         return null;
       }),
-      maximumSize: const MaterialStatePropertyAll(
-        Size(10, 10),
-      ),
+      maximumSize: const WidgetStatePropertyAll(Size(10, 10)),
     ),
   ),
   sliderTheme: SliderThemeData(
@@ -226,24 +223,24 @@ final darkTheme = ThemeData(
     ),
   ),
   switchTheme: SwitchThemeData(
-    thumbColor: MaterialStateProperty.resolveWith((states) {
-      if (states.contains(MaterialState.disabled)) {
+    thumbColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) {
         return _primarySwatch.shade700;
       } else {
         return _primarySwatch;
       }
     }),
-    trackOutlineColor: MaterialStatePropertyAll(_primarySwatch.shade400),
-    trackOutlineWidth: const MaterialStatePropertyAll(2),
+    trackOutlineColor: WidgetStatePropertyAll(_primarySwatch.shade400),
+    trackOutlineWidth: const WidgetStatePropertyAll(2),
   ),
   textButtonTheme: TextButtonThemeData(
     style: ButtonStyle(
-      iconSize: const MaterialStatePropertyAll(16),
-      backgroundColor: const MaterialStatePropertyAll(Colors.transparent),
-      overlayColor: const MaterialStatePropertyAll(Colors.transparent),
-      mouseCursor: const MaterialStatePropertyAll(SystemMouseCursors.click),
-      foregroundColor: MaterialStateProperty.resolveWith((states) {
-        if (states.contains(MaterialState.hovered)) {
+      iconSize: const WidgetStatePropertyAll(16),
+      backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      mouseCursor: const WidgetStatePropertyAll(SystemMouseCursors.click),
+      foregroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.hovered)) {
           return _primarySwatch.shade900;
         }
 

@@ -9,7 +9,7 @@ class RedirectInterceptor extends Interceptor {
   static const _exceptions = ['/auth/login'];
 
   @override
-  Future onRequest(
+  Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {

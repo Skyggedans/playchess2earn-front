@@ -26,7 +26,7 @@ class GameRepository {
       ref.read(gameStateChannelProvider(gameId));
 
   void abort() {
-    final interactionModel = GameInteractionModel.cancelGame();
+    final interactionModel = StompGameInteractionModel.cancelGame();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -38,7 +38,7 @@ class GameRepository {
   }
 
   void declineDraw() {
-    final interactionModel = GameInteractionModel.declineDraw();
+    final interactionModel = StompGameInteractionModel.declineDraw();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -50,7 +50,7 @@ class GameRepository {
   }
 
   void declineRematch() {
-    final interactionModel = GameInteractionModel.declineRematch();
+    final interactionModel = StompGameInteractionModel.declineRematch();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -62,7 +62,7 @@ class GameRepository {
   }
 
   void declineRevertMove() {
-    final interactionModel = GameInteractionModel.declineRevertMove();
+    final interactionModel = StompGameInteractionModel.declineRevertMove();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -74,7 +74,7 @@ class GameRepository {
   }
 
   void acceptDraw() {
-    final interactionModel = GameInteractionModel.acceptDraw();
+    final interactionModel = StompGameInteractionModel.acceptDraw();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -86,7 +86,7 @@ class GameRepository {
   }
 
   void acceptRematch() {
-    final interactionModel = GameInteractionModel.acceptRematch();
+    final interactionModel = StompGameInteractionModel.acceptRematch();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -98,7 +98,7 @@ class GameRepository {
   }
 
   void acceptRevertMove() {
-    final interactionModel = GameInteractionModel.acceptRevertMove();
+    final interactionModel = StompGameInteractionModel.acceptRevertMove();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -110,7 +110,7 @@ class GameRepository {
   }
 
   void giveUp() {
-    final interactionModel = GameInteractionModel.giveUp();
+    final interactionModel = StompGameInteractionModel.giveUp();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -127,13 +127,15 @@ class GameRepository {
     String uci, {
     String? san,
     Piece? promotion,
+    bool? isDrop,
   }) {
-    final moveModel = MoveModel(
+    final moveModel = StompMoveModel(
       fromSquare: from,
       toSquare: to,
       uci: uci,
       san: san,
       promotion: promotion?.symbol,
+      isDrop: isDrop,
     );
 
     final moveModelJson = moveModel.toJson();
@@ -147,7 +149,7 @@ class GameRepository {
   }
 
   void offerDraw() {
-    final interactionModel = GameInteractionModel.offerDraw();
+    final interactionModel = StompGameInteractionModel.offerDraw();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -159,7 +161,7 @@ class GameRepository {
   }
 
   void offerRematch() {
-    final interactionModel = GameInteractionModel.offerRematch();
+    final interactionModel = StompGameInteractionModel.offerRematch();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -171,7 +173,7 @@ class GameRepository {
   }
 
   void offerRevertMove() {
-    final interactionModel = GameInteractionModel.offerRevertMove();
+    final interactionModel = StompGameInteractionModel.offerRevertMove();
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
@@ -183,7 +185,7 @@ class GameRepository {
   }
 
   void sendMove(Move move) {
-    final moveModel = MoveModel.fromEntity(move);
+    final moveModel = StompMoveModel.fromEntity(move);
     final moveModelJson = moveModel.toJson();
 
     _gameMoveChannel.sink.add((

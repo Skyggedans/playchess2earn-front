@@ -64,7 +64,7 @@ class PopUpMenu<I> extends HookWidget {
         ),
         menuItemStyleData: MenuItemStyleData(
           height: 30,
-          overlayColor: MaterialStatePropertyAll(context.primaryColor),
+          overlayColor: WidgetStatePropertyAll(context.primaryColor),
           selectedMenuItemBuilder: (context, child) => DefaultTextStyle(
             style: context.bodyMediumTextStyle!.copyWith(
               color: context.primaryColor,

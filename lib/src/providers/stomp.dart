@@ -53,7 +53,17 @@ ChanneledStompClient channeledStompClient(
 }
 
 @riverpod
-StompClientChannel lobbyChannel(LobbyChannelRef ref, String topic) {
+StompClientChannel lobbyChannel(LobbyChannelRef ref) {
+  final client = ref.watch(channeledStompClientProvider(authorized: true));
+  final channel = client.getChannelFor('/topic/lobby');
+
+  ref.onDispose(() => channel.sink.close());
+
+  return channel;
+}
+
+@riverpod
+StompClientChannel lobbyFilterChannel(LobbyFilterChannelRef ref, String topic) {
   final client = ref.watch(channeledStompClientProvider(authorized: true));
   final channel = client.getChannelFor(topic);
 
@@ -96,6 +106,16 @@ StompClientChannel gameErrorChannel(GameErrorChannelRef ref, String id) {
 StompClientChannel notificationsChannel(NotificationsChannelRef ref, int id) {
   final client = ref.watch(channeledStompClientProvider(authorized: true));
   final channel = client.getChannelFor('/topic/notifications/$id');
+
+  ref.onDispose(() => channel.sink.close());
+
+  return channel;
+}
+
+@riverpod
+StompClientChannel runningGamesChannel(RunningGamesChannelRef ref, int id) {
+  final client = ref.watch(channeledStompClientProvider(authorized: true));
+  final channel = client.getChannelFor('/topic/running/$id');
 
   ref.onDispose(() => channel.sink.close());
 

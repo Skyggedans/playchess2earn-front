@@ -19,6 +19,8 @@ class MainScaffold extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final currentLocation = router.routerDelegate.currentConfiguration.uri.path;
+    final authUser = ref.watch(authControllerProvider);
+    final isLoggedIn = authUser.value != null;
 
     return Scaffold(
       appBar: AppBar(
@@ -34,14 +36,17 @@ class MainScaffold extends ConsumerWidget {
           ),
         ),
         toolbarHeight: 40,
-        actions: const [
-          MainMenu(),
-          SizedBox(
+        actions: [
+          const MainMenu(),
+          const SizedBox(
             width: 100,
           ),
-          MainIcons(),
-          UserAccountButton(),
-          Spacer10(),
+          if (isLoggedIn) ...[
+            const MainIcons(),
+            const Spacer10(),
+          ],
+          const UserAccountButton(),
+          const Spacer10(),
         ],
       ),
       body: Container(
@@ -80,8 +85,8 @@ class _BackButton extends ConsumerWidget {
     return IconButtonTheme(
       data: IconButtonThemeData(
         style: context.theme.iconButtonTheme.style!.copyWith(
-          overlayColor: const MaterialStatePropertyAll(Colors.transparent),
-          iconSize: const MaterialStatePropertyAll(16),
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          iconSize: const WidgetStatePropertyAll(16),
         ),
       ),
       child: IconButton(

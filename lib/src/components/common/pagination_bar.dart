@@ -1,6 +1,5 @@
 import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
 
 class PaginationBar extends StatelessWidget {

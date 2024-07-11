@@ -10,7 +10,7 @@ part 'talker.g.dart';
 Talker talker(TalkerRef ref) {
   final talker = Talker(
     settings: TalkerSettings(
-      enabled: true,
+      enabled: kDebugMode,
       useHistory: true,
       maxHistoryItems: 100,
       useConsoleLogs: true,

@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,8 +18,9 @@ class NotificationsCard extends ConsumerWidget {
     final notificationsAsync = ref.watch(notificationsControllerProvider);
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(
-        maxHeight: 500,
+      constraints: BoxConstraints(
+        minHeight: 100,
+        maxHeight: MediaQuery.of(context).size.height - 100,
         maxWidth: 400,
       ),
       child: Card(
@@ -62,23 +62,16 @@ class NotificationsCard extends ConsumerWidget {
             const Divider(),
             notificationsAsync.maybeWhen(
               data: (notifications) => notifications.isNotEmpty
-                  ? Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: notifications
-                              .mapIndexed(
-                                (index, notification) =>
-                                    NotificationTile.create(
-                                  notification: notification,
-                                  color: index % 2 == 0
-                                      ? context
-                                          .appColors.backgroundSwatch.shade700
-                                      : context
-                                          .appColors.backgroundSwatch.shade800,
-                                ),
-                              )
-                              .toList(),
+                  ? Flexible(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: notifications.length,
+                        itemBuilder: (context, index) =>
+                            NotificationTile.create(
+                          notification: notifications[index],
+                          color: index % 2 == 0
+                              ? context.appColors.backgroundSwatch.shade700
+                              : context.appColors.backgroundSwatch.shade800,
                         ),
                       ),
                     )

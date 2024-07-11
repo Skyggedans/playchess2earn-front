@@ -5,6 +5,7 @@ export 'cookies.dart';
 export 'currencies.dart';
 export 'game.dart';
 export 'lobby.dart';
+export 'running_games.dart';
 export 'notifications.dart';
 export 'router.dart';
 export 'stomp.dart';

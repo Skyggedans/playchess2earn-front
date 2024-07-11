@@ -107,7 +107,7 @@ class NotificationsController extends _$NotificationsController {
               final notifications = notificationsJson
                   .map((notificationJson) {
                     final notificationModel =
-                        NotificationModel.fromJson(notificationJson);
+                        StompNotificationModel.fromJson(notificationJson);
                     final notification = notificationModel.toEntity();
 
                     return notification;

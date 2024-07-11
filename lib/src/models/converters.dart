@@ -42,11 +42,13 @@ const converters = [
       notificationModelTypeToNotificationType),
   TypeConverter<User, UserModel>(userToUserModel),
   TypeConverter<UserModel, User>(userModelToUser),
+  TypeConverter<StompUserModel, User>(stompUserModelToUser),
   TypeConverter<Game, GameModel>(gameToGameModel),
   TypeConverter<PageModel<GameModel>, Page<Game, LobbySorting>>(
       pageModelWithGameModelToPageWithGameAndLobbySorting),
   TypeConverter<GameModel, Game>(gameModelToGame),
-  TypeConverter<GameStateModel, GameState>(gameStateModelToGameState),
+  TypeConverter<StompGameModel, Game>(stompGameModelToGame),
+  TypeConverter<StompGameStateModel, GameState>(gameStateModelToGameState),
 ];
 
 int doubleToInt(double source) => source.truncate();
@@ -213,9 +215,13 @@ NotificationType notificationModelTypeToNotificationType(
 
 User userModelToUser(UserModel source) => source.toEntity();
 
+User stompUserModelToUser(StompUserModel source) => source.toEntity();
+
 UserModel userToUserModel(User source) => UserModel.fromEntity(source);
 
 Game gameModelToGame(GameModel source) => source.toEntity();
+
+Game stompGameModelToGame(StompGameModel source) => source.toEntity();
 
 GameModel gameToGameModel(Game source) => GameModel.fromEntity(source);
 
@@ -223,7 +229,8 @@ Page<Game, LobbySorting> pageModelWithGameModelToPageWithGameAndLobbySorting(
         PageModel<GameModel> source) =>
     _pageModelToPage(source);
 
-GameState gameStateModelToGameState(GameStateModel source) => source.toEntity();
+GameState gameStateModelToGameState(StompGameStateModel source) =>
+    source.toEntity();
 
 Page<E, S> _pageModelToPage<T, E, S>(PageModel<T> source) =>
     source.toEntity<E, S>();

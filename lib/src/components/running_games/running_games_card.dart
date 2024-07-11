@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:playchess2earn/src/components/running_games/running_games.dart';
+import 'package:playchess2earn/src/providers/providers.dart';
+import 'package:playchess2earn/src/utils/extensions.dart';
+
+class RunningGamesCard extends ConsumerWidget {
+  const RunningGamesCard({
+    super.key,
+    required this.userId,
+  });
+
+  final int userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final runningGamesAsync = ref.watch(runningGamesProvider);
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: 100,
+        maxHeight: MediaQuery.of(context).size.height - 100,
+        maxWidth: 400,
+      ),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        color: context.appColors.backgroundSwatch.shade600,
+        elevation: 6,
+        shadowColor: Colors.black,
+        child: runningGamesAsync.maybeWhen(
+          data: (gameStates) {
+            return gameStates.isNotEmpty
+                ? Align(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: gameStates.length,
+                      itemBuilder: (context, index) => RunningGameTile(
+                        gameState: gameStates[index],
+                        color: index % 2 == 0
+                            ? context.appColors.backgroundSwatch.shade700
+                            : context.appColors.backgroundSwatch.shade800,
+                      ),
+                    ),
+                  )
+                : _buildEmptyText(context);
+          },
+          loading: () => _buildLoading(context),
+          orElse: () => _buildEmptyText(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoading(BuildContext context) {
+    return const SizedBox(
+      height: 100,
+      child: Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
+
+  Widget _buildEmptyText(BuildContext context) {
+    return SizedBox(
+      height: 100,
+      child: Center(
+        child: Text(
+          context.l10n.notificationsCard_empty,
+          style: context.bodyMediumTextStyle!.copyWith(
+            color: Colors.grey,
+          ),
+        ),
+      ),
+    );
+  }
+}

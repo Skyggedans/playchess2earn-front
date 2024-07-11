@@ -16,6 +16,9 @@
     "balanceCard_frozenComment": "Money is frozen pending consideration of the complaint",
     "black": "black",
     "cancel": "Cancel",
+    "chat_empty": "No messages yet",
+    "chat_startTyping": "Start typing...",
+    "chat_wishAGoodGame": "Widh a good game to your opponent",
     "checkmate": "Checkmate",
     "decline": "Decline",
     "draw": "Draw",
@@ -106,6 +109,7 @@
     "rematch": "Rematch",
     "rematchOffered": "Your opponent wants to play a new game with you",
     "rematchOfferSent": "Rematch offer sent",
+    "runningGameTile_madeMove": "Made a move",
     "seconds": "{count} sec",
     "@seconds": {
         "placeholders": {

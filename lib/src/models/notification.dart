@@ -9,8 +9,9 @@ import 'package:playchess2earn/src/models/notification.auto_mappr.dart';
 part 'notification.freezed.dart';
 part 'notification.g.dart';
 
-NotificationModel deserializeNotificationModel(Map<String, dynamic> json) =>
-    NotificationModel.fromJson(json);
+StompNotificationModel deserializeStompNotificationModel(
+        Map<String, dynamic> json) =>
+    StompNotificationModel.fromJson(json);
 
 enum NotificationModelType {
   INVITE_TO_GAME,
@@ -21,32 +22,32 @@ enum NotificationModelType {
   copyWith: false,
   equal: false,
 )
-class NotificationModel with _$NotificationModel {
-  const factory NotificationModel({
+class StompNotificationModel with _$StompNotificationModel {
+  const factory StompNotificationModel({
     required int id,
     @JsonKey(name: 't') required NotificationModelType type,
     @JsonKey(name: 'ca') required String createdAt,
     @JsonKey(name: 'm') String? message,
-    @JsonKey(name: 'l') GameModel? lobbyGame,
-    @JsonKey(name: 'fu') UserModel? fromUser,
-    @JsonKey(name: 'tu') UserModel? toUser,
+    @JsonKey(name: 'l') StompGameModel? lobbyGame,
+    @JsonKey(name: 'fu') StompUserModel? fromUser,
+    @JsonKey(name: 'tu') StompUserModel? toUser,
     @JsonKey(name: 'r') bool? read,
-  }) = _NotificationModel;
+  }) = _StompNotificationModel;
 
-  const NotificationModel._();
+  const StompNotificationModel._();
 
-  factory NotificationModel.fromEntity(Notification entity) =>
+  factory StompNotificationModel.fromEntity(Notification entity) =>
       NotificationMapper().convert(entity);
 
-  factory NotificationModel.fromJson(Map<String, dynamic> json) =>
-      _$NotificationModelFromJson(json);
+  factory StompNotificationModel.fromJson(Map<String, dynamic> json) =>
+      _$StompNotificationModelFromJson(json);
 
   Notification toEntity() => NotificationMapper().convert(this);
 }
 
 @AutoMappr(
   [
-    MapType<NotificationModel, Notification>(),
+    MapType<StompNotificationModel, Notification>(),
   ],
   converters: converters,
 )

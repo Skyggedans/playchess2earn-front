@@ -149,7 +149,7 @@ class _NavigationBar extends HookConsumerWidget {
         LobbySorting.creator => context.l10n.lobbyGrid_playerColumn,
         LobbySorting.reputation => context.l10n.lobbyGrid_reputationColumn,
         LobbySorting.awaiting => context.l10n.lobbyGrid_awaitingColumn,
-        LobbySorting.mode => context.l10n.lobbyGrid_modeColumn,
+        LobbySorting.type => context.l10n.lobbyGrid_modeColumn,
         LobbySorting.recordable => context.l10n.lobbyGrid_recordableColumn,
         LobbySorting.bet => context.l10n.lobbyGrid_betColumn,
       };
@@ -169,7 +169,7 @@ class _SortingMenu extends HookWidget {
         LobbySorting.creator => context.l10n.lobbyGrid_playerColumn,
         LobbySorting.reputation => context.l10n.lobbyGrid_reputationColumn,
         LobbySorting.awaiting => context.l10n.lobbyGrid_awaitingColumn,
-        LobbySorting.mode => context.l10n.lobbyGrid_modeColumn,
+        LobbySorting.type => context.l10n.lobbyGrid_modeColumn,
         LobbySorting.recordable => context.l10n.lobbyGrid_recordableColumn,
         LobbySorting.bet => context.l10n.lobbyGrid_betColumn,
       };

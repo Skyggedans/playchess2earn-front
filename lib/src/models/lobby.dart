@@ -24,6 +24,9 @@ LobbyResponse deserializeLobbyResponse(Map<String, dynamic> json) =>
 GameModel deserializeGameModel(Map<String, dynamic> json) =>
     GameModel.fromJson(json);
 
+StompGameModel deserializeStompGameModel(Map<String, dynamic> json) =>
+    StompGameModel.fromJson(json);
+
 List<GameModel> deserializeGameModelList(List<Map<String, dynamic>> json) =>
     json.map((modelJson) => deserializeGameModel(modelJson)).toList();
 
@@ -85,6 +88,48 @@ class LobbyResponse with _$LobbyResponse {
 class GameModel with _$GameModel {
   const factory GameModel({
     required String id,
+    required double bet,
+    required GameModelSide side,
+    required GameModelVariant variant,
+    required GameModelTimeLimit timeLimit,
+    required GameModelType type,
+    @Default(GameModelRating.CASUAL) GameModelRating rating,
+    required String createdAt,
+    @Default(0) int time,
+    @Default(0) int timeIncrement,
+    @Default(false) bool recordable,
+    @Default(0) double? commission,
+    UserModel? creator,
+    double? ratingRangeMin,
+    double? ratingRangeMax,
+    String? creatorNickname,
+    String? acceptedNickname,
+    UserModel? whitePlayer,
+    UserModel? blackPlayer,
+    bool? whitePlayerOnline,
+    bool? blackPlayerOnline,
+    String? nicknameToChallenge,
+    GameModelStatus? status,
+    int? position,
+  }) = _GameModel;
+
+  const GameModel._();
+
+  factory GameModel.fromEntity(Game entity) => LobbyMapper().convert(entity);
+
+  factory GameModel.fromJson(Map<String, dynamic> json) =>
+      _$GameModelFromJson(json);
+
+  Game toEntity() => LobbyMapper().convert(this);
+}
+
+@Freezed(
+  copyWith: false,
+  equal: false,
+)
+class StompGameModel with _$StompGameModel {
+  const factory StompGameModel({
+    required String id,
     @JsonKey(name: 'b') required double bet,
     @JsonKey(name: 's') required GameModelSide side,
     @JsonKey(name: 'v') required GameModelVariant variant,
@@ -98,26 +143,27 @@ class GameModel with _$GameModel {
     @JsonKey(name: 'ti') @Default(0) int timeIncrement,
     @JsonKey(name: 'r') @Default(false) bool recordable,
     @JsonKey(name: 'c') @Default(0) double? commission,
-    @JsonKey(name: 'cr') UserModel? creator,
+    @JsonKey(name: 'cr') StompUserModel? creator,
     @JsonKey(name: 'mi') double? ratingRangeMin,
     @JsonKey(name: 'ma') double? ratingRangeMax,
     @JsonKey(name: 'cn') String? creatorNickname,
     @JsonKey(name: 'ac') String? acceptedNickname,
-    @JsonKey(name: 'wp') UserModel? whitePlayer,
-    @JsonKey(name: 'bp') UserModel? blackPlayer,
+    @JsonKey(name: 'wp') StompUserModel? whitePlayer,
+    @JsonKey(name: 'bp') StompUserModel? blackPlayer,
     @JsonKey(name: 'wo') bool? whitePlayerOnline,
     @JsonKey(name: 'bo') bool? blackPlayerOnline,
     @JsonKey(name: 'nc') String? nicknameToChallenge,
     @JsonKey(name: 'st') GameModelStatus? status,
     int? position,
-  }) = _GameModel;
+  }) = _StompGameModel;
 
-  const GameModel._();
+  const StompGameModel._();
 
-  factory GameModel.fromEntity(Game entity) => LobbyMapper().convert(entity);
+  factory StompGameModel.fromEntity(Game entity) =>
+      LobbyMapper().convert(entity);
 
-  factory GameModel.fromJson(Map<String, dynamic> json) =>
-      _$GameModelFromJson(json);
+  factory StompGameModel.fromJson(Map<String, dynamic> json) =>
+      _$StompGameModelFromJson(json);
 
   Game toEntity() => LobbyMapper().convert(this);
 }
@@ -168,6 +214,12 @@ class SetCommissionRequest with _$SetCommissionRequest {
 @AutoMappr(
   [
     MapType<GameModel, Game>(
+      fields: [
+        Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
+        Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
+      ],
+    ),
+    MapType<StompGameModel, Game>(
       fields: [
         Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
         Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
