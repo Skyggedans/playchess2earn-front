@@ -18,7 +18,7 @@ class GameVariantText extends StatelessWidget {
       switch (variant) {
         GameVariant.antiChess => t.gameVariant_antiChess,
         GameVariant.atomic => t.gameVariant_atomic,
-        GameVariant.chess360 => t.gameVariant_chess360,
+        GameVariant.chess960 => t.gameVariant_chess960,
         GameVariant.classic => t.gameVariant_classic,
         GameVariant.crazyHouse => t.gameVariant_crazyHouse,
         GameVariant.horde => t.gameVariant_horde,

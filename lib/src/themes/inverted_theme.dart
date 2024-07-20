@@ -26,20 +26,20 @@ class InvertedTheme extends StatelessWidget {
           inactiveTrackColor: context.theme.appColors.activeToggleColor,
         ),
         switchTheme: context.theme.switchTheme.copyWith(
-          thumbColor: MaterialStateProperty.resolveWith((states) {
-            if (states.contains(MaterialState.disabled)) {
+          thumbColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
               return context.theme.colorScheme.background;
             } else {
               return context.theme.colorScheme.background;
             }
           }),
           trackOutlineColor:
-              MaterialStatePropertyAll(context.theme.colorScheme.background),
+              WidgetStatePropertyAll(context.theme.colorScheme.background),
         ),
         textButtonTheme: TextButtonThemeData(
           style: context.theme.textButtonTheme.style!.copyWith(
             foregroundColor:
-                MaterialStatePropertyAll(context.theme.colorScheme.background),
+                WidgetStatePropertyAll(context.theme.colorScheme.background),
           ),
         ),
         textTheme: context.textTheme.copyWith(

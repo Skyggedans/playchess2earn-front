@@ -1,7 +1,7 @@
 enum GameVariant {
   antiChess,
   atomic,
-  chess360,
+  chess960,
   classic,
   crazyHouse,
   horde,

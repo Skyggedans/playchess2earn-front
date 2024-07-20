@@ -18,9 +18,9 @@ class InvertedButtonTheme extends StatelessWidget {
       data: context.theme.copyWith(
         filledButtonTheme: FilledButtonThemeData(
           style: context.theme.filledButtonTheme.style!.copyWith(
-            foregroundColor: MaterialStatePropertyAll(context.primaryColor),
-            backgroundColor: MaterialStateProperty.resolveWith((states) {
-              if (states.contains(MaterialState.hovered)) {
+            foregroundColor: WidgetStatePropertyAll(context.primaryColor),
+            backgroundColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.hovered)) {
                 return context.appColors.backgroundSwatch.shade900;
               }
 

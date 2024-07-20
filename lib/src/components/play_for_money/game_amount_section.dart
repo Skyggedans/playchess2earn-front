@@ -88,9 +88,9 @@ class GameAmountSection extends HookWidget {
           FilledButtonTheme(
             data: FilledButtonThemeData(
               style: context.theme.filledButtonTheme.style!.copyWith(
-                iconColor: MaterialStatePropertyAll(context.backgroundColor),
-                backgroundColor: MaterialStateProperty.resolveWith((states) =>
-                    states.contains(MaterialState.hovered)
+                iconColor: WidgetStatePropertyAll(context.backgroundColor),
+                backgroundColor: WidgetStateProperty.resolveWith((states) =>
+                    states.contains(WidgetState.hovered)
                         ? context.appColors.activeToggleColor
                         : context.appColors.primarySwatch.shade700),
               ),

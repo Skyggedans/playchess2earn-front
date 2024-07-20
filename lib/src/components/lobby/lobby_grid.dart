@@ -82,10 +82,9 @@ class _NavigationBar extends HookConsumerWidget {
             onPressed: () {},
             icon: const Icon(Icons.search),
             style: ButtonStyle(
-              backgroundColor:
-                  const MaterialStatePropertyAll(Colors.transparent),
-              iconColor: MaterialStatePropertyAll(context.primaryColor),
-              iconSize: const MaterialStatePropertyAll(26),
+              backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+              iconColor: WidgetStatePropertyAll(context.primaryColor),
+              iconSize: const WidgetStatePropertyAll(26),
             ),
           ),
           const SizedBox(
@@ -241,7 +240,7 @@ class _SortingMenu extends HookWidget {
         ),
         menuItemStyleData: MenuItemStyleData(
           height: 30,
-          overlayColor: MaterialStatePropertyAll(context.primaryColor),
+          overlayColor: WidgetStatePropertyAll(context.primaryColor),
           selectedMenuItemBuilder: (context, child) => DefaultTextStyle(
             style: context.bodyMediumTextStyle!.copyWith(
               color: context.primaryColor,
@@ -271,7 +270,7 @@ class _Table extends StatelessWidget {
     final rows = data
         .mapIndexed(
           (index, game) => DataRow(
-            color: MaterialStatePropertyAll(
+            color: WidgetStatePropertyAll(
               index.isEven
                   ? context.appColors.evenRowColor
                   : context.appColors.oddRowColor,
@@ -427,7 +426,7 @@ class _BetButton extends ConsumerWidget {
             await ref.read(lobbyControllerProvider.notifier).acceptGame(gameId);
           },
           style: const ButtonStyle(
-            backgroundColor: MaterialStatePropertyAll(Colors.transparent),
+            backgroundColor: WidgetStatePropertyAll(Colors.transparent),
           ),
           icon: const Icon(
             Boxicons.bx_dollar_circle,

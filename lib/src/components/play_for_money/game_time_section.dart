@@ -171,17 +171,17 @@ class GameTimeSection extends HookWidget {
             FilledButtonTheme(
               data: FilledButtonThemeData(
                 style: context.theme.filledButtonTheme.style!.copyWith(
-                  padding: const MaterialStatePropertyAll(
+                  padding: const WidgetStatePropertyAll(
                     EdgeInsets.only(
                       left: 6,
                       right: 6,
                     ),
                   ),
-                  shape: const MaterialStatePropertyAll(
+                  shape: const WidgetStatePropertyAll(
                     StadiumBorder(),
                   ),
-                  backgroundColor: MaterialStateProperty.resolveWith((states) {
-                    if (states.contains(MaterialState.hovered)) {
+                  backgroundColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.hovered)) {
                       return context.appColors.activeToggleColor;
                     }
 

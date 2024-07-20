@@ -79,7 +79,7 @@ abstract class NotificationTile extends HookConsumerWidget {
               child: IconButton(
                 icon: const Icon(Icons.close),
                 style: context.theme.iconButtonTheme.style!.copyWith(
-                  iconColor: const MaterialStatePropertyAll(Colors.white),
+                  iconColor: const WidgetStatePropertyAll(Colors.white),
                 ),
                 onPressed: () {
                   ref

@@ -52,7 +52,7 @@ final darkTheme = ThemeData(
   ),
   chipTheme: ChipThemeData(
     backgroundColor: _primarySwatch.shade200,
-    // color: MaterialStatePropertyAll(backgroundSwatch.shade500),
+    // color: WidgetStatePropertyAll(backgroundSwatch.shade500),
     shape: const StadiumBorder(),
     labelStyle: TextStyle(color: _backgroundSwatch),
   ),

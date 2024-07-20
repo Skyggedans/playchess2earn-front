@@ -56,10 +56,10 @@ class BetAndStartGameSection extends HookConsumerWidget {
                   ? () => _handleStartGame(ref, isInProgress)
                   : null,
               style: context.theme.filledButtonTheme.style!.copyWith(
-                backgroundColor: MaterialStatePropertyAll(
+                backgroundColor: WidgetStatePropertyAll(
                   context.appColors.backgroundSwatch.shade700,
                 ),
-                foregroundColor: const MaterialStatePropertyAll(Colors.white),
+                foregroundColor: const WidgetStatePropertyAll(Colors.white),
               ),
               child: !isInProgress.value
                   ? Text(context.l10n.randomPlayCard_startBattle)

@@ -81,7 +81,7 @@ class GameInfoCard extends StatelessWidget {
       switch (gameVariant) {
         GameVariant.antiChess => context.l10n.gameVariant_antiChess,
         GameVariant.atomic => context.l10n.gameVariant_atomic,
-        GameVariant.chess360 => context.l10n.gameVariant_chess360,
+        GameVariant.chess960 => context.l10n.gameVariant_chess960,
         GameVariant.classic => context.l10n.gameVariant_classic,
         GameVariant.crazyHouse => context.l10n.gameVariant_crazyHouse,
         GameVariant.horde => context.l10n.gameVariant_horde,

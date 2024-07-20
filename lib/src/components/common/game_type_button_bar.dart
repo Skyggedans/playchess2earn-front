@@ -17,7 +17,7 @@ class GameVariantButtonBar extends StatelessWidget {
   static const _gameVariants = [
     GameVariant.classic,
     GameVariant.crazyHouse,
-    GameVariant.chess360,
+    GameVariant.chess960,
     GameVariant.kingOfTheHill,
     GameVariant.threeCheck,
     GameVariant.antiChess,

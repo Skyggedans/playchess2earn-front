@@ -20,7 +20,7 @@ class GameVariantIcon extends StatelessWidget {
     final fileName = switch (variant) {
       GameVariant.antiChess => 'ic_anti.svg',
       GameVariant.atomic => 'ic_atomic.svg',
-      GameVariant.chess360 => 'ic_360.svg',
+      GameVariant.chess960 => 'ic_360.svg',
       GameVariant.classic => 'ic_classic.svg',
       GameVariant.crazyHouse => 'ic_crazy.svg',
       GameVariant.horde => 'ic_horde.svg',

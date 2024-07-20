@@ -103,20 +103,28 @@ GameModelType gameTypeToGameModelType(GameType source) => switch (source) {
 
 GameVariant gameModelModeToGameVariant(GameModelVariant source) =>
     switch (source) {
+      GameModelVariant.ANTICHESS => GameVariant.antiChess,
+      GameModelVariant.ATOMIC => GameVariant.atomic,
       GameModelVariant.CLASSIC => GameVariant.classic,
+      GameModelVariant.CRAZY_HOUSE => GameVariant.crazyHouse,
+      GameModelVariant.CHESS_960 => GameVariant.chess960,
+      GameModelVariant.HORDE => GameVariant.horde,
+      GameModelVariant.KING_OF_HILL => GameVariant.kingOfTheHill,
+      GameModelVariant.RACING_KINGS => GameVariant.racingKings,
+      GameModelVariant.THREE_CHECK => GameVariant.threeCheck,
     };
 
 GameModelVariant gameVariantToGameModelMode(GameVariant source) =>
     switch (source) {
+      GameVariant.antiChess => GameModelVariant.ANTICHESS,
+      GameVariant.atomic => GameModelVariant.ATOMIC,
+      GameVariant.chess960 => GameModelVariant.CHESS_960,
       GameVariant.classic => GameModelVariant.CLASSIC,
-      GameVariant.crazyHouse => GameModelVariant.CLASSIC,
-      GameVariant.chess360 => GameModelVariant.CLASSIC,
-      GameVariant.kingOfTheHill => GameModelVariant.CLASSIC,
-      GameVariant.threeCheck => GameModelVariant.CLASSIC,
-      GameVariant.antiChess => GameModelVariant.CLASSIC,
-      GameVariant.atomic => GameModelVariant.CLASSIC,
-      GameVariant.horde => GameModelVariant.CLASSIC,
-      _ => GameModelVariant.CLASSIC,
+      GameVariant.crazyHouse => GameModelVariant.CRAZY_HOUSE,
+      GameVariant.horde => GameModelVariant.HORDE,
+      GameVariant.kingOfTheHill => GameModelVariant.KING_OF_HILL,
+      GameVariant.racingKings => GameModelVariant.RACING_KINGS,
+      GameVariant.threeCheck => GameModelVariant.THREE_CHECK,
     };
 
 LobbyStatus gameModelStatusToGameStatus(GameModelStatus source) =>

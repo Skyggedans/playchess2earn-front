@@ -1,4 +1,4 @@
-export 'balance_and_game_type_section.dart';
+export 'balance_and_game_variant_section.dart';
 export 'bet_and_start_game_section.dart';
 export 'game_amount_section.dart';
 export 'game_time_section.dart';

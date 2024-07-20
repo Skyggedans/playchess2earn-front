@@ -56,7 +56,7 @@
     "gameTimeCard_unlimited": "Unlimited",
     "gameVariant_antiChess": "Antichess",
     "gameVariant_atomic": "Atomic",
-    "gameVariant_chess360": "Chess360",
+    "gameVariant_chess960": "Chess960",
     "gameVariant_classic": "Classic Chess",
     "gameVariant_crazyHouse": "Crazyhouse",
     "gameVariant_horde": "Horde",

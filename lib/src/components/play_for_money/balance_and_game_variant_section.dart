@@ -119,7 +119,7 @@ class _AddFundsButton extends StatelessWidget {
         child: FilledButton(
           onPressed: () {},
           style: const ButtonStyle(
-            backgroundColor: MaterialStatePropertyAll(Colors.transparent),
+            backgroundColor: WidgetStatePropertyAll(Colors.transparent),
           ),
           child: Text(
             context.l10n.balanceCard_addFunds,

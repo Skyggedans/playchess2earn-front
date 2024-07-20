@@ -453,7 +453,7 @@ GameSide _mapColourToGameSide(bishop.Colour turn) => switch (turn) {
 bishop.Variant _mapGameVariantToBishopVariant(GameVariant gameVariant) =>
     switch (gameVariant) {
       GameVariant.classic => bishop.Variant.standard(),
-      GameVariant.chess360 => bishop.CommonVariants.chess960(),
+      GameVariant.chess960 => bishop.CommonVariants.chess960(),
       GameVariant.antiChess => bishop.CommonVariants.antichess(),
       GameVariant.atomic => bishop.CommonVariants.atomic(),
       GameVariant.crazyHouse => bishop.CommonVariants.crazyhouse(),
