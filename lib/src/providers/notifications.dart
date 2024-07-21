@@ -32,7 +32,7 @@ class NotificationsController extends _$NotificationsController {
         final gameId = notification.lobbyGame?.id;
 
         if (gameId != null) {
-          ref.read(routerProvider).go('/game/$gameId');
+          ref.read(routerProvider).go('/$gameId');
         }
 
         return _filterNotifications(notification, previousState);

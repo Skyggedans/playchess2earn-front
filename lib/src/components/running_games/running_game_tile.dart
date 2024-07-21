@@ -28,7 +28,7 @@ class RunningGameTile extends HookConsumerWidget {
     return InkWell(
       onTap: () {
         Navigator.of(context).pop();
-        context.go('/game/${gameState.id}');
+        context.go('/${gameState.id}');
       },
       child: DecoratedBox(
         decoration: BoxDecoration(

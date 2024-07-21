@@ -61,7 +61,7 @@ class LobbyController extends _$LobbyController {
   Future<Game> acceptGame(String id) async {
     final game = await _lobbyRepo.acceptGame(id);
 
-    ref.read(routerProvider).go('/game/$id');
+    ref.read(routerProvider).go('/$id');
 
     return game;
   }
