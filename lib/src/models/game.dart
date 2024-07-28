@@ -47,6 +47,7 @@ enum GameStateModelStatus {
   REVERT_MOVE,
   START,
   TIMEOUT,
+  WAITING_FOR_OPPONENT,
 }
 
 @Freezed(

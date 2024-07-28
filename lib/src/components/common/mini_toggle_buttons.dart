@@ -37,13 +37,15 @@ class _Themed extends StatelessWidget {
     return Theme(
       data: context.theme.copyWith(
         iconTheme: iconThemeData.copyWith(
-          color: isSelected ? context.backgroundColor : context.primaryColor,
+          color:
+              isSelected ? context.backgroundColor : context.colorSchemePrimary,
           size: 14,
         ),
       ),
       child: DefaultTextStyle(
         style: context.bodySmallTextStyle!.copyWith(
-          color: isSelected ? context.backgroundColor : context.primaryColor,
+          color:
+              isSelected ? context.backgroundColor : context.colorSchemePrimary,
         ),
         child: child,
       ),

@@ -83,7 +83,7 @@ class _NavigationBar extends HookConsumerWidget {
             icon: const Icon(Icons.search),
             style: ButtonStyle(
               backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-              iconColor: WidgetStatePropertyAll(context.primaryColor),
+              iconColor: WidgetStatePropertyAll(context.colorSchemePrimary),
               iconSize: const WidgetStatePropertyAll(26),
             ),
           ),
@@ -113,14 +113,14 @@ class _NavigationBar extends HookConsumerWidget {
                           ? _getLabelForSorting(context, sorting.value!)
                           : '',
                       style: context.bodyMediumTextStyle!.copyWith(
-                        color: context.primaryColor,
+                        color: context.colorSchemePrimary,
                       ),
                     ),
                     const Spacer(),
                     Icon(
                       Boxicons.bx_chevron_down,
                       size: 24,
-                      color: context.primaryColor,
+                      color: context.colorSchemePrimary,
                     ),
                   ],
                 ),
@@ -196,14 +196,14 @@ class _SortingMenu extends HookWidget {
                       ? _getLabelForVariant(context, selectedValue.value!)
                       : '',
                   style: context.bodyMediumTextStyle!.copyWith(
-                    color: context.primaryColor,
+                    color: context.colorSchemePrimary,
                   ),
                 ),
                 const Spacer(),
                 Icon(
                   Boxicons.bx_chevron_down,
                   size: 24,
-                  color: context.primaryColor,
+                  color: context.colorSchemePrimary,
                 ),
               ],
             ),
@@ -236,14 +236,14 @@ class _SortingMenu extends HookWidget {
         ),
         iconStyleData: IconStyleData(
           icon: const Icon(Boxicons.bx_chevron_down),
-          iconEnabledColor: context.primaryColor,
+          iconEnabledColor: context.colorSchemePrimary,
         ),
         menuItemStyleData: MenuItemStyleData(
           height: 30,
-          overlayColor: WidgetStatePropertyAll(context.primaryColor),
+          overlayColor: WidgetStatePropertyAll(context.colorSchemePrimary),
           selectedMenuItemBuilder: (context, child) => DefaultTextStyle(
             style: context.bodyMediumTextStyle!.copyWith(
-              color: context.primaryColor,
+              color: context.colorSchemePrimary,
             ),
             child: child,
           ),
@@ -318,7 +318,7 @@ class _Table extends StatelessWidget {
                 ),
               ),
             ],
-            onSelectChanged: (value) => context.go('/game/${game.id}'),
+            onSelectChanged: (value) => context.go('/${game.id}'),
           ),
         )
         .toList();

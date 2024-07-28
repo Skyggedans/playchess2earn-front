@@ -31,7 +31,7 @@ class GameRatingAndScore extends ConsumerWidget {
             child: Align(
               child: GameRatingIcon(
                 rating: gameState.lobbyGame!.rating,
-                color: context.primaryColor,
+                color: context.colorSchemePrimary,
                 size: 26,
               ),
             ),

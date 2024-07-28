@@ -10,4 +10,5 @@ enum GameStatus {
   revertMoveOffered,
   started,
   timedOut,
+  waitingForOpponent,
 }

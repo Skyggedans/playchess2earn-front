@@ -37,7 +37,8 @@ class PlayerTurnCard extends HookConsumerWidget {
           child: Center(
             child: gameStateAsync.maybeWhen(
               data: (gameState) {
-                return gameSide == gameState.currentSide &&
+                return gameState.status != GameStatus.waitingForOpponent &&
+                        gameSide == gameState.currentSide &&
                         (gameSide == gameState.ownSide ||
                             gameSide == gameState.ownSide!.opposite)
                     ? Center(
@@ -48,7 +49,7 @@ class PlayerTurnCard extends HookConsumerWidget {
                             color: gameSide == gameState.currentSide &&
                                     gameSide == gameState.ownSide
                                 ? Colors.white
-                                : context.primaryColor,
+                                : context.colorSchemePrimary,
                           ),
                         ),
                       )

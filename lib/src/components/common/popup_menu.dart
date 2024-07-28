@@ -60,14 +60,14 @@ class PopUpMenu<I> extends HookWidget {
         ),
         iconStyleData: IconStyleData(
           icon: const Icon(Boxicons.bx_chevron_down),
-          iconEnabledColor: context.primaryColor,
+          iconEnabledColor: context.colorSchemePrimary,
         ),
         menuItemStyleData: MenuItemStyleData(
           height: 30,
-          overlayColor: WidgetStatePropertyAll(context.primaryColor),
+          overlayColor: WidgetStatePropertyAll(context.colorSchemePrimary),
           selectedMenuItemBuilder: (context, child) => DefaultTextStyle(
             style: context.bodyMediumTextStyle!.copyWith(
-              color: context.primaryColor,
+              color: context.colorSchemePrimary,
             ),
             child: child,
           ),

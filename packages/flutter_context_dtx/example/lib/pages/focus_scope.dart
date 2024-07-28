@@ -21,7 +21,7 @@ class FocusScopePage extends StatelessWidget {
                 border: const OutlineInputBorder(),
                 hintText: 'Click away from me...',
                 hintStyle: context.subtitle1TextStyle?.copyWith(
-                  color: context.primaryColor,
+                  color: context.colorSchemePrimary,
                 ),
               ),
             ),

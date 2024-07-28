@@ -101,7 +101,7 @@ class _GameTimer extends HookWidget {
 
     return DefaultTextStyle(
       style: context.titleLargeTextStyle!.copyWith(
-        color: isActive ? Colors.white : context.primaryColor,
+        color: isActive ? Colors.white : context.colorSchemePrimary,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -34,7 +34,7 @@ class BalanceAndGameVariantSection extends StatelessWidget {
               child: Column(
                 children: [
                   Container(
-                    color: context.primaryColor,
+                    color: context.colorSchemePrimary,
                     padding: const EdgeInsets.all(15),
                     child: Row(
                       children: [

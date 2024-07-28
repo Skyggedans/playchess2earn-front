@@ -37,17 +37,9 @@ class PlayerCard extends StatelessWidget {
   final GameSide gameSide;
   final GameState gameState;
 
-  User get player {
-    final player = gameSide == GameSide.black
-        ? gameState.lobbyGame?.blackPlayer
-        : gameState.lobbyGame?.whitePlayer;
-
-    assert(player != null, 'No $gameSide player in game state');
-
-    return gameSide == GameSide.black
-        ? gameState.lobbyGame!.blackPlayer!
-        : gameState.lobbyGame!.whitePlayer!;
-  }
+  User? get player => gameSide == GameSide.black
+      ? gameState.lobbyGame?.blackPlayer
+      : gameState.lobbyGame?.whitePlayer;
 
   Widget _buildCapturedPieces(BuildContext context) {
     final children = _maybeCapturedPieces[gameSide]!
@@ -100,7 +92,7 @@ class PlayerCard extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerRight,
               child: UserRating(
-                rating: player.rating ?? 1500,
+                rating: player!.rating ?? 1500,
               ),
             ),
           ),
@@ -125,7 +117,7 @@ class PlayerCard extends StatelessWidget {
         ),
         const Spacer6(),
         Text(
-          player.nickname,
+          player!.nickname,
           style: context.bodySmallTextStyle!.copyWith(
             color: Colors.white,
           ),
@@ -152,18 +144,48 @@ class PlayerCard extends StatelessWidget {
         color: gameSide == GameSide.black
             ? context.appColors.backgroundSwatch.shade900
             : context.appColors.backgroundSwatch.shade700,
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildPlayerAvatarWithRating(context),
-            const Spacer8(),
-            _buildPlayerSideAndNickname(context),
-            const Spacer8(),
-            _buildCapturedPieces(context),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: player == null
+              ? const _WaitingForPlayer()
+              : Column(
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildPlayerAvatarWithRating(context),
+                    const Spacer8(),
+                    _buildPlayerSideAndNickname(context),
+                    const Spacer8(),
+                    _buildCapturedPieces(context),
+                  ],
+                ),
         ),
       ),
+    );
+  }
+}
+
+class _WaitingForPlayer extends StatelessWidget {
+  const _WaitingForPlayer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.max,
+      children: [
+        SizedBox.fromSize(
+          size: const Size.square(25),
+          child: const CircularProgressIndicator(),
+        ),
+        const Spacer8(),
+        Text(
+          context.l10n.playerTimer_waitingForOpponent,
+          textAlign: TextAlign.center,
+          style: context.bodySmallTextStyle,
+        ),
+      ],
     );
   }
 }

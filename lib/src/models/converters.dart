@@ -190,6 +190,8 @@ GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
       GameStateModelStatus.REVERT_MOVE => GameStatus.moveReverted,
       GameStateModelStatus.START => GameStatus.started,
       GameStateModelStatus.TIMEOUT => GameStatus.timedOut,
+      GameStateModelStatus.WAITING_FOR_OPPONENT =>
+        GameStatus.waitingForOpponent,
     };
 
 GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
@@ -205,6 +207,8 @@ GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
       GameStatus.revertMoveOffered => GameStateModelStatus.OFFER_REVERT_MOVE,
       GameStatus.started => GameStateModelStatus.START,
       GameStatus.timedOut => GameStateModelStatus.TIMEOUT,
+      GameStatus.waitingForOpponent =>
+        GameStateModelStatus.WAITING_FOR_OPPONENT,
     };
 
 NotificationModelType notificationTypeToNotificationModelType(

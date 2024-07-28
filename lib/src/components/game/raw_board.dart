@@ -33,6 +33,7 @@ class RawBoard extends HookConsumerWidget {
       GameStatus.finished,
       GameStatus.givenUp,
       GameStatus.timedOut,
+      GameStatus.waitingForOpponent,
     ].contains(gameState.status)) {
       return cg.InteractableSide.none;
     }

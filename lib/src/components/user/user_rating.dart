@@ -18,7 +18,7 @@ class UserRating extends StatelessWidget {
         shape: const StadiumBorder(),
       ),
       padding: const EdgeInsets.symmetric(
-        horizontal: 4,
+        horizontal: 2,
       ),
       child: Text(
         rating.toString(),

@@ -18,6 +18,7 @@ class PlayForMoneyCard extends HookConsumerWidget {
       width: 400,
       child: InvertedTheme(
         child: Card(
+          color: context.colorSchemePrimary,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

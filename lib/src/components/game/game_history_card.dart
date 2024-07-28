@@ -35,6 +35,7 @@ class GameHistoryCard extends HookConsumerWidget {
             GameStatus.drawn,
             GameStatus.finished,
             GameStatus.givenUp,
+            GameStatus.waitingForOpponent,
           ].contains(gameState.status);
 
           return Column(
@@ -370,7 +371,7 @@ class _GameControls extends HookConsumerWidget {
                       child: Text(
                         '½',
                         style: context.titleSmallTextStyle!.copyWith(
-                          color: context.primaryColor,
+                          color: context.colorSchemePrimary,
                         ),
                       ),
                     ),
@@ -438,9 +439,9 @@ class _Move extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Material(
-      color: isSelected ? context.primaryColor : Colors.transparent,
+      color: isSelected ? context.colorSchemePrimary : Colors.transparent,
       child: InkWell(
-        hoverColor: context.primaryColor,
+        hoverColor: context.colorSchemePrimary,
         onTap: () {
           ref
               .read(gameHistoryControllerProvider(gameId).notifier)

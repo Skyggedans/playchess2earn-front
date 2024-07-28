@@ -6,16 +6,19 @@
             "request": "launch",
             "type": "dart",
             "toolArgs": [
-                "--dart-define-from-file", "config.json",
-                "--web-port=8081",
+                "--dart-define-from-file=config.json",
+                "--web-hostname=pc2e.local",
+                "--web-port=8090",
+                "--web-tls-cert-path=./pc2e.pem", 
+                "--web-tls-cert-key-path=./pc2e.key"
             ],
             "args": [
                 "-d",
                 "chrome",
                 "--web-renderer",
                 "html",
-                "--web-browser-flag",
-                "--disable-web-security",
+                // "--web-browser-flag",
+                // "--disable-web-security",
             ]
         },
         {

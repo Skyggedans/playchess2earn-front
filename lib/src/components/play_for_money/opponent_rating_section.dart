@@ -185,7 +185,7 @@ class _RatingRangeSlider extends HookWidget {
               activeTrackBarHeight: 30,
               inactiveTrackBarHeight: 30,
               activeTrackBar: BoxDecoration(
-                color: context.backgroundColor,
+                color: context.colorScheme.surface,
               ),
               inactiveTrackBar: const BoxDecoration(
                 borderRadius: BorderRadius.only(

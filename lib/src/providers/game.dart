@@ -128,45 +128,47 @@ class GameStateFeed extends _$GameStateFeed {
         // At least one GameState has been received
         final previousState = await future;
 
-        if (previousState.timesPlayed != gameState.timesPlayed &&
-            gameState.status == GameStatus.started) {
-          // The other player accepted the rematch, game has been restarted
-          newState = await _updateGameStateWithOwnSide(gameState);
-        } else {
-          // Update the game state, normal flow
-          if (gameState.status == GameStatus.moveReverted &&
-              previousState.lastMove != null &&
-              previousState.lastMove!.uci != gameState.lastMove?.uci &&
-              bishopGame.canUndo) {
-            // Move has been reverted
-            bishopGame.undo();
-          } else if (gameState.lastMove != null) {
-            // Move has been made
-            _loadMove(bishopGame, gameState.lastMove!);
-          }
+        if (gameState.status == GameStatus.moveReverted &&
+            previousState.lastMove != null &&
+            previousState.lastMove!.uci != gameState.lastMove?.uci &&
+            bishopGame.canUndo) {
+          // Move has been reverted
+          bishopGame.undo();
+        } else if (gameState.lastMove != null) {
+          // Move has been made
+          _loadMove(bishopGame, gameState.lastMove!);
+        }
 
-          newState = previousState.copyWith(
-            bets: gameState.bets,
-            currentSide: gameState.currentSide,
-            halfMoves: gameState.halfMoves,
-            fullMoves: gameState.fullMoves,
-            lastMove: gameState.lastMove,
-            offerNickname: gameState.offerNickname,
-            receivedAt: gameState.receivedAt,
-            rematchOffered: gameState.rematchOffered,
-            status: gameState.status,
-            viewers: gameState.viewers,
-            winnerSide: gameState.winnerSide,
+        newState = previousState.copyWith(
+          bets: gameState.bets,
+          currentSide: gameState.currentSide,
+          halfMoves: gameState.halfMoves,
+          fullMoves: gameState.fullMoves,
+          lastMove: gameState.lastMove,
+          offerNickname: gameState.offerNickname,
+          receivedAt: gameState.receivedAt,
+          rematchOffered: gameState.rematchOffered,
+          status: gameState.status,
+          viewers: gameState.viewers,
+          winnerSide: gameState.winnerSide,
+        );
+
+        if (previousState.status == GameStatus.waitingForOpponent &&
+            gameState.status != GameStatus.waitingForOpponent) {
+          newState = newState.copyWith(
+            blackPlayerNickname: gameState.blackPlayerNickname,
+            lobbyGame: gameState.lobbyGame,
+            whitePlayerNickname: gameState.whitePlayerNickname,
           );
+        }
 
-          if (previousState.blackPlayerTime != gameState.blackPlayerTime ||
-              previousState.whitePlayerTime != gameState.whitePlayerTime) {
-            newState = newState.copyWith(
-              blackPlayerTime: gameState.blackPlayerTime,
-              whitePlayerTime: gameState.whitePlayerTime,
-              timersUpdatedAt: DateTime.now(),
-            );
-          }
+        if (previousState.blackPlayerTime != gameState.blackPlayerTime ||
+            previousState.whitePlayerTime != gameState.whitePlayerTime) {
+          newState = newState.copyWith(
+            blackPlayerTime: gameState.blackPlayerTime,
+            whitePlayerTime: gameState.whitePlayerTime,
+            timersUpdatedAt: DateTime.now(),
+          );
         }
       } else {
         // No GameState has been received yet, starting the game from scratch
@@ -174,7 +176,7 @@ class GameStateFeed extends _$GameStateFeed {
           _loadMove(bishopGame, move);
         }
 
-        newState = await _updateGameStateWithOwnSide(gameState);
+        newState = gameState;
       }
 
       ref
@@ -195,6 +197,8 @@ class GameStateFeed extends _$GameStateFeed {
         halfMoves: bishopGame.state.halfMoves,
         stalemate: bishopGame.stalemate,
       );
+
+      newState = await _updateGameStateWithOwnSide(newState);
 
       return newState;
     });

@@ -19,13 +19,16 @@ final darkTheme = ThemeData(
   splashColor: Colors.transparent,
   splashFactory: NoSplash.splashFactory,
   useMaterial3: true,
-  colorScheme: ColorScheme.fromSwatch(
-    primarySwatch: _primarySwatch,
-    accentColor: _primarySwatch,
-    backgroundColor: _backgroundSwatch,
-    cardColor: _primarySwatch,
-    errorColor: _errorColor,
+  colorScheme: const ColorScheme(
     brightness: Brightness.dark,
+    error: _errorColor,
+    onError: _backgroundColor,
+    onPrimary: _backgroundColor,
+    onSecondary: _backgroundColor,
+    onSurface: _primaryColor,
+    primary: _primaryColor,
+    secondary: _primaryColor,
+    surface: _backgroundColor,
   ),
   appBarTheme: AppBarTheme(
     backgroundColor: _backgroundColor,

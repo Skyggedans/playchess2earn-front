@@ -38,13 +38,15 @@ class _Themed extends StatelessWidget {
     return Theme(
       data: context.theme.copyWith(
         iconTheme: iconThemeData.copyWith(
-          color: isSelected ? context.backgroundColor : context.primaryColor,
+          color:
+              isSelected ? context.backgroundColor : context.colorSchemePrimary,
           size: 14,
         ),
       ),
       child: DefaultTextStyle(
         style: context.bodySmallTextStyle!.copyWith(
-          color: isSelected ? context.backgroundColor : context.primaryColor,
+          color:
+              isSelected ? context.backgroundColor : context.colorSchemePrimary,
         ),
         child: child,
       ),
@@ -103,7 +105,7 @@ class _RoundedToggleButtonsState extends State<RoundedToggleButtons> {
             color: Colors.white,
           )),
       decoration: BoxDecoration(
-        color: context.primaryColor,
+        color: context.colorSchemePrimary,
 
         // borderRadius: BorderRadius.circular(10),
         // border: Border.all(

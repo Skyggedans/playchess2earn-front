@@ -27,7 +27,7 @@ class GameRatingIcon extends StatelessWidget {
       height: size,
       width: size,
       colorFilter: ColorFilter.mode(
-        color ?? context.iconTheme.color ?? context.primaryColor,
+        color ?? context.iconTheme.color ?? context.colorSchemePrimary,
         BlendMode.srcIn,
       ),
     );

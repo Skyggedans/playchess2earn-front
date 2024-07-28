@@ -21,7 +21,8 @@ class WebCamAndMicSection extends HookWidget {
   Widget build(BuildContext context) {
     final isEnabled = useState(true);
 
-    return Padding(
+    return Container(
+      color: context.colorSchemePrimary,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
