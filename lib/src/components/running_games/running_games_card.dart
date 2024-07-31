@@ -28,25 +28,30 @@ class RunningGamesCard extends ConsumerWidget {
         color: context.appColors.backgroundSwatch.shade600,
         elevation: 6,
         shadowColor: Colors.black,
-        child: runningGamesAsync.maybeWhen(
-          data: (gameStates) {
-            return gameStates.isNotEmpty
-                ? Align(
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: gameStates.length,
-                      itemBuilder: (context, index) => RunningGameTile(
-                        gameState: gameStates[index],
-                        color: index % 2 == 0
-                            ? context.appColors.backgroundSwatch.shade700
-                            : context.appColors.backgroundSwatch.shade800,
-                      ),
-                    ),
-                  )
-                : _buildEmptyText(context);
-          },
-          loading: () => _buildLoading(context),
-          orElse: () => _buildEmptyText(context),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            runningGamesAsync.maybeWhen(
+              data: (gameStates) {
+                return gameStates.isNotEmpty
+                    ? Flexible(
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: gameStates.length,
+                          itemBuilder: (context, index) => RunningGameTile(
+                            gameState: gameStates[index],
+                            color: index % 2 == 0
+                                ? context.appColors.backgroundSwatch.shade700
+                                : context.appColors.backgroundSwatch.shade800,
+                          ),
+                        ),
+                      )
+                    : _buildEmptyText(context);
+              },
+              loading: () => _buildLoading(context),
+              orElse: () => _buildEmptyText(context),
+            ),
+          ],
         ),
       ),
     );
@@ -66,7 +71,7 @@ class RunningGamesCard extends ConsumerWidget {
       height: 100,
       child: Center(
         child: Text(
-          context.l10n.notificationsCard_empty,
+          context.l10n.runningGamesCard_empty,
           style: context.bodyMediumTextStyle!.copyWith(
             color: Colors.grey,
           ),

@@ -109,6 +109,7 @@
     "rematch": "Rematch",
     "rematchOffered": "Your opponent wants to play a new game with you",
     "rematchOfferSent": "Rematch offer sent",
+    "runningGamesCard_empty": "No running games",
     "runningGameTile_madeMove": "Made a move",
     "seconds": "{count} sec",
     "@seconds": {
