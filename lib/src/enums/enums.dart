@@ -1,3 +1,4 @@
+export 'chat_message_type.dart';
 export 'game_rating.dart';
 export 'game_recording_mode.dart';
 export 'game_side.dart';
@@ -14,3 +15,4 @@ export 'notification_type.dart';
 export 'piece.dart';
 export 'piece_promotion.dart';
 export 'piece_role.dart';
+export 'stomp_error_code.dart';

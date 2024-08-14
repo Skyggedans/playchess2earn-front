@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:logging/logging.dart';
+import 'package:playchess2earn/src/enums/enums.dart';
+import 'package:playchess2earn/src/exceptions/exceptions.dart';
 import 'package:stomp_dart_client/stomp.dart';
 import 'package:stomp_dart_client/stomp_config.dart';
 import 'package:stomp_dart_client/stomp_frame.dart';
@@ -25,7 +27,11 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
     this.destination, {
     Map<String, String> headers = const {},
   }) {
-    _txController.stream.listen(_onTxData, onDone: _onTxDone);
+    _txController.stream.handleError((dynamic error) {
+      if (error is StompException) {
+        throw error;
+      }
+    }).listen(_onTxData, onDone: _onTxDone);
   }
 
   final ChanneledStompClient client;
@@ -46,9 +52,13 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
   bool get isConnected => client.isConnected;
 
   void onRxData(StompFrame frame) {
-    if (frame.command == 'MESSAGE') {
+    if (frame.command == 'MESSAGE' && frame.body != null) {
       _rxController.sink.add(frame);
     }
+  }
+
+  void onRxError(StompException stompError) {
+    _rxController.sink.addError(stompError);
   }
 
   void _onTxData(SinkMessage message) {
@@ -93,7 +103,7 @@ class ChanneledStompClient {
 
   static final _log = Logger('ChanneledStompClient');
 
-  final List<StompClientChannel> _channels = [];
+  final Map<String, StompClientChannel> _channels = {};
   late final StompClient _plainClient;
   final Map<StompClientChannel, StompUnsubscribe> _subscribedChannels = {};
 
@@ -120,7 +130,7 @@ class ChanneledStompClient {
   StompClientChannel getChannelFor(String destination) {
     final channel = StompClientChannel(this, destination);
 
-    _channels.add(channel);
+    _channels.putIfAbsent(destination, () => channel);
 
     if (_plainClient.connected) {
       _subscribeChannel(channel);
@@ -134,7 +144,7 @@ class ChanneledStompClient {
   void dropChannel(StompClientChannel channel) {
     _log.info('Dropping channel $channel');
     _unsubscribeChannel(channel);
-    _channels.remove(channel);
+    _channels.remove(channel.destination);
   }
 
   void send({
@@ -167,7 +177,7 @@ class ChanneledStompClient {
   void _onConnect(StompFrame frame) {
     _log.info('STOMP connected: $frame');
 
-    for (final channel in _channels) {
+    for (final channel in _channels.values) {
       _subscribeChannel(channel);
     }
   }
@@ -179,5 +189,19 @@ class ChanneledStompClient {
 
   void _onStompError(StompFrame frame) {
     _log.info('STOMP error: $frame');
+
+    if (frame.headers as Map
+        case {
+          'message': String code,
+          'destination': String destination,
+        }) {
+      if (_channels.containsKey(destination)) {
+        final channel = _channels[destination]!;
+        final stompErrorCode = StompErrorCode.fromCode(code);
+
+        channel.onRxError(StompException(stompErrorCode, frame.body));
+        dropChannel(channel);
+      }
+    }
   }
 }

@@ -1,3 +1,4 @@
+export 'chat_message.dart';
 export 'game.dart';
 export 'game_state.dart';
 export 'lobby.dart';
