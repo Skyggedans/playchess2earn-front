@@ -1,13 +1,14 @@
 export 'api.dart';
 export 'app_links.dart';
 export 'auth.dart';
+export 'chat.dart';
 export 'cookies.dart';
 export 'currencies.dart';
 export 'game.dart';
 export 'lobby.dart';
-export 'running_games.dart';
 export 'notifications.dart';
 export 'router.dart';
+export 'running_games.dart';
 export 'stomp.dart';
 export 'storage.dart';
 export 'talker.dart';

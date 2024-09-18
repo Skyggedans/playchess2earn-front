@@ -1,4 +1,5 @@
 export 'board.dart';
+export 'game_chat_card.dart';
 export 'game_ending_text.dart';
 export 'game_history_card.dart';
 export 'game_info_card.dart';

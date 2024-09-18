@@ -22,10 +22,8 @@ Stream<IList<GameState>> runningGames(RunningGamesRef ref) async* {
             ref.watch(runningGamesChannelProvider(authUser.id));
 
         yield* runningGamesChannel.stream.map(
-          (frame) {
-            final json = List<Map<String, dynamic>>.from(
-                jsonDecode(frame.body!) as List);
-            final runningGames = json
+          (data) {
+            final runningGames = List<Map<String, dynamic>>.from(data as List)
                 .map((gameStateJson) {
                   final gameStateModel =
                       StompGameStateModel.fromJson(gameStateJson);

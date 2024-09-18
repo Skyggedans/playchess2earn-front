@@ -1,23 +1,54 @@
+// ignore_for_file: constant_identifier_names, invalid_annotation_target
+
+import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/entities/entities.dart';
+import 'package:playchess2earn/src/models/models.dart';
+import 'package:playchess2earn/src/models/chat.auto_mappr.dart';
 
 part 'chat.freezed.dart';
 part 'chat.g.dart';
 
-Map<String, dynamic> serializeChatMessage(ChatMessage value) => value.toJson();
+ChatMessageModel deserializeChatMessageModel(Map<String, dynamic> json) =>
+    ChatMessageModel.fromJson(json);
 
-ChatMessage deserializeChatMessage(Map<String, dynamic> json) =>
-    ChatMessage.fromJson(json);
+enum ChatMessageModelType {
+  PRIVATE,
+  IN_GAME,
+  SYSTEM,
+}
 
 @Freezed(
   copyWith: false,
   equal: false,
 )
-class ChatMessage with _$ChatMessage {
-  const factory ChatMessage({
-    required String username,
-    required String message,
-  }) = _ChatMessage;
+class ChatMessageModel with _$ChatMessageModel {
+  const factory ChatMessageModel({
+    required ChatMessageModelType type,
+    required String? content,
+    required String? createdAt,
+  }) = _ChatMessageModel;
 
-  factory ChatMessage.fromJson(Map<String, dynamic> json) =>
-      _$ChatMessageFromJson(json);
+  const ChatMessageModel._();
+
+  factory ChatMessageModel.fromEntity(ChatMessage entity) =>
+      ChatMapper().convert(entity);
+
+  factory ChatMessageModel.fromJson(Map<String, dynamic> json) =>
+      _$ChatMessageModelFromJson(json);
+
+  ChatMessage toEntity() => ChatMapper().convert(this);
 }
+
+@AutoMappr(
+  [
+    MapType<ChatMessageModel, ChatMessage>(
+      fields: [
+        Field("createdAt", ignore: true),
+      ],
+    ),
+    MapType<ChatMessage, ChatMessageModel>(),
+  ],
+  converters: converters,
+)
+class ChatMapper extends $ChatMapper {}

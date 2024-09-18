@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:collection/collection.dart';
@@ -111,10 +110,9 @@ class GameStateFeed extends _$GameStateFeed {
     final gameStateChannel = ref.watch(gameStateChannelProvider(gameId));
 
     yield* gameStateChannel.stream.map(
-      (frame) {
-        final gameStateModelJson =
-            jsonDecode(frame.body!) as Map<String, dynamic>;
-        final gameStateModel = StompGameStateModel.fromJson(gameStateModelJson);
+      (data) {
+        final gameStateModel =
+            StompGameStateModel.fromJson(data as Map<String, dynamic>);
         final gameState = gameStateModel.toEntity();
 
         return gameState;

@@ -134,7 +134,7 @@ class MyHomePage extends StatelessWidget {
 - `context.isDarkBrightness`
 - `context.isLightBrightness`
 - `context.backgroundColor`
-- `context.primaryColor`
+- `context.colorSchemePrimary`
 - `context.canvasColor`
 - `context.scaffoldBackgroundColor`
 - `context.dividerColor`

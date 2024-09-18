@@ -16,6 +16,10 @@ const converters = [
   TypeConverter<double, Money>(doubleToMoney),
   TypeConverter<Money, double>(moneyToDouble),
   TypeConverter<User, UserModel>(userToUserModel),
+  TypeConverter<ChatMessageModelType, ChatMessageType>(
+      chatMessageModelTypeToChatMessageType),
+  TypeConverter<ChatMessageType, ChatMessageModelType>(
+      chatMessageTypeToChatMessageModelType),
   TypeConverter<GameModelSide, GameSideSelection>(gameModelColorToGameSide),
   TypeConverter<GameSideSelection, GameModelSide>(gameSideToGameModelColor),
   TypeConverter<GameModelType, GameType>(gameModelTypeToGameType),
@@ -76,6 +80,22 @@ Money doubleToMoney(double source) =>
     Money.parse(source.toString(), code: 'USDT');
 
 double moneyToDouble(Money source) => source.amount.toDecimal().toDouble();
+
+ChatMessageType chatMessageModelTypeToChatMessageType(
+        ChatMessageModelType source) =>
+    switch (source) {
+      ChatMessageModelType.IN_GAME => ChatMessageType.inGame,
+      ChatMessageModelType.PRIVATE => ChatMessageType.private,
+      ChatMessageModelType.SYSTEM => ChatMessageType.system,
+    };
+
+ChatMessageModelType chatMessageTypeToChatMessageModelType(
+        ChatMessageType source) =>
+    switch (source) {
+      ChatMessageType.inGame => ChatMessageModelType.IN_GAME,
+      ChatMessageType.private => ChatMessageModelType.PRIVATE,
+      ChatMessageType.system => ChatMessageModelType.SYSTEM,
+    };
 
 GameSideSelection gameModelColorToGameSide(GameModelSide source) =>
     switch (source) {
@@ -236,6 +256,9 @@ Game gameModelToGame(GameModel source) => source.toEntity();
 Game stompGameModelToGame(StompGameModel source) => source.toEntity();
 
 GameModel gameToGameModel(Game source) => GameModel.fromEntity(source);
+
+ChatMessageModel chatMessageToChatMessageModel(ChatMessage source) =>
+    ChatMessageModel.fromEntity(source);
 
 Page<Game, LobbySorting> pageModelWithGameModelToPageWithGameAndLobbySorting(
         PageModel<GameModel> source) =>

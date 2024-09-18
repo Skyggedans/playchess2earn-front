@@ -10,9 +10,8 @@ part 'chat_message.freezed.dart';
 )
 class ChatMessage with _$ChatMessage {
   const factory ChatMessage({
-    required int id,
     required ChatMessageType type,
-    required DateTime createdAt,
+    DateTime? createdAt,
     String? content,
     User? fromUser,
     User? toUser,

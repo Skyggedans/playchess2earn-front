@@ -28,9 +28,8 @@ Raw<Stream<Game>> lobbyUpdates(LobbyUpdatesRef ref) {
   final lobbyChannel = ref.watch(lobbyChannelProvider);
 
   return lobbyChannel.stream.map(
-    (frame) {
-      final gameModelJson = jsonDecode(frame.body!) as Map<String, dynamic>;
-      final gameModel = StompGameModel.fromJson(gameModelJson);
+    (data) {
+      final gameModel = StompGameModel.fromJson(data as Map<String, dynamic>);
       final game = gameModel.toEntity();
 
       return game;
@@ -44,9 +43,8 @@ Raw<Stream<Game>> lobbyFilteredUpdates(
   final lobbyFilterChannel = ref.watch(lobbyFilterChannelProvider(topic));
 
   return lobbyFilterChannel.stream.map(
-    (frame) {
-      final gameModelJson = jsonDecode(frame.body!) as Map<String, dynamic>;
-      final gameModel = StompGameModel.fromJson(gameModelJson);
+    (data) {
+      final gameModel = StompGameModel.fromJson(data as Map<String, dynamic>);
       final game = gameModel.toEntity();
 
       return game;

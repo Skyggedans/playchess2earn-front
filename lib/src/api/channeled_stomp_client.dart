@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:logging/logging.dart';
@@ -37,14 +38,14 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
   final ChanneledStompClient client;
   final String destination;
 
-  final _rxController = StreamController<StompFrame>();
+  final _rxController = StreamController<dynamic>();
   final _txController = StreamController<SinkMessage>();
 
   @override
   StreamSink<SinkMessage> get sink => _txController.sink;
 
   @override
-  Stream<StompFrame> get stream => _rxController.stream;
+  Stream<dynamic> get stream => _rxController.stream;
 
   @override
   String toString() => 'StompClientChannel(destination: $destination)';
@@ -52,14 +53,34 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
   bool get isConnected => client.isConnected;
 
   void onRxData(StompFrame frame) {
-    if (frame.command == 'MESSAGE' && frame.body != null) {
-      _rxController.sink.add(frame);
+    if (frame.command == 'MESSAGE' &&
+        frame.body != null &&
+        frame.body!.isNotEmpty) {
+      final body = jsonDecode(frame.body!);
+
+      _rxController.sink.add(body);
     }
   }
 
-  void onRxError(StompException stompError) {
-    _rxController.sink.addError(stompError);
+  void onRxError(StompFrame frame) {
+    if (frame.body != null && frame.body!.isNotEmpty) {
+      final body = jsonDecode(frame.body!);
+
+      if (body
+          case {
+            'code': String code,
+            'message': String message,
+          }) {
+        final stompErrorCode = StompErrorCode.fromCode(code);
+
+        _rxController.sink.addError(StompException(stompErrorCode, message));
+      }
+    }
   }
+
+  // void onRxError(StompException stompError) {
+  //   _rxController.sink.addError(stompError);
+  // }
 
   void _onTxData(SinkMessage message) {
     client.send(
@@ -80,6 +101,7 @@ class ChanneledStompClient {
     String url, {
     Map<String, String> headers = const {},
     bool startConnected = true,
+    this.subscribeToErrors = true,
     required void Function(dynamic error) onWebSocketError,
   }) {
     _plainClient = StompClient(
@@ -100,6 +122,8 @@ class ChanneledStompClient {
       _plainClient.activate();
     }
   }
+
+  final bool subscribeToErrors;
 
   static final _log = Logger('ChanneledStompClient');
 
@@ -127,6 +151,12 @@ class ChanneledStompClient {
     _plainClient.deactivate();
   }
 
+  void dropChannel(StompClientChannel channel) {
+    _log.info('Dropping channel $channel');
+    _unsubscribeChannel(channel);
+    _channels.remove(channel.destination);
+  }
+
   StompClientChannel getChannelFor(String destination) {
     final channel = StompClientChannel(this, destination);
 
@@ -141,12 +171,6 @@ class ChanneledStompClient {
     return channel;
   }
 
-  void dropChannel(StompClientChannel channel) {
-    _log.info('Dropping channel $channel');
-    _unsubscribeChannel(channel);
-    _channels.remove(channel.destination);
-  }
-
   void send({
     required String destination,
     Map<String, String>? headers,
@@ -159,19 +183,6 @@ class ChanneledStompClient {
       body: body,
       binaryBody: binaryBody,
     );
-  }
-
-  void _subscribeChannel(StompClientChannel channel) {
-    final unsubscribe = _plainClient.subscribe(
-      destination: channel.destination,
-      callback: channel.onRxData,
-    );
-
-    _subscribedChannels.putIfAbsent(channel, () => unsubscribe);
-  }
-
-  void _unsubscribeChannel(StompClientChannel channel) {
-    _subscribedChannels[channel]?.call();
   }
 
   void _onConnect(StompFrame frame) {
@@ -190,18 +201,44 @@ class ChanneledStompClient {
   void _onStompError(StompFrame frame) {
     _log.info('STOMP error: $frame');
 
-    if (frame.headers as Map
-        case {
-          'message': String code,
-          'destination': String destination,
-        }) {
-      if (_channels.containsKey(destination)) {
-        final channel = _channels[destination]!;
-        final stompErrorCode = StompErrorCode.fromCode(code);
+    // if (frame.headers as Map
+    //     case {
+    //       'message': String code,
+    //       'destination': String destination,
+    //     }) {
+    //   if (_channels.containsKey(destination)) {
+    //     final channel = _channels[destination]!;
+    //     final stompErrorCode = StompErrorCode.fromCode(code);
 
-        channel.onRxError(StompException(stompErrorCode, frame.body));
-        dropChannel(channel);
-      }
-    }
+    //     channel.onRxError(StompException(stompErrorCode, frame.body));
+    //     dropChannel(channel);
+    //   }
+    // }
+  }
+
+  void _subscribeChannel(StompClientChannel channel) {
+    final unsubscribeData = _plainClient.subscribe(
+      destination: channel.destination,
+      callback: channel.onRxData,
+    );
+
+    final unsubscribeErrors = subscribeToErrors
+        ? _plainClient.subscribe(
+            destination: '${channel.destination}/errors',
+            callback: channel.onRxError,
+          )
+        : null;
+
+    _subscribedChannels.putIfAbsent(
+      channel,
+      () => ({Map<String, String>? unsubscribeHeaders}) {
+        unsubscribeData(unsubscribeHeaders: unsubscribeHeaders);
+        unsubscribeErrors?.call(unsubscribeHeaders: unsubscribeHeaders);
+      },
+    );
+  }
+
+  void _unsubscribeChannel(StompClientChannel channel) {
+    _subscribedChannels[channel]?.call();
   }
 }

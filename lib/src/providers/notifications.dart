@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/models/models.dart';
@@ -101,19 +99,18 @@ class NotificationsController extends _$NotificationsController {
               ref.watch(notificationsChannelProvider(authUser.id));
 
           yield* notificationsChannel.stream.map(
-            (frame) {
-              final notificationsJson = List<Map<String, dynamic>>.from(
-                  json.decode(frame.body!) as List);
-              final notifications = notificationsJson
-                  .map((notificationJson) {
-                    final notificationModel =
-                        StompNotificationModel.fromJson(notificationJson);
-                    final notification = notificationModel.toEntity();
+            (data) {
+              final notifications =
+                  List<Map<String, dynamic>>.from(data as List)
+                      .map((notificationJson) {
+                        final notificationModel =
+                            StompNotificationModel.fromJson(notificationJson);
+                        final notification = notificationModel.toEntity();
 
-                    return notification;
-                  })
-                  .toList()
-                  .lock;
+                        return notification;
+                      })
+                      .toList()
+                      .lock;
 
               return notifications;
             },

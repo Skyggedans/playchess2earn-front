@@ -86,6 +86,9 @@ class GamePage extends StatelessWidget {
                 flex: 1,
                 child: Column(
                   children: [
+                    // GameChatCard(
+                    //   gameId: gameId,
+                    // ),
                     GameHistoryCard(
                       gameId: gameId,
                     ),

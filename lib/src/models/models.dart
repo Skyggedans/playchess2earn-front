@@ -1,12 +1,8 @@
 export 'auth.dart';
 export 'chat.dart';
 export 'converters.dart';
-export 'game.auto_mappr.dart';
 export 'game.dart';
-export 'lobby.auto_mappr.dart';
 export 'lobby.dart';
 export 'notification.dart';
-export 'pagination.auto_mappr.dart';
 export 'pagination.dart';
-export 'user.auto_mappr.dart';
 export 'user.dart';

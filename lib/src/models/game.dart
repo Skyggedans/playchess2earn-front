@@ -3,6 +3,7 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
+import 'package:playchess2earn/src/models/game.auto_mappr.dart';
 import 'package:playchess2earn/src/models/models.dart';
 
 part 'game.freezed.dart';

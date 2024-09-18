@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
+import 'package:sprintf/sprintf.dart';
 
 class GameRepository {
   GameRepository(
@@ -16,8 +17,8 @@ class GameRepository {
   final String gameId;
   final Ref ref;
 
-  static const _interactionDestination = '/app/game/interaction';
-  static const _moveDestination = '/app/game/move';
+  static const _interactionDestination = '/app/game/%s/interaction';
+  static const _moveDestination = '/app/game/%s/move';
 
   StompClientChannel get _gameMoveChannel =>
       ref.read(gameMoveChannelProvider(gameId));
@@ -30,7 +31,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -42,7 +43,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -54,7 +55,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -66,7 +67,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -78,7 +79,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -90,7 +91,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -102,7 +103,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -114,7 +115,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -141,7 +142,7 @@ class GameRepository {
     final moveModelJson = moveModel.toJson();
 
     _gameMoveChannel.sink.add((
-      '$_moveDestination/$gameId',
+      sprintf(_moveDestination, [gameId]),
       body: jsonEncode(moveModelJson),
       binaryBody: null,
       headers: null,
@@ -153,7 +154,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -165,7 +166,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -177,7 +178,7 @@ class GameRepository {
     final interactionModelJson = interactionModel.toJson();
 
     _gameStateChannel.sink.add((
-      '$_interactionDestination/$gameId',
+      sprintf(_interactionDestination, [gameId]),
       body: jsonEncode(interactionModelJson),
       binaryBody: null,
       headers: null,
@@ -189,7 +190,7 @@ class GameRepository {
     final moveModelJson = moveModel.toJson();
 
     _gameMoveChannel.sink.add((
-      '$_moveDestination/$gameId',
+      sprintf(_moveDestination, [gameId]),
       body: jsonEncode(moveModelJson),
       binaryBody: null,
       headers: null,
