@@ -33,9 +33,7 @@ class UserAccountButton extends ConsumerWidget {
               itemBuilder: (context, item) {
                 return Text(
                   _getLabelForItem(context, item),
-                  style: const TextStyle(
-                    fontSize: 14,
-                  ),
+                  style: const TextStyle(fontSize: 14),
                 );
               },
               dropdownDirection: DropdownDirection.left,
@@ -71,6 +69,4 @@ class _SignInButton extends ConsumerWidget {
   }
 }
 
-enum _UserMenuItem {
-  signOut,
-}
+enum _UserMenuItem { signOut }

@@ -7,10 +7,7 @@ import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
 class GameVariantButtonBar extends StatelessWidget {
-  const GameVariantButtonBar({
-    super.key,
-    required this.onChanged,
-  });
+  const GameVariantButtonBar({super.key, required this.onChanged});
 
   final void Function(GameVariant gameVariant) onChanged;
 
@@ -23,7 +20,7 @@ class GameVariantButtonBar extends StatelessWidget {
     GameVariant.antiChess,
     GameVariant.atomic,
     GameVariant.horde,
-    GameVariant.racingKings
+    GameVariant.racingKings,
   ];
 
   @override
@@ -50,16 +47,12 @@ class GameVariantButtonBar extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      GameVariantIcon(
-                        variant: gameVariant,
-                      ),
+                      GameVariantIcon(variant: gameVariant),
                       DefaultTextStyle(
                         style: context.bodyMediumTextStyle!.copyWith(
-                          color: context.colorScheme.background,
+                          color: context.colorScheme.surface,
                         ),
-                        child: GameVariantText(
-                          variant: gameVariant,
-                        ),
+                        child: GameVariantText(variant: gameVariant),
                       ),
                     ],
                   ),

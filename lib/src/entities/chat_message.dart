@@ -4,11 +4,8 @@ import 'package:playchess2earn/src/enums/enums.dart';
 
 part 'chat_message.freezed.dart';
 
-@Freezed(
-  toJson: false,
-  fromJson: false,
-)
-class ChatMessage with _$ChatMessage {
+@Freezed(toJson: false, fromJson: false)
+abstract class ChatMessage with _$ChatMessage {
   const factory ChatMessage({
     required ChatMessageType type,
     DateTime? createdAt,

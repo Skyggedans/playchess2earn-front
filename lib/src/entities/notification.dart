@@ -4,11 +4,8 @@ import 'package:playchess2earn/src/enums/enums.dart';
 
 part 'notification.freezed.dart';
 
-@Freezed(
-  toJson: false,
-  fromJson: false,
-)
-class Notification with _$Notification {
+@Freezed(toJson: false, fromJson: false)
+abstract class Notification with _$Notification {
   const factory Notification({
     required int id,
     required NotificationType type,

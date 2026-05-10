@@ -31,9 +31,7 @@ class RunningGameTile extends HookConsumerWidget {
         context.go('/${gameState.id}');
       },
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: color,
-        ),
+        decoration: BoxDecoration(color: color),
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Row(
@@ -42,26 +40,17 @@ class RunningGameTile extends HookConsumerWidget {
               SizedBox(
                 height: 80,
                 width: 80,
-                child: RawBoard(
-                  gameState: gameState,
-                  isPreview: true,
-                ),
+                child: RawBoard(gameState: gameState, isPreview: true),
               ),
               const Spacer10(),
               Column(
                 children: [
                   Row(
                     children: [
-                      UserTag(
-                        user: opponent,
-                      ),
+                      UserTag(user: opponent),
                       // const Spacer(),
-                      GameVariantAndTimeLimit(
-                        game: gameState.lobbyGame!,
-                      ),
-                      GameBet(
-                        bet: gameState.lobbyGame!.bet,
-                      ),
+                      GameVariantAndTimeLimit(game: gameState.lobbyGame!),
+                      GameBet(bet: gameState.lobbyGame!.bet),
                     ],
                   ),
                   if (gameState.lastMove != null)
@@ -79,7 +68,6 @@ class RunningGameTile extends HookConsumerWidget {
 class _LastMove extends StatelessWidget {
   const _LastMove({
     // ignore: unused_element
-    super.key,
     required this.move,
   });
 
@@ -93,15 +81,11 @@ class _LastMove extends StatelessWidget {
         Text(context.l10n.runningGameTile_madeMove),
         Text(
           ' ${move.number}. ',
-          style: context.bodyMediumTextStyle!.copyWith(
-            color: Colors.grey,
-          ),
+          style: context.bodyMediumTextStyle!.copyWith(color: Colors.grey),
         ),
         Text(
           move.san ?? '',
-          style: context.appText.algebraic.copyWith(
-            color: Colors.white,
-          ),
+          style: context.appText.algebraic.copyWith(color: Colors.white),
         ),
       ],
     );

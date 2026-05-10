@@ -2,11 +2,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'user.freezed.dart';
 
-@Freezed(
-  toJson: false,
-  fromJson: false,
-)
-class User with _$User {
+@Freezed(toJson: false, fromJson: false)
+abstract class User with _$User {
   const factory User({
     required int id,
     required String email,

@@ -12,11 +12,7 @@ class TokenInterceptor extends Interceptor {
 
   final Ref ref;
 
-  final _dio = Dio(
-    BaseOptions(
-      baseUrl: AppConfig.baseurl,
-    ),
-  );
+  final _dio = Dio(BaseOptions(baseUrl: AppConfig.baseurl));
 
   @override
   Future<void> onError(
@@ -42,10 +38,9 @@ class TokenInterceptor extends Interceptor {
       if (!accessTokenAsync.hasError &&
           accessTokenAsync.hasValue &&
           accessTokenAsync.value != null) {
-        handler.resolve(await _retryWithToken(
-          requestOptions!,
-          accessTokenAsync.value!,
-        ));
+        handler.resolve(
+          await _retryWithToken(requestOptions!, accessTokenAsync.value!),
+        );
       } else {
         await authController.signOut();
       }
@@ -73,10 +68,7 @@ class TokenInterceptor extends Interceptor {
     String accessToken,
     String refreshToken,
   ) async {
-    return await RestClient(
-      _dio,
-      baseUrl: AppConfig.baseurl,
-    ).refreshToken(
+    return await RestClient(_dio, baseUrl: AppConfig.baseurl).refreshToken(
       request: RefreshTokenRequest(
         accessToken: accessToken,
         refreshToken: refreshToken,
@@ -90,9 +82,7 @@ class TokenInterceptor extends Interceptor {
   ) async {
     final options = Options(
       method: requestOptions.method,
-      headers: {
-        HttpHeaders.authorizationHeader: 'Bearer $token',
-      },
+      headers: {HttpHeaders.authorizationHeader: 'Bearer $token'},
     );
 
     return _dio.request<dynamic>(

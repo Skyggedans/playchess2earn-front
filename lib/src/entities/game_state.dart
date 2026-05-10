@@ -5,11 +5,8 @@ import 'package:playchess2earn/src/enums/enums.dart';
 
 part 'game_state.freezed.dart';
 
-@Freezed(
-  fromJson: false,
-  toJson: false,
-)
-class GameState with _$GameState {
+@Freezed(fromJson: false, toJson: false)
+abstract class GameState with _$GameState {
   const factory GameState({
     required DateTime receivedAt,
     String? id,

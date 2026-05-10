@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
@@ -7,49 +5,43 @@ import 'package:playchess2earn/src/models/models.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/repositories/repositories.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:stream_transform/stream_transform.dart';
 
 part 'lobby.g.dart';
 
 const pageSize = 16;
 
 @riverpod
-LobbyRepository lobbyRepository(LobbyRepositoryRef ref) => LobbyRepository(ref);
+LobbyRepository lobbyRepository(Ref ref) => LobbyRepository(ref);
 
 @riverpod
-Future<Game> gameById(GameByIdRef ref, String gameId) async {
+Future<Game> gameById(Ref ref, String gameId) async {
   final lobbyRepo = ref.watch(lobbyRepositoryProvider);
 
   return await lobbyRepo.getGameById(gameId);
 }
 
 @riverpod
-Raw<Stream<Game>> lobbyUpdates(LobbyUpdatesRef ref) {
+Raw<Stream<Game>> lobbyUpdates(Ref ref) {
   final lobbyChannel = ref.watch(lobbyChannelProvider);
 
-  return lobbyChannel.stream.map(
-    (data) {
-      final gameModel = StompGameModel.fromJson(data as Map<String, dynamic>);
-      final game = gameModel.toEntity();
+  return lobbyChannel.stream.map((data) {
+    final gameModel = StompGameModel.fromJson(data as Map<String, dynamic>);
+    final game = gameModel.toEntity();
 
-      return game;
-    },
-  );
+    return game;
+  });
 }
 
 @riverpod
-Raw<Stream<Game>> lobbyFilteredUpdates(
-    LobbyFilteredUpdatesRef ref, String topic) {
+Raw<Stream<Game>> lobbyFilteredUpdates(Ref ref, String topic) {
   final lobbyFilterChannel = ref.watch(lobbyFilterChannelProvider(topic));
 
-  return lobbyFilterChannel.stream.map(
-    (data) {
-      final gameModel = StompGameModel.fromJson(data as Map<String, dynamic>);
-      final game = gameModel.toEntity();
+  return lobbyFilterChannel.stream.map((data) {
+    final gameModel = StompGameModel.fromJson(data as Map<String, dynamic>);
+    final game = gameModel.toEntity();
 
-      return game;
-    },
-  );
+    return game;
+  });
 }
 
 @riverpod
@@ -156,13 +148,14 @@ class LobbyController extends _$LobbyController {
 }
 
 @riverpod
-Stream<Lobby> lobby(LobbyRef ref) async* {
+Stream<Lobby> lobby(Ref ref) async* {
   final lobby = await ref.watch(lobbyControllerProvider);
 
   yield lobby;
 
-  final lobbyFilteredUpdates =
-      ref.watch(lobbyFilteredUpdatesProvider(lobby.filteredTopic));
+  final lobbyFilteredUpdates = ref.watch(
+    lobbyFilteredUpdatesProvider(lobby.filteredTopic),
+  );
   final lobbyUpdates = ref.watch(lobbyUpdatesProvider);
   var previousState = lobby;
 
@@ -170,10 +163,7 @@ Stream<Lobby> lobby(LobbyRef ref) async* {
     if (previousState.page.content.length < pageSize) {
       final state = previousState.copyWith(
         page: previousState.page.copyWith(
-          content: [
-            ...previousState.page.content,
-            update,
-          ].lock,
+          content: [...previousState.page.content, update].lock,
         ),
       );
 
@@ -187,12 +177,10 @@ Stream<Lobby> lobby(LobbyRef ref) async* {
 
       if (retained.length < previousState.page.content.length) {
         final state = previousState.copyWith(
-            page: previousState.page.copyWith(
-          content: [
-            ...retained,
-            update,
-          ].lock,
-        ));
+          page: previousState.page.copyWith(
+            content: [...retained, update].lock,
+          ),
+        );
 
         previousState = state;
 

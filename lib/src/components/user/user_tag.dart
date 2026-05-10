@@ -21,14 +21,10 @@ class UserTag extends StatelessWidget {
         const Spacer6(),
         Text(
           user.nickname,
-          style: context.bodyMediumTextStyle!.copyWith(
-            color: Colors.white,
-          ),
+          style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
         ),
         const Spacer6(),
-        UserRating(
-          rating: user.rating ?? 1500,
-        ),
+        UserRating(rating: user.rating ?? 1500),
       ],
     );
   }

@@ -14,8 +14,9 @@ extension ColorBrightness on Color {
     assert(amount >= 0 && amount <= 1);
 
     final hsl = HSLColor.fromColor(this);
-    final hslLight =
-        hsl.withLightness((hsl.lightness + amount).clamp(0.0, 1.0));
+    final hslLight = hsl.withLightness(
+      (hsl.lightness + amount).clamp(0.0, 1.0),
+    );
 
     return hslLight.toColor();
   }
@@ -39,7 +40,10 @@ MaterialColor getMaterialColor(Color color) {
 }
 
 MaterialColor lerpMaterialColor(
-    MaterialColor color, MaterialColor other, double t) {
+  MaterialColor color,
+  MaterialColor other,
+  double t,
+) {
   final Map<int, Color> shades = {
     50: Color.lerp(color[50], other[50], t)!,
     100: Color.lerp(color[100], other[100], t)!,

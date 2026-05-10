@@ -9,10 +9,7 @@ import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
 class GamePage extends StatelessWidget {
-  const GamePage({
-    super.key,
-    required this.gameId,
-  });
+  const GamePage({super.key, required this.gameId});
 
   final String gameId;
 
@@ -24,9 +21,7 @@ class GamePage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisSize: MainAxisSize.max,
         children: [
-          GameStats(
-            gameId: gameId,
-          ),
+          GameStats(gameId: gameId),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.max,
@@ -43,9 +38,7 @@ class GamePage extends StatelessWidget {
                         height: 150,
                         child: Placeholder(
                           child: SizedBox.expand(
-                            child: Center(
-                              child: Text('Webcam section'),
-                            ),
+                            child: Center(child: Text('Webcam section')),
                           ),
                         ),
                       ),
@@ -54,9 +47,7 @@ class GamePage extends StatelessWidget {
                         height: 300,
                         child: Placeholder(
                           child: SizedBox.expand(
-                            child: Center(
-                              child: Text('Bets section'),
-                            ),
+                            child: Center(child: Text('Bets section')),
                           ),
                         ),
                       ),
@@ -70,14 +61,8 @@ class GamePage extends StatelessWidget {
                   padding: const EdgeInsets.all(4),
                   child: Stack(
                     children: [
-                      Board(
-                        gameId: gameId,
-                      ),
-                      Positioned.fill(
-                        child: _BoardOverlay(
-                          gameId: gameId,
-                        ),
-                      ),
+                      Board(gameId: gameId),
+                      Positioned.fill(child: _BoardOverlay(gameId: gameId)),
                     ],
                   ),
                 ),
@@ -89,9 +74,7 @@ class GamePage extends StatelessWidget {
                     // GameChatCard(
                     //   gameId: gameId,
                     // ),
-                    GameHistoryCard(
-                      gameId: gameId,
-                    ),
+                    GameHistoryCard(gameId: gameId),
                     const Spacer8(),
                     DefaultTextStyle(
                       style: context.bodySmallTextStyle!.copyWith(
@@ -101,9 +84,7 @@ class GamePage extends StatelessWidget {
                         height: 300,
                         child: Placeholder(
                           child: SizedBox.expand(
-                            child: Center(
-                              child: Text('Chat section'),
-                            ),
+                            child: Center(child: Text('Chat section')),
                           ),
                         ),
                       ),
@@ -120,10 +101,7 @@ class GamePage extends StatelessWidget {
 }
 
 class _BoardOverlay extends ConsumerWidget {
-  const _BoardOverlay({
-    super.key,
-    required this.gameId,
-  });
+  const _BoardOverlay({required this.gameId});
 
   final String gameId;
 
@@ -133,7 +111,8 @@ class _BoardOverlay extends ConsumerWidget {
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
 
     // TODO: maybe create a provider for this?
-    final meIsOfferer = authUserAsync.hasValue &&
+    final meIsOfferer =
+        authUserAsync.hasValue &&
         gameStateAsync.hasValue &&
         gameStateAsync.value != null &&
         gameStateAsync.requireValue.offerNickname ==
@@ -146,69 +125,64 @@ class _BoardOverlay extends ConsumerWidget {
         GameStatus.finished ||
         GameStatus.givenUp ||
         GameStatus.timedOut ||
-        GameStatus.resigned =>
-          Container(
-            decoration: const BoxDecoration(
-              color: Color.fromRGBO(0, 0, 0, 0.4),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  context.l10n.thanksForTheGame,
-                  style: context.titleLargeTextStyle,
+        GameStatus.resigned => Container(
+          decoration: const BoxDecoration(color: Color.fromRGBO(0, 0, 0, 0.4)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                context.l10n.thanksForTheGame,
+                style: context.titleLargeTextStyle,
+              ),
+              const Spacer10(),
+              GameEndingText(
+                gameState: gameState,
+                style: context.bodySmallTextStyle!.copyWith(
+                  color: Colors.white,
                 ),
-                const Spacer10(),
-                GameEndingText(
-                  gameState: gameState,
+              ),
+              const Spacer10(),
+              if (gameState.rematchOffered)
+                Text(
+                  meIsOfferer
+                      ? context.l10n.rematchOfferSent
+                      : context.l10n.rematchOffered,
                   style: context.bodySmallTextStyle!.copyWith(
                     color: Colors.white,
                   ),
                 ),
-                const Spacer10(),
-                if (gameState.rematchOffered)
-                  Text(
-                    meIsOfferer
-                        ? context.l10n.rematchOfferSent
-                        : context.l10n.rematchOffered,
-                    style: context.bodySmallTextStyle!.copyWith(
-                      color: Colors.white,
-                    ),
-                  ),
-                const SizedBox(
-                  height: 20,
-                ),
-                if (!meIsOfferer)
-                  InvertedButtonTheme(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        FilledButton(
-                          onPressed: () => gameState.rematchOffered
-                              ? ref
+              const SizedBox(height: 20),
+              if (!meIsOfferer)
+                InvertedButtonTheme(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FilledButton(
+                        onPressed: () => gameState.rematchOffered
+                            ? ref
                                   .read(gameControllerProvider(gameId).notifier)
                                   .acceptRematch()
-                              : ref
+                            : ref
                                   .read(gameControllerProvider(gameId).notifier)
                                   .offerRematch(),
-                          child: Text(context.l10n.rematch),
+                        child: Text(context.l10n.rematch),
+                      ),
+                      if (gameState.rematchOffered) ...[
+                        const Spacer8(),
+                        FilledButton(
+                          onPressed: () => ref
+                              .read(gameControllerProvider(gameId).notifier)
+                              .declineRematch(),
+                          child: Text(context.l10n.decline),
                         ),
-                        if (gameState.rematchOffered) ...[
-                          const Spacer8(),
-                          FilledButton(
-                            onPressed: () => ref
-                                .read(gameControllerProvider(gameId).notifier)
-                                .declineRematch(),
-                            child: Text(context.l10n.decline),
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
+        ),
         _ => const SizedBox.shrink(),
       },
       orElse: () => const SizedBox.shrink(),

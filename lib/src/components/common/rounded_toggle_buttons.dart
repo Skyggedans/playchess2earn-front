@@ -22,11 +22,7 @@ class RoundedToggleButtons extends StatefulWidget {
 }
 
 class _Themed extends StatelessWidget {
-  const _Themed({
-    super.key,
-    required this.child,
-    required this.isSelected,
-  });
+  const _Themed({required this.child, required this.isSelected});
 
   final Widget child;
   final bool isSelected;
@@ -38,15 +34,17 @@ class _Themed extends StatelessWidget {
     return Theme(
       data: context.theme.copyWith(
         iconTheme: iconThemeData.copyWith(
-          color:
-              isSelected ? context.backgroundColor : context.colorSchemePrimary,
+          color: isSelected
+              ? context.backgroundColor
+              : context.colorSchemePrimary,
           size: 14,
         ),
       ),
       child: DefaultTextStyle(
         style: context.bodySmallTextStyle!.copyWith(
-          color:
-              isSelected ? context.backgroundColor : context.colorSchemePrimary,
+          color: isSelected
+              ? context.backgroundColor
+              : context.colorSchemePrimary,
         ),
         child: child,
       ),
@@ -78,10 +76,7 @@ class _RoundedToggleButtonsState extends State<RoundedToggleButtons> {
             _Themed(
               isSelected: isActive,
               child: Padding(
-                padding: const EdgeInsets.only(
-                  left: 8,
-                  right: 8,
-                ),
+                padding: const EdgeInsets.only(left: 8, right: 8),
                 child: Container(
                   height: 40,
                   width: 80,
@@ -91,19 +86,18 @@ class _RoundedToggleButtonsState extends State<RoundedToggleButtons> {
                   child: entry.value,
                 ),
               ),
-            )
+            ),
           );
         }).toList())
-          child.$1: child.$2
+          child.$1: child.$2,
       },
       fixedWidth: 80,
       padding: 8,
       // isShowDivider: true,
       dividerSettings: const DividerSettings(
-          thickness: 8,
-          decoration: BoxDecoration(
-            color: Colors.white,
-          )),
+        thickness: 8,
+        decoration: BoxDecoration(color: Colors.white),
+      ),
       decoration: BoxDecoration(
         color: context.colorSchemePrimary,
 

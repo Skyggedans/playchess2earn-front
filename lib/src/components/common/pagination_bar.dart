@@ -34,9 +34,7 @@ class PaginationBar extends StatelessWidget {
           icon: const Icon(Boxicons.bx_chevron_left),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 10,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Text('${current + 1} / $total'),
         ),
         IconButton(

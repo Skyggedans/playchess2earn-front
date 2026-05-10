@@ -10,31 +10,22 @@ Map<String, dynamic> serializeSignInRequest(SignInRequest value) =>
     value.toJson();
 
 RefreshTokenResponse deserializeRefreshTokenResponse(
-        Map<String, dynamic> json) =>
-    RefreshTokenResponse.fromJson(json);
+  Map<String, dynamic> json,
+) => RefreshTokenResponse.fromJson(json);
 
 SignInResponse deserializeSignInResponse(Map<String, dynamic> json) =>
     SignInResponse.fromJson(json);
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  fromJson: false,
-  toJson: true,
-)
-class SignInRequest with _$SignInRequest {
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class SignInRequest with _$SignInRequest {
   const factory SignInRequest({
     required String username,
     required String password,
   }) = _SignInRequest;
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  toJson: false,
-)
-class SignInResponse with _$SignInResponse {
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SignInResponse with _$SignInResponse {
   const factory SignInResponse({
     required String accessToken,
     String? refreshToken,
@@ -44,25 +35,16 @@ class SignInResponse with _$SignInResponse {
       _$SignInResponseFromJson(json);
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  fromJson: false,
-  toJson: true,
-)
-class RefreshTokenRequest with _$RefreshTokenRequest {
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class RefreshTokenRequest with _$RefreshTokenRequest {
   const factory RefreshTokenRequest({
     required String accessToken,
     required String refreshToken,
   }) = _RefreshTokenRequest;
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  toJson: false,
-)
-class RefreshTokenResponse with _$RefreshTokenResponse {
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class RefreshTokenResponse with _$RefreshTokenResponse {
   const factory RefreshTokenResponse({
     required String accessToken,
     required String refreshToken,

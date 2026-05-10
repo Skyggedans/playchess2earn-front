@@ -20,10 +20,7 @@ class _LobbyCardState extends State<LobbyCard> {
         color: context.appColors.backgroundSwatch.shade600,
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Title(),
-            LobbyGrid(),
-          ],
+          children: [_Title(), LobbyGrid()],
         ),
       ),
     );
@@ -31,10 +28,7 @@ class _LobbyCardState extends State<LobbyCard> {
 }
 
 class _Title extends StatelessWidget {
-  const _Title({
-    // ignore: unused_element
-    super.key,
-  });
+  const _Title();
 
   @override
   Widget build(BuildContext context) {

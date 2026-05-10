@@ -35,10 +35,7 @@ class LobbyRepository {
   }
 
   Future<void> cancelGame(String id) async {
-    await restClientAuthorized.cancelGame(
-      id: id,
-      cancelToken: _cancelToken,
-    );
+    await restClientAuthorized.cancelGame(id: id, cancelToken: _cancelToken);
   }
 
   Future<Game> createGame(Game game) async {
@@ -78,9 +75,7 @@ class LobbyRepository {
     return response.toEntity();
   }
 
-  Future<Lobby> getMyGames({
-    LobbyStatus? status,
-  }) async {
+  Future<Lobby> getMyGames({LobbyStatus? status}) async {
     return await getGames(
       status: status,
       owner: '@me',

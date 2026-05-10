@@ -9,8 +9,8 @@ class PieceIcon extends StatelessWidget {
     this.size = 16,
     Color? blackColor,
     Color? whiteColor,
-  })  : blackColor = blackColor ?? Colors.grey.shade700,
-        whiteColor = whiteColor ?? Colors.white;
+  }) : blackColor = blackColor ?? Colors.grey.shade700,
+       whiteColor = whiteColor ?? Colors.white;
 
   final Piece piece;
   final double? size;

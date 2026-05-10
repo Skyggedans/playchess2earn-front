@@ -1,14 +1,12 @@
 import 'package:chessground/chessground.dart' as cg;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/components/game/game.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
 class Board extends HookConsumerWidget {
-  const Board({
-    super.key,
-    required this.gameId,
-  });
+  const Board({super.key, required this.gameId});
 
   final String gameId;
 
@@ -21,30 +19,20 @@ class Board extends HookConsumerWidget {
         data: (gameState) {
           return RawBoard(
             gameState: gameState,
-            onMove: (from, to, uci, {promotion, isDrop}) =>
-                ref.read(gameControllerProvider(gameId).notifier).move(
-                      from,
-                      to,
-                      uci,
-                      promotion: promotion,
-                      isDrop: isDrop,
-                    ),
+            onMove: (from, to, uci, {promotion, isDrop}) => ref
+                .read(gameControllerProvider(gameId).notifier)
+                .move(from, to, uci, promotion: promotion, isDrop: isDrop),
           );
         },
         orElse: () => Stack(
           children: [
-            cg.Board(
+            cg.Chessboard.fixed(
               size: constraints.maxWidth,
-              data: const cg.BoardData(
-                interactableSide: cg.InteractableSide.none,
-                orientation: cg.Side.white,
-                fen: '',
-              ),
+              orientation: dc.Side.white,
+              fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',
             ),
             const Positioned.fill(
-              child: Center(
-                child: CircularProgressIndicator(),
-              ),
+              child: Center(child: CircularProgressIndicator()),
             ),
           ],
         ),

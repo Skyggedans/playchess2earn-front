@@ -9,7 +9,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class SignUpPage extends StatelessWidget {
-  const SignUpPage({Key? key}) : super(key: key);
+  const SignUpPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,20 +19,17 @@ class SignUpPage extends StatelessWidget {
 
 class SignUpDialog extends ShakeableDialog {
   SignUpDialog({super.key})
-      : super(
-          child: Dialog(
-            elevation: 0.0,
-            child: SizedBox(
-              width: 350,
-              child: _SignUpInner(),
-            ),
-          ),
-        );
+    : super(
+        child: Dialog(
+          elevation: 0.0,
+          child: SizedBox(width: 350, child: _SignUpInner()),
+        ),
+      );
 }
 
 class _SignUpInner extends HookConsumerWidget {
   // ignore: unused_element
-  _SignUpInner({super.key});
+  _SignUpInner();
 
   final _formKey = GlobalKey<FormState>();
 
@@ -146,11 +143,15 @@ class _SignUpInner extends HookConsumerWidget {
                       final password = passwordController.text.trim();
 
                       if (_formKey.currentState!.validate()) {
-                        final authController =
-                            ref.read(authControllerProvider.notifier);
+                        final authController = ref.read(
+                          authControllerProvider.notifier,
+                        );
 
                         final result = await authController.signUp(
-                            userName, email, password);
+                          userName,
+                          email,
+                          password,
+                        );
 
                         isSignUpComplete.value = !result.hasError;
 
@@ -172,9 +173,7 @@ class _SignUpInner extends HookConsumerWidget {
                     },
                     child: Text(
                       context.l10n.signUp_terms,
-                      style: const TextStyle(
-                        color: Colors.blue,
-                      ),
+                      style: const TextStyle(color: Colors.blue),
                     ),
                   ),
                 ],

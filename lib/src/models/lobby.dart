@@ -16,8 +16,8 @@ Map<String, dynamic> serializeCreateGameRequest(CreateGameRequest value) =>
     value.toJson();
 
 Map<String, dynamic> serializeSetCommissionRequest(
-        SetCommissionRequest value) =>
-    value.toJson();
+  SetCommissionRequest value,
+) => value.toJson();
 
 LobbyResponse deserializeLobbyResponse(Map<String, dynamic> json) =>
     LobbyResponse.fromJson(json);
@@ -43,40 +43,18 @@ enum GameModelVariant {
   RACING_KINGS,
 }
 
-enum GameModelSide {
-  RANDOM,
-  WHITE,
-  BLACK,
-}
+enum GameModelSide { RANDOM, WHITE, BLACK }
 
-enum GameModelStatus {
-  WAIT,
-  ACCEPTED,
-  CANCELED,
-}
+enum GameModelStatus { WAIT, ACCEPTED, CANCELED }
 
-enum GameModelType {
-  PUBLIC,
-  CHALLENGE,
-}
+enum GameModelType { PUBLIC, CHALLENGE }
 
-enum GameModelTimeLimit {
-  LIMITED,
-  UNLIMITED,
-}
+enum GameModelTimeLimit { LIMITED, UNLIMITED }
 
-enum GameModelRating {
-  CASUAL,
-  RATED,
-}
+enum GameModelRating { CASUAL, RATED }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  fromJson: true,
-  toJson: false,
-)
-class LobbyResponse with _$LobbyResponse {
+@Freezed(copyWith: false, equal: false, fromJson: true, toJson: false)
+abstract class LobbyResponse with _$LobbyResponse {
   const factory LobbyResponse({
     required String topicFilterName,
     required PageModel<GameModel> page,
@@ -90,11 +68,8 @@ class LobbyResponse with _$LobbyResponse {
   Lobby toEntity() => LobbyMapper().convert(this);
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-)
-class GameModel with _$GameModel {
+@Freezed(copyWith: false, equal: false)
+abstract class GameModel with _$GameModel {
   const factory GameModel({
     required String id,
     required double bet,
@@ -132,11 +107,8 @@ class GameModel with _$GameModel {
   Game toEntity() => LobbyMapper().convert(this);
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-)
-class StompGameModel with _$StompGameModel {
+@Freezed(copyWith: false, equal: false)
+abstract class StompGameModel with _$StompGameModel {
   const factory StompGameModel({
     required String id,
     @JsonKey(name: 'b') required double bet,
@@ -177,13 +149,8 @@ class StompGameModel with _$StompGameModel {
   Game toEntity() => LobbyMapper().convert(this);
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  fromJson: false,
-  toJson: true,
-)
-class CreateGameRequest with _$CreateGameRequest {
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class CreateGameRequest with _$CreateGameRequest {
   const factory CreateGameRequest({
     required double bet,
     required GameModelSide side,
@@ -204,13 +171,8 @@ class CreateGameRequest with _$CreateGameRequest {
       LobbyMapper().convert(entity);
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  fromJson: false,
-  toJson: true,
-)
-class SetCommissionRequest with _$SetCommissionRequest {
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class SetCommissionRequest with _$SetCommissionRequest {
   const factory SetCommissionRequest({
     required String id,
     required num commission,
@@ -220,33 +182,28 @@ class SetCommissionRequest with _$SetCommissionRequest {
   const SetCommissionRequest._();
 }
 
-@AutoMappr(
-  [
-    MapType<GameModel, Game>(
-      fields: [
-        Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
-        Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
-      ],
-    ),
-    MapType<StompGameModel, Game>(
-      fields: [
-        Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
-        Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
-      ],
-    ),
-    MapType<Game, CreateGameRequest>(
-      fields: [
-        Field('ratingRangeMin', from: 'opponentRatingRangeMin'),
-        Field('ratingRangeMax', from: 'opponentRatingRangeMax'),
-        Field('createdAt', ignore: true),
-      ],
-    ),
-    MapType<LobbyResponse, Lobby>(
-      fields: [
-        Field('filteredTopic', from: 'topicFilterName'),
-      ],
-    ),
-  ],
-  converters: converters,
-)
+@AutoMappr([
+  MapType<GameModel, Game>(
+    fields: [
+      Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
+      Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
+    ],
+  ),
+  MapType<StompGameModel, Game>(
+    fields: [
+      Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
+      Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
+    ],
+  ),
+  MapType<Game, CreateGameRequest>(
+    fields: [
+      Field('ratingRangeMin', from: 'opponentRatingRangeMin'),
+      Field('ratingRangeMax', from: 'opponentRatingRangeMax'),
+      Field('createdAt', ignore: true),
+    ],
+  ),
+  MapType<LobbyResponse, Lobby>(
+    fields: [Field('filteredTopic', from: 'topicFilterName')],
+  ),
+], converters: converters)
 class LobbyMapper extends $LobbyMapper {}

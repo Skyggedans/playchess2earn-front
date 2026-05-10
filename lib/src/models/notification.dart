@@ -10,19 +10,13 @@ part 'notification.freezed.dart';
 part 'notification.g.dart';
 
 StompNotificationModel deserializeStompNotificationModel(
-        Map<String, dynamic> json) =>
-    StompNotificationModel.fromJson(json);
+  Map<String, dynamic> json,
+) => StompNotificationModel.fromJson(json);
 
-enum NotificationModelType {
-  INVITE_TO_GAME,
-  GAME_ACCEPTED,
-}
+enum NotificationModelType { INVITE_TO_GAME, GAME_ACCEPTED }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-)
-class StompNotificationModel with _$StompNotificationModel {
+@Freezed(copyWith: false, equal: false)
+abstract class StompNotificationModel with _$StompNotificationModel {
   const factory StompNotificationModel({
     required int id,
     @JsonKey(name: 't') required NotificationModelType type,
@@ -45,10 +39,7 @@ class StompNotificationModel with _$StompNotificationModel {
   Notification toEntity() => NotificationMapper().convert(this);
 }
 
-@AutoMappr(
-  [
-    MapType<StompNotificationModel, Notification>(),
-  ],
-  converters: converters,
-)
+@AutoMappr([
+  MapType<StompNotificationModel, Notification>(),
+], converters: converters)
 class NotificationMapper extends $NotificationMapper {}

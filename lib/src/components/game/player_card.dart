@@ -31,7 +31,7 @@ class PlayerCard extends StatelessWidget {
       Piece.blackBishop,
       Piece.blackQueen,
       Piece.blackKing,
-    ]
+    ],
   };
 
   final GameSide gameSide;
@@ -43,29 +43,23 @@ class PlayerCard extends StatelessWidget {
 
   Widget _buildCapturedPieces(BuildContext context) {
     final children = _maybeCapturedPieces[gameSide]!
-        .map(
-          (piece) {
-            final piecesOfType = _countCapturedPiecesOfType(piece);
+        .map((piece) {
+          final piecesOfType = _countCapturedPiecesOfType(piece);
 
-            return List.filled(
-              piecesOfType,
-              piece == Piece.blackPawn || piece == Piece.whitePawn
-                  ? SizedBox(
-                      width: 6,
-                      height: 16,
-                      child: OverflowBox(
-                        maxWidth: 16,
-                        child: PieceIcon(
-                          piece: piece,
-                        ),
-                      ),
-                    )
-                  : PieceIcon(
-                      piece: piece,
+          return List.filled(
+            piecesOfType,
+            piece == Piece.blackPawn || piece == Piece.whitePawn
+                ? SizedBox(
+                    width: 6,
+                    height: 16,
+                    child: OverflowBox(
+                      maxWidth: 16,
+                      child: PieceIcon(piece: piece),
                     ),
-            );
-          },
-        )
+                  )
+                : PieceIcon(piece: piece),
+          );
+        })
         .toList()
         .flattened
         .toList();
@@ -85,15 +79,11 @@ class PlayerCard extends StatelessWidget {
       width: 80,
       child: Stack(
         children: [
-          const Center(
-            child: UserAvatar(),
-          ),
+          const Center(child: UserAvatar()),
           Positioned.fill(
             child: Align(
               alignment: Alignment.centerRight,
-              child: UserRating(
-                rating: player!.rating ?? 1500,
-              ),
+              child: UserRating(rating: player!.rating ?? 1500),
             ),
           ),
         ],
@@ -118,9 +108,7 @@ class PlayerCard extends StatelessWidget {
         const Spacer6(),
         Text(
           player!.nickname,
-          style: context.bodySmallTextStyle!.copyWith(
-            color: Colors.white,
-          ),
+          style: context.bodySmallTextStyle!.copyWith(color: Colors.white),
         ),
       ],
     );
@@ -166,7 +154,7 @@ class PlayerCard extends StatelessWidget {
 }
 
 class _WaitingForPlayer extends StatelessWidget {
-  const _WaitingForPlayer({super.key});
+  const _WaitingForPlayer();
 
   @override
   Widget build(BuildContext context) {

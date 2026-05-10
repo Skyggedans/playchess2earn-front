@@ -3,10 +3,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:playchess2earn/src/enums/enums.dart';
 
 class GameTimeLimitIcon extends StatelessWidget {
-  const GameTimeLimitIcon({
-    super.key,
-    required this.timeLimit,
-  });
+  const GameTimeLimitIcon({super.key, required this.timeLimit});
 
   final GameTimeLimit timeLimit;
 

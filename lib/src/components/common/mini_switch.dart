@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 class MiniSwitch extends StatelessWidget {
-  const MiniSwitch({
-    required this.value,
-    required this.onChanged,
-    super.key,
-  });
+  const MiniSwitch({required this.value, required this.onChanged, super.key});
 
   final ValueChanged<bool>? onChanged;
   final bool value;
@@ -14,10 +10,7 @@ class MiniSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     return Transform.scale(
       scale: 0.7,
-      child: Switch(
-        value: value,
-        onChanged: onChanged,
-      ),
+      child: Switch(value: value, onChanged: onChanged),
     );
   }
 }

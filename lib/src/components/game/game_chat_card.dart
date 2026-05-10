@@ -6,10 +6,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
 class GameChatCard extends HookConsumerWidget {
-  const GameChatCard({
-    super.key,
-    required this.gameId,
-  });
+  const GameChatCard({super.key, required this.gameId});
 
   final String gameId;
 
@@ -23,32 +20,20 @@ class GameChatCard extends HookConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                UserTag(
-                  user: authUserAsync.requireValue!,
-                ),
-              ],
-            ),
+            child: Row(children: [UserTag(user: authUserAsync.requireValue!)]),
           ),
           const Divider(),
           Container(
-            constraints: const BoxConstraints(
-              minHeight: 100,
-            ),
+            constraints: const BoxConstraints(minHeight: 100),
             decoration: BoxDecoration(
               color: context.appColors.backgroundSwatch.shade800,
             ),
-            child: ChatTimeline(
-              gameId: gameId,
-            ),
+            child: ChatTimeline(gameId: gameId),
           ),
           const Divider(),
           Padding(
             padding: const EdgeInsets.all(10),
-            child: ChatInput(
-              gameId: gameId,
-            ),
+            child: ChatInput(gameId: gameId),
           ),
         ],
       ),

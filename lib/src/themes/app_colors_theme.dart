@@ -75,20 +75,35 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme> {
     }
 
     return AppColorsTheme(
-      activeToggleColor:
-          Color.lerp(activeToggleColor, other.activeToggleColor, t)!,
-      backgroundSwatch:
-          lerpMaterialColor(backgroundSwatch, other.backgroundSwatch, t),
+      activeToggleColor: Color.lerp(
+        activeToggleColor,
+        other.activeToggleColor,
+        t,
+      )!,
+      backgroundSwatch: lerpMaterialColor(
+        backgroundSwatch,
+        other.backgroundSwatch,
+        t,
+      ),
       blackPieceColor: Color.lerp(blackPieceColor, other.blackPieceColor, t)!,
-      columnTitleColor:
-          Color.lerp(columnTitleColor, other.columnTitleColor, t)!,
+      columnTitleColor: Color.lerp(
+        columnTitleColor,
+        other.columnTitleColor,
+        t,
+      )!,
       evenRowColor: Color.lerp(evenRowColor, other.evenRowColor, t)!,
-      evenRowVariantColor:
-          Color.lerp(evenRowVariantColor, other.evenRowVariantColor, t)!,
+      evenRowVariantColor: Color.lerp(
+        evenRowVariantColor,
+        other.evenRowVariantColor,
+        t,
+      )!,
       okColor: Color.lerp(okColor, other.okColor, t)!,
       oddRowColor: Color.lerp(oddRowColor, other.oddRowColor, t)!,
-      oddRowVariantColor:
-          Color.lerp(oddRowVariantColor, other.oddRowVariantColor, t)!,
+      oddRowVariantColor: Color.lerp(
+        oddRowVariantColor,
+        other.oddRowVariantColor,
+        t,
+      )!,
       primarySwatch: lerpMaterialColor(primarySwatch, other.primarySwatch, t),
       toggleColor: Color.lerp(toggleColor, other.toggleColor, t)!,
       warningColor: Color.lerp(warningColor, other.warningColor, t)!,

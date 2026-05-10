@@ -6,10 +6,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class GameRatingAndScore extends ConsumerWidget {
-  const GameRatingAndScore({
-    super.key,
-    required this.gameId,
-  });
+  const GameRatingAndScore({super.key, required this.gameId});
 
   final String gameId;
 
@@ -65,9 +62,7 @@ class GameRatingAndScore extends ConsumerWidget {
           ),
         ],
       ),
-      orElse: () => const Center(
-        child: CircularProgressIndicator(),
-      ),
+      orElse: () => const Center(child: CircularProgressIndicator()),
     );
   }
 }

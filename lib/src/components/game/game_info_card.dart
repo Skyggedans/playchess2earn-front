@@ -8,10 +8,7 @@ import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class GameInfoCard extends StatelessWidget {
-  const GameInfoCard({
-    super.key,
-    required this.game,
-  });
+  const GameInfoCard({super.key, required this.game});
 
   final Game game;
 
@@ -24,19 +21,14 @@ class GameInfoCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            GameVariantIcon(
-              variant: game.variant,
-              color: Colors.white,
-            ),
+            GameVariantIcon(variant: game.variant, color: Colors.white),
             const Spacer8(),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  GameVariantText(
-                    variant: game.variant,
-                  ),
+                  GameVariantText(variant: game.variant),
                   const Spacer6(),
                   Text(
                     context.l10n.gameStats_playingNow,
@@ -91,8 +83,9 @@ class GameInfoCard extends StatelessWidget {
       };
 
   String _getGameTimes(BuildContext context, Game game) {
-    final time =
-        context.l10n.minutes(formatDurationInFractionalMins(game.time));
+    final time = context.l10n.minutes(
+      formatDurationInFractionalMins(game.time),
+    );
     final timeIncrement = context.l10n.seconds(game.timeIncrement.inSeconds);
 
     return '$time+$timeIncrement';

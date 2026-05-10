@@ -1,19 +1,11 @@
 import 'package:flutter/material.dart';
 
-typedef ButtonBuilder = Widget Function(
-  BuildContext context,
-  VoidCallback onTap,
-);
+typedef ButtonBuilder =
+    Widget Function(BuildContext context, VoidCallback onTap);
 
-typedef MenuBuilder = Widget Function(
-  BuildContext context,
-  double? width,
-);
+typedef MenuBuilder = Widget Function(BuildContext context, double? width);
 
-enum MenuPosition {
-  top,
-  bottom,
-}
+enum MenuPosition { top, bottom }
 
 class RawFlexDropDown extends StatefulWidget {
   const RawFlexDropDown({

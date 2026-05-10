@@ -1,4 +1,1 @@
-enum GameStateSource {
-  realtime,
-  history,
-}
+enum GameStateSource { realtime, history }

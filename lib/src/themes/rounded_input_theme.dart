@@ -3,10 +3,7 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
 class RoundedInputTheme extends StatelessWidget {
-  const RoundedInputTheme({
-    super.key,
-    required this.child,
-  });
+  const RoundedInputTheme({super.key, required this.child});
 
   final Widget child;
 
@@ -41,9 +38,7 @@ class RoundedInputTheme extends StatelessWidget {
           ),
         ),
         textTheme: TextTheme(
-          bodyLarge: context.bodyLargeTextStyle!.copyWith(
-            color: Colors.white,
-          ),
+          bodyLarge: context.bodyLargeTextStyle!.copyWith(color: Colors.white),
         ),
       ),
       child: child,

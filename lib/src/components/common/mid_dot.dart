@@ -5,9 +5,6 @@ class MidDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Icon(
-      Icons.circle,
-      size: 10,
-    );
+    return const Icon(Icons.circle, size: 10);
   }
 }

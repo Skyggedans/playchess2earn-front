@@ -5,10 +5,7 @@ import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class GameBet extends StatelessWidget {
-  const GameBet({
-    super.key,
-    required this.bet,
-  });
+  const GameBet({super.key, required this.bet});
 
   final Money bet;
 
@@ -16,10 +13,7 @@ class GameBet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(
-          Boxicons.bx_dollar_circle,
-          size: 20,
-        ),
+        const Icon(Boxicons.bx_dollar_circle, size: 20),
         const Spacer6(),
         Text(formatMoneyNoTrailingZeroes(bet)),
       ],

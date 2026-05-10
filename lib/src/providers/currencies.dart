@@ -4,7 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'currencies.g.dart';
 
 @Riverpod(keepAlive: true)
-Currencies currencies(CurrenciesRef ref) {
+Currencies currencies(Ref ref) {
   final currencies = Currencies();
 
   currencies.register(Currency.create('USDT', 2, symbol: ''));

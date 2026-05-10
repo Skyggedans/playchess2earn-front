@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:chessground/chessground.dart' as cg;
+import 'package:dartchess/dartchess.dart' as dc;
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -24,9 +26,10 @@ class RawBoard extends HookConsumerWidget {
     String uci, {
     Piece? promotion,
     bool? isDrop,
-  })? onMove;
+  })?
+  onMove;
 
-  cg.InteractableSide _getInteractableSide(GameState gameState) {
+  cg.PlayerSide _getPlayerSide(GameState gameState) {
     if ([
       GameStatus.aborted,
       GameStatus.drawn,
@@ -35,99 +38,141 @@ class RawBoard extends HookConsumerWidget {
       GameStatus.timedOut,
       GameStatus.waitingForOpponent,
     ].contains(gameState.status)) {
-      return cg.InteractableSide.none;
+      return cg.PlayerSide.none;
     }
 
     return switch (gameState.ownSide) {
-      GameSide.black => cg.InteractableSide.black,
-      GameSide.white => cg.InteractableSide.white,
-      null => cg.InteractableSide.none,
+      GameSide.black => cg.PlayerSide.black,
+      GameSide.white => cg.PlayerSide.white,
+      null => cg.PlayerSide.none,
     };
   }
 
-  cg.Side _getOrientation(GameState gameState) => switch (gameState.ownSide) {
-        GameSide.black => cg.Side.black,
-        GameSide.white => cg.Side.white,
-        null => cg.Side.white,
-      };
+  dc.Side _getOrientation(GameState gameState) => switch (gameState.ownSide) {
+    GameSide.black => dc.Side.black,
+    GameSide.white => dc.Side.white,
+    null => dc.Side.white,
+  };
 
-  cg.Side? _getSideToMove(GameState gameState) =>
+  dc.Side _getSideToMove(GameState gameState) =>
       switch (gameState.currentSide) {
-        GameSide.black => cg.Side.black,
-        GameSide.white => cg.Side.white,
-        null => null,
+        GameSide.black => dc.Side.black,
+        GameSide.white => dc.Side.white,
+        null => dc.Side.white,
       };
 
-  cg.Move? _getLastMove(GameState gameState) => gameState.lastMove != null
-      ? cg.Move(
-          from: gameState.lastMove!.from!,
-          to: gameState.lastMove!.to!,
+  dc.NormalMove? _getLastMove(GameState gameState) =>
+      gameState.lastMove != null &&
+          gameState.lastMove!.from != null &&
+          gameState.lastMove!.to != null
+      ? dc.NormalMove(
+          from: dc.Square.fromName(gameState.lastMove!.from!),
+          to: dc.Square.fromName(gameState.lastMove!.to!),
         )
       : null;
 
-  Piece? _getPieceFromRoleAndGameSide(cg.Move move, GameState gameState) =>
+  cg.ValidMoves _getValidMoves(GameState gameState) => gameState.legalMoves.map(
+    (from, tos) => MapEntry(
+      dc.Square.fromName(from),
+      tos.map(dc.Square.fromName).toISet(),
+    ),
+  );
+
+  bool _isPromotionMove(dc.NormalMove move, dc.Side sideToMove) =>
+      switch (sideToMove) {
+        dc.Side.white =>
+          move.from.rank == dc.Rank.seventh && move.to.rank == dc.Rank.eighth,
+        dc.Side.black =>
+          move.from.rank == dc.Rank.second && move.to.rank == dc.Rank.first,
+      };
+
+  Piece? _getPromotionPiece(dc.Role role, GameState gameState) =>
       gameState.ownSide == GameSide.black
-          ? switch (move.promotion) {
-              cg.Role.knight => Piece.blackKnight,
-              cg.Role.queen => Piece.blackQueen,
-              cg.Role.rook => Piece.blackRook,
-              cg.Role.bishop => Piece.blackBishop,
-              _ => null,
-            }
-          : switch (move.promotion) {
-              cg.Role.knight => Piece.whiteKnight,
-              cg.Role.queen => Piece.whiteQueen,
-              cg.Role.rook => Piece.whiteRook,
-              cg.Role.bishop => Piece.whiteBishop,
-              _ => null,
-            };
+      ? switch (role) {
+          dc.Role.knight => Piece.blackKnight,
+          dc.Role.queen => Piece.blackQueen,
+          dc.Role.rook => Piece.blackRook,
+          dc.Role.bishop => Piece.blackBishop,
+          _ => null,
+        }
+      : switch (role) {
+          dc.Role.knight => Piece.whiteKnight,
+          dc.Role.queen => Piece.whiteQueen,
+          dc.Role.rook => Piece.whiteRook,
+          dc.Role.bishop => Piece.whiteBishop,
+          _ => null,
+        };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final premove = useState<cg.Move?>(null);
+    final premove = useState<dc.NormalMove?>(null);
+    final promotionMove = useState<dc.NormalMove?>(null);
 
-    return LayoutBuilder(builder: (context, constraints) {
-      final interactableSide = _getInteractableSide(gameState);
-      final orientation = _getOrientation(gameState);
-      final sideToMove = _getSideToMove(gameState);
-      final lastMove = _getLastMove(gameState);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final playerSide = _getPlayerSide(gameState);
+        final orientation = _getOrientation(gameState);
+        final sideToMove = _getSideToMove(gameState);
+        final lastMove = _getLastMove(gameState);
+        final validMoves = _getValidMoves(gameState);
 
-      return Stack(
-        children: [
-          cg.Board(
-            size: min(constraints.maxHeight, constraints.maxWidth),
-            settings: cg.BoardSettings(
-              enableCoordinates: !isPreview,
-            ),
-            data: cg.BoardData(
-              lastMove: lastMove,
-              fen: gameState.fen!,
-              interactableSide: interactableSide,
-              isCheck: gameState.inCheck ? true : null,
+        return Stack(
+          children: [
+            cg.Chessboard(
+              size: min(constraints.maxHeight, constraints.maxWidth),
+              settings: cg.ChessboardSettings(enableCoordinates: !isPreview),
               orientation: orientation,
-              premove: premove.value,
-              sideToMove: sideToMove,
-              validMoves: gameState.legalMoves,
+              fen: gameState.fen!,
+              lastMove: lastMove,
+              game: cg.GameData(
+                playerSide: playerSide,
+                sideToMove: sideToMove,
+                validMoves: validMoves,
+                promotionMove: promotionMove.value,
+                isCheck: gameState.inCheck ? true : null,
+                premovable: (
+                  premove: premove.value,
+                  onSetPremove: (move) =>
+                      premove.value = move as dc.NormalMove?,
+                ),
+                onMove: (move, {viaDragAndDrop}) {
+                  if (move is! dc.NormalMove) return;
+                  if (_isPromotionMove(move, sideToMove)) {
+                    promotionMove.value = move;
+                  } else {
+                    onMove?.call(
+                      move.from.name,
+                      move.to.name,
+                      move.uci,
+                      isDrop: viaDragAndDrop,
+                    );
+                  }
+                },
+                onPromotionSelection: (role) {
+                  final pending = promotionMove.value;
+                  promotionMove.value = null;
+                  if (pending == null || role == null) return;
+                  final fullMove = pending.withPromotion(role);
+                  onMove?.call(
+                    pending.from.name,
+                    pending.to.name,
+                    fullMove.uci,
+                    promotion: _getPromotionPiece(role, gameState),
+                  );
+                },
+              ),
             ),
-            onMove: (move, {isDrop, isPremove}) => onMove?.call(
-              move.from,
-              move.to,
-              move.uci,
-              promotion: _getPieceFromRoleAndGameSide(move, gameState),
-              isDrop: isDrop,
+            Positioned(
+              top: 0,
+              left: 0,
+              child: Text(
+                gameState.id ?? '',
+                style: context.textTheme.labelSmall,
+              ),
             ),
-            onPremove: (move) => premove.value = move,
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            child: Text(
-              gameState.id ?? '',
-              style: context.textTheme.labelSmall,
-            ),
-          ),
-        ],
-      );
-    });
+          ],
+        );
+      },
+    );
   }
 }

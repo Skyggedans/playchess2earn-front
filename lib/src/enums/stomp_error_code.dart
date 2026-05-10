@@ -14,7 +14,8 @@ enum StompErrorCode {
 
   const StompErrorCode(this.code);
 
-  factory StompErrorCode.fromCode(String code) =>
-      values.firstWhere((element) => element.code == code,
-          orElse: () => throw ArgumentError('Wrong error code $code'));
+  factory StompErrorCode.fromCode(String code) => values.firstWhere(
+    (element) => element.code == code,
+    orElse: () => throw ArgumentError('Wrong error code $code'),
+  );
 }

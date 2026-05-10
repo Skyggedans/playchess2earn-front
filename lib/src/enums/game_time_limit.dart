@@ -1,4 +1,1 @@
-enum GameTimeLimit {
-  limited,
-  unlimited,
-}
+enum GameTimeLimit { limited, unlimited }

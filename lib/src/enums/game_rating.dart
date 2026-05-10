@@ -1,4 +1,1 @@
-enum GameRating {
-  rated,
-  casual,
-}
+enum GameRating { rated, casual }

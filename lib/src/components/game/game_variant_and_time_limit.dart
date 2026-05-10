@@ -17,26 +17,15 @@ class GameVariantAndTimeLimit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconTheme(
-      data: context.iconTheme.copyWith(
-        color: Colors.white,
-      ),
+      data: context.iconTheme.copyWith(color: Colors.white),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          GameVariantIcon(
-            variant: game.variant,
-            size: 14,
-            color: Colors.white,
-          ),
+          GameVariantIcon(variant: game.variant, size: 14, color: Colors.white),
           const Spacer6(),
-          GameTimeLimitIcon(
-            timeLimit: game.timeLimit,
-          ),
+          GameTimeLimitIcon(timeLimit: game.timeLimit),
           if (game.timeLimit == GameTimeLimit.limited)
-            GameTimesShort(
-              time: game.time,
-              timeIncrement: game.timeIncrement,
-            )
+            GameTimesShort(time: game.time, timeIncrement: game.timeIncrement),
         ],
       ),
     );

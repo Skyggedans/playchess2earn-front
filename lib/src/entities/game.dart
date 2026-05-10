@@ -5,11 +5,8 @@ import 'package:playchess2earn/src/enums/enums.dart';
 
 part 'game.freezed.dart';
 
-@Freezed(
-  fromJson: false,
-  toJson: false,
-)
-class Game with _$Game {
+@Freezed(fromJson: false, toJson: false)
+abstract class Game with _$Game {
   const factory Game({
     required String id,
     required Money bet,
@@ -38,18 +35,18 @@ class Game with _$Game {
   }) = _Game;
 
   factory Game.defaults() => Game(
-        id: '',
-        bet: Money.fromNum(0, code: 'USDT'),
-        creatorNickname: '',
-        opponentRatingRangeMin: 0,
-        opponentRatingRangeMax: 0,
-        type: GameType.public,
-        rating: GameRating.casual,
-        recordable: true,
-        side: GameSideSelection.random,
-        time: const Duration(),
-        timeIncrement: const Duration(),
-        timeLimit: GameTimeLimit.unlimited,
-        variant: GameVariant.classic,
-      );
+    id: '',
+    bet: Money.fromNum(0, isoCode: 'USDT'),
+    creatorNickname: '',
+    opponentRatingRangeMin: 0,
+    opponentRatingRangeMax: 0,
+    type: GameType.public,
+    rating: GameRating.casual,
+    recordable: true,
+    side: GameSideSelection.random,
+    time: const Duration(),
+    timeIncrement: const Duration(),
+    timeLimit: GameTimeLimit.unlimited,
+    variant: GameVariant.classic,
+  );
 }

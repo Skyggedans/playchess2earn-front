@@ -12,17 +12,10 @@ part 'chat.g.dart';
 ChatMessageModel deserializeChatMessageModel(Map<String, dynamic> json) =>
     ChatMessageModel.fromJson(json);
 
-enum ChatMessageModelType {
-  PRIVATE,
-  IN_GAME,
-  SYSTEM,
-}
+enum ChatMessageModelType { PRIVATE, IN_GAME, SYSTEM }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-)
-class ChatMessageModel with _$ChatMessageModel {
+@Freezed(copyWith: false, equal: false)
+abstract class ChatMessageModel with _$ChatMessageModel {
   const factory ChatMessageModel({
     required ChatMessageModelType type,
     required String? content,
@@ -40,15 +33,10 @@ class ChatMessageModel with _$ChatMessageModel {
   ChatMessage toEntity() => ChatMapper().convert(this);
 }
 
-@AutoMappr(
-  [
-    MapType<ChatMessageModel, ChatMessage>(
-      fields: [
-        Field("createdAt", ignore: true),
-      ],
-    ),
-    MapType<ChatMessage, ChatMessageModel>(),
-  ],
-  converters: converters,
-)
+@AutoMappr([
+  MapType<ChatMessageModel, ChatMessage>(
+    fields: [Field("createdAt", ignore: true)],
+  ),
+  MapType<ChatMessage, ChatMessageModel>(),
+], converters: converters)
 class ChatMapper extends $ChatMapper {}

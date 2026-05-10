@@ -4,6 +4,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'app_links.g.dart';
 
 @riverpod
-Stream<Uri> appLinks(AppLinksRef ref) {
+Stream<Uri> appLinks(Ref ref) {
   return AppLinks().uriLinkStream;
 }

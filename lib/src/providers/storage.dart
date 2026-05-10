@@ -4,5 +4,4 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'storage.g.dart';
 
 @riverpod
-FlutterSecureStorage secureStorage(SecureStorageRef ref) =>
-    const FlutterSecureStorage();
+FlutterSecureStorage secureStorage(Ref ref) => const FlutterSecureStorage();

@@ -24,13 +24,13 @@ abstract class NotificationTile extends HookConsumerWidget {
   }) {
     return switch (notification.type) {
       NotificationType.inviteToGame => _InviteToGameNotificationTile(
-          notification: notification,
-          color: color,
-        ),
+        notification: notification,
+        color: color,
+      ),
       NotificationType.gameAccepted => _GameAcceptedNotificationTile(
-          notification: notification,
-          color: color,
-        ),
+        notification: notification,
+        color: color,
+      ),
     };
   }
 
@@ -53,9 +53,7 @@ abstract class NotificationTile extends HookConsumerWidget {
       child: Stack(
         children: [
           DecoratedBox(
-            decoration: BoxDecoration(
-              color: color,
-            ),
+            decoration: BoxDecoration(color: color),
             child: Column(
               children: [
                 Padding(
@@ -98,7 +96,6 @@ abstract class NotificationTile extends HookConsumerWidget {
 
 class _InviteToGameNotificationTile extends NotificationTile {
   const _InviteToGameNotificationTile({
-    super.key,
     required super.notification,
     required super.color,
   });
@@ -107,28 +104,25 @@ class _InviteToGameNotificationTile extends NotificationTile {
   Widget buildContent(BuildContext context, Notification notification) {
     return Column(
       children: [
-        Row(children: [
-          UserTag(
-            user: notification.fromUser!,
-          ),
-          const Spacer8(),
-          Text(context.l10n.notificationTile_invited),
-        ]),
+        Row(
+          children: [
+            UserTag(user: notification.fromUser!),
+            const Spacer8(),
+            Text(context.l10n.notificationTile_invited),
+          ],
+        ),
       ],
     );
   }
 
   @override
   Widget buildFooter(BuildContext context, Notification notification) {
-    return _NotificationFooter(
-      notification: notification,
-    );
+    return _NotificationFooter(notification: notification);
   }
 }
 
 class _GameAcceptedNotificationTile extends NotificationTile {
   const _GameAcceptedNotificationTile({
-    super.key,
     required super.notification,
     required super.color,
   });
@@ -139,43 +133,28 @@ class _GameAcceptedNotificationTile extends NotificationTile {
       children: [
         Row(
           children: [
-            UserTag(
-              user: notification.fromUser!,
-            ),
+            UserTag(user: notification.fromUser!),
             const Spacer8(),
             Text(
               context.l10n.notificationTile_accepted,
-              style: context.bodyMediumTextStyle!.copyWith(
-                color: Colors.white,
-              ),
+              style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
             ),
           ],
         ),
         const Spacer8(),
-        Row(
-          children: [
-            GameTag(
-              game: notification.lobbyGame!,
-            ),
-          ],
-        )
+        Row(children: [GameTag(game: notification.lobbyGame!)]),
       ],
     );
   }
 
   @override
   Widget buildFooter(BuildContext context, Notification notification) {
-    return _NotificationFooter(
-      notification: notification,
-    );
+    return _NotificationFooter(notification: notification);
   }
 }
 
 class _NotificationFooter extends ConsumerWidget {
-  const _NotificationFooter({
-    super.key,
-    required this.notification,
-  });
+  const _NotificationFooter({required this.notification});
 
   final Notification notification;
 
@@ -185,16 +164,11 @@ class _NotificationFooter extends ConsumerWidget {
       children: [
         Text(
           '${DateFormat.E().format(notification.createdAt)} ${DateFormat.Hm().format(notification.createdAt)}',
-          style: context.bodyMediumTextStyle!.copyWith(
-            color: Colors.grey,
-          ),
+          style: context.bodyMediumTextStyle!.copyWith(color: Colors.grey),
         ),
         const Spacer(),
         TextButton.icon(
-          icon: Icon(
-            Icons.check,
-            color: context.appColors.okColor,
-          ),
+          icon: Icon(Icons.check, color: context.appColors.okColor),
           label: Text(context.l10n.accept),
           onPressed: () {
             ref
@@ -205,10 +179,7 @@ class _NotificationFooter extends ConsumerWidget {
           },
         ),
         TextButton.icon(
-          icon: Icon(
-            Icons.close,
-            color: context.colorSchemeError,
-          ),
+          icon: Icon(Icons.close, color: context.colorSchemeError),
           label: Text(context.l10n.decline),
           onPressed: () {
             ref

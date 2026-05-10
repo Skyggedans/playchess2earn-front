@@ -7,12 +7,11 @@ class SignInRepository {
   SignInRepository(this.ref);
 
   Future<(String accessToken, String? refreshToken)> signIn(
-      String userName, String password) async {
+    String userName,
+    String password,
+  ) async {
     final response = await _restClient.signIn(
-      request: SignInRequest(
-        username: userName,
-        password: password,
-      ),
+      request: SignInRequest(username: userName, password: password),
     );
 
     return (response.accessToken, response.refreshToken);

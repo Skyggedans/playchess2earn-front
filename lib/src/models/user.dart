@@ -15,8 +15,8 @@ Map<String, dynamic> serializeUpdateUserRequest(UpdateUserRequest value) =>
     value.toJson();
 
 Map<String, dynamic> serializeChangePasswordRequest(
-        ChangePasswordRequest value) =>
-    value.toJson();
+  ChangePasswordRequest value,
+) => value.toJson();
 
 Map<String, dynamic> serializeUserAvatar(UserAvatar value) => value.toJson();
 
@@ -29,16 +29,10 @@ StompUserModel deserializeStompUserModel(Map<String, dynamic> json) =>
 UserAvatar deserializeUserAvatar(Map<String, dynamic> json) =>
     UserAvatar.fromJson(json);
 
-enum Role {
-  ANONYMOUS,
-  USER,
-}
+enum Role { ANONYMOUS, USER }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-)
-class UserModel with _$UserModel {
+@Freezed(copyWith: false, equal: false)
+abstract class UserModel with _$UserModel {
   const factory UserModel({
     required int id,
     required String email,
@@ -66,11 +60,8 @@ class UserModel with _$UserModel {
   User toEntity() => UserMapper().convert(this);
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-)
-class StompUserModel with _$StompUserModel {
+@Freezed(copyWith: false, equal: false)
+abstract class StompUserModel with _$StompUserModel {
   const factory StompUserModel({
     required int id,
     @JsonKey(name: 'e') required String email,
@@ -99,13 +90,8 @@ class StompUserModel with _$StompUserModel {
   User toEntity() => UserMapper().convert(this);
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  fromJson: false,
-  toJson: true,
-)
-class UpdateUserRequest with _$UpdateUserRequest {
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class UpdateUserRequest with _$UpdateUserRequest {
   const factory UpdateUserRequest({
     required String nickname,
     required String country,
@@ -115,38 +101,22 @@ class UpdateUserRequest with _$UpdateUserRequest {
   }) = _UpdateUserRequest;
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  fromJson: false,
-  toJson: true,
-)
-class ChangePasswordRequest with _$ChangePasswordRequest {
-  const factory ChangePasswordRequest({
-    required String password,
-  }) = _ChangePasswordRequest;
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class ChangePasswordRequest with _$ChangePasswordRequest {
+  const factory ChangePasswordRequest({required String password}) =
+      _ChangePasswordRequest;
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-)
-class UserAvatar with _$UserAvatar {
-  const factory UserAvatar({
-    required String avatarUrl,
-  }) = _UserAvatar;
+@Freezed(copyWith: false, equal: false)
+abstract class UserAvatar with _$UserAvatar {
+  const factory UserAvatar({required String avatarUrl}) = _UserAvatar;
 
   factory UserAvatar.fromJson(Map<String, dynamic> json) =>
       _$UserAvatarFromJson(json);
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  fromJson: false,
-  toJson: true,
-)
-class CreateUserRequest with _$CreateUserRequest {
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class CreateUserRequest with _$CreateUserRequest {
   const factory CreateUserRequest({
     required String email,
     required String nickname,
@@ -154,8 +124,5 @@ class CreateUserRequest with _$CreateUserRequest {
   }) = _CreateUserRequest;
 }
 
-@AutoMappr([
-  MapType<UserModel, User>(),
-  MapType<StompUserModel, User>(),
-])
+@AutoMappr([MapType<UserModel, User>(), MapType<StompUserModel, User>()])
 class UserMapper extends $UserMapper {}

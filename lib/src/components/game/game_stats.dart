@@ -6,10 +6,7 @@ import 'package:playchess2earn/src/providers/game.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
 class GameStats extends ConsumerWidget {
-  const GameStats({
-    super.key,
-    required this.gameId,
-  });
+  const GameStats({super.key, required this.gameId});
 
   final String gameId;
 
@@ -32,19 +29,11 @@ class GameStats extends ConsumerWidget {
               if (screenWidth >= 1100)
                 Flexible(
                   flex: 1,
-                  child: GameInfoCard(
-                    game: gameState.lobbyGame!,
-                  ),
+                  child: GameInfoCard(game: gameState.lobbyGame!),
                 ),
               gameTimeLimit == GameTimeLimit.limited
-                  ? PlayerTimeCard(
-                      gameId: gameId,
-                      gameSide: GameSide.white,
-                    )
-                  : PlayerTurnCard(
-                      gameId: gameId,
-                      gameSide: GameSide.white,
-                    ),
+                  ? PlayerTimeCard(gameId: gameId, gameSide: GameSide.white)
+                  : PlayerTurnCard(gameId: gameId, gameSide: GameSide.white),
               Stack(
                 children: [
                   Row(
@@ -61,36 +50,19 @@ class GameStats extends ConsumerWidget {
                     ],
                   ),
                   Positioned.fill(
-                    child: Center(
-                      child: GameRatingAndScore(
-                        gameId: gameId,
-                      ),
-                    ),
+                    child: Center(child: GameRatingAndScore(gameId: gameId)),
                   ),
                 ],
               ),
               gameTimeLimit == GameTimeLimit.limited
-                  ? PlayerTimeCard(
-                      gameId: gameId,
-                      gameSide: GameSide.black,
-                    )
-                  : PlayerTurnCard(
-                      gameId: gameId,
-                      gameSide: GameSide.black,
-                    ),
+                  ? PlayerTimeCard(gameId: gameId, gameSide: GameSide.black)
+                  : PlayerTurnCard(gameId: gameId, gameSide: GameSide.black),
               if (screenWidth >= 1100)
-                Flexible(
-                  flex: 1,
-                  child: GameStatsCard(
-                    gameId: gameId,
-                  ),
-                ),
+                Flexible(flex: 1, child: GameStatsCard(gameId: gameId)),
             ],
           );
         },
-        orElse: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        orElse: () => const Center(child: CircularProgressIndicator()),
       ),
     );
   }

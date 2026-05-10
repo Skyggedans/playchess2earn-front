@@ -8,10 +8,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class GameStatsCard extends ConsumerWidget {
-  const GameStatsCard({
-    super.key,
-    required this.gameId,
-  });
+  const GameStatsCard({super.key, required this.gameId});
 
   final String gameId;
 
@@ -33,9 +30,7 @@ class GameStatsCard extends ConsumerWidget {
               _buildBets(context, gameState),
             ],
           ),
-          orElse: () => const Center(
-            child: CircularProgressIndicator(),
-          ),
+          orElse: () => const Center(child: CircularProgressIndicator()),
         ),
       ),
     );
@@ -48,24 +43,17 @@ class GameStatsCard extends ConsumerWidget {
       children: [
         Row(
           children: [
-            const Icon(
-              Boxicons.bx_dollar_circle,
-              size: 20,
-            ),
+            const Icon(Boxicons.bx_dollar_circle, size: 20),
             const Spacer6(),
             Text(
               formatMoneyNoTrailingZeroes(gameState.lobbyGame!.bet),
-              style: context.bodyMediumTextStyle!.copyWith(
-                color: Colors.white,
-              ),
+              style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
             ),
           ],
         ),
         Text(
           context.l10n.gameStats_bet,
-          style: context.bodySmallTextStyle!.copyWith(
-            color: Colors.grey,
-          ),
+          style: context.bodySmallTextStyle!.copyWith(color: Colors.grey),
         ),
       ],
     );
@@ -78,24 +66,17 @@ class GameStatsCard extends ConsumerWidget {
       children: [
         Row(
           children: [
-            const Icon(
-              Icons.person,
-              size: 20,
-            ),
+            const Icon(Icons.person, size: 20),
             const Spacer6(),
             Text(
               gameState.viewers.toString(),
-              style: context.bodyMediumTextStyle!.copyWith(
-                color: Colors.white,
-              ),
+              style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
             ),
           ],
         ),
         Text(
           context.l10n.gameStats_viewers,
-          style: context.bodySmallTextStyle!.copyWith(
-            color: Colors.grey,
-          ),
+          style: context.bodySmallTextStyle!.copyWith(color: Colors.grey),
         ),
       ],
     );
@@ -108,24 +89,17 @@ class GameStatsCard extends ConsumerWidget {
       children: [
         Row(
           children: [
-            const Icon(
-              Icons.person,
-              size: 20,
-            ),
+            const Icon(Icons.person, size: 20),
             const Spacer6(),
             Text(
               gameState.bets.toString(),
-              style: context.bodyMediumTextStyle!.copyWith(
-                color: Colors.white,
-              ),
+              style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
             ),
           ],
         ),
         Text(
           context.l10n.gameStats_bets,
-          style: context.bodySmallTextStyle!.copyWith(
-            color: Colors.grey,
-          ),
+          style: context.bodySmallTextStyle!.copyWith(color: Colors.grey),
         ),
       ],
     );

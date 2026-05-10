@@ -35,7 +35,8 @@ class PlayerTurnCard extends HookConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Center(
-            child: status != GameStatus.waitingForOpponent &&
+            child:
+                status != GameStatus.waitingForOpponent &&
                     gameSide == currentSide &&
                     (gameSide == ownSide || gameSide == ownSide.opposite)
                 ? Center(

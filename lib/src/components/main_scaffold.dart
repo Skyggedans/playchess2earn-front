@@ -8,10 +8,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class MainScaffold extends ConsumerWidget {
-  const MainScaffold({
-    super.key,
-    required this.child,
-  });
+  const MainScaffold({super.key, required this.child});
 
   final Widget child;
 
@@ -30,21 +27,14 @@ class MainScaffold extends ConsumerWidget {
           onTap: () => router.go('/'),
           child: Text(
             context.l10n.appTitle,
-            style: TextStyle(
-              color: context.colorScheme.primary,
-            ),
+            style: TextStyle(color: context.colorScheme.primary),
           ),
         ),
         toolbarHeight: 40,
         actions: [
           const MainMenu(),
-          const SizedBox(
-            width: 100,
-          ),
-          if (isLoggedIn) ...[
-            const MainIcons(),
-            const Spacer10(),
-          ],
+          const SizedBox(width: 100),
+          if (isLoggedIn) ...[const MainIcons(), const Spacer10()],
           const UserAccountButton(),
           const Spacer10(),
         ],
@@ -68,9 +58,7 @@ class MainScaffold extends ConsumerWidget {
 }
 
 class _BackButton extends ConsumerWidget {
-  const _BackButton({
-    super.key,
-  });
+  const _BackButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

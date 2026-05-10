@@ -3,10 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
 class EmailConfirmPage extends HookConsumerWidget {
-  const EmailConfirmPage({
-    super.key,
-    required this.token,
-  });
+  const EmailConfirmPage({super.key, required this.token});
 
   final String token;
 

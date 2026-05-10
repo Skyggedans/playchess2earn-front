@@ -12,12 +12,8 @@ void main() async {
 
   runApp(
     ProviderScope(
-      observers: [
-        AppObserver(),
-      ],
-      child: const _EagerInitialization(
-        child: ChessApp(),
-      ),
+      observers: [AppObserver()],
+      child: const _EagerInitialization(child: ChessApp()),
     ),
   );
 }
@@ -42,9 +38,7 @@ class ChessApp extends ConsumerWidget {
 }
 
 class _EagerInitialization extends ConsumerWidget {
-  const _EagerInitialization({
-    required this.child,
-  });
+  const _EagerInitialization({required this.child});
 
   final Widget child;
 

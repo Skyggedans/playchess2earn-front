@@ -5,10 +5,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
 class ChatTimeline extends ConsumerWidget {
-  const ChatTimeline({
-    super.key,
-    this.gameId,
-  });
+  const ChatTimeline({super.key, this.gameId});
 
   final String? gameId;
 
@@ -34,24 +31,18 @@ class ChatTimeline extends ConsumerWidget {
     final chatStateAsync = ref.watch(chatControllerProvider(gameId));
 
     return switch (chatStateAsync) {
-      AsyncLoading() => const Center(
-          child: CircularProgressIndicator(),
-        ),
+      AsyncLoading() => const Center(child: CircularProgressIndicator()),
       AsyncData(value: final messages) => ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: 100,
-          ),
-          child: messages.isNotEmpty
-              ? ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: messages.length,
-                  itemBuilder: (context, index) =>
-                      Text(messages[index].content ?? ''),
-                )
-              : Center(
-                  child: _buildEmptyText(context),
-                ),
-        ),
+        constraints: const BoxConstraints(minHeight: 100),
+        child: messages.isNotEmpty
+            ? ListView.builder(
+                shrinkWrap: true,
+                itemCount: messages.length,
+                itemBuilder: (context, index) =>
+                    Text(messages[index].content ?? ''),
+              )
+            : Center(child: _buildEmptyText(context)),
+      ),
       _ => const SizedBox.shrink(),
     };
   }

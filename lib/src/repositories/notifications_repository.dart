@@ -24,9 +24,7 @@ class NotificationsRepository {
   }
 
   Future<void> clearAll() async {
-    await restClientAuthorized.clearAllNotifications(
-      cancelToken: _cancelToken,
-    );
+    await restClientAuthorized.clearAllNotifications(cancelToken: _cancelToken);
   }
 
   Future<void> decline(Notification notification) async {

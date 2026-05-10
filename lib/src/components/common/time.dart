@@ -3,10 +3,7 @@ import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class Time extends StatelessWidget {
-  const Time({
-    super.key,
-    required this.time,
-  });
+  const Time({super.key, required this.time});
 
   final Duration time;
 

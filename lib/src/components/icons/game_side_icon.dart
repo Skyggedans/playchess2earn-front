@@ -3,10 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 
 class GameSideIcon extends StatelessWidget {
-  const GameSideIcon({
-    super.key,
-    required this.side,
-  });
+  const GameSideIcon({super.key, required this.side});
 
   final GameSideSelection side;
 

@@ -6,10 +6,7 @@ import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 
 class GameTag extends StatelessWidget {
-  const GameTag({
-    super.key,
-    required this.game,
-  });
+  const GameTag({super.key, required this.game});
 
   final Game game;
 
@@ -17,23 +14,15 @@ class GameTag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: context.theme.copyWith(
-        iconTheme: context.theme.iconTheme.copyWith(
-          color: Colors.grey,
-        ),
+        iconTheme: context.theme.iconTheme.copyWith(color: Colors.grey),
       ),
       child: DefaultTextStyle(
-        style: context.bodyMediumTextStyle!.copyWith(
-          color: Colors.white,
-        ),
+        style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
         child: Row(
           children: [
-            GameVariantIcon(
-              variant: game.variant,
-            ),
+            GameVariantIcon(variant: game.variant),
             const Spacer6(),
-            GameVariantText(
-              variant: game.variant,
-            ),
+            GameVariantText(variant: game.variant),
             if (game.timeLimit == GameTimeLimit.limited) ...[
               const Spacer6(),
               GameTimesShort(
@@ -44,9 +33,7 @@ class GameTag extends StatelessWidget {
             const Spacer6(),
             const MidDot(),
             const Spacer6(),
-            GameBet(
-              bet: game.bet,
-            ),
+            GameBet(bet: game.bet),
           ],
         ),
       ),

@@ -22,30 +22,20 @@ class RunningGamesButton extends HookConsumerWidget {
                 animationAlignment: Alignment.topRight,
                 barrierShape: BarrierShape.headerTrans,
                 duration: const Duration(milliseconds: 200),
-                overlayChild: RunningGamesCard(
-                  userId: authUser.id,
-                ),
+                overlayChild: RunningGamesCard(userId: authUser.id),
                 child: IgnorePointer(
                   child: Badge(
-                    badgeContent: Text(
-                      '',
-                      style: context.appText.badge,
-                    ),
+                    badgeContent: Text('', style: context.appText.badge),
                     badgeStyle: BadgeStyle(
                       badgeColor: context.appColors.primarySwatch.shade700,
                       borderRadius: BorderRadius.circular(2),
                       elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 2,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
                       shape: BadgeShape.square,
                     ),
                     ignorePointer: true,
                     onTap: () {},
-                    position: BadgePosition.topEnd(
-                      top: 4,
-                      end: 4,
-                    ),
+                    position: BadgePosition.topEnd(top: 4, end: 4),
                     showBadge: false,
                     child: IconButton(
                       icon: const Icon(Boxicons.bxs_chess),

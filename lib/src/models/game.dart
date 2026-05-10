@@ -12,11 +12,7 @@ part 'game.g.dart';
 StompGameModel deserializeStompGameStateModel(Map<String, dynamic> json) =>
     StompGameModel.fromJson(json);
 
-enum GameInteractionModelAction {
-  OFFER,
-  CONFIRM,
-  CANCEL,
-}
+enum GameInteractionModelAction { OFFER, CONFIRM, CANCEL }
 
 enum GameInteractionModelInteraction {
   DRAW,
@@ -26,15 +22,9 @@ enum GameInteractionModelInteraction {
   REMATCH,
 }
 
-enum GameMoveStatus {
-  MOVE,
-  REVERT_MOVE,
-}
+enum GameMoveStatus { MOVE, REVERT_MOVE }
 
-enum GameStateModelSide {
-  WHITE,
-  BLACK,
-}
+enum GameStateModelSide { WHITE, BLACK }
 
 enum GameStateModelStatus {
   CANCEL,
@@ -51,11 +41,8 @@ enum GameStateModelStatus {
   WAITING_FOR_OPPONENT,
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-)
-class StompMoveModel with _$StompMoveModel {
+@Freezed(copyWith: false, equal: false)
+abstract class StompMoveModel with _$StompMoveModel {
   const factory StompMoveModel({
     @JsonKey(name: 'f') String? fromSquare,
     @JsonKey(name: 't') String? toSquare,
@@ -77,11 +64,8 @@ class StompMoveModel with _$StompMoveModel {
   Move toEntity() => GameMapper().convert(this);
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-)
-class StompGameInteractionModel with _$StompGameInteractionModel {
+@Freezed(copyWith: false, equal: false)
+abstract class StompGameInteractionModel with _$StompGameInteractionModel {
   const factory StompGameInteractionModel({
     @JsonKey(name: 'a') required GameInteractionModelAction action,
     @JsonKey(name: 'i') required GameInteractionModelInteraction interaction,
@@ -135,9 +119,9 @@ class StompGameInteractionModel with _$StompGameInteractionModel {
       _$StompGameInteractionModelFromJson(json);
 
   factory StompGameInteractionModel.giveUp() => const StompGameInteractionModel(
-        action: GameInteractionModelAction.OFFER,
-        interaction: GameInteractionModelInteraction.GIVE_UP,
-      );
+    action: GameInteractionModelAction.OFFER,
+    interaction: GameInteractionModelInteraction.GIVE_UP,
+  );
 
   factory StompGameInteractionModel.offerDraw() =>
       const StompGameInteractionModel(
@@ -158,13 +142,8 @@ class StompGameInteractionModel with _$StompGameInteractionModel {
       );
 }
 
-@Freezed(
-  copyWith: false,
-  equal: false,
-  fromJson: true,
-  toJson: false,
-)
-class StompGameStateModel with _$StompGameStateModel {
+@Freezed(copyWith: false, equal: false, fromJson: true, toJson: false)
+abstract class StompGameStateModel with _$StompGameStateModel {
   const factory StompGameStateModel({
     String? id,
     @JsonKey(name: 'f') String? fen,
@@ -200,30 +179,27 @@ class StompGameStateModel with _$StompGameStateModel {
   GameState toEntity() => GameMapper().convert(this);
 }
 
-@AutoMappr(
-  [
-    MapType<StompGameStateModel, GameState>(
-      fields: [
-        Field('lobbyGame', from: 'lobby'),
-        // Field('offererNickname', from: 'offerNickname'),
-        Field('receivedAt', custom: GameMapper.getReceivedAt),
-      ],
-    ),
-    MapType<StompMoveModel, Move>(
-      fields: [
-        Field('from', from: 'fromSquare'),
-        Field('to', from: 'toSquare'),
-      ],
-    ),
-    MapType<Move, StompMoveModel>(
-      fields: [
-        Field('fromSquare', from: 'from'),
-        Field('toSquare', from: 'to'),
-      ],
-    ),
-  ],
-  converters: converters,
-)
+@AutoMappr([
+  MapType<StompGameStateModel, GameState>(
+    fields: [
+      Field('lobbyGame', from: 'lobby'),
+      // Field('offererNickname', from: 'offerNickname'),
+      Field('receivedAt', custom: GameMapper.getReceivedAt),
+    ],
+  ),
+  MapType<StompMoveModel, Move>(
+    fields: [
+      Field('from', from: 'fromSquare'),
+      Field('to', from: 'toSquare'),
+    ],
+  ),
+  MapType<Move, StompMoveModel>(
+    fields: [
+      Field('fromSquare', from: 'from'),
+      Field('toSquare', from: 'to'),
+    ],
+  ),
+], converters: converters)
 class GameMapper extends $GameMapper {
   static DateTime getReceivedAt(_) => DateTime.now();
 }

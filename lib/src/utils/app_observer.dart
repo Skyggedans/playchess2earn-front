@@ -1,23 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:talker/talker.dart';
 
-class AppObserver extends ProviderObserver {
+base class AppObserver extends ProviderObserver {
   @override
-  void didAddProvider(
-    ProviderBase<Object?> provider,
-    Object? value,
-    ProviderContainer container,
-  ) {
-    if (provider.name == 'talkerProvider') {
-      return;
-    }
+  void didAddProvider(ProviderObserverContext context, Object? value) {
+    if (context.provider.name == 'talkerProvider') return;
 
-    container.read(talkerProvider).logTyped(
+    context.container
+        .read(talkerProvider)
+        .logCustom(
           TalkerLog(
-            '$provider now has $value',
-            // pen: _penFromColor(Colors.cyan),
+            '${context.provider} now has $value',
             pen: AnsiPen()..blue(),
             title: '✨',
           ),
@@ -25,18 +19,14 @@ class AppObserver extends ProviderObserver {
   }
 
   @override
-  void didDisposeProvider(
-    ProviderBase<Object?> provider,
-    ProviderContainer container,
-  ) {
-    if (provider.name == 'talkerProvider') {
-      return;
-    }
+  void didDisposeProvider(ProviderObserverContext context) {
+    if (context.provider.name == 'talkerProvider') return;
 
-    container.read(talkerProvider).logTyped(
+    context.container
+        .read(talkerProvider)
+        .logCustom(
           TalkerLog(
-            '$provider was disposed',
-            // pen: _penFromColor(Colors.grey.shade300),
+            '${context.provider} was disposed',
             pen: AnsiPen()..gray(),
             title: '💀',
           ),
@@ -45,20 +35,18 @@ class AppObserver extends ProviderObserver {
 
   @override
   void didUpdateProvider(
-    ProviderBase<Object?> provider,
+    ProviderObserverContext context,
     Object? previousValue,
     Object? newValue,
-    ProviderContainer container,
   ) {
-    if (provider.name == 'talkerProvider') {
-      return;
-    }
+    if (context.provider.name == 'talkerProvider') return;
 
-    container.read(talkerProvider).logTyped(
+    context.container
+        .read(talkerProvider)
+        .logCustom(
           TalkerLog(
-            '$provider was $previousValue now $newValue',
+            '${context.provider} was $previousValue now $newValue',
             pen: AnsiPen()..green(),
-            // pen: _penFromColor(Colors.green.shade700),
             title: '♻️',
           ),
         );
@@ -66,34 +54,20 @@ class AppObserver extends ProviderObserver {
 
   @override
   void providerDidFail(
-    ProviderBase<Object?> provider,
+    ProviderObserverContext context,
     Object error,
     StackTrace stackTrace,
-    ProviderContainer container,
   ) {
-    if (provider.name == 'talkerProvider') {
-      return;
-    }
+    if (context.provider.name == 'talkerProvider') return;
 
-    container.read(talkerProvider).logTyped(
+    context.container
+        .read(talkerProvider)
+        .logCustom(
           TalkerLog(
-            '$provider threw $error at $stackTrace',
-            // pen: _penFromColor(Colors.red),
+            '${context.provider} threw $error at $stackTrace',
             pen: AnsiPen()..red(),
             title: '💥',
           ),
         );
   }
-
-  AnsiPen _penFromColor(
-    Color color, {
-    bool bg = false,
-  }) =>
-      AnsiPen()
-        ..rgb(
-          r: color.red / 255,
-          g: color.green / 255,
-          b: color.green / 255,
-          bg: bg,
-        );
 }

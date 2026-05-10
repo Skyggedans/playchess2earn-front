@@ -18,37 +18,36 @@ part 'game.g.dart';
 typedef _GameStates = ({GameState? prev, GameState next});
 
 @riverpod
-GameRepository gameRepository(GameRepositoryRef ref, String gameId) =>
+GameRepository gameRepository(Ref ref, String gameId) =>
     GameRepository(ref, gameId);
 
 @riverpod
 class GameStateFeed extends _$GameStateFeed {
   IList<Move> _getHistoryFromBishop(bishop.Game bishopGame) {
-    final statesWithMoves =
-        bishopGame.history.where((state) => state.move != null).toList();
+    final statesWithMoves = bishopGame.history
+        .where((state) => state.move != null)
+        .toList();
 
     return IterableZip([
-      statesWithMoves,
-      bishopGame.moveHistorySan,
-      bishopGame.moveHistoryAlgebraic,
-    ])
-        .mapIndexed(
-          (index, parts) {
-            final (state, moveSan, moveAlgebraic) = (
-              cast<bishop.BishopState>(parts[0]),
-              cast<String>(parts[1]),
-              cast<String>(parts[2]),
-            );
+          statesWithMoves,
+          bishopGame.moveHistorySan,
+          bishopGame.moveHistoryAlgebraic,
+        ])
+        .mapIndexed((index, parts) {
+          final (state, moveSan, moveAlgebraic) = (
+            cast<bishop.BishopState>(parts[0]),
+            cast<String>(parts[1]),
+            cast<String>(parts[2]),
+          );
 
-            return Move(
-              number: state.fullMoves + state.moveNumber - 1,
-              from: bishopGame.size.squareName(state.move!.from),
-              to: bishopGame.size.squareName(state.move!.to),
-              san: moveSan,
-              uci: moveAlgebraic,
-            );
-          },
-        )
+          return Move(
+            number: state.fullMoves + state.moveNumber - 1,
+            from: bishopGame.size.squareName(state.move!.from),
+            to: bishopGame.size.squareName(state.move!.to),
+            san: moveSan,
+            uci: moveAlgebraic,
+          );
+        })
         .toList()
         .lock;
   }
@@ -59,10 +58,7 @@ class GameStateFeed extends _$GameStateFeed {
         final toSquare = move.substring(2, 4);
 
         return map
-            .putIfAbsent(
-              fromSquare,
-              () => ISet(),
-            )
+            .putIfAbsent(fromSquare, () => ISet())
             .map(
               (from, tos) => from == fromSquare
                   ? MapEntry(from, tos.add(toSquare))
@@ -96,10 +92,7 @@ class GameStateFeed extends _$GameStateFeed {
           ? GameSide.black
           : GameSide.white;
 
-      return gameState.copyWith(
-        isSpectator: false,
-        ownSide: ownSide,
-      );
+      return gameState.copyWith(isSpectator: false, ownSide: ownSide);
     }
 
     return gameState;
@@ -109,106 +102,105 @@ class GameStateFeed extends _$GameStateFeed {
   Stream<GameState> build(String gameId) async* {
     final gameStateChannel = ref.watch(gameStateChannelProvider(gameId));
 
-    yield* gameStateChannel.stream.map(
-      (data) {
-        final gameStateModel =
-            StompGameStateModel.fromJson(data as Map<String, dynamic>);
-        final gameState = gameStateModel.toEntity();
-
-        return gameState;
-      },
-    ).asyncMap((gameState) async {
-      final bishopGame =
-          await ref.watch(bishopGameProvider(gameId, gameState.timesPlayed));
-      GameState newState;
-
-      if (state != const AsyncLoading<GameState>()) {
-        // At least one GameState has been received
-        final previousState = await future;
-
-        if (gameState.status == GameStatus.moveReverted &&
-            previousState.lastMove != null &&
-            previousState.lastMove!.uci != gameState.lastMove?.uci &&
-            bishopGame.canUndo) {
-          // Move has been reverted
-          bishopGame.undo();
-        } else if (gameState.lastMove != null) {
-          // Move has been made
-          _loadMove(bishopGame, gameState.lastMove!);
-        }
-
-        newState = previousState.copyWith(
-          bets: gameState.bets,
-          currentSide: gameState.currentSide,
-          halfMoves: gameState.halfMoves,
-          fullMoves: gameState.fullMoves,
-          lastMove: gameState.lastMove,
-          offerNickname: gameState.offerNickname,
-          receivedAt: gameState.receivedAt,
-          rematchOffered: gameState.rematchOffered,
-          status: gameState.status,
-          viewers: gameState.viewers,
-          winnerSide: gameState.winnerSide,
-        );
-
-        if (previousState.status == GameStatus.waitingForOpponent &&
-            gameState.status != GameStatus.waitingForOpponent) {
-          newState = newState.copyWith(
-            blackPlayerNickname: gameState.blackPlayerNickname,
-            lobbyGame: gameState.lobbyGame,
-            whitePlayerNickname: gameState.whitePlayerNickname,
+    yield* gameStateChannel.stream
+        .map((data) {
+          final gameStateModel = StompGameStateModel.fromJson(
+            data as Map<String, dynamic>,
           );
-        }
+          final gameState = gameStateModel.toEntity();
 
-        if (previousState.blackPlayerTime != gameState.blackPlayerTime ||
-            previousState.whitePlayerTime != gameState.whitePlayerTime) {
-          newState = newState.copyWith(
-            blackPlayerTime: gameState.blackPlayerTime,
-            whitePlayerTime: gameState.whitePlayerTime,
-            timersUpdatedAt: DateTime.now(),
+          return gameState;
+        })
+        .asyncMap((gameState) async {
+          final bishopGame = await ref.watch(
+            bishopGameProvider(gameId, gameState.timesPlayed),
           );
-        }
-      } else {
-        // No GameState has been received yet, starting the game from scratch
-        for (final move in gameState.moves) {
-          _loadMove(bishopGame, move);
-        }
+          GameState newState;
 
-        newState = gameState;
-      }
+          if (state != const AsyncLoading<GameState>()) {
+            // At least one GameState has been received
+            final previousState = await future;
 
-      ref
-          .read(bishopNavigatorProvider(gameId).notifier)
-          .handleGameUpdated(bishopGame);
+            if (gameState.status == GameStatus.moveReverted &&
+                previousState.lastMove != null &&
+                previousState.lastMove!.uci != gameState.lastMove?.uci &&
+                bishopGame.canUndo) {
+              // Move has been reverted
+              bishopGame.undo();
+            } else if (gameState.lastMove != null) {
+              // Move has been made
+              _loadMove(bishopGame, gameState.lastMove!);
+            }
 
-      newState = newState.copyWith(
-        capturedPieces: _getCapturedPiecesFromBishop(bishopGame.state),
-        checkmate: bishopGame.checkmate,
-        fen: bishopGame.fen,
-        history: _getHistoryFromBishop(bishopGame),
-        inCheck: bishopGame.inCheck,
-        lastMove: newState.lastMove?.copyWith(
-          number: bishopGame.state.fullMoves + bishopGame.state.moveNumber - 1,
-        ),
-        legalMoves: _getLegalMovesFromBishop(bishopGame),
-        fullMoves: bishopGame.state.fullMoves,
-        halfMoves: bishopGame.state.halfMoves,
-        stalemate: bishopGame.stalemate,
-      );
+            newState = previousState.copyWith(
+              bets: gameState.bets,
+              currentSide: gameState.currentSide,
+              halfMoves: gameState.halfMoves,
+              fullMoves: gameState.fullMoves,
+              lastMove: gameState.lastMove,
+              offerNickname: gameState.offerNickname,
+              receivedAt: gameState.receivedAt,
+              rematchOffered: gameState.rematchOffered,
+              status: gameState.status,
+              viewers: gameState.viewers,
+              winnerSide: gameState.winnerSide,
+            );
 
-      newState = await _updateGameStateWithOwnSide(newState);
+            if (previousState.status == GameStatus.waitingForOpponent &&
+                gameState.status != GameStatus.waitingForOpponent) {
+              newState = newState.copyWith(
+                blackPlayerNickname: gameState.blackPlayerNickname,
+                lobbyGame: gameState.lobbyGame,
+                whitePlayerNickname: gameState.whitePlayerNickname,
+              );
+            }
 
-      return newState;
-    });
+            if (previousState.blackPlayerTime != gameState.blackPlayerTime ||
+                previousState.whitePlayerTime != gameState.whitePlayerTime) {
+              newState = newState.copyWith(
+                blackPlayerTime: gameState.blackPlayerTime,
+                whitePlayerTime: gameState.whitePlayerTime,
+                timersUpdatedAt: DateTime.now(),
+              );
+            }
+          } else {
+            // No GameState has been received yet, starting the game from scratch
+            for (final move in gameState.moves) {
+              _loadMove(bishopGame, move);
+            }
+
+            newState = gameState;
+          }
+
+          ref
+              .read(bishopNavigatorProvider(gameId).notifier)
+              .handleGameUpdated(bishopGame);
+
+          newState = newState.copyWith(
+            capturedPieces: _getCapturedPiecesFromBishop(bishopGame.state),
+            checkmate: bishopGame.checkmate,
+            fen: bishopGame.fen,
+            history: _getHistoryFromBishop(bishopGame),
+            inCheck: bishopGame.inCheck,
+            lastMove: newState.lastMove?.copyWith(
+              number:
+                  bishopGame.state.fullMoves + bishopGame.state.moveNumber - 1,
+            ),
+            legalMoves: _getLegalMovesFromBishop(bishopGame),
+            fullMoves: bishopGame.state.fullMoves,
+            halfMoves: bishopGame.state.halfMoves,
+            stalemate: bishopGame.stalemate,
+          );
+
+          newState = await _updateGameStateWithOwnSide(newState);
+
+          return newState;
+        });
   }
 }
 
 @riverpod
-Raw<Future<bishop.Game>> bishopGame(
-  BishopGameRef ref,
-  String gameId,
-  int time,
-) async {
+Raw<Future<bishop.Game>> bishopGame(Ref ref, String gameId, int time) async {
   final game = await ref.watch(gameByIdProvider(gameId).future);
 
   return bishop.Game(
@@ -260,13 +252,7 @@ class GameController extends _$GameController {
     Piece? promotion,
     bool? isDrop,
   }) async {
-    _gameRepo.move(
-      from,
-      to,
-      uci,
-      promotion: promotion,
-      isDrop: isDrop,
-    );
+    _gameRepo.move(from, to, uci, promotion: promotion, isDrop: isDrop);
   }
 
   void offerDraw() {
@@ -365,10 +351,12 @@ class GameHistoryController extends _$GameHistoryController {
   }
 
   Future<GameState> _recreateGameStateFromBishopState(
-      bishop.BishopState bishopState) async {
+    bishop.BishopState bishopState,
+  ) async {
     final gameState = await ref.read(gameStateFeedProvider(gameId).future);
-    final bishopGame =
-        await ref.read(bishopGameProvider(gameId, gameState.timesPlayed));
+    final bishopGame = await ref.read(
+      bishopGameProvider(gameId, gameState.timesPlayed),
+    );
 
     return GameState(
       id: gameState.id,
@@ -413,15 +401,19 @@ class GameStateSwitcher extends _$GameStateSwitcher {
 
     ref.listen(gameStateFeedProvider(gameId), (prev, next) {
       if (next.hasValue) {
-        feedStreamController.sink
-            .add((prev: prev?.value, next: next.requireValue));
+        feedStreamController.sink.add((
+          prev: prev?.value,
+          next: next.requireValue,
+        ));
       }
     });
 
     ref.listen(gameHistoryControllerProvider(gameId), (prev, next) {
       if (next.hasValue) {
-        historyStreamController.sink
-            .add((prev: prev?.value, next: next.requireValue));
+        historyStreamController.sink.add((
+          prev: prev?.value,
+          next: next.requireValue,
+        ));
       }
     });
 
@@ -431,26 +423,28 @@ class GameStateSwitcher extends _$GameStateSwitcher {
     });
 
     yield* feedStreamController.stream.combineLatest(
-        historyStreamController.stream, (feedGameStates, historyGameStates) {
-      if (feedGameStates.next.lastMove != null) {
-        if (feedGameStates.next.lastMove!.number ==
-            historyGameStates.next.lastMove?.number) {
-          return feedGameStates.next;
+      historyStreamController.stream,
+      (feedGameStates, historyGameStates) {
+        if (feedGameStates.next.lastMove != null) {
+          if (feedGameStates.next.lastMove!.number ==
+              historyGameStates.next.lastMove?.number) {
+            return feedGameStates.next;
+          } else {
+            return historyGameStates.next;
+          }
         } else {
-          return historyGameStates.next;
+          return feedGameStates.next;
         }
-      } else {
-        return feedGameStates.next;
-      }
-    });
+      },
+    );
   }
 }
 
 GameSide _mapColourToGameSide(bishop.Colour turn) => switch (turn) {
-      0 => GameSide.white,
-      1 => GameSide.black,
-      _ => throw ArgumentError('Wrong turn value'),
-    };
+  0 => GameSide.white,
+  1 => GameSide.black,
+  _ => throw ArgumentError('Wrong turn value'),
+};
 
 bishop.Variant _mapGameVariantToBishopVariant(GameVariant gameVariant) =>
     switch (gameVariant) {

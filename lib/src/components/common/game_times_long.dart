@@ -19,9 +19,7 @@ class GameTimesLong extends StatelessWidget {
 
     return Text(
       '$minutes+$increment',
-      style: context.bodyMediumTextStyle!.copyWith(
-        color: Colors.white,
-      ),
+      style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
     );
   }
 }

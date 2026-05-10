@@ -4,11 +4,8 @@ import 'package:playchess2earn/src/enums/enums.dart';
 
 part 'lobby.freezed.dart';
 
-@Freezed(
-  fromJson: false,
-  toJson: false,
-)
-class Lobby with _$Lobby {
+@Freezed(fromJson: false, toJson: false)
+abstract class Lobby with _$Lobby {
   const factory Lobby({
     required String filteredTopic,
     required Page<Game, LobbySorting> page,

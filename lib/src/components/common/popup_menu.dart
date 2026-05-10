@@ -32,7 +32,7 @@ class PopUpMenu<I> extends HookWidget {
     return DropdownButtonHideUnderline(
       child: DropdownButton2<I>(
         isExpanded: true,
-        value: selectedValue.value,
+        valueListenable: selectedValue,
         onChanged: (I? value) {
           if (rememberSelection) {
             selectedValue.value = value;
@@ -43,7 +43,7 @@ class PopUpMenu<I> extends HookWidget {
         customButton: customButton,
         items: items
             .map(
-              (item) => DropdownMenuItem<I>(
+              (item) => DropdownItem<I>(
                 value: item,
                 child: itemBuilder(context, item),
               ),
@@ -63,7 +63,6 @@ class PopUpMenu<I> extends HookWidget {
           iconEnabledColor: context.colorSchemePrimary,
         ),
         menuItemStyleData: MenuItemStyleData(
-          height: 30,
           overlayColor: WidgetStatePropertyAll(context.colorSchemePrimary),
           selectedMenuItemBuilder: (context, child) => DefaultTextStyle(
             style: context.bodyMediumTextStyle!.copyWith(
@@ -72,9 +71,7 @@ class PopUpMenu<I> extends HookWidget {
             child: child,
           ),
         ),
-        style: context.bodyMediumTextStyle!.copyWith(
-          color: Colors.white,
-        ),
+        style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
       ),
     );
   }

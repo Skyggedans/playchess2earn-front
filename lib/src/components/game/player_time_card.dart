@@ -41,14 +41,11 @@ class PlayerTimeCard extends HookConsumerWidget {
               data: (gameState) {
                 final time = _getTimeFromGameState(gameState);
                 final since = gameState.timersUpdatedAt ?? DateTime.now();
-                final isActive = gameState.status == GameStatus.inProgress &&
+                final isActive =
+                    gameState.status == GameStatus.inProgress &&
                     gameSide == gameState.currentSide;
 
-                return _GameTimer(
-                  time: time,
-                  since: since,
-                  isActive: isActive,
-                );
+                return _GameTimer(time: time, since: since, isActive: isActive);
               },
               orElse: () => const CircularProgressIndicator(),
             ),
@@ -61,7 +58,6 @@ class PlayerTimeCard extends HookConsumerWidget {
 
 class _GameTimer extends HookWidget {
   const _GameTimer({
-    super.key,
     required this.isActive,
     required this.since,
     required this.time,
@@ -75,11 +71,12 @@ class _GameTimer extends HookWidget {
     final hh = (time.inHours).toString().padLeft(2, '0');
     final mm = (time.inMinutes % 60).toString().padLeft(2, '0');
     final ss = (time.inSeconds % 60).toString().padLeft(2, '0');
-    final ms =
-        ((time.inMilliseconds - time.inSeconds * 1000) ~/ 100).toString();
+    final ms = ((time.inMilliseconds - time.inSeconds * 1000) ~/ 100)
+        .toString();
 
-    final blinkDuration =
-        Duration(milliseconds: time.inSeconds < 10 ? 100 : 500);
+    final blinkDuration = Duration(
+      milliseconds: time.inSeconds < 10 ? 100 : 500,
+    );
 
     final colon = blink
         ? BlinkText(
@@ -106,17 +103,11 @@ class _GameTimer extends HookWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (time.inHours > 0) ...[
-            Text(hh),
-            colon,
-          ],
+          if (time.inHours > 0) ...[Text(hh), colon],
           Text(mm),
           colon,
           Text(ss),
-          if (time.inSeconds > 0 && time.inSeconds < 10) ...[
-            dot,
-            Text(ms),
-          ]
+          if (time.inSeconds > 0 && time.inSeconds < 10) ...[dot, Text(ms)],
         ],
       ),
     );
@@ -137,17 +128,22 @@ class _GameTimer extends HookWidget {
         if (isActive) {
           final remaining = time - DateTime.now().difference(since);
 
-          remainingTime.value =
-              remaining.isNegative ? Duration.zero : remaining;
+          remainingTime.value = remaining.isNegative
+              ? Duration.zero
+              : remaining;
         }
       },
       isActive && remainingTime.value > Duration.zero
           ? Duration(
-              milliseconds: remainingTime.value.inSeconds < 10 ? 100 : 500)
+              milliseconds: remainingTime.value.inSeconds < 10 ? 100 : 500,
+            )
           : Duration.zero,
     );
 
-    return _buildTime(context, remainingTime.value,
-        blink: isActive && remainingTime.value > Duration.zero);
+    return _buildTime(
+      context,
+      remainingTime.value,
+      blink: isActive && remainingTime.value > Duration.zero,
+    );
   }
 }

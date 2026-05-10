@@ -5,10 +5,7 @@ class Spacer6 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 6,
-      width: 6,
-    );
+    return const SizedBox(height: 6, width: 6);
   }
 }
 
@@ -17,10 +14,7 @@ class Spacer8 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 8,
-      width: 8,
-    );
+    return const SizedBox(height: 8, width: 8);
   }
 }
 
@@ -29,9 +23,6 @@ class Spacer10 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 10,
-      width: 10,
-    );
+    return const SizedBox(height: 10, width: 10);
   }
 }

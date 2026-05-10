@@ -9,8 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'notifications.g.dart';
 
 @riverpod
-NotificationsRepository notificationsRepository(
-        NotificationsRepositoryRef ref) =>
+NotificationsRepository notificationsRepository(Ref ref) =>
     NotificationsRepository(ref);
 
 @riverpod
@@ -23,27 +22,23 @@ class NotificationsController extends _$NotificationsController {
 
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(
-      () async {
-        await notificationsRepo.accept(notification);
+    state = await AsyncValue.guard(() async {
+      await notificationsRepo.accept(notification);
 
-        final gameId = notification.lobbyGame?.id;
+      final gameId = notification.lobbyGame?.id;
 
-        if (gameId != null) {
-          ref.read(routerProvider).go('/$gameId');
-        }
+      if (gameId != null) {
+        ref.read(routerProvider).go('/$gameId');
+      }
 
-        return _filterNotifications(notification, previousState);
-      },
-    );
+      return _filterNotifications(notification, previousState);
+    });
   }
 
   Future<void> clearAll() async {
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(
-      () async => List<Notification>.empty().lock,
-    );
+    state = await AsyncValue.guard(() async => List<Notification>.empty().lock);
   }
 
   Future<void> decline(Notification notification) async {
@@ -51,13 +46,11 @@ class NotificationsController extends _$NotificationsController {
 
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(
-      () async {
-        await notificationsRepo.decline(notification);
+    state = await AsyncValue.guard(() async {
+      await notificationsRepo.decline(notification);
 
-        return _filterNotifications(notification, previousState);
-      },
-    );
+      return _filterNotifications(notification, previousState);
+    });
   }
 
   Future<void> delete(Notification notification) async {
@@ -65,18 +58,17 @@ class NotificationsController extends _$NotificationsController {
 
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(
-      () async {
-        await notificationsRepo.delete(notification);
+    state = await AsyncValue.guard(() async {
+      await notificationsRepo.delete(notification);
 
-        return _filterNotifications(notification, previousState);
-      },
-    );
+      return _filterNotifications(notification, previousState);
+    });
   }
 
   Future<IList<Notification>> _filterNotifications(
-      Notification notificationToExclude,
-      IList<Notification> previousState) async {
+    Notification notificationToExclude,
+    IList<Notification> previousState,
+  ) async {
     return previousState
         .where((notification) => notification.id != notificationToExclude.id)
         .toList()
@@ -95,30 +87,31 @@ class NotificationsController extends _$NotificationsController {
     switch (authUserAsync) {
       case AsyncData(value: final authUser) when authUser != null:
         {
-          final notificationsChannel =
-              ref.watch(notificationsChannelProvider(authUser.id));
+          final notificationsChannel = ref.watch(
+            notificationsChannelProvider(authUser.id),
+          );
 
-          yield* notificationsChannel.stream.map(
-            (data) {
-              final notifications =
-                  List<Map<String, dynamic>>.from(data as List)
-                      .map((notificationJson) {
-                        final notificationModel =
-                            StompNotificationModel.fromJson(notificationJson);
-                        final notification = notificationModel.toEntity();
+          yield* notificationsChannel.stream
+              .map((data) {
+                final notifications =
+                    List<Map<String, dynamic>>.from(data as List)
+                        .map((notificationJson) {
+                          final notificationModel =
+                              StompNotificationModel.fromJson(notificationJson);
+                          final notification = notificationModel.toEntity();
 
-                        return notification;
-                      })
-                      .toList()
-                      .lock;
+                          return notification;
+                        })
+                        .toList()
+                        .lock;
 
-              return notifications;
-            },
-          ).asyncMap((newNotifications) async {
-            final previousNotifications = await future;
+                return notifications;
+              })
+              .asyncMap((newNotifications) async {
+                final previousNotifications = await future;
 
-            return [...previousNotifications, ...newNotifications].lock;
-          });
+                return [...previousNotifications, ...newNotifications].lock;
+              });
         }
       default:
         yield List<Notification>.empty().lock;
@@ -127,7 +120,7 @@ class NotificationsController extends _$NotificationsController {
 }
 
 @riverpod
-Future<int> unreadNotificationsCount(UnreadNotificationsCountRef ref) async {
+Future<int> unreadNotificationsCount(Ref ref) async {
   final notifications = ref.watch(notificationsControllerProvider);
 
   return switch (notifications) {

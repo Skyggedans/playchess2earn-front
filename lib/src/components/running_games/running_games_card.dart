@@ -6,10 +6,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
 class RunningGamesCard extends ConsumerWidget {
-  const RunningGamesCard({
-    super.key,
-    required this.userId,
-  });
+  const RunningGamesCard({super.key, required this.userId});
 
   final int userId;
 
@@ -60,9 +57,7 @@ class RunningGamesCard extends ConsumerWidget {
   Widget _buildLoading(BuildContext context) {
     return const SizedBox(
       height: 100,
-      child: Center(
-        child: CircularProgressIndicator(),
-      ),
+      child: Center(child: CircularProgressIndicator()),
     );
   }
 
@@ -72,9 +67,7 @@ class RunningGamesCard extends ConsumerWidget {
       child: Center(
         child: Text(
           context.l10n.runningGamesCard_empty,
-          style: context.bodyMediumTextStyle!.copyWith(
-            color: Colors.grey,
-          ),
+          style: context.bodyMediumTextStyle!.copyWith(color: Colors.grey),
         ),
       ),
     );

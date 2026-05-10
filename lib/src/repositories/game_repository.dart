@@ -9,10 +9,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:sprintf/sprintf.dart';
 
 class GameRepository {
-  GameRepository(
-    this.ref,
-    this.gameId,
-  );
+  GameRepository(this.ref, this.gameId);
 
   final String gameId;
   final Ref ref;

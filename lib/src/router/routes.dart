@@ -36,7 +36,7 @@ class RootShellRouteData extends ShellRouteData {
   }
 }
 
-class HomeRoute extends GoRouteData {
+class HomeRoute extends GoRouteData with $HomeRoute {
   const HomeRoute();
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
@@ -48,7 +48,7 @@ class HomeRoute extends GoRouteData {
   }
 }
 
-class UserProfileRoute extends GoRouteData {
+class UserProfileRoute extends GoRouteData with $UserProfileRoute {
   const UserProfileRoute(this.id);
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
@@ -58,13 +58,11 @@ class UserProfileRoute extends GoRouteData {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const Center(
-      child: Text('Here will be the user profile page soon'),
-    );
+    return const Center(child: Text('Here will be the user profile page soon'));
   }
 }
 
-class SignInRoute extends GoRouteData {
+class SignInRoute extends GoRouteData with $SignInRoute {
   const SignInRoute();
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
@@ -72,13 +70,11 @@ class SignInRoute extends GoRouteData {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return DialogPage(
-      builder: (_) => const SignInDialog(),
-    );
+    return DialogPage(builder: (_) => const SignInDialog());
   }
 }
 
-class SignUpRoute extends GoRouteData {
+class SignUpRoute extends GoRouteData with $SignUpRoute {
   const SignUpRoute();
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
@@ -86,13 +82,11 @@ class SignUpRoute extends GoRouteData {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return DialogPage(
-      builder: (_) => SignUpDialog(),
-    );
+    return DialogPage(builder: (_) => SignUpDialog());
   }
 }
 
-class GameRoute extends GoRouteData {
+class GameRoute extends GoRouteData with $GameRoute {
   const GameRoute(this.id);
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
@@ -106,7 +100,7 @@ class GameRoute extends GoRouteData {
   }
 }
 
-class EmailConfirmRoute extends GoRouteData {
+class EmailConfirmRoute extends GoRouteData with $EmailConfirmRoute {
   const EmailConfirmRoute(this.token);
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
@@ -120,7 +114,7 @@ class EmailConfirmRoute extends GoRouteData {
   }
 }
 
-class TournamentRoute extends GoRouteData {
+class TournamentRoute extends GoRouteData with $TournamentRoute {
   const TournamentRoute(this.id);
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
@@ -130,8 +124,6 @@ class TournamentRoute extends GoRouteData {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const Center(
-      child: Text('Here will be the tournament page soon'),
-    );
+    return const Center(child: Text('Here will be the tournament page soon'));
   }
 }

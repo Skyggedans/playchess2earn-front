@@ -7,16 +7,14 @@ import 'package:talker_flutter/talker_flutter.dart';
 part 'router.g.dart';
 
 @riverpod
-GoRouter router(RouterRef ref) {
+GoRouter router(Ref ref) {
   final talker = ref.watch(talkerProvider);
 
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: const HomeRoute().location,
     routes: $appRoutes,
-    observers: [
-      TalkerRouteObserver(talker),
-    ],
+    observers: [TalkerRouteObserver(talker)],
   );
 
   ref.onDispose(router.dispose);

@@ -46,7 +46,8 @@ class PlayerTurnCard extends HookConsumerWidget {
                           _getTextFromGameState(context, gameState),
                           textAlign: TextAlign.center,
                           style: context.bodySmallTextStyle!.copyWith(
-                            color: gameSide == gameState.currentSide &&
+                            color:
+                                gameSide == gameState.currentSide &&
                                     gameSide == gameState.ownSide
                                 ? Colors.white
                                 : context.colorSchemePrimary,

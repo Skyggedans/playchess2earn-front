@@ -17,16 +17,10 @@ class MainIcons extends StatelessWidget {
       ),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {},
-          ),
+          IconButton(icon: const Icon(Icons.search), onPressed: () {}),
           const NotificationsButton(),
           const RunningGamesButton(),
-          IconButton(
-            icon: const Icon(Icons.mail),
-            onPressed: () {},
-          ),
+          IconButton(icon: const Icon(Icons.mail), onPressed: () {}),
         ],
       ),
     );

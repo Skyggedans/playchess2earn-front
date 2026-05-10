@@ -16,10 +16,7 @@ class GoogleSignInService with TokenManager implements AuthProviderService {
     try {
       final tokens = await _googleSignInRepo.signIn();
 
-      await persistTokens(
-        tokens.$1,
-        refreshToken: tokens.$2,
-      );
+      await persistTokens(tokens.$1, refreshToken: tokens.$2);
     } catch (error) {
       await clearTokens();
 

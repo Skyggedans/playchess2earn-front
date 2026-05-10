@@ -6,9 +6,7 @@ import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/providers/providers.dart';
 
 class HomePage extends ConsumerWidget {
-  const HomePage({
-    super.key,
-  });
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

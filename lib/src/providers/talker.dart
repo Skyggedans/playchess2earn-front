@@ -7,7 +7,7 @@ import 'package:talker/talker.dart';
 part 'talker.g.dart';
 
 @riverpod
-Talker talker(TalkerRef ref) {
+Talker talker(Ref ref) {
   final talker = Talker(
     settings: TalkerSettings(
       enabled: kDebugMode,
@@ -16,9 +16,9 @@ Talker talker(TalkerRef ref) {
       useConsoleLogs: true,
     ),
     logger: TalkerLogger(
-      output: (message) => message.split('\n').forEach(
-            (v) => !kIsWeb ? stdout.writeln(v) : debugPrint(v),
-          ),
+      output: (message) => message
+          .split('\n')
+          .forEach((v) => !kIsWeb ? stdout.writeln(v) : debugPrint(v)),
     ),
   );
 

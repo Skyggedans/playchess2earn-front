@@ -20,9 +20,10 @@ class GameAmountSection extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final amount = useState(Money.fromNum(0, code: 'USDT'));
-    final textController =
-        useTextEditingController(text: amount.value.toString());
+    final amount = useState(Money.fromNum(0, isoCode: 'USDT'));
+    final textController = useTextEditingController(
+      text: amount.value.toString(),
+    );
 
     useEffect(() {
       textController.text = amount.value.toString();
@@ -40,9 +41,7 @@ class GameAmountSection extends HookWidget {
             context.l10n.gameAmountCard_title,
             style: context.titleMediumTextStyle,
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
@@ -58,41 +57,33 @@ class GameAmountSection extends HookWidget {
                 child: TextField(
                   controller: textController,
                   decoration: const InputDecoration(
-                    suffixIcon: Icon(
-                      Boxicons.bx_dollar_circle,
-                      size: 20,
-                    ),
+                    suffixIcon: Icon(Boxicons.bx_dollar_circle, size: 20),
                   ),
                   keyboardType: TextInputType.number,
                   inputFormatters: <TextInputFormatter>[
                     FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
                   ],
                   onChanged: (value) {
-                    amount.value = Money.parse(value, code: 'USDT');
+                    amount.value = Money.parse(value, isoCode: 'USDT');
 
-                    onGameUpdated(game.copyWith(
-                      bet: amount.value,
-                    ));
+                    onGameUpdated(game.copyWith(bet: amount.value));
                   },
                 ),
               ),
             ],
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           Text(context.l10n.gameAmountCard_orChooseQuickBet),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           FilledButtonTheme(
             data: FilledButtonThemeData(
               style: context.theme.filledButtonTheme.style!.copyWith(
                 iconColor: WidgetStatePropertyAll(context.backgroundColor),
-                backgroundColor: WidgetStateProperty.resolveWith((states) =>
-                    states.contains(WidgetState.hovered)
-                        ? context.appColors.activeToggleColor
-                        : context.appColors.primarySwatch.shade700),
+                backgroundColor: WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.hovered)
+                      ? context.appColors.activeToggleColor
+                      : context.appColors.primarySwatch.shade700,
+                ),
               ),
             ),
             child: Row(
@@ -101,12 +92,12 @@ class GameAmountSection extends HookWidget {
                   .map(
                     (selectedAmount) => FilledButton(
                       onPressed: () {
-                        amount.value =
-                            Money.fromNum(selectedAmount, code: 'USDT');
+                        amount.value = Money.fromNum(
+                          selectedAmount,
+                          isoCode: 'USDT',
+                        );
 
-                        onGameUpdated(game.copyWith(
-                          bet: amount.value,
-                        ));
+                        onGameUpdated(game.copyWith(bet: amount.value));
                       },
                       child: Text(selectedAmount.toString()),
                     ),

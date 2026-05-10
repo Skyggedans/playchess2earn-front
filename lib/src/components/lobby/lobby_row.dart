@@ -19,7 +19,6 @@ class LobbyRow extends HookWidget {
 class _Awaiting extends StatelessWidget {
   const _Awaiting({
     // ignore: unused_element
-    super.key,
     required this.time,
   });
 
@@ -40,7 +39,6 @@ class _Awaiting extends StatelessWidget {
 class _Reputation extends StatelessWidget {
   const _Reputation({
     // ignore: unused_element
-    super.key,
     required this.reputation,
   });
 
@@ -60,14 +58,10 @@ class _Reputation extends StatelessWidget {
         color: Colors.white.withAlpha(30),
         shape: const StadiumBorder(),
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Text(
         '$reputation/10',
-        style: context.bodyMediumTextStyle!.copyWith(
-          color: color,
-        ),
+        style: context.bodyMediumTextStyle!.copyWith(color: color),
       ),
     );
   }
@@ -76,7 +70,6 @@ class _Reputation extends StatelessWidget {
 class _TypeAndTime extends StatelessWidget {
   const _TypeAndTime({
     // ignore: unused_element
-    super.key,
     required this.gameVariant,
     required this.gameTime,
   });
@@ -88,13 +81,9 @@ class _TypeAndTime extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        GameVariantIcon(
-          variant: gameVariant,
-        ),
+        GameVariantIcon(variant: gameVariant),
         const Spacer6(),
-        GameTimeLimitIcon(
-          timeLimit: gameTime,
-        ),
+        GameTimeLimitIcon(timeLimit: gameTime),
       ],
     );
   }

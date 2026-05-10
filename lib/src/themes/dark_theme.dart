@@ -43,15 +43,13 @@ final darkTheme = ThemeData(
     hoverColor: Colors.transparent,
     textTheme: ButtonTextTheme.accent,
   ),
-  cardTheme: CardTheme(
+  cardTheme: CardThemeData(
     // color: _backgroundSwatch.shade600,
     surfaceTintColor: Colors.transparent,
     shadowColor: Colors.transparent,
     elevation: 0,
     margin: const EdgeInsets.all(2),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(4),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
   ),
   chipTheme: ChipThemeData(
     backgroundColor: _primarySwatch.shade200,
@@ -60,17 +58,14 @@ final darkTheme = ThemeData(
     labelStyle: TextStyle(color: _backgroundSwatch),
   ),
   dataTableTheme: const DataTableThemeData(),
-  dialogTheme: DialogTheme(
+  dialogTheme: DialogThemeData(
     shadowColor: Colors.transparent,
     elevation: 10,
     surfaceTintColor: Colors.transparent,
     // backgroundColor: primarySwatch,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(4),
-      side: BorderSide(
-        color: _primarySwatch,
-        width: 2,
-      ),
+      side: BorderSide(color: _primarySwatch, width: 2),
     ),
   ),
   dividerTheme: DividerThemeData(
@@ -82,9 +77,7 @@ final darkTheme = ThemeData(
     style: ButtonStyle(
       iconSize: const WidgetStatePropertyAll<double>(18),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-        ),
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       mouseCursor: const WidgetStatePropertyAll(SystemMouseCursors.click),
       foregroundColor: WidgetStatePropertyAll(_backgroundSwatch),
@@ -101,9 +94,7 @@ final darkTheme = ThemeData(
     style: ButtonStyle(
       iconSize: const WidgetStatePropertyAll<double>(18),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-        ),
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       mouseCursor: const WidgetStatePropertyAll(SystemMouseCursors.click),
       foregroundColor: WidgetStatePropertyAll(_backgroundSwatch),
@@ -125,26 +116,15 @@ final darkTheme = ThemeData(
       mouseCursor: WidgetStatePropertyAll(SystemMouseCursors.click),
     ),
   ),
-  iconTheme: IconThemeData(
-    color: _primarySwatch,
-    size: 18,
-  ),
+  iconTheme: IconThemeData(color: _primarySwatch, size: 18),
   inputDecorationTheme: InputDecorationTheme(
     contentPadding: const EdgeInsets.all(10),
-    constraints: const BoxConstraints(
-      minHeight: 30,
-    ),
+    constraints: const BoxConstraints(minHeight: 30),
     errorBorder: const OutlineInputBorder(
-      borderSide: BorderSide(
-        color: _errorColor,
-        width: 1,
-      ),
+      borderSide: BorderSide(color: _errorColor, width: 1),
     ),
     focusedErrorBorder: const OutlineInputBorder(
-      borderSide: BorderSide(
-        color: _errorColor,
-        width: 1,
-      ),
+      borderSide: BorderSide(color: _errorColor, width: 1),
     ),
     fillColor: _primarySwatch.shade700,
     filled: true,
@@ -158,23 +138,15 @@ final darkTheme = ThemeData(
     isDense: true,
     prefixIconColor: _backgroundColor,
     suffixIconColor: _backgroundColor,
-    enabledBorder: const OutlineInputBorder(
-      borderSide: BorderSide.none,
-    ),
+    enabledBorder: const OutlineInputBorder(borderSide: BorderSide.none),
     errorStyle: const TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w400,
       height: 0.8,
     ),
-    outlineBorder: BorderSide(
-      color: _primarySwatch.shade100,
-      width: 1,
-    ),
+    outlineBorder: BorderSide(color: _primarySwatch.shade100, width: 1),
     focusedBorder: OutlineInputBorder(
-      borderSide: BorderSide(
-        color: _primarySwatch.shade900,
-        width: 1,
-      ),
+      borderSide: BorderSide(color: _primarySwatch.shade900, width: 1),
     ),
   ),
   listTileTheme: const ListTileThemeData(
@@ -189,16 +161,12 @@ final darkTheme = ThemeData(
     color: Colors.transparent,
     labelTextStyle: WidgetStatePropertyAll(TextStyle(color: _backgroundSwatch)),
     surfaceTintColor: _backgroundSwatch,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
   ),
   segmentedButtonTheme: SegmentedButtonThemeData(
     style: ButtonStyle(
       backgroundColor: WidgetStatePropertyAll(_primarySwatch),
-      shape: const WidgetStatePropertyAll(
-        StadiumBorder(),
-      ),
+      shape: const WidgetStatePropertyAll(StadiumBorder()),
       side: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
         if (states.contains(WidgetState.disabled)) {
           return const BorderSide(color: Colors.red);
@@ -213,11 +181,9 @@ final darkTheme = ThemeData(
     secondaryActiveTrackColor: _primarySwatch.shade700,
     overlayColor: Colors.transparent,
     overlayShape: SliderComponentShape.noThumb,
-    showValueIndicator: ShowValueIndicator.always,
+    showValueIndicator: ShowValueIndicator.onDrag,
     thumbColor: _primarySwatch.shade900,
-    thumbShape: const RoundSliderThumbShape(
-      enabledThumbRadius: 7,
-    ),
+    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
     trackHeight: 8,
     valueIndicatorColor: Colors.transparent,
     valueIndicatorTextStyle: const TextStyle(
@@ -293,26 +259,11 @@ final darkTheme = ThemeData(
       fontSize: 15,
       color: _backgroundSwatch.shade700,
     ),
-    bodyMedium: GoogleFonts.lato(
-      fontSize: 14,
-      color: _primarySwatch.shade700,
-    ),
-    bodySmall: GoogleFonts.lato(
-      fontSize: 13,
-      color: _primarySwatch.shade700,
-    ),
-    labelLarge: GoogleFonts.lato(
-      fontSize: 13,
-      color: _primarySwatch.shade700,
-    ),
-    labelMedium: GoogleFonts.lato(
-      fontSize: 12,
-      color: _primarySwatch.shade700,
-    ),
-    labelSmall: GoogleFonts.lato(
-      fontSize: 11,
-      color: _primarySwatch.shade700,
-    ),
+    bodyMedium: GoogleFonts.lato(fontSize: 14, color: _primarySwatch.shade700),
+    bodySmall: GoogleFonts.lato(fontSize: 13, color: _primarySwatch.shade700),
+    labelLarge: GoogleFonts.lato(fontSize: 13, color: _primarySwatch.shade700),
+    labelMedium: GoogleFonts.lato(fontSize: 12, color: _primarySwatch.shade700),
+    labelSmall: GoogleFonts.lato(fontSize: 11, color: _primarySwatch.shade700),
   ),
   toggleButtonsTheme: ToggleButtonsThemeData(
     borderRadius: BorderRadius.circular(40),
@@ -348,10 +299,7 @@ final darkTheme = ThemeData(
         fontSize: 16,
         color: Colors.white,
       ),
-      badge: GoogleFonts.lato(
-        color: Colors.white,
-        fontSize: 9,
-      ),
+      badge: GoogleFonts.lato(color: Colors.white, fontSize: 9),
     ),
   ],
 );

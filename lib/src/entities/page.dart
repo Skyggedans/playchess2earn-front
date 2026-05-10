@@ -3,12 +3,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'page.freezed.dart';
 
-@Freezed(
-  fromJson: false,
-  toJson: false,
-  genericArgumentFactories: true,
-)
-class Page<T, S> with _$Page<T, S> {
+@Freezed(fromJson: false, toJson: false, genericArgumentFactories: true)
+abstract class Page<T, S> with _$Page<T, S> {
   const factory Page({
     required IList<T> content,
     required int number,

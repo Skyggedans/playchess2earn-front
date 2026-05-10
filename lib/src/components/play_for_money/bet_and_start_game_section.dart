@@ -37,15 +37,9 @@ class BetAndStartGameSection extends HookConsumerWidget {
                   ),
                 ),
               ),
-              Text(
-                game.bet.toString(),
-                style: context.titleMediumTextStyle!,
-              ),
+              Text(game.bet.toString(), style: context.titleMediumTextStyle!),
               const Spacer6(),
-              const Icon(
-                Boxicons.bx_dollar_circle,
-                size: 20,
-              ),
+              const Icon(Boxicons.bx_dollar_circle, size: 20),
             ],
           ),
           const Spacer10(),

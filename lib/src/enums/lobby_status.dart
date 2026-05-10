@@ -1,5 +1,1 @@
-enum LobbyStatus {
-  waiting,
-  accepted,
-  canceled,
-}
+enum LobbyStatus { waiting, accepted, canceled }

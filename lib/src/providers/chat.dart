@@ -8,7 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'chat.g.dart';
 
 @riverpod
-ChatRepository chatRepository(ChatRepositoryRef ref, String? gameId) =>
+ChatRepository chatRepository(Ref ref, String? gameId) =>
     ChatRepository(ref, gameId);
 
 @riverpod
@@ -25,24 +25,24 @@ class ChatController extends _$ChatController {
 
     // yield List<ChatMessage>.empty().lock;
 
-    yield* chatChannel.stream.map(
-      (data) {
-        final messages = List<Map<String, dynamic>>.from(data as List)
-            .map((json) {
-              final chatMessageModel = ChatMessageModel.fromJson(json);
-              final message = chatMessageModel.toEntity();
+    yield* chatChannel.stream
+        .map((data) {
+          final messages = List<Map<String, dynamic>>.from(data as List)
+              .map((json) {
+                final chatMessageModel = ChatMessageModel.fromJson(json);
+                final message = chatMessageModel.toEntity();
 
-              return message;
-            })
-            .toList()
-            .lock;
+                return message;
+              })
+              .toList()
+              .lock;
 
-        return messages;
-      },
-    ).asyncMap((newMessages) async {
-      final previousMessages = await future;
+          return messages;
+        })
+        .asyncMap((newMessages) async {
+          final previousMessages = await future;
 
-      return [...previousMessages, ...newMessages].lock;
-    });
+          return [...previousMessages, ...newMessages].lock;
+        });
   }
 }

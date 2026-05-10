@@ -92,8 +92,9 @@ extension Fen on BishopState {
       String whiteVFiles = virginFiles[Bishop.white]
           .map((e) => fileSymbol(e).toUpperCase())
           .join('');
-      String blackVFiles =
-          virginFiles[Bishop.black].map((e) => fileSymbol(e)).join('');
+      String blackVFiles = virginFiles[Bishop.black]
+          .map((e) => fileSymbol(e))
+          .join('');
       castling = '$castling$whiteVFiles$blackVFiles';
     }
     String ep = epSquare != null ? game.size.squareName(epSquare!) : '-';

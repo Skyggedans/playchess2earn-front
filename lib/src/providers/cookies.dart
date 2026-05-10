@@ -4,5 +4,4 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'cookies.g.dart';
 
 @riverpod
-CookieRepository cookieRepository(CookieRepositoryRef ref) =>
-    CookieRepository(ref);
+CookieRepository cookieRepository(Ref ref) => CookieRepository(ref);

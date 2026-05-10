@@ -8,10 +8,7 @@ import 'package:playchess2earn/src/themes/themes.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
 class ChatInput extends HookConsumerWidget {
-  const ChatInput({
-    super.key,
-    this.gameId,
-  });
+  const ChatInput({super.key, this.gameId});
 
   final String? gameId;
 

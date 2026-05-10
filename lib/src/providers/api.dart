@@ -11,10 +11,7 @@ import 'package:talker_dio_logger/talker_dio_logger.dart';
 part 'api.g.dart';
 
 @riverpod
-RestClient restClient(
-  RestClientRef ref, {
-  bool authorized = false,
-}) {
+RestClient restClient(Ref ref, {bool authorized = false}) {
   final dio = Dio(
     BaseOptions(
       headers: {

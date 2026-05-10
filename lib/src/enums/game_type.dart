@@ -1,4 +1,1 @@
-enum GameType {
-  public,
-  challenge,
-}
+enum GameType { public, challenge }

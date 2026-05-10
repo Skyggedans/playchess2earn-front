@@ -5,10 +5,7 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class InvertedButtonTheme extends StatelessWidget {
-  const InvertedButtonTheme({
-    super.key,
-    required this.child,
-  });
+  const InvertedButtonTheme({super.key, required this.child});
 
   final Widget child;
 

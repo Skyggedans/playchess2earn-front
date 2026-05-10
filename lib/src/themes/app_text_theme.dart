@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppTextTheme extends ThemeExtension<AppTextTheme> {
-  const AppTextTheme({
-    required this.algebraic,
-    required this.badge,
-  });
+  const AppTextTheme({required this.algebraic, required this.badge});
 
   final TextStyle algebraic;
   final TextStyle badge;

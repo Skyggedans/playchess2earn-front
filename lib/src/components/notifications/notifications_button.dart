@@ -12,8 +12,9 @@ class NotificationsButton extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authUserAsync = ref.watch(authControllerProvider);
-    final unreadNotificationsCount =
-        ref.watch(unreadNotificationsCountProvider);
+    final unreadNotificationsCount = ref.watch(
+      unreadNotificationsCountProvider,
+    );
     return authUserAsync.maybeWhen(
       data: (authUser) {
         return authUser != null
@@ -22,9 +23,7 @@ class NotificationsButton extends HookConsumerWidget {
                 animationAlignment: Alignment.topRight,
                 barrierShape: BarrierShape.headerTrans,
                 duration: const Duration(milliseconds: 200),
-                overlayChild: NotificationsCard(
-                  userId: authUser.id,
-                ),
+                overlayChild: NotificationsCard(userId: authUser.id),
                 child: IgnorePointer(
                   child: Badge(
                     badgeContent: Text(
@@ -37,17 +36,12 @@ class NotificationsButton extends HookConsumerWidget {
                       badgeColor: context.appColors.primarySwatch.shade700,
                       borderRadius: BorderRadius.circular(2),
                       elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 2,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
                       shape: BadgeShape.square,
                     ),
                     ignorePointer: true,
                     onTap: () {},
-                    position: BadgePosition.topEnd(
-                      top: 4,
-                      end: 4,
-                    ),
+                    position: BadgePosition.topEnd(top: 4, end: 4),
                     showBadge: (unreadNotificationsCount.value ?? 0) > 0,
                     child: IconButton(
                       icon: const Icon(Icons.notifications),

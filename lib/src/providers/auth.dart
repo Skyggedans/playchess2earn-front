@@ -11,27 +11,22 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'auth.g.dart';
 
 @riverpod
-TokenRepository tokenRepository(TokenRepositoryRef ref) => TokenRepository(ref);
+TokenRepository tokenRepository(Ref ref) => TokenRepository(ref);
 
 @riverpod
 class AccessTokenState extends _$AccessTokenState {
-  Future<void> persistTokens(
-    String accessToken, {
-    String? refreshToken,
-  }) async {
+  Future<void> persistTokens(String accessToken, {String? refreshToken}) async {
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(
-      () async {
-        await _tokenRepo.setAccessToken(accessToken);
+    state = await AsyncValue.guard(() async {
+      await _tokenRepo.setAccessToken(accessToken);
 
-        if (refreshToken != null) {
-          await _tokenRepo.setRefreshToken(refreshToken);
-        }
+      if (refreshToken != null) {
+        await _tokenRepo.setRefreshToken(refreshToken);
+      }
 
-        return accessToken;
-      },
-    );
+      return accessToken;
+    });
   }
 
   Future<void> clearTokens() async {
@@ -44,51 +39,47 @@ class AccessTokenState extends _$AccessTokenState {
 
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(
-      () async {
-        await _tokenRepo.clearAllTokens();
+    state = await AsyncValue.guard(() async {
+      await _tokenRepo.clearAllTokens();
 
-        return null;
-      },
-    );
+      return null;
+    });
   }
 
   Future<void> refreshTokens() async {
     state = const AsyncValue.data(null);
 
-    state = await AsyncValue.guard(
-      () async {
-        final accessToken = await _tokenRepo.accessToken;
-        final refreshToken = await _tokenRepo.refreshToken;
+    state = await AsyncValue.guard(() async {
+      final accessToken = await _tokenRepo.accessToken;
+      final refreshToken = await _tokenRepo.refreshToken;
 
-        if (accessToken != null &&
-            refreshToken != null &&
-            !JwtDecoder.isExpired(refreshToken)) {
-          try {
-            final response = await _restClient.refreshToken(
-              request: RefreshTokenRequest(
-                accessToken: accessToken,
-                refreshToken: refreshToken,
-              ),
-            );
+      if (accessToken != null &&
+          refreshToken != null &&
+          !JwtDecoder.isExpired(refreshToken)) {
+        try {
+          final response = await _restClient.refreshToken(
+            request: RefreshTokenRequest(
+              accessToken: accessToken,
+              refreshToken: refreshToken,
+            ),
+          );
 
-            await _tokenRepo.setAccessToken(response.accessToken);
-            await _tokenRepo.setRefreshToken(response.refreshToken);
+          await _tokenRepo.setAccessToken(response.accessToken);
+          await _tokenRepo.setRefreshToken(response.refreshToken);
 
-            return response.accessToken;
-          } on DioException catch (error, stackTrace) {
-            ref.read(talkerProvider).handle(error, stackTrace);
-            await _tokenRepo.clearAllTokens();
-
-            return null;
-          }
-        } else {
+          return response.accessToken;
+        } on DioException catch (error, stackTrace) {
+          ref.read(talkerProvider).handle(error, stackTrace);
           await _tokenRepo.clearAllTokens();
 
           return null;
         }
-      },
-    );
+      } else {
+        await _tokenRepo.clearAllTokens();
+
+        return null;
+      }
+    });
   }
 
   TokenRepository get _tokenRepo => ref.read(tokenRepositoryProvider);
@@ -102,57 +93,51 @@ class AccessTokenState extends _$AccessTokenState {
 }
 
 @riverpod
-SignInRepository signInRepository(SignInRepositoryRef ref) =>
-    SignInRepository(ref);
+SignInRepository signInRepository(Ref ref) => SignInRepository(ref);
 
 @riverpod
-PasswordSignInService passwordSignIn(PasswordSignInRef ref) =>
-    PasswordSignInService(ref);
+PasswordSignInService passwordSignIn(Ref ref) => PasswordSignInService(ref);
 
 @riverpod
-GoogleSignInRepository googleSignInRepository(GoogleSignInRepositoryRef ref) =>
+GoogleSignInRepository googleSignInRepository(Ref ref) =>
     GoogleSignInRepository(ref);
 
 @riverpod
-AuthProviderService googleSignIn(GoogleSignInRef ref) =>
-    GoogleSignInService(ref);
+AuthProviderService googleSignIn(Ref ref) => GoogleSignInService(ref);
 
 @riverpod
 class AuthController extends _$AuthController {
   Future<AsyncValue<void>> signUp(
-      String userName, String email, String password) async {
+    String userName,
+    String email,
+    String password,
+  ) async {
     return AsyncValue.guard(
-      () => ref.read(passwordSignInProvider).signUp(
-            userName,
-            email,
-            password,
-          ),
+      () => ref.read(passwordSignInProvider).signUp(userName, email, password),
     );
   }
 
   Future<AsyncValue<void>> signInWithPassword(
-      String userName, String password) async {
+    String userName,
+    String password,
+  ) async {
     state = const AsyncLoading();
 
-    return AsyncValue.guard(
-      () async {
-        await ref.read(passwordSignInProvider).signIn(userName, password);
+    return AsyncValue.guard(() async {
+      await ref.read(passwordSignInProvider).signIn(userName, password);
 
-        ref.invalidateSelf();
-      },
-    );
+      ref.invalidateSelf();
+    });
   }
 
   Future<AsyncValue<void>> signInGoogle() async {
     state = const AsyncLoading();
 
-    return AsyncValue.guard(
-      () async {
-        await ref.read(googleSignInProvider).signIn();
+    return AsyncValue.guard(() async {
+      await ref.read(googleSignInProvider).signIn();
 
-        ref.invalidateSelf();
-      },
-    );
+      ref.invalidateSelf();
+    });
   }
 
   Future<AsyncValue<void>> signOut() async {

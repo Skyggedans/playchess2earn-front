@@ -1,13 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:playchess2earn/src/enums/enums.dart';
 
 part 'move.freezed.dart';
 
-@Freezed(
-  fromJson: false,
-  toJson: false,
-)
-class Move with _$Move {
+@Freezed(fromJson: false, toJson: false)
+abstract class Move with _$Move {
   const factory Move({
     int? number,
     String? from,

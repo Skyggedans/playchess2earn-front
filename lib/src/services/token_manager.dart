@@ -4,10 +4,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 mixin TokenManager {
   Ref get ref;
 
-  Future<void> persistTokens(
-    String accessToken, {
-    String? refreshToken,
-  }) async {
+  Future<void> persistTokens(String accessToken, {String? refreshToken}) async {
     await _accessTokenController.persistTokens(
       accessToken,
       refreshToken: refreshToken,

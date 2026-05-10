@@ -27,7 +27,8 @@ class ToggleButtonBar extends HookWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final toggleWidth = (constraints.maxWidth / children.length) -
+        final toggleWidth =
+            (constraints.maxWidth / children.length) -
             ((children.length - 1) * gap);
 
         final buttonConstraints = BoxConstraints(
@@ -71,7 +72,6 @@ class ToggleButtonBar extends HookWidget {
 
 class _ButtonContainer extends HookWidget {
   const _ButtonContainer({
-    super.key,
     required this.widget,
     required this.constraints,
     required this.selected,
@@ -106,18 +106,14 @@ class _ButtonContainer extends HookWidget {
           right: isLast ? 0 : halfGap,
         ),
         decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(
-            Radius.circular(4),
-          ),
+          borderRadius: const BorderRadius.all(Radius.circular(4)),
           color: isHovered.value
               ? context.toggleButtonsTheme.hoverColor
               : (selected
-                  ? context.toggleButtonsTheme.fillColor
-                  : context.appColors.toggleColor),
+                    ? context.toggleButtonsTheme.fillColor
+                    : context.appColors.toggleColor),
         ),
-        child: Center(
-          child: child,
-        ),
+        child: Center(child: child),
       ),
     );
   }

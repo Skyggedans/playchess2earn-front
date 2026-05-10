@@ -9,10 +9,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:sprintf/sprintf.dart';
 
 class ChatRepository {
-  ChatRepository(
-    this.ref,
-    this.gameId,
-  );
+  ChatRepository(this.ref, this.gameId);
 
   final String? gameId;
   final Ref ref;
@@ -24,15 +21,18 @@ class ChatRepository {
 
   void send(String content) {
     final authUser = ref.read(authControllerProvider);
-    final messageModel = ChatMessageModel.fromEntity(ChatMessage(
-      type: ChatMessageType.inGame,
-      content: content,
-      createdAt: DateTime.now(),
-    ));
+    final messageModel = ChatMessageModel.fromEntity(
+      ChatMessage(
+        type: ChatMessageType.inGame,
+        content: content,
+        createdAt: DateTime.now(),
+      ),
+    );
 
     _chatChannel.sink.add((
-      sprintf(gameId != null ? _gameDestination : _privateDestination,
-          [gameId ?? authUser.requireValue!.id]),
+      sprintf(gameId != null ? _gameDestination : _privateDestination, [
+        gameId ?? authUser.requireValue!.id,
+      ]),
       body: jsonEncode(messageModel.toJson()),
       binaryBody: null,
       headers: null,

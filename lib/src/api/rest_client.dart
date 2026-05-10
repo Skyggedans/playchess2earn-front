@@ -5,14 +5,9 @@ import 'package:retrofit/retrofit.dart';
 
 part 'rest_client.g.dart';
 
-@RestApi(
-  parser: Parser.FlutterCompute,
-)
+@RestApi(parser: Parser.FlutterCompute)
 abstract class RestClient {
-  factory RestClient(
-    Dio dio, {
-    String baseUrl,
-  }) = _RestClient;
+  factory RestClient(Dio dio, {String baseUrl}) = _RestClient;
 
   @POST('/auth/signup')
   Future<void> createUser({
@@ -45,9 +40,7 @@ abstract class RestClient {
   });
 
   @GET('/user/@me')
-  Future<UserModel> getCurrentUser({
-    @CancelRequest() CancelToken? cancelToken,
-  });
+  Future<UserModel> getCurrentUser({@CancelRequest() CancelToken? cancelToken});
 
   @PUT('/user')
   Future<void> updateUser({
@@ -56,9 +49,7 @@ abstract class RestClient {
   });
 
   @DELETE('/user')
-  Future<void> deleteUser({
-    @CancelRequest() CancelToken? cancelToken,
-  });
+  Future<void> deleteUser({@CancelRequest() CancelToken? cancelToken});
 
   @GET('/user/password/reset')
   Future<void> resetPassword({
@@ -73,19 +64,13 @@ abstract class RestClient {
   });
 
   @GET('/user/avatar')
-  Future<UserAvatar> getAvatar({
-    @CancelRequest() CancelToken? cancelToken,
-  });
+  Future<UserAvatar> getAvatar({@CancelRequest() CancelToken? cancelToken});
 
   @POST('/user/avatar')
-  Future<UserAvatar> uploadAvatar({
-    @CancelRequest() CancelToken? cancelToken,
-  });
+  Future<UserAvatar> uploadAvatar({@CancelRequest() CancelToken? cancelToken});
 
   @DELETE('/user/avatar')
-  Future<void> deleteAvatar({
-    @CancelRequest() CancelToken? cancelToken,
-  });
+  Future<void> deleteAvatar({@CancelRequest() CancelToken? cancelToken});
 
   @GET('/lobby')
   Future<LobbyResponse> getGames({
@@ -122,9 +107,7 @@ abstract class RestClient {
   });
 
   @DELETE('/lobby/challenge')
-  Future<void> cancelAllChallenges({
-    @CancelRequest() CancelToken? cancelToken,
-  });
+  Future<void> cancelAllChallenges({@CancelRequest() CancelToken? cancelToken});
 
   @PUT('/lobby/commission')
   Future<GameModel> setGameCommission({

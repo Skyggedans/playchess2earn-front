@@ -11,7 +11,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class SigninPage extends StatelessWidget {
-  const SigninPage({Key? key}) : super(key: key);
+  const SigninPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,20 +21,17 @@ class SigninPage extends StatelessWidget {
 
 class SignInDialog extends ShakeableDialog {
   const SignInDialog({super.key})
-      : super(
-          child: const Dialog(
-            elevation: 0.0,
-            child: SizedBox(
-              width: 300,
-              child: _SignInInner(),
-            ),
-          ),
-        );
+    : super(
+        child: const Dialog(
+          elevation: 0.0,
+          child: SizedBox(width: 300, child: _SignInInner()),
+        ),
+      );
 }
 
 class _SignInInner extends HookConsumerWidget {
   // ignore: unused_element
-  const _SignInInner({super.key});
+  const _SignInInner();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,10 +43,7 @@ class _SignInInner extends HookConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            context.l10n.signIn_title,
-            style: context.titleMediumTextStyle,
-          ),
+          Text(context.l10n.signIn_title, style: context.titleMediumTextStyle),
           SizedBox(
             height: 150,
             child: Padding(
@@ -87,8 +81,10 @@ class _SignInInner extends HookConsumerWidget {
               final authController = ref.read(authControllerProvider.notifier);
 
               if (userName.isNotEmpty && password.isNotEmpty) {
-                final result =
-                    await authController.signInWithPassword(userName, password);
+                final result = await authController.signInWithPassword(
+                  userName,
+                  password,
+                );
 
                 if (result.hasError) {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -121,15 +117,9 @@ class _SignInInner extends HookConsumerWidget {
             },
           ),
           const Spacer10(),
-          SignInButton(
-            Buttons.Facebook,
-            onPressed: () {},
-          ),
+          SignInButton(Buttons.Facebook, onPressed: () {}),
           const Spacer10(),
-          SignInButton(
-            Buttons.Microsoft,
-            onPressed: () {},
-          ),
+          SignInButton(Buttons.Microsoft, onPressed: () {}),
           const Spacer10(),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -142,11 +132,9 @@ class _SignInInner extends HookConsumerWidget {
                 },
                 child: Text(
                   context.l10n.signIn_signUp,
-                  style: const TextStyle(
-                    color: Colors.blue,
-                  ),
+                  style: const TextStyle(color: Colors.blue),
                 ),
-              )
+              ),
             ],
           ),
         ],

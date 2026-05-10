@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({
-    super.key,
-    this.theme,
-  });
+  const UserAvatar({super.key, this.theme});
 
   final SvgTheme? theme;
 
@@ -14,10 +11,7 @@ class UserAvatar extends StatelessWidget {
     return SizedBox(
       height: 24,
       width: 24,
-      child: SvgPicture.asset(
-        'assets/svg/avatar.svg',
-        theme: theme,
-      ),
+      child: SvgPicture.asset('assets/svg/avatar.svg', theme: theme),
     );
   }
 }

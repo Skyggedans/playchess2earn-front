@@ -12,10 +12,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
 class GameHistoryCard extends HookConsumerWidget {
-  const GameHistoryCard({
-    super.key,
-    required this.gameId,
-  });
+  const GameHistoryCard({super.key, required this.gameId});
 
   final String gameId;
 
@@ -44,10 +41,7 @@ class GameHistoryCard extends HookConsumerWidget {
               Row(
                 mainAxisSize: MainAxisSize.max,
                 children: [
-                  IconButton(
-                    icon: const Icon(Icons.cached),
-                    onPressed: () {},
-                  ),
+                  IconButton(icon: const Icon(Icons.cached), onPressed: () {}),
                   const Spacer(),
                   NavigationBar(
                     onFirst: () => ref
@@ -82,9 +76,7 @@ class GameHistoryCard extends HookConsumerWidget {
                 ),
                 padding: const EdgeInsets.all(8),
                 child: gameState.lastMove == null && gameState.ownSide != null
-                    ? _Greeting(
-                        gameState: gameState,
-                      )
+                    ? _Greeting(gameState: gameState)
                     : SingleChildScrollView(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,29 +98,21 @@ class GameHistoryCard extends HookConsumerWidget {
                                   .toList(),
                             ),
                             const Spacer10(),
-                            _GameStatus(
-                              gameState: gameState,
-                            ),
+                            _GameStatus(gameState: gameState),
                           ],
                         ),
                       ),
               ),
               if (isBottomBarVisible) ...[
                 const Divider(),
-                _GameControls(
-                  gameId: gameId,
-                ),
+                _GameControls(gameId: gameId),
               ],
             ],
           );
         },
         orElse: () => ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: 200,
-          ),
-          child: const Center(
-            child: CircularProgressIndicator(),
-          ),
+          constraints: const BoxConstraints(minHeight: 200),
+          child: const Center(child: CircularProgressIndicator()),
         ),
       ),
     );
@@ -138,7 +122,6 @@ class GameHistoryCard extends HookConsumerWidget {
 class _MovePair extends ConsumerWidget {
   const _MovePair({
     // ignore: unused_element
-    super.key,
     required this.index,
     required this.gameId,
     required this.movePair,
@@ -150,33 +133,27 @@ class _MovePair extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final historyGameStateAsync =
-        ref.watch(gameHistoryControllerProvider(gameId));
+    final historyGameStateAsync = ref.watch(
+      gameHistoryControllerProvider(gameId),
+    );
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           '${index + 1}. ',
-          style: context.bodyLargeTextStyle!.copyWith(
-            color: Colors.grey,
+          style: context.bodyLargeTextStyle!.copyWith(color: Colors.grey),
+        ),
+        ...movePair.map(
+          (move) => historyGameStateAsync.maybeWhen(
+            data: (historyGameState) => _Move(
+              gameId: gameId,
+              isSelected: historyGameState.lastMove?.number == move.number,
+              move: move,
+            ),
+            orElse: () => _Move(gameId: gameId, move: move),
           ),
         ),
-        ...movePair
-            .map(
-              (move) => historyGameStateAsync.maybeWhen(
-                data: (historyGameState) => _Move(
-                  gameId: gameId,
-                  isSelected: historyGameState.lastMove?.number == move.number,
-                  move: move,
-                ),
-                orElse: () => _Move(
-                  gameId: gameId,
-                  move: move,
-                ),
-              ),
-            )
-            .toList(),
       ],
     );
   }
@@ -185,7 +162,6 @@ class _MovePair extends ConsumerWidget {
 class _GameControls extends HookConsumerWidget {
   const _GameControls({
     // ignore: unused_element
-    super.key,
     required this.gameId,
   });
 
@@ -206,9 +182,7 @@ class _GameControls extends HookConsumerWidget {
           padding: const EdgeInsets.all(8),
           child: Text(
             title,
-            style: context.bodyMediumTextStyle!.copyWith(
-              color: Colors.white,
-            ),
+            style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
           ),
         ),
         if (isRequest)
@@ -225,8 +199,9 @@ class _GameControls extends HookConsumerWidget {
             children: [
               TextButton.icon(
                 icon: const Icon(Icons.check),
-                label:
-                    Text(isRequest ? context.l10n.send : context.l10n.accept),
+                label: Text(
+                  isRequest ? context.l10n.send : context.l10n.accept,
+                ),
                 onPressed: () {
                   holder?.value = null;
                   onConfirm();
@@ -235,7 +210,8 @@ class _GameControls extends HookConsumerWidget {
               TextButton.icon(
                 icon: const Icon(Icons.close),
                 label: Text(
-                    isRequest ? context.l10n.cancel : context.l10n.decline),
+                  isRequest ? context.l10n.cancel : context.l10n.decline,
+                ),
                 onPressed: () {
                   holder?.value = null;
                   onDeny?.call();
@@ -329,7 +305,8 @@ class _GameControls extends HookConsumerWidget {
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
     final confirmationHolder = useState<Widget?>(null);
 
-    final meIsOfferer = authUserAsync.hasValue &&
+    final meIsOfferer =
+        authUserAsync.hasValue &&
         gameStateAsync.hasValue &&
         gameStateAsync.value != null &&
         gameStateAsync.requireValue.offerNickname ==
@@ -340,51 +317,64 @@ class _GameControls extends HookConsumerWidget {
         final firstMovesAreMade = gameState.fullMoves >= 2;
 
         return switch (gameState.status) {
-          GameStatus.drawOffered when !meIsOfferer =>
-            _renderDrawConfirmation(context, ref, confirmationHolder),
+          GameStatus.drawOffered when !meIsOfferer => _renderDrawConfirmation(
+            context,
+            ref,
+            confirmationHolder,
+          ),
           GameStatus.revertMoveOffered when !meIsOfferer =>
             _renderRevertMoveConfirmation(context, ref, confirmationHolder),
-          _ => confirmationHolder.value != null
-              ? confirmationHolder.value!
-              : Row(
-                  children: [
-                    if (!firstMovesAreMade)
-                      IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => ref
-                            .read(gameControllerProvider(gameId).notifier)
-                            .abort(),
-                      ),
-                    if (firstMovesAreMade)
-                      IconButton(
-                        icon: const Icon(Icons.reply),
-                        onPressed: () => confirmationHolder.value =
-                            _renderOfferRevertMoveConfirmation(
-                                context, ref, confirmationHolder),
-                      ),
-                    TextButton(
-                      onPressed: firstMovesAreMade
-                          ? () => confirmationHolder.value =
-                              _renderOfferDrawConfirmation(
-                                  context, ref, confirmationHolder)
-                          : null,
-                      child: Text(
-                        '½',
-                        style: context.titleSmallTextStyle!.copyWith(
-                          color: context.colorSchemePrimary,
+          _ =>
+            confirmationHolder.value != null
+                ? confirmationHolder.value!
+                : Row(
+                    children: [
+                      if (!firstMovesAreMade)
+                        IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => ref
+                              .read(gameControllerProvider(gameId).notifier)
+                              .abort(),
+                        ),
+                      if (firstMovesAreMade)
+                        IconButton(
+                          icon: const Icon(Icons.reply),
+                          onPressed: () => confirmationHolder.value =
+                              _renderOfferRevertMoveConfirmation(
+                                context,
+                                ref,
+                                confirmationHolder,
+                              ),
+                        ),
+                      TextButton(
+                        onPressed: firstMovesAreMade
+                            ? () => confirmationHolder.value =
+                                  _renderOfferDrawConfirmation(
+                                    context,
+                                    ref,
+                                    confirmationHolder,
+                                  )
+                            : null,
+                        child: Text(
+                          '½',
+                          style: context.titleSmallTextStyle!.copyWith(
+                            color: context.colorSchemePrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.flag),
-                      onPressed: firstMovesAreMade
-                          ? () => confirmationHolder.value =
-                              _renderResignConfirmation(
-                                  context, ref, confirmationHolder)
-                          : null,
-                    ),
-                  ],
-                ),
+                      IconButton(
+                        icon: const Icon(Icons.flag),
+                        onPressed: firstMovesAreMade
+                            ? () => confirmationHolder.value =
+                                  _renderResignConfirmation(
+                                    context,
+                                    ref,
+                                    confirmationHolder,
+                                  )
+                            : null,
+                      ),
+                    ],
+                  ),
         };
       },
       orElse: () => const SizedBox.shrink(),
@@ -393,10 +383,7 @@ class _GameControls extends HookConsumerWidget {
 }
 
 class _GameStatus extends StatelessWidget {
-  const _GameStatus({
-    super.key,
-    required this.gameState,
-  });
+  const _GameStatus({required this.gameState});
 
   final GameState gameState;
 
@@ -408,15 +395,11 @@ class _GameStatus extends StatelessWidget {
       children: [
         GameScoreText(
           gameState: gameState,
-          style: context.bodyMediumTextStyle!.copyWith(
-            color: Colors.white,
-          ),
+          style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
         ),
         GameEndingText(
           gameState: gameState,
-          style: context.bodySmallTextStyle!.copyWith(
-            color: Colors.white,
-          ),
+          style: context.bodySmallTextStyle!.copyWith(color: Colors.white),
         ),
       ],
     );
@@ -426,7 +409,6 @@ class _GameStatus extends StatelessWidget {
 class _Move extends ConsumerWidget {
   const _Move({
     // ignore: unused_element
-    super.key,
     required this.gameId,
     required this.move,
     this.isSelected = false,
@@ -448,14 +430,10 @@ class _Move extends ConsumerWidget {
               .go(move.number!);
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 4,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             move.san ?? '',
-            style: context.appText.algebraic.copyWith(
-              color: Colors.white,
-            ),
+            style: context.appText.algebraic.copyWith(color: Colors.white),
           ),
         ),
       ),
@@ -464,33 +442,25 @@ class _Move extends ConsumerWidget {
 }
 
 class _Greeting extends StatelessWidget {
-  const _Greeting({
-    super.key,
-    required this.gameState,
-  });
+  const _Greeting({required this.gameState});
 
   final GameState gameState;
 
   @override
   Widget build(BuildContext context) {
     return DefaultTextStyle(
-      style: context.bodySmallTextStyle!.copyWith(
-        color: Colors.white,
-      ),
+      style: context.bodySmallTextStyle!.copyWith(color: Colors.white),
       child: Row(
         children: [
-          const Icon(
-            Icons.info,
-            color: Colors.white,
-            size: 30,
-          ),
+          const Icon(Icons.info, color: Colors.white, size: 30),
           const Spacer8(),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.l10n
-                  .gameHistory_youPlayPieces(gameState.ownSide!.name)),
+              Text(
+                context.l10n.gameHistory_youPlayPieces(gameState.ownSide!.name),
+              ),
               if (gameState.currentSide == gameState.ownSide)
                 Text(context.l10n.gameHistory_itsYourTurn),
             ],

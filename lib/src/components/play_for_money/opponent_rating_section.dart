@@ -41,25 +41,23 @@ class OpponentRatingSection extends ConsumerWidget {
                 ? authUserAsync.requireValue!.rating ?? 0
                 : 0,
             onChanged: (ratings) {
-              onGameUpdated(game.copyWith(
-                opponentRatingRangeMin: ratings.$1,
-                opponentRatingRangeMax: ratings.$2,
-              ));
+              onGameUpdated(
+                game.copyWith(
+                  opponentRatingRangeMin: ratings.$1,
+                  opponentRatingRangeMax: ratings.$2,
+                ),
+              );
             },
           ),
           Text(
             context.l10n.opponentRatingCard_selectChessColor,
             style: context.titleMediumTextStyle,
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           GameSideButtonBar(
             gameSideSelection: game.side,
             onChanged: (gameSide) {
-              onGameUpdated(game.copyWith(
-                side: gameSide,
-              ));
+              onGameUpdated(game.copyWith(side: gameSide));
             },
           ),
         ],
@@ -69,11 +67,7 @@ class OpponentRatingSection extends ConsumerWidget {
 }
 
 class _RatingRangeSlider extends HookWidget {
-  const _RatingRangeSlider({
-    super.key,
-    required this.rating,
-    required this.onChanged,
-  });
+  const _RatingRangeSlider({required this.rating, required this.onChanged});
 
   final void Function((int, int) ratingRange) onChanged;
   final int rating;
@@ -86,20 +80,12 @@ class _RatingRangeSlider extends HookWidget {
   }) {
     final children = [
       DefaultTextStyle(
-        style: const TextStyle(
-          color: Colors.grey,
-        ),
+        style: const TextStyle(color: Colors.grey),
         child: Text(text),
       ),
-      const SizedBox(
-        width: 4,
-      ),
+      const SizedBox(width: 4),
       if (showMark)
-        Container(
-          height: 30,
-          width: 1,
-          color: Colors.grey.shade300,
-        ),
+        Container(height: 30, width: 1, color: Colors.grey.shade300),
     ];
 
     return FlutterSliderHatchMarkLabel(
@@ -122,28 +108,18 @@ class _RatingRangeSlider extends HookWidget {
     const bigLine = FlutterSliderSizedBox(
       height: 1,
       width: 1,
-      decoration: BoxDecoration(
-        color: Colors.transparent,
-      ),
+      decoration: BoxDecoration(color: Colors.transparent),
     );
 
     final smallLine = FlutterSliderSizedBox(
       height: 30,
       width: 1,
-      decoration: BoxDecoration(
-        color: Colors.grey.shade300,
-      ),
+      decoration: BoxDecoration(color: Colors.grey.shade300),
     );
 
     final handler = FlutterSliderHandler(
-      child: Container(
-        height: 44,
-        width: 2,
-        color: context.backgroundColor,
-      ),
-      decoration: const BoxDecoration(
-        shape: BoxShape.rectangle,
-      ),
+      child: Container(height: 44, width: 2, color: context.backgroundColor),
+      decoration: const BoxDecoration(shape: BoxShape.rectangle),
     );
 
     const handlerAnimation = FlutterSliderHandlerAnimation(
@@ -175,8 +151,12 @@ class _RatingRangeSlider extends HookWidget {
               labels: [
                 _buildLabelAndHatchMark('-250', 33.3, rtl: true),
                 _buildLabelAndHatchMark('-500', 66.6, rtl: true),
-                _buildLabelAndHatchMark('-750', 100,
-                    rtl: true, showMark: false),
+                _buildLabelAndHatchMark(
+                  '-750',
+                  100,
+                  rtl: true,
+                  showMark: false,
+                ),
               ],
               bigLine: bigLine,
               smallLine: smallLine,
@@ -184,9 +164,7 @@ class _RatingRangeSlider extends HookWidget {
             trackBar: FlutterSliderTrackBar(
               activeTrackBarHeight: 30,
               inactiveTrackBarHeight: 30,
-              activeTrackBar: BoxDecoration(
-                color: context.colorScheme.surface,
-              ),
+              activeTrackBar: BoxDecoration(color: context.colorScheme.surface),
               inactiveTrackBar: const BoxDecoration(
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(4),
@@ -209,10 +187,7 @@ class _RatingRangeSlider extends HookWidget {
                       ? const Offset(0.5, 0)
                       : const Offset(-0.5, 0),
                   child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4,
-                      right: 4,
-                    ),
+                    padding: const EdgeInsets.only(left: 4, right: 4),
                     child: Text(sliderValue < 0 ? sliderValue.toString() : ''),
                   ),
                 );
@@ -231,9 +206,7 @@ class _RatingRangeSlider extends HookWidget {
                 height: 34,
                 width: 50,
                 color: context.appColors.primarySwatch.shade900,
-                child: const GameSpeedIcon(
-                  speed: GameSpeed.blitz,
-                ),
+                child: const GameSpeedIcon(speed: GameSpeed.blitz),
               ),
               const Text('you'),
             ],
@@ -264,9 +237,7 @@ class _RatingRangeSlider extends HookWidget {
             trackBar: FlutterSliderTrackBar(
               activeTrackBarHeight: 30,
               inactiveTrackBarHeight: 30,
-              activeTrackBar: BoxDecoration(
-                color: context.backgroundColor,
-              ),
+              activeTrackBar: BoxDecoration(color: context.backgroundColor),
               inactiveTrackBar: const BoxDecoration(
                 borderRadius: BorderRadius.only(
                   bottomRight: Radius.circular(4),
@@ -289,10 +260,7 @@ class _RatingRangeSlider extends HookWidget {
                       ? const Offset(-0.5, 0)
                       : const Offset(0.5, 0),
                   child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4,
-                      right: 4,
-                    ),
+                    padding: const EdgeInsets.only(left: 4, right: 4),
                     child: Text(sliderValue > 0 ? sliderValue.toString() : ''),
                   ),
                 );

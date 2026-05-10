@@ -6,10 +6,7 @@ import 'package:playchess2earn/src/providers/providers.dart';
 import 'package:playchess2earn/src/utils/extensions.dart';
 
 class NotificationsCard extends ConsumerWidget {
-  const NotificationsCard({
-    super.key,
-    required this.userId,
-  });
+  const NotificationsCard({super.key, required this.userId});
 
   final int userId;
 
@@ -68,11 +65,11 @@ class NotificationsCard extends ConsumerWidget {
                         itemCount: notifications.length,
                         itemBuilder: (context, index) =>
                             NotificationTile.create(
-                          notification: notifications[index],
-                          color: index % 2 == 0
-                              ? context.appColors.backgroundSwatch.shade700
-                              : context.appColors.backgroundSwatch.shade800,
-                        ),
+                              notification: notifications[index],
+                              color: index % 2 == 0
+                                  ? context.appColors.backgroundSwatch.shade700
+                                  : context.appColors.backgroundSwatch.shade800,
+                            ),
                       ),
                     )
                   : _buildEmptyText(context),
@@ -88,9 +85,7 @@ class NotificationsCard extends ConsumerWidget {
   Widget _buildLoading(BuildContext context) {
     return const SizedBox(
       height: 100,
-      child: Center(
-        child: CircularProgressIndicator(),
-      ),
+      child: Center(child: CircularProgressIndicator()),
     );
   }
 
@@ -100,9 +95,7 @@ class NotificationsCard extends ConsumerWidget {
       child: Center(
         child: Text(
           context.l10n.notificationsCard_empty,
-          style: context.bodyMediumTextStyle!.copyWith(
-            color: Colors.grey,
-          ),
+          style: context.bodyMediumTextStyle!.copyWith(color: Colors.grey),
         ),
       ),
     );

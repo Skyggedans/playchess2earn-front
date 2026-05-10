@@ -27,9 +27,7 @@ class LobbyGrid extends ConsumerWidget {
     return SizedBox(
       height: 600,
       child: DefaultTextStyle(
-        style: context.bodyMediumTextStyle!.copyWith(
-          color: Colors.white,
-        ),
+        style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -37,13 +35,9 @@ class LobbyGrid extends ConsumerWidget {
             SizedBox(
               height: 500,
               child: lobbyAsync.when(
-                data: (lobby) => _Table(
-                  data: lobby.page.content,
-                ),
-                loading: () => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-                error: (_, __) => const SizedBox.shrink(),
+                data: (lobby) => _Table(data: lobby.page.content),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => const SizedBox.shrink(),
                 skipError: true,
               ),
             ),
@@ -55,10 +49,7 @@ class LobbyGrid extends ConsumerWidget {
 }
 
 class _NavigationBar extends HookConsumerWidget {
-  const _NavigationBar({
-    // ignore: unused_element
-    super.key,
-  });
+  const _NavigationBar();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,9 +61,7 @@ class _NavigationBar extends HookConsumerWidget {
       decoration: BoxDecoration(
         color: context.appColors.backgroundSwatch.shade700,
         border: Border.symmetric(
-          horizontal: BorderSide(
-            color: context.backgroundColor,
-          ),
+          horizontal: BorderSide(color: context.backgroundColor),
         ),
       ),
       padding: const EdgeInsets.all(6),
@@ -87,9 +76,7 @@ class _NavigationBar extends HookConsumerWidget {
               iconSize: const WidgetStatePropertyAll(26),
             ),
           ),
-          const SizedBox(
-            width: 20,
-          ),
+          const SizedBox(width: 20),
           PaginationBar(
             current: lobbyAsync.value?.page.number ?? 0,
             total: lobbyAsync.value?.page.totalPages ?? 0,
@@ -129,9 +116,7 @@ class _NavigationBar extends HookConsumerWidget {
             items: LobbySorting.values,
             itemBuilder: (context, item) => Text(
               _getLabelForSorting(context, item),
-              style: const TextStyle(
-                fontSize: 14,
-              ),
+              style: const TextStyle(fontSize: 14),
             ),
             onItemSelected: (value) {
               sorting.value = value;
@@ -157,7 +142,6 @@ class _NavigationBar extends HookConsumerWidget {
 class _SortingMenu extends HookWidget {
   const _SortingMenu({
     // ignore: unused_element
-    super.key,
     required this.onChanged,
   });
 
@@ -180,7 +164,7 @@ class _SortingMenu extends HookWidget {
     return DropdownButtonHideUnderline(
       child: DropdownButton2<LobbySorting>(
         isExpanded: true,
-        value: selectedValue.value,
+        valueListenable: selectedValue,
         onChanged: (LobbySorting? value) {
           selectedValue.value = value;
           onChanged(value);
@@ -211,13 +195,11 @@ class _SortingMenu extends HookWidget {
         ),
         items: LobbySorting.values
             .map(
-              (LobbySorting item) => DropdownMenuItem<LobbySorting>(
+              (LobbySorting item) => DropdownItem<LobbySorting>(
                 value: item,
                 child: Text(
                   _getLabelForVariant(context, item),
-                  style: const TextStyle(
-                    fontSize: 14,
-                  ),
+                  style: const TextStyle(fontSize: 14),
                 ),
               ),
             )
@@ -239,7 +221,6 @@ class _SortingMenu extends HookWidget {
           iconEnabledColor: context.colorSchemePrimary,
         ),
         menuItemStyleData: MenuItemStyleData(
-          height: 30,
           overlayColor: WidgetStatePropertyAll(context.colorSchemePrimary),
           selectedMenuItemBuilder: (context, child) => DefaultTextStyle(
             style: context.bodyMediumTextStyle!.copyWith(
@@ -248,9 +229,7 @@ class _SortingMenu extends HookWidget {
             child: child,
           ),
         ),
-        style: context.bodyMediumTextStyle!.copyWith(
-          color: Colors.white,
-        ),
+        style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
       ),
     );
   }
@@ -259,7 +238,6 @@ class _SortingMenu extends HookWidget {
 class _Table extends StatelessWidget {
   const _Table({
     // ignore: unused_element
-    super.key,
     required this.data,
   });
 
@@ -287,36 +265,14 @@ class _Table extends StatelessWidget {
               DataCell(
                 Tooltip(
                   message: game.id,
-                  child: UserTag(
-                    user: game.creator!,
-                  ),
+                  child: UserTag(user: game.creator!),
                 ),
               ),
-              const DataCell(
-                _Reputation(
-                  reputation: 9,
-                ),
-              ),
-              DataCell(
-                _Awaiting(
-                  since: game.createdAt ?? DateTime.now(),
-                ),
-              ),
-              DataCell(
-                _TypeAndTime(
-                  game: game,
-                ),
-              ),
-              DataCell(
-                _RecordingMode(
-                  isEnabled: game.recordable,
-                ),
-              ),
-              DataCell(
-                _GameAction(
-                  game: game,
-                ),
-              ),
+              const DataCell(_Reputation(reputation: 9)),
+              DataCell(_Awaiting(since: game.createdAt ?? DateTime.now())),
+              DataCell(_TypeAndTime(game: game)),
+              DataCell(_RecordingMode(isEnabled: game.recordable)),
+              DataCell(_GameAction(game: game)),
             ],
             onSelectChanged: (value) => context.go('/${game.id}'),
           ),
@@ -324,9 +280,7 @@ class _Table extends StatelessWidget {
         .toList();
 
     return DefaultTextStyle(
-      style: context.bodyMediumTextStyle!.copyWith(
-        color: Colors.white,
-      ),
+      style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
       child: DataTable2(
         fixedTopRows: 1,
         columnSpacing: 12,
@@ -336,10 +290,7 @@ class _Table extends StatelessWidget {
         rows: rows,
         showCheckboxColumn: false,
         columns: [
-          const DataColumn2(
-            label: SizedBox.shrink(),
-            fixedWidth: 40,
-          ),
+          const DataColumn2(label: SizedBox.shrink(), fixedWidth: 40),
           DataColumn2(
             label: _ColumnTitle(context.l10n.lobbyGrid_playerColumn),
             size: ColumnSize.L,
@@ -373,10 +324,7 @@ class _Table extends StatelessWidget {
 }
 
 class _GameAction extends ConsumerWidget {
-  const _GameAction({
-    super.key,
-    required this.game,
-  });
+  const _GameAction({required this.game});
 
   final Game game;
 
@@ -387,10 +335,7 @@ class _GameAction extends ConsumerWidget {
     return authUserAsync.maybeWhen(
       data: (user) => game.creatorNickname == user?.nickname
           ? const _BoostButton()
-          : _BetButton(
-              gameId: game.id,
-              bet: game.bet,
-            ),
+          : _BetButton(gameId: game.id, bet: game.bet),
       orElse: () => const SizedBox.shrink(),
     );
   }
@@ -399,7 +344,6 @@ class _GameAction extends ConsumerWidget {
 class _BetButton extends ConsumerWidget {
   const _BetButton({
     // ignore: unused_element
-    super.key,
     required this.gameId,
     required this.bet,
   });
@@ -414,10 +358,7 @@ class _BetButton extends ConsumerWidget {
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.all(Radius.circular(4)),
         gradient: LinearGradient(
-          colors: [
-            Color(0xfff13649),
-            Color(0xff7a06bc),
-          ],
+          colors: [Color(0xfff13649), Color(0xff7a06bc)],
         ),
       ),
       child: SizedBox(
@@ -428,15 +369,10 @@ class _BetButton extends ConsumerWidget {
           style: const ButtonStyle(
             backgroundColor: WidgetStatePropertyAll(Colors.transparent),
           ),
-          icon: const Icon(
-            Boxicons.bx_dollar_circle,
-            size: 20,
-          ),
+          icon: const Icon(Boxicons.bx_dollar_circle, size: 20),
           label: Text(
             bet.format(bet.decimalPart == BigInt.zero ? '0' : '0.00'),
-            style: context.bodyMediumTextStyle!.copyWith(
-              color: Colors.white,
-            ),
+            style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
           ),
         ),
       ),
@@ -445,10 +381,7 @@ class _BetButton extends ConsumerWidget {
 }
 
 class _BoostButton extends StatelessWidget {
-  const _BoostButton({
-    // ignore: unused_element
-    super.key,
-  });
+  const _BoostButton();
 
   @override
   Widget build(BuildContext context) {
@@ -464,11 +397,7 @@ class _BoostButton extends StatelessWidget {
 }
 
 class _ColumnTitle extends StatelessWidget {
-  const _ColumnTitle(
-    this.text, {
-    // ignore: unused_element
-    super.key,
-  });
+  const _ColumnTitle(this.text);
 
   final String text;
 
@@ -486,7 +415,6 @@ class _ColumnTitle extends StatelessWidget {
 class _Awaiting extends HookWidget {
   const _Awaiting({
     // ignore: unused_element
-    super.key,
     required this.since,
   });
 
@@ -502,16 +430,11 @@ class _Awaiting extends HookWidget {
 
     return Row(
       children: [
-        const Icon(
-          Boxicons.bx_time,
-          color: Colors.grey,
-        ),
+        const Icon(Boxicons.bx_time, color: Colors.grey),
         const Spacer6(),
         Text(
           formatDurationInHhMm(time.value),
-          style: context.bodyMediumTextStyle!.copyWith(
-            color: Colors.white,
-          ),
+          style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
         ),
       ],
     );
@@ -521,7 +444,6 @@ class _Awaiting extends HookWidget {
 class _Reputation extends StatelessWidget {
   const _Reputation({
     // ignore: unused_element
-    super.key,
     required this.reputation,
   });
 
@@ -541,14 +463,10 @@ class _Reputation extends StatelessWidget {
         color: Colors.white.withAlpha(30),
         shape: const StadiumBorder(),
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Text(
         '$reputation/10',
-        style: context.bodyMediumTextStyle!.copyWith(
-          color: color,
-        ),
+        style: context.bodyMediumTextStyle!.copyWith(color: color),
       ),
     );
   }
@@ -557,7 +475,6 @@ class _Reputation extends StatelessWidget {
 class _TypeAndTime extends StatelessWidget {
   const _TypeAndTime({
     // ignore: unused_element
-    super.key,
     required this.game,
   });
 
@@ -566,26 +483,15 @@ class _TypeAndTime extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconTheme(
-      data: context.iconTheme.copyWith(
-        color: Colors.white,
-      ),
+      data: context.iconTheme.copyWith(color: Colors.white),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          GameVariantIcon(
-            variant: game.variant,
-            size: 14,
-            color: Colors.white,
-          ),
+          GameVariantIcon(variant: game.variant, size: 14, color: Colors.white),
           const Spacer6(),
-          GameTimeLimitIcon(
-            timeLimit: game.timeLimit,
-          ),
+          GameTimeLimitIcon(timeLimit: game.timeLimit),
           if (game.timeLimit == GameTimeLimit.limited)
-            GameTimesShort(
-              time: game.time,
-              timeIncrement: game.timeIncrement,
-            )
+            GameTimesShort(time: game.time, timeIncrement: game.timeIncrement),
         ],
       ),
     );
@@ -595,7 +501,6 @@ class _TypeAndTime extends StatelessWidget {
 class _RecordingMode extends StatelessWidget {
   const _RecordingMode({
     // ignore: unused_element
-    super.key,
     required this.isEnabled,
   });
 
@@ -618,9 +523,7 @@ class _RecordingMode extends StatelessWidget {
           const Spacer6(),
           Text(
             'Rec',
-            style: context.labelMediumTextStyle!.copyWith(
-              color: Colors.white,
-            ),
+            style: context.labelMediumTextStyle!.copyWith(color: Colors.white),
           ),
         ],
       ),

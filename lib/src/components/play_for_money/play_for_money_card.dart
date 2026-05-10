@@ -54,9 +54,7 @@ class PlayForMoneyCard extends HookConsumerWidget {
                   game.value = updatedGame;
                 },
               ),
-              BetAndStartGameSection(
-                game: game.value,
-              ),
+              BetAndStartGameSection(game: game.value),
             ],
           ),
         ),
@@ -66,10 +64,7 @@ class PlayForMoneyCard extends HookConsumerWidget {
 }
 
 class _Title extends StatelessWidget {
-  const _Title({
-    // ignore: unused_element
-    super.key,
-  });
+  const _Title();
 
   @override
   Widget build(BuildContext context) {

@@ -69,7 +69,7 @@ extension ThemeDtx on BuildContext {
 
   Brightness get colorSchemeBrightness => colorScheme.brightness;
 
-  BottomAppBarTheme get bottomAppBarTheme => theme.bottomAppBarTheme;
+  BottomAppBarThemeData get bottomAppBarTheme => theme.bottomAppBarTheme;
 
   BottomSheetThemeData get bottomSheetTheme => theme.bottomSheetTheme;
 
@@ -95,11 +95,11 @@ extension ThemeDtx on BuildContext {
 
   ListTileThemeData get listTileTheme => ListTileTheme.of(this);
 
-  CardTheme get cardTheme => theme.cardTheme;
+  CardThemeData get cardTheme => theme.cardTheme;
 
-  TabBarTheme get tabBarTheme => theme.tabBarTheme;
+  TabBarThemeData get tabBarTheme => theme.tabBarTheme;
 
-  DialogTheme get dialogTheme => theme.dialogTheme;
+  DialogThemeData get dialogTheme => theme.dialogTheme;
 
   Brightness get themeBrightness => theme.brightness;
 
@@ -119,7 +119,7 @@ extension ThemeDtx on BuildContext {
 
   Color get disabledColor => theme.disabledColor;
 
-  AppBarTheme get appBarTheme => theme.appBarTheme;
+  AppBarThemeData get appBarTheme => theme.appBarTheme;
 
   TextStyle? get headline1TextStyle => textTheme.displayLarge;
 

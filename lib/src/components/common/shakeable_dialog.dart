@@ -19,9 +19,7 @@ class ShakeableDialog extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = useAnimationController(
-      duration: duration,
-    );
+    final controller = useAnimationController(duration: duration);
 
     return NotificationListener(
       onNotification: (notification) {
@@ -39,10 +37,7 @@ class ShakeableDialog extends HookWidget {
         builder: (BuildContext context, Widget? child) {
           final dx = sin(controller.value * 2 * pi) * distance;
 
-          return Transform.translate(
-            offset: Offset(dx, 0),
-            child: child,
-          );
+          return Transform.translate(offset: Offset(dx, 0), child: child);
         },
         child: child,
       ),

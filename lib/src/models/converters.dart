@@ -17,9 +17,11 @@ const converters = [
   TypeConverter<Money, double>(moneyToDouble),
   TypeConverter<User, UserModel>(userToUserModel),
   TypeConverter<ChatMessageModelType, ChatMessageType>(
-      chatMessageModelTypeToChatMessageType),
+    chatMessageModelTypeToChatMessageType,
+  ),
   TypeConverter<ChatMessageType, ChatMessageModelType>(
-      chatMessageTypeToChatMessageModelType),
+    chatMessageTypeToChatMessageModelType,
+  ),
   TypeConverter<GameModelSide, GameSideSelection>(gameModelColorToGameSide),
   TypeConverter<GameSideSelection, GameModelSide>(gameSideToGameModelColor),
   TypeConverter<GameModelType, GameType>(gameModelTypeToGameType),
@@ -29,27 +31,34 @@ const converters = [
   TypeConverter<GameModelStatus, LobbyStatus>(gameModelStatusToGameStatus),
   TypeConverter<LobbyStatus, GameModelStatus>(gameStatusToGameModelStatus),
   TypeConverter<GameModelTimeLimit, GameTimeLimit>(
-      gameModelTimeToGameTimeLimit),
+    gameModelTimeToGameTimeLimit,
+  ),
   TypeConverter<GameTimeLimit, GameModelTimeLimit>(
-      gameTimeLimitToGameModelTime),
+    gameTimeLimitToGameModelTime,
+  ),
   TypeConverter<GameModelRating, GameRating>(gameModelRatingToGameRating),
   TypeConverter<GameRating, GameModelRating>(gameRatingToGameModelRating),
   TypeConverter<GameStateModelSide, GameSide>(gameStateModelSideToGameSide),
   TypeConverter<GameSide, GameStateModelSide>(gameSideToGameStateModelSide),
   TypeConverter<GameStateModelStatus, GameStatus>(
-      gameStateModelStatusToGameStatus),
+    gameStateModelStatusToGameStatus,
+  ),
   TypeConverter<GameStatus, GameStateModelStatus>(
-      gameStatusToGameStateModelStatus),
+    gameStatusToGameStateModelStatus,
+  ),
   TypeConverter<NotificationType, NotificationModelType>(
-      notificationTypeToNotificationModelType),
+    notificationTypeToNotificationModelType,
+  ),
   TypeConverter<NotificationModelType, NotificationType>(
-      notificationModelTypeToNotificationType),
+    notificationModelTypeToNotificationType,
+  ),
   TypeConverter<User, UserModel>(userToUserModel),
   TypeConverter<UserModel, User>(userModelToUser),
   TypeConverter<StompUserModel, User>(stompUserModelToUser),
   TypeConverter<Game, GameModel>(gameToGameModel),
   TypeConverter<PageModel<GameModel>, Page<Game, LobbySorting>>(
-      pageModelWithGameModelToPageWithGameAndLobbySorting),
+    pageModelWithGameModelToPageWithGameAndLobbySorting,
+  ),
   TypeConverter<GameModel, Game>(gameModelToGame),
   TypeConverter<StompGameModel, Game>(stompGameModelToGame),
   TypeConverter<StompGameStateModel, GameState>(gameStateModelToGameState),
@@ -77,25 +86,25 @@ int durationToInt(Duration source) => source.inMilliseconds;
 int? durationToIntNull(Duration source) => source.inMilliseconds;
 
 Money doubleToMoney(double source) =>
-    Money.parse(source.toString(), code: 'USDT');
+    Money.parse(source.toString(), isoCode: 'USDT');
 
 double moneyToDouble(Money source) => source.amount.toDecimal().toDouble();
 
 ChatMessageType chatMessageModelTypeToChatMessageType(
-        ChatMessageModelType source) =>
-    switch (source) {
-      ChatMessageModelType.IN_GAME => ChatMessageType.inGame,
-      ChatMessageModelType.PRIVATE => ChatMessageType.private,
-      ChatMessageModelType.SYSTEM => ChatMessageType.system,
-    };
+  ChatMessageModelType source,
+) => switch (source) {
+  ChatMessageModelType.IN_GAME => ChatMessageType.inGame,
+  ChatMessageModelType.PRIVATE => ChatMessageType.private,
+  ChatMessageModelType.SYSTEM => ChatMessageType.system,
+};
 
 ChatMessageModelType chatMessageTypeToChatMessageModelType(
-        ChatMessageType source) =>
-    switch (source) {
-      ChatMessageType.inGame => ChatMessageModelType.IN_GAME,
-      ChatMessageType.private => ChatMessageModelType.PRIVATE,
-      ChatMessageType.system => ChatMessageModelType.SYSTEM,
-    };
+  ChatMessageType source,
+) => switch (source) {
+  ChatMessageType.inGame => ChatMessageModelType.IN_GAME,
+  ChatMessageType.private => ChatMessageModelType.PRIVATE,
+  ChatMessageType.system => ChatMessageModelType.SYSTEM,
+};
 
 GameSideSelection gameModelColorToGameSide(GameModelSide source) =>
     switch (source) {
@@ -112,14 +121,14 @@ GameModelSide gameSideToGameModelColor(GameSideSelection source) =>
     };
 
 GameType gameModelTypeToGameType(GameModelType source) => switch (source) {
-      GameModelType.CHALLENGE => GameType.challenge,
-      GameModelType.PUBLIC => GameType.public,
-    };
+  GameModelType.CHALLENGE => GameType.challenge,
+  GameModelType.PUBLIC => GameType.public,
+};
 
 GameModelType gameTypeToGameModelType(GameType source) => switch (source) {
-      GameType.challenge => GameModelType.CHALLENGE,
-      GameType.public => GameModelType.PUBLIC,
-    };
+  GameType.challenge => GameModelType.CHALLENGE,
+  GameType.public => GameModelType.PUBLIC,
+};
 
 GameVariant gameModelModeToGameVariant(GameModelVariant source) =>
     switch (source) {
@@ -232,18 +241,18 @@ GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
     };
 
 NotificationModelType notificationTypeToNotificationModelType(
-        NotificationType source) =>
-    switch (source) {
-      NotificationType.inviteToGame => NotificationModelType.INVITE_TO_GAME,
-      NotificationType.gameAccepted => NotificationModelType.GAME_ACCEPTED,
-    };
+  NotificationType source,
+) => switch (source) {
+  NotificationType.inviteToGame => NotificationModelType.INVITE_TO_GAME,
+  NotificationType.gameAccepted => NotificationModelType.GAME_ACCEPTED,
+};
 
 NotificationType notificationModelTypeToNotificationType(
-        NotificationModelType source) =>
-    switch (source) {
-      NotificationModelType.INVITE_TO_GAME => NotificationType.inviteToGame,
-      NotificationModelType.GAME_ACCEPTED => NotificationType.gameAccepted,
-    };
+  NotificationModelType source,
+) => switch (source) {
+  NotificationModelType.INVITE_TO_GAME => NotificationType.inviteToGame,
+  NotificationModelType.GAME_ACCEPTED => NotificationType.gameAccepted,
+};
 
 User userModelToUser(UserModel source) => source.toEntity();
 
@@ -261,8 +270,8 @@ ChatMessageModel chatMessageToChatMessageModel(ChatMessage source) =>
     ChatMessageModel.fromEntity(source);
 
 Page<Game, LobbySorting> pageModelWithGameModelToPageWithGameAndLobbySorting(
-        PageModel<GameModel> source) =>
-    _pageModelToPage(source);
+  PageModel<GameModel> source,
+) => _pageModelToPage(source);
 
 GameState gameStateModelToGameState(StompGameStateModel source) =>
     source.toEntity();

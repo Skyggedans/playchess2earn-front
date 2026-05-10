@@ -5,10 +5,7 @@ import 'dart:typed_data';
 import 'package:logging/logging.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 import 'package:playchess2earn/src/exceptions/exceptions.dart';
-import 'package:stomp_dart_client/stomp.dart';
-import 'package:stomp_dart_client/stomp_config.dart';
-import 'package:stomp_dart_client/stomp_frame.dart';
-import 'package:stomp_dart_client/stomp_handler.dart';
+import 'package:stomp_dart_client/stomp_dart_client.dart';
 import 'package:stream_channel/stream_channel.dart';
 
 extension StompFrameToString on StompFrame {
@@ -28,11 +25,13 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
     this.destination, {
     Map<String, String> headers = const {},
   }) {
-    _txController.stream.handleError((dynamic error) {
-      if (error is StompException) {
-        throw error;
-      }
-    }).listen(_onTxData, onDone: _onTxDone);
+    _txController.stream
+        .handleError((dynamic error) {
+          if (error is StompException) {
+            throw error;
+          }
+        })
+        .listen(_onTxData, onDone: _onTxDone);
   }
 
   final ChanneledStompClient client;
@@ -66,11 +65,7 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
     if (frame.body != null && frame.body!.isNotEmpty) {
       final body = jsonDecode(frame.body!);
 
-      if (body
-          case {
-            'code': String code,
-            'message': String message,
-          }) {
+      if (body case {'code': String code, 'message': String message}) {
         final stompErrorCode = StompErrorCode.fromCode(code);
 
         _rxController.sink.addError(StompException(stompErrorCode, message));

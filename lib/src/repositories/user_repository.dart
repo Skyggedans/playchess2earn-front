@@ -29,8 +29,9 @@ class UserRepository {
   }
 
   Future<User> getCurrent() async {
-    final response =
-        await restClientAuthorized.getCurrentUser(cancelToken: _cancelToken);
+    final response = await restClientAuthorized.getCurrentUser(
+      cancelToken: _cancelToken,
+    );
 
     return response.toEntity();
   }
@@ -50,13 +51,8 @@ class UserRepository {
     );
   }
 
-  Future<void> confirmEmail({
-    required String token,
-  }) async {
-    await restClient.confirmEmail(
-      token: token,
-      cancelToken: _cancelToken,
-    );
+  Future<void> confirmEmail({required String token}) async {
+    await restClient.confirmEmail(token: token, cancelToken: _cancelToken);
   }
 
   Future<void> update({
@@ -83,10 +79,7 @@ class UserRepository {
   }
 
   Future<void> resetPassword(String email) async {
-    await restClient.resetPassword(
-      email: email,
-      cancelToken: _cancelToken,
-    );
+    await restClient.resetPassword(email: email, cancelToken: _cancelToken);
   }
 
   Future<void> changePassword(String password) async {

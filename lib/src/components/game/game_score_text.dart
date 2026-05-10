@@ -3,27 +3,20 @@ import 'package:playchess2earn/src/entities/entities.dart';
 import 'package:playchess2earn/src/enums/enums.dart';
 
 class GameScoreText extends StatelessWidget {
-  const GameScoreText({
-    super.key,
-    required this.gameState,
-    this.style,
-  });
+  const GameScoreText({super.key, required this.gameState, this.style});
 
   final GameState gameState;
   final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      switch (gameState.status) {
-        GameStatus.drawn => '½ - ½',
-        GameStatus.finished when gameState.winnerSide == GameSide.white =>
-          '1 - 0',
-        GameStatus.finished when gameState.winnerSide == GameSide.black =>
-          '0 - 1',
-        _ => '',
-      },
-      style: style,
-    );
+    return Text(switch (gameState.status) {
+      GameStatus.drawn => '½ - ½',
+      GameStatus.finished when gameState.winnerSide == GameSide.white =>
+        '1 - 0',
+      GameStatus.finished when gameState.winnerSide == GameSide.black =>
+        '0 - 1',
+      _ => '',
+    }, style: style);
   }
 }

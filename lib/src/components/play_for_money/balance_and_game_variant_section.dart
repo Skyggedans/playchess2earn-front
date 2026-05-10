@@ -65,8 +65,9 @@ class BalanceAndGameVariantSection extends StatelessWidget {
                       children: [
                         Flexible(
                           flex: 8,
-                          child:
-                              Text(context.l10n.balanceCard_frozenAmount(10)),
+                          child: Text(
+                            context.l10n.balanceCard_frozenAmount(10),
+                          ),
                         ),
                         Flexible(
                           flex: 10,
@@ -83,13 +84,10 @@ class BalanceAndGameVariantSection extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           GameVariantButtonBar(
-            onChanged: (gameVariant) => onGameUpdated(game.copyWith(
-              variant: gameVariant,
-            )),
+            onChanged: (gameVariant) =>
+                onGameUpdated(game.copyWith(variant: gameVariant)),
           ),
         ],
       ),
@@ -98,9 +96,7 @@ class BalanceAndGameVariantSection extends StatelessWidget {
 }
 
 class _AddFundsButton extends StatelessWidget {
-  const _AddFundsButton({
-    super.key,
-  });
+  const _AddFundsButton();
 
   @override
   Widget build(BuildContext context) {
@@ -108,10 +104,7 @@ class _AddFundsButton extends StatelessWidget {
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.all(Radius.circular(4)),
         gradient: LinearGradient(
-          colors: [
-            Color(0xff4771f5),
-            Color(0xff7939d9),
-          ],
+          colors: [Color(0xff4771f5), Color(0xff7939d9)],
         ),
       ),
       child: SizedBox(
@@ -123,9 +116,7 @@ class _AddFundsButton extends StatelessWidget {
           ),
           child: Text(
             context.l10n.balanceCard_addFunds,
-            style: context.bodyMediumTextStyle!.copyWith(
-              color: Colors.white,
-            ),
+            style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
           ),
         ),
       ),

@@ -48,17 +48,18 @@ class GameTimeSection extends HookWidget {
             context.l10n.gameTimeCard_title,
             style: context.titleMediumTextStyle,
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           SizedBox(
             height: 30,
             child: ToggleButtonBar(
               selectedIndex: 0,
-              onChangeIndex: (index) => onGameUpdated(game.copyWith(
+              onChangeIndex: (index) => onGameUpdated(
+                game.copyWith(
                   timeLimit: index == 0
                       ? GameTimeLimit.unlimited
-                      : GameTimeLimit.limited)),
+                      : GameTimeLimit.limited,
+                ),
+              ),
               children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -126,9 +127,7 @@ class GameTimeSection extends HookWidget {
                     seconds: (60 * (minutes - minutes.truncate())).toInt(),
                   );
 
-                  onGameUpdated(game.copyWith(
-                    time: duration,
-                  ));
+                  onGameUpdated(game.copyWith(time: duration));
                 },
                 tooltip: FlutterSliderTooltip(
                   alwaysShowTooltip: true,
@@ -154,10 +153,7 @@ class GameTimeSection extends HookWidget {
                         _ => const Offset(0, 0),
                       },
                       child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 4,
-                          right: 4,
-                        ),
+                        padding: const EdgeInsets.only(left: 4, right: 4),
                         child: DefaultTextStyle(
                           style: context.titleLargeTextStyle!,
                           child: Text(tooltipText),
@@ -172,14 +168,9 @@ class GameTimeSection extends HookWidget {
               data: FilledButtonThemeData(
                 style: context.theme.filledButtonTheme.style!.copyWith(
                   padding: const WidgetStatePropertyAll(
-                    EdgeInsets.only(
-                      left: 6,
-                      right: 6,
-                    ),
+                    EdgeInsets.only(left: 6, right: 6),
                   ),
-                  shape: const WidgetStatePropertyAll(
-                    StadiumBorder(),
-                  ),
+                  shape: const WidgetStatePropertyAll(StadiumBorder()),
                   backgroundColor: WidgetStateProperty.resolveWith((states) {
                     if (states.contains(WidgetState.hovered)) {
                       return context.appColors.activeToggleColor;
@@ -191,9 +182,9 @@ class GameTimeSection extends HookWidget {
               ),
               child: _MinutesIncrementButtons(
                 onSelectMinutes: (minutes) {
-                  onGameUpdated(game.copyWith(
-                    time: Duration(minutes: minutes),
-                  ));
+                  onGameUpdated(
+                    game.copyWith(time: Duration(minutes: minutes)),
+                  );
                 },
               ),
             ),
@@ -203,9 +194,9 @@ class GameTimeSection extends HookWidget {
                     onPressed: () {
                       isIncrementSliderVisible.value = false;
 
-                      onGameUpdated(game.copyWith(
-                        timeIncrement: Duration.zero,
-                      ));
+                      onGameUpdated(
+                        game.copyWith(timeIncrement: Duration.zero),
+                      );
                     },
                     child: Text(context.l10n.gameTimeCard_removeIncrement),
                   )
@@ -255,14 +246,17 @@ class GameTimeSection extends HookWidget {
                   onDragCompleted: (handlerIndex, lowerValue, upperValue) {
                     final sliderValue = cast<double>(lowerValue).truncate();
 
-                    onGameUpdated(game.copyWith(
-                      timeIncrement: Duration(seconds: sliderValue),
-                    ));
+                    onGameUpdated(
+                      game.copyWith(
+                        timeIncrement: Duration(seconds: sliderValue),
+                      ),
+                    );
                   },
                   tooltip: FlutterSliderTooltip(
                     alwaysShowTooltip: true,
-                    positionOffset:
-                        FlutterSliderTooltipPositionOffset(top: -20),
+                    positionOffset: FlutterSliderTooltipPositionOffset(
+                      top: -20,
+                    ),
                     custom: (value) {
                       final seconds = cast<double>(value).truncate();
                       final tooltipText = context.l10n.seconds(seconds);
@@ -274,10 +268,7 @@ class GameTimeSection extends HookWidget {
                           _ => const Offset(0, 0),
                         },
                         child: Padding(
-                          padding: const EdgeInsets.only(
-                            left: 4,
-                            right: 4,
-                          ),
+                          padding: const EdgeInsets.only(left: 4, right: 4),
                           child: DefaultTextStyle(
                             style: context.titleLargeTextStyle!,
                             child: Text(tooltipText),
@@ -298,7 +289,6 @@ class GameTimeSection extends HookWidget {
 class _MinutesIncrementButtons extends StatelessWidget {
   const _MinutesIncrementButtons({
     // ignore: unused_element
-    super.key,
     required this.onSelectMinutes,
   });
 
@@ -330,12 +320,8 @@ class _MinutesIncrementButtons extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   entry.value,
-                  const SizedBox(
-                    width: 6,
-                  ),
-                  Text(
-                    context.l10n.minutes(entry.key.toString()),
-                  ),
+                  const SizedBox(width: 6),
+                  Text(context.l10n.minutes(entry.key.toString())),
                 ],
               ),
             ),

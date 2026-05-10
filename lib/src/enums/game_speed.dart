@@ -1,6 +1,1 @@
-enum GameSpeed {
-  bullet,
-  ultraBullet,
-  blitz,
-  rapid,
-}
+enum GameSpeed { bullet, ultraBullet, blitz, rapid }

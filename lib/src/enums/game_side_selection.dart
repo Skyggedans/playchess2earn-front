@@ -1,5 +1,1 @@
-enum GameSideSelection {
-  black,
-  white,
-  random,
-}
+enum GameSideSelection { black, white, random }

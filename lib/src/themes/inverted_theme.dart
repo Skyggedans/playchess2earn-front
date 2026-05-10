@@ -5,10 +5,7 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/utils/utils.dart';
 
 class InvertedTheme extends StatelessWidget {
-  const InvertedTheme({
-    super.key,
-    required this.child,
-  });
+  const InvertedTheme({super.key, required this.child});
 
   final Widget child;
 
@@ -33,13 +30,15 @@ class InvertedTheme extends StatelessWidget {
               return context.theme.colorScheme.background;
             }
           }),
-          trackOutlineColor:
-              WidgetStatePropertyAll(context.theme.colorScheme.background),
+          trackOutlineColor: WidgetStatePropertyAll(
+            context.theme.colorScheme.background,
+          ),
         ),
         textButtonTheme: TextButtonThemeData(
           style: context.theme.textButtonTheme.style!.copyWith(
-            foregroundColor:
-                WidgetStatePropertyAll(context.theme.colorScheme.background),
+            foregroundColor: WidgetStatePropertyAll(
+              context.theme.colorScheme.background,
+            ),
           ),
         ),
         textTheme: context.textTheme.copyWith(

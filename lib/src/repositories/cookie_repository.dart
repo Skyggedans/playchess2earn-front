@@ -30,8 +30,9 @@ class CookieRepository implements Storage {
 
   @override
   Future<void> deleteAll(List<String> keys) async {
-    final futures =
-        keys.map((key) => _secureStorage.delete(key: 'cookie.$key')).toList();
+    final futures = keys
+        .map((key) => _secureStorage.delete(key: 'cookie.$key'))
+        .toList();
 
     await Future.wait(futures);
   }
