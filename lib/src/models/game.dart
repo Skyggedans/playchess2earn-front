@@ -1,9 +1,8 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
-import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
-import 'package:playchess2earn/src/models/game.auto_mappr.dart';
+import 'package:playchess2earn/src/mappers/mappers.dart';
 import 'package:playchess2earn/src/models/models.dart';
 
 part 'game.freezed.dart';
@@ -177,29 +176,4 @@ abstract class StompGameStateModel with _$StompGameStateModel {
       _$StompGameStateModelFromJson(json);
 
   GameState toEntity() => GameMapper().convert(this);
-}
-
-@AutoMappr([
-  MapType<StompGameStateModel, GameState>(
-    fields: [
-      Field('lobbyGame', from: 'lobby'),
-      // Field('offererNickname', from: 'offerNickname'),
-      Field('receivedAt', custom: GameMapper.getReceivedAt),
-    ],
-  ),
-  MapType<StompMoveModel, Move>(
-    fields: [
-      Field('from', from: 'fromSquare'),
-      Field('to', from: 'toSquare'),
-    ],
-  ),
-  MapType<Move, StompMoveModel>(
-    fields: [
-      Field('fromSquare', from: 'from'),
-      Field('toSquare', from: 'to'),
-    ],
-  ),
-], converters: converters)
-class GameMapper extends $GameMapper {
-  static DateTime getReceivedAt(_) => DateTime.now();
 }

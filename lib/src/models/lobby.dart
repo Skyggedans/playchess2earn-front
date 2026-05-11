@@ -1,9 +1,8 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
-import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
-import 'package:playchess2earn/src/models/lobby.auto_mappr.dart';
+import 'package:playchess2earn/src/mappers/mappers.dart';
 import 'package:playchess2earn/src/models/models.dart';
 
 part 'lobby.freezed.dart';
@@ -181,29 +180,3 @@ abstract class SetCommissionRequest with _$SetCommissionRequest {
 
   const SetCommissionRequest._();
 }
-
-@AutoMappr([
-  MapType<GameModel, Game>(
-    fields: [
-      Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
-      Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
-    ],
-  ),
-  MapType<StompGameModel, Game>(
-    fields: [
-      Field('opponentRatingRangeMin', from: 'ratingRangeMin'),
-      Field('opponentRatingRangeMax', from: 'ratingRangeMax'),
-    ],
-  ),
-  MapType<Game, CreateGameRequest>(
-    fields: [
-      Field('ratingRangeMin', from: 'opponentRatingRangeMin'),
-      Field('ratingRangeMax', from: 'opponentRatingRangeMax'),
-      Field('createdAt', ignore: true),
-    ],
-  ),
-  MapType<LobbyResponse, Lobby>(
-    fields: [Field('filteredTopic', from: 'topicFilterName')],
-  ),
-], converters: converters)
-class LobbyMapper extends $LobbyMapper {}

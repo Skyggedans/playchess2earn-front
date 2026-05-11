@@ -1,10 +1,8 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
-import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
-import 'package:playchess2earn/src/models/models.dart';
-import 'package:playchess2earn/src/models/chat.auto_mappr.dart';
+import 'package:playchess2earn/src/mappers/mappers.dart';
 
 part 'chat.freezed.dart';
 part 'chat.g.dart';
@@ -32,11 +30,3 @@ abstract class ChatMessageModel with _$ChatMessageModel {
 
   ChatMessage toEntity() => ChatMapper().convert(this);
 }
-
-@AutoMappr([
-  MapType<ChatMessageModel, ChatMessage>(
-    fields: [Field("createdAt", ignore: true)],
-  ),
-  MapType<ChatMessage, ChatMessageModel>(),
-], converters: converters)
-class ChatMapper extends $ChatMapper {}

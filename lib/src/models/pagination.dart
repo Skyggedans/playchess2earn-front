@@ -1,11 +1,7 @@
-import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
-import 'package:playchess2earn/src/enums/lobby_sorting.dart';
+import 'package:playchess2earn/src/mappers/mappers.dart';
 import 'package:playchess2earn/src/models/lobby.dart';
-
-import 'pagination.auto_mappr.dart';
 
 part 'pagination.freezed.dart';
 part 'pagination.g.dart';
@@ -76,20 +72,4 @@ abstract class PageModel<T> with _$PageModel<T> {
 
   Page<E, S> toEntity<E, S>() =>
       PaginationMapper().convert<PageModel<T>, Page<E, S>>(this);
-}
-
-@AutoMappr([
-  MapType<PageModel<GameModel>, Page<Game, LobbySorting>>(
-    fields: [
-      Field(
-        'content',
-        custom: PaginationMapper.mapGameModelContentToGameContent,
-      ),
-    ],
-  ),
-])
-class PaginationMapper extends $PaginationMapper {
-  static IList<Game> mapGameModelContentToGameContent(
-    PageModel<GameModel> model,
-  ) => model.content.map((gameModel) => gameModel.toEntity()).toIList();
 }

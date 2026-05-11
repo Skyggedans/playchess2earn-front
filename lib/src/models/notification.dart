@@ -1,10 +1,9 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
-import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
+import 'package:playchess2earn/src/mappers/mappers.dart';
 import 'package:playchess2earn/src/models/models.dart';
-import 'package:playchess2earn/src/models/notification.auto_mappr.dart';
 
 part 'notification.freezed.dart';
 part 'notification.g.dart';
@@ -38,8 +37,3 @@ abstract class StompNotificationModel with _$StompNotificationModel {
 
   Notification toEntity() => NotificationMapper().convert(this);
 }
-
-@AutoMappr([
-  MapType<StompNotificationModel, Notification>(),
-], converters: converters)
-class NotificationMapper extends $NotificationMapper {}

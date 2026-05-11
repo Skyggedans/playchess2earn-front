@@ -1,9 +1,8 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
-import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
-import 'package:playchess2earn/src/models/user.auto_mappr.dart';
+import 'package:playchess2earn/src/mappers/mappers.dart';
 
 part 'user.freezed.dart';
 part 'user.g.dart';
@@ -123,6 +122,3 @@ abstract class CreateUserRequest with _$CreateUserRequest {
     required String password,
   }) = _CreateUserRequest;
 }
-
-@AutoMappr([MapType<UserModel, User>(), MapType<StompUserModel, User>()])
-class UserMapper extends $UserMapper {}
