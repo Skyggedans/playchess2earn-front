@@ -1,0 +1,3 @@
+[submodule "packages/dartchess"]
+	path = packages/dartchess
+	url = https://github.com/playchess2earn-com/dartchess.git
