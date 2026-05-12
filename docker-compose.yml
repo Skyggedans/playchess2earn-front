@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        CONFIG_FILE: config-prod.json
+    ports:
+      - "80:80"
+    restart: unless-stopped
