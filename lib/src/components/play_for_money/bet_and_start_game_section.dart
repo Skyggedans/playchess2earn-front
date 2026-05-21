@@ -70,6 +70,13 @@ class BetAndStartGameSection extends HookConsumerWidget {
   }
 
   void _handleStartGame(WidgetRef ref, ValueNotifier<bool> blocker) async {
+    final authUser = ref.read(authControllerProvider).value;
+
+    if (authUser == null) {
+      ref.read(routerProvider).go('/signin');
+      return;
+    }
+
     blocker.value = true;
 
     try {
