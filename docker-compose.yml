@@ -3,8 +3,6 @@ services:
     build:
       context: .
       target: runner
-      args:
-        CONFIG_FILE: config-prod.json
     ports:
-      - "80:80"
+      - "8000:8000"
     restart: unless-stopped
