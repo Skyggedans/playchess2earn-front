@@ -138,3 +138,9 @@ dart_define:
     description: Callback URL scheme for Google Authentication
     default: http://localhost:38321/auth
     required: false
+
+  flavors:
+  - name: dev
+    description: Development flavor
+  - name: prod
+    description: Production flavor

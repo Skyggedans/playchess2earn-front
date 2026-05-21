@@ -18,12 +18,9 @@ RUN flutter pub get
 
 COPY . .
 
-ARG CONFIG_FILE=config-prod.json
-COPY ${CONFIG_FILE} ./config-prod.json
-
-RUN dart run dart_define generate --force \
+RUN dart run tool/gen_config.dart prod \
     && dart run build_runner build --delete-conflicting-outputs \
-    && flutter build web --dart-define-from-file=config-prod.json
+    && flutter build web --dart-define-from-file=config.json
 
 
 FROM nginx:stable-alpine AS runner

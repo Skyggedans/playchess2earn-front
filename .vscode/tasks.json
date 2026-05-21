@@ -20,6 +20,18 @@
                 "reveal": "silent",
                 "panel": "dedicated"
             }
+        },
+        {
+            "label": "Generate config (dev)",
+            "type": "shell",
+            "command": "dart run tool/gen_config.dart dev",
+            "problemMatcher": []
+        },
+        {
+            "label": "Generate config (prod)",
+            "type": "shell",
+            "command": "dart run tool/gen_config.dart prod",
+            "problemMatcher": []
         }
     ]
 }
