@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart' hide NavigatorDtx;
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_signin_button/button_list.dart';
-import 'package:flutter_signin_button/button_view.dart';
+import 'package:sign_in_button/sign_in_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -107,7 +106,7 @@ class _SignInInner extends HookConsumerWidget {
           Text(context.l10n.signIn_or),
           const Spacer10(),
           SignInButton(
-            Buttons.Google,
+            Buttons.google,
             onPressed: () async {
               await ref.read(authControllerProvider.notifier).signInGoogle();
 
@@ -117,9 +116,9 @@ class _SignInInner extends HookConsumerWidget {
             },
           ),
           const Spacer10(),
-          SignInButton(Buttons.Facebook, onPressed: () {}),
+          SignInButton(Buttons.facebook, onPressed: () {}),
           const Spacer10(),
-          SignInButton(Buttons.Microsoft, onPressed: () {}),
+          SignInButton(Buttons.microsoft, onPressed: () {}),
           const Spacer10(),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

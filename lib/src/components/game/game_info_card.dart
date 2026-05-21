@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
@@ -50,7 +49,7 @@ class GameInfoCard extends StatelessWidget {
                       children: [
                         const Icon(Icons.screen_share_outlined),
                         const Icon(Icons.mic_outlined),
-                        Icon(MdiIcons.cameraOutline),
+                        Icon(Icons.camera_alt_outlined),
                       ],
                     ),
                     const Spacer6(),

@@ -4,7 +4,6 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:intl/intl.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:playchess2earn/src/components/common/common.dart';
 import 'package:playchess2earn/src/components/icons/icons.dart';
 import 'package:playchess2earn/src/entities/entities.dart';
@@ -64,7 +63,7 @@ class GameTimeSection extends HookWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(MdiIcons.infinity),
+                    Icon(Icons.all_inclusive),
                     const Spacer8(),
                     Text(context.l10n.gameTimeCard_unlimited),
                   ],
@@ -72,7 +71,7 @@ class GameTimeSection extends HookWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(MdiIcons.clock),
+                    Icon(Icons.access_time),
                     const Spacer8(),
                     Text(context.l10n.gameTimeCard_limited),
                   ],
