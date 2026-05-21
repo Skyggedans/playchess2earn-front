@@ -74,6 +74,7 @@ class BetAndStartGameSection extends HookConsumerWidget {
 
     if (authUser == null) {
       ref.read(routerProvider).go('/signin');
+
       return;
     }
 

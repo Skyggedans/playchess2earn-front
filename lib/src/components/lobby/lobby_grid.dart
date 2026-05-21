@@ -333,9 +333,15 @@ class _GameAction extends ConsumerWidget {
     final authUserAsync = ref.watch(authControllerProvider);
 
     return authUserAsync.maybeWhen(
-      data: (user) => game.creatorNickname == user?.nickname
-          ? const _BoostButton()
-          : _BetButton(gameId: game.id, bet: game.bet),
+      data: (user) {
+        if (user == null) {
+          return const SizedBox.shrink();
+        }
+
+        return game.creatorNickname == user.nickname
+            ? const _BoostButton()
+            : _BetButton(gameId: game.id, bet: game.bet);
+      },
       orElse: () => const SizedBox.shrink(),
     );
   }
