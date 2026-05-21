@@ -1,14 +1,18 @@
-import 'package:dio/dio.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
-import 'package:playchess2earn/src/core/network/api/api.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
-import 'package:playchess2earn/src/features/auth/data/models/auth.dart';
+import 'package:playchess2earn/src/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:playchess2earn/src/features/auth/data/datasources/google_signin_datasource.dart';
+import 'package:playchess2earn/src/features/auth/data/datasources/token_local_datasource.dart';
+import 'package:playchess2earn/src/features/auth/domain/repositories/google_signin_repository.dart';
+import 'package:playchess2earn/src/features/auth/domain/repositories/signin_repository.dart';
+import 'package:playchess2earn/src/features/auth/domain/repositories/token_repository.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/core/storage/providers/storage.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/user/presentation/controllers/user.dart';
-import 'package:playchess2earn/src/features/auth/data/repositories/google_signin_repository.dart';
-import 'package:playchess2earn/src/features/auth/data/repositories/signin_repository.dart';
-import 'package:playchess2earn/src/features/auth/data/repositories/token_repository.dart';
+import 'package:playchess2earn/src/features/auth/data/repositories/google_signin_repository_impl.dart';
+import 'package:playchess2earn/src/features/auth/data/repositories/signin_repository_impl.dart';
+import 'package:playchess2earn/src/features/auth/data/repositories/token_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/data/services/auth_provider_service.dart';
 import 'package:playchess2earn/src/features/auth/data/services/google_signin_service.dart';
 import 'package:playchess2earn/src/features/auth/data/services/password_signin_service.dart';
@@ -17,7 +21,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'auth.g.dart';
 
 @riverpod
-TokenRepository tokenRepository(Ref ref) => TokenRepository(ref);
+TokenRepository tokenRepository(Ref ref) {
+  return TokenRepositoryImpl(
+    TokenLocalDataSource(ref.read(secureStorageProvider)),
+  );
+}
 
 @riverpod
 class AccessTokenState extends _$AccessTokenState {
@@ -63,18 +71,19 @@ class AccessTokenState extends _$AccessTokenState {
           refreshToken != null &&
           !JwtDecoder.isExpired(refreshToken)) {
         try {
-          final response = await _restClient.refreshToken(
-            request: RefreshTokenRequest(
-              accessToken: accessToken,
-              refreshToken: refreshToken,
-            ),
+          final tokens = await _signInRepo.refreshTokens(
+            accessToken: accessToken,
+            refreshToken: refreshToken,
           );
 
-          await _tokenRepo.setAccessToken(response.accessToken);
-          await _tokenRepo.setRefreshToken(response.refreshToken);
+          await _tokenRepo.setAccessToken(tokens.$1);
 
-          return response.accessToken;
-        } on DioException catch (error, stackTrace) {
+          if (tokens.$2 != null) {
+            await _tokenRepo.setRefreshToken(tokens.$2!);
+          }
+
+          return tokens.$1;
+        } catch (error, stackTrace) {
           ref.read(talkerProvider).handle(error, stackTrace);
           await _tokenRepo.clearAllTokens();
 
@@ -90,7 +99,7 @@ class AccessTokenState extends _$AccessTokenState {
 
   TokenRepository get _tokenRepo => ref.read(tokenRepositoryProvider);
 
-  RestClient get _restClient => ref.read(restClientProvider());
+  SignInRepository get _signInRepo => ref.read(signInRepositoryProvider);
 
   @override
   FutureOr<String?> build() async {
@@ -99,14 +108,19 @@ class AccessTokenState extends _$AccessTokenState {
 }
 
 @riverpod
-SignInRepository signInRepository(Ref ref) => SignInRepository(ref);
+SignInRepository signInRepository(Ref ref) {
+  return SignInRepositoryImpl(
+    AuthRemoteDataSource(ref.read(restClientProvider())),
+  );
+}
 
 @riverpod
 PasswordSignInService passwordSignIn(Ref ref) => PasswordSignInService(ref);
 
 @riverpod
-GoogleSignInRepository googleSignInRepository(Ref ref) =>
-    GoogleSignInRepository(ref);
+GoogleSignInRepository googleSignInRepository(Ref ref) {
+  return GoogleSignInRepositoryImpl(GoogleSignInDataSource());
+}
 
 @riverpod
 AuthProviderService googleSignIn(Ref ref) => GoogleSignInService(ref);

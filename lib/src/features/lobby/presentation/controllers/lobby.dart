@@ -1,12 +1,16 @@
+import 'package:dio/dio.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_status.dart';
-import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
-import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/core/router/providers/router.dart';
-import 'package:playchess2earn/src/features/lobby/data/repositories/lobby_repository.dart';
+import 'package:playchess2earn/src/features/lobby/data/repositories/lobby_repository_impl.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'lobby.g.dart';
@@ -14,7 +18,23 @@ part 'lobby.g.dart';
 const pageSize = 16;
 
 @riverpod
-LobbyRepository lobbyRepository(Ref ref) => LobbyRepository(ref);
+LobbyRepository lobbyRepository(Ref ref) {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
+  return LobbyRepositoryImpl(
+    remoteDataSource: LobbyRemoteDataSource(
+      ref.read(restClientProvider(authorized: true)),
+      cancelToken: cancelToken,
+    ),
+    updatesDataSource: LobbyRealtimeDataSource(ref.watch(lobbyChannelProvider)),
+    filteredUpdatesDataSource: (topic) =>
+        LobbyRealtimeDataSource(ref.watch(lobbyFilterChannelProvider(topic))),
+    runningGamesDataSource: (userId) =>
+        LobbyRealtimeDataSource(ref.watch(runningGamesChannelProvider(userId))),
+  );
+}
 
 @riverpod
 Future<Game> gameById(Ref ref, String gameId) async {
@@ -25,26 +45,12 @@ Future<Game> gameById(Ref ref, String gameId) async {
 
 @riverpod
 Raw<Stream<Game>> lobbyUpdates(Ref ref) {
-  final lobbyChannel = ref.watch(lobbyChannelProvider);
-
-  return lobbyChannel.stream.map((data) {
-    final gameModel = StompGameModel.fromJson(data as Map<String, dynamic>);
-    final game = gameModel.toEntity();
-
-    return game;
-  });
+  return ref.watch(lobbyRepositoryProvider).watchUpdates();
 }
 
 @riverpod
 Raw<Stream<Game>> lobbyFilteredUpdates(Ref ref, String topic) {
-  final lobbyFilterChannel = ref.watch(lobbyFilterChannelProvider(topic));
-
-  return lobbyFilterChannel.stream.map((data) {
-    final gameModel = StompGameModel.fromJson(data as Map<String, dynamic>);
-    final game = gameModel.toEntity();
-
-    return game;
-  });
+  return ref.watch(lobbyRepositoryProvider).watchFilteredUpdates(topic);
 }
 
 @riverpod

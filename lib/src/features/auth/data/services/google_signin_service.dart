@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
-import 'package:playchess2earn/src/features/auth/data/repositories/google_signin_repository.dart';
+import 'package:playchess2earn/src/features/auth/domain/repositories/google_signin_repository.dart';
 import 'package:playchess2earn/src/features/auth/data/services/auth_provider_service.dart';
 import 'package:playchess2earn/src/features/auth/data/services/token_manager.dart';
 

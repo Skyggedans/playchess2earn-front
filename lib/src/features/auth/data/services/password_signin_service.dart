@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/features/user/presentation/controllers/user.dart';
-import 'package:playchess2earn/src/features/auth/data/repositories/signin_repository.dart';
-import 'package:playchess2earn/src/features/user/data/repositories/user_repository.dart';
+import 'package:playchess2earn/src/features/auth/domain/repositories/signin_repository.dart';
+import 'package:playchess2earn/src/features/user/domain/repositories/user_repository.dart';
 import 'package:playchess2earn/src/features/auth/data/services/token_manager.dart';
 
 class PasswordSignInService with TokenManager {

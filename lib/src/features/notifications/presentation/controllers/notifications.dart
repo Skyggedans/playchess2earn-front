@@ -1,17 +1,34 @@
+import 'package:dio/dio.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
-import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
-import 'package:playchess2earn/src/features/notifications/data/models/notification.dart';
+import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_remote_datasource.dart';
+import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:playchess2earn/src/core/router/providers/router.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
-import 'package:playchess2earn/src/features/notifications/data/repositories/notifications_repository.dart';
+import 'package:playchess2earn/src/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'notifications.g.dart';
 
 @riverpod
-NotificationsRepository notificationsRepository(Ref ref) =>
-    NotificationsRepository(ref);
+NotificationsRepository notificationsRepository(Ref ref) {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
+  return NotificationsRepositoryImpl(
+    remoteDataSource: NotificationsRemoteDataSource(
+      ref.read(restClientProvider(authorized: true)),
+      cancelToken: cancelToken,
+    ),
+    realtimeDataSource: (userId) => NotificationsRealtimeDataSource(
+      ref.watch(notificationsChannelProvider(userId)),
+    ),
+  );
+}
 
 @riverpod
 class NotificationsController extends _$NotificationsController {
@@ -88,31 +105,13 @@ class NotificationsController extends _$NotificationsController {
     switch (authUserAsync) {
       case AsyncData(value: final authUser) when authUser != null:
         {
-          final notificationsChannel = ref.watch(
-            notificationsChannelProvider(authUser.id),
-          );
+          yield* notificationsRepo.watchForUser(authUser.id).asyncMap((
+            newNotifications,
+          ) async {
+            final previousNotifications = await future;
 
-          yield* notificationsChannel.stream
-              .map((data) {
-                final notifications =
-                    List<Map<String, dynamic>>.from(data as List)
-                        .map((notificationJson) {
-                          final notificationModel =
-                              StompNotificationModel.fromJson(notificationJson);
-                          final notification = notificationModel.toEntity();
-
-                          return notification;
-                        })
-                        .toList()
-                        .lock;
-
-                return notifications;
-              })
-              .asyncMap((newNotifications) async {
-                final previousNotifications = await future;
-
-                return [...previousNotifications, ...newNotifications].lock;
-              });
+            return [...previousNotifications, ...newNotifications].lock;
+          });
         }
       default:
         yield List<Notification>.empty().lock;

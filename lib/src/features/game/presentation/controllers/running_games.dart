@@ -1,9 +1,8 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
-import 'package:playchess2earn/src/features/game/data/models/game.dart';
-import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/controllers/lobby.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'running_games.g.dart';
@@ -17,26 +16,10 @@ Stream<IList<GameState>> runningGames(Ref ref) async* {
   switch (authUserAsync) {
     case AsyncData(value: final authUser) when authUser != null:
       {
-        final runningGamesChannel = ref.watch(
-          runningGamesChannelProvider(authUser.id),
-        );
+        final lobbyRepository = ref.watch(lobbyRepositoryProvider);
 
-        yield* runningGamesChannel.stream
-            .map((data) {
-              final runningGames = List<Map<String, dynamic>>.from(data as List)
-                  .map((gameStateJson) {
-                    final gameStateModel = StompGameStateModel.fromJson(
-                      gameStateJson,
-                    );
-                    final gameState = gameStateModel.toEntity();
-
-                    return gameState;
-                  })
-                  .toList()
-                  .lock;
-
-              return runningGames;
-            })
+        yield* lobbyRepository
+            .watchRunningGames(authUser.id)
             .asyncMap(
               (runningGames) => runningGames
                   .map((gameState) {
