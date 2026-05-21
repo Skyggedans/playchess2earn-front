@@ -1,31 +1,22 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
-import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
-import 'package:playchess2earn/src/features/chat/data/datasources/chat_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_repository.dart';
-import 'package:playchess2earn/src/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'chat.g.dart';
 
-@riverpod
-ChatRepository chatRepository(Ref ref, String? gameId) {
+int? _currentUserId(Ref ref) {
   final authUserAsync = ref.watch(authControllerProvider);
-  final authUser = authUserAsync.hasValue ? authUserAsync.requireValue : null;
 
-  return ChatRepositoryImpl(
-    realtimeDataSource: ChatRealtimeDataSource(
-      ref.watch(chatChannelProvider(gameId)),
-    ),
-    gameId: gameId,
-    currentUserId: authUser?.id,
-  );
+  return authUserAsync.hasValue ? authUserAsync.requireValue?.id : null;
 }
 
 @riverpod
 class ChatController extends _$ChatController {
-  ChatRepository get _chatRepo => ref.read(chatRepositoryProvider(gameId));
+  ChatRepository get _chatRepo =>
+      ref.read(chatRepositoryProvider(gameId, _currentUserId(ref)));
 
   void send(String text) {
     _chatRepo.send(text);
@@ -33,7 +24,9 @@ class ChatController extends _$ChatController {
 
   @override
   Stream<IList<ChatMessage>> build(String? gameId) async* {
-    final chatRepository = ref.watch(chatRepositoryProvider(gameId));
+    final chatRepository = ref.watch(
+      chatRepositoryProvider(gameId, _currentUserId(ref)),
+    );
 
     // yield List<ChatMessage>.empty().lock;
 

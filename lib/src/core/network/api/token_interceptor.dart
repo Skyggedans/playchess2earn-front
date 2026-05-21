@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/app_config.dart';
-import 'package:playchess2earn/src/core/network/api/api.dart';
-import 'package:playchess2earn/src/features/auth/data/models/auth.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 
 class TokenInterceptor extends Interceptor {
@@ -64,18 +63,6 @@ class TokenInterceptor extends Interceptor {
     }
 
     super.onRequest(options, handler);
-  }
-
-  Future<RefreshTokenResponse> _refreshToken(
-    String accessToken,
-    String refreshToken,
-  ) async {
-    return await RestClient(_dio, baseUrl: AppConfig.baseurl).refreshToken(
-      request: RefreshTokenRequest(
-        accessToken: accessToken,
-        refreshToken: refreshToken,
-      ),
-    );
   }
 
   Future<Response<dynamic>> _retryWithToken(

@@ -5,7 +5,7 @@ import 'package:playchess2earn/src/features/user/data/repositories/user_reposito
 import 'package:playchess2earn/src/features/user/domain/repositories/user_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'user.g.dart';
+part 'providers.g.dart';
 
 @Riverpod(keepAlive: true)
 UserRepository userRepository(Ref ref) {

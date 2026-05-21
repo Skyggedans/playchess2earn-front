@@ -1,0 +1,35 @@
+import 'package:bishop/bishop.dart' as bishop;
+import 'package:playchess2earn/src/core/chess/bishop_mappers.dart';
+import 'package:playchess2earn/src/core/chess/extensions.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+
+class BuildGameStateFromBishopStateUseCase {
+  const BuildGameStateFromBishopStateUseCase();
+
+  GameState call({
+    required GameState base,
+    required bishop.BishopState bishopState,
+    required bishop.Game bishopGame,
+  }) {
+    return GameState(
+      id: base.id,
+      capturedPieces: getCapturedPiecesFromBishop(bishopState),
+      currentSide: mapBishopColourToGameSide(bishopState.turn),
+      fen: bishopState.fen(bishopGame),
+      fullMoves: bishopState.fullMoves,
+      halfMoves: bishopState.halfMoves,
+      inCheck: bishopState.meta?.inCheck[bishopState.turn] ?? false,
+      lastMove: bishopState.move != null
+          ? Move(
+              number: bishopState.fullMoves + bishopState.moveNumber - 1,
+              from: bishopGame.size.squareName(bishopState.move!.from),
+              to: bishopGame.size.squareName(bishopState.move!.to),
+            )
+          : null,
+      lobbyGame: base.lobbyGame,
+      ownSide: base.ownSide,
+      receivedAt: DateTime.now(),
+    );
+  }
+}

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/features/user/presentation/controllers/user.dart';
+import 'package:playchess2earn/src/features/user/application/providers.dart';
 
 class EmailConfirmPage extends HookConsumerWidget {
   const EmailConfirmPage({super.key, required this.token});
@@ -10,6 +10,7 @@ class EmailConfirmPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userRepositoryProvider);
+
     user.confirmEmail(token: token);
 
     return const SingleChildScrollView(
