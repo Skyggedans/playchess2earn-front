@@ -45,11 +45,7 @@ class GameStateFeed extends _$GameStateFeed {
       } else {
         // No GameState has been received yet, starting the game from scratch
         for (final move in gameState.moves) {
-          applyMoveOrUndo(
-            bishopGame: bishopGame,
-            incoming: gameState.copyWith(lastMove: move),
-            previous: gameState,
-          );
+          applyMoveOrUndo.loadMove(bishopGame, move);
         }
 
         newState = gameState;

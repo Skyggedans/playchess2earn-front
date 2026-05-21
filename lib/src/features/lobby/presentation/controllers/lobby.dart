@@ -138,6 +138,10 @@ Stream<Lobby> lobby(Ref ref) async* {
 
   yield lobby;
 
+  // Keep the filtered-updates STOMP subscription alive — the backend uses it
+  // to broadcast new games, including ones created by the current user.
+  ref.watch(lobbyFilteredUpdatesProvider(lobby.filteredTopic));
+
   final lobbyUpdates = ref.watch(lobbyUpdatesProvider);
   final mergeUpdate = ref.read(mergeLobbyUpdateUseCaseProvider);
   var previousState = lobby;
