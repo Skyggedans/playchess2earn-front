@@ -15,8 +15,8 @@
             "args": [
                 "-d",
                 "chrome",
-                "--web-renderer",
-                "html",
+                // "--web-renderer",
+                // "html",
                 // "--web-browser-flag",
                 // "--disable-web-security",
             ]
@@ -31,6 +31,23 @@
             "args": [
                 "-d",
                 "windows",
+            ]
+        },
+        {
+            "name": "PlayChess2Earn Dev Web (with auth server)",
+            "request": "launch",
+            "type": "dart",
+            "preLaunchTask": "Serve auth.html on :80",
+            "toolArgs": [
+                "--dart-define-from-file=config.json",
+                "--web-hostname=pc2e.local",
+                "--web-port=8090",
+                "--web-tls-cert-path=./pc2e.pem",
+                "--web-tls-cert-key-path=./pc2e.key"
+            ],
+            "args": [
+                "-d",
+                "chrome"
             ]
         },
         {

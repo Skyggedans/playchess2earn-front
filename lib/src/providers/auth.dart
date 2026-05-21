@@ -105,7 +105,7 @@ GoogleSignInRepository googleSignInRepository(Ref ref) =>
 @riverpod
 AuthProviderService googleSignIn(Ref ref) => GoogleSignInService(ref);
 
-@riverpod
+@Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
   Future<AsyncValue<void>> signUp(
     String userName,
@@ -123,46 +123,43 @@ class AuthController extends _$AuthController {
   ) async {
     state = const AsyncLoading();
 
-    return AsyncValue.guard(() async {
+    state = await AsyncValue.guard(() async {
       await ref.read(passwordSignInProvider).signIn(userName, password);
-
-      ref.invalidateSelf();
+      return await ref.read(userRepositoryProvider).getCurrent();
     });
+
+    return state.whenData((_) {});
   }
 
   Future<AsyncValue<void>> signInGoogle() async {
     state = const AsyncLoading();
 
-    return AsyncValue.guard(() async {
-      await ref.read(googleSignInProvider).signIn();
-
-      ref.invalidateSelf();
+    state = await AsyncValue.guard(() async {
+      // Use AuthController's ref (keepAlive) directly to avoid
+      // googleSignInProvider being disposed during the OAuth popup
+      final tokens = await ref.read(googleSignInRepositoryProvider).signIn();
+      await ref.read(accessTokenStateProvider.notifier).persistTokens(
+        tokens.$1,
+        refreshToken: tokens.$2,
+      );
+      return await ref.read(userRepositoryProvider).getCurrent();
     });
+
+    return state.whenData((_) {});
   }
 
-  Future<AsyncValue<void>> signOut() async {
-    state = const AsyncValue.data(null);
-
-    return AsyncValue.guard(
-      () async =>
-          await ref.read(accessTokenStateProvider.notifier).clearTokens(),
-    );
+  Future<void> signOut() async {
+    await ref.read(accessTokenStateProvider.notifier).clearTokens();
+    state = const AsyncData(null);
   }
 
   @override
   FutureOr<User?> build() async {
-    final tokenRepo = ref.watch(tokenRepositoryProvider);
-    final userRepo = ref.watch(userRepositoryProvider);
-    final maybeAuthenticated = (await tokenRepo.accessToken) != null;
+    final tokenRepo = ref.read(tokenRepositoryProvider);
+    final accessToken = await tokenRepo.accessToken;
 
-    if (maybeAuthenticated) {
-      try {
-        return await userRepo.getCurrent();
-      } catch (error) {
-        return null;
-      }
-    }
+    if (accessToken == null) return null;
 
-    return null;
+    return await ref.read(userRepositoryProvider).getCurrent();
   }
 }

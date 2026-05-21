@@ -139,7 +139,7 @@ abstract class _ParticipantWidgetState<T extends ParticipantWidget>
               ? VideoTrackRenderer(
                   renderMode: VideoRenderMode.auto,
                   activeVideoTrack!,
-                  fit: RTCVideoViewObjectFit.RTCVideoViewObjectFitContain,
+                  // fit: RTCVideoViewObjectFit.RTCVideoViewObjectFitContain,
                 )
               : const NoVideoWidget(),
         ),

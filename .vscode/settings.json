@@ -1,5 +1,8 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
     "workbench.colorTheme": "Noctis Azureus",
-    "cmake.ignoreCMakeListsMissing": true
+    "cmake.ignoreCMakeListsMissing": true,
+    "files.watcherExclude": {
+        "**/target": true
+    }
 }
