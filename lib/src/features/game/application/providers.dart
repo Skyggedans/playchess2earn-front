@@ -19,8 +19,8 @@ part 'providers.g.dart';
 GameRepository gameRepository(Ref ref, String gameId) {
   return GameRepositoryImpl(
     realtimeDataSource: GameRealtimeDataSource(
-      moveChannel: ref.read(gameMoveChannelProvider(gameId)),
-      stateChannel: ref.read(gameStateChannelProvider(gameId)),
+      moveChannel: ref.watch(gameMoveChannelProvider(gameId)),
+      stateChannel: ref.watch(gameStateChannelProvider(gameId)),
     ),
     gameId: gameId,
   );

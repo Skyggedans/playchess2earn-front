@@ -12,7 +12,10 @@ class HomePage extends StatelessWidget {
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [PlayForMoneyCard(), LobbyCard()],
+            children: const [
+              PlayForMoneyCard(),
+              Expanded(child: LobbyCard()),
+            ],
           ),
         ],
       ),

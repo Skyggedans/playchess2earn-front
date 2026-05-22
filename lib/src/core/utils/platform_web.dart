@@ -8,3 +8,5 @@ Future<void> initPlatformSpecifics() async {
 void navigateBack() {
   web.window.history.back();
 }
+
+String? currentWebOrigin() => web.window.location.origin;

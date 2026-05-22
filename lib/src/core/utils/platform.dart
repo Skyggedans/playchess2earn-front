@@ -27,3 +27,5 @@ Future<void> registerAppSchemeWin(String scheme) async {
 }
 
 void navigateBack() {}
+
+String? currentWebOrigin() => null;
