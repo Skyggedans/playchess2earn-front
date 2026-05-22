@@ -1,6 +1,4 @@
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_status.dart';
@@ -29,6 +27,4 @@ abstract interface class LobbyRepository {
   Stream<Game> watchFilteredUpdates(String topic);
 
   Stream<Game> watchUpdates();
-
-  Stream<IList<GameState>> watchRunningGames(int userId);
 }

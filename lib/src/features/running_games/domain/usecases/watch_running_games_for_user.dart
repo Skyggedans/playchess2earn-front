@@ -1,18 +1,18 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
-import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
+import 'package:playchess2earn/src/features/running_games/domain/repositories/running_games_repository.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 class WatchRunningGamesForUserUseCase {
   const WatchRunningGamesForUserUseCase({
-    required LobbyRepository lobbyRepository,
-  }) : _lobbyRepository = lobbyRepository;
+    required RunningGamesRepository runningGamesRepository,
+  }) : _runningGamesRepository = runningGamesRepository;
 
-  final LobbyRepository _lobbyRepository;
+  final RunningGamesRepository _runningGamesRepository;
 
   Stream<IList<GameState>> call(User user) {
-    return _lobbyRepository.watchRunningGames(user.id).map((runningGames) {
+    return _runningGamesRepository.watch(user.id).map((runningGames) {
       return runningGames.map((gameState) {
         final ownSide = gameState.blackPlayerNickname == user.nickname
             ? GameSide.black

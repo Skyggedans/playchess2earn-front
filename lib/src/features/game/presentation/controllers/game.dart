@@ -4,16 +4,24 @@ import 'package:bishop/bishop.dart' as bishop;
 import 'package:playchess2earn/src/core/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
-import 'package:playchess2earn/src/features/lobby/presentation/controllers/lobby.dart';
+import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:stream_transform/stream_transform.dart';
 
 part 'game.g.dart';
 
 typedef _GameStates = ({GameState? prev, GameState next});
+
+@riverpod
+Future<Game> gameById(Ref ref, String gameId) async {
+  final lobbyRepo = ref.watch(lobbyRepositoryProvider);
+
+  return await lobbyRepo.getGameById(gameId);
+}
 
 @riverpod
 class GameStateFeed extends _$GameStateFeed {

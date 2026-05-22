@@ -13,13 +13,6 @@ part 'lobby.g.dart';
 const pageSize = 16;
 
 @riverpod
-Future<Game> gameById(Ref ref, String gameId) async {
-  final lobbyRepo = ref.watch(lobbyRepositoryProvider);
-
-  return await lobbyRepo.getGameById(gameId);
-}
-
-@riverpod
 Raw<Stream<Game>> lobbyUpdates(Ref ref) {
   return ref.watch(lobbyRepositoryProvider).watchUpdates();
 }

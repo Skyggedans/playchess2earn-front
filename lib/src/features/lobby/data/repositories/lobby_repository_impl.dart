@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_status.dart';
@@ -16,18 +14,14 @@ class LobbyRepositoryImpl implements LobbyRepository {
     required LobbyRealtimeDataSource updatesDataSource,
     required LobbyRealtimeDataSource Function(String topic)
     filteredUpdatesDataSource,
-    required LobbyRealtimeDataSource Function(int userId)
-    runningGamesDataSource,
   }) : _remoteDataSource = remoteDataSource,
        _updatesDataSource = updatesDataSource,
-       _filteredUpdatesDataSource = filteredUpdatesDataSource,
-       _runningGamesDataSource = runningGamesDataSource;
+       _filteredUpdatesDataSource = filteredUpdatesDataSource;
 
   final LobbyRemoteDataSource _remoteDataSource;
   final LobbyRealtimeDataSource _updatesDataSource;
   final LobbyRealtimeDataSource Function(String topic)
   _filteredUpdatesDataSource;
-  final LobbyRealtimeDataSource Function(int userId) _runningGamesDataSource;
 
   @override
   Future<Game> acceptGame(String id) async {
@@ -100,12 +94,5 @@ class LobbyRepositoryImpl implements LobbyRepository {
   @override
   Stream<Game> watchUpdates() {
     return _updatesDataSource.watchUpdates().map((game) => game.toEntity());
-  }
-
-  @override
-  Stream<IList<GameState>> watchRunningGames(int userId) {
-    return _runningGamesDataSource(userId).watchRunningGames().map(
-      (games) => games.map((game) => game.toEntity()).toList().lock,
-    );
   }
 }

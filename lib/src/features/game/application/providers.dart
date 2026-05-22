@@ -9,8 +9,6 @@ import 'package:playchess2earn/src/features/game/domain/usecases/enrich_game_sta
 import 'package:playchess2earn/src/features/game/domain/usecases/map_bishop_history_to_moves.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/map_bishop_legal_moves.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update.dart';
-import 'package:playchess2earn/src/features/game/domain/usecases/watch_running_games_for_user.dart';
-import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
@@ -58,10 +56,3 @@ EnrichGameStateFromBishopUseCase enrichGameStateFromBishopUseCase(Ref ref) {
 BuildGameStateFromBishopStateUseCase buildGameStateFromBishopStateUseCase(
   Ref ref,
 ) => const BuildGameStateFromBishopStateUseCase();
-
-@riverpod
-WatchRunningGamesForUserUseCase watchRunningGamesForUserUseCase(Ref ref) {
-  return WatchRunningGamesForUserUseCase(
-    lobbyRepository: ref.read(lobbyRepositoryProvider),
-  );
-}

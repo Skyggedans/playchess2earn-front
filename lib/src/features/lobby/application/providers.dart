@@ -24,8 +24,6 @@ LobbyRepository lobbyRepository(Ref ref) {
     updatesDataSource: LobbyRealtimeDataSource(ref.watch(lobbyChannelProvider)),
     filteredUpdatesDataSource: (topic) =>
         LobbyRealtimeDataSource(ref.watch(lobbyFilterChannelProvider(topic))),
-    runningGamesDataSource: (userId) =>
-        LobbyRealtimeDataSource(ref.watch(runningGamesChannelProvider(userId))),
   );
 }
 

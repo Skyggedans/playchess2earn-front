@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/running_games/running_games.dart';
-import 'package:playchess2earn/src/features/game/presentation/controllers/running_games.dart';
+import 'package:playchess2earn/src/features/running_games/presentation/widgets/running_games.dart';
+import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 
 class RunningGamesCard extends ConsumerWidget {

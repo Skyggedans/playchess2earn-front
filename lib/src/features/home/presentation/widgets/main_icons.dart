@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications_button.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/running_games/running_games.dart';
+import 'package:playchess2earn/src/features/running_games/presentation/widgets/running_games.dart';
 
 class MainIcons extends StatelessWidget {
   const MainIcons({super.key});
