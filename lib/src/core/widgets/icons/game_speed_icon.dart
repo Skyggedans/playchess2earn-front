@@ -18,10 +18,10 @@ class GameSpeedIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fileName = switch (speed) {
-      GameSpeed.bullet => 'ic_bullet.svg',
-      GameSpeed.ultraBullet => 'ic_ultrabullet.svg',
-      GameSpeed.blitz => 'ic_blitz.svg',
-      GameSpeed.rapid => 'ic_rapid.svg',
+      .bullet => 'ic_bullet.svg',
+      .ultraBullet => 'ic_ultrabullet.svg',
+      .blitz => 'ic_blitz.svg',
+      .rapid => 'ic_rapid.svg',
     };
 
     return SizedBox(
@@ -31,7 +31,7 @@ class GameSpeedIcon extends StatelessWidget {
         'assets/svg/$fileName',
         colorFilter: ColorFilter.mode(
           color ?? context.iconTheme.color ?? context.colorSchemePrimary,
-          BlendMode.srcIn,
+          .srcIn,
         ),
       ),
     );

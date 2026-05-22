@@ -44,7 +44,7 @@ class LobbyRemoteDataSource {
     LobbySorting? sorting,
   }) {
     return _restClient.getGames(
-      status: gameStatusToGameModelStatus(status ?? LobbyStatus.waiting),
+      status: gameStatusToGameModelStatus(status ?? .waiting),
       owner: owner,
       page: pageNumber,
       size: pageSize,

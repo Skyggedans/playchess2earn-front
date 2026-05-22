@@ -41,7 +41,7 @@ class _SignInInner extends HookConsumerWidget {
     return Padding(
       padding: const EdgeInsets.all(20.0),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           Text(context.l10n.signIn_title, style: context.titleMediumTextStyle),
           SizedBox(
@@ -107,7 +107,7 @@ class _SignInInner extends HookConsumerWidget {
           Text(context.l10n.signIn_or),
           const Spacer10(),
           SignInButton(
-            Buttons.google,
+            .google,
             onPressed: () async {
               await ref.read(authControllerProvider.notifier).signInGoogle();
 
@@ -117,12 +117,12 @@ class _SignInInner extends HookConsumerWidget {
             },
           ),
           const Spacer10(),
-          SignInButton(Buttons.facebook, onPressed: () {}),
+          SignInButton(.facebook, onPressed: () {}),
           const Spacer10(),
-          SignInButton(Buttons.microsoft, onPressed: () {}),
+          SignInButton(.microsoft, onPressed: () {}),
           const Spacer10(),
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: .center,
             children: [
               Text(context.l10n.signIn_noAccount),
               const Spacer10(),

@@ -3,7 +3,6 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/core/theme/inverted_button_theme.dart';
@@ -17,15 +16,15 @@ class GamePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      scrollDirection: Axis.vertical,
+      scrollDirection: .vertical,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.max,
+        crossAxisAlignment: .center,
+        mainAxisSize: .max,
         children: [
           GameStats(gameId: gameId),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.max,
+            crossAxisAlignment: .start,
+            mainAxisSize: .max,
             children: [
               Flexible(
                 flex: 1,
@@ -121,16 +120,16 @@ class _BoardOverlay extends ConsumerWidget {
 
     return gameStateAsync.maybeWhen(
       data: (gameState) => switch (gameState.status) {
-        GameStatus.aborted ||
-        GameStatus.drawn ||
-        GameStatus.finished ||
-        GameStatus.givenUp ||
-        GameStatus.timedOut ||
-        GameStatus.resigned => Container(
+        .aborted ||
+        .drawn ||
+        .finished ||
+        .givenUp ||
+        .timedOut ||
+        .resigned => Container(
           decoration: const BoxDecoration(color: Color.fromRGBO(0, 0, 0, 0.4)),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: .center,
+            mainAxisAlignment: .center,
             children: [
               Text(
                 context.l10n.thanksForTheGame,
@@ -157,7 +156,7 @@ class _BoardOverlay extends ConsumerWidget {
               if (!meIsOfferer)
                 InvertedButtonTheme(
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: .min,
                     children: [
                       FilledButton(
                         onPressed: () => gameState.rematchOffered

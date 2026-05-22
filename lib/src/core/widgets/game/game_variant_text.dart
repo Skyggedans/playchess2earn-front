@@ -12,15 +12,15 @@ class GameVariantText extends StatelessWidget {
     final t = context.l10n;
 
     return Text(switch (variant) {
-      GameVariant.antiChess => t.gameVariant_antiChess,
-      GameVariant.atomic => t.gameVariant_atomic,
-      GameVariant.chess960 => t.gameVariant_chess960,
-      GameVariant.classic => t.gameVariant_classic,
-      GameVariant.crazyHouse => t.gameVariant_crazyHouse,
-      GameVariant.horde => t.gameVariant_horde,
-      GameVariant.kingOfTheHill => t.gameVariant_kingOfTheHill,
-      GameVariant.racingKings => t.gameVariant_racingKings,
-      GameVariant.threeCheck => t.gameVariant_threeCheck,
+      .antiChess => t.gameVariant_antiChess,
+      .atomic => t.gameVariant_atomic,
+      .chess960 => t.gameVariant_chess960,
+      .classic => t.gameVariant_classic,
+      .crazyHouse => t.gameVariant_crazyHouse,
+      .horde => t.gameVariant_horde,
+      .kingOfTheHill => t.gameVariant_kingOfTheHill,
+      .racingKings => t.gameVariant_racingKings,
+      .threeCheck => t.gameVariant_threeCheck,
     });
   }
 }

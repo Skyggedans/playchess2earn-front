@@ -8,7 +8,6 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart'
 import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 
 class RunningGameTile extends HookConsumerWidget {
@@ -23,7 +22,7 @@ class RunningGameTile extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final opponent = gameState.ownSide == GameSide.black
+    final opponent = gameState.ownSide == .black
         ? gameState.lobbyGame!.whitePlayer!
         : gameState.lobbyGame!.blackPlayer!;
 
@@ -37,7 +36,7 @@ class RunningGameTile extends HookConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               SizedBox(
                 height: 80,
@@ -78,7 +77,7 @@ class _LastMove extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: .center,
       children: [
         Text(context.l10n.runningGameTile_madeMove),
         Text(

@@ -21,18 +21,18 @@ class NotificationsCard extends ConsumerWidget {
         maxWidth: 400,
       ),
       child: Card(
-        clipBehavior: Clip.antiAlias,
+        clipBehavior: .antiAlias,
         color: context.appColors.backgroundSwatch.shade600,
         elevation: 6,
         shadowColor: Colors.black,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             Padding(
               padding: const EdgeInsets.all(10),
               child: Row(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: .max,
+                mainAxisAlignment: .spaceBetween,
                 children: [
                   Text(
                     context.l10n.notificationsCard_title,

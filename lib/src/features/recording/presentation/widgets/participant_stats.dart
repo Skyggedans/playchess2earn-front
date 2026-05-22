@@ -18,14 +18,14 @@ class ParticipantStatsWidget extends StatefulWidget {
 
 class _ParticipantStatsWidgetState extends State<ParticipantStatsWidget> {
   List<EventsListener<TrackEvent>> listeners = [];
-  StatsType statsType = StatsType.kUnknown;
+  StatsType statsType = .kUnknown;
   Map<String, String> stats = {};
 
   void _setUpListener(Track track) {
     var listener = track.createListener();
     listeners.add(listener);
     if (track is LocalVideoTrack) {
-      statsType = StatsType.kLocalVideoSender;
+      statsType = .kLocalVideoSender;
       listener.on<VideoSenderStatsEvent>((event) {
         setState(() {
           stats['video tx'] = 'total sent ${event.currentBitrate.toInt()} kpbs';
@@ -45,7 +45,7 @@ class _ParticipantStatsWidgetState extends State<ParticipantStatsWidget> {
         });
       });
     } else if (track is RemoteVideoTrack) {
-      statsType = StatsType.kRemoteVideoReceiver;
+      statsType = .kRemoteVideoReceiver;
       listener.on<VideoReceiverStatsEvent>((event) {
         setState(() {
           stats['video rx'] = '${event.currentBitrate.toInt()} kpbs';
@@ -63,7 +63,7 @@ class _ParticipantStatsWidgetState extends State<ParticipantStatsWidget> {
         });
       });
     } else if (track is LocalAudioTrack) {
-      statsType = StatsType.kLocalAudioSender;
+      statsType = .kLocalAudioSender;
       listener.on<AudioSenderStatsEvent>((event) {
         setState(() {
           stats['audio tx'] = '${event.currentBitrate.toInt()} kpbs';
@@ -72,7 +72,7 @@ class _ParticipantStatsWidgetState extends State<ParticipantStatsWidget> {
         });
       });
     } else if (track is RemoteAudioTrack) {
-      statsType = StatsType.kRemoteAudioReceiver;
+      statsType = .kRemoteAudioReceiver;
       listener.on<AudioReceiverStatsEvent>((event) {
         setState(() {
           stats['audio rx'] = '${event.currentBitrate.toInt()} kpbs';

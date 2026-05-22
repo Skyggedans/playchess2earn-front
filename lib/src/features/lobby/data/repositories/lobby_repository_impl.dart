@@ -80,7 +80,7 @@ class LobbyRepositoryImpl implements LobbyRepository {
       owner: '@me',
       pageNumber: 0,
       pageSize: -1,
-      sorting: LobbySorting.awaiting,
+      sorting: .awaiting,
     );
   }
 

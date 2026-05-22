@@ -11,8 +11,8 @@ class ChatTimeline extends ConsumerWidget {
 
   Widget _buildEmptyText(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: .center,
+      mainAxisSize: .min,
       children: [
         Text(
           context.l10n.chatTimeline_empty,

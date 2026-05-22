@@ -19,7 +19,7 @@ class _LobbyCardState extends State<LobbyCard> {
       child: Card(
         color: context.appColors.backgroundSwatch.shade600,
         child: const Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [_Title(), LobbyGrid()],
         ),
       ),

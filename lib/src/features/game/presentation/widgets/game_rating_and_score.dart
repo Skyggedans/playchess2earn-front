@@ -16,14 +16,14 @@ class GameRatingAndScore extends ConsumerWidget {
 
     return gameStateAsync.maybeWhen(
       data: (gameState) => Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisAlignment: .spaceEvenly,
         children: [
           Container(
             height: 40,
             width: 40,
             decoration: BoxDecoration(
               color: context.backgroundColor,
-              shape: BoxShape.circle,
+              shape: .circle,
             ),
             child: Align(
               child: GameRatingIcon(
@@ -41,8 +41,8 @@ class GameRatingAndScore extends ConsumerWidget {
               shape: const StadiumBorder(),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: .spaceEvenly,
+              mainAxisSize: .min,
               children: [
                 Text(
                   gameState.whitePlayerScore.toString(),

@@ -4,22 +4,21 @@ import 'package:livekit_client/livekit_client.dart';
 enum ParticipantTrackType { kUserMedia, kScreenShare }
 
 extension ParticipantTrackTypeExt on ParticipantTrackType {
-  TrackSource get lkVideoSourceType => {
-    ParticipantTrackType.kUserMedia: TrackSource.camera,
-    ParticipantTrackType.kScreenShare: TrackSource.screenShareVideo,
-  }[this]!;
+  TrackSource get lkVideoSourceType =>
+      const <ParticipantTrackType, TrackSource>{
+        .kUserMedia: .camera,
+        .kScreenShare: .screenShareVideo,
+      }[this]!;
 
-  TrackSource get lkAudioSourceType => {
-    ParticipantTrackType.kUserMedia: TrackSource.microphone,
-    ParticipantTrackType.kScreenShare: TrackSource.screenShareAudio,
-  }[this]!;
+  TrackSource get lkAudioSourceType =>
+      const <ParticipantTrackType, TrackSource>{
+        .kUserMedia: .microphone,
+        .kScreenShare: .screenShareAudio,
+      }[this]!;
 }
 
 class ParticipantTrack {
-  ParticipantTrack({
-    required this.participant,
-    this.type = ParticipantTrackType.kUserMedia,
-  });
+  ParticipantTrack({required this.participant, this.type = .kUserMedia});
   Participant participant;
   final ParticipantTrackType type;
 }
@@ -34,7 +33,7 @@ class ParticipantInfoWidget extends StatelessWidget {
   const ParticipantInfoWidget({
     this.title,
     this.audioAvailable = true,
-    this.connectionQuality = ConnectionQuality.unknown,
+    this.connectionQuality = .unknown,
     this.isScreenShare = false,
     this.enabledE2EE = false,
     super.key,
@@ -45,11 +44,10 @@ class ParticipantInfoWidget extends StatelessWidget {
     color: Colors.black.withOpacity(0.3),
     padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
     child: Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: .end,
+      crossAxisAlignment: .center,
       children: [
-        if (title != null)
-          Flexible(child: Text(title!, overflow: TextOverflow.ellipsis)),
+        if (title != null) Flexible(child: Text(title!, overflow: .ellipsis)),
         isScreenShare
             ? const Padding(
                 padding: EdgeInsets.only(left: 5),
@@ -63,17 +61,15 @@ class ParticipantInfoWidget extends StatelessWidget {
                   size: 16,
                 ),
               ),
-        if (connectionQuality != ConnectionQuality.unknown)
+        if (connectionQuality != .unknown)
           Padding(
             padding: const EdgeInsets.only(left: 5),
             child: Icon(
-              connectionQuality == ConnectionQuality.poor
-                  ? Icons.wifi_off_outlined
-                  : Icons.wifi,
-              color: {
-                ConnectionQuality.excellent: Colors.green,
-                ConnectionQuality.good: Colors.orange,
-                ConnectionQuality.poor: Colors.red,
+              connectionQuality == .poor ? Icons.wifi_off_outlined : Icons.wifi,
+              color: const <ConnectionQuality, Color>{
+                .excellent: Colors.green,
+                .good: Colors.orange,
+                .poor: Colors.red,
               }[connectionQuality],
               size: 16,
             ),

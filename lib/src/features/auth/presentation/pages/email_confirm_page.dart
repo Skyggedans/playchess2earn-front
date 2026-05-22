@@ -14,10 +14,7 @@ class EmailConfirmPage extends HookConsumerWidget {
     user.confirmEmail(token: token);
 
     return const SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [Text("Email confirmed")],
-      ),
+      child: Column(mainAxisSize: .min, children: [Text("Email confirmed")]),
     );
   }
 }

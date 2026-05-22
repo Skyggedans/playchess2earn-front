@@ -17,18 +17,18 @@ enum Piece {
   final String symbol;
 
   Piece get opposite => switch (this) {
-    Piece.blackPawn => Piece.whitePawn,
-    Piece.blackRook => Piece.whiteRook,
-    Piece.blackKnight => Piece.whiteKnight,
-    Piece.blackBishop => Piece.whiteBishop,
-    Piece.blackQueen => Piece.whiteQueen,
-    Piece.blackKing => Piece.whiteKing,
-    Piece.whitePawn => Piece.blackPawn,
-    Piece.whiteRook => Piece.blackRook,
-    Piece.whiteKnight => Piece.blackKnight,
-    Piece.whiteBishop => Piece.blackBishop,
-    Piece.whiteQueen => Piece.blackQueen,
-    Piece.whiteKing => Piece.blackKing,
+    .blackPawn => .whitePawn,
+    .blackRook => .whiteRook,
+    .blackKnight => .whiteKnight,
+    .blackBishop => .whiteBishop,
+    .blackQueen => .whiteQueen,
+    .blackKing => .whiteKing,
+    .whitePawn => .blackPawn,
+    .whiteRook => .blackRook,
+    .whiteKnight => .blackKnight,
+    .whiteBishop => .blackBishop,
+    .whiteQueen => .blackQueen,
+    .whiteKing => .blackKing,
   };
 
   factory Piece.fromSymbol(String symbol) {

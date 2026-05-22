@@ -1,5 +1,4 @@
 import 'package:chessground/chessground.dart' as cg;
-import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
@@ -28,7 +27,7 @@ class Board extends HookConsumerWidget {
           children: [
             cg.Chessboard.fixed(
               size: constraints.maxWidth,
-              orientation: dc.Side.white,
+              orientation: .white,
               fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',
             ),
             const Positioned.fill(

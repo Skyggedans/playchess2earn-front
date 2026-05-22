@@ -45,13 +45,13 @@ abstract class Game with _$Game {
     creatorNickname: '',
     opponentRatingRangeMin: 0,
     opponentRatingRangeMax: 0,
-    type: GameType.public,
-    rating: GameRating.casual,
+    type: .public,
+    rating: .casual,
     recordable: true,
-    side: GameSideSelection.random,
+    side: .random,
     time: const Duration(),
     timeIncrement: const Duration(),
-    timeLimit: GameTimeLimit.unlimited,
-    variant: GameVariant.classic,
+    timeLimit: .unlimited,
+    variant: .classic,
   );
 }

@@ -18,15 +18,15 @@ class GameVariantIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fileName = switch (variant) {
-      GameVariant.antiChess => 'ic_anti.svg',
-      GameVariant.atomic => 'ic_atomic.svg',
-      GameVariant.chess960 => 'ic_360.svg',
-      GameVariant.classic => 'ic_classic.svg',
-      GameVariant.crazyHouse => 'ic_crazy.svg',
-      GameVariant.horde => 'ic_horde.svg',
-      GameVariant.kingOfTheHill => 'ic_kinghill.svg',
-      GameVariant.racingKings => 'ic_racing.svg',
-      GameVariant.threeCheck => 'ic_3check.svg',
+      .antiChess => 'ic_anti.svg',
+      .atomic => 'ic_atomic.svg',
+      .chess960 => 'ic_360.svg',
+      .classic => 'ic_classic.svg',
+      .crazyHouse => 'ic_crazy.svg',
+      .horde => 'ic_horde.svg',
+      .kingOfTheHill => 'ic_kinghill.svg',
+      .racingKings => 'ic_racing.svg',
+      .threeCheck => 'ic_3check.svg',
     };
 
     return SizedBox(
@@ -36,7 +36,7 @@ class GameVariantIcon extends StatelessWidget {
         'assets/svg/$fileName',
         colorFilter: ColorFilter.mode(
           color ?? context.iconTheme.color ?? context.colorSchemePrimary,
-          BlendMode.srcIn,
+          .srcIn,
         ),
       ),
     );

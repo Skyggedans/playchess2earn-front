@@ -8,8 +8,6 @@ import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/core/widgets/common/toggle_button_bar.dart';
 import 'package:playchess2earn/src/core/widgets/icons/game_speed_icon.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_speed.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 
 class GameTimeSection extends HookWidget {
@@ -43,7 +41,7 @@ class GameTimeSection extends HookWidget {
       color: context.appColors.primarySwatch.shade700,
       padding: const EdgeInsets.all(20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Text(
             context.l10n.gameTimeCard_title,
@@ -55,15 +53,11 @@ class GameTimeSection extends HookWidget {
             child: ToggleButtonBar(
               selectedIndex: 0,
               onChangeIndex: (index) => onGameUpdated(
-                game.copyWith(
-                  timeLimit: index == 0
-                      ? GameTimeLimit.unlimited
-                      : GameTimeLimit.limited,
-                ),
+                game.copyWith(timeLimit: index == 0 ? .unlimited : .limited),
               ),
               children: [
                 Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     Icon(Icons.all_inclusive),
                     const Spacer8(),
@@ -71,7 +65,7 @@ class GameTimeSection extends HookWidget {
                   ],
                 ),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     Icon(Icons.access_time),
                     const Spacer8(),
@@ -81,7 +75,7 @@ class GameTimeSection extends HookWidget {
               ],
             ),
           ),
-          if (game.timeLimit == GameTimeLimit.limited) ...[
+          if (game.timeLimit == .limited) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 40, 0, 10),
               child: FlutterSlider(
@@ -104,7 +98,7 @@ class GameTimeSection extends HookWidget {
                     width: 14,
                     decoration: BoxDecoration(
                       color: context.backgroundColor,
-                      shape: BoxShape.circle,
+                      shape: .circle,
                     ),
                   ),
                 ),
@@ -228,7 +222,7 @@ class GameTimeSection extends HookWidget {
                       width: 14,
                       decoration: BoxDecoration(
                         color: context.backgroundColor,
-                        shape: BoxShape.circle,
+                        shape: .circle,
                       ),
                     ),
                   ),
@@ -296,13 +290,13 @@ class _MinutesIncrementButtons extends StatelessWidget {
   final void Function(int minutes) onSelectMinutes;
 
   static const Map<int, Widget> _minutesIncrement = {
-    1: GameSpeedIcon(speed: GameSpeed.ultraBullet),
-    2: GameSpeedIcon(speed: GameSpeed.bullet),
-    3: GameSpeedIcon(speed: GameSpeed.blitz),
-    5: GameSpeedIcon(speed: GameSpeed.blitz),
-    10: GameSpeedIcon(speed: GameSpeed.blitz),
-    15: GameSpeedIcon(speed: GameSpeed.rapid),
-    30: GameSpeedIcon(speed: GameSpeed.rapid),
+    1: GameSpeedIcon(speed: .ultraBullet),
+    2: GameSpeedIcon(speed: .bullet),
+    3: GameSpeedIcon(speed: .blitz),
+    5: GameSpeedIcon(speed: .blitz),
+    10: GameSpeedIcon(speed: .blitz),
+    15: GameSpeedIcon(speed: .rapid),
+    30: GameSpeedIcon(speed: .rapid),
   };
 
   @override
@@ -317,8 +311,8 @@ class _MinutesIncrementButtons extends StatelessWidget {
                 onSelectMinutes(entry.key);
               },
               child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: .min,
+                mainAxisAlignment: .start,
                 children: [
                   entry.value,
                   const SizedBox(width: 6),

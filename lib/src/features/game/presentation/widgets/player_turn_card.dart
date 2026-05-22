@@ -3,7 +3,6 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 
@@ -30,7 +29,7 @@ class PlayerTurnCard extends HookConsumerWidget {
     return SizedBox(
       width: 130,
       child: Card(
-        color: gameSide == GameSide.black
+        color: gameSide == .black
             ? context.appColors.backgroundSwatch.shade900
             : context.appColors.backgroundSwatch.shade700,
         child: Padding(
@@ -38,14 +37,14 @@ class PlayerTurnCard extends HookConsumerWidget {
           child: Center(
             child: gameStateAsync.maybeWhen(
               data: (gameState) {
-                return gameState.status != GameStatus.waitingForOpponent &&
+                return gameState.status != .waitingForOpponent &&
                         gameSide == gameState.currentSide &&
                         (gameSide == gameState.ownSide ||
                             gameSide == gameState.ownSide!.opposite)
                     ? Center(
                         child: Text(
                           _getTextFromGameState(context, gameState),
-                          textAlign: TextAlign.center,
+                          textAlign: .center,
                           style: context.bodySmallTextStyle!.copyWith(
                             color:
                                 gameSide == gameState.currentSide &&

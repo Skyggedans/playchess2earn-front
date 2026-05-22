@@ -20,18 +20,18 @@ class PieceIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fileNameAndColor = switch (piece) {
-      Piece.blackPawn => ('P.svg', blackColor),
-      Piece.blackRook => ('R.svg', blackColor),
-      Piece.blackKnight => ('N.svg', blackColor),
-      Piece.blackBishop => ('B.svg', blackColor),
-      Piece.blackQueen => ('Q.svg', blackColor),
-      Piece.blackKing => ('K.svg', blackColor),
-      Piece.whitePawn => ('P.svg', whiteColor),
-      Piece.whiteRook => ('R.svg', whiteColor),
-      Piece.whiteKnight => ('N.svg', whiteColor),
-      Piece.whiteBishop => ('B.svg', whiteColor),
-      Piece.whiteQueen => ('Q.svg', whiteColor),
-      Piece.whiteKing => ('K.svg', whiteColor),
+      .blackPawn => ('P.svg', blackColor),
+      .blackRook => ('R.svg', blackColor),
+      .blackKnight => ('N.svg', blackColor),
+      .blackBishop => ('B.svg', blackColor),
+      .blackQueen => ('Q.svg', blackColor),
+      .blackKing => ('K.svg', blackColor),
+      .whitePawn => ('P.svg', whiteColor),
+      .whiteRook => ('R.svg', whiteColor),
+      .whiteKnight => ('N.svg', whiteColor),
+      .whiteBishop => ('B.svg', whiteColor),
+      .whiteQueen => ('Q.svg', whiteColor),
+      .whiteKing => ('K.svg', whiteColor),
     };
 
     return SizedBox(
@@ -39,7 +39,7 @@ class PieceIcon extends StatelessWidget {
       width: size,
       child: SvgPicture.asset(
         'assets/svg/${fileNameAndColor.$1}',
-        colorFilter: ColorFilter.mode(fileNameAndColor.$2, BlendMode.srcIn),
+        colorFilter: ColorFilter.mode(fileNameAndColor.$2, .srcIn),
       ),
     );
   }

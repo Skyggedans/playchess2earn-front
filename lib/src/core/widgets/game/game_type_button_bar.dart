@@ -11,16 +11,16 @@ class GameVariantButtonBar extends StatelessWidget {
 
   final void Function(GameVariant gameVariant) onChanged;
 
-  static const _gameVariants = [
-    GameVariant.classic,
-    GameVariant.crazyHouse,
-    GameVariant.chess960,
-    GameVariant.kingOfTheHill,
-    GameVariant.threeCheck,
-    GameVariant.antiChess,
-    GameVariant.atomic,
-    GameVariant.horde,
-    GameVariant.racingKings,
+  static const List<GameVariant> _gameVariants = [
+    .classic,
+    .crazyHouse,
+    .chess960,
+    .kingOfTheHill,
+    .threeCheck,
+    .antiChess,
+    .atomic,
+    .horde,
+    .racingKings,
   ];
 
   @override
@@ -45,7 +45,7 @@ class GameVariantButtonBar extends StatelessWidget {
                 height: 70,
                 child: Center(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: .center,
                     children: [
                       GameVariantIcon(variant: gameVariant),
                       DefaultTextStyle(

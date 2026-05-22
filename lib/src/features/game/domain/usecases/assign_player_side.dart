@@ -15,9 +15,9 @@ class AssignPlayerSideUseCase {
 
     if (!players.contains(authUser.nickname)) return gameState;
 
-    final ownSide = gameState.blackPlayerNickname == authUser.nickname
-        ? GameSide.black
-        : GameSide.white;
+    final GameSide ownSide = gameState.blackPlayerNickname == authUser.nickname
+        ? .black
+        : .white;
 
     return gameState.copyWith(isSpectator: false, ownSide: ownSide);
   }

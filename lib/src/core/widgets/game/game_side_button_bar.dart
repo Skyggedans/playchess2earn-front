@@ -4,11 +4,7 @@ import 'package:playchess2earn/src/core/widgets/icons/game_side_icon.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side_selection.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 
-const _gameSides = [
-  GameSideSelection.white,
-  GameSideSelection.random,
-  GameSideSelection.black,
-];
+const List<GameSideSelection> _gameSides = [.white, .random, .black];
 
 class GameSideButtonBar extends StatelessWidget {
   const GameSideButtonBar({

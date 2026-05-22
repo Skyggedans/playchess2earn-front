@@ -14,7 +14,7 @@ class PopUpMenu<I> extends HookWidget {
     this.customButton,
     this.rememberSelection = false,
     this.dropdownWidth,
-    this.dropdownDirection = DropdownDirection.textDirection,
+    this.dropdownDirection = .textDirection,
   });
 
   final Widget? customButton;

@@ -10,7 +10,7 @@ class MainMenu extends ConsumerWidget {
     return SizedBox(
       height: 40,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           TextButton(onPressed: () {}, child: Text(context.l10n.mainMenu_play)),
           const SizedBox(width: 50),

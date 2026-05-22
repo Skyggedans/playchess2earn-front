@@ -7,7 +7,6 @@ import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:playchess2earn/src/core/widgets/game/game_side_button_bar.dart';
 import 'package:playchess2earn/src/core/widgets/icons/game_speed_icon.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_speed.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 
@@ -30,7 +29,7 @@ class OpponentRatingSection extends ConsumerWidget {
       color: context.appColors.primarySwatch.shade700,
       padding: const EdgeInsets.all(20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Text(
             context.l10n.opponentRatingCard_title,
@@ -92,7 +91,7 @@ class _RatingRangeSlider extends HookWidget {
       label: FractionalTranslation(
         translation: rtl ? const Offset(0.5, 0) : const Offset(-0.5, 0),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: rtl ? children.reversed.toList() : children,
         ),
       ),
@@ -119,7 +118,7 @@ class _RatingRangeSlider extends HookWidget {
 
     final handler = FlutterSliderHandler(
       child: Container(height: 44, width: 2, color: context.backgroundColor),
-      decoration: const BoxDecoration(shape: BoxShape.rectangle),
+      decoration: const BoxDecoration(shape: .rectangle),
     );
 
     const handlerAnimation = FlutterSliderHandlerAnimation(
@@ -206,7 +205,7 @@ class _RatingRangeSlider extends HookWidget {
                 height: 34,
                 width: 50,
                 color: context.appColors.primarySwatch.shade900,
-                child: const GameSpeedIcon(speed: GameSpeed.blitz),
+                child: const GameSpeedIcon(speed: .blitz),
               ),
               const Text('you'),
             ],

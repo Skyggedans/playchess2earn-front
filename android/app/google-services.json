@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "46428390551",
     "project_id": "playchess2earn-7c5da",
-    "storage_bucket": "playchess2earn-7c5da.appspot.com"
+    "storage_bucket": "playchess2earn-7c5da.firebasestorage.app"
   },
   "client": [
     {
@@ -13,14 +13,6 @@
         }
       },
       "oauth_client": [
-        {
-          "client_id": "46428390551-42915u665k83ln0mknu9730ojafalsrr.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.playchess2earn",
-            "certificate_hash": "95bab7442770fbc0cdc8cab5d036a622dae1b626"
-          }
-        },
         {
           "client_id": "46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com",
           "client_type": 1,

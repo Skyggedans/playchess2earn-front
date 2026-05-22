@@ -27,7 +27,7 @@ class BetAndStartGameSection extends HookConsumerWidget {
       color: context.appColors.primarySwatch.shade800,
       padding: const EdgeInsets.all(20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           Row(
             children: [

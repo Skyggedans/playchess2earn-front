@@ -74,71 +74,51 @@ abstract class StompGameInteractionModel with _$StompGameInteractionModel {
   const StompGameInteractionModel._();
 
   factory StompGameInteractionModel.declineDraw() =>
-      const StompGameInteractionModel(
-        action: GameInteractionModelAction.CANCEL,
-        interaction: GameInteractionModelInteraction.DRAW,
-      );
+      const StompGameInteractionModel(action: .CANCEL, interaction: .DRAW);
 
   factory StompGameInteractionModel.cancelGame() =>
       const StompGameInteractionModel(
-        action: GameInteractionModelAction.CONFIRM,
-        interaction: GameInteractionModelInteraction.CANCEL_GAME,
+        action: .CONFIRM,
+        interaction: .CANCEL_GAME,
       );
 
   factory StompGameInteractionModel.declineRematch() =>
-      const StompGameInteractionModel(
-        action: GameInteractionModelAction.CANCEL,
-        interaction: GameInteractionModelInteraction.REMATCH,
-      );
+      const StompGameInteractionModel(action: .CANCEL, interaction: .REMATCH);
 
   factory StompGameInteractionModel.declineRevertMove() =>
       const StompGameInteractionModel(
-        action: GameInteractionModelAction.CANCEL,
-        interaction: GameInteractionModelInteraction.REVERT_MOVE,
+        action: .CANCEL,
+        interaction: .REVERT_MOVE,
       );
 
   factory StompGameInteractionModel.acceptDraw() =>
-      const StompGameInteractionModel(
-        action: GameInteractionModelAction.CONFIRM,
-        interaction: GameInteractionModelInteraction.DRAW,
-      );
+      const StompGameInteractionModel(action: .CONFIRM, interaction: .DRAW);
 
   factory StompGameInteractionModel.acceptRematch() =>
-      const StompGameInteractionModel(
-        action: GameInteractionModelAction.CONFIRM,
-        interaction: GameInteractionModelInteraction.REMATCH,
-      );
+      const StompGameInteractionModel(action: .CONFIRM, interaction: .REMATCH);
 
   factory StompGameInteractionModel.acceptRevertMove() =>
       const StompGameInteractionModel(
-        action: GameInteractionModelAction.CONFIRM,
-        interaction: GameInteractionModelInteraction.REVERT_MOVE,
+        action: .CONFIRM,
+        interaction: .REVERT_MOVE,
       );
 
   factory StompGameInteractionModel.fromJson(Map<String, dynamic> json) =>
       _$StompGameInteractionModelFromJson(json);
 
-  factory StompGameInteractionModel.giveUp() => const StompGameInteractionModel(
-    action: GameInteractionModelAction.OFFER,
-    interaction: GameInteractionModelInteraction.GIVE_UP,
-  );
+  factory StompGameInteractionModel.giveUp() =>
+      const StompGameInteractionModel(action: .OFFER, interaction: .GIVE_UP);
 
   factory StompGameInteractionModel.offerDraw() =>
-      const StompGameInteractionModel(
-        action: GameInteractionModelAction.OFFER,
-        interaction: GameInteractionModelInteraction.DRAW,
-      );
+      const StompGameInteractionModel(action: .OFFER, interaction: .DRAW);
 
   factory StompGameInteractionModel.offerRematch() =>
-      const StompGameInteractionModel(
-        action: GameInteractionModelAction.OFFER,
-        interaction: GameInteractionModelInteraction.REMATCH,
-      );
+      const StompGameInteractionModel(action: .OFFER, interaction: .REMATCH);
 
   factory StompGameInteractionModel.offerRevertMove() =>
       const StompGameInteractionModel(
-        action: GameInteractionModelAction.OFFER,
-        interaction: GameInteractionModelInteraction.REVERT_MOVE,
+        action: .OFFER,
+        interaction: .REVERT_MOVE,
       );
 }
 

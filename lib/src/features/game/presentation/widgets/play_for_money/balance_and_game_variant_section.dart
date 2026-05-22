@@ -40,7 +40,7 @@ class BalanceAndGameVariantSection extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: .start,
                             children: [
                               Text(
                                 context.l10n.balanceCard_yourBalance,
@@ -61,7 +61,7 @@ class BalanceAndGameVariantSection extends StatelessWidget {
                     color: context.appColors.primarySwatch.shade700,
                     padding: const EdgeInsets.fromLTRB(15, 10, 15, 10),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: .spaceBetween,
                       children: [
                         Flexible(
                           flex: 8,

@@ -18,29 +18,29 @@ class PlayerCard extends StatelessWidget {
     required this.gameSide,
   });
 
-  static const _maybeCapturedPieces = {
-    GameSide.black: [
-      Piece.whitePawn,
-      Piece.whiteRook,
-      Piece.whiteKnight,
-      Piece.whiteBishop,
-      Piece.whiteQueen,
-      Piece.whiteKing,
+  static const Map<GameSide, List<Piece>> _maybeCapturedPieces = {
+    .black: [
+      .whitePawn,
+      .whiteRook,
+      .whiteKnight,
+      .whiteBishop,
+      .whiteQueen,
+      .whiteKing,
     ],
-    GameSide.white: [
-      Piece.blackPawn,
-      Piece.blackRook,
-      Piece.blackKnight,
-      Piece.blackBishop,
-      Piece.blackQueen,
-      Piece.blackKing,
+    .white: [
+      .blackPawn,
+      .blackRook,
+      .blackKnight,
+      .blackBishop,
+      .blackQueen,
+      .blackKing,
     ],
   };
 
   final GameSide gameSide;
   final GameState gameState;
 
-  User? get player => gameSide == GameSide.black
+  User? get player => gameSide == .black
       ? gameState.lobbyGame?.blackPlayer
       : gameState.lobbyGame?.whitePlayer;
 
@@ -51,7 +51,7 @@ class PlayerCard extends StatelessWidget {
 
           return List.filled(
             piecesOfType,
-            piece == Piece.blackPawn || piece == Piece.whitePawn
+            piece == .blackPawn || piece == .whitePawn
                 ? SizedBox(
                     width: 6,
                     height: 16,
@@ -70,8 +70,8 @@ class PlayerCard extends StatelessWidget {
     return SizedBox(
       height: 16,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: .min,
+        mainAxisAlignment: .center,
         children: children,
       ),
     );
@@ -96,16 +96,16 @@ class PlayerCard extends StatelessWidget {
 
   Widget _buildPlayerSideAndNickname(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         Container(
           height: 10,
           width: 10,
           decoration: BoxDecoration(
-            color: gameSide == GameSide.black
+            color: gameSide == .black
                 ? context.appColors.blackPieceColor
                 : context.appColors.whitePieceColor,
-            shape: BoxShape.circle,
+            shape: .circle,
           ),
         ),
         const Spacer6(),
@@ -132,7 +132,7 @@ class PlayerCard extends StatelessWidget {
     return SizedBox(
       width: 150,
       child: Card(
-        color: gameSide == GameSide.black
+        color: gameSide == .black
             ? context.appColors.backgroundSwatch.shade900
             : context.appColors.backgroundSwatch.shade700,
         child: Padding(
@@ -140,8 +140,8 @@ class PlayerCard extends StatelessWidget {
           child: player == null
               ? const _WaitingForPlayer()
               : Column(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: .max,
+                  mainAxisAlignment: .center,
                   children: [
                     _buildPlayerAvatarWithRating(context),
                     const Spacer8(),
@@ -162,9 +162,9 @@ class _WaitingForPlayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.max,
+      crossAxisAlignment: .center,
+      mainAxisAlignment: .center,
+      mainAxisSize: .max,
       children: [
         SizedBox.fromSize(
           size: const Size.square(25),
@@ -173,7 +173,7 @@ class _WaitingForPlayer extends StatelessWidget {
         const Spacer8(),
         Text(
           context.l10n.playerTimer_waitingForOpponent,
-          textAlign: TextAlign.center,
+          textAlign: .center,
           style: context.bodySmallTextStyle,
         ),
       ],

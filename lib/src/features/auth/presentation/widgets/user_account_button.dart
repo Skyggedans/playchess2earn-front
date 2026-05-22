@@ -1,4 +1,3 @@
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/core/widgets/common/popup_menu.dart';
@@ -13,7 +12,7 @@ class UserAccountButton extends ConsumerWidget {
 
   String _getLabelForItem(BuildContext context, _UserMenuItem item) =>
       switch (item) {
-        _UserMenuItem.signOut => context.l10n.mainMenu_signOut,
+        .signOut => context.l10n.mainMenu_signOut,
       };
 
   @override
@@ -24,7 +23,7 @@ class UserAccountButton extends ConsumerWidget {
       data: (authUser) => authUser != null
           ? PopUpMenu(
               customButton: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   const UserAvatar(),
                   const Spacer6(),
@@ -38,11 +37,11 @@ class UserAccountButton extends ConsumerWidget {
                   style: const TextStyle(fontSize: 14),
                 );
               },
-              dropdownDirection: DropdownDirection.left,
+              dropdownDirection: .left,
               dropdownWidth: 150,
               onItemSelected: (item) async {
                 switch (item) {
-                  case _UserMenuItem.signOut:
+                  case .signOut:
                     {
                       await ref.read(authControllerProvider.notifier).signOut();
                     }

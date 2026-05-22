@@ -5,7 +5,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
@@ -21,7 +20,7 @@ class PlayerTimeCard extends HookConsumerWidget {
   final GameSide gameSide;
 
   Duration _getTimeFromGameState(GameState gameState) {
-    return gameSide == GameSide.black
+    return gameSide == .black
         ? gameState.blackPlayerTime
         : gameState.whitePlayerTime;
   }
@@ -33,7 +32,7 @@ class PlayerTimeCard extends HookConsumerWidget {
     return SizedBox(
       width: 130,
       child: Card(
-        color: gameSide == GameSide.black
+        color: gameSide == .black
             ? context.appColors.backgroundSwatch.shade900
             : context.appColors.backgroundSwatch.shade700,
         child: Padding(
@@ -44,7 +43,7 @@ class PlayerTimeCard extends HookConsumerWidget {
                 final time = _getTimeFromGameState(gameState);
                 final since = gameState.timersUpdatedAt ?? DateTime.now();
                 final isActive =
-                    gameState.status == GameStatus.inProgress &&
+                    gameState.status == .inProgress &&
                     gameSide == gameState.currentSide;
 
                 return _GameTimer(time: time, since: since, isActive: isActive);
@@ -103,7 +102,7 @@ class _GameTimer extends HookWidget {
         color: isActive ? Colors.white : context.colorSchemePrimary,
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           if (time.inHours > 0) ...[Text(hh), colon],
           Text(mm),

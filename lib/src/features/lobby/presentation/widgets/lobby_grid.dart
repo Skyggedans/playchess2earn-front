@@ -17,7 +17,6 @@ import 'package:playchess2earn/src/core/widgets/icons/game_time_limit_icon.dart'
 import 'package:playchess2earn/src/core/widgets/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/controllers/lobby.dart';
@@ -37,7 +36,7 @@ class LobbyGrid extends ConsumerWidget {
       child: DefaultTextStyle(
         style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             const _NavigationBar(),
             SizedBox(
@@ -138,12 +137,12 @@ class _NavigationBar extends HookConsumerWidget {
 
   String _getLabelForSorting(BuildContext context, LobbySorting sorting) =>
       switch (sorting) {
-        LobbySorting.creator => context.l10n.lobbyGrid_playerColumn,
-        LobbySorting.reputation => context.l10n.lobbyGrid_reputationColumn,
-        LobbySorting.awaiting => context.l10n.lobbyGrid_awaitingColumn,
-        LobbySorting.type => context.l10n.lobbyGrid_modeColumn,
-        LobbySorting.recordable => context.l10n.lobbyGrid_recordableColumn,
-        LobbySorting.bet => context.l10n.lobbyGrid_betColumn,
+        .creator => context.l10n.lobbyGrid_playerColumn,
+        .reputation => context.l10n.lobbyGrid_reputationColumn,
+        .awaiting => context.l10n.lobbyGrid_awaitingColumn,
+        .type => context.l10n.lobbyGrid_modeColumn,
+        .recordable => context.l10n.lobbyGrid_recordableColumn,
+        .bet => context.l10n.lobbyGrid_betColumn,
       };
 }
 
@@ -157,12 +156,12 @@ class _SortingMenu extends HookWidget {
 
   String _getLabelForVariant(BuildContext context, LobbySorting sorting) =>
       switch (sorting) {
-        LobbySorting.creator => context.l10n.lobbyGrid_playerColumn,
-        LobbySorting.reputation => context.l10n.lobbyGrid_reputationColumn,
-        LobbySorting.awaiting => context.l10n.lobbyGrid_awaitingColumn,
-        LobbySorting.type => context.l10n.lobbyGrid_modeColumn,
-        LobbySorting.recordable => context.l10n.lobbyGrid_recordableColumn,
-        LobbySorting.bet => context.l10n.lobbyGrid_betColumn,
+        .creator => context.l10n.lobbyGrid_playerColumn,
+        .reputation => context.l10n.lobbyGrid_reputationColumn,
+        .awaiting => context.l10n.lobbyGrid_awaitingColumn,
+        .type => context.l10n.lobbyGrid_modeColumn,
+        .recordable => context.l10n.lobbyGrid_recordableColumn,
+        .bet => context.l10n.lobbyGrid_betColumn,
       };
 
   @override
@@ -301,29 +300,29 @@ class _Table extends StatelessWidget {
           const DataColumn2(label: SizedBox.shrink(), fixedWidth: 40),
           DataColumn2(
             label: _ColumnTitle(context.l10n.lobbyGrid_playerColumn),
-            size: ColumnSize.L,
+            size: .L,
           ),
           DataColumn2(
             label: _ColumnTitle(context.l10n.lobbyGrid_reputationColumn),
-            size: ColumnSize.S,
+            size: .S,
           ),
           DataColumn2(
             label: _ColumnTitle(context.l10n.lobbyGrid_awaitingColumn),
-            size: ColumnSize.S,
+            size: .S,
           ),
           DataColumn2(
             label: _ColumnTitle(context.l10n.lobbyGrid_modeColumn),
-            size: ColumnSize.S,
+            size: .S,
           ),
           DataColumn2(
             label: _ColumnTitle(context.l10n.lobbyGrid_recordableColumn),
-            size: ColumnSize.S,
+            size: .S,
           ),
           DataColumn2(
             label: Center(
               child: _ColumnTitle(context.l10n.lobbyGrid_actionsColumn),
             ),
-            size: ColumnSize.S,
+            size: .S,
           ),
         ],
       ),
@@ -499,12 +498,12 @@ class _TypeAndTime extends StatelessWidget {
     return IconTheme(
       data: context.iconTheme.copyWith(color: Colors.white),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           GameVariantIcon(variant: game.variant, size: 14, color: Colors.white),
           const Spacer6(),
           GameTimeLimitIcon(timeLimit: game.timeLimit),
-          if (game.timeLimit == GameTimeLimit.limited)
+          if (game.timeLimit == .limited)
             GameTimesShort(time: game.time, timeIncrement: game.timeIncrement),
         ],
       ),
@@ -531,7 +530,7 @@ class _RecordingMode extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(4),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           Icon(isEnabled ? Boxicons.bx_camera : Boxicons.bx_camera_off),
           const Spacer6(),

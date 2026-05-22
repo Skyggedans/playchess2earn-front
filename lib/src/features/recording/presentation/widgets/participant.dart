@@ -34,7 +34,7 @@ abstract class ParticipantWidget extends StatefulWidget {
   abstract final bool showStatsLayer;
   final VideoQuality quality;
 
-  const ParticipantWidget({this.quality = VideoQuality.MEDIUM, super.key});
+  const ParticipantWidget({this.quality = .MEDIUM, super.key});
 }
 
 class LocalParticipantWidget extends ParticipantWidget {
@@ -82,7 +82,7 @@ abstract class _ParticipantWidgetState<T extends ParticipantWidget>
   AudioTrack? get activeAudioTrack;
   TrackPublication? get videoPublication;
   TrackPublication? get audioPublication;
-  bool get isScreenShare => widget.type == ParticipantTrackType.kScreenShare;
+  bool get isScreenShare => widget.type == .kScreenShare;
   EventsListener<ParticipantEvent>? _listener;
 
   @override
@@ -136,7 +136,7 @@ abstract class _ParticipantWidgetState<T extends ParticipantWidget>
           onTap: () => setState(() => _visible = !_visible),
           child: activeVideoTrack != null && !activeVideoTrack!.muted
               ? VideoTrackRenderer(
-                  renderMode: VideoRenderMode.auto,
+                  renderMode: .auto,
                   activeVideoTrack!,
                   // fit: RTCVideoViewObjectFit.RTCVideoViewObjectFitContain,
                 )
@@ -152,8 +152,8 @@ abstract class _ParticipantWidgetState<T extends ParticipantWidget>
         Align(
           alignment: Alignment.bottomCenter,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
             children: [
               ...extraWidgets(isScreenShare),
               ParticipantInfoWidget(
@@ -223,8 +223,8 @@ class _RemoteParticipantWidgetState
   @override
   List<Widget> extraWidgets(bool isScreenShare) => [
     Row(
-      mainAxisSize: MainAxisSize.max,
-      mainAxisAlignment: MainAxisAlignment.end,
+      mainAxisSize: .max,
+      mainAxisAlignment: .end,
       children: [
         // Menu for RemoteTrackPublication<RemoteAudioTrack>
         if (audioPublication != null)
@@ -266,10 +266,10 @@ class RemoteTrackPublicationMenuWidget extends StatelessWidget {
       tooltip: 'Subscribe menu',
       icon: Icon(
         icon,
-        color: {
-          TrackSubscriptionState.notAllowed: Colors.red,
-          TrackSubscriptionState.unsubscribed: Colors.grey,
-          TrackSubscriptionState.subscribed: Colors.green,
+        color: const <TrackSubscriptionState, Color>{
+          .notAllowed: Colors.red,
+          .unsubscribed: Colors.grey,
+          .subscribed: Colors.green,
         }[pub.subscriptionState],
       ),
       onSelected: (value) => value(),
@@ -340,15 +340,15 @@ class RemoteTrackQualityMenuWidget extends StatelessWidget {
       itemBuilder: (BuildContext context) => <PopupMenuEntry<Function>>[
         PopupMenuItem(
           child: const Text('HIGH'),
-          value: () => pub.setVideoQuality(VideoQuality.HIGH),
+          value: () => pub.setVideoQuality(.HIGH),
         ),
         PopupMenuItem(
           child: const Text('MEDIUM'),
-          value: () => pub.setVideoQuality(VideoQuality.MEDIUM),
+          value: () => pub.setVideoQuality(.MEDIUM),
         ),
         PopupMenuItem(
           child: const Text('LOW'),
-          value: () => pub.setVideoQuality(VideoQuality.LOW),
+          value: () => pub.setVideoQuality(.LOW),
         ),
       ],
     ),

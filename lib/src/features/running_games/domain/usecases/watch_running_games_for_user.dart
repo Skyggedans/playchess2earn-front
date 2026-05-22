@@ -14,9 +14,9 @@ class WatchRunningGamesForUserUseCase {
   Stream<IList<GameState>> call(User user) {
     return _runningGamesRepository.watch(user.id).map((runningGames) {
       return runningGames.map((gameState) {
-        final ownSide = gameState.blackPlayerNickname == user.nickname
-            ? GameSide.black
-            : GameSide.white;
+        final GameSide ownSide = gameState.blackPlayerNickname == user.nickname
+            ? .black
+            : .white;
 
         return gameState.copyWith(ownSide: ownSide);
       }).toIList();

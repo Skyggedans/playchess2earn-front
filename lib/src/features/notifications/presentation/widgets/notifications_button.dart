@@ -20,9 +20,9 @@ class NotificationsButton extends HookConsumerWidget {
       data: (authUser) {
         return authUser != null
             ? FlexibleDropdown(
-                animationType: AnimationType.scaleY,
+                animationType: .scaleY,
                 animationAlignment: Alignment.topRight,
-                barrierShape: BarrierShape.headerTrans,
+                barrierShape: .headerTrans,
                 duration: const Duration(milliseconds: 200),
                 overlayChild: NotificationsCard(userId: authUser.id),
                 child: IgnorePointer(
@@ -38,7 +38,7 @@ class NotificationsButton extends HookConsumerWidget {
                       borderRadius: BorderRadius.circular(2),
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 2),
-                      shape: BadgeShape.square,
+                      shape: .square,
                     ),
                     ignorePointer: true,
                     onTap: () {},

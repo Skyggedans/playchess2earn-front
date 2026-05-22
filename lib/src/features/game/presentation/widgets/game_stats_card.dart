@@ -23,8 +23,8 @@ class GameStatsCard extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: gameStateAsync.maybeWhen(
           data: (gameState) => Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: .spaceBetween,
+            crossAxisAlignment: .center,
             children: [
               _buildBet(context, gameState),
               _buildViewers(context, gameState),
@@ -39,8 +39,8 @@ class GameStatsCard extends ConsumerWidget {
 
   Widget _buildBet(BuildContext context, GameState gameState) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
       children: [
         Row(
           children: [
@@ -62,8 +62,8 @@ class GameStatsCard extends ConsumerWidget {
 
   Widget _buildViewers(BuildContext context, GameState gameState) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
       children: [
         Row(
           children: [
@@ -85,8 +85,8 @@ class GameStatsCard extends ConsumerWidget {
 
   Widget _buildBets(BuildContext context, GameState gameState) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
       children: [
         Row(
           children: [

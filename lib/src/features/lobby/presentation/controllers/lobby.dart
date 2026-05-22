@@ -1,10 +1,8 @@
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/core/router/providers/router.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
-import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -50,7 +48,7 @@ class LobbyController extends _$LobbyController {
     }
 
     state = _lobbyRepo.getGames(
-      status: LobbyStatus.waiting,
+      status: .waiting,
       pageNumber: 0,
       pageSize: pageSize,
       sorting: previousState.page.sorting,
@@ -65,7 +63,7 @@ class LobbyController extends _$LobbyController {
     }
 
     state = _lobbyRepo.getGames(
-      status: LobbyStatus.waiting,
+      status: .waiting,
       pageNumber: previousState.page.totalPages - 1,
       pageSize: pageSize,
       sorting: previousState.page.sorting,
@@ -80,7 +78,7 @@ class LobbyController extends _$LobbyController {
     }
 
     state = _lobbyRepo.getGames(
-      status: LobbyStatus.waiting,
+      status: .waiting,
       pageNumber: previousState.page.number + 1,
       pageSize: pageSize,
       sorting: previousState.page.sorting,
@@ -95,7 +93,7 @@ class LobbyController extends _$LobbyController {
     }
 
     state = _lobbyRepo.getGames(
-      status: LobbyStatus.waiting,
+      status: .waiting,
       pageNumber: previousState.page.number - 1,
       pageSize: pageSize,
       sorting: previousState.page.sorting,
@@ -106,7 +104,7 @@ class LobbyController extends _$LobbyController {
     final previousState = await state;
 
     state = _lobbyRepo.getGames(
-      status: LobbyStatus.waiting,
+      status: .waiting,
       pageNumber: previousState.page.number,
       pageSize: pageSize,
       sorting: sorting,
@@ -118,7 +116,7 @@ class LobbyController extends _$LobbyController {
     ref.watch(lobbyRepositoryProvider);
 
     return await _lobbyRepo.getGames(
-      status: LobbyStatus.waiting,
+      status: .waiting,
       pageNumber: 0,
       pageSize: pageSize,
     );

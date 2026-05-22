@@ -8,7 +8,6 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
 
@@ -32,35 +31,35 @@ class RawBoard extends HookConsumerWidget {
   onMove;
 
   cg.PlayerSide _getPlayerSide(GameState gameState) {
-    if ([
-      GameStatus.aborted,
-      GameStatus.drawn,
-      GameStatus.finished,
-      GameStatus.givenUp,
-      GameStatus.timedOut,
-      GameStatus.waitingForOpponent,
+    if (const <GameStatus>[
+      .aborted,
+      .drawn,
+      .finished,
+      .givenUp,
+      .timedOut,
+      .waitingForOpponent,
     ].contains(gameState.status)) {
-      return cg.PlayerSide.none;
+      return .none;
     }
 
     return switch (gameState.ownSide) {
-      GameSide.black => cg.PlayerSide.black,
-      GameSide.white => cg.PlayerSide.white,
-      null => cg.PlayerSide.none,
+      .black => .black,
+      .white => .white,
+      null => .none,
     };
   }
 
   dc.Side _getOrientation(GameState gameState) => switch (gameState.ownSide) {
-    GameSide.black => dc.Side.black,
-    GameSide.white => dc.Side.white,
-    null => dc.Side.white,
+    .black => .black,
+    .white => .white,
+    null => .white,
   };
 
   dc.Side _getSideToMove(GameState gameState) =>
       switch (gameState.currentSide) {
-        GameSide.black => dc.Side.black,
-        GameSide.white => dc.Side.white,
-        null => dc.Side.white,
+        .black => .black,
+        .white => .white,
+        null => .white,
       };
 
   dc.NormalMove? _getLastMove(GameState gameState) =>
@@ -82,26 +81,26 @@ class RawBoard extends HookConsumerWidget {
 
   bool _isPromotionMove(dc.NormalMove move, dc.Side sideToMove) =>
       switch (sideToMove) {
-        dc.Side.white =>
+        .white =>
           move.from.rank == dc.Rank.seventh && move.to.rank == dc.Rank.eighth,
-        dc.Side.black =>
+        .black =>
           move.from.rank == dc.Rank.second && move.to.rank == dc.Rank.first,
       };
 
   Piece? _getPromotionPiece(dc.Role role, GameState gameState) =>
-      gameState.ownSide == GameSide.black
+      gameState.ownSide == .black
       ? switch (role) {
-          dc.Role.knight => Piece.blackKnight,
-          dc.Role.queen => Piece.blackQueen,
-          dc.Role.rook => Piece.blackRook,
-          dc.Role.bishop => Piece.blackBishop,
+          .knight => .blackKnight,
+          .queen => .blackQueen,
+          .rook => .blackRook,
+          .bishop => .blackBishop,
           _ => null,
         }
       : switch (role) {
-          dc.Role.knight => Piece.whiteKnight,
-          dc.Role.queen => Piece.whiteQueen,
-          dc.Role.rook => Piece.whiteRook,
-          dc.Role.bishop => Piece.whiteBishop,
+          .knight => .whiteKnight,
+          .queen => .whiteQueen,
+          .rook => .whiteRook,
+          .bishop => .whiteBishop,
           _ => null,
         };
 

@@ -1,13 +1,9 @@
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 
 class MergeGameStateUpdateUseCase {
   const MergeGameStateUpdateUseCase();
 
-  GameState call({
-    required GameState previous,
-    required GameState incoming,
-  }) {
+  GameState call({required GameState previous, required GameState incoming}) {
     var merged = previous.copyWith(
       bets: incoming.bets,
       currentSide: incoming.currentSide,
@@ -22,8 +18,8 @@ class MergeGameStateUpdateUseCase {
       winnerSide: incoming.winnerSide,
     );
 
-    if (previous.status == GameStatus.waitingForOpponent &&
-        incoming.status != GameStatus.waitingForOpponent) {
+    if (previous.status == .waitingForOpponent &&
+        incoming.status != .waitingForOpponent) {
       merged = merged.copyWith(
         blackPlayerNickname: incoming.blackPlayerNickname,
         lobbyGame: incoming.lobbyGame,

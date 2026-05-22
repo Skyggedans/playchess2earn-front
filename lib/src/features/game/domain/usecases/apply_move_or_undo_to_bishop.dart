@@ -1,7 +1,6 @@
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 
 class ApplyMoveOrUndoToBishopUseCase {
   const ApplyMoveOrUndoToBishopUseCase();
@@ -11,7 +10,7 @@ class ApplyMoveOrUndoToBishopUseCase {
     required GameState incoming,
     required GameState previous,
   }) {
-    if (incoming.status == GameStatus.moveReverted &&
+    if (incoming.status == .moveReverted &&
         previous.lastMove != null &&
         previous.lastMove!.uci != incoming.lastMove?.uci &&
         bishopGame.canUndo) {

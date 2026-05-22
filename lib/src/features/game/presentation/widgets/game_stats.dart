@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 
 class GameStats extends ConsumerWidget {
@@ -22,31 +20,25 @@ class GameStats extends ConsumerWidget {
           final gameTimeLimit = gameState.lobbyGame!.timeLimit;
 
           return Row(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: .max,
+            mainAxisAlignment: .center,
+            crossAxisAlignment: .stretch,
             children: [
               if (screenWidth >= 1100)
                 Flexible(
                   flex: 1,
                   child: GameInfoCard(game: gameState.lobbyGame!),
                 ),
-              gameTimeLimit == GameTimeLimit.limited
-                  ? PlayerTimeCard(gameId: gameId, gameSide: GameSide.white)
-                  : PlayerTurnCard(gameId: gameId, gameSide: GameSide.white),
+              gameTimeLimit == .limited
+                  ? PlayerTimeCard(gameId: gameId, gameSide: .white)
+                  : PlayerTurnCard(gameId: gameId, gameSide: .white),
               Stack(
                 children: [
                   Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: .min,
                     children: [
-                      PlayerCard(
-                        gameState: gameState,
-                        gameSide: GameSide.white,
-                      ),
-                      PlayerCard(
-                        gameState: gameState,
-                        gameSide: GameSide.black,
-                      ),
+                      PlayerCard(gameState: gameState, gameSide: .white),
+                      PlayerCard(gameState: gameState, gameSide: .black),
                     ],
                   ),
                   Positioned.fill(
@@ -54,9 +46,9 @@ class GameStats extends ConsumerWidget {
                   ),
                 ],
               ),
-              gameTimeLimit == GameTimeLimit.limited
-                  ? PlayerTimeCard(gameId: gameId, gameSide: GameSide.black)
-                  : PlayerTurnCard(gameId: gameId, gameSide: GameSide.black),
+              gameTimeLimit == .limited
+                  ? PlayerTimeCard(gameId: gameId, gameSide: .black)
+                  : PlayerTurnCard(gameId: gameId, gameSide: .black),
               if (screenWidth >= 1100)
                 Flexible(flex: 1, child: GameStatsCard(gameId: gameId)),
             ],

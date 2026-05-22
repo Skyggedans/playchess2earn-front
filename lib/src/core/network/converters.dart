@@ -112,165 +112,163 @@ double moneyToDouble(Money source) => source.amount.toDecimal().toDouble();
 ChatMessageType chatMessageModelTypeToChatMessageType(
   ChatMessageModelType source,
 ) => switch (source) {
-  ChatMessageModelType.IN_GAME => ChatMessageType.inGame,
-  ChatMessageModelType.PRIVATE => ChatMessageType.private,
-  ChatMessageModelType.SYSTEM => ChatMessageType.system,
+  .IN_GAME => .inGame,
+  .PRIVATE => .private,
+  .SYSTEM => .system,
 };
 
 ChatMessageModelType chatMessageTypeToChatMessageModelType(
   ChatMessageType source,
 ) => switch (source) {
-  ChatMessageType.inGame => ChatMessageModelType.IN_GAME,
-  ChatMessageType.private => ChatMessageModelType.PRIVATE,
-  ChatMessageType.system => ChatMessageModelType.SYSTEM,
+  .inGame => .IN_GAME,
+  .private => .PRIVATE,
+  .system => .SYSTEM,
 };
 
 GameSideSelection gameModelColorToGameSide(GameModelSide source) =>
     switch (source) {
-      GameModelSide.BLACK => GameSideSelection.black,
-      GameModelSide.WHITE => GameSideSelection.white,
-      GameModelSide.RANDOM => GameSideSelection.random,
+      .BLACK => .black,
+      .WHITE => .white,
+      .RANDOM => .random,
     };
 
 GameModelSide gameSideToGameModelColor(GameSideSelection source) =>
     switch (source) {
-      GameSideSelection.black => GameModelSide.BLACK,
-      GameSideSelection.white => GameModelSide.WHITE,
-      GameSideSelection.random => GameModelSide.RANDOM,
+      .black => .BLACK,
+      .white => .WHITE,
+      .random => .RANDOM,
     };
 
 GameType gameModelTypeToGameType(GameModelType source) => switch (source) {
-  GameModelType.CHALLENGE => GameType.challenge,
-  GameModelType.PUBLIC => GameType.public,
+  .CHALLENGE => .challenge,
+  .PUBLIC => .public,
 };
 
 GameModelType gameTypeToGameModelType(GameType source) => switch (source) {
-  GameType.challenge => GameModelType.CHALLENGE,
-  GameType.public => GameModelType.PUBLIC,
+  .challenge => .CHALLENGE,
+  .public => .PUBLIC,
 };
 
 GameVariant gameModelModeToGameVariant(GameModelVariant source) =>
     switch (source) {
-      GameModelVariant.ANTICHESS => GameVariant.antiChess,
-      GameModelVariant.ATOMIC => GameVariant.atomic,
-      GameModelVariant.CLASSIC => GameVariant.classic,
-      GameModelVariant.CRAZY_HOUSE => GameVariant.crazyHouse,
-      GameModelVariant.CHESS_960 => GameVariant.chess960,
-      GameModelVariant.HORDE => GameVariant.horde,
-      GameModelVariant.KING_OF_HILL => GameVariant.kingOfTheHill,
-      GameModelVariant.RACING_KINGS => GameVariant.racingKings,
-      GameModelVariant.THREE_CHECK => GameVariant.threeCheck,
+      .ANTICHESS => .antiChess,
+      .ATOMIC => .atomic,
+      .CLASSIC => .classic,
+      .CRAZY_HOUSE => .crazyHouse,
+      .CHESS_960 => .chess960,
+      .HORDE => .horde,
+      .KING_OF_HILL => .kingOfTheHill,
+      .RACING_KINGS => .racingKings,
+      .THREE_CHECK => .threeCheck,
     };
 
 GameModelVariant gameVariantToGameModelMode(GameVariant source) =>
     switch (source) {
-      GameVariant.antiChess => GameModelVariant.ANTICHESS,
-      GameVariant.atomic => GameModelVariant.ATOMIC,
-      GameVariant.chess960 => GameModelVariant.CHESS_960,
-      GameVariant.classic => GameModelVariant.CLASSIC,
-      GameVariant.crazyHouse => GameModelVariant.CRAZY_HOUSE,
-      GameVariant.horde => GameModelVariant.HORDE,
-      GameVariant.kingOfTheHill => GameModelVariant.KING_OF_HILL,
-      GameVariant.racingKings => GameModelVariant.RACING_KINGS,
-      GameVariant.threeCheck => GameModelVariant.THREE_CHECK,
+      .antiChess => .ANTICHESS,
+      .atomic => .ATOMIC,
+      .chess960 => .CHESS_960,
+      .classic => .CLASSIC,
+      .crazyHouse => .CRAZY_HOUSE,
+      .horde => .HORDE,
+      .kingOfTheHill => .KING_OF_HILL,
+      .racingKings => .RACING_KINGS,
+      .threeCheck => .THREE_CHECK,
     };
 
 LobbyStatus gameModelStatusToGameStatus(GameModelStatus source) =>
     switch (source) {
-      GameModelStatus.WAIT => LobbyStatus.waiting,
-      GameModelStatus.ACCEPTED => LobbyStatus.accepted,
-      GameModelStatus.CANCELED => LobbyStatus.canceled,
+      .WAIT => .waiting,
+      .ACCEPTED => .accepted,
+      .CANCELED => .canceled,
     };
 
 GameModelStatus gameStatusToGameModelStatus(LobbyStatus source) =>
     switch (source) {
-      LobbyStatus.waiting => GameModelStatus.WAIT,
-      LobbyStatus.accepted => GameModelStatus.ACCEPTED,
-      LobbyStatus.canceled => GameModelStatus.CANCELED,
+      .waiting => .WAIT,
+      .accepted => .ACCEPTED,
+      .canceled => .CANCELED,
     };
 
 GameTimeLimit gameModelTimeToGameTimeLimit(GameModelTimeLimit source) =>
     switch (source) {
-      GameModelTimeLimit.UNLIMITED => GameTimeLimit.unlimited,
-      GameModelTimeLimit.LIMITED => GameTimeLimit.limited,
+      .UNLIMITED => .unlimited,
+      .LIMITED => .limited,
     };
 
 GameModelTimeLimit gameTimeLimitToGameModelTime(GameTimeLimit source) =>
     switch (source) {
-      GameTimeLimit.unlimited => GameModelTimeLimit.UNLIMITED,
-      GameTimeLimit.limited => GameModelTimeLimit.LIMITED,
+      .unlimited => .UNLIMITED,
+      .limited => .LIMITED,
     };
 
 GameSide gameStateModelSideToGameSide(GameStateModelSide source) =>
     switch (source) {
-      GameStateModelSide.BLACK => GameSide.black,
-      GameStateModelSide.WHITE => GameSide.white,
+      .BLACK => .black,
+      .WHITE => .white,
     };
 
 GameModelRating gameRatingToGameModelRating(GameRating source) =>
     switch (source) {
-      GameRating.casual => GameModelRating.CASUAL,
-      GameRating.rated => GameModelRating.RATED,
+      .casual => .CASUAL,
+      .rated => .RATED,
     };
 
 GameRating gameModelRatingToGameRating(GameModelRating source) =>
     switch (source) {
-      GameModelRating.CASUAL => GameRating.casual,
-      GameModelRating.RATED => GameRating.rated,
+      .CASUAL => .casual,
+      .RATED => .rated,
     };
 
 GameStateModelSide gameSideToGameStateModelSide(GameSide source) =>
     switch (source) {
-      GameSide.black => GameStateModelSide.BLACK,
-      GameSide.white => GameStateModelSide.WHITE,
+      .black => .BLACK,
+      .white => .WHITE,
     };
 
 GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
     switch (source) {
-      GameStateModelStatus.CANCEL => GameStatus.aborted,
-      GameStateModelStatus.DRAW => GameStatus.drawn,
-      GameStateModelStatus.FINISH => GameStatus.finished,
-      GameStateModelStatus.GIVE_UP => GameStatus.givenUp,
-      GameStateModelStatus.OFFER_DRAW => GameStatus.drawOffered,
-      GameStateModelStatus.OFFER_REVERT_MOVE => GameStatus.revertMoveOffered,
-      GameStateModelStatus.PROGRESS => GameStatus.inProgress,
-      GameStateModelStatus.RESIGN => GameStatus.resigned,
-      GameStateModelStatus.REVERT_MOVE => GameStatus.moveReverted,
-      GameStateModelStatus.START => GameStatus.started,
-      GameStateModelStatus.TIMEOUT => GameStatus.timedOut,
-      GameStateModelStatus.WAITING_FOR_OPPONENT =>
-        GameStatus.waitingForOpponent,
+      .CANCEL => .aborted,
+      .DRAW => .drawn,
+      .FINISH => .finished,
+      .GIVE_UP => .givenUp,
+      .OFFER_DRAW => .drawOffered,
+      .OFFER_REVERT_MOVE => .revertMoveOffered,
+      .PROGRESS => .inProgress,
+      .RESIGN => .resigned,
+      .REVERT_MOVE => .moveReverted,
+      .START => .started,
+      .TIMEOUT => .timedOut,
+      .WAITING_FOR_OPPONENT => .waitingForOpponent,
     };
 
 GameStateModelStatus gameStatusToGameStateModelStatus(GameStatus source) =>
     switch (source) {
-      GameStatus.aborted => GameStateModelStatus.CANCEL,
-      GameStatus.drawn => GameStateModelStatus.DRAW,
-      GameStatus.drawOffered => GameStateModelStatus.OFFER_DRAW,
-      GameStatus.finished => GameStateModelStatus.FINISH,
-      GameStatus.givenUp => GameStateModelStatus.GIVE_UP,
-      GameStatus.inProgress => GameStateModelStatus.PROGRESS,
-      GameStatus.resigned => GameStateModelStatus.RESIGN,
-      GameStatus.moveReverted => GameStateModelStatus.REVERT_MOVE,
-      GameStatus.revertMoveOffered => GameStateModelStatus.OFFER_REVERT_MOVE,
-      GameStatus.started => GameStateModelStatus.START,
-      GameStatus.timedOut => GameStateModelStatus.TIMEOUT,
-      GameStatus.waitingForOpponent =>
-        GameStateModelStatus.WAITING_FOR_OPPONENT,
+      .aborted => .CANCEL,
+      .drawn => .DRAW,
+      .drawOffered => .OFFER_DRAW,
+      .finished => .FINISH,
+      .givenUp => .GIVE_UP,
+      .inProgress => .PROGRESS,
+      .resigned => .RESIGN,
+      .moveReverted => .REVERT_MOVE,
+      .revertMoveOffered => .OFFER_REVERT_MOVE,
+      .started => .START,
+      .timedOut => .TIMEOUT,
+      .waitingForOpponent => .WAITING_FOR_OPPONENT,
     };
 
 NotificationModelType notificationTypeToNotificationModelType(
   NotificationType source,
 ) => switch (source) {
-  NotificationType.inviteToGame => NotificationModelType.INVITE_TO_GAME,
-  NotificationType.gameAccepted => NotificationModelType.GAME_ACCEPTED,
+  .inviteToGame => .INVITE_TO_GAME,
+  .gameAccepted => .GAME_ACCEPTED,
 };
 
 NotificationType notificationModelTypeToNotificationType(
   NotificationModelType source,
 ) => switch (source) {
-  NotificationModelType.INVITE_TO_GAME => NotificationType.inviteToGame,
-  NotificationModelType.GAME_ACCEPTED => NotificationType.gameAccepted,
+  .INVITE_TO_GAME => .inviteToGame,
+  .GAME_ACCEPTED => .gameAccepted,
 };
 
 User userModelToUser(UserModel source) => source.toEntity();

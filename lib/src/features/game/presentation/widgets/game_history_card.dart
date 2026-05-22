@@ -30,19 +30,19 @@ class GameHistoryCard extends HookConsumerWidget {
       color: context.appColors.backgroundSwatch.shade700,
       child: gameStateAsync.maybeWhen(
         data: (gameState) {
-          final isBottomBarVisible = ![
-            GameStatus.aborted,
-            GameStatus.drawn,
-            GameStatus.finished,
-            GameStatus.givenUp,
-            GameStatus.waitingForOpponent,
+          final isBottomBarVisible = !const <GameStatus>[
+            .aborted,
+            .drawn,
+            .finished,
+            .givenUp,
+            .waitingForOpponent,
           ].contains(gameState.status);
 
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: .stretch,
             children: [
               Row(
-                mainAxisSize: MainAxisSize.max,
+                mainAxisSize: .max,
                 children: [
                   IconButton(icon: const Icon(Icons.cached), onPressed: () {}),
                   const Spacer(),
@@ -82,12 +82,12 @@ class GameHistoryCard extends HookConsumerWidget {
                     ? _Greeting(gameState: gameState)
                     : SingleChildScrollView(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          crossAxisAlignment: .stretch,
                           children: [
                             Wrap(
-                              crossAxisAlignment: WrapCrossAlignment.start,
+                              crossAxisAlignment: .start,
                               runSpacing: 8,
-                              runAlignment: WrapAlignment.start,
+                              runAlignment: .start,
                               spacing: 8,
                               children: gameState.history
                                   .slices(2)
@@ -141,7 +141,7 @@ class _MovePair extends ConsumerWidget {
     );
 
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         Text(
           '${index + 1}. ',
@@ -198,7 +198,7 @@ class _GameControls extends HookConsumerWidget {
         Padding(
           padding: const EdgeInsets.all(8),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: .spaceAround,
             children: [
               TextButton.icon(
                 icon: const Icon(Icons.check),
@@ -320,13 +320,16 @@ class _GameControls extends HookConsumerWidget {
         final firstMovesAreMade = gameState.fullMoves >= 2;
 
         return switch (gameState.status) {
-          GameStatus.drawOffered when !meIsOfferer => _renderDrawConfirmation(
+          .drawOffered when !meIsOfferer => _renderDrawConfirmation(
             context,
             ref,
             confirmationHolder,
           ),
-          GameStatus.revertMoveOffered when !meIsOfferer =>
-            _renderRevertMoveConfirmation(context, ref, confirmationHolder),
+          .revertMoveOffered when !meIsOfferer => _renderRevertMoveConfirmation(
+            context,
+            ref,
+            confirmationHolder,
+          ),
           _ =>
             confirmationHolder.value != null
                 ? confirmationHolder.value!
@@ -393,8 +396,8 @@ class _GameStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: .center,
+      mainAxisSize: .min,
       children: [
         GameScoreText(
           gameState: gameState,
@@ -458,8 +461,8 @@ class _Greeting extends StatelessWidget {
           const Icon(Icons.info, color: Colors.white, size: 30),
           const Spacer8(),
           Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: .min,
+            crossAxisAlignment: .start,
             children: [
               Text(
                 context.l10n.gameHistory_youPlayPieces(gameState.ownSide!.name),

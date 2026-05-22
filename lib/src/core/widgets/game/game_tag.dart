@@ -7,7 +7,6 @@ import 'package:playchess2earn/src/core/widgets/game/game_times_short.dart';
 import 'package:playchess2earn/src/core/widgets/game/game_variant_text.dart';
 import 'package:playchess2earn/src/core/widgets/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 
 class GameTag extends StatelessWidget {
   const GameTag({super.key, required this.game});
@@ -27,7 +26,7 @@ class GameTag extends StatelessWidget {
             GameVariantIcon(variant: game.variant),
             const Spacer6(),
             GameVariantText(variant: game.variant),
-            if (game.timeLimit == GameTimeLimit.limited) ...[
+            if (game.timeLimit == .limited) ...[
               const Spacer6(),
               GameTimesShort(
                 time: game.time,

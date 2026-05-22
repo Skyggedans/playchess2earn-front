@@ -12,8 +12,8 @@ class GameTimeLimitIcon extends StatelessWidget {
       height: 20,
       width: 20,
       child: Icon(switch (timeLimit) {
-        GameTimeLimit.limited => Icons.access_time,
-        GameTimeLimit.unlimited => Icons.all_inclusive,
+        .limited => Icons.access_time,
+        .unlimited => Icons.all_inclusive,
       }),
     );
   }

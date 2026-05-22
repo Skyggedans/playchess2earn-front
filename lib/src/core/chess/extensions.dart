@@ -37,7 +37,7 @@ extension Fen on BishopState {
     if (game.variant.handsEnabled) {
       fen = '$fen[${game.handString}]';
     }
-    if (game.variant.gatingMode == GatingMode.flex) {
+    if (game.variant.gatingMode == .flex) {
       String whiteGate = gates![Bishop.white]
           .map((p) => game.variant.pieces[p].symbol.toUpperCase())
           .join('');
@@ -46,7 +46,7 @@ extension Fen on BishopState {
           .join('');
       fen = '$fen[$whiteGate$blackGate]';
     }
-    if (game.variant.gatingMode == GatingMode.fixed) {
+    if (game.variant.gatingMode == .fixed) {
       String whiteGate = gates![Bishop.white]
           .map((p) => game.variant.pieces[p].symbol.toUpperCase())
           .join('');
@@ -81,7 +81,7 @@ extension Fen on BishopState {
     }
     String turnStr = turn == Bishop.white ? 'w' : 'b';
     String castling = this.castlingRights.formatted;
-    if (game.variant.outputOptions.castlingFormat == CastlingFormat.shredder) {
+    if (game.variant.outputOptions.castlingFormat == .shredder) {
       castling = replaceMultiple(
         castling,
         Castling.symbols.keys.toList(),

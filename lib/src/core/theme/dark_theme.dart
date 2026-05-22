@@ -21,7 +21,7 @@ final darkTheme = ThemeData(
   splashFactory: NoSplash.splashFactory,
   useMaterial3: true,
   colorScheme: const ColorScheme(
-    brightness: Brightness.dark,
+    brightness: .dark,
     error: _errorColor,
     onError: _backgroundColor,
     onPrimary: _backgroundColor,
@@ -42,7 +42,7 @@ final darkTheme = ThemeData(
   ),
   buttonTheme: const ButtonThemeData(
     hoverColor: Colors.transparent,
-    textTheme: ButtonTextTheme.accent,
+    textTheme: .accent,
   ),
   cardTheme: CardThemeData(
     // color: _backgroundSwatch.shade600,
@@ -182,7 +182,7 @@ final darkTheme = ThemeData(
     secondaryActiveTrackColor: _primarySwatch.shade700,
     overlayColor: Colors.transparent,
     overlayShape: SliderComponentShape.noThumb,
-    showValueIndicator: ShowValueIndicator.onDrag,
+    showValueIndicator: .onDrag,
     thumbColor: _primarySwatch.shade900,
     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
     trackHeight: 8,

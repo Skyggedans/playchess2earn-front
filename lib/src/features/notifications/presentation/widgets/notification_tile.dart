@@ -7,7 +7,6 @@ import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/core/widgets/game/game_tag.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
-import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/controllers/notifications.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 
@@ -24,11 +23,11 @@ abstract class NotificationTile extends HookConsumerWidget {
     required Color color,
   }) {
     return switch (notification.type) {
-      NotificationType.inviteToGame => _InviteToGameNotificationTile(
+      .inviteToGame => _InviteToGameNotificationTile(
         notification: notification,
         color: color,
       ),
-      NotificationType.gameAccepted => _GameAcceptedNotificationTile(
+      .gameAccepted => _GameAcceptedNotificationTile(
         notification: notification,
         color: color,
       ),

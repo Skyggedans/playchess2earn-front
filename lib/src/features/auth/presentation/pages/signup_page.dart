@@ -48,7 +48,7 @@ class _SignUpInner extends HookConsumerWidget {
           ? Form(
               key: _formKey,
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   Text(
                     context.l10n.signUp_title,
@@ -183,7 +183,7 @@ class _SignUpInner extends HookConsumerWidget {
           : SizedBox(
               height: 300,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: .center,
                 children: [
                   Text(
                     context.l10n.signUp_congrats,
@@ -198,7 +198,7 @@ class _SignUpInner extends HookConsumerWidget {
                   ),
                   Text(
                     context.l10n.signUp_emailSent(emailController.text.trim()),
-                    textAlign: TextAlign.center,
+                    textAlign: .center,
                   ),
                   const Spacer(),
                   FilledButton(

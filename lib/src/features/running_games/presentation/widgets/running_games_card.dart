@@ -21,12 +21,12 @@ class RunningGamesCard extends ConsumerWidget {
         maxWidth: 400,
       ),
       child: Card(
-        clipBehavior: Clip.antiAlias,
+        clipBehavior: .antiAlias,
         color: context.appColors.backgroundSwatch.shade600,
         elevation: 6,
         shadowColor: Colors.black,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             runningGamesAsync.maybeWhen(
               data: (gameStates) {

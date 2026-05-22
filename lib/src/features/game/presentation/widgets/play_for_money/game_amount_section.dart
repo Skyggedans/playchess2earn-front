@@ -35,7 +35,7 @@ class GameAmountSection extends HookWidget {
       color: context.colorSchemePrimary,
       padding: const EdgeInsets.all(20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Text(
             context.l10n.gameAmountCard_title,
@@ -87,7 +87,7 @@ class GameAmountSection extends HookWidget {
               ),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: .spaceBetween,
               children: [10, 20, 50, 75, 100]
                   .map(
                     (selectedAmount) => FilledButton(

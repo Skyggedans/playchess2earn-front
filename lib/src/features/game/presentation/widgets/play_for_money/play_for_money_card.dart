@@ -20,7 +20,7 @@ class PlayForMoneyCard extends HookConsumerWidget {
         child: Card(
           color: context.colorSchemePrimary,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: .stretch,
             children: [
               const _Title(),
               const Divider(),

@@ -18,8 +18,8 @@ class GameRatingIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fileName = switch (rating) {
-      GameRating.casual => 'casual.svg',
-      GameRating.rated => 'rated.svg',
+      .casual => 'casual.svg',
+      .rated => 'rated.svg',
     };
 
     return SvgPicture.asset(
@@ -28,7 +28,7 @@ class GameRatingIcon extends StatelessWidget {
       width: size,
       colorFilter: ColorFilter.mode(
         color ?? context.iconTheme.color ?? context.colorSchemePrimary,
-        BlendMode.srcIn,
+        .srcIn,
       ),
     );
   }

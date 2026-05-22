@@ -2,6 +2,5 @@ enum GameSide {
   black,
   white;
 
-  GameSide get opposite =>
-      this == GameSide.black ? GameSide.white : GameSide.black;
+  GameSide get opposite => this == .black ? .white : .black;
 }

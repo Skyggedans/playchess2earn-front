@@ -20,14 +20,14 @@ class GameInfoCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: .center,
           children: [
             GameVariantIcon(variant: game.variant, color: Colors.white),
             const Spacer8(),
             Expanded(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: .center,
+                crossAxisAlignment: .start,
                 children: [
                   GameVariantText(variant: game.variant),
                   const Spacer6(),
@@ -43,11 +43,11 @@ class GameInfoCard extends StatelessWidget {
             if (game.recordable)
               IntrinsicWidth(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: .center,
                   children: [
                     Row(
-                      mainAxisSize: MainAxisSize.max,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisSize: .max,
+                      mainAxisAlignment: .spaceBetween,
                       children: [
                         const Icon(Icons.screen_share_outlined),
                         const Icon(Icons.mic_outlined),
@@ -72,15 +72,15 @@ class GameInfoCard extends StatelessWidget {
 
   String _getGameVariantText(BuildContext context, GameVariant gameVariant) =>
       switch (gameVariant) {
-        GameVariant.antiChess => context.l10n.gameVariant_antiChess,
-        GameVariant.atomic => context.l10n.gameVariant_atomic,
-        GameVariant.chess960 => context.l10n.gameVariant_chess960,
-        GameVariant.classic => context.l10n.gameVariant_classic,
-        GameVariant.crazyHouse => context.l10n.gameVariant_crazyHouse,
-        GameVariant.horde => context.l10n.gameVariant_horde,
-        GameVariant.kingOfTheHill => context.l10n.gameVariant_kingOfTheHill,
-        GameVariant.racingKings => context.l10n.gameVariant_racingKings,
-        GameVariant.threeCheck => context.l10n.gameVariant_threeCheck,
+        .antiChess => context.l10n.gameVariant_antiChess,
+        .atomic => context.l10n.gameVariant_atomic,
+        .chess960 => context.l10n.gameVariant_chess960,
+        .classic => context.l10n.gameVariant_classic,
+        .crazyHouse => context.l10n.gameVariant_crazyHouse,
+        .horde => context.l10n.gameVariant_horde,
+        .kingOfTheHill => context.l10n.gameVariant_kingOfTheHill,
+        .racingKings => context.l10n.gameVariant_racingKings,
+        .threeCheck => context.l10n.gameVariant_threeCheck,
       };
 
   String _getGameTimes(BuildContext context, Game game) {

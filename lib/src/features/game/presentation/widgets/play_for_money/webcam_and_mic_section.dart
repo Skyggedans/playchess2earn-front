@@ -24,7 +24,7 @@ class WebCamAndMicSection extends HookWidget {
       color: context.colorSchemePrimary,
       padding: const EdgeInsets.all(20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Text(
             context.l10n.webCamAndMicCard_title,
@@ -32,7 +32,7 @@ class WebCamAndMicSection extends HookWidget {
           ),
           const SizedBox(height: 10),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Expanded(child: Text(context.l10n.webCamAndMicCard_requirement)),
               MiniSwitch(
