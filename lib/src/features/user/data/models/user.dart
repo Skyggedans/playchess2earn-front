@@ -2,7 +2,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
-import 'package:playchess2earn/src/features/user/data/mappers/user.dart';
+import 'package:playchess2earn/src/features/user/data/mappers/user_mapper.dart';
 
 part 'user.freezed.dart';
 part 'user.g.dart';

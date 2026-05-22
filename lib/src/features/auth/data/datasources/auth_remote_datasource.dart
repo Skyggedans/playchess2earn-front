@@ -1,16 +1,16 @@
-import 'package:playchess2earn/src/core/network/api/api.dart';
+import 'package:playchess2earn/src/features/auth/data/api/auth_api.dart';
 import 'package:playchess2earn/src/features/auth/data/models/auth.dart';
 
 class AuthRemoteDataSource {
-  AuthRemoteDataSource(this._restClient);
+  AuthRemoteDataSource(this._authApi);
 
-  final RestClient _restClient;
+  final AuthApi _authApi;
 
   Future<SignInResponse> signIn({
     required String userName,
     required String password,
   }) {
-    return _restClient.signIn(
+    return _authApi.signIn(
       request: SignInRequest(username: userName, password: password),
     );
   }
@@ -19,7 +19,7 @@ class AuthRemoteDataSource {
     required String accessToken,
     required String refreshToken,
   }) {
-    return _restClient.refreshToken(
+    return _authApi.refreshToken(
       request: RefreshTokenRequest(
         accessToken: accessToken,
         refreshToken: refreshToken,

@@ -1,39 +1,39 @@
 import 'package:dio/dio.dart';
-import 'package:playchess2earn/src/core/network/api/api.dart';
-import 'package:playchess2earn/src/core/network/converters.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/lobby/data/api/lobby_api.dart';
 import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_status.dart';
+import 'package:playchess2earn/src/features/shared/data/mappers/converters.dart';
 
 class LobbyRemoteDataSource {
-  LobbyRemoteDataSource(this._restClient, {CancelToken? cancelToken})
+  LobbyRemoteDataSource(this._lobbyApi, {CancelToken? cancelToken})
     : _cancelToken = cancelToken;
 
-  final RestClient _restClient;
+  final LobbyApi _lobbyApi;
   final CancelToken? _cancelToken;
 
   Future<GameModel> acceptGame({required String id}) {
-    return _restClient.acceptGame(id: id, cancelToken: _cancelToken);
+    return _lobbyApi.acceptGame(id: id, cancelToken: _cancelToken);
   }
 
   Future<void> cancelAllChallenges() {
-    return _restClient.cancelAllChallenges(cancelToken: _cancelToken);
+    return _lobbyApi.cancelAllChallenges(cancelToken: _cancelToken);
   }
 
   Future<void> cancelGame({required String id}) {
-    return _restClient.cancelGame(id: id, cancelToken: _cancelToken);
+    return _lobbyApi.cancelGame(id: id, cancelToken: _cancelToken);
   }
 
   Future<GameModel> createGame({required Game game}) {
-    return _restClient.createGame(
+    return _lobbyApi.createGame(
       request: CreateGameRequest.fromEntity(game),
       cancelToken: _cancelToken,
     );
   }
 
   Future<GameModel> getGameById({required String id}) {
-    return _restClient.getGameById(id: id, cancelToken: _cancelToken);
+    return _lobbyApi.getGameById(id: id, cancelToken: _cancelToken);
   }
 
   Future<LobbyResponse> getGames({
@@ -43,7 +43,7 @@ class LobbyRemoteDataSource {
     int? pageSize,
     LobbySorting? sorting,
   }) {
-    return _restClient.getGames(
+    return _lobbyApi.getGames(
       status: gameStatusToGameModelStatus(status ?? .waiting),
       owner: owner,
       page: pageNumber,

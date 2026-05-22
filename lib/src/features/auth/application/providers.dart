@@ -1,6 +1,8 @@
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/storage/providers/storage.dart';
+import 'package:playchess2earn/src/features/auth/data/api/auth_api.dart';
 import 'package:playchess2earn/src/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:playchess2earn/src/features/auth/data/datasources/google_signin_datasource.dart';
 import 'package:playchess2earn/src/features/auth/data/datasources/token_local_datasource.dart';
@@ -30,7 +32,9 @@ TokenRepository tokenRepository(Ref ref) {
 @riverpod
 SignInRepository signInRepository(Ref ref) {
   return SignInRepositoryImpl(
-    AuthRemoteDataSource(ref.read(restClientProvider())),
+    AuthRemoteDataSource(
+      AuthApi(ref.read(dioProvider()), baseUrl: AppConfig.baseurl),
+    ),
   );
 }
 

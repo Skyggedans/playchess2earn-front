@@ -1,24 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:playchess2earn/src/core/network/pagination/page.dart';
-import 'package:playchess2earn/src/core/network/pagination/pagination_mapper.dart';
-import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
 
 part 'pagination.freezed.dart';
 part 'pagination.g.dart';
-
-PageModel<T> deserializePageModel<T>(Map<String, dynamic> json) =>
-    PageModel<T>.fromJson(
-      json,
-      (switch (T) {
-            GameModel _ => (Object? value) => deserializeGameModel(
-              value as Map<String, dynamic>,
-            ),
-            _ => throw UnimplementedError(
-              'No deserializer for ${T.runtimeType}',
-            ),
-          })
-          as T Function(Object?),
-    );
 
 @Freezed(copyWith: false, equal: false)
 abstract class SortModel with _$SortModel {
@@ -69,7 +52,4 @@ abstract class PageModel<T> with _$PageModel<T> {
     Map<String, dynamic> json,
     T Function(Object?) fromJsonT,
   ) => _$PageModelFromJson<T>(json, fromJsonT);
-
-  Page<E, S> toEntity<E, S>() =>
-      PaginationMapper().convert<PageModel<T>, Page<E, S>>(this);
 }

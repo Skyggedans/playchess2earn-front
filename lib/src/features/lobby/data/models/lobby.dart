@@ -3,7 +3,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
-import 'package:playchess2earn/src/features/lobby/data/mappers/lobby.dart';
+import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
 import 'package:playchess2earn/src/core/network/pagination/pagination.dart';
 import 'package:playchess2earn/src/features/user/data/models/user.dart';
 

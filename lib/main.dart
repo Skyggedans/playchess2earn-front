@@ -57,8 +57,8 @@ class _EagerInitialization extends ConsumerWidget {
     ref.watch(talkerProvider);
     ref.watch(currenciesProvider);
     ref.watch(accessTokenStateProvider);
-    ref.watch(restClientProvider());
-    ref.watch(restClientProvider(authorized: true));
+    ref.watch(dioProvider());
+    ref.watch(dioProvider(authorized: true));
     ref.watch(notificationsControllerProvider);
     ref.watch(runningGamesProvider);
 

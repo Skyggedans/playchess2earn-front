@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:playchess2earn/app_config.dart';
-import 'package:playchess2earn/src/core/network/api/api.dart';
+import 'package:playchess2earn/src/core/network/api/redirect_interceptor.dart';
+import 'package:playchess2earn/src/core/network/api/token_interceptor.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
@@ -11,7 +11,7 @@ import 'package:talker_dio_logger/talker_dio_logger.dart';
 part 'api.g.dart';
 
 @riverpod
-RestClient restClient(Ref ref, {bool authorized = false}) {
+Dio dio(Ref ref, {bool authorized = false}) {
   final dio = Dio(
     BaseOptions(
       headers: {
@@ -60,5 +60,5 @@ RestClient restClient(Ref ref, {bool authorized = false}) {
     );
   }
 
-  return RestClient(dio, baseUrl: AppConfig.baseurl);
+  return dio;
 }

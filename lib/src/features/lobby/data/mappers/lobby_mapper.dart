@@ -1,10 +1,10 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
-import 'package:playchess2earn/src/core/network/converters.dart';
 import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
+import 'package:playchess2earn/src/features/shared/data/mappers/converters.dart';
 
-import 'lobby.auto_mappr.dart';
+import 'lobby_mapper.auto_mappr.dart';
 
 @AutoMappr([
   MapType<GameModel, Game>(
@@ -29,5 +29,5 @@ import 'lobby.auto_mappr.dart';
   MapType<LobbyResponse, Lobby>(
     fields: [Field('filteredTopic', from: 'topicFilterName')],
   ),
-], converters: converters)
+], converters: featureConverters)
 class LobbyMapper extends $LobbyMapper {}

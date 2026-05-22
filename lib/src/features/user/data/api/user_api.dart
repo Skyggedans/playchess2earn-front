@@ -1,0 +1,62 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:playchess2earn/src/features/user/data/models/user.dart';
+import 'package:retrofit/retrofit.dart';
+
+part 'user_api.g.dart';
+
+@RestApi(parser: .FlutterCompute)
+abstract class UserApi {
+  factory UserApi(Dio dio, {String baseUrl}) = _UserApi;
+
+  @POST('/auth/signup')
+  Future<void> createUser({
+    @Body() required CreateUserRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/user/{id}')
+  Future<UserModel> getUserById({
+    @Path('id') required int id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/user/confirm')
+  Future<UserModel> confirmEmail({
+    @Query('token') required String token,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/user/@me')
+  Future<UserModel> getCurrentUser({@CancelRequest() CancelToken? cancelToken});
+
+  @PUT('/user')
+  Future<void> updateUser({
+    @Body() required UpdateUserRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/user')
+  Future<void> deleteUser({@CancelRequest() CancelToken? cancelToken});
+
+  @GET('/user/password/reset')
+  Future<void> resetPassword({
+    @Query('email') required String email,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/user/password/change')
+  Future<void> changePassword({
+    @Body() required ChangePasswordRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/user/avatar')
+  Future<UserAvatar> getAvatar({@CancelRequest() CancelToken? cancelToken});
+
+  @POST('/user/avatar')
+  Future<UserAvatar> uploadAvatar({@CancelRequest() CancelToken? cancelToken});
+
+  @DELETE('/user/avatar')
+  Future<void> deleteAvatar({@CancelRequest() CancelToken? cancelToken});
+}
