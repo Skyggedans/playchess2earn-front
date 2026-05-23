@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/features/auth/application/session_providers.dart';
 import 'package:playchess2earn/src/features/user/data/api/user_api.dart';
 import 'package:playchess2earn/src/features/user/data/datasources/user_remote_datasource.dart';
 import 'package:playchess2earn/src/features/user/data/repositories/user_repository_impl.dart';
@@ -17,14 +18,11 @@ UserRepository userRepository(Ref ref) {
 
   return UserRepositoryImpl(
     remoteDataSource: UserRemoteDataSource(
-      UserApi(ref.read(dioProvider()), baseUrl: AppConfig.baseurl),
+      UserApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
       cancelToken: cancelToken,
     ),
     authorizedRemoteDataSource: UserRemoteDataSource(
-      UserApi(
-        ref.read(dioProvider(authorized: true)),
-        baseUrl: AppConfig.baseurl,
-      ),
+      UserApi(ref.read(authorizedDioProvider), baseUrl: AppConfig.baseurl),
       cancelToken: cancelToken,
     ),
   );

@@ -106,7 +106,7 @@ class GameHistoryCard extends HookConsumerWidget {
                         ),
                       ),
               ),
-              if (isBottomBarVisible) ...[
+              if (isBottomBarVisible && !gameState.isSpectator) ...[
                 const Divider(),
                 _GameControls(gameId: gameId),
               ],
@@ -307,13 +307,13 @@ class _GameControls extends HookConsumerWidget {
     final authUserAsync = ref.watch(authControllerProvider);
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
     final confirmationHolder = useState<Widget?>(null);
+    final authUser = authUserAsync.value;
 
     final meIsOfferer =
-        authUserAsync.hasValue &&
+        authUser != null &&
         gameStateAsync.hasValue &&
         gameStateAsync.value != null &&
-        gameStateAsync.requireValue.offerNickname ==
-            authUserAsync.requireValue!.nickname;
+        gameStateAsync.requireValue.offerNickname == authUser.nickname;
 
     return gameStateAsync.maybeWhen(
       data: (gameState) {

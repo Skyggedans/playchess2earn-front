@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
-import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/notifications_api.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_realtime_datasource.dart';
@@ -20,7 +19,7 @@ NotificationsRepository notificationsRepository(Ref ref) {
   return NotificationsRepositoryImpl(
     remoteDataSource: NotificationsRemoteDataSource(
       NotificationsApi(
-        ref.read(dioProvider(authorized: true)),
+        ref.read(authorizedDioProvider),
         baseUrl: AppConfig.baseurl,
       ),
       cancelToken: cancelToken,

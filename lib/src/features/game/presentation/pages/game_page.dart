@@ -109,14 +109,14 @@ class _BoardOverlay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authUserAsync = ref.watch(authControllerProvider);
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
+    final authUser = authUserAsync.value;
 
     // TODO: maybe create a provider for this?
     final meIsOfferer =
-        authUserAsync.hasValue &&
+        authUser != null &&
         gameStateAsync.hasValue &&
         gameStateAsync.value != null &&
-        gameStateAsync.requireValue.offerNickname ==
-            authUserAsync.requireValue!.nickname;
+        gameStateAsync.requireValue.offerNickname == authUser.nickname;
 
     return gameStateAsync.maybeWhen(
       data: (gameState) => switch (gameState.status) {
@@ -153,7 +153,7 @@ class _BoardOverlay extends ConsumerWidget {
                   ),
                 ),
               const SizedBox(height: 20),
-              if (!meIsOfferer)
+              if (!gameState.isSpectator && !meIsOfferer)
                 InvertedButtonTheme(
                   child: Row(
                     mainAxisSize: .min,

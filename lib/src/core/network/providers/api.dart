@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:playchess2earn/src/core/network/api/redirect_interceptor.dart';
-import 'package:playchess2earn/src/core/network/api/token_interceptor.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
@@ -11,7 +10,9 @@ import 'package:talker_dio_logger/talker_dio_logger.dart';
 part 'api.g.dart';
 
 @riverpod
-Dio dio(Ref ref, {bool authorized = false}) {
+Dio dio(Ref ref) => createDio(ref);
+
+Dio createDio(Ref ref, {Iterable<Interceptor> interceptors = const []}) {
   final dio = Dio(
     BaseOptions(
       headers: {
@@ -27,10 +28,7 @@ Dio dio(Ref ref, {bool authorized = false}) {
   );
 
   dio.interceptors.add(RedirectInterceptor(ref));
-
-  if (authorized) {
-    dio.interceptors.add(TokenInterceptor(ref));
-  }
+  dio.interceptors.addAll(interceptors);
 
   // if (!kIsWeb) {
   //   final cookieRepo = ref.watch(cookieRepositoryProvider);
