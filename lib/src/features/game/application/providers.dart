@@ -2,10 +2,14 @@ import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/app/session/providers.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
+import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/repositories/game_command_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
+import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop.dart';
 import 'package:playchess2earn/src/features/game/application/chess/build_game_state_from_bishop_state.dart';
@@ -30,6 +34,15 @@ GameRepository gameRepository(Ref ref, String gameId) {
       cancelToken: cancelToken,
     ),
     realtimeDataSource: GameRealtimeDataSource(
+      ref.watch(stompChannelProvider('/topic/game/$gameId')),
+    ),
+  );
+}
+
+@riverpod
+GameCommandRepository gameCommandRepository(Ref ref, String gameId) {
+  return GameCommandRepositoryImpl(
+    realtimeDataSource: GameCommandRealtimeDataSource(
       interactionChannel: ref.watch(
         authorizedStompChannelProvider(
           '/app/game/$gameId/interaction',
@@ -41,9 +54,6 @@ GameRepository gameRepository(Ref ref, String gameId) {
           '/app/game/$gameId/move',
           subscribe: false,
         ),
-      ),
-      stateChannel: ref.watch(
-        sessionStompChannelProvider('/topic/game/$gameId'),
       ),
     ),
     gameId: gameId,

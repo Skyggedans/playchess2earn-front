@@ -4,7 +4,6 @@ import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/app/session/token_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
-import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/features/auth/application/session_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -69,21 +68,4 @@ StompClientChannel authorizedStompChannel(
   ref.onDispose(() => channel.sink.close());
 
   return channel;
-}
-
-@riverpod
-StompClientChannel sessionStompChannel(Ref ref, String destination) {
-  final accessTokenAsync = ref.watch(accessTokenStateProvider);
-
-  if (!accessTokenAsync.hasValue) {
-    return ref.watch(stompChannelProvider(destination, startConnected: false));
-  }
-
-  final accessToken = accessTokenAsync.value;
-
-  if (accessToken == null) {
-    return ref.watch(stompChannelProvider(destination));
-  }
-
-  return ref.watch(authorizedStompChannelProvider(destination));
 }

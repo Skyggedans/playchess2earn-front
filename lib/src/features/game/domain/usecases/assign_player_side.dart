@@ -6,14 +6,18 @@ class AssignPlayerSideUseCase {
   const AssignPlayerSideUseCase();
 
   GameState call(GameState gameState, User? authUser) {
-    if (authUser == null) return gameState;
+    if (authUser == null) {
+      return gameState.copyWith(isSpectator: true, ownSide: null);
+    }
 
     final players = [
       gameState.blackPlayerNickname,
       gameState.whitePlayerNickname,
     ];
 
-    if (!players.contains(authUser.nickname)) return gameState;
+    if (!players.contains(authUser.nickname)) {
+      return gameState.copyWith(isSpectator: true, ownSide: null);
+    }
 
     final GameSide ownSide = gameState.blackPlayerNickname == authUser.nickname
         ? .black

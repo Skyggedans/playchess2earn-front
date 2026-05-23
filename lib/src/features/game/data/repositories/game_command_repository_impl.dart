@@ -1,0 +1,97 @@
+import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/models/game.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
+import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
+import 'package:sprintf/sprintf.dart';
+
+class GameCommandRepositoryImpl implements GameCommandRepository {
+  GameCommandRepositoryImpl({
+    required GameCommandRealtimeDataSource realtimeDataSource,
+    required this.gameId,
+  }) : _realtimeDataSource = realtimeDataSource;
+
+  final String gameId;
+  final GameCommandRealtimeDataSource _realtimeDataSource;
+
+  static const _interactionDestination = '/app/game/%s/interaction';
+  static const _moveDestination = '/app/game/%s/move';
+
+  void _sendInteraction(StompGameInteractionModel interaction) {
+    _realtimeDataSource.sendInteraction(
+      destination: sprintf(_interactionDestination, [gameId]),
+      interaction: interaction,
+    );
+  }
+
+  @override
+  void abort() => _sendInteraction(StompGameInteractionModel.cancelGame());
+
+  @override
+  void acceptDraw() => _sendInteraction(StompGameInteractionModel.acceptDraw());
+
+  @override
+  void acceptRematch() =>
+      _sendInteraction(StompGameInteractionModel.acceptRematch());
+
+  @override
+  void acceptRevertMove() =>
+      _sendInteraction(StompGameInteractionModel.acceptRevertMove());
+
+  @override
+  void declineDraw() =>
+      _sendInteraction(StompGameInteractionModel.declineDraw());
+
+  @override
+  void declineRematch() =>
+      _sendInteraction(StompGameInteractionModel.declineRematch());
+
+  @override
+  void declineRevertMove() =>
+      _sendInteraction(StompGameInteractionModel.declineRevertMove());
+
+  @override
+  void giveUp() => _sendInteraction(StompGameInteractionModel.giveUp());
+
+  @override
+  void move(
+    String from,
+    String to,
+    String uci, {
+    String? san,
+    Piece? promotion,
+    bool? isDrop,
+  }) {
+    _sendMove(
+      StompMoveModel(
+        fromSquare: from,
+        toSquare: to,
+        uci: uci,
+        san: san,
+        promotion: promotion?.symbol,
+        isDrop: isDrop,
+      ),
+    );
+  }
+
+  @override
+  void offerDraw() => _sendInteraction(StompGameInteractionModel.offerDraw());
+
+  @override
+  void offerRematch() =>
+      _sendInteraction(StompGameInteractionModel.offerRematch());
+
+  @override
+  void offerRevertMove() =>
+      _sendInteraction(StompGameInteractionModel.offerRevertMove());
+
+  @override
+  void sendMove(Move move) => _sendMove(StompMoveModel.fromEntity(move));
+
+  void _sendMove(StompMoveModel move) {
+    _realtimeDataSource.sendMove(
+      destination: sprintf(_moveDestination, [gameId]),
+      move: move,
+    );
+  }
+}

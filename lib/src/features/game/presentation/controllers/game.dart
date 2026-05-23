@@ -7,7 +7,7 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
-import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
+import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:stream_transform/stream_transform.dart';
 
@@ -36,6 +36,14 @@ class GameStateFeed extends _$GameStateFeed {
     final mergeUpdate = ref.read(mergeGameStateUpdateUseCaseProvider);
     final enrichFromBishop = ref.read(enrichGameStateFromBishopUseCaseProvider);
     final assignPlayerSide = ref.read(assignPlayerSideUseCaseProvider);
+
+    ref.listen(authControllerProvider, (_, next) {
+      final currentState = state.value;
+
+      if (next.hasValue && currentState != null) {
+        state = AsyncData(assignPlayerSide(currentState, next.value));
+      }
+    });
 
     yield* gameRepository.watchState().asyncMap((gameState) async {
       final bishopGame = await ref.watch(
@@ -90,7 +98,8 @@ Raw<Future<bishop.Game>> bishopGame(Ref ref, String gameId, int time) async {
 
 @riverpod
 class GameController extends _$GameController {
-  GameRepository get _gameRepo => ref.read(gameRepositoryProvider(gameId));
+  GameCommandRepository get _gameRepo =>
+      ref.read(gameCommandRepositoryProvider(gameId));
 
   void abort() {
     _gameRepo.abort();
