@@ -1,8 +1,8 @@
 import 'package:bishop/bishop.dart' as bishop;
-import 'package:playchess2earn/src/core/chess/bishop_mappers.dart';
+import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
+import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves.dart';
+import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/usecases/map_bishop_history_to_moves.dart';
-import 'package:playchess2earn/src/features/game/domain/usecases/map_bishop_legal_moves.dart';
 
 class EnrichGameStateFromBishopUseCase {
   const EnrichGameStateFromBishopUseCase({
@@ -14,10 +14,7 @@ class EnrichGameStateFromBishopUseCase {
   final MapBishopHistoryToMovesUseCase _mapHistoryToMoves;
   final MapBishopLegalMovesUseCase _mapLegalMoves;
 
-  GameState call({
-    required GameState state,
-    required bishop.Game bishopGame,
-  }) {
+  GameState call({required GameState state, required bishop.Game bishopGame}) {
     return state.copyWith(
       capturedPieces: getCapturedPiecesFromBishop(bishopGame.state),
       checkmate: bishopGame.checkmate,

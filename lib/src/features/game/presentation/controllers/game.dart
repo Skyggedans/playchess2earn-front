@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:bishop/bishop.dart' as bishop;
-import 'package:playchess2earn/src/core/chess/bishop_mappers.dart';
+import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
