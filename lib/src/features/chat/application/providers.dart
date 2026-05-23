@@ -1,4 +1,4 @@
-import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_repository.dart';
@@ -10,7 +10,13 @@ part 'providers.g.dart';
 ChatRepository chatRepository(Ref ref, String? gameId, int? currentUserId) {
   return ChatRepositoryImpl(
     realtimeDataSource: ChatRealtimeDataSource(
-      ref.watch(chatChannelProvider(gameId)),
+      ref.watch(
+        authorizedStompChannelProvider(
+          gameId != null
+              ? '/topic/game/$gameId/chat'
+              : '/user/$currentUserId/chat',
+        ),
+      ),
     ),
     gameId: gameId,
     currentUserId: currentUserId,

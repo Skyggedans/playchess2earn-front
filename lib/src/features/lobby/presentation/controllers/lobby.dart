@@ -41,78 +41,94 @@ class LobbyController extends _$LobbyController {
   }
 
   Future<void> firstPage() async {
-    final previousState = await state;
+    final previousState = await future;
 
     if (previousState.page.number == 0) {
       return;
     }
 
-    state = _lobbyRepo.getGames(
-      status: .waiting,
-      pageNumber: 0,
-      pageSize: pageSize,
-      sorting: previousState.page.sorting,
+    state = const AsyncLoading();
+
+    state = await AsyncValue.guard(
+      () => _lobbyRepo.getGames(
+        status: .waiting,
+        pageNumber: 0,
+        pageSize: pageSize,
+        sorting: previousState.page.sorting,
+      ),
     );
   }
 
   Future<void> lastPage() async {
-    final previousState = await state;
+    final previousState = await future;
 
     if (previousState.page.number == previousState.page.totalPages - 1) {
       return;
     }
 
-    state = _lobbyRepo.getGames(
-      status: .waiting,
-      pageNumber: previousState.page.totalPages - 1,
-      pageSize: pageSize,
-      sorting: previousState.page.sorting,
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => _lobbyRepo.getGames(
+        status: .waiting,
+        pageNumber: previousState.page.totalPages - 1,
+        pageSize: pageSize,
+        sorting: previousState.page.sorting,
+      ),
     );
   }
 
   Future<void> nextPage() async {
-    final previousState = await state;
+    final previousState = await future;
 
     if (previousState.page.number == previousState.page.totalPages - 1) {
       return;
     }
 
-    state = _lobbyRepo.getGames(
-      status: .waiting,
-      pageNumber: previousState.page.number + 1,
-      pageSize: pageSize,
-      sorting: previousState.page.sorting,
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => _lobbyRepo.getGames(
+        status: .waiting,
+        pageNumber: previousState.page.number + 1,
+        pageSize: pageSize,
+        sorting: previousState.page.sorting,
+      ),
     );
   }
 
   Future<void> prevPage() async {
-    final previousState = await state;
+    final previousState = await future;
 
     if (previousState.page.number == 0) {
       return;
     }
 
-    state = _lobbyRepo.getGames(
-      status: .waiting,
-      pageNumber: previousState.page.number - 1,
-      pageSize: pageSize,
-      sorting: previousState.page.sorting,
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => _lobbyRepo.getGames(
+        status: .waiting,
+        pageNumber: previousState.page.number - 1,
+        pageSize: pageSize,
+        sorting: previousState.page.sorting,
+      ),
     );
   }
 
   Future<void> sortBy(LobbySorting? sorting) async {
-    final previousState = await state;
+    final previousState = await future;
 
-    state = _lobbyRepo.getGames(
-      status: .waiting,
-      pageNumber: previousState.page.number,
-      pageSize: pageSize,
-      sorting: sorting,
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => _lobbyRepo.getGames(
+        status: .waiting,
+        pageNumber: previousState.page.number,
+        pageSize: pageSize,
+        sorting: sorting,
+      ),
     );
   }
 
   @override
-  Raw<Future<Lobby>> build() async {
+  Future<Lobby> build() async {
     ref.watch(lobbyRepositoryProvider);
 
     return await _lobbyRepo.getGames(
@@ -125,7 +141,7 @@ class LobbyController extends _$LobbyController {
 
 @riverpod
 Stream<Lobby> lobby(Ref ref) async* {
-  final lobby = await ref.watch(lobbyControllerProvider);
+  final lobby = await ref.watch(lobbyControllerProvider.future);
 
   yield lobby;
 

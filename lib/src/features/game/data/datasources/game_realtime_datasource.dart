@@ -5,11 +5,14 @@ import 'package:playchess2earn/src/features/game/data/models/game.dart';
 
 class GameRealtimeDataSource {
   GameRealtimeDataSource({
+    required StompClientChannel interactionChannel,
     required StompClientChannel moveChannel,
     required StompClientChannel stateChannel,
-  }) : _moveChannel = moveChannel,
+  }) : _interactionChannel = interactionChannel,
+       _moveChannel = moveChannel,
        _stateChannel = stateChannel;
 
+  final StompClientChannel _interactionChannel;
   final StompClientChannel _moveChannel;
   final StompClientChannel _stateChannel;
 
@@ -17,7 +20,7 @@ class GameRealtimeDataSource {
     required String destination,
     required StompGameInteractionModel interaction,
   }) {
-    _stateChannel.sink.add((
+    _interactionChannel.sink.add((
       destination,
       body: jsonEncode(interaction.toJson()),
       binaryBody: null,

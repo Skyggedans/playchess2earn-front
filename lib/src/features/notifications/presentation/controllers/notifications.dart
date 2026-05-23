@@ -75,14 +75,15 @@ class NotificationsController extends _$NotificationsController {
   Stream<IList<Notification>> build() async* {
     final authUserAsync = ref.watch(authControllerProvider);
 
-    // Keep the repository alive
-    ref.watch(notificationsRepositoryProvider);
-
     yield List<Notification>.empty().lock;
 
     switch (authUserAsync) {
       case AsyncData(value: final authUser) when authUser != null:
         {
+          // Keep the repository alive only for authenticated users. Anonymous
+          // game viewers must not subscribe to /user/{id}/notifications.
+          ref.watch(notificationsRepositoryProvider);
+
           yield* notificationsRepo.watchForUser(authUser.id).asyncMap((
             newNotifications,
           ) async {

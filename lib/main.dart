@@ -7,7 +7,7 @@ import 'package:playchess2earn/src/core/network/providers/currencies.dart';
 import 'package:playchess2earn/src/core/router/providers/router.dart';
 import 'package:playchess2earn/src/core/theme/providers/theme_data.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
-import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/controllers/notifications.dart';
 import 'package:playchess2earn/src/core/utils/app_observer.dart';

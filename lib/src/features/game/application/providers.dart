@@ -1,4 +1,4 @@
-import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
@@ -17,8 +17,21 @@ part 'providers.g.dart';
 GameRepository gameRepository(Ref ref, String gameId) {
   return GameRepositoryImpl(
     realtimeDataSource: GameRealtimeDataSource(
-      moveChannel: ref.watch(gameMoveChannelProvider(gameId)),
-      stateChannel: ref.watch(gameStateChannelProvider(gameId)),
+      interactionChannel: ref.watch(
+        authorizedStompChannelProvider(
+          '/app/game/$gameId/interaction',
+          subscribe: false,
+        ),
+      ),
+      moveChannel: ref.watch(
+        authorizedStompChannelProvider(
+          '/app/game/$gameId/move',
+          subscribe: false,
+        ),
+      ),
+      stateChannel: ref.watch(
+        sessionStompChannelProvider('/topic/game/$gameId'),
+      ),
     ),
     gameId: gameId,
   );

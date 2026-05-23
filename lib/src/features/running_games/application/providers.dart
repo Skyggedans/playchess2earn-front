@@ -1,4 +1,4 @@
-import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/data/datasources/running_games_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/running_games/data/repositories/running_games_repository_impl.dart';
 import 'package:playchess2earn/src/features/running_games/domain/repositories/running_games_repository.dart';
@@ -11,7 +11,7 @@ part 'providers.g.dart';
 RunningGamesRepository runningGamesRepository(Ref ref) {
   return RunningGamesRepositoryImpl(
     dataSourceFor: (userId) => RunningGamesRealtimeDataSource(
-      ref.watch(runningGamesChannelProvider(userId)),
+      ref.watch(authorizedStompChannelProvider('/user/$userId/running')),
     ),
   );
 }

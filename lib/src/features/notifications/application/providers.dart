@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
-import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/notifications_api.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_remote_datasource.dart';
@@ -26,7 +26,7 @@ NotificationsRepository notificationsRepository(Ref ref) {
       cancelToken: cancelToken,
     ),
     realtimeDataSource: (userId) => NotificationsRealtimeDataSource(
-      ref.watch(notificationsChannelProvider(userId)),
+      ref.watch(authorizedStompChannelProvider('/user/$userId/notifications')),
     ),
   );
 }

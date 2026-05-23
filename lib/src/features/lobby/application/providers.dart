@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
-import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/data/api/lobby_api.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
@@ -26,9 +26,12 @@ LobbyRepository lobbyRepository(Ref ref) {
       ),
       cancelToken: cancelToken,
     ),
-    updatesDataSource: LobbyRealtimeDataSource(ref.watch(lobbyChannelProvider)),
-    filteredUpdatesDataSource: (topic) =>
-        LobbyRealtimeDataSource(ref.watch(lobbyFilterChannelProvider(topic))),
+    updatesDataSource: LobbyRealtimeDataSource(
+      ref.watch(authorizedStompChannelProvider('/topic/lobby')),
+    ),
+    filteredUpdatesDataSource: (topic) => LobbyRealtimeDataSource(
+      ref.watch(authorizedStompChannelProvider(topic)),
+    ),
   );
 }
 

@@ -97,7 +97,7 @@ class ChanneledStompClient {
     Map<String, String> headers = const {},
     bool startConnected = true,
     this.subscribeToErrors = true,
-    required void Function(dynamic error) onWebSocketError,
+    void Function(dynamic error)? onWebSocketError,
   }) {
     _plainClient = StompClient(
       config: StompConfig.sockJS(
@@ -109,7 +109,7 @@ class ChanneledStompClient {
         onConnect: _onConnect,
         onDisconnect: _onDisconnect,
         onStompError: _onStompError,
-        onWebSocketError: onWebSocketError,
+        onWebSocketError: onWebSocketError ?? (_) {},
       ),
     );
 
@@ -125,6 +125,7 @@ class ChanneledStompClient {
   final Map<String, StompClientChannel> _channels = {};
   late final StompClient _plainClient;
   final Map<StompClientChannel, StompUnsubscribe> _subscribedChannels = {};
+  final Set<StompClientChannel> _sendOnlyChannels = {};
 
   bool get isConnected => _plainClient.connected;
 
@@ -142,6 +143,7 @@ class ChanneledStompClient {
     }
 
     _subscribedChannels.clear();
+    _sendOnlyChannels.clear();
     _channels.clear();
     _plainClient.deactivate();
   }
@@ -149,19 +151,32 @@ class ChanneledStompClient {
   void dropChannel(StompClientChannel channel) {
     _log.info('Dropping channel $channel');
     _unsubscribeChannel(channel);
+    _sendOnlyChannels.remove(channel);
     _channels.remove(channel.destination);
   }
 
-  StompClientChannel getChannelFor(String destination) {
-    final channel = StompClientChannel(this, destination);
+  StompClientChannel getChannelFor(
+    String destination, {
+    bool subscribe = true,
+  }) {
+    final channel = _channels.putIfAbsent(
+      destination,
+      () => StompClientChannel(this, destination),
+    );
 
-    _channels.putIfAbsent(destination, () => channel);
+    if (subscribe) {
+      _sendOnlyChannels.remove(channel);
+    } else {
+      _sendOnlyChannels.add(channel);
+    }
 
-    if (_plainClient.connected) {
+    if (subscribe &&
+        _plainClient.connected &&
+        !_subscribedChannels.containsKey(channel)) {
       _subscribeChannel(channel);
     }
 
-    _log.info('Created channel $channel');
+    _log.info('Got channel $channel');
 
     return channel;
   }
@@ -184,7 +199,10 @@ class ChanneledStompClient {
     _log.info('STOMP connected: $frame');
 
     for (final channel in _channels.values) {
-      _subscribeChannel(channel);
+      if (!_sendOnlyChannels.contains(channel) &&
+          !_subscribedChannels.containsKey(channel)) {
+        _subscribeChannel(channel);
+      }
     }
   }
 

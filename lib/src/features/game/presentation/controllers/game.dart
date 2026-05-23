@@ -27,6 +27,11 @@ Future<Game> gameById(Ref ref, String gameId) async {
 class GameStateFeed extends _$GameStateFeed {
   @override
   Stream<GameState> build(String gameId) async* {
+    // Load the lobby game eagerly on page open. The Bishop game needs this
+    // data, and waiting for the first websocket state before fetching it makes
+    // the page fragile when the initial websocket event is delayed.
+    await ref.watch(gameByIdProvider(gameId).future);
+
     final gameRepository = ref.watch(gameRepositoryProvider(gameId));
     final applyMoveOrUndo = ref.read(applyMoveOrUndoToBishopUseCaseProvider);
     final mergeUpdate = ref.read(mergeGameStateUpdateUseCaseProvider);
