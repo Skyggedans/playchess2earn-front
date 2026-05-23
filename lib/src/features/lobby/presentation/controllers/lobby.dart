@@ -1,4 +1,4 @@
-import 'package:playchess2earn/src/core/router/providers/router.dart';
+import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';

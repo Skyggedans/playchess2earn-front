@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
-import 'package:playchess2earn/src/core/router/router.dart';
+import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 

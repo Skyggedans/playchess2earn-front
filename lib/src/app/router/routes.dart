@@ -6,7 +6,7 @@ import 'package:playchess2earn/src/features/auth/presentation/pages/signin_page.
 import 'package:playchess2earn/src/features/auth/presentation/pages/signup_page.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
 import 'package:playchess2earn/src/features/home/presentation/pages/home_page.dart';
-import 'package:playchess2earn/src/core/router/pages/pages.dart';
+import 'package:playchess2earn/src/app/router/pages/pages.dart';
 
 part 'routes.g.dart';
 

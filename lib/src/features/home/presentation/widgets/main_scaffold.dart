@@ -6,7 +6,7 @@ import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/user_account_button.dart';
 import 'package:playchess2earn/src/features/home/presentation/widgets/main_icons.dart';
 import 'package:playchess2earn/src/features/home/presentation/widgets/main_menu.dart';
-import 'package:playchess2earn/src/core/router/providers/router.dart';
+import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
