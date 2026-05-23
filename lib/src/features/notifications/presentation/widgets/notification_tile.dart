@@ -4,7 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/core/widgets/game/game_tag.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_tag.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/controllers/notifications.dart';

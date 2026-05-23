@@ -2,7 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/core/widgets/icons/piece_icon.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/user_avatar.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/user_rating.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';

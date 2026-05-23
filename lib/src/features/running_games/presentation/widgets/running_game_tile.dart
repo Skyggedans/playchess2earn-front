@@ -3,7 +3,7 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/core/widgets/game/game_bet.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_bet.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';

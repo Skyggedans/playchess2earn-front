@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/core/widgets/icons/game_rating_icon.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_rating_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 

@@ -1,8 +1,8 @@
 import 'package:buttons_tabbar/buttons_tabbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/core/widgets/game/game_variant_text.dart';
-import 'package:playchess2earn/src/core/widgets/icons/game_variant_icon.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_variant_text.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 
