@@ -1,4 +1,5 @@
 import 'package:playchess2earn/src/features/user/data/datasources/user_remote_datasource.dart';
+import 'package:playchess2earn/src/features/user/data/mappers/user_mapper.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/user_repository.dart';
 
@@ -16,14 +17,14 @@ class UserRepositoryImpl implements UserRepository {
   Future<User> getById(int id) async {
     final response = await _remoteDataSource.getById(id: id);
 
-    return response.toEntity();
+    return userModelToUser(response);
   }
 
   @override
   Future<User> getCurrent() async {
     final response = await _authorizedRemoteDataSource.getCurrent();
 
-    return response.toEntity();
+    return userModelToUser(response);
   }
 
   @override

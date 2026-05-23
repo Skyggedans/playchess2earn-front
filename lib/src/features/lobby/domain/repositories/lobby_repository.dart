@@ -1,7 +1,7 @@
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
-import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_status.dart';
 
 abstract interface class LobbyRepository {
   Future<Game> acceptGame(String id);

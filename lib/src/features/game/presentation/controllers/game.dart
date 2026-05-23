@@ -8,7 +8,6 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
-import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:stream_transform/stream_transform.dart';
 
@@ -18,9 +17,9 @@ typedef _GameStates = ({GameState? prev, GameState next});
 
 @riverpod
 Future<Game> gameById(Ref ref, String gameId) async {
-  final lobbyRepo = ref.watch(lobbyRepositoryProvider);
+  final gameRepository = ref.watch(gameRepositoryProvider(gameId));
 
-  return await lobbyRepo.getGameById(gameId);
+  return await gameRepository.getById(gameId);
 }
 
 @riverpod

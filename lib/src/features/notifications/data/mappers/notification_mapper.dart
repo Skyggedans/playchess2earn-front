@@ -1,11 +1,33 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
+import 'package:playchess2earn/src/core/network/converters.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/notifications/data/models/notification.dart';
-import 'package:playchess2earn/src/features/shared/data/mappers/converters.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 import 'notification_mapper.auto_mappr.dart';
 
 @AutoMappr([
   MapType<StompNotificationModel, Notification>(),
-], converters: featureConverters)
+], converters: notificationConverters)
 class NotificationMapper extends $NotificationMapper {}
+
+const notificationConverters = [
+  ...coreConverters,
+  TypeConverter<StompGameModel, Game>(stompGameModelToGame),
+  TypeConverter<StompUserModel, User>(stompUserModelToUser),
+  TypeConverter<NotificationModelType, NotificationType>(
+    notificationModelTypeToNotificationType,
+  ),
+];
+
+NotificationType notificationModelTypeToNotificationType(
+  NotificationModelType source,
+) => switch (source) {
+  .INVITE_TO_GAME => .inviteToGame,
+  .GAME_ACCEPTED => .gameAccepted,
+};

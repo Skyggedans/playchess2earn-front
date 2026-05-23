@@ -1,8 +1,9 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
-import 'package:playchess2earn/src/features/user/data/mappers/user_mapper.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
+
+export 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
 
 part 'user.freezed.dart';
 part 'user.g.dart';
@@ -27,67 +28,6 @@ StompUserModel deserializeStompUserModel(Map<String, dynamic> json) =>
 
 UserAvatar deserializeUserAvatar(Map<String, dynamic> json) =>
     UserAvatar.fromJson(json);
-
-enum Role { ANONYMOUS, USER }
-
-@Freezed(copyWith: false, equal: false)
-abstract class UserModel with _$UserModel {
-  const factory UserModel({
-    required int id,
-    required String email,
-    required String nickname,
-    List<Role>? roles,
-    String? country,
-    String? bio,
-    String? firstName,
-    String? lastName,
-    String? fide,
-    String? uscf,
-    String? ecf,
-    bool? enabled,
-    String? avatarUrl,
-    int? rating,
-  }) = _UserModel;
-
-  const UserModel._();
-
-  factory UserModel.fromEntity(User entity) => UserMapper().convert(entity);
-
-  factory UserModel.fromJson(Map<String, dynamic> json) =>
-      _$UserModelFromJson(json);
-
-  User toEntity() => UserMapper().convert(this);
-}
-
-@Freezed(copyWith: false, equal: false)
-abstract class StompUserModel with _$StompUserModel {
-  const factory StompUserModel({
-    required int id,
-    @JsonKey(name: 'e') required String email,
-    @JsonKey(name: 'n') required String nickname,
-    @JsonKey(name: 'r') List<Role>? roles,
-    @JsonKey(name: 'c') String? country,
-    @JsonKey(name: 'b') String? bio,
-    @JsonKey(name: 'f') String? firstName,
-    @JsonKey(name: 'l') String? lastName,
-    @JsonKey(name: 'fi') String? fide,
-    @JsonKey(name: 'us') String? uscf,
-    @JsonKey(name: 'ec') String? ecf,
-    @JsonKey(name: 'en') bool? enabled,
-    @JsonKey(name: 'a') String? avatarUrl,
-    @JsonKey(name: 'ra') int? rating,
-  }) = _StompUserModel;
-
-  const StompUserModel._();
-
-  factory StompUserModel.fromEntity(User entity) =>
-      UserMapper().convert(entity);
-
-  factory StompUserModel.fromJson(Map<String, dynamic> json) =>
-      _$StompUserModelFromJson(json);
-
-  User toEntity() => UserMapper().convert(this);
-}
 
 @Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
 abstract class UpdateUserRequest with _$UpdateUserRequest {

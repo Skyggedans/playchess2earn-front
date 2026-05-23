@@ -1,4 +1,9 @@
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:dio/dio.dart';
+import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/app/session/providers.dart';
+import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
+import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
@@ -15,7 +20,15 @@ part 'providers.g.dart';
 
 @riverpod
 GameRepository gameRepository(Ref ref, String gameId) {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
   return GameRepositoryImpl(
+    remoteDataSource: GameRemoteDataSource(
+      GameApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+      cancelToken: cancelToken,
+    ),
     realtimeDataSource: GameRealtimeDataSource(
       interactionChannel: ref.watch(
         authorizedStompChannelProvider(

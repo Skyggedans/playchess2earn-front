@@ -1,4 +1,7 @@
+import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
@@ -8,15 +11,23 @@ import 'package:sprintf/sprintf.dart';
 
 class GameRepositoryImpl implements GameRepository {
   GameRepositoryImpl({
+    required GameRemoteDataSource remoteDataSource,
     required GameRealtimeDataSource realtimeDataSource,
     required this.gameId,
-  }) : _realtimeDataSource = realtimeDataSource;
+  }) : _remoteDataSource = remoteDataSource,
+       _realtimeDataSource = realtimeDataSource;
 
   final String gameId;
+  final GameRemoteDataSource _remoteDataSource;
   final GameRealtimeDataSource _realtimeDataSource;
 
   static const _interactionDestination = '/app/game/%s/interaction';
   static const _moveDestination = '/app/game/%s/move';
+
+  @override
+  Future<Game> getById(String id) async {
+    return gameModelToGame(await _remoteDataSource.getById(id));
+  }
 
   void _sendInteraction(StompGameInteractionModel interaction) {
     _realtimeDataSource.sendInteraction(

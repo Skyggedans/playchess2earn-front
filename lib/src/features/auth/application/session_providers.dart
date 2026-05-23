@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
@@ -7,7 +6,6 @@ import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/auth/data/api/auth_api.dart';
 import 'package:playchess2earn/src/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:playchess2earn/src/features/auth/data/datasources/token_local_datasource.dart';
-import 'package:playchess2earn/src/features/auth/data/network/token_interceptor.dart';
 import 'package:playchess2earn/src/features/auth/data/repositories/signin_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/data/repositories/token_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/signin_repository.dart';
@@ -70,25 +68,6 @@ class AccessTokenState extends _$AccessTokenState {
   FutureOr<String?> build() async {
     return await _tokenRepo.accessToken;
   }
-}
-
-@riverpod
-Dio authorizedDio(Ref ref) {
-  return createDio(
-    ref,
-    interceptors: [
-      TokenInterceptor(
-        readAccessToken: () => ref.read(tokenRepositoryProvider).accessToken,
-        refreshAccessToken: () async {
-          await ref.read(accessTokenStateProvider.notifier).refreshTokens();
-
-          return ref.read(accessTokenStateProvider).value;
-        },
-        clearSession: () =>
-            ref.read(accessTokenStateProvider.notifier).clearTokens(),
-      ),
-    ],
-  );
 }
 
 @riverpod

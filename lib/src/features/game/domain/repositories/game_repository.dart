@@ -1,8 +1,11 @@
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
 
 abstract interface class GameRepository {
+  Future<Game> getById(String id);
+
   void abort();
 
   void acceptDraw();

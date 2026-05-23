@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
-import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 
 class LobbyRepositoryImpl implements LobbyRepository {
@@ -27,7 +28,7 @@ class LobbyRepositoryImpl implements LobbyRepository {
   Future<Game> acceptGame(String id) async {
     final response = await _remoteDataSource.acceptGame(id: id);
 
-    return response.toEntity();
+    return gameModelToGame(response);
   }
 
   @override
@@ -44,14 +45,14 @@ class LobbyRepositoryImpl implements LobbyRepository {
   Future<Game> createGame(Game game) async {
     final response = await _remoteDataSource.createGame(game: game);
 
-    return response.toEntity();
+    return gameModelToGame(response);
   }
 
   @override
   Future<Game> getGameById(String id) async {
     final response = await _remoteDataSource.getGameById(id: id);
 
-    return response.toEntity();
+    return gameModelToGame(response);
   }
 
   @override
@@ -88,11 +89,11 @@ class LobbyRepositoryImpl implements LobbyRepository {
   Stream<Game> watchFilteredUpdates(String topic) {
     return _filteredUpdatesDataSource(
       topic,
-    ).watchUpdates().map((game) => game.toEntity());
+    ).watchUpdates().map(stompGameModelToGame);
   }
 
   @override
   Stream<Game> watchUpdates() {
-    return _updatesDataSource.watchUpdates().map((game) => game.toEntity());
+    return _updatesDataSource.watchUpdates().map(stompGameModelToGame);
   }
 }

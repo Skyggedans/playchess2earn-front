@@ -4,7 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
-import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 
 part 'game.freezed.dart';
 part 'game.g.dart';

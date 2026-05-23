@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/play_for_money/play_for_money.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/play_for_money.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/core/theme/inverted_theme.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';

@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/currencies.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/app/session/providers.dart';
 import 'package:playchess2earn/src/core/theme/providers/theme_data.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';

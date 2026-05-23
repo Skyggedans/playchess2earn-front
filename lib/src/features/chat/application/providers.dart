@@ -1,4 +1,4 @@
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/app/session/providers.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_repository.dart';

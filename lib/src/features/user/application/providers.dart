@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/app/session/providers.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
-import 'package:playchess2earn/src/features/auth/application/session_providers.dart';
 import 'package:playchess2earn/src/features/user/data/api/user_api.dart';
 import 'package:playchess2earn/src/features/user/data/datasources/user_remote_datasource.dart';
 import 'package:playchess2earn/src/features/user/data/repositories/user_repository_impl.dart';
