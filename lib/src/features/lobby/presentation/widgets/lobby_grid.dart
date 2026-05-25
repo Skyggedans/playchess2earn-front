@@ -19,7 +19,7 @@ import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.d
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
-import 'package:playchess2earn/src/features/lobby/presentation/controllers/lobby.dart';
+import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
@@ -378,6 +378,8 @@ class _BetButton extends ConsumerWidget {
         child: FilledButton.icon(
           onPressed: () async {
             await ref.read(lobbyControllerProvider.notifier).acceptGame(gameId);
+
+            if (context.mounted) context.go('/$gameId');
           },
           style: const ButtonStyle(
             backgroundColor: WidgetStatePropertyAll(Colors.transparent),
