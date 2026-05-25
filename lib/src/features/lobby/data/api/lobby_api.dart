@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart'
+    show GameModel, GameModelStatus;
 import 'package:retrofit/retrofit.dart';
 
 part 'lobby_api.g.dart';

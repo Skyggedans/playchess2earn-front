@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/play_for_money.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/core/theme/inverted_theme.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/balance_and_game_variant_section.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/bet_and_start_game_section.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/game_amount_section.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/game_time_section.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/opponent_rating_section.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/webcam_and_mic_section.dart';
 
 class PlayForMoneyCard extends HookConsumerWidget {
   const PlayForMoneyCard({super.key});

@@ -7,8 +7,6 @@ import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart
 import 'package:playchess2earn/src/core/network/pagination/pagination.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 
-export 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
-
 part 'lobby.freezed.dart';
 part 'lobby.g.dart';
 

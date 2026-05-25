@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications.dart';
-import 'package:playchess2earn/src/features/notifications/presentation/controllers/notifications.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/notifications/presentation/controllers/notifications.dart';
+import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_tile.dart';
 
 class NotificationsCard extends ConsumerWidget {
   const NotificationsCard({super.key, required this.userId});

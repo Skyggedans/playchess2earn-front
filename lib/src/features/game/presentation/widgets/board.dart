@@ -1,8 +1,8 @@
 import 'package:chessground/chessground.dart' as cg;
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/raw_board.dart';
 
 class Board extends HookConsumerWidget {
   const Board({super.key, required this.gameId});

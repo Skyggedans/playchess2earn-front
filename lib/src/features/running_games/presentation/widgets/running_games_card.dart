@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/features/running_games/presentation/widgets/running_games.dart';
-import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
+import 'package:playchess2earn/src/features/running_games/presentation/widgets/running_game_tile.dart';
 
 class RunningGamesCard extends ConsumerWidget {
   const RunningGamesCard({super.key, required this.userId});

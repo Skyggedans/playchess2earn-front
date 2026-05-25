@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_grid.dart';
 
 class LobbyCard extends StatefulWidget {
   const LobbyCard({super.key});

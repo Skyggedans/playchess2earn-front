@@ -5,6 +5,8 @@ import 'package:playchess2earn/src/features/lobby/data/api/lobby_api.dart';
 import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
 import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart'
+    show GameModel;
 
 class LobbyRemoteDataSource {
   LobbyRemoteDataSource(this._lobbyApi, {CancelToken? cancelToken})

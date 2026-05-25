@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/game_info_card.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/game_rating_and_score.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/game_stats_card.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/player_card.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/player_time_card.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/player_turn_card.dart';
 
 class GameStats extends ConsumerWidget {
   const GameStats({super.key, required this.gameId});
