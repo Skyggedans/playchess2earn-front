@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
+import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/core/theme/inverted_button_theme.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
