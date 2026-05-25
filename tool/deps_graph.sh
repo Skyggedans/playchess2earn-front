@@ -37,6 +37,8 @@ awk '
     if      ($0 ~ /\/domain\//)       sub(/\];[[:space:]]*$/, ", fillcolor=\"#a8d8ea\", style=filled];")
     else if ($0 ~ /\/application\//)  sub(/\];[[:space:]]*$/, ", fillcolor=\"#aa96da\", style=filled];")
     else if ($0 ~ /\/data\//)         sub(/\];[[:space:]]*$/, ", fillcolor=\"#fcbad3\", style=filled];")
+    else if ($0 ~ /\/integration\//)  sub(/\];[[:space:]]*$/, ", fillcolor=\"#c9a0dc\", style=filled];")
+    else if ($0 ~ /\/infrastructure\//) sub(/\];[[:space:]]*$/, ", fillcolor=\"#ffd6a5\", style=filled];")
     else if ($0 ~ /\/presentation\//) sub(/\];[[:space:]]*$/, ", fillcolor=\"#ffffd2\", style=filled];")
     else if ($0 ~ /\/core\//)         sub(/\];[[:space:]]*$/, ", fillcolor=\"#d3d3d3\", style=filled];")
     else if ($0 ~ /\/shared\//)       sub(/\];[[:space:]]*$/, ", fillcolor=\"#b8e0d2\", style=filled];")
@@ -58,11 +60,13 @@ LEGEND='
     l_domain       [label="domain",       fillcolor="#a8d8ea"];
     l_application  [label="application",  fillcolor="#aa96da"];
     l_data         [label="data",         fillcolor="#fcbad3"];
+    l_integration  [label="integration",  fillcolor="#c9a0dc"];
+    l_infrastructure [label="infrastructure", fillcolor="#ffd6a5"];
     l_presentation [label="presentation", fillcolor="#ffffd2"];
     l_core         [label="core",         fillcolor="#d3d3d3"];
     l_shared       [label="shared",       fillcolor="#b8e0d2"];
     l_app          [label="app",          fillcolor="#f4a896"];
-    l_domain -> l_application -> l_data -> l_presentation -> l_core -> l_shared -> l_app [style=invis];
+    l_domain -> l_application -> l_data -> l_integration -> l_infrastructure -> l_presentation -> l_core -> l_shared -> l_app [style=invis];
   }
 '
 
