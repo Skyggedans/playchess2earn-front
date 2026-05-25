@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
-import 'package:playchess2earn/src/core/network/session/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/data/api/lobby_api.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
@@ -10,6 +9,7 @@ import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/merge_lobby_update.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';

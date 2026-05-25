@@ -1,6 +1,6 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
-import 'package:playchess2earn/src/core/network/session/providers.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';

@@ -1,6 +1,7 @@
 import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
-import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart'
+    show gameModelToGame;
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
@@ -22,6 +23,6 @@ class GameRepositoryImpl implements GameRepository {
 
   @override
   Stream<GameState> watchState() {
-    return _realtimeDataSource.watchState().map(stompGameStateModelToGameState);
+    return _realtimeDataSource.watchState();
   }
 }

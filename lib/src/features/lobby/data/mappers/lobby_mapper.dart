@@ -3,8 +3,8 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/core/domain/entities/page.dart';
 import 'package:playchess2earn/src/core/network/converters.dart';
 import 'package:playchess2earn/src/core/network/pagination/pagination.dart';
-import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/integration/game_adapter.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_rating.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side_selection.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
@@ -111,7 +111,7 @@ Page<Game, LobbySorting> pageModelWithGameModelToPageWithGameAndLobbySorting(
   return Page(
     totalPages: source.totalPages,
     totalElements: source.totalElements,
-    content: source.content.map(gameModelToGame).toIList(),
+    content: source.content.map(decodeRestGame).toIList(),
     number: source.number,
     sorting: null,
   );

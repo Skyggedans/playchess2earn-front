@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/integration/game_adapter.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
@@ -29,7 +29,7 @@ class LobbyRepositoryImpl implements LobbyRepository {
   Future<Game> acceptGame(String id) async {
     final response = await _remoteDataSource.acceptGame(id: id);
 
-    return gameModelToGame(response);
+    return decodeRestGame(response);
   }
 
   @override
@@ -48,14 +48,14 @@ class LobbyRepositoryImpl implements LobbyRepository {
       request: gameToCreateGameRequest(game),
     );
 
-    return gameModelToGame(response);
+    return decodeRestGame(response);
   }
 
   @override
   Future<Game> getGameById(String id) async {
     final response = await _remoteDataSource.getGameById(id: id);
 
-    return gameModelToGame(response);
+    return decodeRestGame(response);
   }
 
   @override
@@ -92,11 +92,11 @@ class LobbyRepositoryImpl implements LobbyRepository {
   Stream<Game> watchFilteredUpdates(String topic) {
     return _filteredUpdatesDataSource(
       topic,
-    ).watchUpdates().map(stompGameModelToGame);
+    ).watchUpdates().map(decodeRealtimeGame);
   }
 
   @override
   Stream<Game> watchUpdates() {
-    return _updatesDataSource.watchUpdates().map(stompGameModelToGame);
+    return _updatesDataSource.watchUpdates().map(decodeRealtimeGame);
   }
 }

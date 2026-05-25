@@ -1,28 +1,24 @@
 import 'package:dio/dio.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/session/token_interceptor.dart';
-import 'package:playchess2earn/src/features/auth/application/session_providers.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
 
 @riverpod
 Dio authorizedDio(Ref ref) {
+  final session = ref.watch(sessionGatewayProvider);
+
   return createDio(
     ref,
     interceptors: [
       TokenInterceptor(
-        readAccessToken: () => ref.read(tokenRepositoryProvider).accessToken,
-        refreshAccessToken: () async {
-          await ref.read(accessTokenStateProvider.notifier).refreshTokens();
-
-          return ref.read(accessTokenStateProvider).value;
-        },
-        clearSession: () =>
-            ref.read(accessTokenStateProvider.notifier).clearTokens(),
+        readAccessToken: session.readAccessToken,
+        refreshAccessToken: session.refreshAccessToken,
+        clearSession: session.clearSession,
       ),
     ],
   );
@@ -30,8 +26,8 @@ Dio authorizedDio(Ref ref) {
 
 @riverpod
 ChanneledStompClient authorizedChanneledStompClient(Ref ref) {
-  final accessTokenAsync = ref.watch(accessTokenStateProvider);
-  final accessToken = accessTokenAsync.hasValue ? accessTokenAsync.value : null;
+  final session = ref.watch(sessionGatewayProvider);
+  final accessToken = ref.watch(sessionAccessTokenProvider);
   final uri = Uri.parse(
     AppConfig.websocketurl,
   ).replace(queryParameters: accessToken != null ? {'token': accessToken} : {});
@@ -40,14 +36,7 @@ ChanneledStompClient authorizedChanneledStompClient(Ref ref) {
     uri.toString(),
     startConnected: accessToken != null,
     onWebSocketError: (error) async {
-      final accessToken = ref.read(accessTokenStateProvider);
-
-      if (!accessToken.hasError &&
-          accessToken.hasValue &&
-          accessToken.value != null &&
-          JwtDecoder.isExpired(accessToken.value!)) {
-        await ref.read(accessTokenStateProvider.notifier).refreshTokens();
-      }
+      await session.refreshIfExpired();
     },
   );
 

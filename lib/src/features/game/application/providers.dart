@@ -1,10 +1,10 @@
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
-import 'package:playchess2earn/src/core/network/session/providers.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop.dart';
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/game/application/chess/build_game_state_from_bishop_state.dart';

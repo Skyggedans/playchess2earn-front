@@ -5,7 +5,6 @@ import 'package:playchess2earn/l10n/app_localizations.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/currencies.dart';
-import 'package:playchess2earn/src/core/network/session/providers.dart';
 import 'package:playchess2earn/src/core/theme/providers/theme_data.dart';
 import 'package:playchess2earn/src/core/utils/app_observer.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
@@ -13,8 +12,11 @@ import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/auth/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +26,16 @@ void main() async {
   runApp(
     ProviderScope(
       observers: [AppObserver()],
+      overrides: [
+        // Wire the neutral session contract to the auth feature's implementation.
+        // This is the only place auth and shared/infrastructure meet.
+        sessionGatewayProvider.overrideWith(
+          (ref) => ref.watch(authSessionGatewayProvider),
+        ),
+        sessionAccessTokenProvider.overrideWith(
+          (ref) => ref.watch(authSessionAccessTokenProvider),
+        ),
+      ],
       child: const _EagerInitialization(child: ChessApp()),
     ),
   );
