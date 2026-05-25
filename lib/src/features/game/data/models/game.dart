@@ -1,9 +1,6 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
-import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 
 part 'game.freezed.dart';
@@ -53,15 +50,8 @@ abstract class StompMoveModel with _$StompMoveModel {
     @JsonKey(name: 'n') int? number,
   }) = _StompMoveModel;
 
-  const StompMoveModel._();
-
-  factory StompMoveModel.fromEntity(Move entity) =>
-      GameMapper().convert(entity);
-
   factory StompMoveModel.fromJson(Map<String, dynamic> json) =>
       _$StompMoveModelFromJson(json);
-
-  Move toEntity() => GameMapper().convert(this);
 }
 
 @Freezed(copyWith: false, equal: false)
@@ -151,10 +141,6 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'ro') @Default(false) bool rematchOffered,
   }) = _StompGameStateModel;
 
-  const StompGameStateModel._();
-
   factory StompGameStateModel.fromJson(Map<String, dynamic> json) =>
       _$StompGameStateModelFromJson(json);
-
-  GameState toEntity() => GameMapper().convert(this);
 }

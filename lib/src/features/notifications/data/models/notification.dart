@@ -1,8 +1,6 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
-import 'package:playchess2earn/src/features/notifications/data/mappers/notification_mapper.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
 
@@ -28,13 +26,6 @@ abstract class StompNotificationModel with _$StompNotificationModel {
     @JsonKey(name: 'r') bool? read,
   }) = _StompNotificationModel;
 
-  const StompNotificationModel._();
-
-  factory StompNotificationModel.fromEntity(Notification entity) =>
-      NotificationMapper().convert(entity);
-
   factory StompNotificationModel.fromJson(Map<String, dynamic> json) =>
       _$StompNotificationModelFromJson(json);
-
-  Notification toEntity() => NotificationMapper().convert(this);
 }

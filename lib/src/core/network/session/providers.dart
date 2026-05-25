@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:playchess2earn/app_config.dart';
-import 'package:playchess2earn/src/app/session/token_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/core/network/session/token_interceptor.dart';
 import 'package:playchess2earn/src/features/auth/application/session_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

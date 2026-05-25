@@ -1,13 +1,14 @@
 import 'dart:async';
 
-import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
-import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
+import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
+import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 
 class LobbyRepositoryImpl implements LobbyRepository {
   LobbyRepositoryImpl({
@@ -43,7 +44,9 @@ class LobbyRepositoryImpl implements LobbyRepository {
 
   @override
   Future<Game> createGame(Game game) async {
-    final response = await _remoteDataSource.createGame(game: game);
+    final response = await _remoteDataSource.createGame(
+      request: gameToCreateGameRequest(game),
+    );
 
     return gameModelToGame(response);
   }
@@ -64,14 +67,14 @@ class LobbyRepositoryImpl implements LobbyRepository {
     LobbySorting? sorting,
   }) async {
     final response = await _remoteDataSource.getGames(
-      status: status,
+      status: gameStatusToGameModelStatus(status ?? .waiting),
       owner: owner,
       pageNumber: pageNumber,
       pageSize: pageSize,
-      sorting: sorting,
+      sort: sorting?.field,
     );
 
-    return response.toEntity();
+    return lobbyResponseToLobby(response);
   }
 
   @override

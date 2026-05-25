@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/app_config.dart';
-import 'package:playchess2earn/src/app/session/providers.dart';
-import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
+import 'package:playchess2earn/src/core/network/session/providers.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/notifications_api.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_remote_datasource.dart';
@@ -53,7 +53,11 @@ class NotificationsController extends _$NotificationsController {
   Future<void> clearAll() async {
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(() async => List<Notification>.empty().lock);
+    state = await AsyncValue.guard(() async {
+      await _notificationsRepo.clearAll();
+
+      return List<Notification>.empty().lock;
+    });
   }
 
   Future<void> decline(Notification notification) async {

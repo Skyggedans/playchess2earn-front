@@ -4,10 +4,10 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/shakeable_dialog.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 
 class SignUpPage extends StatelessWidget {
   const SignUpPage({super.key});

@@ -1,6 +1,7 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_remote_datasource.dart';
+import 'package:playchess2earn/src/features/notifications/data/mappers/notification_mapper.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
 import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
 
@@ -39,10 +40,8 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   @override
   Stream<IList<Notification>> watchForUser(int userId) {
     return _realtimeDataSource(userId).watchNotifications().map(
-      (notifications) => notifications
-          .map((notification) => notification.toEntity())
-          .toList()
-          .lock,
+      (notifications) =>
+          notifications.map(stompNotificationModelToNotification).toList().lock,
     );
   }
 }

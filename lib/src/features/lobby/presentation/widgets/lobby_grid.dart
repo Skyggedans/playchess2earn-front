@@ -9,20 +9,20 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
+import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/common/pagination_bar.dart';
 import 'package:playchess2earn/src/core/widgets/common/popup_menu.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_times_short.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_time_limit_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
-import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
-import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
-import 'package:playchess2earn/src/core/utils/hooks.dart';
-import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
 
 class LobbyGrid extends ConsumerWidget {
   const LobbyGrid({super.key});

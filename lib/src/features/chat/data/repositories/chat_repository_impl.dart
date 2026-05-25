@@ -1,8 +1,8 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/chat/data/mappers/chat_mapper.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_repository.dart';
-import 'package:playchess2earn/src/features/chat/data/models/chat.dart';
 import 'package:sprintf/sprintf.dart';
 
 class ChatRepositoryImpl implements ChatRepository {
@@ -21,9 +21,10 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   void send(String content) {
-    final messageModel = ChatMessageModel.fromEntity(
+    final messageModel = chatMessageToChatMessageModel(
       ChatMessage(type: .inGame, content: content, createdAt: DateTime.now()),
     );
+
     final recipientId = gameId ?? currentUserId;
 
     if (recipientId == null) {
@@ -44,7 +45,7 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Stream<IList<ChatMessage>> watchMessages() {
     return _realtimeDataSource.watchMessages().map(
-      (messages) => messages.map((message) => message.toEntity()).toList().lock,
+      (messages) => messages.map(chatMessageModelToChatMessage).toList().lock,
     );
   }
 }

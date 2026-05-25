@@ -6,7 +6,8 @@ import 'package:playchess2earn/src/features/auth/domain/usecases/get_current_use
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_password.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_up_with_password.dart';
-import 'package:playchess2earn/src/features/shared/application/providers.dart';
+import 'package:playchess2earn/src/features/user/application/providers.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'session_providers.dart';
@@ -55,4 +56,84 @@ GetCurrentUserUseCase getCurrentUserUseCase(Ref ref) {
 @riverpod
 ConfirmEmailUseCase confirmEmailUseCase(Ref ref) {
   return ConfirmEmailUseCase(userRepository: ref.read(userRepositoryProvider));
+}
+
+@Riverpod(keepAlive: true)
+class AuthController extends _$AuthController {
+  Future<AsyncValue<void>> signUp(
+    String userName,
+    String email,
+    String password,
+  ) async {
+    return AsyncValue.guard(
+      () => ref
+          .read(signUpWithPasswordUseCaseProvider)
+          .call(userName, email, password),
+    );
+  }
+
+  Future<AsyncValue<void>> signInWithPassword(
+    String userName,
+    String password,
+  ) async {
+    state = const AsyncLoading();
+
+    state = await AsyncValue.guard(() async {
+      try {
+        final user = await ref
+            .read(signInWithPasswordUseCaseProvider)
+            .call(userName, password);
+
+        await _reloadAccessTokenState();
+
+        return user;
+      } catch (_) {
+        await _reloadAccessTokenState();
+
+        rethrow;
+      }
+    });
+
+    return state.whenData((_) {});
+  }
+
+  Future<AsyncValue<void>> signInGoogle() async {
+    state = const AsyncLoading();
+
+    state = await AsyncValue.guard(() async {
+      try {
+        final user = await ref.read(signInWithGoogleUseCaseProvider).call();
+
+        await _reloadAccessTokenState();
+
+        return user;
+      } catch (_) {
+        await _reloadAccessTokenState();
+
+        rethrow;
+      }
+    });
+
+    return state.whenData((_) {});
+  }
+
+  Future<void> signOut() async {
+    await ref.read(signOutUseCaseProvider).call();
+    await _reloadAccessTokenState();
+    state = const AsyncData(null);
+  }
+
+  Future<void> _reloadAccessTokenState() async {
+    ref.invalidate(accessTokenStateProvider);
+    await ref.read(accessTokenStateProvider.future);
+  }
+
+  @override
+  FutureOr<User?> build() async {
+    final accessToken = await ref.watch(accessTokenStateProvider.future);
+
+    if (accessToken == null) return null;
+
+    return await ref.read(getCurrentUserUseCaseProvider).call();
+  }
 }

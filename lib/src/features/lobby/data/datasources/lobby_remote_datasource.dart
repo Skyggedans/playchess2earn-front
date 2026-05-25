@@ -1,12 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/lobby/data/api/lobby_api.dart';
-import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
 import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
-import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart'
-    show GameModel;
+    show GameModel, GameModelStatus;
 
 class LobbyRemoteDataSource {
   LobbyRemoteDataSource(this._lobbyApi, {CancelToken? cancelToken})
@@ -27,11 +23,8 @@ class LobbyRemoteDataSource {
     return _lobbyApi.cancelGame(id: id, cancelToken: _cancelToken);
   }
 
-  Future<GameModel> createGame({required Game game}) {
-    return _lobbyApi.createGame(
-      request: CreateGameRequest.fromEntity(game),
-      cancelToken: _cancelToken,
-    );
+  Future<GameModel> createGame({required CreateGameRequest request}) {
+    return _lobbyApi.createGame(request: request, cancelToken: _cancelToken);
   }
 
   Future<GameModel> getGameById({required String id}) {
@@ -39,18 +32,18 @@ class LobbyRemoteDataSource {
   }
 
   Future<LobbyResponse> getGames({
-    LobbyStatus? status,
+    GameModelStatus? status,
     String? owner,
     int? pageNumber,
     int? pageSize,
-    LobbySorting? sorting,
+    String? sort,
   }) {
     return _lobbyApi.getGames(
-      status: gameStatusToGameModelStatus(status ?? .waiting),
+      status: status,
       owner: owner,
       page: pageNumber,
       size: pageSize,
-      sort: sorting?.field,
+      sort: sort,
       cancelToken: _cancelToken,
     );
   }

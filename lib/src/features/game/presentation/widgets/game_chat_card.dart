@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart' hide NavigationBar;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
-import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 
 class GameChatCard extends HookConsumerWidget {
   const GameChatCard({super.key, required this.gameId});

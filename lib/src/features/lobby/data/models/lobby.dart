@@ -1,9 +1,6 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
-import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
 import 'package:playchess2earn/src/core/network/pagination/pagination.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 
@@ -38,12 +35,8 @@ abstract class LobbyResponse with _$LobbyResponse {
     required PageModel<GameModel> page,
   }) = _LobbyResponse;
 
-  const LobbyResponse._();
-
   factory LobbyResponse.fromJson(Map<String, dynamic> json) =>
       _$LobbyResponseFromJson(json);
-
-  Lobby toEntity() => LobbyMapper().convert(this);
 }
 
 @Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
@@ -61,11 +54,6 @@ abstract class CreateGameRequest with _$CreateGameRequest {
     int? ratingRangeMax,
     String? nicknameToChallenge,
   }) = _CreateGameRequest;
-
-  const CreateGameRequest._();
-
-  factory CreateGameRequest.fromEntity(Game entity) =>
-      LobbyMapper().convert(entity);
 }
 
 @Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)

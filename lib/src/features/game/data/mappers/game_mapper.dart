@@ -1,5 +1,6 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:playchess2earn/src/core/network/converters.dart';
+import 'package:playchess2earn/src/features/game/data/models/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
@@ -10,10 +11,10 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_type.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
-import 'package:playchess2earn/src/features/game/data/models/game.dart';
-import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
+import 'package:playchess2earn/src/features/user/data/mappers/user_mapper.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 import 'game_mapper.auto_mappr.dart';
@@ -50,12 +51,12 @@ import 'game_mapper.auto_mappr.dart';
       Field('toSquare', from: 'to'),
     ],
   ),
-], converters: gameConverters)
+], converters: _gameConverters)
 class GameMapper extends $GameMapper {
   static DateTime getReceivedAt(_) => DateTime.now();
 }
 
-const gameConverters = [
+const _gameConverters = [
   ...coreConverters,
   TypeConverter<UserModel, User>(userModelToUser),
   TypeConverter<StompUserModel, User>(stompUserModelToUser),
@@ -74,43 +75,20 @@ const gameConverters = [
   TypeConverter<StompGameModel, Game>(stompGameModelToGame),
 ];
 
-User userModelToUser(UserModel source) => User(
-  id: source.id,
-  email: source.email,
-  nickname: source.nickname,
-  country: source.country,
-  bio: source.bio,
-  firstName: source.firstName,
-  lastName: source.lastName,
-  fide: source.fide,
-  uscf: source.uscf,
-  ecf: source.ecf,
-  enabled: source.enabled,
-  avatarUrl: source.avatarUrl,
-  rating: source.rating,
-);
-
-User stompUserModelToUser(StompUserModel source) => User(
-  id: source.id,
-  email: source.email,
-  nickname: source.nickname,
-  country: source.country,
-  bio: source.bio,
-  firstName: source.firstName,
-  lastName: source.lastName,
-  fide: source.fide,
-  uscf: source.uscf,
-  ecf: source.ecf,
-  enabled: source.enabled,
-  avatarUrl: source.avatarUrl,
-  rating: source.rating,
-);
-
 Game gameModelToGame(GameModel source) =>
     GameMapper().convert<GameModel, Game>(source);
 
 Game stompGameModelToGame(StompGameModel source) =>
     GameMapper().convert<StompGameModel, Game>(source);
+
+GameState stompGameStateModelToGameState(StompGameStateModel source) =>
+    GameMapper().convert<StompGameStateModel, GameState>(source);
+
+Move stompMoveModelToMove(StompMoveModel source) =>
+    GameMapper().convert<StompMoveModel, Move>(source);
+
+StompMoveModel moveToStompMoveModel(Move source) =>
+    GameMapper().convert<Move, StompMoveModel>(source);
 
 GameSideSelection gameModelColorToGameSide(GameModelSide source) =>
     switch (source) {

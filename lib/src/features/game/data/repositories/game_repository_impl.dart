@@ -22,8 +22,6 @@ class GameRepositoryImpl implements GameRepository {
 
   @override
   Stream<GameState> watchState() {
-    return _realtimeDataSource.watchState().map(
-      (gameState) => gameState.toEntity(),
-    );
+    return _realtimeDataSource.watchState().map(stompGameStateModelToGameState);
   }
 }

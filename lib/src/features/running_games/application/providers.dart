@@ -1,4 +1,4 @@
-import 'package:playchess2earn/src/app/session/providers.dart';
+import 'package:playchess2earn/src/core/network/session/providers.dart';
 import 'package:playchess2earn/src/features/running_games/data/datasources/running_games_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/running_games/data/repositories/running_games_repository_impl.dart';
 import 'package:playchess2earn/src/features/running_games/domain/repositories/running_games_repository.dart';

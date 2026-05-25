@@ -11,10 +11,16 @@ import 'chat_mapper.auto_mappr.dart';
     fields: [Field("createdAt", ignore: true)],
   ),
   MapType<ChatMessage, ChatMessageModel>(),
-], converters: chatConverters)
+], converters: _chatConverters)
 class ChatMapper extends $ChatMapper {}
 
-const chatConverters = [
+ChatMessage chatMessageModelToChatMessage(ChatMessageModel source) =>
+    ChatMapper().convert<ChatMessageModel, ChatMessage>(source);
+
+ChatMessageModel chatMessageToChatMessageModel(ChatMessage source) =>
+    ChatMapper().convert<ChatMessage, ChatMessageModel>(source);
+
+const _chatConverters = [
   ...coreConverters,
   TypeConverter<ChatMessageModelType, ChatMessageType>(
     chatMessageModelTypeToChatMessageType,

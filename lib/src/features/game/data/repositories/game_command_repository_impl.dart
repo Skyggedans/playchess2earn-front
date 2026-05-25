@@ -1,4 +1,5 @@
 import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
 import 'package:playchess2earn/src/features/game/data/models/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
@@ -86,7 +87,7 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
       _sendInteraction(StompGameInteractionModel.offerRevertMove());
 
   @override
-  void sendMove(Move move) => _sendMove(StompMoveModel.fromEntity(move));
+  void sendMove(Move move) => _sendMove(moveToStompMoveModel(move));
 
   void _sendMove(StompMoveModel move) {
     _realtimeDataSource.sendMove(
