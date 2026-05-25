@@ -6,7 +6,7 @@ import 'package:playchess2earn/src/features/auth/domain/usecases/get_current_use
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_password.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_up_with_password.dart';
-import 'package:playchess2earn/src/features/user/application/providers.dart';
+import 'package:playchess2earn/src/features/shared/application/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'session_providers.dart';
@@ -47,7 +47,9 @@ SignUpWithPasswordUseCase signUpWithPasswordUseCase(Ref ref) {
 
 @riverpod
 GetCurrentUserUseCase getCurrentUserUseCase(Ref ref) {
-  return GetCurrentUserUseCase(userRepository: ref.read(userRepositoryProvider));
+  return GetCurrentUserUseCase(
+    userRepository: ref.read(userRepositoryProvider),
+  );
 }
 
 @riverpod
