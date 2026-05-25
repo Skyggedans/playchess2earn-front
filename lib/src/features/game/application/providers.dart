@@ -16,7 +16,9 @@ import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_
 import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_command_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
+import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side.dart';
@@ -130,5 +132,69 @@ class BishopNavigator extends _$BishopNavigator {
   @override
   bishop.GameNavigator build(String gameId) {
     return bishop.GameNavigator();
+  }
+}
+
+@riverpod
+class GameStateFeed extends _$GameStateFeed {
+  @override
+  Stream<GameState> build(String gameId) async* {
+    // Load the lobby game eagerly on page open. The Bishop game needs this
+    // data, and waiting for the first websocket state before fetching it makes
+    // the page fragile when the initial websocket event is delayed.
+    await ref.watch(gameByIdProvider(gameId).future);
+
+    final gameRepository = ref.watch(gameRepositoryProvider(gameId));
+    final applyMoveOrUndo = ref.read(applyMoveOrUndoToBishopUseCaseProvider);
+    final mergeUpdate = ref.read(mergeGameStateUpdateUseCaseProvider);
+    final enrichFromBishop = ref.read(enrichGameStateFromBishopUseCaseProvider);
+    final assignPlayerSide = ref.read(assignPlayerSideUseCaseProvider);
+
+    ref.listen(authControllerProvider, (_, next) {
+      final currentState = state.value;
+
+      if (next.hasValue && currentState != null) {
+        state = AsyncData(assignPlayerSide(currentState, next.value));
+      }
+    });
+
+    yield* gameRepository.watchState().asyncMap((gameState) async {
+      final bishopGame = await ref.watch(
+        bishopGameProvider(gameId, gameState.timesPlayed),
+      );
+      GameState newState;
+
+      if (state != const AsyncLoading<GameState>()) {
+        // At least one GameState has been received
+        final previousState = await future;
+
+        applyMoveOrUndo(
+          bishopGame: bishopGame,
+          incoming: gameState,
+          previous: previousState,
+        );
+
+        newState = mergeUpdate(previous: previousState, incoming: gameState);
+      } else {
+        // No GameState has been received yet, starting the game from scratch
+        for (final move in gameState.moves) {
+          applyMoveOrUndo.loadMove(bishopGame, move);
+        }
+
+        newState = gameState;
+      }
+
+      ref
+          .read(bishopNavigatorProvider(gameId).notifier)
+          .handleGameUpdated(bishopGame);
+
+      newState = enrichFromBishop(state: newState, bishopGame: bishopGame);
+
+      final authUser = await ref.read(authControllerProvider.future);
+
+      newState = assignPlayerSide(newState, authUser);
+
+      return newState;
+    });
   }
 }
