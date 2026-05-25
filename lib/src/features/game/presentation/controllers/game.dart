@@ -5,7 +5,7 @@ import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.d
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
-import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/game_commands.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:stream_transform/stream_transform.dart';
 
@@ -79,40 +79,24 @@ class GameStateFeed extends _$GameStateFeed {
 
 @riverpod
 class GameController extends _$GameController {
-  GameCommandRepository get _gameRepo =>
-      ref.read(gameCommandRepositoryProvider(gameId));
+  GameCommandsUseCase get _commands =>
+      ref.read(gameCommandsUseCaseProvider(gameId));
 
-  void abort() {
-    _gameRepo.abort();
-  }
+  void abort() => _commands.abort();
 
-  void acceptDraw() {
-    _gameRepo.acceptDraw();
-  }
+  void acceptDraw() => _commands.acceptDraw();
 
-  void acceptRematch() {
-    _gameRepo.acceptRematch();
-  }
+  void acceptRematch() => _commands.acceptRematch();
 
-  void acceptRevertMove() {
-    _gameRepo.acceptRevertMove();
-  }
+  void acceptRevertMove() => _commands.acceptRevertMove();
 
-  void declineDraw() {
-    _gameRepo.declineDraw();
-  }
+  void declineDraw() => _commands.declineDraw();
 
-  void declineRematch() {
-    _gameRepo.declineRematch();
-  }
+  void declineRematch() => _commands.declineRematch();
 
-  void declineRevertMove() {
-    _gameRepo.declineRevertMove();
-  }
+  void declineRevertMove() => _commands.declineRevertMove();
 
-  void giveUp() {
-    _gameRepo.giveUp();
-  }
+  void giveUp() => _commands.giveUp();
 
   Future<void> move(
     String from,
@@ -121,24 +105,16 @@ class GameController extends _$GameController {
     Piece? promotion,
     bool? isDrop,
   }) async {
-    _gameRepo.move(from, to, uci, promotion: promotion, isDrop: isDrop);
+    _commands.move(from, to, uci, promotion: promotion, isDrop: isDrop);
   }
 
-  void offerDraw() {
-    _gameRepo.offerDraw();
-  }
+  void offerDraw() => _commands.offerDraw();
 
-  void offerRematch() {
-    _gameRepo.offerRematch();
-  }
+  void offerRematch() => _commands.offerRematch();
 
-  void offerRevertMove() {
-    _gameRepo.offerRevertMove();
-  }
+  void offerRevertMove() => _commands.offerRevertMove();
 
-  void resign() {
-    _gameRepo.giveUp();
-  }
+  void resign() => _commands.giveUp();
 
   @override
   Stream<GameState> build(String gameId) async* {

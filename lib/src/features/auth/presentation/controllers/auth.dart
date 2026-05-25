@@ -1,5 +1,4 @@
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
-import 'package:playchess2earn/src/features/user/application/providers.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -81,6 +80,6 @@ class AuthController extends _$AuthController {
 
     if (accessToken == null) return null;
 
-    return await ref.read(userRepositoryProvider).getCurrent();
+    return await ref.read(getCurrentUserUseCaseProvider).call();
   }
 }

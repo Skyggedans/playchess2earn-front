@@ -20,6 +20,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/game_commands.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -60,6 +61,13 @@ GameCommandRepository gameCommandRepository(Ref ref, String gameId) {
       ),
     ),
     gameId: gameId,
+  );
+}
+
+@riverpod
+GameCommandsUseCase gameCommandsUseCase(Ref ref, String gameId) {
+  return GameCommandsUseCase(
+    gameCommandRepository: ref.read(gameCommandRepositoryProvider(gameId)),
   );
 }
 
