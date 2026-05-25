@@ -15,8 +15,11 @@ import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/user/application/providers.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +37,16 @@ void main() async {
         ),
         sessionAccessTokenProvider.overrideWith(
           (ref) => ref.watch(authSessionAccessTokenProvider),
+        ),
+        // Expose the signed-in user via a neutral provider so non-auth
+        // features can read it without importing auth/application.
+        currentUserProvider.overrideWith(
+          (ref) => ref.watch(authControllerProvider.future),
+        ),
+        // Wire the neutral UserRepository contract to the user feature's
+        // concrete implementation.
+        userRepositoryProvider.overrideWith(
+          (ref) => ref.watch(userUserRepositoryProvider),
         ),
       ],
       child: const _EagerInitialization(child: ChessApp()),

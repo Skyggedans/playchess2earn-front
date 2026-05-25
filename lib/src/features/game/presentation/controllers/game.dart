@@ -4,7 +4,7 @@ import 'package:bishop/bishop.dart' as bishop;
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
-import 'package:playchess2earn/src/features/game/domain/usecases/game_commands.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:stream_transform/stream_transform.dart';
 

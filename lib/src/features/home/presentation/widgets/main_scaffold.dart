@@ -7,10 +7,10 @@ import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
-import 'package:playchess2earn/src/features/auth/presentation/widgets/user_account_button.dart';
+import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
 import 'package:playchess2earn/src/features/home/presentation/widgets/main_icons.dart';
 import 'package:playchess2earn/src/features/home/presentation/widgets/main_menu.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 class MainScaffold extends ConsumerWidget {
   const MainScaffold({super.key, required this.child});
@@ -21,7 +21,7 @@ class MainScaffold extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final currentLocation = router.routerDelegate.currentConfiguration.uri.path;
-    final authUser = ref.watch(authControllerProvider);
+    final authUser = ref.watch(currentUserProvider);
     final isLoggedIn = authUser.value != null;
 
     return Scaffold(

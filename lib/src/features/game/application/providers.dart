@@ -3,14 +3,12 @@ import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
-import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
-import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop.dart';
+import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
-import 'package:playchess2earn/src/features/game/application/chess/build_game_state_from_bishop_state.dart';
-import 'package:playchess2earn/src/features/game/application/chess/enrich_game_state_from_bishop.dart';
-import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves.dart';
-import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves.dart';
+import 'package:playchess2earn/src/features/game/application/chess/build_game_state_from_bishop_state_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/enrich_game_state_from_bishop_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
@@ -21,9 +19,11 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
-import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side.dart';
-import 'package:playchess2earn/src/features/game/domain/usecases/game_commands.dart';
-import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update_use_case.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
@@ -150,7 +150,7 @@ class GameStateFeed extends _$GameStateFeed {
     final enrichFromBishop = ref.read(enrichGameStateFromBishopUseCaseProvider);
     final assignPlayerSide = ref.read(assignPlayerSideUseCaseProvider);
 
-    ref.listen(authControllerProvider, (_, next) {
+    ref.listen(currentUserProvider, (_, next) {
       final currentState = state.value;
 
       if (next.hasValue && currentState != null) {
@@ -190,7 +190,7 @@ class GameStateFeed extends _$GameStateFeed {
 
       newState = enrichFromBishop(state: newState, bishopGame: bishopGame);
 
-      final authUser = await ref.read(authControllerProvider.future);
+      final authUser = await ref.read(currentUserProvider.future);
 
       newState = assignPlayerSide(newState, authUser);
 

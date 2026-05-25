@@ -5,7 +5,7 @@ import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/popup_menu.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
-import 'package:playchess2earn/src/features/user/presentation/widgets/user_avatar.dart';
+import 'package:playchess2earn/src/features/shared/presentation/widgets/user_avatar.dart';
 
 class UserAccountButton extends ConsumerWidget {
   const UserAccountButton({super.key});

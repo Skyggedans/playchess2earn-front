@@ -15,14 +15,12 @@ import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/common/pagination_bar.dart';
 import 'package:playchess2earn/src/core/widgets/common/popup_menu.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_times_short.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_time_limit_icon.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
-import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 class LobbyGrid extends ConsumerWidget {
   const LobbyGrid({super.key});
@@ -337,7 +335,7 @@ class _GameAction extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(authControllerProvider);
+    final authUserAsync = ref.watch(currentUserProvider);
 
     return authUserAsync.maybeWhen(
       data: (user) {

@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby.dart';
-import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/play_for_money.dart';
+import 'package:playchess2earn/src/features/lobby/integration/widgets.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

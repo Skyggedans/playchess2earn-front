@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/app_config.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/notifications_api.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_remote_datasource.dart';
 import 'package:playchess2earn/src/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
 import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -96,7 +96,7 @@ class NotificationsController extends _$NotificationsController {
 
   @override
   Stream<IList<Notification>> build() async* {
-    final authUserAsync = ref.watch(authControllerProvider);
+    final authUserAsync = ref.watch(currentUserProvider);
 
     yield List<Notification>.empty().lock;
 

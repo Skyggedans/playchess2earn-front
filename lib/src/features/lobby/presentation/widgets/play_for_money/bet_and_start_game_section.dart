@@ -6,9 +6,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 class BetAndStartGameSection extends HookConsumerWidget {
   const BetAndStartGameSection({
@@ -72,7 +72,7 @@ class BetAndStartGameSection extends HookConsumerWidget {
   }
 
   void _handleStartGame(WidgetRef ref, ValueNotifier<bool> blocker) async {
-    final authUser = ref.read(authControllerProvider).value;
+    final authUser = ref.read(currentUserProvider).value;
 
     if (authUser == null) {
       ref.read(routerProvider).go('/signin');

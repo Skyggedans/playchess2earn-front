@@ -14,8 +14,8 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart'
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
-import 'package:playchess2earn/src/features/user/data/mappers/user_mapper.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/integration/user_adapter.dart';
 
 import 'game_mapper.auto_mappr.dart';
 
@@ -58,8 +58,8 @@ class GameMapper extends $GameMapper {
 
 const _gameConverters = [
   ...coreConverters,
-  TypeConverter<UserModel, User>(userModelToUser),
-  TypeConverter<StompUserModel, User>(stompUserModelToUser),
+  TypeConverter<UserModel, User>(decodeRestUser),
+  TypeConverter<StompUserModel, User>(decodeRealtimeUser),
   TypeConverter<GameModelSide, GameSideSelection>(gameModelColorToGameSide),
   TypeConverter<GameModelType, GameType>(gameModelTypeToGameType),
   TypeConverter<GameModelVariant, GameVariant>(gameModelModeToGameVariant),

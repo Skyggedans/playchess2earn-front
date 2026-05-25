@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/core/theme/inverted_button_theme.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
@@ -108,7 +108,7 @@ class _BoardOverlay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(authControllerProvider);
+    final authUserAsync = ref.watch(currentUserProvider);
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
     final authUser = authUserAsync.value;
 

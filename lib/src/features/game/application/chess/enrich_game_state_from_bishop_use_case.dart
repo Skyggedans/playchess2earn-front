@@ -1,7 +1,7 @@
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
-import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves.dart';
-import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves.dart';
+import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 
 class EnrichGameStateFromBishopUseCase {

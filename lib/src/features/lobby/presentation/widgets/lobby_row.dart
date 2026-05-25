@@ -2,13 +2,12 @@ import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_time_limit_icon.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 
 class LobbyRow extends HookWidget {
   const LobbyRow({super.key});

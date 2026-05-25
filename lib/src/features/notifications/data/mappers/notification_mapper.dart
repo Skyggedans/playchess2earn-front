@@ -7,8 +7,8 @@ import 'package:playchess2earn/src/features/notifications/domain/entities/notifi
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
-import 'package:playchess2earn/src/features/user/data/mappers/user_mapper.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/integration/user_adapter.dart';
 
 import 'notification_mapper.auto_mappr.dart';
 
@@ -24,7 +24,7 @@ Notification stompNotificationModelToNotification(
 const _notificationConverters = [
   ...coreConverters,
   TypeConverter<StompGameModel, Game>(decodeRealtimeGame),
-  TypeConverter<StompUserModel, User>(stompUserModelToUser),
+  TypeConverter<StompUserModel, User>(decodeRealtimeUser),
   TypeConverter<NotificationModelType, NotificationType>(
     notificationModelTypeToNotificationType,
   ),

@@ -4,11 +4,11 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:intl/intl.dart';
+import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/core/widgets/common/toggle_button_bar.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_speed_icon.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 
 class GameTimeSection extends HookWidget {
   GameTimeSection({

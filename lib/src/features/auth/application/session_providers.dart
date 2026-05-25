@@ -10,8 +10,8 @@ import 'package:playchess2earn/src/features/auth/data/repositories/signin_reposi
 import 'package:playchess2earn/src/features/auth/data/repositories/token_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/signin_repository.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/token_repository.dart';
-import 'package:playchess2earn/src/features/auth/domain/usecases/refresh_tokens.dart';
-import 'package:playchess2earn/src/features/auth/domain/usecases/sign_out.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/refresh_tokens_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/sign_out_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'session_providers.g.dart';

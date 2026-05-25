@@ -8,7 +8,7 @@ import 'package:playchess2earn/src/features/lobby/data/repositories/lobby_reposi
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
-import 'package:playchess2earn/src/features/lobby/domain/usecases/merge_lobby_update.dart';
+import 'package:playchess2earn/src/features/lobby/domain/usecases/merge_lobby_update_use_case.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

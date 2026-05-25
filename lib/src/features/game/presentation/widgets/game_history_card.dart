@@ -7,7 +7,6 @@ import 'package:linear_timer/linear_timer.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/navigation_bar.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
@@ -15,6 +14,7 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_ending_text.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_score_text.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 class GameHistoryCard extends HookConsumerWidget {
   const GameHistoryCard({super.key, required this.gameId});
@@ -306,7 +306,7 @@ class _GameControls extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(authControllerProvider);
+    final authUserAsync = ref.watch(currentUserProvider);
     final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
     final confirmationHolder = useState<Widget?>(null);
     final authUser = authUserAsync.value;

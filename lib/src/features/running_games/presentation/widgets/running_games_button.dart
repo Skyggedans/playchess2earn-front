@@ -4,15 +4,15 @@ import 'package:flexible_dropdown/flexible_dropdown.dart';
 import 'package:flutter/material.dart' hide Notification, Badge;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/presentation/widgets/running_games_card.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 class RunningGamesButton extends HookConsumerWidget {
   const RunningGamesButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(authControllerProvider);
+    final authUserAsync = ref.watch(currentUserProvider);
 
     return authUserAsync.maybeWhen(
       data: (authUser) {

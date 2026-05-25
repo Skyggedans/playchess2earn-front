@@ -1,12 +1,12 @@
 import 'package:playchess2earn/src/features/auth/data/datasources/google_signin_datasource.dart';
 import 'package:playchess2earn/src/features/auth/data/repositories/google_signin_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/google_signin_repository.dart';
-import 'package:playchess2earn/src/features/auth/domain/usecases/confirm_email.dart';
-import 'package:playchess2earn/src/features/auth/domain/usecases/get_current_user.dart';
-import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_google.dart';
-import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_password.dart';
-import 'package:playchess2earn/src/features/auth/domain/usecases/sign_up_with_password.dart';
-import 'package:playchess2earn/src/features/user/application/providers.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/confirm_email_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/get_current_user_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_password_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/sign_up_with_password_use_case.dart';
+import 'package:playchess2earn/src/features/shared/application/providers.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

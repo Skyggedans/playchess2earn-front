@@ -10,8 +10,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
 
+/// Concrete `UserRepository` for the user feature. The composition root
+/// overrides `shared/application/userRepositoryProvider` to delegate here.
 @Riverpod(keepAlive: true)
-UserRepository userRepository(Ref ref) {
+UserRepository userUserRepository(Ref ref) {
   final cancelToken = CancelToken();
 
   ref.onDispose(cancelToken.cancel);

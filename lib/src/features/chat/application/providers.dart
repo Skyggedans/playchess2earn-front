@@ -1,5 +1,5 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/chat/data/repositories/chat_repository_impl.dart';
@@ -10,7 +10,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'providers.g.dart';
 
 int? _currentUserId(Ref ref) {
-  final authUserAsync = ref.watch(authControllerProvider);
+  final authUserAsync = ref.watch(currentUserProvider);
 
   return authUserAsync.hasValue ? authUserAsync.requireValue?.id : null;
 }
