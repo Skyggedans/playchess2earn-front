@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
+import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 

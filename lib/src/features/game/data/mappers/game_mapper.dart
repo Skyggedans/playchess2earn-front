@@ -11,7 +11,7 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.da
 import 'package:playchess2earn/src/features/game/domain/enums/game_type.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/game/data/models/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/lobby_status.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';

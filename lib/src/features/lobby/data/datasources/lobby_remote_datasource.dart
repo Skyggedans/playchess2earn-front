@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/lobby_status.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/lobby/data/api/lobby_api.dart';
 import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
 import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';

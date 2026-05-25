@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:bishop/bishop.dart' as bishop;
-import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/auth/presentation/controllers/auth.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
@@ -14,13 +12,6 @@ import 'package:stream_transform/stream_transform.dart';
 part 'game.g.dart';
 
 typedef _GameStates = ({GameState? prev, GameState next});
-
-@riverpod
-Future<Game> gameById(Ref ref, String gameId) async {
-  final gameRepository = ref.watch(gameRepositoryProvider(gameId));
-
-  return await gameRepository.getById(gameId);
-}
 
 @riverpod
 class GameStateFeed extends _$GameStateFeed {
@@ -84,16 +75,6 @@ class GameStateFeed extends _$GameStateFeed {
       return newState;
     });
   }
-}
-
-@riverpod
-Raw<Future<bishop.Game>> bishopGame(Ref ref, String gameId, int time) async {
-  final game = await ref.watch(gameByIdProvider(gameId).future);
-
-  return bishop.Game(
-    variant: mapGameVariantToBishopVariant(game.variant),
-    zobristSeed: bishop.Bishop.defaultSeed + time,
-  );
 }
 
 @riverpod
@@ -172,18 +153,6 @@ class GameController extends _$GameController {
     ref.onDispose(() => controller.close());
 
     yield* controller.stream;
-  }
-}
-
-@riverpod
-class BishopNavigator extends _$BishopNavigator {
-  void handleGameUpdated(bishop.Game game) {
-    state = bishop.GameNavigator(game: game, startAtEnd: true);
-  }
-
-  @override
-  bishop.GameNavigator build(String gameId) {
-    return bishop.GameNavigator();
   }
 }
 
