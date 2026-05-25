@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:playchess2earn/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
-import 'package:playchess2earn/src/core/network/providers/api.dart';
-import 'package:playchess2earn/src/core/network/providers/currencies.dart';
+import 'package:playchess2earn/l10n/app_localizations.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/session/providers.dart';
+import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/core/network/providers/currencies.dart';
 import 'package:playchess2earn/src/core/theme/providers/theme_data.dart';
-import 'package:playchess2earn/src/core/utils/providers/talker.dart';
-import 'package:playchess2earn/src/features/auth/application/providers.dart';
-import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
-import 'package:playchess2earn/src/features/notifications/presentation/controllers/notifications.dart';
 import 'package:playchess2earn/src/core/utils/app_observer.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
+import 'package:playchess2earn/src/core/utils/providers/talker.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/notifications/application/providers.dart';
+import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

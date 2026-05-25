@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/features/chat/presentation/controllers/chat.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/chat/application/providers.dart';
 
 class ChatTimeline extends ConsumerWidget {
   const ChatTimeline({super.key, this.gameId});

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_tag.dart';
-import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
+import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
-import 'package:playchess2earn/src/features/notifications/presentation/controllers/notifications.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';
 
 abstract class NotificationTile extends HookConsumerWidget {
   const NotificationTile({
@@ -170,12 +171,18 @@ class _NotificationFooter extends ConsumerWidget {
         TextButton.icon(
           icon: Icon(Icons.check, color: context.appColors.okColor),
           label: Text(context.l10n.accept),
-          onPressed: () {
-            ref
+          onPressed: () async {
+            await ref
                 .read(notificationsControllerProvider.notifier)
                 .accept(notification);
 
-            Navigator.of(context).pop();
+            final gameId = notification.lobbyGame?.id;
+
+            if (context.mounted) {
+              if (gameId != null) context.go('/$gameId');
+
+              Navigator.of(context).pop();
+            }
           },
         ),
         TextButton.icon(
