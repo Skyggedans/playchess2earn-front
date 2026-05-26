@@ -1,7 +1,6 @@
 import 'package:boxicons/boxicons.dart';
 import 'package:collection/collection.dart';
 import 'package:data_table_2/data_table_2.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart' hide NavigatorDtx;
@@ -53,14 +52,14 @@ class LobbyGrid extends ConsumerWidget {
   }
 }
 
-class _NavigationBar extends HookConsumerWidget {
+class _NavigationBar extends ConsumerWidget {
   const _NavigationBar();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lobbyController = ref.watch(lobbyControllerProvider.notifier);
     final lobbyAsync = ref.watch(lobbyProvider);
-    final sorting = useState<LobbySorting?>(null);
+    final sorting = ref.watch(lobbySortingSelectionProvider);
 
     return Container(
       decoration: BoxDecoration(
@@ -94,6 +93,7 @@ class _NavigationBar extends HookConsumerWidget {
           Text(context.l10n.lobbyGrid_sortBy),
           PopUpMenu(
             rememberSelection: true,
+            value: sorting,
             customButton: SizedBox(
               width: 140,
               child: Padding(
@@ -101,8 +101,8 @@ class _NavigationBar extends HookConsumerWidget {
                 child: Row(
                   children: [
                     Text(
-                      sorting.value != null
-                          ? _getLabelForSorting(context, sorting.value!)
+                      sorting != null
+                          ? _getLabelForSorting(context, sorting)
                           : '',
                       style: context.bodyMediumTextStyle!.copyWith(
                         color: context.colorSchemePrimary,
@@ -124,8 +124,7 @@ class _NavigationBar extends HookConsumerWidget {
               style: const TextStyle(fontSize: 14),
             ),
             onItemSelected: (value) {
-              sorting.value = value;
-              ref.read(lobbyControllerProvider.notifier).sortBy(value);
+              lobbyController.sortBy(value);
             },
           ),
         ],
@@ -142,102 +141,6 @@ class _NavigationBar extends HookConsumerWidget {
         .recordable => context.l10n.lobbyGrid_recordableColumn,
         .bet => context.l10n.lobbyGrid_betColumn,
       };
-}
-
-class _SortingMenu extends HookWidget {
-  const _SortingMenu({
-    // ignore: unused_element
-    required this.onChanged,
-  });
-
-  final void Function(LobbySorting? value) onChanged;
-
-  String _getLabelForVariant(BuildContext context, LobbySorting sorting) =>
-      switch (sorting) {
-        .creator => context.l10n.lobbyGrid_playerColumn,
-        .reputation => context.l10n.lobbyGrid_reputationColumn,
-        .awaiting => context.l10n.lobbyGrid_awaitingColumn,
-        .type => context.l10n.lobbyGrid_modeColumn,
-        .recordable => context.l10n.lobbyGrid_recordableColumn,
-        .bet => context.l10n.lobbyGrid_betColumn,
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedValue = useState<LobbySorting?>(null);
-
-    return DropdownButtonHideUnderline(
-      child: DropdownButton2<LobbySorting>(
-        isExpanded: true,
-        valueListenable: selectedValue,
-        onChanged: (LobbySorting? value) {
-          selectedValue.value = value;
-          onChanged(value);
-        },
-        customButton: SizedBox(
-          width: 140,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Row(
-              children: [
-                Text(
-                  selectedValue.value != null
-                      ? _getLabelForVariant(context, selectedValue.value!)
-                      : '',
-                  style: context.bodyMediumTextStyle!.copyWith(
-                    color: context.colorSchemePrimary,
-                  ),
-                ),
-                const Spacer(),
-                Icon(
-                  Boxicons.bx_chevron_down,
-                  size: 24,
-                  color: context.colorSchemePrimary,
-                ),
-              ],
-            ),
-          ),
-        ),
-        items: LobbySorting.values
-            .map(
-              (LobbySorting item) => DropdownItem<LobbySorting>(
-                value: item,
-                child: Text(
-                  _getLabelForVariant(context, item),
-                  style: const TextStyle(fontSize: 14),
-                ),
-              ),
-            )
-            .toList(),
-        buttonStyleData: const ButtonStyleData(
-          padding: EdgeInsets.symmetric(horizontal: 10),
-          height: 40,
-          width: 140,
-        ),
-        dropdownStyleData: DropdownStyleData(
-          decoration: BoxDecoration(
-            color: context.appColors.backgroundSwatch.shade800,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          padding: const EdgeInsets.all(6),
-        ),
-        iconStyleData: IconStyleData(
-          icon: const Icon(Boxicons.bx_chevron_down),
-          iconEnabledColor: context.colorSchemePrimary,
-        ),
-        menuItemStyleData: MenuItemStyleData(
-          overlayColor: WidgetStatePropertyAll(context.colorSchemePrimary),
-          selectedMenuItemBuilder: (context, child) => DefaultTextStyle(
-            style: context.bodyMediumTextStyle!.copyWith(
-              color: context.colorSchemePrimary,
-            ),
-            child: child,
-          ),
-        ),
-        style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
-      ),
-    );
-  }
 }
 
 class _Table extends StatelessWidget {

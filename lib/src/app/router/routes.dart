@@ -20,12 +20,12 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
       routes: [
         TypedGoRoute<SignInRoute>(path: 'signin'),
         TypedGoRoute<SignUpRoute>(path: 'signup'),
-        TypedGoRoute<GameRoute>(path: ':id'),
-        TypedGoRoute<UserProfileRoute>(path: '@/:id'),
-        TypedGoRoute<EmailConfirmRoute>(path: 'emailconfirm/:token'),
-        TypedGoRoute<TournamentRoute>(path: 'tournament/:id'),
       ],
     ),
+    TypedGoRoute<GameRoute>(path: '/:id'),
+    TypedGoRoute<UserProfileRoute>(path: '/@/:id'),
+    TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
+    TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
   ],
 )
 class RootShellRouteData extends ShellRouteData {

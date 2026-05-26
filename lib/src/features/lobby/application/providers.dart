@@ -16,6 +16,30 @@ part 'providers.g.dart';
 
 const pageSize = 16;
 
+@Riverpod(keepAlive: true)
+class NewGameDraft extends _$NewGameDraft {
+  @override
+  Game build() => Game.defaults();
+
+  void update(Game game) {
+    state = game;
+  }
+
+  void reset() {
+    state = Game.defaults();
+  }
+}
+
+@Riverpod(keepAlive: true)
+class LobbySortingSelection extends _$LobbySortingSelection {
+  @override
+  LobbySorting? build() => null;
+
+  void select(LobbySorting? sorting) {
+    state = sorting;
+  }
+}
+
 @riverpod
 LobbyRepository lobbyRepository(Ref ref) {
   final cancelToken = CancelToken();
@@ -142,6 +166,8 @@ class LobbyController extends _$LobbyController {
   Future<void> sortBy(LobbySorting? sorting) async {
     final previousState = await future;
 
+    ref.read(lobbySortingSelectionProvider.notifier).select(sorting);
+
     state = const AsyncLoading();
     state = await AsyncValue.guard(
       () => _lobbyRepo.getGames(
@@ -156,11 +182,13 @@ class LobbyController extends _$LobbyController {
   @override
   Future<Lobby> build() async {
     ref.watch(lobbyRepositoryProvider);
+    final sorting = ref.read(lobbySortingSelectionProvider);
 
     return await _lobbyRepo.getGames(
       status: .waiting,
       pageNumber: 0,
       pageSize: pageSize,
+      sorting: sorting,
     );
   }
 }

@@ -13,6 +13,7 @@ class PopUpMenu<I> extends HookWidget {
     required this.onItemSelected,
     this.customButton,
     this.rememberSelection = false,
+    this.value,
     this.dropdownWidth,
     this.dropdownDirection = .textDirection,
   });
@@ -24,10 +25,17 @@ class PopUpMenu<I> extends HookWidget {
   final List<I> items;
   final void Function(I? value) onItemSelected;
   final bool rememberSelection;
+  final I? value;
 
   @override
   Widget build(BuildContext context) {
-    final selectedValue = useState<I?>(null);
+    final selectedValue = useState<I?>(value);
+
+    useEffect(() {
+      selectedValue.value = value;
+
+      return null;
+    }, [value]);
 
     return DropdownButtonHideUnderline(
       child: DropdownButton2<I>(
