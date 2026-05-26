@@ -22,6 +22,10 @@ class OpponentRatingSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return const SizedBox.shrink();
+    }
+
     final authUserAsync = ref.watch(currentUserProvider);
 
     return Container(

@@ -38,9 +38,9 @@ class PlayerTurnCard extends HookConsumerWidget {
             child: gameStateAsync.maybeWhen(
               data: (gameState) {
                 return gameState.status != .waitingForOpponent &&
-                        gameSide == gameState.currentSide &&
-                        (gameSide == gameState.ownSide ||
-                            gameSide == gameState.ownSide!.opposite)
+                        !gameState.isSpectator &&
+                        gameState.ownSide != null &&
+                        gameSide == gameState.currentSide
                     ? Center(
                         child: Text(
                           _getTextFromGameState(context, gameState),
