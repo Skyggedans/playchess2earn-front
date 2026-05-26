@@ -204,7 +204,7 @@ class _SignUpInner extends HookConsumerWidget {
                   FilledButton(
                     onPressed: () async {
                       if (context.mounted) {
-                        context.replace('/signin');
+                        context.pushReplacement('/signin');
                       }
                     },
                     child: Text(context.l10n.ok),

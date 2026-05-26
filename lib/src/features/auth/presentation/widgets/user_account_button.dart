@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/popup_menu.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
@@ -55,16 +55,14 @@ class UserAccountButton extends ConsumerWidget {
   }
 }
 
-class _SignInButton extends ConsumerWidget {
+class _SignInButton extends StatelessWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final router = ref.watch(routerProvider);
-
+  Widget build(BuildContext context) {
     return TextButton.icon(
       icon: const Icon(Icons.login),
       label: Text(context.l10n.mainMenu_signIn),
       onPressed: () {
-        router.go('/signin');
+        const SignInRoute().push<void>(context);
       },
     );
   }

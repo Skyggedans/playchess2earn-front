@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
@@ -49,7 +49,7 @@ class BetAndStartGameSection extends HookConsumerWidget {
             height: 50,
             child: FilledButton(
               onPressed: !isInProgress.value
-                  ? () => _handleStartGame(ref, isInProgress)
+                  ? () => _handleStartGame(context, ref, isInProgress)
                   : null,
               style: context.theme.filledButtonTheme.style!.copyWith(
                 backgroundColor: WidgetStatePropertyAll(
@@ -71,11 +71,15 @@ class BetAndStartGameSection extends HookConsumerWidget {
     );
   }
 
-  void _handleStartGame(WidgetRef ref, ValueNotifier<bool> blocker) async {
+  void _handleStartGame(
+    BuildContext context,
+    WidgetRef ref,
+    ValueNotifier<bool> blocker,
+  ) async {
     final authUser = ref.read(currentUserProvider).value;
 
     if (authUser == null) {
-      ref.read(routerProvider).go('/signin');
+      const SignInRoute().push<void>(context);
 
       return;
     }

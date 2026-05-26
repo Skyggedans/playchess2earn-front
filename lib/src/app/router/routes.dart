@@ -15,13 +15,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
 
 @TypedShellRoute<RootShellRouteData>(
   routes: [
-    TypedGoRoute<HomeRoute>(
-      path: '/',
-      routes: [
-        TypedGoRoute<SignInRoute>(path: 'signin'),
-        TypedGoRoute<SignUpRoute>(path: 'signup'),
-      ],
-    ),
+    TypedGoRoute<HomeRoute>(path: '/'),
+    TypedGoRoute<SignInRoute>(path: '/signin'),
+    TypedGoRoute<SignUpRoute>(path: '/signup'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<UserProfileRoute>(path: '/@/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),

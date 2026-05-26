@@ -128,7 +128,7 @@ class _SignInInner extends HookConsumerWidget {
               const Spacer10(),
               TextButton(
                 onPressed: () {
-                  context.go('/signup');
+                  context.pushReplacement('/signup');
                 },
                 child: Text(
                   context.l10n.signIn_signUp,
