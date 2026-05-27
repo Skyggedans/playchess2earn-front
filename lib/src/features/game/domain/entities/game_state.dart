@@ -34,7 +34,7 @@ abstract class GameState with _$GameState {
     @Default(1) int fullMoves,
     @Default(0) int whitePlayerScore,
     @Default(0) int blackPlayerScore,
-    @Default(0) int timesPlayed,
+    @Default(0) int currentRoundNumber,
     @Default(false) bool rematchOffered,
     // Calculated fields
     DateTime? timersUpdatedAt,

@@ -14,6 +14,7 @@ class MergeGameStateUpdateUseCase {
       receivedAt: incoming.receivedAt,
       rematchOffered: incoming.rematchOffered,
       status: incoming.status,
+      currentRoundNumber: incoming.currentRoundNumber,
       viewers: incoming.viewers,
       winnerSide: incoming.winnerSide,
     );

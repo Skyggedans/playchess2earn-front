@@ -121,6 +121,10 @@ dart_define:
     description: Websocket URL
     default: http://localhost:8080/ws
     required: false
+  - name: liveKitUrl
+    description: Public LiveKit websocket URL
+    default: ws://localhost:7880
+    required: false
   - name: googleClientId
     description: Google Services client ID
     default: 46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com

@@ -123,7 +123,7 @@ class GameHistoryController extends _$GameHistoryController {
   ) async {
     final gameState = await ref.read(gameStateFeedProvider(gameId).future);
     final bishopGame = await ref.read(
-      bishopGameProvider(gameId, gameState.timesPlayed),
+      bishopGameProvider(gameId, gameState.currentRoundNumber),
     );
 
     return ref
@@ -153,7 +153,7 @@ class GameStateSwitcher extends _$GameStateSwitcher {
   @override
   Stream<GameState> build(String gameId) async* {
     final feedStreamController = StreamController<_GameStates>();
-    final historyStreamController = StreamController<_GameStates>();
+    final historyStreamController = StreamController<_GameStates?>();
 
     ref.listen(gameStateFeedProvider(gameId), (prev, next) {
       if (next.hasValue) {
@@ -179,18 +179,18 @@ class GameStateSwitcher extends _$GameStateSwitcher {
     });
 
     yield* feedStreamController.stream.combineLatest(
-      historyStreamController.stream,
+      historyStreamController.stream.startWith(null),
       (feedGameStates, historyGameStates) {
-        if (feedGameStates.next.lastMove != null) {
-          if (feedGameStates.next.lastMove!.number ==
-              historyGameStates.next.lastMove?.number) {
-            return feedGameStates.next;
-          } else {
-            return historyGameStates.next;
-          }
-        } else {
+        if (historyGameStates == null || feedGameStates.next.lastMove == null) {
           return feedGameStates.next;
         }
+
+        if (feedGameStates.next.lastMove!.number ==
+            historyGameStates.next.lastMove?.number) {
+          return feedGameStates.next;
+        }
+
+        return historyGameStates.next;
       },
     );
   }

@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
+import 'package:playchess2earn/src/features/recording/presentation/widgets/game_video_panel.dart';
 
 class GamePage extends StatelessWidget {
   const GamePage({super.key, required this.gameId});
@@ -33,18 +34,11 @@ class GamePage extends StatelessWidget {
                   style: context.bodySmallTextStyle!.copyWith(
                     color: Colors.grey,
                   ),
-                  child: const Column(
+                  child: Column(
                     children: [
-                      SizedBox(
-                        height: 150,
-                        child: Placeholder(
-                          child: SizedBox.expand(
-                            child: Center(child: Text('Webcam section')),
-                          ),
-                        ),
-                      ),
-                      Spacer8(),
-                      SizedBox(
+                      GameVideoPanel(gameId: gameId),
+                      const Spacer8(),
+                      const SizedBox(
                         height: 300,
                         child: Placeholder(
                           child: SizedBox.expand(

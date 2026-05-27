@@ -13,6 +13,9 @@ class AppConfig {
   /// Websocket URL
   static const websocketurl = String.fromEnvironment('webSocketUrl');
 
+  /// Public LiveKit websocket URL
+  static const livekiturl = String.fromEnvironment('liveKitUrl');
+
   /// Google Services client ID
   static const googleclientid = String.fromEnvironment('googleClientId');
 

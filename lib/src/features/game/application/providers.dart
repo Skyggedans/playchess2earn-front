@@ -160,8 +160,9 @@ class GameStateFeed extends _$GameStateFeed {
 
     yield* gameRepository.watchState().asyncMap((gameState) async {
       final bishopGame = await ref.watch(
-        bishopGameProvider(gameId, gameState.timesPlayed),
+        bishopGameProvider(gameId, gameState.currentRoundNumber),
       );
+
       GameState newState;
 
       if (state != const AsyncLoading<GameState>()) {

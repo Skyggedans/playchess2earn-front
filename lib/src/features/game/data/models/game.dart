@@ -131,7 +131,7 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'ti') int? timeIncrement,
     @JsonKey(name: 'wp') String? whitePlayerNickname,
     @JsonKey(name: 'w') GameStateModelSide? winnerSide,
-    @JsonKey(name: 'tp') @Default(0) int timesPlayed,
+    @JsonKey(name: 'rn') @Default(0) int currentRoundNumber,
     @JsonKey(name: 'v') @Default(0) int viewers,
     @JsonKey(name: 'b') @Default(0) int bets,
     @JsonKey(name: 'hm') @Default(0) int halfMoves,
