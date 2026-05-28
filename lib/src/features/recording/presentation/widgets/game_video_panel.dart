@@ -157,20 +157,12 @@ class _LiveGameVideoPanelState extends ConsumerState<_LiveGameVideoPanel> {
       await _room.connect(AppConfig.livekiturl, token);
 
       if (!widget.state.isSpectator) {
-        try {
-          await _room.localParticipant?.setCameraEnabled(true);
-        } catch (_) {
-          if (mounted) {
-            setState(() {
-              _connectionError = 'Camera permission is required for recording';
-            });
-          }
-        }
+        await _publishPlayerMedia();
       }
     } catch (_) {
       if (mounted) {
         setState(() {
-          _connectionError = 'Video stream is unavailable';
+          _connectionError = 'Recording stream is unavailable';
         });
       }
     } finally {
@@ -181,6 +173,42 @@ class _LiveGameVideoPanelState extends ConsumerState<_LiveGameVideoPanel> {
       }
     }
   }
+
+  Future<void> _publishPlayerMedia() async {
+    final localParticipant = _room.localParticipant;
+    if (localParticipant == null) {
+      return;
+    }
+
+    final deniedDevices = <String>[];
+
+    try {
+      await localParticipant.setCameraEnabled(true);
+    } catch (_) {
+      deniedDevices.add('camera');
+    }
+
+    try {
+      await localParticipant.setMicrophoneEnabled(true);
+    } catch (_) {
+      deniedDevices.add('microphone');
+    }
+
+    if (deniedDevices.isEmpty || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _connectionError = switch (deniedDevices.length) {
+        1 =>
+          '${_capitalize(deniedDevices.first)} permission is required for recording',
+        _ => 'Camera and microphone permissions are required for recording',
+      };
+    });
+  }
+
+  String _capitalize(String value) =>
+      value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);
 
   Participant? _participantFor(String? nickname) {
     if (nickname == null) {
@@ -276,8 +304,8 @@ class _VideoPanelLayout extends StatelessWidget {
                     child: Text(
                       connectionError ??
                           (isConnecting
-                              ? 'Connecting to player video...'
-                              : 'The game video will be available for viewing.'),
+                              ? 'Connecting to player media...'
+                              : 'The game video and audio will be available for viewing.'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: context.bodySmallTextStyle!.copyWith(
