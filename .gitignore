@@ -12,6 +12,7 @@ migrate_working_dir/
 generated_*.*
 Generated*.*
 devtools_options.yaml
+.certs/
 
 # IntelliJ related
 *.iml

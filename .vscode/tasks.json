@@ -32,6 +32,47 @@
             "type": "shell",
             "command": "dart run tool/gen_config.dart prod",
             "problemMatcher": []
+        },
+        {
+            "label": "Generate LAN HTTPS certificate",
+            "type": "process",
+            "command": "dart",
+            "args": [
+                "run",
+                "tool/gen_lan_cert.dart",
+                "${config:playchess2earn.lanHost}"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Prepare LAN HTTPS debug",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Generate config (dev)",
+                "Generate LAN HTTPS certificate",
+                "Serve LAN HTTPS backend proxies"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Serve LAN HTTPS backend proxies",
+            "type": "shell",
+            "command": "nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/lan_https_proxy_error.log\" -c tool/lan_https_proxy.conf -t && printf 'LAN TLS proxy ready\\n' && exec nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/lan_https_proxy_error.log\" -c tool/lan_https_proxy.conf -g 'daemon off;'",
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "nginx: the configuration file",
+                    "endsPattern": "LAN TLS proxy ready"
+                }
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated"
+            }
         }
     ]
 }

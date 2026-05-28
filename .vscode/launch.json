@@ -8,7 +8,7 @@
             "preLaunchTask": "Generate config (dev)",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
-                "--web-hostname=pc2e.local",
+                "--web-hostname=dev.playchess2earn.com",
                 "--web-port=8090",
                 "--web-tls-cert-path=./pc2e.pem",
                 "--web-tls-cert-key-path=./pc2e.key"
@@ -20,6 +20,48 @@
                 // "html",
                 // "--web-browser-flag",
                 // "--disable-web-security",
+            ]
+        },
+        {
+            "name": "PlayChess2Earn Dev Web (LAN)",
+            "request": "launch",
+            "type": "dart",
+            "preLaunchTask": "Generate config (dev)",
+            "toolArgs": [
+                "--dart-define-from-file=config.json",
+                "--dart-define=baseUrl=http://${input:lanHost}:8080",
+                "--dart-define=webSocketUrl=http://${input:lanHost}:8080/ws",
+                "--dart-define=liveKitUrl=ws://${input:lanHost}:7880",
+                "--dart-define=googleAuthUrl=http://${input:lanHost}:8080/oauth2/authorization/google",
+                "--web-hostname=any",
+                "--web-port=8090",
+                "--web-launch-url=http://${input:lanHost}:8090"
+            ],
+            "args": [
+                "-d",
+                "chrome"
+            ]
+        },
+        {
+            "name": "PlayChess2Earn Dev Web (LAN HTTPS / camera)",
+            "request": "launch",
+            "type": "dart",
+            "preLaunchTask": "Prepare LAN HTTPS debug",
+            "toolArgs": [
+                "--dart-define-from-file=config.json",
+                "--dart-define=baseUrl=https://${config:playchess2earn.lanHost}:8443",
+                "--dart-define=webSocketUrl=https://${config:playchess2earn.lanHost}:8443/ws",
+                "--dart-define=liveKitUrl=wss://${config:playchess2earn.lanHost}:7882",
+                "--dart-define=googleAuthUrl=https://${config:playchess2earn.lanHost}:8443/oauth2/authorization/google",
+                "--web-hostname=any",
+                "--web-port=8090",
+                "--web-launch-url=https://${config:playchess2earn.lanHost}:8090",
+                "--web-tls-cert-path=./.certs/lan.pem",
+                "--web-tls-cert-key-path=./.certs/lan-key.pem"
+            ],
+            "args": [
+                "-d",
+                "chrome"
             ]
         },
         {
@@ -42,7 +84,7 @@
             "preLaunchTask": "Serve auth.html on :80",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
-                "--web-hostname=pc2e.local",
+                "--web-hostname=dev.playchess2earn.com",
                 "--web-port=8090",
                 "--web-tls-cert-path=./pc2e.pem",
                 "--web-tls-cert-key-path=./pc2e.key"
@@ -59,7 +101,7 @@
             "preLaunchTask": "Generate config (prod)",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
-                "--web-hostname=pc2e.local",
+                "--web-hostname=dev.playchess2earn.com",
                 "--web-port=8090",
                 "--web-tls-cert-path=./pc2e.pem",
                 "--web-tls-cert-key-path=./pc2e.key"
@@ -92,6 +134,14 @@
                 "--delete-conflicting-outputs",
                 "--verbose",
             ]
+        }
+    ],
+    "inputs": [
+        {
+            "id": "lanHost",
+            "description": "LAN IP of this computer (for example, 192.168.1.42)",
+            "default": "192.168.1.42",
+            "type": "promptString"
         }
     ]
 }
