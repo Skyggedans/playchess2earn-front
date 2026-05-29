@@ -9,6 +9,7 @@ class MergeGameStateUpdateUseCase {
       currentSide: incoming.currentSide,
       halfMoves: incoming.halfMoves,
       fullMoves: incoming.fullMoves,
+      evaluation: incoming.evaluation ?? previous.evaluation,
       lastMove: incoming.lastMove,
       offerNickname: incoming.offerNickname,
       receivedAt: incoming.receivedAt,

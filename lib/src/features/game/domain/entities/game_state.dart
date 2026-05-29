@@ -2,6 +2,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/position_evaluation.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
@@ -36,6 +37,7 @@ abstract class GameState with _$GameState {
     @Default(0) int blackPlayerScore,
     @Default(0) int currentRoundNumber,
     @Default(false) bool rematchOffered,
+    PositionEvaluation? evaluation,
     // Calculated fields
     DateTime? timersUpdatedAt,
     @Default(IListConst([])) IList<Move> history,

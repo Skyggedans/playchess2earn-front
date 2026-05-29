@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/features/game/data/models/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/position_evaluation.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_rating.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side_selection.dart';
@@ -39,6 +40,7 @@ import 'game_mapper.auto_mappr.dart';
       Field('receivedAt', custom: GameMapper.getReceivedAt),
     ],
   ),
+  MapType<StompPositionEvaluationModel, PositionEvaluation>(),
   MapType<StompMoveModel, Move>(
     fields: [
       Field('from', from: 'fromSquare'),
@@ -47,6 +49,7 @@ import 'game_mapper.auto_mappr.dart';
   ),
   MapType<Move, StompMoveModel>(
     fields: [
+      Field('evaluation', ignore: true),
       Field('fromSquare', from: 'from'),
       Field('toSquare', from: 'to'),
     ],

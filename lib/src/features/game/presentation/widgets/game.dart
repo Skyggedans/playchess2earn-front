@@ -8,6 +8,7 @@ export 'game_score_text.dart';
 export 'game_stats.dart';
 export 'game_stats_card.dart';
 export 'game_variant_and_time_limit.dart';
+export 'evaluation_bar.dart';
 export 'player_card.dart';
 export 'player_time_card.dart';
 export 'player_turn_card.dart';

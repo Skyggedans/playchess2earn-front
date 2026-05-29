@@ -38,6 +38,21 @@ enum GameStateModelStatus {
   WAITING_FOR_OPPONENT,
 }
 
+@Freezed(copyWith: false, equal: false, fromJson: true, toJson: false)
+abstract class StompPositionEvaluationModel
+    with _$StompPositionEvaluationModel {
+  const factory StompPositionEvaluationModel({
+    int? cp,
+    int? mate,
+    int? depth,
+    String? bestMove,
+    String? engine,
+  }) = _StompPositionEvaluationModel;
+
+  factory StompPositionEvaluationModel.fromJson(Map<String, dynamic> json) =>
+      _$StompPositionEvaluationModelFromJson(json);
+}
+
 @Freezed(copyWith: false, equal: false)
 abstract class StompMoveModel with _$StompMoveModel {
   const factory StompMoveModel({
@@ -48,6 +63,8 @@ abstract class StompMoveModel with _$StompMoveModel {
     @JsonKey(name: 'p') String? promotion,
     @JsonKey(name: 'd') bool? isDrop,
     @JsonKey(name: 'n') int? number,
+    @JsonKey(name: 'ev', includeToJson: false)
+    StompPositionEvaluationModel? evaluation,
   }) = _StompMoveModel;
 
   factory StompMoveModel.fromJson(Map<String, dynamic> json) =>
@@ -139,6 +156,7 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'bs') @Default(0) int blackPlayerScore,
     @JsonKey(name: 'ws') @Default(0) int whitePlayerScore,
     @JsonKey(name: 'ro') @Default(false) bool rematchOffered,
+    @JsonKey(name: 'ev') StompPositionEvaluationModel? evaluation,
   }) = _StompGameStateModel;
 
   factory StompGameStateModel.fromJson(Map<String, dynamic> json) =>
