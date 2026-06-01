@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -215,11 +216,53 @@ class _LiveGameVideoPanelState extends ConsumerState<_LiveGameVideoPanel> {
       return null;
     }
 
-    if (_room.localParticipant?.identity == nickname) {
-      return _room.localParticipant;
+    final localParticipant = _room.localParticipant;
+    final participants = <Participant>[
+      ?localParticipant,
+      ..._room.remoteParticipants.values,
+    ];
+
+    return participants.firstWhereOrNull(
+      (participant) => _participantNickname(participant) == nickname,
+    );
+  }
+
+  String? _participantNickname(Participant participant) {
+    final nickname = _participantMetadata(participant)['nickname'];
+    if (nickname is String && nickname.isNotEmpty) {
+      return nickname;
     }
 
-    return _room.remoteParticipants[nickname];
+    if (participant.name.isNotEmpty && participant.name != 'Spectator') {
+      return participant.name;
+    }
+
+    // Backward compatibility for tokens minted before participant metadata was
+    // introduced.
+    return participant.identity;
+  }
+
+  Map<String, Object?> _participantMetadata(Participant participant) {
+    final metadata = participant.metadata;
+    if (metadata == null || metadata.isEmpty) {
+      return const {};
+    }
+
+    try {
+      final decoded = jsonDecode(metadata);
+
+      if (decoded is Map<String, Object?>) {
+        return decoded;
+      }
+
+      if (decoded is Map) {
+        return decoded.map((key, value) => MapEntry(key.toString(), value));
+      }
+    } catch (_) {
+      return const {};
+    }
+
+    return const {};
   }
 
   @override
