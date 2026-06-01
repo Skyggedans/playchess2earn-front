@@ -9,7 +9,7 @@ const _prod = <String, String>{
   'webSocketUrl': 'https://api.playchess2earn.com/ws',
   // Configure the externally reachable LiveKit websocket URL before enabling
   // production video rooms.
-  'liveKitUrl': 'https://livekit.playchess2earn.com',
+  'liveKitUrl': 'wss://livekit.playchess2earn.com',
   'googleClientId':
       '46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com',
   'googleClientIdWeb':
