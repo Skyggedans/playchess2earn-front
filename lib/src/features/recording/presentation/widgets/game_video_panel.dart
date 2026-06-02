@@ -177,6 +177,7 @@ class _LiveGameVideoPanelState extends ConsumerState<_LiveGameVideoPanel> {
 
   Future<void> _publishPlayerMedia() async {
     final localParticipant = _room.localParticipant;
+
     if (localParticipant == null) {
       return;
     }
@@ -229,6 +230,7 @@ class _LiveGameVideoPanelState extends ConsumerState<_LiveGameVideoPanel> {
 
   String? _participantNickname(Participant participant) {
     final nickname = _participantMetadata(participant)['nickname'];
+
     if (nickname is String && nickname.isNotEmpty) {
       return nickname;
     }
@@ -244,6 +246,7 @@ class _LiveGameVideoPanelState extends ConsumerState<_LiveGameVideoPanel> {
 
   Map<String, Object?> _participantMetadata(Participant participant) {
     final metadata = participant.metadata;
+
     if (metadata == null || metadata.isEmpty) {
       return const {};
     }

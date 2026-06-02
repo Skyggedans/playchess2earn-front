@@ -8,7 +8,7 @@
             "preLaunchTask": "Generate config (dev)",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
-                "--web-hostname=dev.playchess2earn.com",
+                "--web-hostname=${config:playchess2earn.lanHost}",
                 "--web-port=8090",
                 "--web-tls-cert-path=./pc2e.pem",
                 "--web-tls-cert-key-path=./pc2e.key"
@@ -84,7 +84,7 @@
             "preLaunchTask": "Serve auth.html on :80",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
-                "--web-hostname=dev.playchess2earn.com",
+                "--web-hostname=${config:playchess2earn.lanHost}",
                 "--web-port=8090",
                 "--web-tls-cert-path=./pc2e.pem",
                 "--web-tls-cert-key-path=./pc2e.key"
@@ -101,7 +101,7 @@
             "preLaunchTask": "Generate config (prod)",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
-                "--web-hostname=dev.playchess2earn.com",
+                "--web-hostname=${config:playchess2earn.lanHost}",
                 "--web-port=8090",
                 "--web-tls-cert-path=./pc2e.pem",
                 "--web-tls-cert-key-path=./pc2e.key"
