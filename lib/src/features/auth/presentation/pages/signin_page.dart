@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/shakeable_dialog.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
 import 'package:sign_in_button/sign_in_button.dart';
 
 enum _SignInAction { password, google }
@@ -37,8 +38,26 @@ class _SignInInner extends HookConsumerWidget {
 
   final _formKey = GlobalKey<FormState>();
 
-  void _handleResult(BuildContext context, AsyncValue<void> result) {
+  String? _errorMessage(BuildContext context, Object? error) {
+    final l10n = context.l10n;
+
+    return switch (error) {
+      InvalidCredentialsException() => l10n.signIn_errorInvalidCredentials,
+      NetworkException() => l10n.signIn_errorNetwork,
+      ServerException() => l10n.signIn_errorServer,
+      SignInCancelledException() => null,
+      _ => l10n.signIn_errorUnknown,
+    };
+  }
+
+  void _handleResult(
+    BuildContext context,
+    AsyncValue<void> result,
+    ValueNotifier<String?> errorMessage,
+  ) {
     if (result.hasError) {
+      errorMessage.value = _errorMessage(context, result.error);
+
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ShakeNotification().dispatch(context);
       });
@@ -54,7 +73,8 @@ class _SignInInner extends HookConsumerWidget {
     final userNameController = useTextEditingController();
     final passwordController = useTextEditingController();
     final pendingAction = useState<_SignInAction?>(null);
-    final isBusy = ref.watch(authControllerProvider).isLoading;
+    final errorMessage = useState<String?>(null);
+    final isBusy = useState(false);
 
     return Padding(
       padding: const EdgeInsets.all(20.0),
@@ -114,8 +134,16 @@ class _SignInInner extends HookConsumerWidget {
               },
             ),
             const Spacer10(),
+            if (errorMessage.value != null) ...[
+              Text(
+                errorMessage.value!,
+                textAlign: .center,
+                style: TextStyle(color: context.colorScheme.error),
+              ),
+              const Spacer10(),
+            ],
             FilledButton(
-              onPressed: isBusy
+              onPressed: isBusy.value
                   ? null
                   : () async {
                       final userName = userNameController.text.trim();
@@ -131,15 +159,21 @@ class _SignInInner extends HookConsumerWidget {
                       }
 
                       pendingAction.value = _SignInAction.password;
+                      errorMessage.value = null;
+                      isBusy.value = true;
 
                       final result = await authController.signInWithPassword(
                         userName,
                         password,
                       );
 
-                      if (context.mounted) _handleResult(context, result);
+                      if (!context.mounted) return;
+
+                      isBusy.value = false;
+                      _handleResult(context, result, errorMessage);
                     },
-              child: isBusy && pendingAction.value == _SignInAction.password
+              child:
+                  isBusy.value && pendingAction.value == _SignInAction.password
                   ? const SizedBox.square(
                       dimension: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
@@ -149,7 +183,7 @@ class _SignInInner extends HookConsumerWidget {
             const Spacer10(),
             Text(context.l10n.signIn_or),
             const Spacer10(),
-            if (isBusy && pendingAction.value == _SignInAction.google)
+            if (isBusy.value && pendingAction.value == _SignInAction.google)
               const SizedBox(
                 height: 40,
                 child: Center(
@@ -163,15 +197,20 @@ class _SignInInner extends HookConsumerWidget {
               SignInButton(
                 .google,
                 onPressed: () async {
-                  if (isBusy) return;
+                  if (isBusy.value) return;
 
                   pendingAction.value = _SignInAction.google;
+                  errorMessage.value = null;
+                  isBusy.value = true;
 
                   final result = await ref
                       .read(authControllerProvider.notifier)
                       .signInGoogle();
 
-                  if (context.mounted) _handleResult(context, result);
+                  if (!context.mounted) return;
+
+                  isBusy.value = false;
+                  _handleResult(context, result, errorMessage);
                 },
               ),
             const Spacer10(),

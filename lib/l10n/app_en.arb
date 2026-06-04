@@ -147,6 +147,10 @@
         }
     },
     "signIn_email": "E-mail",
+    "signIn_errorInvalidCredentials": "Incorrect e-mail or password",
+    "signIn_errorNetwork": "No connection. Check your internet and try again",
+    "signIn_errorServer": "Server error. Please try again later",
+    "signIn_errorUnknown": "Couldn't sign in. Please try again",
     "signIn_invalidEmail": "Enter a valid e-mail",
     "signIn_noAccount": "Don't have an account?",
     "signIn_or": "OR",

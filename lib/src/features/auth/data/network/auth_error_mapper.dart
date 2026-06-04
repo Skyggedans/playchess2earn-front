@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
@@ -28,18 +26,17 @@ abstract final class AuthErrorMapper {
       case DioExceptionType.unknown:
         final status = error.response?.statusCode;
 
-        if (status == null) {
-          // No response reached us — treat connectivity failures as network.
-          return error.error is SocketException
-              ? NetworkException(error)
-              : UnknownAuthException(error);
-        }
+        // No status means no response reached us (offline, CORS-blocked,
+        // server unreachable) — treat as a connectivity problem.
+        if (status == null) return NetworkException(error);
 
         if (status >= 500) return ServerException(error);
 
-        if (status == HttpStatus.unauthorized ||
-            status == HttpStatus.forbidden ||
-            status == HttpStatus.badRequest) {
+        // On the auth endpoints these all mean the credentials were rejected:
+        // 400 Bad Request, 401 Unauthorized, 403 Forbidden (wrong password) and
+        // 404 Not Found (the backend returns "User not found" for an unknown
+        // e-mail).
+        if (status == 400 || status == 401 || status == 403 || status == 404) {
           return InvalidCredentialsException(error);
         }
 
