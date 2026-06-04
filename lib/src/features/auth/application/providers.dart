@@ -72,49 +72,36 @@ class AuthController extends _$AuthController {
     );
   }
 
+  /// Performs a password sign-in and returns the outcome of *this* operation.
+  ///
+  /// The error is intentionally NOT written into the global [state]: a failed
+  /// sign-in attempt must not turn the app-wide "current user" provider into an
+  /// error state (which would churn dependents and tear down the sign-in
+  /// dialog). The global [state] only ever reflects the session, reloaded from
+  /// the persisted tokens below.
   Future<AsyncValue<void>> signInWithPassword(
     String userName,
     String password,
   ) async {
-    state = const AsyncLoading();
-
-    state = await AsyncValue.guard(() async {
-      try {
-        final user = await ref
-            .read(signInWithPasswordUseCaseProvider)
-            .call(userName, password);
-
-        await _reloadAccessTokenState();
-
-        return user;
-      } catch (_) {
-        await _reloadAccessTokenState();
-
-        rethrow;
-      }
+    final result = await AsyncValue.guard(() async {
+      await ref
+          .read(signInWithPasswordUseCaseProvider)
+          .call(userName, password);
     });
 
-    return state.whenData((_) {});
+    await _reloadAccessTokenState();
+
+    return result;
   }
 
   Future<AsyncValue<void>> signInGoogle() async {
-    state = const AsyncLoading();
-
-    state = await AsyncValue.guard(() async {
-      try {
-        final user = await ref.read(signInWithGoogleUseCaseProvider).call();
-
-        await _reloadAccessTokenState();
-
-        return user;
-      } catch (_) {
-        await _reloadAccessTokenState();
-
-        rethrow;
-      }
+    final result = await AsyncValue.guard(() async {
+      await ref.read(signInWithGoogleUseCaseProvider).call();
     });
 
-    return state.whenData((_) {});
+    await _reloadAccessTokenState();
+
+    return result;
   }
 
   Future<void> signOut() async {
