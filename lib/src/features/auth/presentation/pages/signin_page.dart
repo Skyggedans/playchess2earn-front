@@ -109,7 +109,17 @@ class _SignInInner extends HookConsumerWidget {
           SignInButton(
             .google,
             onPressed: () async {
-              await ref.read(authControllerProvider.notifier).signInGoogle();
+              final result = await ref
+                  .read(authControllerProvider.notifier)
+                  .signInGoogle();
+
+              if (result.hasError) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  ShakeNotification().dispatch(context);
+                });
+
+                return;
+              }
 
               if (context.mounted) {
                 context.pop();
