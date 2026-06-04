@@ -112,6 +112,24 @@
             ]
         },
         {
+            "name": "PlayChess2Earn Prod Web (HTTPS)",
+            "request": "launch",
+            "type": "dart",
+            "preLaunchTask": "Prepare prod HTTPS web",
+            "toolArgs": [
+                "--dart-define-from-file=config.json",
+                "--web-hostname=${config:playchess2earn.lanHost}",
+                "--web-port=8090",
+                "--web-launch-url=https://${config:playchess2earn.lanHost}:8090",
+                "--web-tls-cert-path=./.certs/lan.pem",
+                "--web-tls-cert-key-path=./.certs/lan-key.pem"
+            ],
+            "args": [
+                "-d",
+                "chrome"
+            ]
+        },
+        {
             "name": "PlayChess2Earn Prod Win",
             "request": "launch",
             "type": "dart",
