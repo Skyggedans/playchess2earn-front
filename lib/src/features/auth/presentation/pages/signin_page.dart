@@ -56,6 +56,10 @@ class _SignInInner extends HookConsumerWidget {
     ValueNotifier<String?> errorMessage,
   ) {
     if (result.hasError) {
+      // The user aborted the flow (e.g. closed the OAuth window) — not an
+      // error to report: no shake, no message, just stay on the form.
+      if (result.error is SignInCancelledException) return;
+
       errorMessage.value = _errorMessage(context, result.error);
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
