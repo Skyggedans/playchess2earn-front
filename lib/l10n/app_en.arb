@@ -147,9 +147,11 @@
         }
     },
     "signIn_email": "E-mail",
+    "signIn_invalidEmail": "Enter a valid e-mail",
     "signIn_noAccount": "Don't have an account?",
     "signIn_or": "OR",
     "signIn_password": "Password",
+    "signIn_passwordRequired": "Enter your password",
     "signIn_signIn": "Sign in",
     "signIn_signUp": "Sign up",
     "signIn_title": "Sign in to account",

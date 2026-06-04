@@ -69,7 +69,7 @@ class SignInRoute extends GoRouteData with $SignInRoute {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return DialogPage(builder: (_) => const SignInDialog());
+    return DialogPage(builder: (_) => SignInDialog());
   }
 }
 

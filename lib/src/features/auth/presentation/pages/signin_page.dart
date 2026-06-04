@@ -15,14 +15,14 @@ class SigninPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _SignInInner();
+    return _SignInInner();
   }
 }
 
 class SignInDialog extends ShakeableDialog {
-  const SignInDialog({super.key})
+  SignInDialog({super.key})
     : super(
-        child: const Dialog(
+        child: Dialog(
           elevation: 0.0,
           child: SizedBox(width: 300, child: _SignInInner()),
         ),
@@ -31,7 +31,9 @@ class SignInDialog extends ShakeableDialog {
 
 class _SignInInner extends HookConsumerWidget {
   // ignore: unused_element
-  const _SignInInner();
+  _SignInInner();
+
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,47 +42,76 @@ class _SignInInner extends HookConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.all(20.0),
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          Text(context.l10n.signIn_title, style: context.titleMediumTextStyle),
-          SizedBox(
-            height: 150,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: SvgPicture.asset('assets/svg/deco3.svg'),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Text(
+              context.l10n.signIn_title,
+              style: context.titleMediumTextStyle,
             ),
-          ),
-          TextField(
-            controller: userNameController,
-            decoration: InputDecoration(
-              hintText: context.l10n.signIn_email,
-              prefixIcon: const Icon(Icons.email),
-              prefixIconConstraints: BoxConstraints.tight(
-                const Size.square(30),
+            SizedBox(
+              height: 150,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: SvgPicture.asset('assets/svg/deco3.svg'),
               ),
             ),
-          ),
-          const Spacer10(),
-          TextField(
-            controller: passwordController,
-            decoration: InputDecoration(
-              hintText: context.l10n.signIn_password,
-              prefixIcon: const Icon(Icons.password),
-              prefixIconConstraints: BoxConstraints.tight(
-                const Size.square(30),
+            TextFormField(
+              controller: userNameController,
+              decoration: InputDecoration(
+                hintText: context.l10n.signIn_email,
+                prefixIcon: const Icon(Icons.email),
+                prefixIconConstraints: BoxConstraints.tight(
+                  const Size.square(30),
+                ),
               ),
-            ),
-            obscureText: true,
-          ),
-          const Spacer10(),
-          FilledButton(
-            onPressed: () async {
-              final userName = userNameController.text.trim();
-              final password = passwordController.text.trim();
-              final authController = ref.read(authControllerProvider.notifier);
+              keyboardType: TextInputType.emailAddress,
+              validator: (text) {
+                final value = text?.trim() ?? '';
 
-              if (userName.isNotEmpty && password.isNotEmpty) {
+                if (value.isEmpty || !value.contains('@')) {
+                  return context.l10n.signIn_invalidEmail;
+                }
+
+                return null;
+              },
+            ),
+            const Spacer10(),
+            TextFormField(
+              controller: passwordController,
+              decoration: InputDecoration(
+                hintText: context.l10n.signIn_password,
+                prefixIcon: const Icon(Icons.password),
+                prefixIconConstraints: BoxConstraints.tight(
+                  const Size.square(30),
+                ),
+              ),
+              obscureText: true,
+              validator: (text) {
+                if (text == null || text.trim().isEmpty) {
+                  return context.l10n.signIn_passwordRequired;
+                }
+
+                return null;
+              },
+            ),
+            const Spacer10(),
+            FilledButton(
+              onPressed: () async {
+                final userName = userNameController.text.trim();
+                final password = passwordController.text.trim();
+                final authController = ref.read(
+                  authControllerProvider.notifier,
+                );
+
+                if (!_formKey.currentState!.validate()) {
+                  ShakeNotification().dispatch(context);
+
+                  return;
+                }
+
                 final result = await authController.signInWithPassword(
                   userName,
                   password,
@@ -97,57 +128,55 @@ class _SignInInner extends HookConsumerWidget {
                 if (context.mounted) {
                   context.pop();
                 }
-              } else {
-                ShakeNotification().dispatch(context);
-              }
-            },
-            child: Text(context.l10n.signIn_signIn),
-          ),
-          const Spacer10(),
-          Text(context.l10n.signIn_or),
-          const Spacer10(),
-          SignInButton(
-            .google,
-            onPressed: () async {
-              final result = await ref
-                  .read(authControllerProvider.notifier)
-                  .signInGoogle();
+              },
+              child: Text(context.l10n.signIn_signIn),
+            ),
+            const Spacer10(),
+            Text(context.l10n.signIn_or),
+            const Spacer10(),
+            SignInButton(
+              .google,
+              onPressed: () async {
+                final result = await ref
+                    .read(authControllerProvider.notifier)
+                    .signInGoogle();
 
-              if (result.hasError) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  ShakeNotification().dispatch(context);
-                });
+                if (result.hasError) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    ShakeNotification().dispatch(context);
+                  });
 
-                return;
-              }
+                  return;
+                }
 
-              if (context.mounted) {
-                context.pop();
-              }
-            },
-          ),
-          const Spacer10(),
-          SignInButton(.facebook, onPressed: () {}),
-          const Spacer10(),
-          SignInButton(.microsoft, onPressed: () {}),
-          const Spacer10(),
-          Row(
-            mainAxisAlignment: .center,
-            children: [
-              Text(context.l10n.signIn_noAccount),
-              const Spacer10(),
-              TextButton(
-                onPressed: () {
-                  context.pushReplacement('/signup');
-                },
-                child: Text(
-                  context.l10n.signIn_signUp,
-                  style: const TextStyle(color: Colors.blue),
+                if (context.mounted) {
+                  context.pop();
+                }
+              },
+            ),
+            const Spacer10(),
+            SignInButton(.facebook, onPressed: () {}),
+            const Spacer10(),
+            SignInButton(.microsoft, onPressed: () {}),
+            const Spacer10(),
+            Row(
+              mainAxisAlignment: .center,
+              children: [
+                Text(context.l10n.signIn_noAccount),
+                const Spacer10(),
+                TextButton(
+                  onPressed: () {
+                    context.pushReplacement('/signup');
+                  },
+                  child: Text(
+                    context.l10n.signIn_signUp,
+                    style: const TextStyle(color: Colors.blue),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
