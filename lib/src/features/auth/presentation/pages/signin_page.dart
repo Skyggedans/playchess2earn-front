@@ -10,6 +10,8 @@ import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:sign_in_button/sign_in_button.dart';
 
+enum _SignInAction { password, google }
+
 class SigninPage extends StatelessWidget {
   const SigninPage({super.key});
 
@@ -35,10 +37,24 @@ class _SignInInner extends HookConsumerWidget {
 
   final _formKey = GlobalKey<FormState>();
 
+  void _handleResult(BuildContext context, AsyncValue<void> result) {
+    if (result.hasError) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ShakeNotification().dispatch(context);
+      });
+
+      return;
+    }
+
+    context.pop();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userNameController = useTextEditingController();
     final passwordController = useTextEditingController();
+    final pendingAction = useState<_SignInAction?>(null);
+    final isBusy = ref.watch(authControllerProvider).isLoading;
 
     return Padding(
       padding: const EdgeInsets.all(20.0),
@@ -99,61 +115,65 @@ class _SignInInner extends HookConsumerWidget {
             ),
             const Spacer10(),
             FilledButton(
-              onPressed: () async {
-                final userName = userNameController.text.trim();
-                final password = passwordController.text.trim();
-                final authController = ref.read(
-                  authControllerProvider.notifier,
-                );
+              onPressed: isBusy
+                  ? null
+                  : () async {
+                      final userName = userNameController.text.trim();
+                      final password = passwordController.text.trim();
+                      final authController = ref.read(
+                        authControllerProvider.notifier,
+                      );
 
-                if (!_formKey.currentState!.validate()) {
-                  ShakeNotification().dispatch(context);
+                      if (!_formKey.currentState!.validate()) {
+                        ShakeNotification().dispatch(context);
 
-                  return;
-                }
+                        return;
+                      }
 
-                final result = await authController.signInWithPassword(
-                  userName,
-                  password,
-                );
+                      pendingAction.value = _SignInAction.password;
 
-                if (result.hasError) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    ShakeNotification().dispatch(context);
-                  });
+                      final result = await authController.signInWithPassword(
+                        userName,
+                        password,
+                      );
 
-                  return;
-                }
-
-                if (context.mounted) {
-                  context.pop();
-                }
-              },
-              child: Text(context.l10n.signIn_signIn),
+                      if (context.mounted) _handleResult(context, result);
+                    },
+              child: isBusy && pendingAction.value == _SignInAction.password
+                  ? const SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(context.l10n.signIn_signIn),
             ),
             const Spacer10(),
             Text(context.l10n.signIn_or),
             const Spacer10(),
-            SignInButton(
-              .google,
-              onPressed: () async {
-                final result = await ref
-                    .read(authControllerProvider.notifier)
-                    .signInGoogle();
+            if (isBusy && pendingAction.value == _SignInAction.google)
+              const SizedBox(
+                height: 40,
+                child: Center(
+                  child: SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              )
+            else
+              SignInButton(
+                .google,
+                onPressed: () async {
+                  if (isBusy) return;
 
-                if (result.hasError) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    ShakeNotification().dispatch(context);
-                  });
+                  pendingAction.value = _SignInAction.google;
 
-                  return;
-                }
+                  final result = await ref
+                      .read(authControllerProvider.notifier)
+                      .signInGoogle();
 
-                if (context.mounted) {
-                  context.pop();
-                }
-              },
-            ),
+                  if (context.mounted) _handleResult(context, result);
+                },
+              ),
             const Spacer10(),
             SignInButton(.facebook, onPressed: () {}),
             const Spacer10(),
