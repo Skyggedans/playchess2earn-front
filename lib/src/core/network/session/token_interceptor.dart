@@ -23,6 +23,17 @@ class TokenInterceptor extends Interceptor {
   final ClearSession _clearSession;
   final _dio = Dio(BaseOptions(baseUrl: AppConfig.baseurl));
 
+  /// Holds the in-flight refresh so concurrent 401s share a single token
+  /// refresh instead of each firing its own (which would race and invalidate
+  /// each other's tokens).
+  Future<String?>? _refresh;
+
+  Future<String?> _refreshOnce() {
+    return _refresh ??= _refreshAccessToken().whenComplete(() {
+      _refresh = null;
+    });
+  }
+
   @override
   Future<void> onError(
     DioException err,
@@ -43,7 +54,7 @@ class TokenInterceptor extends Interceptor {
 
     requestOptions.headers[_retryHeader] = 1;
 
-    final accessToken = await _refreshAccessToken();
+    final accessToken = await _refreshOnce();
 
     if (accessToken == null) {
       await _clearSession();
