@@ -21,6 +21,10 @@ import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dar
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
+/// Min pane width that fits the dense table (its `minWidth` of 600 plus
+/// horizontal margins); below this the lobby falls back to a card list.
+const double _tableMinWidth = 640;
+
 class LobbyGrid extends ConsumerWidget {
   const LobbyGrid({super.key});
 
@@ -28,24 +32,122 @@ class LobbyGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lobbyAsync = ref.watch(lobbyProvider);
 
-    return SizedBox(
-      height: 600,
-      child: DefaultTextStyle(
-        style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            const _NavigationBar(),
-            SizedBox(
-              height: 500,
-              child: lobbyAsync.when(
-                data: (lobby) => _Table(data: lobby.page.content),
-                loading: () => const Center(child: CircularProgressIndicator()),
+    return DefaultTextStyle(
+      style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
+      // Measure the lobby's own width once and drive every responsive choice
+      // (table vs cards, and the nav bar's density) from it — not the window
+      // size, which the bet sidebar can diverge from on wide screens.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < _tableMinWidth;
+
+          return Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              _NavigationBar(isNarrow: isNarrow),
+              lobbyAsync.when(
+                data: (lobby) => isNarrow
+                    ? _CardList(data: lobby.page.content)
+                    : SizedBox(
+                        height: 500,
+                        child: _Table(data: lobby.page.content),
+                      ),
+                loading: () => const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
                 error: (_, _) => const SizedBox.shrink(),
                 skipError: true,
               ),
-            ),
-          ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CardList extends StatelessWidget {
+  const _CardList({required this.data});
+
+  final IList<Game> data;
+
+  @override
+  Widget build(BuildContext context) {
+    if (data.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(8),
+      itemCount: data.length,
+      separatorBuilder: (_, _) => const Spacer8(),
+      itemBuilder: (context, index) =>
+          _GameCard(game: data[index], index: index),
+    );
+  }
+}
+
+class _GameCard extends StatelessWidget {
+  const _GameCard({required this.game, required this.index});
+
+  final Game game;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: index.isEven
+          ? context.appColors.evenRowColor
+          : context.appColors.oddRowColor,
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.go('/${game.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    '${game.position ?? ''}.',
+                    style: context.bodyMediumTextStyle!.copyWith(
+                      color: Colors.grey,
+                    ),
+                  ),
+                  const Spacer8(),
+                  Expanded(
+                    child: Tooltip(
+                      message: game.id,
+                      child: UserTag(user: game.creator!),
+                    ),
+                  ),
+                  const _Reputation(reputation: 9),
+                ],
+              ),
+              const Spacer8(),
+              Row(
+                children: [
+                  _TypeAndTime(game: game),
+                  const Spacer(),
+                  _RecordingMode(isEnabled: game.recordable),
+                ],
+              ),
+              const Spacer8(),
+              Row(
+                children: [
+                  _Awaiting(since: game.createdAt ?? DateTime.now()),
+                  const Spacer(),
+                  _GameAction(game: game),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -53,7 +155,9 @@ class LobbyGrid extends ConsumerWidget {
 }
 
 class _NavigationBar extends ConsumerWidget {
-  const _NavigationBar();
+  const _NavigationBar({required this.isNarrow});
+
+  final bool isNarrow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,63 +173,79 @@ class _NavigationBar extends ConsumerWidget {
         ),
       ),
       padding: const EdgeInsets.all(6),
-      child: Row(
+      child: Wrap(
+        alignment: .spaceBetween,
+        crossAxisAlignment: .center,
+        runSpacing: 8,
         children: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.search),
-            style: ButtonStyle(
-              backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-              iconColor: WidgetStatePropertyAll(context.colorSchemePrimary),
-              iconSize: const WidgetStatePropertyAll(26),
-            ),
-          ),
-          const SizedBox(width: 20),
-          PaginationBar(
-            current: lobbyAsync.value?.page.number ?? 0,
-            total: lobbyAsync.value?.page.totalPages ?? 0,
-            onFirst: () => lobbyController.firstPage(),
-            onPrevious: () => lobbyController.prevPage(),
-            onNext: () => lobbyController.nextPage(),
-            onLast: () => lobbyController.lastPage(),
-          ),
-          const Spacer(),
-          Text(context.l10n.lobbyGrid_sortBy),
-          PopUpMenu(
-            rememberSelection: true,
-            value: sorting,
-            customButton: SizedBox(
-              width: 140,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(
-                  children: [
-                    Text(
-                      sorting != null
-                          ? _getLabelForSorting(context, sorting)
-                          : '',
-                      style: context.bodyMediumTextStyle!.copyWith(
-                        color: context.colorSchemePrimary,
-                      ),
-                    ),
-                    const Spacer(),
-                    Icon(
-                      Boxicons.bx_chevron_down,
-                      size: 24,
-                      color: context.colorSchemePrimary,
-                    ),
-                  ],
+          Row(
+            mainAxisSize: .min,
+            children: [
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.search),
+                style: ButtonStyle(
+                  backgroundColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                  iconColor: WidgetStatePropertyAll(context.colorSchemePrimary),
+                  iconSize: const WidgetStatePropertyAll(26),
                 ),
               ),
-            ),
-            items: LobbySorting.values,
-            itemBuilder: (context, item) => Text(
-              _getLabelForSorting(context, item),
-              style: const TextStyle(fontSize: 14),
-            ),
-            onItemSelected: (value) {
-              lobbyController.sortBy(value);
-            },
+              const SizedBox(width: 20),
+              PaginationBar(
+                current: lobbyAsync.value?.page.number ?? 0,
+                total: lobbyAsync.value?.page.totalPages ?? 0,
+                onFirst: () => lobbyController.firstPage(),
+                onPrevious: () => lobbyController.prevPage(),
+                onNext: () => lobbyController.nextPage(),
+                onLast: () => lobbyController.lastPage(),
+              ),
+            ],
+          ),
+          Row(
+            mainAxisSize: .min,
+            children: [
+              // Drop the "Sort by" label when the pane is narrow to save
+              // horizontal room; the menu's value already conveys the sort.
+              if (!isNarrow) Text(context.l10n.lobbyGrid_sortBy),
+              PopUpMenu(
+                rememberSelection: true,
+                value: sorting,
+                customButton: SizedBox(
+                  width: 140,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      children: [
+                        Text(
+                          sorting != null
+                              ? _getLabelForSorting(context, sorting)
+                              : '',
+                          style: context.bodyMediumTextStyle!.copyWith(
+                            color: context.colorSchemePrimary,
+                          ),
+                        ),
+                        const Spacer(),
+                        Icon(
+                          Boxicons.bx_chevron_down,
+                          size: 24,
+                          color: context.colorSchemePrimary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                items: LobbySorting.values,
+                itemBuilder: (context, item) => Text(
+                  _getLabelForSorting(context, item),
+                  style: const TextStyle(fontSize: 14),
+                ),
+                onItemSelected: (value) {
+                  lobbyController.sortBy(value);
+                },
+              ),
+            ],
           ),
         ],
       ),

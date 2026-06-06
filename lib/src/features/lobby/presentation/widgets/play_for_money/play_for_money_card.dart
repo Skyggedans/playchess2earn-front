@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/responsive/window_size_class.dart';
 import 'package:playchess2earn/src/core/theme/inverted_theme.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
@@ -19,8 +20,12 @@ class PlayForMoneyCard extends ConsumerWidget {
     final game = ref.watch(newGameDraftProvider);
     final draft = ref.read(newGameDraftProvider.notifier);
 
+    // Full width when stacked on a phone; a fixed sidebar width once there is
+    // room to sit beside the lobby.
+    final width = context.isCompact ? double.infinity : 400.0;
+
     return SizedBox(
-      width: 400,
+      width: width,
       child: InvertedTheme(
         child: Card(
           color: context.colorSchemePrimary,

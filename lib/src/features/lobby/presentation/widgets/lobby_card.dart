@@ -13,15 +13,12 @@ class LobbyCard extends StatefulWidget {
 class _LobbyCardState extends State<LobbyCard> {
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 1500,
-      width: 800,
-      child: Card(
-        color: context.appColors.backgroundSwatch.shade600,
-        child: const Column(
-          crossAxisAlignment: .stretch,
-          children: [_Title(), LobbyGrid()],
-        ),
+    return Card(
+      color: context.appColors.backgroundSwatch.shade600,
+      child: const Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [_Title(), LobbyGrid()],
       ),
     );
   }
