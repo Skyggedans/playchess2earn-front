@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:pc2e_responsive/adaptive.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/features/lobby/integration/widgets.dart';
 
 class HomePage extends StatelessWidget {
@@ -31,7 +30,8 @@ class _StackedLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Column(
       crossAxisAlignment: .stretch,
-      children: [PlayForMoneyCard(), Spacer8(), LobbyCard()],
+      spacing: 8,
+      children: [PlayForMoneyCard(), LobbyCard()],
     );
   }
 }
@@ -44,9 +44,9 @@ class _SideBySideLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Row(
       crossAxisAlignment: .start,
+      spacing: 8,
       children: [
         PlayForMoneyCard(),
-        Spacer8(),
         Expanded(child: LobbyCard()),
       ],
     );

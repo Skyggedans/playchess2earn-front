@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
@@ -29,8 +28,10 @@ class BetAndStartGameSection extends HookConsumerWidget {
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: .stretch,
+        spacing: 10,
         children: [
           Row(
+            spacing: 6,
             children: [
               Expanded(
                 child: Text(
@@ -41,11 +42,9 @@ class BetAndStartGameSection extends HookConsumerWidget {
                 ),
               ),
               Text(game.bet.toString(), style: context.titleMediumTextStyle!),
-              const Spacer6(),
               const Icon(Boxicons.bx_dollar_circle, size: 20),
             ],
           ),
-          const Spacer10(),
           SizedBox(
             height: 50,
             child: FilledButton(

@@ -110,8 +110,10 @@ class _GameCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: .start,
+            spacing: 8,
             children: [
               Row(
+                spacing: 8,
                 children: [
                   Text(
                     '${game.position ?? ''}.',
@@ -119,7 +121,6 @@ class _GameCard extends StatelessWidget {
                       color: Colors.grey,
                     ),
                   ),
-                  const Spacer8(),
                   Expanded(
                     child: Tooltip(
                       message: game.id,
@@ -129,7 +130,6 @@ class _GameCard extends StatelessWidget {
                   const _Reputation(reputation: 9),
                 ],
               ),
-              const Spacer8(),
               Row(
                 children: [
                   _TypeAndTime(game: game),
@@ -137,7 +137,6 @@ class _GameCard extends StatelessWidget {
                   _RecordingMode(isEnabled: game.recordable),
                 ],
               ),
-              const Spacer8(),
               Row(
                 children: [
                   _Awaiting(since: game.createdAt ?? DateTime.now()),
@@ -464,9 +463,9 @@ class _Awaiting extends HookWidget {
     }, const Duration(seconds: 5));
 
     return Row(
+      spacing: 6,
       children: [
         const Icon(Boxicons.bx_time, color: Colors.grey),
-        const Spacer6(),
         Text(
           formatDurationInHhMm(time.value),
           style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
@@ -553,9 +552,9 @@ class _RecordingMode extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       child: Row(
         mainAxisSize: .min,
+        spacing: 6,
         children: [
           Icon(isEnabled ? Boxicons.bx_camera : Boxicons.bx_camera_off),
-          const Spacer6(),
           Text(
             'Rec',
             style: context.labelMediumTextStyle!.copyWith(color: Colors.white),

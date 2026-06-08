@@ -85,6 +85,7 @@ class GameHistoryCard extends HookConsumerWidget {
                     : SingleChildScrollView(
                         child: Column(
                           crossAxisAlignment: .stretch,
+                          spacing: 10,
                           children: [
                             Wrap(
                               crossAxisAlignment: .start,
@@ -102,7 +103,6 @@ class GameHistoryCard extends HookConsumerWidget {
                                   )
                                   .toList(),
                             ),
-                            const Spacer10(),
                             _GameStatus(gameState: gameState),
                           ],
                         ),
@@ -461,9 +461,9 @@ class _Greeting extends StatelessWidget {
     return DefaultTextStyle(
       style: context.bodySmallTextStyle!.copyWith(color: Colors.white),
       child: Row(
+        spacing: 8,
         children: [
           const Icon(Icons.info, color: Colors.white, size: 30),
-          const Spacer8(),
           Column(
             mainAxisSize: .min,
             crossAxisAlignment: .start,

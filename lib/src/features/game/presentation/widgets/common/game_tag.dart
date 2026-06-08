@@ -21,20 +21,16 @@ class GameTag extends StatelessWidget {
       child: DefaultTextStyle(
         style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
         child: Row(
+          spacing: 6,
           children: [
             GameVariantIcon(variant: game.variant),
-            const Spacer6(),
             GameVariantText(variant: game.variant),
-            if (game.timeLimit == .limited) ...[
-              const Spacer6(),
+            if (game.timeLimit == .limited)
               GameTimesShort(
                 time: game.time,
                 timeIncrement: game.timeIncrement,
               ),
-            ],
-            const Spacer6(),
             const MidDot(),
-            const Spacer6(),
             GameBet(bet: game.bet),
           ],
         ),

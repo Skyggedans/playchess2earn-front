@@ -58,17 +58,17 @@ class GameTimeSection extends HookWidget {
               children: [
                 Row(
                   mainAxisSize: .min,
+                  spacing: 8,
                   children: [
                     Icon(Icons.all_inclusive),
-                    const Spacer8(),
                     Text(context.t.lobby.gameTimeCard.unlimited),
                   ],
                 ),
                 Row(
                   mainAxisSize: .min,
+                  spacing: 8,
                   children: [
                     Icon(Icons.access_time),
-                    const Spacer8(),
                     Text(context.t.lobby.gameTimeCard.limited),
                   ],
                 ),

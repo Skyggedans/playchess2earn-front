@@ -1,6 +1,5 @@
 import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
-import 'package:pc2e_ui_kit/src/widgets/spacers.dart';
 
 /// A first/prev/next/last pager control. (Formerly `NavigationBar` — renamed to
 /// avoid clashing with Flutter's Material `NavigationBar`.)
@@ -21,22 +20,20 @@ class PagerBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      spacing: 10,
       children: [
         IconButton(
           onPressed: onFirst,
           icon: const Icon(Boxicons.bx_chevrons_left),
         ),
-        const Spacer10(),
         IconButton(
           onPressed: onPrevious,
           icon: const Icon(Boxicons.bx_chevron_left),
         ),
-        const Spacer10(),
         IconButton(
           onPressed: onNext,
           icon: const Icon(Boxicons.bx_chevron_right),
         ),
-        const Spacer10(),
         IconButton(
           onPressed: onLast,
           icon: const Icon(Boxicons.bx_chevrons_right),

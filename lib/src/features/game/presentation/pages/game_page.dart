@@ -35,9 +35,9 @@ class GamePage extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   child: Column(
+                    spacing: 8,
                     children: [
                       GameVideoPanel(gameId: gameId),
-                      const Spacer8(),
                       const SizedBox(
                         height: 300,
                         child: Placeholder(
@@ -65,12 +65,12 @@ class GamePage extends StatelessWidget {
               Flexible(
                 flex: 1,
                 child: Column(
+                  spacing: 8,
                   children: [
                     // GameChatCard(
                     //   gameId: gameId,
                     // ),
                     GameHistoryCard(gameId: gameId),
-                    const Spacer8(),
                     DefaultTextStyle(
                       style: context.bodySmallTextStyle!.copyWith(
                         color: Colors.grey,
@@ -152,6 +152,7 @@ class _BoardOverlay extends ConsumerWidget {
                 InvertedButtonTheme(
                   child: Row(
                     mainAxisSize: .min,
+                    spacing: 8,
                     children: [
                       FilledButton(
                         onPressed: () => gameState.rematchOffered
@@ -164,7 +165,6 @@ class _BoardOverlay extends ConsumerWidget {
                         child: Text(context.t.game.rematch),
                       ),
                       if (gameState.rematchOffered) ...[
-                        const Spacer8(),
                         FilledButton(
                           onPressed: () => ref
                               .read(gameControllerProvider(gameId).notifier)

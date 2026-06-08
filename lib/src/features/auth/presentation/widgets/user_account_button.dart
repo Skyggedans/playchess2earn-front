@@ -23,9 +23,9 @@ class UserAccountButton extends ConsumerWidget {
           ? PopUpMenu(
               customButton: Row(
                 mainAxisSize: .min,
+                spacing: 6,
                 children: [
                   const UserAvatar(),
-                  const Spacer6(),
                   Text(authUser.nickname),
                 ],
               ),

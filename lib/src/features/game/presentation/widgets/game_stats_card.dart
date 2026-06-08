@@ -2,7 +2,6 @@ import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
@@ -44,9 +43,9 @@ class GameStatsCard extends ConsumerWidget {
       crossAxisAlignment: .start,
       children: [
         Row(
+          spacing: 6,
           children: [
             const Icon(Boxicons.bx_dollar_circle, size: 20),
-            const Spacer6(),
             Text(
               formatMoneyNoTrailingZeroes(gameState.lobbyGame!.bet),
               style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
@@ -67,9 +66,9 @@ class GameStatsCard extends ConsumerWidget {
       crossAxisAlignment: .start,
       children: [
         Row(
+          spacing: 6,
           children: [
             const Icon(Icons.person, size: 20),
-            const Spacer6(),
             Text(
               gameState.viewers.toString(),
               style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
@@ -90,9 +89,9 @@ class GameStatsCard extends ConsumerWidget {
       crossAxisAlignment: .start,
       children: [
         Row(
+          spacing: 6,
           children: [
             const Icon(Icons.person, size: 20),
-            const Spacer6(),
             Text(
               gameState.bets.toString(),
               style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),

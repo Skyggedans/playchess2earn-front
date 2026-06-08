@@ -1,7 +1,6 @@
 import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:money2/money2.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 
 class GameBet extends StatelessWidget {
@@ -12,9 +11,9 @@ class GameBet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      spacing: 6,
       children: [
         const Icon(Boxicons.bx_dollar_circle, size: 20),
-        const Spacer6(),
         Text(formatMoneyNoTrailingZeroes(bet)),
       ],
     );

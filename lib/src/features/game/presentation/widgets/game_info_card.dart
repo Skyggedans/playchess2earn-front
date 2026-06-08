@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
@@ -22,16 +21,16 @@ class GameInfoCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           crossAxisAlignment: .center,
+          spacing: 8,
           children: [
             GameVariantIcon(variant: game.variant, color: Colors.white),
-            const Spacer8(),
             Expanded(
               child: Column(
                 mainAxisAlignment: .center,
                 crossAxisAlignment: .start,
+                spacing: 6,
                 children: [
                   GameVariantText(variant: game.variant),
-                  const Spacer6(),
                   Text(
                     context.t.game.gameStats.playingNow,
                     style: context.bodySmallTextStyle!.copyWith(
@@ -45,6 +44,7 @@ class GameInfoCard extends StatelessWidget {
               IntrinsicWidth(
                 child: Column(
                   mainAxisAlignment: .center,
+                  spacing: 6,
                   children: [
                     Row(
                       mainAxisSize: .max,
@@ -55,7 +55,6 @@ class GameInfoCard extends StatelessWidget {
                         Icon(Icons.camera_alt_outlined),
                       ],
                     ),
-                    const Spacer6(),
                     Text(
                       context.t.game.gameStats.requirements,
                       style: context.bodySmallTextStyle!.copyWith(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pc2e_ui_kit/src/widgets/spacers.dart';
 
 /// A clock glyph followed by an `HH:MM` rendering of [time].
 class Time extends StatelessWidget {
@@ -13,9 +12,9 @@ class Time extends StatelessWidget {
     final mm = (time.inMinutes % 60).toString().padLeft(2, '0');
 
     return Row(
+      spacing: 6,
       children: [
         const Icon(Icons.watch_later),
-        const Spacer6(),
         Text('$hh:$mm'),
       ],
     );

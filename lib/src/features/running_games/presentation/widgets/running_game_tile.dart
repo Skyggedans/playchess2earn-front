@@ -2,7 +2,6 @@ import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -37,13 +36,13 @@ class RunningGameTile extends HookConsumerWidget {
           padding: const EdgeInsets.all(10),
           child: Row(
             crossAxisAlignment: .start,
+            spacing: 10,
             children: [
               SizedBox(
                 height: 80,
                 width: 80,
                 child: RawBoard(gameState: gameState, isPreview: true),
               ),
-              const Spacer10(),
               Column(
                 children: [
                   Row(

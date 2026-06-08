@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -98,6 +97,7 @@ class PlayerCard extends StatelessWidget {
   Widget _buildPlayerSideAndNickname(BuildContext context) {
     return Row(
       mainAxisSize: .min,
+      spacing: 6,
       children: [
         Container(
           height: 10,
@@ -109,7 +109,6 @@ class PlayerCard extends StatelessWidget {
             shape: .circle,
           ),
         ),
-        const Spacer6(),
         Text(
           player!.nickname,
           style: context.bodySmallTextStyle!.copyWith(color: Colors.white),
@@ -143,11 +142,10 @@ class PlayerCard extends StatelessWidget {
               : Column(
                   mainAxisSize: .max,
                   mainAxisAlignment: .center,
+                  spacing: 8,
                   children: [
                     _buildPlayerAvatarWithRating(context),
-                    const Spacer8(),
                     _buildPlayerSideAndNickname(context),
-                    const Spacer8(),
                     _buildCapturedPieces(context),
                   ],
                 ),
@@ -166,12 +164,12 @@ class _WaitingForPlayer extends StatelessWidget {
       crossAxisAlignment: .center,
       mainAxisAlignment: .center,
       mainAxisSize: .max,
+      spacing: 8,
       children: [
         SizedBox.fromSize(
           size: const Size.square(25),
           child: const CircularProgressIndicator(),
         ),
-        const Spacer8(),
         Text(
           context.t.game.playerTimer.waitingForOpponent,
           textAlign: .center,

@@ -223,9 +223,9 @@ class _SignInInner extends HookConsumerWidget {
             const Spacer10(),
             Row(
               mainAxisAlignment: .center,
+              spacing: 10,
               children: [
                 Text(context.t.auth.signIn.noAccount),
-                const Spacer10(),
                 TextButton(
                   onPressed: () {
                     context.pushReplacement('/signup');

@@ -107,9 +107,9 @@ class _InviteToGameNotificationTile extends NotificationTile {
     return Column(
       children: [
         Row(
+          spacing: 8,
           children: [
             UserTag(user: notification.fromUser!),
-            const Spacer8(),
             Text(context.t.notifications.notificationTile.invited),
           ],
         ),
@@ -134,9 +134,9 @@ class _GameAcceptedNotificationTile extends NotificationTile {
     return Column(
       children: [
         Row(
+          spacing: 8,
           children: [
             UserTag(user: notification.fromUser!),
-            const Spacer8(),
             Text(
               context.t.notifications.notificationTile.accepted,
               style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),

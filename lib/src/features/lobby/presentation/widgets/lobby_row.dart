@@ -2,7 +2,6 @@ import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
@@ -29,9 +28,9 @@ class _Awaiting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      spacing: 6,
       children: [
         const Icon(Boxicons.bx_time),
-        const Spacer6(),
         Text(formatDurationInHhMm(time)),
       ],
     );
@@ -82,9 +81,9 @@ class _TypeAndTime extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      spacing: 6,
       children: [
         GameVariantIcon(variant: gameVariant),
-        const Spacer6(),
         GameTimeLimitIcon(timeLimit: gameTime),
       ],
     );
