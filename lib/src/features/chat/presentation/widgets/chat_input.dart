@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/rounded_input_theme.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 
@@ -24,7 +24,7 @@ class ChatInput extends HookConsumerWidget {
               controller: controller,
               cursorColor: context.colorSchemePrimary,
               decoration: InputDecoration(
-                hintText: context.l10n.chatInput_startTyping,
+                hintText: context.t.chat.chatInput.startTyping,
               ),
               keyboardType: TextInputType.multiline,
               maxLines: null,

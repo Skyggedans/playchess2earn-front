@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 
 class ChatTimeline extends ConsumerWidget {
@@ -15,11 +15,11 @@ class ChatTimeline extends ConsumerWidget {
       mainAxisSize: .min,
       children: [
         Text(
-          context.l10n.chatTimeline_empty,
+          context.t.chat.chatTimeline.empty,
           style: context.bodyMediumTextStyle,
         ),
         Text(
-          context.l10n.chatTimeline_wishAGoodGame,
+          context.t.chat.chatTimeline.wishAGoodGame,
           style: context.bodySmallTextStyle,
         ),
       ],

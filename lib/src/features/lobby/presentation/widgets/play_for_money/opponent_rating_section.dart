@@ -4,6 +4,7 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
@@ -31,7 +32,7 @@ class OpponentRatingSection extends ConsumerWidget {
         crossAxisAlignment: .start,
         children: [
           Text(
-            context.l10n.opponentRatingCard_title,
+            context.t.lobby.opponentRatingCard.title,
             style: context.titleMediumTextStyle,
           ),
           _RatingRangeSlider(
@@ -48,7 +49,7 @@ class OpponentRatingSection extends ConsumerWidget {
             },
           ),
           Text(
-            context.l10n.opponentRatingCard_selectChessColor,
+            context.t.lobby.opponentRatingCard.selectChessColor,
             style: context.titleMediumTextStyle,
           ),
           const SizedBox(height: 10),

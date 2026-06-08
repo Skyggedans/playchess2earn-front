@@ -1,7 +1,7 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:playchess2earn/src/core/network/converters.dart';
-import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/data/models/chat.dart';
+import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/enums/chat_message_type.dart';
 
 import 'chat_mapper.auto_mappr.dart';

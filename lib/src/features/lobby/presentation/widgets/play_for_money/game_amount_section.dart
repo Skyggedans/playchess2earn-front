@@ -4,8 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:money2/money2.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 
 class GameAmountSection extends HookWidget {
   const GameAmountSection({
@@ -38,7 +39,7 @@ class GameAmountSection extends HookWidget {
         crossAxisAlignment: .start,
         children: [
           Text(
-            context.l10n.gameAmountCard_title,
+            context.t.lobby.gameAmountCard.title,
             style: context.titleMediumTextStyle,
           ),
           const SizedBox(height: 10),
@@ -46,7 +47,7 @@ class GameAmountSection extends HookWidget {
             children: [
               Expanded(
                 child: Text(
-                  context.l10n.gameAmountCard_setAmountForStartGame,
+                  context.t.lobby.gameAmountCard.setAmountForStartGame,
                   style: context.bodyMediumTextStyle!.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -73,7 +74,7 @@ class GameAmountSection extends HookWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(context.l10n.gameAmountCard_orChooseQuickBet),
+          Text(context.t.lobby.gameAmountCard.orChooseQuickBet),
           const SizedBox(height: 10),
           FilledButtonTheme(
             data: FilledButtonThemeData(

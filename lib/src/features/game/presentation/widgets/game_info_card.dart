@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_variant_text.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_variant_text.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 
 class GameInfoCard extends StatelessWidget {
   const GameInfoCard({super.key, required this.game});
@@ -32,7 +33,7 @@ class GameInfoCard extends StatelessWidget {
                   GameVariantText(variant: game.variant),
                   const Spacer6(),
                   Text(
-                    context.l10n.gameStats_playingNow,
+                    context.t.game.gameStats.playingNow,
                     style: context.bodySmallTextStyle!.copyWith(
                       color: Colors.grey,
                     ),
@@ -56,7 +57,7 @@ class GameInfoCard extends StatelessWidget {
                     ),
                     const Spacer6(),
                     Text(
-                      context.l10n.gameStats_requirements,
+                      context.t.game.gameStats.requirements,
                       style: context.bodySmallTextStyle!.copyWith(
                         color: Colors.grey,
                       ),
@@ -72,22 +73,24 @@ class GameInfoCard extends StatelessWidget {
 
   String _getGameVariantText(BuildContext context, GameVariant gameVariant) =>
       switch (gameVariant) {
-        .antiChess => context.l10n.gameVariant_antiChess,
-        .atomic => context.l10n.gameVariant_atomic,
-        .chess960 => context.l10n.gameVariant_chess960,
-        .classic => context.l10n.gameVariant_classic,
-        .crazyHouse => context.l10n.gameVariant_crazyHouse,
-        .horde => context.l10n.gameVariant_horde,
-        .kingOfTheHill => context.l10n.gameVariant_kingOfTheHill,
-        .racingKings => context.l10n.gameVariant_racingKings,
-        .threeCheck => context.l10n.gameVariant_threeCheck,
+        .antiChess => context.t.game.gameVariant.antiChess,
+        .atomic => context.t.game.gameVariant.atomic,
+        .chess960 => context.t.game.gameVariant.chess960,
+        .classic => context.t.game.gameVariant.classic,
+        .crazyHouse => context.t.game.gameVariant.crazyHouse,
+        .horde => context.t.game.gameVariant.horde,
+        .kingOfTheHill => context.t.game.gameVariant.kingOfTheHill,
+        .racingKings => context.t.game.gameVariant.racingKings,
+        .threeCheck => context.t.game.gameVariant.threeCheck,
       };
 
   String _getGameTimes(BuildContext context, Game game) {
-    final time = context.l10n.minutes(
-      formatDurationInFractionalMins(game.time),
+    final time = context.t.common.minutes(
+      count: formatDurationInFractionalMins(game.time),
     );
-    final timeIncrement = context.l10n.seconds(game.timeIncrement.inSeconds);
+    final timeIncrement = context.t.common.seconds(
+      count: game.timeIncrement.inSeconds,
+    );
 
     return '$time+$timeIncrement';
   }

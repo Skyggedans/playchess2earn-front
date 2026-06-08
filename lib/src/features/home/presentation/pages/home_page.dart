@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:playchess2earn/src/core/responsive/adaptive.dart';
+import 'package:pc2e_responsive/adaptive.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/lobby/integration/widgets.dart';
 

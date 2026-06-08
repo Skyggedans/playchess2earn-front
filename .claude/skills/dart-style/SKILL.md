@@ -1,6 +1,6 @@
 ---
 name: dart-style
-description: Vertical-spacing formatting rules for generated Dart code in this project. Apply whenever writing or editing .dart files — blank line before return, blank lines around final/const/var declarations, and blank lines surrounding control-flow blocks (for, switch, closures, etc.).
+description: Formatting rules for generated Dart code in this project. Apply whenever writing or editing .dart files — vertical spacing (blank line before return, around final/const/var declarations, surrounding control-flow blocks), always using enum dot-shorthands where the type is inferable, and keeping imports alphabetically sorted after any edit.
 ---
 
 # Dart Style — Vertical Spacing
@@ -166,6 +166,99 @@ switch (code) {
     return Unknown();
 }
 ```
+
+**Brace-less single-line `if` counts too.** A guard / early-return written without
+braces (`if (cond) return;`, `if (cond) continue;`, `if (cond) foo();`) is still a
+control-flow statement — surround it with blank lines exactly as you would the
+braced form, unless it is the first/last statement in its block.
+
+```dart
+// BAD
+final id = parse(input);
+if (id == null) return;
+final user = lookup(id);
+
+// GOOD
+final id = parse(input);
+
+if (id == null) return;
+
+final user = lookup(id);
+```
+
+First-statement exception (nothing precedes it — no blank line above needed):
+
+```dart
+// GOOD
+void handle(String? id) {
+  if (id == null) return;
+
+  process(id);
+}
+```
+
+### 5. Always use enum shorthands when possible
+
+When the target type is known (the context expects a specific enum), use the
+dot-shorthand form instead of repeating the enum type name. This applies to named
+arguments, returns, collection elements, `switch` cases, comparisons — anywhere
+the analyzer can infer the enum.
+
+```dart
+// BAD
+crossAxisAlignment: CrossAxisAlignment.start,
+mainAxisSize: MainAxisSize.min,
+return Brightness.dark;
+status == LobbyStatus.waiting
+
+// GOOD
+crossAxisAlignment: .start,
+mainAxisSize: .min,
+return .dark;
+status == .waiting
+```
+
+`switch` arms on an enum subject also take the shorthand:
+
+```dart
+// GOOD
+final label = switch (status) {
+  .waiting => 'Waiting',
+  .finished => 'Finished',
+  _ => 'Unknown',
+};
+```
+
+Only spell the enum type out when it is genuinely required — e.g. the type can't
+be inferred, or you're referencing the enum as a value (`MainAxisSize.values`).
+
+### 6. Keep imports sorted after edits
+
+Whenever you add, remove, or change an import in a file, re-sort the **whole**
+import block. Do not just append a new import at the top or next to a related
+one — put it in its correct alphabetical position.
+
+Order: `dart:` imports first, then `package:`, then relative imports; each group
+sorted alphabetically by the full URI (case-sensitive ASCII). This project uses
+`package:` imports throughout, so in practice it's a `dart:` block followed by
+one alphabetical `package:` block.
+
+```dart
+// BAD — new import dumped at the top / out of order
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// GOOD — one alphabetical block
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+```
+
+`dart format` does **not** sort imports — do it yourself (or via the IDE's
+"Organize Imports") as part of finishing the edit.
 
 ## Combined example
 

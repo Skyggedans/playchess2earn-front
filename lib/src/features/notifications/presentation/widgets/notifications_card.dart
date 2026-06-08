@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_tile.dart';
@@ -35,14 +36,14 @@ class NotificationsCard extends ConsumerWidget {
                 mainAxisAlignment: .spaceBetween,
                 children: [
                   Text(
-                    context.l10n.notificationsCard_title,
+                    context.t.notifications.notificationsCard.title,
                     style: context.bodyLargeTextStyle!.copyWith(
                       color: Colors.white,
                     ),
                   ),
                   TextButton(
                     child: Text(
-                      context.l10n.notificationsCard_clearAll,
+                      context.t.notifications.notificationsCard.clearAll,
                       style: context.bodySmallTextStyle,
                     ),
                     onPressed: () async {
@@ -94,7 +95,7 @@ class NotificationsCard extends ConsumerWidget {
       height: 100,
       child: Center(
         child: Text(
-          context.l10n.notificationsCard_empty,
+          context.t.notifications.notificationsCard.empty,
           style: context.bodyMediumTextStyle!.copyWith(color: Colors.grey),
         ),
       ),

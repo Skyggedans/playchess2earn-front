@@ -4,6 +4,7 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:linear_timer/linear_timer.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/navigation_bar.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
@@ -205,7 +206,7 @@ class _GameControls extends HookConsumerWidget {
               TextButton.icon(
                 icon: const Icon(Icons.check),
                 label: Text(
-                  isRequest ? context.l10n.send : context.l10n.accept,
+                  isRequest ? context.t.common.send : context.t.common.accept,
                 ),
                 onPressed: () {
                   holder?.value = null;
@@ -215,7 +216,9 @@ class _GameControls extends HookConsumerWidget {
               TextButton.icon(
                 icon: const Icon(Icons.close),
                 label: Text(
-                  isRequest ? context.l10n.cancel : context.l10n.decline,
+                  isRequest
+                      ? context.t.common.cancel
+                      : context.t.common.decline,
                 ),
                 onPressed: () {
                   holder?.value = null;
@@ -237,7 +240,7 @@ class _GameControls extends HookConsumerWidget {
     return _renderConfirmation(
       context,
       ref,
-      context.l10n.gameControls_drawOfferReceived,
+      context.t.game.gameControls.drawOfferReceived,
       isRequest: false,
       () => ref.read(gameControllerProvider(gameId).notifier).acceptDraw(),
       onDeny: () =>
@@ -253,7 +256,7 @@ class _GameControls extends HookConsumerWidget {
     return _renderConfirmation(
       context,
       ref,
-      context.l10n.gameControls_offerDraw,
+      context.t.game.gameControls.offerDraw,
       holder: holder,
       () => ref.read(gameControllerProvider(gameId).notifier).offerDraw(),
     );
@@ -267,7 +270,7 @@ class _GameControls extends HookConsumerWidget {
     return _renderConfirmation(
       context,
       ref,
-      context.l10n.gameControls_offerRevertMove,
+      context.t.game.gameControls.offerRevertMove,
       holder: holder,
       () => ref.read(gameControllerProvider(gameId).notifier).offerRevertMove(),
     );
@@ -281,7 +284,7 @@ class _GameControls extends HookConsumerWidget {
     return _renderConfirmation(
       context,
       ref,
-      context.l10n.gameControls_resign,
+      context.t.game.gameControls.resign,
       holder: holder,
       () => ref.read(gameControllerProvider(gameId).notifier).resign(),
     );
@@ -295,7 +298,7 @@ class _GameControls extends HookConsumerWidget {
     return _renderConfirmation(
       context,
       ref,
-      context.l10n.gameControls_revertMoveOfferReceived,
+      context.t.game.gameControls.revertMoveOfferReceived,
       isRequest: false,
       () =>
           ref.read(gameControllerProvider(gameId).notifier).acceptRevertMove(),
@@ -467,10 +470,12 @@ class _Greeting extends StatelessWidget {
             crossAxisAlignment: .start,
             children: [
               Text(
-                context.l10n.gameHistory_youPlayPieces(gameState.ownSide!.name),
+                context.t.game.gameHistory.youPlayPieces(
+                  context: SideContext.values.byName(gameState.ownSide!.name),
+                ),
               ),
               if (gameState.currentSide == gameState.ownSide)
-                Text(context.l10n.gameHistory_itsYourTurn),
+                Text(context.t.game.gameHistory.itsYourTurn),
             ],
           ),
         ],

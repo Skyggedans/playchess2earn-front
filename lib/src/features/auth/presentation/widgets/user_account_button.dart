@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/popup_menu.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
@@ -12,7 +12,7 @@ class UserAccountButton extends ConsumerWidget {
 
   String _getLabelForItem(BuildContext context, _UserMenuItem item) =>
       switch (item) {
-        .signOut => context.l10n.mainMenu_signOut,
+        .signOut => context.t.home.mainMenu.signOut,
       };
 
   @override
@@ -60,7 +60,7 @@ class _SignInButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton.icon(
       icon: const Icon(Icons.login),
-      label: Text(context.l10n.mainMenu_signIn),
+      label: Text(context.t.home.mainMenu.signIn),
       onPressed: () {
         const SignInRoute().push<void>(context);
       },

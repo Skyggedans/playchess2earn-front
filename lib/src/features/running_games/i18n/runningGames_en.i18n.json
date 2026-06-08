@@ -1,0 +1,8 @@
+{
+  "runningGamesCard": {
+    "empty": "No running games"
+  },
+  "runningGameTile": {
+    "madeMove": "Made a move"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "notificationsCard": {
+    "clearAll": "Clear all",
+    "empty": "No notifications yet",
+    "title": "Notifications"
+  },
+  "notificationTile": {
+    "accepted": "joined this game",
+    "invited": "invited you to the game"
+  }
+}

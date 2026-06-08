@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 
 class GameEndingText extends StatelessWidget {
   const GameEndingText({super.key, required this.gameState, this.style});
@@ -11,17 +11,17 @@ class GameEndingText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(switch (gameState.status) {
-      .aborted => context.l10n.gameAborted,
+      .aborted => context.t.game.gameAborted,
       .drawn when gameState.stalemate =>
-        '${context.l10n.stalemate} • ${context.l10n.draw}',
-      .drawn => context.l10n.draw,
+        '${context.t.game.stalemate} • ${context.t.game.draw}',
+      .drawn => context.t.game.draw,
       .finished when gameState.checkmate =>
-        '${context.l10n.checkmate} • ${context.l10n.sideIsVictorious(gameState.winnerSide!.name)}',
-      .finished when gameState.stalemate => context.l10n.stalemate,
+        '${context.t.game.checkmate} • ${context.t.game.sideIsVictorious(context: SideContext.values.byName(gameState.winnerSide!.name))}',
+      .finished when gameState.stalemate => context.t.game.stalemate,
       .resigned =>
-        '${context.l10n.sideResigned(gameState.winnerSide!.opposite.name)} • ${context.l10n.sideIsVictorious(gameState.winnerSide!.name)}',
+        '${context.t.game.sideResigned(context: SideContext.values.byName(gameState.winnerSide!.opposite.name))} • ${context.t.game.sideIsVictorious(context: SideContext.values.byName(gameState.winnerSide!.name))}',
       .timedOut =>
-        '${context.l10n.sideTimedOut(gameState.winnerSide!.opposite.name)} • ${context.l10n.sideIsVictorious(gameState.winnerSide!.name)}',
+        '${context.t.game.sideTimedOut(context: SideContext.values.byName(gameState.winnerSide!.opposite.name))} • ${context.t.game.sideIsVictorious(context: SideContext.values.byName(gameState.winnerSide!.name))}',
       _ => '',
     }, style: style);
   }

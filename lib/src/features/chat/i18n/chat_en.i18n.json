@@ -1,0 +1,9 @@
+{
+  "chatTimeline": {
+    "empty": "No messages yet",
+    "wishAGoodGame": "Widh a good game to your opponent"
+  },
+  "chatInput": {
+    "startTyping": "Start typing..."
+  }
+}

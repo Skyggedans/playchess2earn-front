@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/mini_switch.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 
 class WebCamAndMicSection extends HookWidget {
   const WebCamAndMicSection({
@@ -27,14 +28,16 @@ class WebCamAndMicSection extends HookWidget {
         crossAxisAlignment: .start,
         children: [
           Text(
-            context.l10n.webCamAndMicCard_title,
+            context.t.lobby.webCamAndMicCard.title,
             style: context.titleMediumTextStyle,
           ),
           const SizedBox(height: 10),
           Row(
             crossAxisAlignment: .start,
             children: [
-              Expanded(child: Text(context.l10n.webCamAndMicCard_requirement)),
+              Expanded(
+                child: Text(context.t.lobby.webCamAndMicCard.requirement),
+              ),
               MiniSwitch(
                 value: isEnabled.value,
                 onChanged: (value) {
@@ -46,27 +49,27 @@ class WebCamAndMicSection extends HookWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(context.l10n.webCamAndMicCard_grantAccess),
+          Text(context.t.lobby.webCamAndMicCard.grantAccess),
           const SizedBox(height: 10),
           Row(
             children: [
               const Icon(Icons.screen_share_outlined),
               const SizedBox(width: 10),
-              Text(context.l10n.webCamAndMicCard_screenSharing),
+              Text(context.t.lobby.webCamAndMicCard.screenSharing),
             ],
           ),
           Row(
             children: [
               const Icon(Icons.mic_outlined),
               const SizedBox(width: 10),
-              Text(context.l10n.webCamAndMicCard_mic),
+              Text(context.t.lobby.webCamAndMicCard.mic),
             ],
           ),
           Row(
             children: [
               Icon(Icons.camera_alt_outlined),
               const SizedBox(width: 10),
-              Text(context.l10n.webCamAndMicCard_webCam),
+              Text(context.t.lobby.webCamAndMicCard.webCam),
             ],
           ),
           const SizedBox(height: 10),
@@ -77,7 +80,7 @@ class WebCamAndMicSection extends HookWidget {
             ),
             padding: const EdgeInsets.all(10),
             child: Text(
-              context.l10n.webCamAndMicCard_storageComment,
+              context.t.lobby.webCamAndMicCard.storageComment,
               style: context.labelMediumTextStyle,
             ),
           ),

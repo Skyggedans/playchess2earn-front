@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
@@ -33,7 +34,7 @@ class BetAndStartGameSection extends HookConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  context.l10n.randomPlayCard_yourBet,
+                  context.t.lobby.randomPlayCard.yourBet,
                   style: context.bodyMediumTextStyle!.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -58,7 +59,7 @@ class BetAndStartGameSection extends HookConsumerWidget {
                 foregroundColor: const WidgetStatePropertyAll(Colors.white),
               ),
               child: !isInProgress.value
-                  ? Text(context.l10n.randomPlayCard_startBattle)
+                  ? Text(context.t.lobby.randomPlayCard.startBattle)
                   : const SizedBox(
                       height: 30,
                       width: 30,

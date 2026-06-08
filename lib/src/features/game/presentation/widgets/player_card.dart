@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -172,7 +173,7 @@ class _WaitingForPlayer extends StatelessWidget {
         ),
         const Spacer8(),
         Text(
-          context.l10n.playerTimer_waitingForOpponent,
+          context.t.game.playerTimer.waitingForOpponent,
           textAlign: .center,
           style: context.bodySmallTextStyle,
         ),

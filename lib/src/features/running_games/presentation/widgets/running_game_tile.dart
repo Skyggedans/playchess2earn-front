@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -78,7 +79,7 @@ class _LastMove extends StatelessWidget {
     return Row(
       crossAxisAlignment: .center,
       children: [
-        Text(context.l10n.runningGameTile_madeMove),
+        Text(context.t.runningGames.runningGameTile.madeMove),
         Text(
           ' ${move.number}. ',
           style: context.bodyMediumTextStyle!.copyWith(color: Colors.grey),

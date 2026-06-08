@@ -4,7 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/widgets/common/shakeable_dialog.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
@@ -51,7 +51,7 @@ class _SignUpInner extends HookConsumerWidget {
                 mainAxisSize: .min,
                 children: [
                   Text(
-                    context.l10n.signUp_title,
+                    context.t.auth.signUp.title,
                     style: context.titleMediumTextStyle,
                   ),
                   SizedBox(
@@ -64,7 +64,7 @@ class _SignUpInner extends HookConsumerWidget {
                   TextFormField(
                     controller: userNameController,
                     decoration: InputDecoration(
-                      hintText: context.l10n.signUp_userName,
+                      hintText: context.t.auth.signUp.userName,
                       prefixIcon: const Icon(Icons.person),
                       prefixIconConstraints: BoxConstraints.tight(
                         const Size.square(30),
@@ -73,7 +73,7 @@ class _SignUpInner extends HookConsumerWidget {
                     keyboardType: TextInputType.name,
                     validator: (text) {
                       if (text == null || text.length < 5 || text.length > 16) {
-                        return context.l10n.signUp_invalidUserNameLength;
+                        return context.t.auth.signUp.invalidUserNameLength;
                       }
 
                       return null;
@@ -83,7 +83,7 @@ class _SignUpInner extends HookConsumerWidget {
                   TextFormField(
                     controller: emailController,
                     decoration: InputDecoration(
-                      hintText: context.l10n.signUp_email,
+                      hintText: context.t.auth.signUp.email,
                       prefixIcon: const Icon(Icons.email),
                       prefixIconConstraints: BoxConstraints.tight(
                         const Size.square(30),
@@ -92,7 +92,7 @@ class _SignUpInner extends HookConsumerWidget {
                     keyboardType: TextInputType.emailAddress,
                     validator: (text) {
                       if (text == null || text.isEmpty || !text.contains('@')) {
-                        return context.l10n.signUp_invalidEmail;
+                        return context.t.auth.signUp.invalidEmail;
                       }
 
                       return null;
@@ -102,7 +102,7 @@ class _SignUpInner extends HookConsumerWidget {
                   TextFormField(
                     controller: passwordController,
                     decoration: InputDecoration(
-                      hintText: context.l10n.signUp_password,
+                      hintText: context.t.auth.signUp.password,
                       prefixIcon: const Icon(Icons.password),
                       prefixIconConstraints: BoxConstraints.tight(
                         const Size.square(30),
@@ -111,7 +111,7 @@ class _SignUpInner extends HookConsumerWidget {
                     obscureText: true,
                     validator: (text) {
                       if (text == null || text.length < 5) {
-                        return context.l10n.signUp_passwordTooShort;
+                        return context.t.auth.signUp.passwordTooShort;
                       }
 
                       return null;
@@ -121,7 +121,7 @@ class _SignUpInner extends HookConsumerWidget {
                   TextFormField(
                     controller: confirmPasswordController,
                     decoration: InputDecoration(
-                      hintText: context.l10n.signUp_confirmPassword,
+                      hintText: context.t.auth.signUp.confirmPassword,
                       prefixIcon: const Icon(Icons.password),
                       prefixIconConstraints: BoxConstraints.tight(
                         const Size.square(30),
@@ -130,7 +130,7 @@ class _SignUpInner extends HookConsumerWidget {
                     obscureText: true,
                     validator: (text) {
                       if (text != passwordController.text) {
-                        return context.l10n.signUp_passwordsDontMatch;
+                        return context.t.auth.signUp.passwordsDontMatch;
                       }
 
                       return null;
@@ -165,7 +165,7 @@ class _SignUpInner extends HookConsumerWidget {
                         ShakeNotification().dispatch(context);
                       }
                     },
-                    child: Text(context.l10n.signUp_signUp),
+                    child: Text(context.t.auth.signUp.signUp),
                   ),
                   const Spacer10(),
                   TextButton(
@@ -173,7 +173,7 @@ class _SignUpInner extends HookConsumerWidget {
                       context.go('/terms');
                     },
                     child: Text(
-                      context.l10n.signUp_terms,
+                      context.t.auth.signUp.terms,
                       style: const TextStyle(color: Colors.blue),
                     ),
                   ),
@@ -186,7 +186,7 @@ class _SignUpInner extends HookConsumerWidget {
                 crossAxisAlignment: .center,
                 children: [
                   Text(
-                    context.l10n.signUp_congrats,
+                    context.t.auth.signUp.congrats,
                     style: context.titleMediumTextStyle,
                   ),
                   SizedBox(
@@ -197,7 +197,9 @@ class _SignUpInner extends HookConsumerWidget {
                     ),
                   ),
                   Text(
-                    context.l10n.signUp_emailSent(emailController.text.trim()),
+                    context.t.auth.signUp.emailSent(
+                      email: emailController.text.trim(),
+                    ),
                     textAlign: .center,
                   ),
                   const Spacer(),
@@ -207,7 +209,7 @@ class _SignUpInner extends HookConsumerWidget {
                         context.pushReplacement('/signin');
                       }
                     },
-                    child: Text(context.l10n.ok),
+                    child: Text(context.t.common.ok),
                   ),
                 ],
               ),

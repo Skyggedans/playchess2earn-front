@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 part 'notification.freezed.dart';
 

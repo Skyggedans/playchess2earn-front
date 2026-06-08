@@ -8,6 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
@@ -208,7 +209,7 @@ class _NavigationBar extends ConsumerWidget {
             children: [
               // Drop the "Sort by" label when the pane is narrow to save
               // horizontal room; the menu's value already conveys the sort.
-              if (!isNarrow) Text(context.l10n.lobbyGrid_sortBy),
+              if (!isNarrow) Text(context.t.lobby.lobbyGrid.sortBy),
               PopUpMenu(
                 rememberSelection: true,
                 value: sorting,
@@ -254,12 +255,12 @@ class _NavigationBar extends ConsumerWidget {
 
   String _getLabelForSorting(BuildContext context, LobbySorting sorting) =>
       switch (sorting) {
-        .creator => context.l10n.lobbyGrid_playerColumn,
-        .reputation => context.l10n.lobbyGrid_reputationColumn,
-        .awaiting => context.l10n.lobbyGrid_awaitingColumn,
-        .type => context.l10n.lobbyGrid_modeColumn,
-        .recordable => context.l10n.lobbyGrid_recordableColumn,
-        .bet => context.l10n.lobbyGrid_betColumn,
+        .creator => context.t.lobby.lobbyGrid.playerColumn,
+        .reputation => context.t.lobby.lobbyGrid.reputationColumn,
+        .awaiting => context.t.lobby.lobbyGrid.awaitingColumn,
+        .type => context.t.lobby.lobbyGrid.modeColumn,
+        .recordable => context.t.lobby.lobbyGrid.recordableColumn,
+        .bet => context.t.lobby.lobbyGrid.betColumn,
       };
 }
 
@@ -320,28 +321,28 @@ class _Table extends StatelessWidget {
         columns: [
           const DataColumn2(label: SizedBox.shrink(), fixedWidth: 40),
           DataColumn2(
-            label: _ColumnTitle(context.l10n.lobbyGrid_playerColumn),
+            label: _ColumnTitle(context.t.lobby.lobbyGrid.playerColumn),
             size: .L,
           ),
           DataColumn2(
-            label: _ColumnTitle(context.l10n.lobbyGrid_reputationColumn),
+            label: _ColumnTitle(context.t.lobby.lobbyGrid.reputationColumn),
             size: .S,
           ),
           DataColumn2(
-            label: _ColumnTitle(context.l10n.lobbyGrid_awaitingColumn),
+            label: _ColumnTitle(context.t.lobby.lobbyGrid.awaitingColumn),
             size: .S,
           ),
           DataColumn2(
-            label: _ColumnTitle(context.l10n.lobbyGrid_modeColumn),
+            label: _ColumnTitle(context.t.lobby.lobbyGrid.modeColumn),
             size: .S,
           ),
           DataColumn2(
-            label: _ColumnTitle(context.l10n.lobbyGrid_recordableColumn),
+            label: _ColumnTitle(context.t.lobby.lobbyGrid.recordableColumn),
             size: .S,
           ),
           DataColumn2(
             label: Center(
-              child: _ColumnTitle(context.l10n.lobbyGrid_actionsColumn),
+              child: _ColumnTitle(context.t.lobby.lobbyGrid.actionsColumn),
             ),
             size: .S,
           ),
@@ -422,11 +423,11 @@ class _BoostButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: context.l10n.lobbyGrid_increasePosition,
+      message: context.t.lobby.lobbyGrid.increasePosition,
       child: FilledButton.icon(
         onPressed: () {},
         icon: const Icon(Boxicons.bx_chevrons_up),
-        label: Text(context.l10n.lobbyGrid_boost),
+        label: Text(context.t.lobby.lobbyGrid.boost),
       ),
     );
   }

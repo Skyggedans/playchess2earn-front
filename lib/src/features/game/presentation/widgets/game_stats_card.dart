@@ -2,11 +2,12 @@ import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
-import 'package:playchess2earn/src/core/utils/formatters.dart';
 
 class GameStatsCard extends ConsumerWidget {
   const GameStatsCard({super.key, required this.gameId});
@@ -53,7 +54,7 @@ class GameStatsCard extends ConsumerWidget {
           ],
         ),
         Text(
-          context.l10n.gameStats_bet,
+          context.t.game.gameStats.bet,
           style: context.bodySmallTextStyle!.copyWith(color: Colors.grey),
         ),
       ],
@@ -76,7 +77,7 @@ class GameStatsCard extends ConsumerWidget {
           ],
         ),
         Text(
-          context.l10n.gameStats_viewers,
+          context.t.game.gameStats.viewers,
           style: context.bodySmallTextStyle!.copyWith(color: Colors.grey),
         ),
       ],
@@ -99,7 +100,7 @@ class GameStatsCard extends ConsumerWidget {
           ],
         ),
         Text(
-          context.l10n.gameStats_bets,
+          context.t.game.gameStats.bets,
           style: context.bodySmallTextStyle!.copyWith(color: Colors.grey),
         ),
       ],

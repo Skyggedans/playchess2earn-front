@@ -4,6 +4,7 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:intl/intl.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/core/widgets/common/toggle_button_bar.dart';
@@ -44,7 +45,7 @@ class GameTimeSection extends HookWidget {
         crossAxisAlignment: .start,
         children: [
           Text(
-            context.l10n.gameTimeCard_title,
+            context.t.lobby.gameTimeCard.title,
             style: context.titleMediumTextStyle,
           ),
           const SizedBox(height: 10),
@@ -61,7 +62,7 @@ class GameTimeSection extends HookWidget {
                   children: [
                     Icon(Icons.all_inclusive),
                     const Spacer8(),
-                    Text(context.l10n.gameTimeCard_unlimited),
+                    Text(context.t.lobby.gameTimeCard.unlimited),
                   ],
                 ),
                 Row(
@@ -69,7 +70,7 @@ class GameTimeSection extends HookWidget {
                   children: [
                     Icon(Icons.access_time),
                     const Spacer8(),
-                    Text(context.l10n.gameTimeCard_limited),
+                    Text(context.t.lobby.gameTimeCard.limited),
                   ],
                 ),
               ],
@@ -139,7 +140,9 @@ class GameTimeSection extends HookWidget {
                       _ => formatter.format(_minutes[index]),
                     };
 
-                    final tooltipText = context.l10n.minutes(tooltipValue);
+                    final tooltipText = context.t.common.minutes(
+                      count: tooltipValue,
+                    );
 
                     return FractionalTranslation(
                       translation: switch (index) {
@@ -193,13 +196,13 @@ class GameTimeSection extends HookWidget {
                         game.copyWith(timeIncrement: Duration.zero),
                       );
                     },
-                    child: Text(context.l10n.gameTimeCard_removeIncrement),
+                    child: Text(context.t.lobby.gameTimeCard.removeIncrement),
                   )
                 : TextButton(
                     onPressed: () {
                       isIncrementSliderVisible.value = true;
                     },
-                    child: Text(context.l10n.gameTimeCard_addIncrement),
+                    child: Text(context.t.lobby.gameTimeCard.addIncrement),
                   ),
             if (isIncrementSliderVisible.value)
               Padding(
@@ -254,7 +257,9 @@ class GameTimeSection extends HookWidget {
                     ),
                     custom: (value) {
                       final seconds = cast<double>(value).truncate();
-                      final tooltipText = context.l10n.seconds(seconds);
+                      final tooltipText = context.t.common.seconds(
+                        count: seconds,
+                      );
 
                       return FractionalTranslation(
                         translation: switch (seconds) {
@@ -316,7 +321,7 @@ class _MinutesIncrementButtons extends StatelessWidget {
                 children: [
                   entry.value,
                   const SizedBox(width: 6),
-                  Text(context.l10n.minutes(entry.key.toString())),
+                  Text(context.t.common.minutes(count: entry.key.toString())),
                 ],
               ),
             ),

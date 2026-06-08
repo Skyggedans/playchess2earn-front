@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
@@ -43,7 +44,7 @@ class BalanceAndGameVariantSection extends StatelessWidget {
                             crossAxisAlignment: .start,
                             children: [
                               Text(
-                                context.l10n.balanceCard_yourBalance,
+                                context.t.lobby.balanceCard.yourBalance,
                                 style: context.titleMediumTextStyle,
                               ),
                               Text(
@@ -66,13 +67,15 @@ class BalanceAndGameVariantSection extends StatelessWidget {
                         Flexible(
                           flex: 8,
                           child: Text(
-                            context.l10n.balanceCard_frozenAmount(10),
+                            context.t.lobby.balanceCard.frozenAmount(
+                              amount: 10,
+                            ),
                           ),
                         ),
                         Flexible(
                           flex: 10,
                           child: Text(
-                            context.l10n.balanceCard_frozenComment,
+                            context.t.lobby.balanceCard.frozenComment,
                             maxLines: 2,
                             style: context.labelMediumTextStyle,
                           ),
@@ -115,7 +118,7 @@ class _AddFundsButton extends StatelessWidget {
             backgroundColor: WidgetStatePropertyAll(Colors.transparent),
           ),
           child: Text(
-            context.l10n.balanceCard_addFunds,
+            context.t.lobby.balanceCard.addFunds,
             style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
           ),
         ),

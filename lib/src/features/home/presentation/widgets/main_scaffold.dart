@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
@@ -31,7 +32,7 @@ class MainScaffold extends ConsumerWidget {
         title: GestureDetector(
           onTap: () => router.go('/'),
           child: Text(
-            context.l10n.appTitle,
+            context.t.common.appTitle,
             style: TextStyle(color: context.colorScheme.primary),
           ),
         ),

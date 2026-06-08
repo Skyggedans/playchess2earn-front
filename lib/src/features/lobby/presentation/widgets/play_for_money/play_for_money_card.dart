@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/core/responsive/window_size_class.dart';
+import 'package:pc2e_responsive/window_size_class.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/inverted_theme.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/balance_and_game_variant_section.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/play_for_money/bet_and_start_game_section.dart';
@@ -60,7 +60,7 @@ class _Title extends StatelessWidget {
       padding: const EdgeInsets.all(15),
       child: DefaultTextStyle(
         style: context.titleMediumTextStyle!,
-        child: Text(context.l10n.randomPlayCard_title),
+        child: Text(context.t.lobby.randomPlayCard.title),
       ),
     );
   }

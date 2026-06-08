@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 
 class GameVariantText extends StatelessWidget {
   const GameVariantText({super.key, required this.variant});
@@ -9,18 +9,18 @@ class GameVariantText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.l10n;
+    final t = context.t;
 
     return Text(switch (variant) {
-      .antiChess => t.gameVariant_antiChess,
-      .atomic => t.gameVariant_atomic,
-      .chess960 => t.gameVariant_chess960,
-      .classic => t.gameVariant_classic,
-      .crazyHouse => t.gameVariant_crazyHouse,
-      .horde => t.gameVariant_horde,
-      .kingOfTheHill => t.gameVariant_kingOfTheHill,
-      .racingKings => t.gameVariant_racingKings,
-      .threeCheck => t.gameVariant_threeCheck,
+      .antiChess => t.game.gameVariant.antiChess,
+      .atomic => t.game.gameVariant.atomic,
+      .chess960 => t.game.gameVariant.chess960,
+      .classic => t.game.gameVariant.classic,
+      .crazyHouse => t.game.gameVariant.crazyHouse,
+      .horde => t.game.gameVariant.horde,
+      .kingOfTheHill => t.game.gameVariant.kingOfTheHill,
+      .racingKings => t.game.gameVariant.racingKings,
+      .threeCheck => t.game.gameVariant.threeCheck,
     });
   }
 }

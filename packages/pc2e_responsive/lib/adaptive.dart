@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:playchess2earn/src/core/responsive/window_size_class.dart';
+import 'package:pc2e_responsive/window_size_class.dart';
 
 /// Picks a builder based on the current [WindowSizeClass].
 ///

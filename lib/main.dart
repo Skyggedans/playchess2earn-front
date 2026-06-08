@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
-import 'package:playchess2earn/l10n/app_localizations.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/currencies.dart';
 import 'package:playchess2earn/src/core/theme/providers/theme_data.dart';
 import 'package:playchess2earn/src/core/utils/app_observer.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
@@ -49,7 +49,9 @@ void main() async {
           (ref) => ref.watch(userUserRepositoryProvider),
         ),
       ],
-      child: const _EagerInitialization(child: ChessApp()),
+      child: TranslationProvider(
+        child: const _EagerInitialization(child: ChessApp()),
+      ),
     ),
   );
 }
@@ -64,9 +66,10 @@ class ChessApp extends ConsumerWidget {
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      onGenerateTitle: (context) => context.l10n.appTitle,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      onGenerateTitle: (context) => context.t.common.appTitle,
+      locale: TranslationProvider.of(context).flutterLocale,
+      supportedLocales: AppLocaleUtils.supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: router,
       theme: themeData,
     );

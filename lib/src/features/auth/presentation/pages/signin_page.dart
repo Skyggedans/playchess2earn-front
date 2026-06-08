@@ -4,7 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/widgets/common/shakeable_dialog.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
@@ -39,14 +39,14 @@ class _SignInInner extends HookConsumerWidget {
   final _formKey = GlobalKey<FormState>();
 
   String? _errorMessage(BuildContext context, Object? error) {
-    final l10n = context.l10n;
+    final l10n = context.t;
 
     return switch (error) {
-      InvalidCredentialsException() => l10n.signIn_errorInvalidCredentials,
-      NetworkException() => l10n.signIn_errorNetwork,
-      ServerException() => l10n.signIn_errorServer,
+      InvalidCredentialsException() => l10n.auth.signIn.errorInvalidCredentials,
+      NetworkException() => l10n.auth.signIn.errorNetwork,
+      ServerException() => l10n.auth.signIn.errorServer,
       SignInCancelledException() => null,
-      _ => l10n.signIn_errorUnknown,
+      _ => l10n.auth.signIn.errorUnknown,
     };
   }
 
@@ -88,7 +88,7 @@ class _SignInInner extends HookConsumerWidget {
           mainAxisSize: .min,
           children: [
             Text(
-              context.l10n.signIn_title,
+              context.t.auth.signIn.title,
               style: context.titleMediumTextStyle,
             ),
             SizedBox(
@@ -101,7 +101,7 @@ class _SignInInner extends HookConsumerWidget {
             TextFormField(
               controller: userNameController,
               decoration: InputDecoration(
-                hintText: context.l10n.signIn_email,
+                hintText: context.t.auth.signIn.email,
                 prefixIcon: const Icon(Icons.email),
                 prefixIconConstraints: BoxConstraints.tight(
                   const Size.square(30),
@@ -112,7 +112,7 @@ class _SignInInner extends HookConsumerWidget {
                 final value = text?.trim() ?? '';
 
                 if (value.isEmpty || !value.contains('@')) {
-                  return context.l10n.signIn_invalidEmail;
+                  return context.t.auth.signIn.invalidEmail;
                 }
 
                 return null;
@@ -122,7 +122,7 @@ class _SignInInner extends HookConsumerWidget {
             TextFormField(
               controller: passwordController,
               decoration: InputDecoration(
-                hintText: context.l10n.signIn_password,
+                hintText: context.t.auth.signIn.password,
                 prefixIcon: const Icon(Icons.password),
                 prefixIconConstraints: BoxConstraints.tight(
                   const Size.square(30),
@@ -131,7 +131,7 @@ class _SignInInner extends HookConsumerWidget {
               obscureText: true,
               validator: (text) {
                 if (text == null || text.trim().isEmpty) {
-                  return context.l10n.signIn_passwordRequired;
+                  return context.t.auth.signIn.passwordRequired;
                 }
 
                 return null;
@@ -182,10 +182,10 @@ class _SignInInner extends HookConsumerWidget {
                       dimension: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(context.l10n.signIn_signIn),
+                  : Text(context.t.auth.signIn.signIn),
             ),
             const Spacer10(),
-            Text(context.l10n.signIn_or),
+            Text(context.t.auth.signIn.or),
             const Spacer10(),
             if (isBusy.value && pendingAction.value == _SignInAction.google)
               const SizedBox(
@@ -225,14 +225,14 @@ class _SignInInner extends HookConsumerWidget {
             Row(
               mainAxisAlignment: .center,
               children: [
-                Text(context.l10n.signIn_noAccount),
+                Text(context.t.auth.signIn.noAccount),
                 const Spacer10(),
                 TextButton(
                   onPressed: () {
                     context.pushReplacement('/signup');
                   },
                   child: Text(
-                    context.l10n.signIn_signUp,
+                    context.t.auth.signIn.signUp,
                     style: const TextStyle(color: Colors.blue),
                   ),
                 ),

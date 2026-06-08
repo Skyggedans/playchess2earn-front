@@ -1,0 +1,72 @@
+{
+  "checkmate": "Checkmate",
+  "draw": "Draw",
+  "gameAborted": "Game aborted",
+  "gameControls": {
+    "drawOfferReceived": "Your opponent offers a draw",
+    "offerDraw": "Offer draw",
+    "offerRevertMove": "Offer revert move",
+    "resign": "Resign",
+    "revertMoveOfferReceived": "Your opponent proposes a takeback"
+  },
+  "gameHistory": {
+    "itsYourTurn": "It's your turn!",
+    "youPlayPieces(context = SideContext)": {
+      "white": "You play white pieces",
+      "black": "You play black pieces"
+    }
+  },
+  "gamePage": {
+    "gameNotFoundError": "Game not found"
+  },
+  "gameRating": {
+    "blitz": "Blitz",
+    "bullet": "Bullet",
+    "rapid": "Rapid",
+    "ultraBullet": "Ultra Bullet"
+  },
+  "gameStats": {
+    "bet": "Bet",
+    "bets": "Bets on this game",
+    "playingNow": "Rated, playing now",
+    "requirements": "Requirements",
+    "viewers": "Viewers"
+  },
+  "gameVariant": {
+    "antiChess": "Antichess",
+    "atomic": "Atomic",
+    "chess960": "Chess960",
+    "classic": "Classic Chess",
+    "crazyHouse": "Crazyhouse",
+    "horde": "Horde",
+    "kingOfTheHill": "King of the Hill",
+    "racingKings": "Racing Kings",
+    "threeCheck": "Three-check"
+  },
+  "playerTimer": {
+    "yourTurn": "Your turn",
+    "waitingForOpponent": "Waiting for opponent"
+  },
+  "playerTurnCard": {
+    "waitingForOpponent": "Waiting for opponent",
+    "yourTurn": "Your turn"
+  },
+  "rematch": "Rematch",
+  "rematchOffered": "Your opponent wants to play a new game with you",
+  "rematchOfferSent": "Rematch offer sent",
+  "sideResigned(context = SideContext)": {
+    "white": "White resigned",
+    "black": "Black resigned"
+  },
+  "sideIsVictorious(context = SideContext)": {
+    "white": "White is victorious",
+    "black": "Black is victorious"
+  },
+  "sideTimedOut(context = SideContext)": {
+    "white": "White timeout",
+    "black": "Black timeout"
+  },
+  "stalemate": "Stalemate",
+  "thanksForTheGame": "Thank you for the game",
+  "welcomeMessage": "Hi {name}. Let's play and win money!"
+}

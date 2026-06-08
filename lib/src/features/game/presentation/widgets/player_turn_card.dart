@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 
 class PlayerTurnCard extends HookConsumerWidget {
   const PlayerTurnCard({
@@ -18,8 +19,8 @@ class PlayerTurnCard extends HookConsumerWidget {
 
   String _getTextFromGameState(BuildContext context, GameState gameState) {
     return gameSide == gameState.currentSide && gameSide == gameState.ownSide
-        ? context.l10n.playerTimer_yourTurn
-        : context.l10n.playerTimer_waitingForOpponent;
+        ? context.t.game.playerTimer.yourTurn
+        : context.t.game.playerTimer.waitingForOpponent;
   }
 
   @override

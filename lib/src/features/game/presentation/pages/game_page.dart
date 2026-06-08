@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/inverted_button_theme.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
-import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/game_video_panel.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 class GamePage extends StatelessWidget {
   const GamePage({super.key, required this.gameId});
@@ -127,7 +127,7 @@ class _BoardOverlay extends ConsumerWidget {
             mainAxisAlignment: .center,
             children: [
               Text(
-                context.l10n.thanksForTheGame,
+                context.t.game.thanksForTheGame,
                 style: context.titleLargeTextStyle,
               ),
               const Spacer10(),
@@ -141,8 +141,8 @@ class _BoardOverlay extends ConsumerWidget {
               if (gameState.rematchOffered)
                 Text(
                   meIsOfferer
-                      ? context.l10n.rematchOfferSent
-                      : context.l10n.rematchOffered,
+                      ? context.t.game.rematchOfferSent
+                      : context.t.game.rematchOffered,
                   style: context.bodySmallTextStyle!.copyWith(
                     color: Colors.white,
                   ),
@@ -161,7 +161,7 @@ class _BoardOverlay extends ConsumerWidget {
                             : ref
                                   .read(gameControllerProvider(gameId).notifier)
                                   .offerRematch(),
-                        child: Text(context.l10n.rematch),
+                        child: Text(context.t.game.rematch),
                       ),
                       if (gameState.rematchOffered) ...[
                         const Spacer8(),
@@ -169,7 +169,7 @@ class _BoardOverlay extends ConsumerWidget {
                           onPressed: () => ref
                               .read(gameControllerProvider(gameId).notifier)
                               .declineRematch(),
-                          child: Text(context.l10n.decline),
+                          child: Text(context.t.common.decline),
                         ),
                       ],
                     ],

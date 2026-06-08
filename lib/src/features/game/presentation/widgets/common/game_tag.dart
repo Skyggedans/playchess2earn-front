@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/core/widgets/common/mid_dot.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_bet.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_times_short.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/common/game_variant_text.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 
 class GameTag extends StatelessWidget {
   const GameTag({super.key, required this.game});

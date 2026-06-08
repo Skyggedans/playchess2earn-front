@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
@@ -109,7 +110,7 @@ class _InviteToGameNotificationTile extends NotificationTile {
           children: [
             UserTag(user: notification.fromUser!),
             const Spacer8(),
-            Text(context.l10n.notificationTile_invited),
+            Text(context.t.notifications.notificationTile.invited),
           ],
         ),
       ],
@@ -137,7 +138,7 @@ class _GameAcceptedNotificationTile extends NotificationTile {
             UserTag(user: notification.fromUser!),
             const Spacer8(),
             Text(
-              context.l10n.notificationTile_accepted,
+              context.t.notifications.notificationTile.accepted,
               style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
             ),
           ],
@@ -170,7 +171,7 @@ class _NotificationFooter extends ConsumerWidget {
         const Spacer(),
         TextButton.icon(
           icon: Icon(Icons.check, color: context.appColors.okColor),
-          label: Text(context.l10n.accept),
+          label: Text(context.t.common.accept),
           onPressed: () async {
             await ref
                 .read(notificationsControllerProvider.notifier)
@@ -187,7 +188,7 @@ class _NotificationFooter extends ConsumerWidget {
         ),
         TextButton.icon(
           icon: Icon(Icons.close, color: context.colorSchemeError),
-          label: Text(context.l10n.decline),
+          label: Text(context.t.common.decline),
           onPressed: () {
             ref
                 .read(notificationsControllerProvider.notifier)

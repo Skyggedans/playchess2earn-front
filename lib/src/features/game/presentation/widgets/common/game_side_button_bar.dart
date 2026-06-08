@@ -1,8 +1,8 @@
 import 'package:buttons_tabbar/buttons_tabbar.dart';
 import 'package:flutter/material.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_side_icon.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side_selection.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_side_selection.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_side_icon.dart';
 
 const List<GameSideSelection> _gameSides = [.white, .random, .black];
 

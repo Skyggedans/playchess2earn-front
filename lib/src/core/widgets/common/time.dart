@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 
 class Time extends StatelessWidget {
   const Time({super.key, required this.time});

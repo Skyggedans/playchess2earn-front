@@ -1,0 +1,54 @@
+{
+  "balanceCard": {
+    "addFunds": "Add funds",
+    "frozenAmount": "Frozen {amount}",
+    "yourBalance": "Your balance",
+    "frozenComment": "Money is frozen pending consideration of the complaint"
+  },
+  "gameAmountCard": {
+    "orChooseQuickBet": "or choose quick bet",
+    "setAmountForStartGame": "Set amount for start game",
+    "title": "Set game amount"
+  },
+  "gameTimeCard": {
+    "addIncrement": "+ add increment",
+    "limited": "Limited",
+    "removeIncrement": "- remove increment",
+    "title": "Game time",
+    "unlimited": "Unlimited"
+  },
+  "title": "Lobby",
+  "lobbyGrid": {
+    "actionsColumn": "Actions",
+    "awaitingColumn": "Awaiting",
+    "betColumn": "Bet",
+    "boost": "Boost",
+    "increasePosition": "Increase position in list",
+    "modeColumn": "Mode",
+    "playerColumn": "Player",
+    "recordableColumn": "Video mode",
+    "reputationColumn": "Reputation",
+    "sortBy": "Sort by:"
+  },
+  "opponentRatingCard": {
+    "selectChessColor": "Select chess color",
+    "title": "Select an opponent rating range"
+  },
+  "randomPlayCard": {
+    "title": "Play for Money",
+    "yourBet": "Your bet on this game",
+    "selectChessColor": "Select chess color",
+    "startBattle": "START THE BATTLE AND WIN"
+  },
+  "webCamAndMicCard": {
+    "dontShow": "Don't show in game",
+    "grantAccess": "For each game you should grant access to",
+    "mic": "Microphone",
+    "requirement": "Require the player to turn on the camera at the start of the game",
+    "screenSharing": "Screen sharing",
+    "show": "Show in game",
+    "storageComment": "The video recording is stored for 3 days, so as not to lose it, you can save the recording to your computer",
+    "title": "Web Camera and Microphone",
+    "webCam": "Web Camera"
+  }
+}

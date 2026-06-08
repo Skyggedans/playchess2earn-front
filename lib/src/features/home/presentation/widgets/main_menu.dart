@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 
 class MainMenu extends ConsumerWidget {
   const MainMenu({super.key});
@@ -12,24 +12,30 @@ class MainMenu extends ConsumerWidget {
       child: Row(
         mainAxisSize: .min,
         children: [
-          TextButton(onPressed: () {}, child: Text(context.l10n.mainMenu_play)),
-          const SizedBox(width: 50),
           TextButton(
             onPressed: () {},
-            child: Text(context.l10n.mainMenu_learn),
+            child: Text(context.t.home.mainMenu.play),
           ),
           const SizedBox(width: 50),
           TextButton(
             onPressed: () {},
-            child: Text(context.l10n.mainMenu_watch),
+            child: Text(context.t.home.mainMenu.learn),
           ),
           const SizedBox(width: 50),
           TextButton(
             onPressed: () {},
-            child: Text(context.l10n.mainMenu_community),
+            child: Text(context.t.home.mainMenu.watch),
           ),
           const SizedBox(width: 50),
-          TextButton(onPressed: () {}, child: Text(context.l10n.mainMenu_more)),
+          TextButton(
+            onPressed: () {},
+            child: Text(context.t.home.mainMenu.community),
+          ),
+          const SizedBox(width: 50),
+          TextButton(
+            onPressed: () {},
+            child: Text(context.t.home.mainMenu.more),
+          ),
         ],
       ),
     );
