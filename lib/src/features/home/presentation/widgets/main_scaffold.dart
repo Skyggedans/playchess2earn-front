@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
-import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
 import 'package:playchess2earn/src/features/home/presentation/widgets/main_icons.dart';
 import 'package:playchess2earn/src/features/home/presentation/widgets/main_menu.dart';

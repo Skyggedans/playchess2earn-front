@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/app_colors_theme.dart';
 import 'package:playchess2earn/src/core/theme/app_text_theme.dart';
+import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 
-const _primaryColor = Color(0xffdf8e2d);
-const _backgroundColor = Color(0xff101332);
-const _errorColor = Color(0xfff86544);
-const _green = Color(0xff37c85b);
-const _yellow = Color(0xffd7a76c);
+// Brand palette — yellow (primary) / blue (secondary) over a navy neutral,
+// with green / red kept as the only semantic status hues. See `palette.dart`.
+const _primaryColor = Palette.yellow;
+const _secondaryColor = Palette.blue;
+const _backgroundColor = Palette.navy1;
+const _errorColor = Palette.red;
+const _green = Palette.green;
+const _yellow = Palette.yellowSoft;
 
 final _primarySwatch = getMaterialColor(_primaryColor);
 final _backgroundSwatch = getMaterialColor(_backgroundColor);
@@ -23,12 +28,12 @@ final darkTheme = ThemeData(
   colorScheme: const ColorScheme(
     brightness: .dark,
     error: _errorColor,
-    onError: _backgroundColor,
-    onPrimary: _backgroundColor,
-    onSecondary: _backgroundColor,
+    onError: Palette.onPrimary,
+    onPrimary: Palette.onPrimary,
+    onSecondary: Palette.ink,
     onSurface: _primaryColor,
     primary: _primaryColor,
-    secondary: _primaryColor,
+    secondary: _secondaryColor,
     surface: _backgroundColor,
   ),
   appBarTheme: AppBarTheme(
@@ -301,6 +306,24 @@ final darkTheme = ThemeData(
         color: Colors.white,
       ),
       badge: GoogleFonts.lato(color: Colors.white, fontSize: 9),
+    ),
+    // Supplies the UI-kit's tokens from the app palette — this is the only
+    // place the kit and the app meet (the kit itself never imports Palette).
+    UiKitTheme(
+      primary: Palette.yellow,
+      onPrimary: Palette.onPrimary,
+      ink: Palette.ink,
+      inkDim: Palette.inkDim,
+      inkFaint: Palette.inkFaint,
+      line: Palette.line,
+      lineStrong: Palette.lineStrong,
+      surface: Palette.navy2,
+      surfaceRaised: Palette.navy3,
+      toggleColor: _primarySwatch.shade900,
+      menuSurface: _backgroundSwatch.shade800,
+      primaryGradient: kPrimaryGradient,
+      secondaryGradient: kSecondaryGradient,
+      primaryShadow: kPrimaryShadow,
     ),
   ],
 );

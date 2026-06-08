@@ -1,0 +1,86 @@
+import 'package:flutter/widgets.dart';
+
+/// The single source of truth for the app's colours.
+///
+/// Reduced to two brand swatches — **yellow** (primary) and **blue**
+/// (secondary) — over a **navy** neutral, plus the two semantic status colours
+/// (green / red) that genuinely can't be expressed as yellow or blue. Both the
+/// main [ThemeData] and the home screens build on these tokens, so there is no
+/// separate palette to keep in sync.
+abstract final class Palette {
+  // ---- yellow (primary) + shades ----
+  static const yellow = Color(0xFFE3B172);
+  static const yellowSoft = Color(0xFFEEC491);
+  static const yellowBright = Color(0xFFDEA259);
+  static const yellowDeep = Color(0xFFDC9947);
+
+  // ---- blue (secondary) + shades ----
+  static const blue = Color(0xFF5B6CF0);
+  static const blueBright = Color(0xFF6D7BF5);
+  static const blueDeep = Color(0xFF5B40D6);
+
+  // ---- navy (neutral / surfaces), darkest → lightest ----
+  static const navy0 = Color(0xFF080C22);
+  static const navy1 = Color(0xFF0A0F29);
+  static const navy2 = Color(0xFF121638);
+  static const navy3 = Color(0xFF171F5B);
+  static const navy4 = Color(0xFF1D2870);
+
+  // ---- status (kept as the only non-brand hues) ----
+  static const green = Color(0xFF38CC5D);
+  static const red = Color(0xFFFD6746);
+  static const redSoft = Color(0xFFFF8D77);
+
+  // ---- text / on-colours ----
+  static const ink = Color(0xFFF8EFE9);
+  static const inkDim = Color(0xFFB6B1AC);
+  static const inkFaint = Color(0xFF6E7494);
+  static const onPrimary = Color(0xFF2A1D0C);
+
+  // ---- hairlines ----
+  static const line = Color(0x1AF8EFE9); // ink @ 10%
+  static const lineStrong = Color(0x47E3B172); // yellow @ 28%
+
+  // ---- translucent yellow fills (selection / hover tints) ----
+  static const yellowFill08 = Color(0x14E3B172);
+  static const yellowFill12 = Color(0x1FE3B172);
+  static const yellowFill14 = Color(0x24E3B172);
+  static const yellowFill16 = Color(0x29E3B172);
+  static const yellowFill20 = Color(0x33E3B172);
+
+  static const greenFill16 = Color(0x2938CC5D);
+  static const redFill16 = Color(0x29FD6746);
+  static const blueFill16 = Color(0x295B6CF0);
+}
+
+/// Amber → gold gradient for primary actions and the money panel.
+const LinearGradient kPrimaryGradient = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Palette.yellowSoft, Palette.yellowBright],
+);
+
+/// Blue gradient for the secondary ("place bet" / "add funds") action.
+const LinearGradient kSecondaryGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Palette.blueBright, Palette.blueDeep],
+);
+
+const List<BoxShadow> kSurfaceShadow = [
+  BoxShadow(
+    color: Color(0xA6000000),
+    blurRadius: 50,
+    offset: Offset(0, 18),
+    spreadRadius: -20,
+  ),
+];
+
+const List<BoxShadow> kPrimaryShadow = [
+  BoxShadow(
+    color: Color(0x59E3B172),
+    blurRadius: 40,
+    offset: Offset(0, 10),
+    spreadRadius: -12,
+  ),
+];

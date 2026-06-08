@@ -1,0 +1,27 @@
+name: pc2e_ui_kit
+description: App-agnostic UI kit — buttons, cards, chips themed via UiKitTheme.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: '>=3.11.5 <4.0.0'
+  flutter: '>=3.41.0'
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  boxicons: ^2.1.3
+  collection: ^1.17.2
+  custom_sliding_segmented_control: ^1.8.1
+  dropdown_button2: ^3.1.0
+  flutter_context_dtx:
+    path: ../flutter_context_dtx
+  flutter_hooks: ^0.21.3+1
+  flutter_svg: ^2.0.9
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:

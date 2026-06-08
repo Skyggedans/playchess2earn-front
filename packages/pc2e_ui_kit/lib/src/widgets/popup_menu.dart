@@ -3,7 +3,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:pc2e_ui_kit/src/ui_kit_theme.dart';
 
 class PopUpMenu<I> extends HookWidget {
   const PopUpMenu({
@@ -60,7 +60,7 @@ class PopUpMenu<I> extends HookWidget {
         dropdownStyleData: DropdownStyleData(
           direction: dropdownDirection,
           decoration: BoxDecoration(
-            color: context.appColors.backgroundSwatch.shade800,
+            color: UiKitTheme.of(context).menuSurface,
             borderRadius: BorderRadius.circular(4),
           ),
           padding: const EdgeInsets.all(6),

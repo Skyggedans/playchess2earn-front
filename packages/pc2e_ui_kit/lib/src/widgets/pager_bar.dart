@@ -1,9 +1,11 @@
 import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
-import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
+import 'package:pc2e_ui_kit/src/widgets/spacers.dart';
 
-class NavigationBar extends StatelessWidget {
-  const NavigationBar({
+/// A first/prev/next/last pager control. (Formerly `NavigationBar` — renamed to
+/// avoid clashing with Flutter's Material `NavigationBar`.)
+class PagerBar extends StatelessWidget {
+  const PagerBar({
     super.key,
     required this.onFirst,
     required this.onPrevious,

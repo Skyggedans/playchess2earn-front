@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide NavigationBar;
+import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/chat/integration/widgets.dart';

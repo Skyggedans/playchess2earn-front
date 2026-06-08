@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:pc2e_responsive/adaptive.dart';
-import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/features/lobby/integration/widgets.dart';
 
 class HomePage extends StatelessWidget {

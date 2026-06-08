@@ -2,7 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:pc2e_ui_kit/src/ui_kit_theme.dart';
 
 class ToggleButtonBar extends HookWidget {
   const ToggleButtonBar({
@@ -111,7 +111,7 @@ class _ButtonContainer extends HookWidget {
               ? context.toggleButtonsTheme.hoverColor
               : (selected
                     ? context.toggleButtonsTheme.fillColor
-                    : context.appColors.toggleColor),
+                    : UiKitTheme.of(context).toggleColor),
         ),
         child: Center(child: child),
       ),

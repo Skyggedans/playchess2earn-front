@@ -1,8 +1,8 @@
 import 'package:boxicons/boxicons.dart';
 import 'package:flutter/material.dart';
 import 'package:money2/money2.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
-import 'package:playchess2earn/src/core/widgets/common/spacers.dart';
 
 class GameBet extends StatelessWidget {
   const GameBet({super.key, required this.bet});

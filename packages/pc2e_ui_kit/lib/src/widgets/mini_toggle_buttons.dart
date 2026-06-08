@@ -77,28 +77,11 @@ class _MiniToggleButtonsState extends State<MiniToggleButtons> {
       },
       decoration: BoxDecoration(
         color: context.backgroundColor,
-
         borderRadius: BorderRadius.circular(14),
-        // border: Border.all(
-        //   width: 2,
-        //   color: Theme.of(context).colorScheme.primary,
-        // ),
       ),
       thumbDecoration: BoxDecoration(
         color: context.colorScheme.primary,
         borderRadius: BorderRadius.circular(10),
-
-        // boxShadow: [
-        //   BoxShadow(
-        //     color: Colors.black.withOpacity(.3),
-        //     blurRadius: 4.0,
-        //     spreadRadius: 1.0,
-        //     offset: const Offset(
-        //       0.0,
-        //       2.0,
-        //     ),
-        //   ),
-        // ],
       ),
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInToLinear,

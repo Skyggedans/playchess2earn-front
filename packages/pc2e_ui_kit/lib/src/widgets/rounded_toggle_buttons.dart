@@ -1,7 +1,7 @@
 import 'package:custom_sliding_segmented_control/custom_sliding_segmented_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:pc2e_ui_kit/src/ui_kit_theme.dart';
 
 class RoundedToggleButtons extends StatefulWidget {
   const RoundedToggleButtons({
@@ -82,7 +82,7 @@ class _RoundedToggleButtonsState extends State<RoundedToggleButtons> {
                   width: 80,
                   color: isActive
                       ? Colors.transparent
-                      : context.appColors.toggleColor,
+                      : UiKitTheme.of(context).toggleColor,
                   child: entry.value,
                 ),
               ),
@@ -93,35 +93,14 @@ class _RoundedToggleButtonsState extends State<RoundedToggleButtons> {
       },
       fixedWidth: 80,
       padding: 8,
-      // isShowDivider: true,
       dividerSettings: const DividerSettings(
         thickness: 8,
         decoration: BoxDecoration(color: Colors.white),
       ),
-      decoration: BoxDecoration(
-        color: context.colorSchemePrimary,
-
-        // borderRadius: BorderRadius.circular(10),
-        // border: Border.all(
-        //   width: 2,
-        //   color: Theme.of(context).colorScheme.primary,
-        // ),
-      ),
+      decoration: BoxDecoration(color: context.colorSchemePrimary),
       thumbDecoration: BoxDecoration(
-        color: Colors.white, //context.appColors.toggleColor,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(4),
-
-        // boxShadow: [
-        //   BoxShadow(
-        //     color: Colors.black.withOpacity(.3),
-        //     blurRadius: 4.0,
-        //     spreadRadius: 1.0,
-        //     offset: const Offset(
-        //       0.0,
-        //       2.0,
-        //     ),
-        //   ),
-        // ],
       ),
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInToLinear,
