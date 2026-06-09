@@ -5,6 +5,7 @@
             "name": "PlayChess2Earn Dev Web",
             "request": "launch",
             "type": "dart",
+            "program": "lib/main.dart",
             "preLaunchTask": "Generate config (dev)",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
@@ -26,6 +27,7 @@
             "name": "PlayChess2Earn Dev Web (LAN)",
             "request": "launch",
             "type": "dart",
+            "program": "lib/main.dart",
             "preLaunchTask": "Generate config (dev)",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
@@ -46,6 +48,7 @@
             "name": "PlayChess2Earn Dev Web (LAN HTTPS / camera)",
             "request": "launch",
             "type": "dart",
+            "program": "lib/main.dart",
             "preLaunchTask": "Prepare LAN HTTPS debug",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
@@ -68,6 +71,7 @@
             "name": "PlayChess2Earn Dev Win",
             "request": "launch",
             "type": "dart",
+            "program": "lib/main.dart",
             "preLaunchTask": "Generate config (dev)",
             "toolArgs": [
                 "--dart-define-from-file", "config.json"
@@ -81,6 +85,7 @@
             "name": "PlayChess2Earn Dev Web (with auth server)",
             "request": "launch",
             "type": "dart",
+            "program": "lib/main.dart",
             "preLaunchTask": "Serve auth.html on :80",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
@@ -98,6 +103,7 @@
             "name": "PlayChess2Earn Prod Web",
             "request": "launch",
             "type": "dart",
+            "program": "lib/main.dart",
             "preLaunchTask": "Generate config (prod)",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
@@ -115,6 +121,7 @@
             "name": "PlayChess2Earn Prod Web (HTTPS)",
             "request": "launch",
             "type": "dart",
+            "program": "lib/main.dart",
             "preLaunchTask": "Prepare prod HTTPS web",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
@@ -133,6 +140,7 @@
             "name": "PlayChess2Earn Prod Win",
             "request": "launch",
             "type": "dart",
+            "program": "lib/main.dart",
             "preLaunchTask": "Generate config (prod)",
             "toolArgs": [
                 "--dart-define-from-file", "config.json"
