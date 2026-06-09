@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/home_redesign_page.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+
+Future<void> _pumpAt(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [currentUserProvider.overrideWith((ref) async => null)],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const Scaffold(body: HomeRedesignPage()),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+void main() {
+  testWidgets('renders at desktop width', (tester) async {
+    await _pumpAt(tester, const Size(1280, 900));
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders at phone width', (tester) async {
+    await _pumpAt(tester, const Size(390, 800));
+
+    expect(tester.takeException(), isNull);
+  });
+}

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:playchess2earn/src/features/home/presentation/widgets/main_scaffold.dart';
+import 'package:playchess2earn/src/app/router/pages/pages.dart';
 import 'package:playchess2earn/src/features/auth/presentation/pages/email_confirm_page.dart';
 import 'package:playchess2earn/src/features/auth/presentation/pages/signin_page.dart';
 import 'package:playchess2earn/src/features/auth/presentation/pages/signup_page.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
-import 'package:playchess2earn/src/features/home/presentation/pages/home_page.dart';
-import 'package:playchess2earn/src/app/router/pages/pages.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/home_redesign_page.dart';
+import 'package:playchess2earn/src/features/home/presentation/widgets/main_scaffold.dart';
 
 part 'routes.g.dart';
 
@@ -43,7 +43,7 @@ class HomeRoute extends GoRouteData with $HomeRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const HomePage();
+    return const HomeRedesignPage();
   }
 }
 
