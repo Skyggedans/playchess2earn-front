@@ -19,6 +19,7 @@ RUN flutter pub get
 COPY . .
 
 RUN dart run tool/gen_config.dart prod \
+    && dart run slang \
     && dart run build_runner build --delete-conflicting-outputs \
     && flutter build web --dart-define-from-file=config.json
 
