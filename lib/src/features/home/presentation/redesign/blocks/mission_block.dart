@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/atoms/home_atoms.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
 
 typedef _Point = ({String icon, String title, String desc, bool hi});
 
 /// `.mission` — full-width mission band with eyebrow, headline, lede and three
 /// points. Points are 3-up on wide screens and stack on narrow ones (≤980px).
-class MissionSection extends StatelessWidget {
-  const MissionSection({super.key});
+class MissionBlock extends StatelessWidget {
+  const MissionBlock({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -7,7 +7,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/atoms/home_atoms.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
@@ -146,16 +146,16 @@ const double _tableMinWidth = 720;
 /// `.lobby` — the hero of the page: the live games list (real lobby data) with
 /// a your-position strip, mode filters, pagination and Join. The Boost flow and
 /// fair-play / presence indicators stay UI-only until a backend exists.
-class LobbySection extends ConsumerStatefulWidget {
-  const LobbySection({super.key, required this.balance});
+class LobbyBlock extends ConsumerStatefulWidget {
+  const LobbyBlock({super.key, required this.balance});
 
   final double balance;
 
   @override
-  ConsumerState<LobbySection> createState() => _LobbySectionState();
+  ConsumerState<LobbyBlock> createState() => _LobbySectionState();
 }
 
-class _LobbySectionState extends ConsumerState<LobbySection> {
+class _LobbySectionState extends ConsumerState<LobbyBlock> {
   String _filter = 'All';
   bool _boostOpen = false;
 

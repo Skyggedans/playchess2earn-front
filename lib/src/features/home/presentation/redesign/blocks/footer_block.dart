@@ -5,8 +5,8 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 typedef _FooterCol = ({String title, List<String> links});
 
 /// `.site-footer` — brand blurb + link columns + bottom bar.
-class FooterSection extends StatelessWidget {
-  const FooterSection({super.key});
+class FooterBlock extends StatelessWidget {
+  const FooterBlock({super.key});
 
   @override
   Widget build(BuildContext context) {

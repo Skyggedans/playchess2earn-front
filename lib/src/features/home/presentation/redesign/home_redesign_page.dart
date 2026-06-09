@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/sections/create_game_form.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/sections/footer_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/sections/hero_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/sections/live_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/sections/lobby_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/sections/mission_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/sections/stats_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/sections/why_play_section.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/footer_block.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/hero_block.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/live_block.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/lobby_block.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/mission_block.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/stats_block.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/why_play_block.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// Page width past which the create-game form sits beside the lobby; below it
@@ -70,11 +70,11 @@ class _HomeRedesignPageState extends ConsumerState<HomeRedesignPage> {
                       return Column(
                         crossAxisAlignment: .stretch,
                         children: [
-                          HeroSection(nickname: nickname, stacked: stacked),
+                          HeroBlock(nickname: nickname, stacked: stacked),
                           _grid(stacked: stacked),
-                          const WhyPlaySection(),
-                          const LiveSection(),
-                          const StatsSection(),
+                          const WhyPlayBlock(),
+                          const LiveBlock(),
+                          const StatsBlock(),
                         ],
                       );
                     },
@@ -82,8 +82,8 @@ class _HomeRedesignPageState extends ConsumerState<HomeRedesignPage> {
                 ),
               ),
             ),
-            const MissionSection(),
-            const FooterSection(),
+            const MissionBlock(),
+            const FooterBlock(),
           ],
         ),
       ),
@@ -92,7 +92,7 @@ class _HomeRedesignPageState extends ConsumerState<HomeRedesignPage> {
 
   Widget _grid({required bool stacked}) {
     final form = CreateGameForm(balance: _balance, onAddFunds: _addFunds);
-    final lobby = LobbySection(balance: _balance);
+    final lobby = LobbyBlock(balance: _balance);
 
     if (stacked) {
       return Column(

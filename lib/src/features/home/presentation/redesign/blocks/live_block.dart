@@ -3,8 +3,8 @@ import 'package:pc2e_responsive/adaptive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/atoms/fen_board.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/atoms/home_atoms.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
+import 'package:playchess2earn/src/features/home/presentation/redesign/widgets/fen_board.dart';
 
 typedef _Player = ({String name, int rating});
 typedef _Clock = ({String time, bool danger});
@@ -107,14 +107,14 @@ const _live = <_Live>[
 const _filters = ['all', 'classic', 'crazy', 'c960', 'koth', 'atomic'];
 
 /// `.live-sec` — "Live now" spectate grid with a mode filter.
-class LiveSection extends StatefulWidget {
-  const LiveSection({super.key});
+class LiveBlock extends StatefulWidget {
+  const LiveBlock({super.key});
 
   @override
-  State<LiveSection> createState() => _LiveSectionState();
+  State<LiveBlock> createState() => _LiveSectionState();
 }
 
-class _LiveSectionState extends State<LiveSection> {
+class _LiveSectionState extends State<LiveBlock> {
   String _filter = 'all';
 
   @override

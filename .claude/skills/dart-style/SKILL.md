@@ -1,6 +1,6 @@
 ---
 name: dart-style
-description: Formatting rules for generated Dart code in this project. Apply whenever writing or editing .dart files — vertical spacing (blank line before return, around final/const/var declarations, surrounding control-flow blocks), always using enum dot-shorthands where the type is inferable, and keeping imports alphabetically sorted after any edit.
+description: Formatting and structure rules for generated Dart code in this project. Apply whenever writing or editing .dart files — vertical spacing (blank line before return, around final/const/var declarations, surrounding control-flow blocks), always using enum dot-shorthands where the type is inferable, keeping imports alphabetically sorted after any edit, and preferring widget classes over widget-returning helper methods.
 ---
 
 # Dart Style — Vertical Spacing
@@ -259,6 +259,46 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 
 `dart format` does **not** sort imports — do it yourself (or via the IDE's
 "Organize Imports") as part of finishing the edit.
+
+### 7. Prefer a widget class over a widget-returning helper method
+
+Whenever you extract a piece of UI, **consciously weigh a `Widget`-returning method
+against a dedicated widget class — and default to the class.** A `Widget _buildXxx()`
+method is inlined into the parent's `build`: it rebuilds whenever the parent does,
+can never be `const`, and shows up as an anonymous node in the tree / DevTools. A
+`StatelessWidget` / `HookWidget` class participates in element diffing (its subtree
+can be skipped when inputs are unchanged), can be `const`, names itself in the tree,
+and states its inputs explicitly via the constructor.
+
+Treat the urge to name a method `_build*` as the signal that it should be a widget.
+
+```dart
+// BAD — widget-returning helper method
+Widget _tick(double x, String text) => Positioned(
+  left: x - 30,
+  child: Text(text),
+);
+
+// GOOD — a named widget with explicit inputs
+class _Tick extends StatelessWidget {
+  const _Tick({required this.x, required this.text});
+
+  final double x;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(left: x - 30, child: Text(text));
+  }
+}
+```
+
+**Analyze appropriateness — it is a judgement, not an absolute.** A helper method is
+acceptable for a tiny, purely-local fragment that gains nothing from a class — e.g. a
+node that is rebuilt every frame by an enclosing animation/drag anyway (so rebuild
+isolation buys nothing) and isn't `const`-able. Make the call deliberately each time;
+when the benefits are a wash or unclear, prefer the widget. State the reasoning if it
+is a close call.
 
 ## Combined example
 

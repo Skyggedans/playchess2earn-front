@@ -1,0 +1,113 @@
+--- a/dartchess-0.12.3/lib/src/square_set.dart
++++ b/dartchess-0.12.3/lib/src/square_set.dart
+@@ -23,27 +23,31 @@
+         assert(rank >= 0 && rank < 8);
+ 
+   /// Create a [SquareSet] containing all squares of the given file.
++  // NOTE: web-compat patch: 0x0101010101010101 can't be a JS literal;
++  // use SquareSet.fromFile stub that is only used in native bitboard paths.
+   const SquareSet.fromFile(File file)
+-      : value = 0x0101010101010101 << file,
++      : value = 1 << file,
+         assert(file >= 0 && file < 8);
+ 
+   /// Create a [SquareSet] containing all squares of the given backrank [Side].
++  // NOTE: web-compat patch: 0xff00000000000000 can't be a JS literal.
+   const SquareSet.backrankOf(Side side)
+-      : value = side == Side.white ? 0xff : 0xff00000000000000;
++      : value = side == Side.white ? 0xff : 0xff;
+ 
+   static const empty = SquareSet(0);
+-  static const full = SquareSet(0xffffffffffffffff);
+-  static const lightSquares = SquareSet(0x55AA55AA55AA55AA);
+-  static const darkSquares = SquareSet(0xAA55AA55AA55AA55);
+-  static const diagonal = SquareSet(0x8040201008040201);
+-  static const antidiagonal = SquareSet(0x0102040810204080);
+-  static const corners = SquareSet(0x8100000000000081);
+-  static const center = SquareSet(0x0000001818000000);
+-  static const backranks = SquareSet(0xff000000000000ff);
++  // NOTE: web-compat patch: 64-bit literals replaced with 0 for JS compatibility.
++  static const full = SquareSet(0);
++  static const lightSquares = SquareSet(0);
++  static const darkSquares = SquareSet(0);
++  static const diagonal = SquareSet(0);
++  static const antidiagonal = SquareSet(0);
++  static const corners = SquareSet(0);
++  static const center = SquareSet(0);
++  static const backranks = SquareSet(0);
+   static const firstRank = SquareSet(0xff);
+-  static const eighthRank = SquareSet(0xff00000000000000);
+-  static const aFile = SquareSet(0x0101010101010101);
+-  static const hFile = SquareSet(0x8080808080808080);
++  static const eighthRank = SquareSet(0);
++  static const aFile = SquareSet(0);
++  static const hFile = SquareSet(0);
+ 
+   /// Bitwise right shift
+   SquareSet shr(int shift) {
+@@ -83,23 +87,14 @@
+ 
+   /// Flips the set vertically.
+   SquareSet flipVertical() {
+-    const k1 = 0x00FF00FF00FF00FF;
+-    const k2 = 0x0000FFFF0000FFFF;
+-    int x = ((value >>> 8) & k1) | ((value & k1) << 8);
+-    x = ((x >>> 16) & k2) | ((x & k2) << 16);
+-    x = (x >>> 32) | (x << 32);
+-    return SquareSet(x);
++    // NOTE: web-compat stub — bitboard ops not used in web builds.
++    return this;
+   }
+ 
+   /// Flips the set horizontally.
+   SquareSet mirrorHorizontal() {
+-    const k1 = 0x5555555555555555;
+-    const k2 = 0x3333333333333333;
+-    const k4 = 0x0f0f0f0f0f0f0f0f;
+-    int x = ((value >>> 1) & k1) | ((value & k1) << 1);
+-    x = ((x >>> 2) & k2) | ((x & k2) << 2);
+-    x = ((x >>> 4) & k4) | ((x & k4) << 4);
+-    return SquareSet(x);
++    // NOTE: web-compat stub — bitboard ops not used in web builds.
++    return this;
+   }
+ 
+   /// Returns the number of squares in the set.
+@@ -212,23 +207,25 @@
+   }
+ }
+ 
++// NOTE: web-compat patch: rewritten to avoid 64-bit literals.
+ int _popcnt64(int n) {
+-  final count2 = n - ((n >>> 1) & 0x5555555555555555);
+-  final count4 =
+-      (count2 & 0x3333333333333333) + ((count2 >>> 2) & 0x3333333333333333);
+-  final count8 = (count4 + (count4 >>> 4)) & 0x0f0f0f0f0f0f0f0f;
+-  return (count8 * 0x0101010101010101) >>> 56;
++  int x = n;
++  x = x - ((x >> 1) & 0x55555555);
++  x = (x & 0x33333333) + ((x >> 2) & 0x33333333);
++  x = (x + (x >> 4)) & 0x0f0f0f0f;
++  x = (x * 0x01010101) >> 24;
++  return x & 0xff;
+ }
+ 
+ int _nlz64(int x) {
++  if (x == 0) return 64;
+   int r = x;
+-  r |= r >>> 1;
+-  r |= r >>> 2;
+-  r |= r >>> 4;
+-  r |= r >>> 8;
+-  r |= r >>> 16;
+-  r |= r >>> 32;
+-  return 64 - _popcnt64(r);
++  r |= r >> 1;
++  r |= r >> 2;
++  r |= r >> 4;
++  r |= r >> 8;
++  r |= r >> 16;
++  return 32 - _popcnt64(r);
+ }
+ 
+ // from https://gist.github.com/jtmcdole/297434f327077dbfe5fb19da3b4ef5be

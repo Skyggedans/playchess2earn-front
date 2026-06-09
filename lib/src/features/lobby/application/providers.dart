@@ -19,14 +19,14 @@ const pageSize = 16;
 @Riverpod(keepAlive: true)
 class NewGameDraft extends _$NewGameDraft {
   @override
-  Game build() => Game.defaults();
+  Game build() => Game.smartDefaults();
 
   void update(Game game) {
     state = game;
   }
 
   void reset() {
-    state = Game.defaults();
+    state = Game.smartDefaults();
   }
 }
 

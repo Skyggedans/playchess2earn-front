@@ -85,14 +85,14 @@ const Map<String, _Stats> _statsByPeriod = {
 
 /// `.stats` — "Your performance" with Day/Week/Month toggle, a hero net-profit
 /// card with a bar chart, and four KPI tiles.
-class StatsSection extends StatefulWidget {
-  const StatsSection({super.key});
+class StatsBlock extends StatefulWidget {
+  const StatsBlock({super.key});
 
   @override
-  State<StatsSection> createState() => _StatsSectionState();
+  State<StatsBlock> createState() => _StatsSectionState();
 }
 
-class _StatsSectionState extends State<StatsSection> {
+class _StatsSectionState extends State<StatsBlock> {
   String _period = 'Week';
 
   @override

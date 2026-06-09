@@ -6,8 +6,8 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 ///
 /// Centered when [stacked] (the design centers the hero once form + lobby
 /// collapse into one column at ≤980px).
-class HeroSection extends StatelessWidget {
-  const HeroSection({super.key, required this.nickname, this.stacked = false});
+class HeroBlock extends StatelessWidget {
+  const HeroBlock({super.key, required this.nickname, this.stacked = false});
 
   final String nickname;
   final bool stacked;
