@@ -5,7 +5,8 @@ import 'package:playchess2earn/src/features/auth/presentation/pages/email_confir
 import 'package:playchess2earn/src/features/auth/presentation/pages/signin_page.dart';
 import 'package:playchess2earn/src/features/auth/presentation/pages/signup_page.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/home_redesign_page.dart';
+import 'package:playchess2earn/src/features/home/presentation/dialogs/add_funds_dialog.dart';
+import 'package:playchess2earn/src/features/home/presentation/pages/home_page.dart';
 import 'package:playchess2earn/src/features/home/presentation/widgets/main_scaffold.dart';
 
 part 'routes.g.dart';
@@ -18,6 +19,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<HomeRoute>(path: '/'),
     TypedGoRoute<SignInRoute>(path: '/signin'),
     TypedGoRoute<SignUpRoute>(path: '/signup'),
+    TypedGoRoute<AddFundsRoute>(path: '/add-funds'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<UserProfileRoute>(path: '/@/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
@@ -43,7 +45,7 @@ class HomeRoute extends GoRouteData with $HomeRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const HomeRedesignPage();
+    return const HomePage();
   }
 }
 
@@ -82,6 +84,21 @@ class SignUpRoute extends GoRouteData with $SignUpRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return DialogPage(builder: (_) => SignUpDialog());
+  }
+}
+
+class AddFundsRoute extends GoRouteData with $AddFundsRoute {
+  const AddFundsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return DialogPage(
+      barrierColor: const Color(0xB3050816),
+      builder: (_) => const AddFundsDialog(),
+    );
   }
 }
 

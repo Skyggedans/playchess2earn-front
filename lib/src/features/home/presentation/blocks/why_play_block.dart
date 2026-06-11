@@ -3,7 +3,6 @@ import 'package:pc2e_responsive/adaptive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
 
 /// `.why` — the "Why play for money here?" value strip (4 items).
 class WhyPlayBlock extends StatelessWidget {
@@ -13,24 +12,24 @@ class WhyPlayBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.t;
 
-    final items = <({String icon, String title, String desc})>[
+    final items = <({IconData icon, String title, String desc})>[
       (
-        icon: 'trophy',
+        icon: Icons.emoji_events_outlined,
         title: l10n.home.why.skillTitle,
         desc: l10n.home.why.skillDesc,
       ),
       (
-        icon: 'shield',
+        icon: Icons.shield_outlined,
         title: l10n.home.why.fairTitle,
         desc: l10n.home.why.fairDesc,
       ),
       (
-        icon: 'plus',
+        icon: Icons.add_rounded,
         title: l10n.home.why.payoutsTitle,
         desc: l10n.home.why.payoutsDesc,
       ),
       (
-        icon: 'bolt',
+        icon: Icons.bolt,
         title: l10n.home.why.watchTitle,
         desc: l10n.home.why.watchDesc,
       ),
@@ -61,11 +60,7 @@ class WhyPlayBlock extends StatelessWidget {
             runSpacing: 14,
             children: [
               for (final item in items)
-                _WhyItem(
-                  icon: homeIcon(item.icon),
-                  title: item.title,
-                  desc: item.desc,
-                ),
+                _WhyItem(icon: item.icon, title: item.title, desc: item.desc),
             ],
           ),
         ],

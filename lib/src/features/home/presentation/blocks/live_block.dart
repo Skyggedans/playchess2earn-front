@@ -3,13 +3,14 @@ import 'package:pc2e_responsive/adaptive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/widgets/fen_board.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
+import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/home/presentation/widgets/fen_board.dart';
 
 typedef _Player = ({String name, int rating});
 typedef _Clock = ({String time, bool danger});
 typedef _Live = ({
-  String mode,
+  GameVariant mode,
   int stake,
   _Player top,
   _Player bot,
@@ -22,16 +23,16 @@ typedef _Live = ({
 });
 
 const _modeDot = {
-  'classic': Palette.yellow,
-  'crazy': Palette.blue,
-  'c960': Palette.blue,
-  'koth': Palette.green,
-  'atomic': Palette.red,
+  GameVariant.classic: Palette.yellow,
+  GameVariant.crazyHouse: Palette.blue,
+  GameVariant.chess960: Palette.blue,
+  GameVariant.kingOfTheHill: Palette.green,
+  GameVariant.atomic: Palette.red,
 };
 
 const _live = <_Live>[
   (
-    mode: 'crazy',
+    mode: .crazyHouse,
     stake: 10,
     top: (name: 'rookie22', rating: 1180),
     bot: (name: 'knightmare', rating: 1402),
@@ -43,7 +44,7 @@ const _live = <_Live>[
     fen: '3q1rk1/pp3ppp/2n1bn2/2bpp3/4P3/2NP1N2/PPPBQPPP/R3K2R',
   ),
   (
-    mode: 'classic',
+    mode: .classic,
     stake: 50,
     top: (name: 'maria_k', rating: 1633),
     bot: (name: 'ivanov', rating: 1571),
@@ -55,7 +56,7 @@ const _live = <_Live>[
     fen: 'r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1',
   ),
   (
-    mode: 'c960',
+    mode: .chess960,
     stake: 100,
     top: (name: 'tal_fan', rating: 1899),
     bot: (name: 'petrosian', rating: 1845),
@@ -67,7 +68,7 @@ const _live = <_Live>[
     fen: '3qr1k1/1b3ppp/p2p1n2/1p2p3/4P3/2N2Q1P/PPP2PP1/2KR1B1R',
   ),
   (
-    mode: 'classic',
+    mode: .classic,
     stake: 10,
     top: (name: 'bishopric', rating: 1290),
     bot: (name: 'rookie22', rating: 1180),
@@ -79,7 +80,7 @@ const _live = <_Live>[
     fen: 'r3k2r/pppb1ppp/2n2n2/3pp3/3PP3/2NB1N2/PPP2PPP/R3K2R',
   ),
   (
-    mode: 'koth',
+    mode: .kingOfTheHill,
     stake: 20,
     top: (name: 'ivanov', rating: 1571),
     bot: (name: 'tal_fan', rating: 1899),
@@ -91,7 +92,7 @@ const _live = <_Live>[
     fen: '2r2rk1/pp1bqppp/2n1pn2/3p4/3P1B2/2NBPN2/PPQ2PPP/2R2RK1',
   ),
   (
-    mode: 'atomic',
+    mode: .atomic,
     stake: 15,
     top: (name: 'knightmare', rating: 1402),
     bot: (name: 'maria_k', rating: 1633),
@@ -104,7 +105,15 @@ const _live = <_Live>[
   ),
 ];
 
-const _filters = ['all', 'classic', 'crazy', 'c960', 'koth', 'atomic'];
+/// Mode filter chips; `null` is the leading "all" chip.
+const _filters = <GameVariant?>[
+  null,
+  GameVariant.classic,
+  GameVariant.crazyHouse,
+  GameVariant.chess960,
+  GameVariant.kingOfTheHill,
+  GameVariant.atomic,
+];
 
 /// `.live-sec` — "Live now" spectate grid with a mode filter.
 class LiveBlock extends StatefulWidget {
@@ -115,11 +124,11 @@ class LiveBlock extends StatefulWidget {
 }
 
 class _LiveSectionState extends State<LiveBlock> {
-  String _filter = 'all';
+  GameVariant? _filter;
 
   @override
   Widget build(BuildContext context) {
-    final shown = _filter == 'all'
+    final shown = _filter == null
         ? _live
         : _live.where((g) => g.mode == _filter).toList();
 
@@ -150,9 +159,9 @@ class _LiveSectionState extends State<LiveBlock> {
             children: [
               for (final f in _filters)
                 AppFilterChip(
-                  label: f == 'all'
-                      ? context.t.home.lobby.filterAll
-                      : homeModeLabel(context, f),
+                  label: f == null
+                      ? context.t.lobby.board.filterAll
+                      : f.label(context),
                   selected: _filter == f,
                   onTap: () => setState(() => _filter = f),
                 ),
@@ -208,7 +217,7 @@ class _LiveCard extends StatelessWidget {
           Row(
             children: [
               GlyphBadge(
-                icon: homeIcon('board'),
+                icon: Icons.grid_view_rounded,
                 boxSize: 26,
                 iconSize: 16,
                 foreground: _modeDot[game.mode] ?? Palette.yellow,
@@ -217,7 +226,7 @@ class _LiveCard extends StatelessWidget {
               const SizedBox(width: 7),
               Flexible(
                 child: Text(
-                  homeModeLabel(context, game.mode),
+                  game.mode.label(context),
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 14,
@@ -263,7 +272,7 @@ class _LiveCard extends StatelessWidget {
           const SizedBox(height: 11),
           Row(
             children: [
-              Icon(homeIcon('user'), size: 13, color: Palette.inkDim),
+              Icon(Icons.person_outline, size: 13, color: Palette.inkDim),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -309,7 +318,7 @@ class _LiveCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: .min,
                   children: [
-                    Icon(homeIcon('bolt'), size: 13),
+                    Icon(Icons.bolt, size: 13),
                     const SizedBox(width: 6),
                     Text(context.t.home.live.placeBet),
                   ],
@@ -383,7 +392,7 @@ class _PlayerLine extends StatelessWidget {
           ),
           const Spacer(),
           Icon(
-            homeIcon('clock'),
+            Icons.schedule,
             size: 12,
             color: danger ? const Color(0xFFFF8D77) : Palette.inkDim,
           ),

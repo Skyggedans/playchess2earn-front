@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/home_redesign_page.dart';
+import 'package:playchess2earn/src/features/home/presentation/pages/home_page.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 Future<void> _pumpAt(WidgetTester tester, Size size) async {
@@ -20,7 +20,7 @@ Future<void> _pumpAt(WidgetTester tester, Size size) async {
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: HomeRedesignPage()),
+          home: const Scaffold(body: HomePage()),
         ),
       ),
     ),

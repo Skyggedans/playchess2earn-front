@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
 
-typedef _Point = ({String icon, String title, String desc, bool hi});
+typedef _Point = ({IconData icon, String title, String desc, bool hi});
 
 /// `.mission` — full-width mission band with eyebrow, headline, lede and three
 /// points. Points are 3-up on wide screens and stack on narrow ones (≤980px).
@@ -18,19 +17,19 @@ class MissionBlock extends StatelessWidget {
 
     final points = <_Point>[
       (
-        icon: 'trophy',
+        icon: Icons.emoji_events_outlined,
         title: l10n.home.mission.stakesTitle,
         desc: l10n.home.mission.stakesDesc,
         hi: false,
       ),
       (
-        icon: 'board',
+        icon: Icons.grid_view_rounded,
         title: l10n.home.mission.otbTitle,
         desc: l10n.home.mission.otbDesc,
         hi: true,
       ),
       (
-        icon: 'shield',
+        icon: Icons.shield_outlined,
         title: l10n.home.mission.fairTitle,
         desc: l10n.home.mission.fairDesc,
         hi: false,
@@ -139,12 +138,7 @@ class _Points extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       for (final p in points)
-        _PointCard(
-          icon: homeIcon(p.icon),
-          title: p.title,
-          desc: p.desc,
-          highlight: p.hi,
-        ),
+        _PointCard(icon: p.icon, title: p.title, desc: p.desc, highlight: p.hi),
     ];
 
     if (stacked) {
