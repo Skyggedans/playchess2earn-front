@@ -4,10 +4,9 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
-import 'package:playchess2earn/src/features/shared/presentation/widgets/user_avatar.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 

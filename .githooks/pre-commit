@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Enforce cross-feature import boundaries before committing.
+# Enable with:  git config core.hooksPath .githooks  (done by clean_setup.sh)
+exec tool/check_feature_boundaries.sh

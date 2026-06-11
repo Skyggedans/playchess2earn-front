@@ -4,7 +4,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
-import 'package:playchess2earn/src/features/shared/presentation/widgets/user_avatar.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 class UserAccountButton extends ConsumerWidget {
   const UserAccountButton({super.key});
@@ -24,10 +24,7 @@ class UserAccountButton extends ConsumerWidget {
               customButton: Row(
                 mainAxisSize: .min,
                 spacing: 6,
-                children: [
-                  const UserAvatar(),
-                  Text(authUser.nickname),
-                ],
+                children: [const UserAvatar(), Text(authUser.nickname)],
               ),
               items: _UserMenuItem.values,
               itemBuilder: (context, item) {

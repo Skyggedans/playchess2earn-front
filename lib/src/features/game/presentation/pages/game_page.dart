@@ -7,7 +7,7 @@ import 'package:playchess2earn/src/core/theme/inverted_button_theme.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
-import 'package:playchess2earn/src/features/recording/presentation/widgets/game_video_panel.dart';
+import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 class GamePage extends StatelessWidget {
