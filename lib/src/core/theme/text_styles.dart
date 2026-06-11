@@ -41,4 +41,59 @@ abstract final class AppText {
     letterSpacing: .4,
     color: Palette.inkDim,
   );
+
+  /// Bold heading that titles a form field block.
+  static const TextStyle fieldLabel = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w800,
+    letterSpacing: .3,
+    color: Palette.ink,
+  );
+
+  /// Bold body text — names and emphasized values.
+  static const TextStyle bodyStrong = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w800,
+    color: Palette.ink,
+  );
+
+  /// Secondary 13px metadata text.
+  static const TextStyle caption = TextStyle(
+    fontSize: 13,
+    color: Palette.inkDim,
+  );
+
+  /// Bold 13px label on primary ink.
+  static const TextStyle captionStrong = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w800,
+    color: Palette.ink,
+  );
+
+  /// Medium-weight 13px secondary text.
+  static const TextStyle captionMedium = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    color: Palette.inkDim,
+  );
+
+  /// Small bold label for a primary-coloured badge chip.
+  static const TextStyle badge = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w800,
+    color: Palette.onPrimary,
+  );
+
+  /// Small medium-weight presence/status label.
+  static const TextStyle statusLabel = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w700,
+    color: Palette.inkFaint,
+  );
+
+  /// Faint de-emphasized helper text.
+  static const TextStyle captionFaint = TextStyle(
+    fontSize: 12,
+    color: Palette.inkFaint,
+  );
 }
