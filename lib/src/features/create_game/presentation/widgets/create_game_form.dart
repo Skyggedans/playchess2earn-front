@@ -3,19 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/balance_and_stake_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/fair_play_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/mode_and_side_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/opponent_rating_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/start_game_section.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/time_control_section.dart';
-import 'package:playchess2earn/src/features/lobby/application/providers.dart';
+import 'package:playchess2earn/src/features/create_game/application/providers.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 
-/// `.cg` — "Create a game" form (Play for Money), redesigned per the bundle's
-/// `home-form.jsx`. It is a thin orchestrator: it watches the shared
+/// "Create a game" form (Play for Money). A thin orchestrator: it watches
 /// [newGameDraftProvider] and hands the current [Game] plus the notifier's
-/// `update` to each sub-section, mirroring `PlayForMoneyCard`. Submission lives
-/// in [StartGameSection], which creates the game and navigates to it.
+/// `update` to each sub-section. Submission lives in [StartGameSection], which
+/// creates the game and navigates to it.
 class CreateGameForm extends ConsumerWidget {
   const CreateGameForm({
     super.key,
@@ -44,6 +38,7 @@ class CreateGameForm extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: .stretch,
               mainAxisSize: .min,
+              spacing: 16,
               children: [
                 BalanceAndStakeSection(
                   game: game,
@@ -51,15 +46,10 @@ class CreateGameForm extends ConsumerWidget {
                   balance: balance,
                   onAddFunds: onAddFunds,
                 ),
-                const SizedBox(height: 16),
                 ModeAndSideSection(game: game, onGameUpdated: draft.update),
-                const SizedBox(height: 16),
                 TimeControlSection(game: game, onGameUpdated: draft.update),
-                const SizedBox(height: 16),
                 FairPlaySection(game: game, onGameUpdated: draft.update),
-                const SizedBox(height: 16),
                 OpponentRatingSection(game: game, onGameUpdated: draft.update),
-                const SizedBox(height: 16),
                 StartGameSection(
                   game: game,
                   balance: balance,
@@ -88,11 +78,7 @@ class _Head extends StatelessWidget {
         children: [
           Text(
             context.t.home.cg.title,
-            style: const TextStyle(
-              fontFamily: kDisplayFontFamily,
-              fontSize: 19,
-              color: Palette.ink,
-            ),
+            style: AppText.display.copyWith(fontSize: 19),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -100,7 +86,7 @@ class _Head extends StatelessWidget {
               context.t.home.cg.smartDefaults,
               textAlign: TextAlign.right,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: Palette.inkFaint),
+              style: AppText.captionFaint,
             ),
           ),
         ],

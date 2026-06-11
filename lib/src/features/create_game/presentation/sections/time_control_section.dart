@@ -1,9 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/widgets/field_label.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/shared.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+
+/// Popular `base + increment` presets (minutes, seconds).
+const _popularTimes = <(int, int)>[
+  (1, 0),
+  (3, 2),
+  (5, 0),
+  (10, 0),
+  (15, 10),
+  (30, 0),
+];
 
 /// Unlimited/limited time toggle with base + increment steppers and a row of
 /// popular presets. Reads `timeLimit`, `time` and `timeIncrement` off the draft;
@@ -56,7 +67,7 @@ class TimeControlSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final speed = speedClass(_base, _inc);
+    final speed = GameSpeedClass.fromTimeControl(_base, _inc);
 
     return Column(
       crossAxisAlignment: .start,
@@ -102,15 +113,14 @@ class TimeControlSection extends StatelessWidget {
                                       _base < 180 ? _base + 1 : _base,
                                     ),
                                   ),
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
                                       horizontal: 6,
                                     ),
                                     child: Text(
                                       '+',
-                                      style: TextStyle(
+                                      style: AppText.captionFaint.copyWith(
                                         fontSize: 20,
-                                        color: Palette.inkFaint,
                                       ),
                                     ),
                                   ),
@@ -132,7 +142,7 @@ class TimeControlSection extends StatelessWidget {
                             spacing: 7,
                             runSpacing: 7,
                             children: [
-                              for (final p in popularTimes)
+                              for (final p in _popularTimes)
                                 _PopularChip(
                                   base: p.$1,
                                   inc: p.$2,
@@ -183,9 +193,8 @@ class _UnlimitedBox extends StatelessWidget {
           children: [
             Text(
               '∞',
-              style: TextStyle(
+              style: AppText.captionStrong.copyWith(
                 fontSize: 22,
-                fontWeight: FontWeight.w800,
                 height: 1,
                 color: color,
               ),
@@ -194,9 +203,8 @@ class _UnlimitedBox extends StatelessWidget {
             Text(
               context.t.home.cg.noLimit.toUpperCase(),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: AppText.captionStrong.copyWith(
                 fontSize: 10,
-                fontWeight: FontWeight.w800,
                 height: 1.1,
                 color: color,
               ),
@@ -211,12 +219,12 @@ class _UnlimitedBox extends StatelessWidget {
 class _SpeedBadge extends StatelessWidget {
   const _SpeedBadge({required this.speed, required this.timed});
 
-  final String speed;
+  final GameSpeedClass speed;
   final bool timed;
 
   @override
   Widget build(BuildContext context) {
-    final color = timed ? speedColor(speed) : Palette.inkDim;
+    final color = timed ? speed.color : Palette.inkDim;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -226,11 +234,10 @@ class _SpeedBadge extends StatelessWidget {
       ),
       child: Text(
         timed
-            ? speedLabel(context.t, speed).toUpperCase()
+            ? speed.label(context).toUpperCase()
             : context.t.home.cg.unlimited.toUpperCase(),
-        style: TextStyle(
+        style: AppText.captionStrong.copyWith(
           fontSize: 10.5,
-          fontWeight: FontWeight.w800,
           letterSpacing: .3,
           color: color,
         ),
@@ -271,8 +278,7 @@ class _TimeField extends StatelessWidget {
             children: [
               Text(
                 '$value',
-                style: const TextStyle(
-                  fontFamily: kDisplayFontFamily,
+                style: AppText.display.copyWith(
                   fontSize: 20,
                   height: 1.1,
                   color: Palette.yellow,
@@ -280,11 +286,10 @@ class _TimeField extends StatelessWidget {
               ),
               Text(
                 unit.toUpperCase(),
-                style: const TextStyle(
+                style: AppText.captionFaint.copyWith(
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
                   letterSpacing: .3,
-                  color: Palette.inkFaint,
                 ),
               ),
             ],
@@ -317,9 +322,8 @@ class _StepButton extends StatelessWidget {
         ),
         child: Text(
           glyph,
-          style: const TextStyle(
+          style: AppText.captionStrong.copyWith(
             fontSize: 16,
-            fontWeight: FontWeight.w800,
             height: 1,
             color: Palette.yellow,
           ),
@@ -357,9 +361,8 @@ class _PopularChip extends StatelessWidget {
         ),
         child: Text(
           '$base+$inc',
-          style: TextStyle(
+          style: AppText.captionStrong.copyWith(
             fontSize: 12.5,
-            fontWeight: FontWeight.w800,
             color: selected ? Palette.yellow : Palette.inkDim,
           ),
         ),

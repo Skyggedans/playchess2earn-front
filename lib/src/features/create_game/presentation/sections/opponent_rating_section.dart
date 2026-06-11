@@ -3,8 +3,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/widgets/field_label.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/shared.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// Live dual-thumb opponent-rating band, centred on the player's own rating.
@@ -148,20 +148,20 @@ class _RatingRangeSlider extends HookWidget {
                   _Knob(x: leftX),
                   _Knob(x: rightX),
                   // range extents
-                  const Positioned(
+                  Positioned(
                     left: 0,
                     bottom: 0,
                     child: Text(
                       '−750',
-                      style: TextStyle(fontSize: 11, color: Palette.inkFaint),
+                      style: AppText.captionFaint.copyWith(fontSize: 11),
                     ),
                   ),
-                  const Positioned(
+                  Positioned(
                     right: 0,
                     bottom: 0,
                     child: Text(
                       '+750',
-                      style: TextStyle(fontSize: 11, color: Palette.inkFaint),
+                      style: AppText.captionFaint.copyWith(fontSize: 11),
                     ),
                   ),
                 ],
@@ -190,7 +190,7 @@ class _Tick extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 11, color: Palette.inkDim),
+        style: AppText.caption.copyWith(fontSize: 11),
       ),
     );
   }

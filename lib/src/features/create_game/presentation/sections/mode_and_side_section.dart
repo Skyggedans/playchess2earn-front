@@ -3,9 +3,24 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/widgets/field_label.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/shared.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+
+/// Game variants in the order the picker lists them (classic first, then the
+/// popular variants).
+const _modeVariants = [
+  GameVariant.classic,
+  GameVariant.crazyHouse,
+  GameVariant.chess960,
+  GameVariant.kingOfTheHill,
+  GameVariant.threeCheck,
+  GameVariant.atomic,
+  GameVariant.antiChess,
+  GameVariant.horde,
+  GameVariant.racingKings,
+];
 
 /// Game-variant selector (an expandable list) beside the side picker. Both read
 /// from the draft (`variant`, `side`) and write back through [onGameUpdated];
@@ -23,12 +38,12 @@ class ModeAndSideSection extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final open = useState(false);
-    final mode = modeKeyOf(game.variant);
+    final variant = game.variant;
 
-    void selectMode(String key) {
+    void selectMode(GameVariant value) {
       open.value = false;
 
-      onGameUpdated(game.copyWith(variant: variantOf(key)));
+      onGameUpdated(game.copyWith(variant: value));
     }
 
     return Row(
@@ -39,7 +54,7 @@ class ModeAndSideSection extends HookWidget {
             crossAxisAlignment: .start,
             children: [
               FieldLabel(context.t.home.cg.gameType),
-              _ModeSelect(mode: mode, open: open, onSelect: selectMode),
+              _ModeSelect(variant: variant, open: open, onSelect: selectMode),
             ],
           ),
         ),
@@ -49,9 +64,8 @@ class ModeAndSideSection extends HookWidget {
           children: [
             FieldLabel(context.t.home.cg.side),
             _SidePicker(
-              color: colorOf(game.side),
-              onChanged: (key) =>
-                  onGameUpdated(game.copyWith(side: sideOf(key))),
+              side: game.side,
+              onChanged: (s) => onGameUpdated(game.copyWith(side: s)),
             ),
           ],
         ),
@@ -62,19 +76,17 @@ class ModeAndSideSection extends HookWidget {
 
 class _ModeSelect extends StatelessWidget {
   const _ModeSelect({
-    required this.mode,
+    required this.variant,
     required this.open,
     required this.onSelect,
   });
 
-  final String mode;
+  final GameVariant variant;
   final ValueNotifier<bool> open;
-  final void Function(String) onSelect;
+  final void Function(GameVariant) onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.t;
-
     return Column(
       crossAxisAlignment: .stretch,
       mainAxisSize: .min,
@@ -93,7 +105,7 @@ class _ModeSelect extends StatelessWidget {
             child: Row(
               children: [
                 GlyphBadge(
-                  icon: homeIcon('board'),
+                  icon: Icons.grid_view_rounded,
                   boxSize: 34,
                   iconSize: 18,
                   radius: const BorderRadius.all(Radius.circular(9)),
@@ -104,22 +116,12 @@ class _ModeSelect extends StatelessWidget {
                     crossAxisAlignment: .start,
                     mainAxisSize: .min,
                     children: [
+                      Text(variant.label(context), style: AppText.bodyStrong),
                       Text(
-                        homeModeLabel(context, mode),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: Palette.ink,
-                        ),
-                      ),
-                      Text(
-                        modeDesc(l10n, mode),
+                        variant.description(context),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Palette.inkDim,
-                        ),
+                        style: AppText.caption.copyWith(fontSize: 12),
                       ),
                     ],
                   ),
@@ -128,7 +130,7 @@ class _ModeSelect extends StatelessWidget {
                   turns: open.value ? .5 : 0,
                   duration: const Duration(milliseconds: 200),
                   child: Icon(
-                    homeIcon('caret'),
+                    Icons.keyboard_arrow_down_rounded,
                     size: 16,
                     color: Palette.yellow,
                   ),
@@ -151,11 +153,11 @@ class _ModeSelect extends StatelessWidget {
               child: Column(
                 mainAxisSize: .min,
                 children: [
-                  for (final key in modeKeys)
+                  for (final v in _modeVariants)
                     _ModeOption(
-                      modeKey: key,
-                      selected: mode == key,
-                      onTap: () => onSelect(key),
+                      variant: v,
+                      selected: variant == v,
+                      onTap: () => onSelect(v),
                     ),
                 ],
               ),
@@ -168,12 +170,12 @@ class _ModeSelect extends StatelessWidget {
 
 class _ModeOption extends StatelessWidget {
   const _ModeOption({
-    required this.modeKey,
+    required this.variant,
     required this.selected,
     required this.onTap,
   });
 
-  final String modeKey;
+  final GameVariant variant;
   final bool selected;
   final VoidCallback onTap;
 
@@ -190,7 +192,7 @@ class _ModeOption extends StatelessWidget {
         child: Row(
           children: [
             GlyphBadge(
-              icon: homeIcon('board'),
+              icon: Icons.grid_view_rounded,
               boxSize: 30,
               iconSize: 17,
               background: selected ? Palette.yellowFill20 : Palette.navy3,
@@ -203,25 +205,18 @@ class _ModeOption extends StatelessWidget {
                 mainAxisSize: .min,
                 children: [
                   Text(
-                    homeModeLabel(context, modeKey),
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: Palette.ink,
-                    ),
+                    variant.label(context),
+                    style: AppText.captionStrong.copyWith(fontSize: 13.5),
                   ),
                   Text(
-                    modeDesc(context.t, modeKey),
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      color: Palette.inkDim,
-                    ),
+                    variant.description(context),
+                    style: AppText.caption.copyWith(fontSize: 11.5),
                   ),
                 ],
               ),
             ),
             if (selected)
-              Icon(homeIcon('check'), size: 15, color: Palette.yellow),
+              Icon(Icons.check_rounded, size: 15, color: Palette.yellow),
           ],
         ),
       ),
@@ -230,10 +225,10 @@ class _ModeOption extends StatelessWidget {
 }
 
 class _SidePicker extends StatelessWidget {
-  const _SidePicker({required this.color, required this.onChanged});
+  const _SidePicker({required this.side, required this.onChanged});
 
-  final String color;
-  final void Function(String) onChanged;
+  final GameSideSelection side;
+  final void Function(GameSideSelection) onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -246,15 +241,14 @@ class _SidePicker extends StatelessWidget {
       ),
       child: Row(
         mainAxisSize: .min,
+        spacing: 5,
         children: [
-          for (final s in ['w', 'rand', 'b']) ...[
-            if (s != 'w') const SizedBox(width: 5),
-            _SideDisc(
-              sideKey: s,
-              selected: color == s,
-              onTap: () => onChanged(s),
-            ),
-          ],
+          for (final s in const [
+            GameSideSelection.white,
+            GameSideSelection.random,
+            GameSideSelection.black,
+          ])
+            _SideDisc(side: s, selected: side == s, onTap: () => onChanged(s)),
         ],
       ),
     );
@@ -263,12 +257,12 @@ class _SidePicker extends StatelessWidget {
 
 class _SideDisc extends StatelessWidget {
   const _SideDisc({
-    required this.sideKey,
+    required this.side,
     required this.selected,
     required this.onTap,
   });
 
-  final String sideKey;
+  final GameSideSelection side;
   final bool selected;
   final VoidCallback onTap;
 
@@ -293,15 +287,15 @@ class _SideDisc extends StatelessWidget {
             height: 22,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: sideKey == 'rand'
+              gradient: side == .random
                   ? const LinearGradient(
                       colors: [Color(0xFFF3ECDD), Color(0xFF14183A)],
                       stops: [.5, .5],
                     )
                   : null,
-              color: sideKey == 'w'
+              color: side == .white
                   ? const Color(0xFFF3ECDD)
-                  : sideKey == 'b'
+                  : side == .black
                   ? const Color(0xFF14183A)
                   : null,
             ),

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/widgets/field_label.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/shared.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
 
 /// Fair-play capture toggle (off / full recording). Maps the draft's
 /// `recordable` flag to the two options and back through [onGameUpdated].
@@ -26,7 +25,7 @@ class FairPlaySection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(homeIcon('shield'), size: 14, color: Palette.yellow),
+            Icon(Icons.shield_outlined, size: 14, color: Palette.yellow),
             const SizedBox(width: 7),
             FieldLabel(context.t.home.cg.fairPlay, padded: false),
           ],
@@ -68,16 +67,12 @@ class FairPlaySection extends StatelessWidget {
             child: Row(
               crossAxisAlignment: .start,
               children: [
-                Icon(homeIcon('shield'), size: 13, color: Palette.green),
+                Icon(Icons.shield_outlined, size: 13, color: Palette.green),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     context.t.home.cg.fairPlayNote,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      height: 1.5,
-                      color: Palette.inkDim,
-                    ),
+                    style: AppText.bodyDim.copyWith(fontSize: 12),
                   ),
                 ),
               ],
@@ -120,20 +115,13 @@ class _FpOption extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text(
-              name,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
-                color: Palette.ink,
-              ),
-            ),
+            Text(name, style: AppText.captionStrong.copyWith(fontSize: 13.5)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 sub,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Palette.inkFaint),
+                style: AppText.captionFaint,
               ),
             ),
             if (recBadge)
@@ -145,12 +133,7 @@ class _FpOption extends StatelessWidget {
                 ),
                 child: Text(
                   context.t.home.cg.rec.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: .3,
-                    color: Palette.onPrimary,
-                  ),
+                  style: AppText.badge.copyWith(fontSize: 9, letterSpacing: .3),
                 ),
               ),
           ],

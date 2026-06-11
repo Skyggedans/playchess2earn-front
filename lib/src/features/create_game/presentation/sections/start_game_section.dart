@@ -5,10 +5,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/create_game/application/providers.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/shared.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
-import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 
 /// Bet summary and the primary action: when the stake exceeds the balance it
 /// shows the shortfall and an add-funds prompt, otherwise the start button which
@@ -28,7 +27,7 @@ class StartGameSection extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final creating = useState(false);
-    final amount = betAmount(game);
+    final amount = game.betAmount;
     final insufficient = amount > balance;
 
     Future<void> submit() async {
@@ -40,8 +39,8 @@ class StartGameSection extends HookConsumerWidget {
 
       try {
         final created = await ref
-            .read(lobbyControllerProvider.notifier)
-            .createGame(game.copyWith(type: .public));
+            .read(createGameControllerProvider.notifier)
+            .create(game);
 
         if (context.mounted) {
           context.go('/${created.id}');
@@ -66,7 +65,7 @@ class StartGameSection extends HookConsumerWidget {
               child: Text(
                 context.t.home.cg.yourBet,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: Palette.inkDim),
+                style: AppText.caption,
               ),
             ),
             const SizedBox(width: 8),
@@ -121,27 +120,19 @@ class _InsufficientNotice extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(homeIcon('bolt'), size: 16, color: accent),
+          Icon(Icons.bolt, size: 16, color: accent),
           const SizedBox(width: 10),
           Expanded(
             child: Row(
               children: [
                 Text(
                   '${context.t.home.cg.needPrefix} ',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: accent,
-                  ),
+                  style: AppText.captionMedium.copyWith(color: accent),
                 ),
                 Coin(size: 12, color: accent),
                 Text(
                   ' $shortfall ${context.t.home.cg.needSuffix}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: accent,
-                  ),
+                  style: AppText.captionMedium.copyWith(color: accent),
                 ),
               ],
             ),

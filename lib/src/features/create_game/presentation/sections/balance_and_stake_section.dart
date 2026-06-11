@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:money2/money2.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/blocks/create_game_form/shared.dart';
-import 'package:playchess2earn/src/features/home/presentation/redesign/shared.dart';
 
 /// Wallet balance beside the stake input and its quick-amount presets. Reads the
 /// stake from the draft's `bet` and writes it back via [onGameUpdated].
@@ -26,7 +26,7 @@ class BalanceAndStakeSection extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final amount = betAmount(game);
+    final amount = game.betAmount;
     final controller = useTextEditingController(text: '$amount');
 
     useEffect(() {
@@ -40,7 +40,9 @@ class BalanceAndStakeSection extends HookWidget {
     void setAmount(int value) {
       final clamped = value < 0 ? 0 : value;
 
-      onGameUpdated(game.copyWith(bet: betMoney(clamped)));
+      onGameUpdated(
+        game.copyWith(bet: Money.fromNum(clamped, isoCode: 'USDT')),
+      );
     }
 
     return Container(
@@ -83,13 +85,16 @@ class BalanceAndStakeSection extends HookWidget {
                     child: Row(
                       mainAxisSize: .min,
                       children: [
-                        Icon(homeIcon('plus'), size: 12, color: Palette.yellow),
+                        Icon(
+                          Icons.add_rounded,
+                          size: 12,
+                          color: Palette.yellow,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           context.t.lobby.balanceCard.addFunds,
-                          style: const TextStyle(
+                          style: AppText.captionStrong.copyWith(
                             fontSize: 11,
-                            fontWeight: FontWeight.w800,
                             color: Palette.yellow,
                           ),
                         ),
@@ -166,11 +171,7 @@ class _StakeInput extends StatelessWidget {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (v) => onChanged(int.tryParse(v) ?? 0),
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: Palette.ink,
-              ),
+              style: AppText.captionStrong.copyWith(fontSize: 20),
               cursorColor: Palette.yellow,
               decoration: const InputDecoration(
                 isDense: true,
@@ -212,9 +213,8 @@ class _StakePreset extends StatelessWidget {
         ),
         child: Text(
           '$value',
-          style: TextStyle(
+          style: AppText.captionStrong.copyWith(
             fontSize: 12,
-            fontWeight: FontWeight.w800,
             color: selected ? Palette.yellow : Palette.inkDim,
           ),
         ),

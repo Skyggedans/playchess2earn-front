@@ -17,20 +17,6 @@ part 'providers.g.dart';
 const pageSize = 16;
 
 @Riverpod(keepAlive: true)
-class NewGameDraft extends _$NewGameDraft {
-  @override
-  Game build() => Game.smartDefaults();
-
-  void update(Game game) {
-    state = game;
-  }
-
-  void reset() {
-    state = Game.smartDefaults();
-  }
-}
-
-@Riverpod(keepAlive: true)
 class LobbySortingSelection extends _$LobbySortingSelection {
   @override
   LobbySorting? build() => null;
@@ -84,10 +70,6 @@ class LobbyController extends _$LobbyController {
 
   Future<void> cancelGame(String id) async {
     await _lobbyRepo.cancelGame(id);
-  }
-
-  Future<Game> createGame(Game game) async {
-    return await _lobbyRepo.createGame(game);
   }
 
   Future<void> firstPage() async {
