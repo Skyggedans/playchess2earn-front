@@ -1,8 +1,6 @@
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 
 GameSide mapBishopColourToGameSide(bishop.Colour turn) => switch (turn) {
   0 => .white,

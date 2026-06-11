@@ -3,10 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/position_evaluation.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 
 part 'game_state.freezed.dart';
 

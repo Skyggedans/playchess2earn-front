@@ -1,6 +1,5 @@
 import 'package:bishop/bishop.dart' as bishop;
-import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 
 class ApplyMoveOrUndoToBishopUseCase {
   const ApplyMoveOrUndoToBishopUseCase();

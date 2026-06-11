@@ -1,10 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:money2/money2.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_rating.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side_selection.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_type.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 

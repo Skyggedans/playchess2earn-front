@@ -1,8 +1,7 @@
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 
 class GameRepositoryImpl implements GameRepository {
