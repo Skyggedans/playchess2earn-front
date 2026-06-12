@@ -1,60 +1,75 @@
 import 'package:flutter/material.dart' hide Notification;
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
-class RunningGameTile extends HookConsumerWidget {
-  const RunningGameTile({
-    super.key,
-    required this.gameState,
-    required this.color,
-  });
+class RunningGameTile extends ConsumerWidget {
+  const RunningGameTile({super.key, required this.gameState});
 
   final GameState gameState;
-  final Color color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final game = gameState.lobbyGame!;
     final opponent = gameState.ownSide == .black
-        ? gameState.lobbyGame!.whitePlayer!
-        : gameState.lobbyGame!.blackPlayer!;
+        ? game.whitePlayer!
+        : game.blackPlayer!;
 
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).pop();
-        context.go('/${gameState.id}');
-      },
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: color),
-        child: Padding(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          Navigator.of(context).pop();
+          context.go('/${gameState.id}');
+        },
+        child: Ink(
           padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Palette.navy3,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Palette.line),
+          ),
           child: Row(
-            crossAxisAlignment: .start,
-            spacing: 10,
+            spacing: 12,
             children: [
-              SizedBox(
-                height: 80,
-                width: 80,
-                child: RawBoard(gameState: gameState, isPreview: true),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: SizedBox(
+                  height: 56,
+                  width: 56,
+                  child: RawBoard(gameState: gameState, isPreview: true),
+                ),
               ),
-              Column(
-                children: [
-                  Row(
-                    children: [
-                      UserTag(user: opponent),
-                      // const Spacer(),
-                      GameVariantAndTimeLimit(game: gameState.lobbyGame!),
-                      GameBet(bet: gameState.lobbyGame!.bet),
-                    ],
-                  ),
-                  if (gameState.lastMove != null)
-                    _LastMove(move: gameState.lastMove!),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  spacing: 2,
+                  children: [
+                    Row(
+                      spacing: 6,
+                      children: [
+                        Text(opponent.nickname, style: AppText.bodyBold),
+                        UserRating(rating: opponent.rating ?? 1500),
+                        const Spacer(),
+                        CoinAmount(
+                          amount: formatMoneyNoTrailingZeroes(game.bet),
+                          size: 13,
+                        ),
+                      ],
+                    ),
+                    GameVariantAndTimeLimit(game: game),
+                    if (gameState.lastMove != null)
+                      _LastMove(move: gameState.lastMove!),
+                  ],
+                ),
               ),
             ],
           ),
@@ -65,28 +80,23 @@ class RunningGameTile extends HookConsumerWidget {
 }
 
 class _LastMove extends StatelessWidget {
-  const _LastMove({
-    // ignore: unused_element
-    required this.move,
-  });
+  const _LastMove({required this.move});
 
   final Move move;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: .center,
-      children: [
-        Text(context.t.runningGames.runningGameTile.madeMove),
-        Text(
-          ' ${move.number}. ',
-          style: context.bodyMediumTextStyle!.copyWith(color: Colors.grey),
-        ),
-        Text(
-          move.san ?? '',
-          style: context.appText.algebraic.copyWith(color: Colors.white),
-        ),
-      ],
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '${context.t.runningGames.runningGameTile.madeMove} '),
+          TextSpan(
+            text: move.san ?? '',
+            style: context.appText.algebraic,
+          ),
+        ],
+      ),
+      style: AppText.status,
     );
   }
 }
