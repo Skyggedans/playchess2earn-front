@@ -39,11 +39,16 @@ StompClientChannel stompChannel(
   String? token,
   bool startConnected = true,
   bool subscribe = true,
+  String key = '',
 }) {
   final client = ref.watch(
     channeledStompClientProvider(token: token, startConnected: startConnected),
   );
-  final channel = client.getChannelFor(destination, subscribe: subscribe);
+  final channel = client.getChannelFor(
+    destination,
+    subscribe: subscribe,
+    key: key,
+  );
 
   ref.onDispose(() => channel.sink.close());
 

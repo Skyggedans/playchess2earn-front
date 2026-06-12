@@ -21,8 +21,11 @@ RunningGamesRepository runningGamesRepository(Ref ref) {
     liveDataSource: () => RunningGamesRealtimeDataSource(
       ref.watch(stompChannelProvider('/topic/games/live')),
     ),
+    // `key` gives the live cards their own STOMP subscription: the game page
+    // follows the same destination and relies on the per-SUBSCRIBE state
+    // snapshot, so the two must not share a channel.
     liveGameDataSourceFor: (gameId) => LiveGameRealtimeDataSource(
-      ref.watch(stompChannelProvider('/topic/game/$gameId')),
+      ref.watch(stompChannelProvider('/topic/game/$gameId', key: 'live')),
     ),
   );
 }

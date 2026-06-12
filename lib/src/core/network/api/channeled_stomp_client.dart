@@ -40,11 +40,18 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
   final _rxController = StreamController<dynamic>();
   final _txController = StreamController<SinkMessage>();
 
+  // Multiple consumers may watch the same destination (e.g. the game page and
+  // a live-game card both following /topic/game/{id}). The controller itself is
+  // single-subscription, so expose it as a broadcast stream; events arriving
+  // before the first listener stay buffered in the controller.
+  late final Stream<dynamic> _rxStream = _rxController.stream
+      .asBroadcastStream();
+
   @override
   StreamSink<SinkMessage> get sink => _txController.sink;
 
   @override
-  Stream<dynamic> get stream => _rxController.stream;
+  Stream<dynamic> get stream => _rxStream;
 
   @override
   String toString() => 'StompClientChannel(destination: $destination)';
@@ -152,15 +159,21 @@ class ChanneledStompClient {
     _log.info('Dropping channel $channel');
     _unsubscribeChannel(channel);
     _sendOnlyChannels.remove(channel);
-    _channels.remove(channel.destination);
+    _channels.removeWhere((_, cached) => identical(cached, channel));
   }
 
+  /// [key] separates consumers of the same [destination] into independent
+  /// channels, each with its own STOMP subscription. The backend re-publishes
+  /// the current state per SUBSCRIBE frame, so a consumer that needs that
+  /// snapshot (e.g. the game page) must not share a subscription with one that
+  /// already consumed it (e.g. a live-game card).
   StompClientChannel getChannelFor(
     String destination, {
     bool subscribe = true,
+    String key = '',
   }) {
     final channel = _channels.putIfAbsent(
-      destination,
+      '$destination#$key',
       () => StompClientChannel(this, destination),
     );
 
