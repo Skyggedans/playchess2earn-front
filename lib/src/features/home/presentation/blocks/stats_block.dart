@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -85,22 +86,16 @@ const Map<String, _Stats> _statsByPeriod = {
 
 /// `.stats` — "Your performance" with Day/Week/Month toggle, a hero net-profit
 /// card with a bar chart, and four KPI tiles.
-class StatsBlock extends StatefulWidget {
+class StatsBlock extends HookWidget {
   const StatsBlock({super.key});
 
   @override
-  State<StatsBlock> createState() => _StatsSectionState();
-}
-
-class _StatsSectionState extends State<StatsBlock> {
-  String _period = 'Week';
-
-  @override
   Widget build(BuildContext context) {
-    final s = _statsByPeriod[_period]!;
+    final period = useState('Week');
+    final s = _statsByPeriod[period.value]!;
     final stacked = MediaQuery.sizeOf(context).width <= 980;
 
-    final hero = _HeroCard(period: _period, stats: s);
+    final hero = _HeroCard(period: period.value, stats: s);
     final tiles = _Tiles(stats: s);
 
     return Padding(
@@ -108,7 +103,7 @@ class _StatsSectionState extends State<StatsBlock> {
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          _Head(period: _period, onPeriod: (p) => setState(() => _period = p)),
+          _Head(period: period.value, onPeriod: (p) => period.value = p),
           const SizedBox(height: 16),
           if (stacked)
             Column(

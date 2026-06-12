@@ -300,6 +300,46 @@ isolation buys nothing) and isn't `const`-able. Make the call deliberately each 
 when the benefits are a wash or unclear, prefer the widget. State the reasoning if it
 is a close call.
 
+### 8. Prefer HookWidget over StatefulWidget for local state
+
+When a widget needs local state, use `HookWidget` (or `HookConsumerWidget` when
+riverpod is also involved) with `useState`/`useEffect`/`useTextEditingController`
+etc. — not `StatefulWidget`/`ConsumerStatefulWidget` with `setState`.
+
+```dart
+// BAD — State class + setState for a single field
+class LiveBlock extends ConsumerStatefulWidget {
+  @override
+  ConsumerState<LiveBlock> createState() => _LiveBlockState();
+}
+
+class _LiveBlockState extends ConsumerState<LiveBlock> {
+  GameVariant? _filter;
+
+  @override
+  Widget build(BuildContext context) {
+    // ...
+    onTap: () => setState(() => _filter = f),
+  }
+}
+
+// GOOD — hooks keep the state inside build
+class LiveBlock extends HookConsumerWidget {
+  const LiveBlock({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filter = useState<GameVariant?>(null);
+
+    // ...
+    onTap: () => filter.value = f,
+  }
+}
+```
+
+Fall back to a StatefulWidget only when hooks genuinely can't express the
+lifecycle cleanly (rare; state the reason when you do).
+
 ## Combined example
 
 ```dart

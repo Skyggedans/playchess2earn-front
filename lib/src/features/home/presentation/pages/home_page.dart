@@ -6,26 +6,21 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
+// TODO(balance): no wallet/balance backend exists yet — this is a local stub.
+// Wire to a real balance provider once the wallet API lands.
+const double _balance = 10;
+
 /// The Home/Lobby page: hero, create-game rail + lobby, why-play, live games,
 /// stats, then the full-width mission band and footer.
-class HomePage extends ConsumerStatefulWidget {
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  ConsumerState<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends ConsumerState<HomePage> {
-  // TODO(balance): no wallet/balance backend exists yet — this is a local stub.
-  // Wire to a real balance provider once the wallet API lands.
-  final double _balance = 10;
-
-  void _addFunds() => const AddFundsRoute().push<void>(context);
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final nickname =
         ref.watch(currentUserProvider).value?.nickname ?? 'winged004';
+
+    void addFunds() => const AddFundsRoute().push<void>(context);
 
     return ColoredBox(
       color: Palette.navy1,
@@ -47,13 +42,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                       nickname: nickname,
                       stacked: true,
                       balance: _balance,
-                      onAddFunds: _addFunds,
+                      onAddFunds: addFunds,
                     ),
                     expanded: (_) => _HomeContent(
                       nickname: nickname,
                       stacked: false,
                       balance: _balance,
-                      onAddFunds: _addFunds,
+                      onAddFunds: addFunds,
                     ),
                   ),
                 ),

@@ -4,7 +4,8 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
 import 'package:livekit_client/livekit_client.dart'
     as livekit
@@ -56,7 +57,7 @@ class GameVideoPanel extends ConsumerWidget {
   }
 }
 
-class _LiveGameVideoPanel extends ConsumerStatefulWidget {
+class _LiveGameVideoPanel extends HookConsumerWidget {
   const _LiveGameVideoPanel({
     super.key,
     required this.gameId,
@@ -69,229 +70,188 @@ class _LiveGameVideoPanel extends ConsumerStatefulWidget {
   final GameState state;
 
   @override
-  ConsumerState<_LiveGameVideoPanel> createState() =>
-      _LiveGameVideoPanelState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final room = useMemoized(Room.new);
+    final connectScheduled = useRef(false);
+    final isConnecting = useState(false);
+    final showVideo = useState(true);
+    final connectionError = useState<String?>(null);
+    final getRoomToken = ref.watch(getRecordingRoomTokenUseCaseProvider);
 
-class _LiveGameVideoPanelState extends ConsumerState<_LiveGameVideoPanel> {
-  late final Room _room;
-  bool _connectScheduled = false;
-  bool _isConnecting = false;
-  bool _showVideo = true;
-  String? _connectionError;
+    // Rebuild on room events (participants joining, tracks publishing, ...).
+    useListenable(room);
 
-  @override
-  void initState() {
-    super.initState();
+    useEffect(() {
+      return () => unawaited(_disposeRoom(room));
+    }, [room]);
 
-    _room = Room();
-    _room.addListener(_onRoomChanged);
-  }
+    Future<void> publishPlayerMedia() async {
+      final localParticipant = room.localParticipant;
 
-  @override
-  void dispose() {
-    _room.removeListener(_onRoomChanged);
-    unawaited(_disposeRoom());
-
-    super.dispose();
-  }
-
-  Future<void> _disposeRoom() async {
-    try {
-      await _room.disconnect();
-    } catch (_) {
-      // The server can remove the room before a rematch panel is disposed.
-      // Disconnect is cleanup only, so a timeout must not escape unhandled.
-    }
-
-    try {
-      await _room.dispose();
-    } catch (_) {
-      // Disposing a partially disconnected room is best-effort cleanup.
-    }
-  }
-
-  void _onRoomChanged() {
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
-  void _scheduleConnect(Future<String> Function(String gameId) getRoomToken) {
-    if (!widget.connect || _connectScheduled) {
-      return;
-    }
-
-    _connectScheduled = true;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        unawaited(_connect(getRoomToken));
+      if (localParticipant == null) {
+        return;
       }
-    });
-  }
 
-  Future<void> _connect(
-    Future<String> Function(String gameId) getRoomToken,
-  ) async {
-    if (_isConnecting ||
-        _room.connectionState != livekit.ConnectionState.disconnected) {
-      return;
-    }
+      final deniedDevices = <String>[];
 
-    if (AppConfig.livekiturl.isEmpty) {
-      setState(() {
-        _connectionError = 'LiveKit URL is not configured';
-      });
-
-      return;
-    }
-
-    setState(() {
-      _isConnecting = true;
-      _connectionError = null;
-    });
-
-    try {
-      final token = await getRoomToken(widget.gameId);
-
-      await _room.connect(AppConfig.livekiturl, token);
-
-      if (!widget.state.isSpectator) {
-        await _publishPlayerMedia();
+      try {
+        await localParticipant.setCameraEnabled(true);
+      } catch (_) {
+        deniedDevices.add('camera');
       }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _connectionError = 'Recording stream is unavailable';
-        });
+
+      try {
+        await localParticipant.setMicrophoneEnabled(true);
+      } catch (_) {
+        deniedDevices.add('microphone');
       }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isConnecting = false;
-        });
+
+      if (deniedDevices.isEmpty || !context.mounted) {
+        return;
       }
-    }
-  }
 
-  Future<void> _publishPlayerMedia() async {
-    final localParticipant = _room.localParticipant;
-
-    if (localParticipant == null) {
-      return;
-    }
-
-    final deniedDevices = <String>[];
-
-    try {
-      await localParticipant.setCameraEnabled(true);
-    } catch (_) {
-      deniedDevices.add('camera');
-    }
-
-    try {
-      await localParticipant.setMicrophoneEnabled(true);
-    } catch (_) {
-      deniedDevices.add('microphone');
-    }
-
-    if (deniedDevices.isEmpty || !mounted) {
-      return;
-    }
-
-    setState(() {
-      _connectionError = switch (deniedDevices.length) {
+      connectionError.value = switch (deniedDevices.length) {
         1 =>
           '${_capitalize(deniedDevices.first)} permission is required for recording',
         _ => 'Camera and microphone permissions are required for recording',
       };
-    });
-  }
-
-  String _capitalize(String value) =>
-      value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);
-
-  Participant? _participantFor(String? nickname) {
-    if (nickname == null) {
-      return null;
     }
 
-    final localParticipant = _room.localParticipant;
-    final participants = <Participant>[
-      ?localParticipant,
-      ..._room.remoteParticipants.values,
-    ];
+    Future<void> doConnect() async {
+      if (isConnecting.value ||
+          room.connectionState != livekit.ConnectionState.disconnected) {
+        return;
+      }
 
-    return participants.firstWhereOrNull(
-      (participant) => _participantNickname(participant) == nickname,
+      if (AppConfig.livekiturl.isEmpty) {
+        connectionError.value = 'LiveKit URL is not configured';
+
+        return;
+      }
+
+      isConnecting.value = true;
+      connectionError.value = null;
+
+      try {
+        final token = await getRoomToken(gameId);
+
+        await room.connect(AppConfig.livekiturl, token);
+
+        if (!state.isSpectator) {
+          await publishPlayerMedia();
+        }
+      } catch (_) {
+        if (context.mounted) {
+          connectionError.value = 'Recording stream is unavailable';
+        }
+      } finally {
+        if (context.mounted) {
+          isConnecting.value = false;
+        }
+      }
+    }
+
+    if (connect && !connectScheduled.value) {
+      connectScheduled.value = true;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          unawaited(doConnect());
+        }
+      });
+    }
+
+    return _VideoPanelLayout(
+      connectionError: connectionError.value,
+      isConnecting: isConnecting.value,
+      onVisibilityChanged: (visible) => showVideo.value = visible,
+      showVideo: showVideo.value,
+      white: _PlayerCameraTile(
+        participant: _participantFor(room, state.whitePlayerNickname),
+        nickname: state.whitePlayerNickname ?? '',
+        showVideo: showVideo.value,
+      ),
+      black: _PlayerCameraTile(
+        participant: _participantFor(room, state.blackPlayerNickname),
+        nickname: state.blackPlayerNickname ?? '',
+        showVideo: showVideo.value,
+      ),
     );
   }
+}
 
-  String? _participantNickname(Participant participant) {
-    final nickname = _participantMetadata(participant)['nickname'];
-
-    if (nickname is String && nickname.isNotEmpty) {
-      return nickname;
-    }
-
-    if (participant.name.isNotEmpty && participant.name != 'Spectator') {
-      return participant.name;
-    }
-
-    // Backward compatibility for tokens minted before participant metadata was
-    // introduced.
-    return participant.identity;
+Future<void> _disposeRoom(Room room) async {
+  try {
+    await room.disconnect();
+  } catch (_) {
+    // The server can remove the room before a rematch panel is disposed.
+    // Disconnect is cleanup only, so a timeout must not escape unhandled.
   }
 
-  Map<String, Object?> _participantMetadata(Participant participant) {
-    final metadata = participant.metadata;
+  try {
+    await room.dispose();
+  } catch (_) {
+    // Disposing a partially disconnected room is best-effort cleanup.
+  }
+}
 
-    if (metadata == null || metadata.isEmpty) {
-      return const {};
-    }
+String _capitalize(String value) =>
+    value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);
 
-    try {
-      final decoded = jsonDecode(metadata);
+Participant? _participantFor(Room room, String? nickname) {
+  if (nickname == null) {
+    return null;
+  }
 
-      if (decoded is Map<String, Object?>) {
-        return decoded;
-      }
+  final localParticipant = room.localParticipant;
+  final participants = <Participant>[
+    ?localParticipant,
+    ...room.remoteParticipants.values,
+  ];
 
-      if (decoded is Map) {
-        return decoded.map((key, value) => MapEntry(key.toString(), value));
-      }
-    } catch (_) {
-      return const {};
-    }
+  return participants.firstWhereOrNull(
+    (participant) => _participantNickname(participant) == nickname,
+  );
+}
 
+String? _participantNickname(Participant participant) {
+  final nickname = _participantMetadata(participant)['nickname'];
+
+  if (nickname is String && nickname.isNotEmpty) {
+    return nickname;
+  }
+
+  if (participant.name.isNotEmpty && participant.name != 'Spectator') {
+    return participant.name;
+  }
+
+  // Backward compatibility for tokens minted before participant metadata was
+  // introduced.
+  return participant.identity;
+}
+
+Map<String, Object?> _participantMetadata(Participant participant) {
+  final metadata = participant.metadata;
+
+  if (metadata == null || metadata.isEmpty) {
     return const {};
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final state = widget.state;
-    final getRoomToken = ref.watch(getRecordingRoomTokenUseCaseProvider);
+  try {
+    final decoded = jsonDecode(metadata);
 
-    _scheduleConnect(getRoomToken.call);
+    if (decoded is Map<String, Object?>) {
+      return decoded;
+    }
 
-    return _VideoPanelLayout(
-      connectionError: _connectionError,
-      isConnecting: _isConnecting,
-      onVisibilityChanged: (visible) => setState(() => _showVideo = visible),
-      showVideo: _showVideo,
-      white: _PlayerCameraTile(
-        participant: _participantFor(state.whitePlayerNickname),
-        nickname: state.whitePlayerNickname ?? '',
-        showVideo: _showVideo,
-      ),
-      black: _PlayerCameraTile(
-        participant: _participantFor(state.blackPlayerNickname),
-        nickname: state.blackPlayerNickname ?? '',
-        showVideo: _showVideo,
-      ),
-    );
+    if (decoded is Map) {
+      return decoded.map((key, value) => MapEntry(key.toString(), value));
+    }
+  } catch (_) {
+    return const {};
   }
+
+  return const {};
 }
 
 class _LoadingVideoPanel extends StatelessWidget {

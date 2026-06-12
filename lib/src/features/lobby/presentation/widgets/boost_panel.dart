@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -25,8 +26,38 @@ String _tierBenefit(BuildContext context, String key) => switch (key) {
   _ => context.t.lobby.boost.tierSurfaceBenefit,
 };
 
+const _tiers = <_Tier>[
+  (
+    key: 'surface',
+    cost: 5,
+    targetIdx: 2,
+    pos: 3,
+    speed: '~2× faster',
+    rec: false,
+    star: false,
+  ),
+  (
+    key: 'front',
+    cost: 10,
+    targetIdx: 0,
+    pos: 1,
+    speed: '~5× faster',
+    rec: true,
+    star: false,
+  ),
+  (
+    key: 'spot',
+    cost: 20,
+    targetIdx: 0,
+    pos: 1,
+    speed: '~5× faster + holds',
+    rec: false,
+    star: true,
+  ),
+];
+
 /// `.boost-inner` — the inline boost auction that expands under your row.
-class BoostPanel extends StatefulWidget {
+class BoostPanel extends HookWidget {
   const BoostPanel({
     super.key,
     required this.rank,
@@ -41,46 +72,10 @@ class BoostPanel extends StatefulWidget {
   final ValueChanged<int> onConfirm;
 
   @override
-  State<BoostPanel> createState() => _BoostPanelState();
-}
-
-class _BoostPanelState extends State<BoostPanel> {
-  static const _tiers = <_Tier>[
-    (
-      key: 'surface',
-      cost: 5,
-      targetIdx: 2,
-      pos: 3,
-      speed: '~2× faster',
-      rec: false,
-      star: false,
-    ),
-    (
-      key: 'front',
-      cost: 10,
-      targetIdx: 0,
-      pos: 1,
-      speed: '~5× faster',
-      rec: true,
-      star: false,
-    ),
-    (
-      key: 'spot',
-      cost: 20,
-      targetIdx: 0,
-      pos: 1,
-      speed: '~5× faster + holds',
-      rec: false,
-      star: true,
-    ),
-  ];
-
-  String _sel = 'front';
-
-  @override
   Widget build(BuildContext context) {
-    final tier = _tiers.firstWhere((t) => t.key == _sel);
-    final insufficient = tier.cost > widget.balance;
+    final sel = useState('front');
+    final tier = _tiers.firstWhere((t) => t.key == sel.value);
+    final insufficient = tier.cost > balance;
 
     return Container(
       margin: const EdgeInsets.only(top: 4, bottom: 14),
@@ -117,9 +112,9 @@ class _BoostPanelState extends State<BoostPanel> {
           for (final t in _tiers) ...[
             _TierRow(
               tier: t,
-              selected: _sel == t.key,
-              fromRank: widget.rank,
-              onTap: () => setState(() => _sel = t.key),
+              selected: sel.value == t.key,
+              fromRank: rank,
+              onTap: () => sel.value = t.key,
             ),
             const SizedBox(height: 9),
           ],
@@ -137,7 +132,7 @@ class _BoostPanelState extends State<BoostPanel> {
                   ]
                 : [
                     GhostButton(
-                      onPressed: widget.onClose,
+                      onPressed: onClose,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,
@@ -145,7 +140,7 @@ class _BoostPanelState extends State<BoostPanel> {
                       child: Text(context.t.common.cancel),
                     ),
                     GoldButton(
-                      onPressed: () => widget.onConfirm(tier.targetIdx),
+                      onPressed: () => onConfirm(tier.targetIdx),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,

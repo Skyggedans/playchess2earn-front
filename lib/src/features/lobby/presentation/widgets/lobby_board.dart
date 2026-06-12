@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_speed_class.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
@@ -14,109 +15,101 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_gam
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
-const _filters = [
-  'All',
-  'Classic',
-  'Crazyhouse',
-  'Chess960',
-  'Bullet',
-  'Blitz',
-  'Rapid',
+/// A lobby filter chip: by game variant or by speed bucket.
+sealed class _Filter {
+  const _Filter();
+}
+
+class _VariantFilter extends _Filter {
+  const _VariantFilter(this.variant);
+
+  final GameVariant variant;
+}
+
+class _SpeedFilter extends _Filter {
+  const _SpeedFilter(this.speed);
+
+  final GameSpeedClass speed;
+}
+
+/// Filter chips; `null` is the leading "all" chip.
+const _filters = <_Filter?>[
+  null,
+  _VariantFilter(.classic),
+  _VariantFilter(.crazyHouse),
+  _VariantFilter(.chess960),
+  _SpeedFilter(.bullet),
+  _SpeedFilter(.blitz),
+  _SpeedFilter(.rapid),
 ];
 
-/// Localized chip label for a filter key (kept stable for the board's filter).
-String _filterLabel(BuildContext context, String f) {
-  final l10n = context.t;
-
-  return switch (f) {
-    'Classic' => l10n.game.gameVariant.classic,
-    'Crazyhouse' => l10n.game.gameVariant.crazyHouse,
-    'Chess960' => l10n.game.gameVariant.chess960,
-    'Bullet' => l10n.game.gameRating.bullet,
-    'Blitz' => l10n.game.gameRating.blitz,
-    'Rapid' => l10n.game.gameRating.rapid,
-    _ => l10n.lobby.board.filterAll,
-  };
-}
+String _filterLabel(BuildContext context, _Filter? f) => switch (f) {
+  null => context.t.lobby.board.filterAll,
+  _VariantFilter(:final variant) => variant.label(context),
+  _SpeedFilter(:final speed) => speed.label(context),
+};
 
 /// Min pane width that fits the dense table; below this we reflow to cards.
 const double _tableMinWidth = 720;
 
+GameSpeedClass _speed(String tc) {
+  if (tc == '∞') {
+    return .classical;
+  }
+
+  final parts = tc.split('+');
+  final base = int.tryParse(parts.first) ?? 0;
+  final inc = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+
+  return GameSpeedClass.fromTimeControl(base, inc);
+}
+
+bool _matches(LobbyRow g, _Filter? filter) => switch (filter) {
+  null => true,
+  _VariantFilter(:final variant) => g.mode == variant,
+  _SpeedFilter(:final speed) => _speed(g.tc) == speed,
+};
+
 /// The hero of the home page: the live games list (real lobby data) with a
 /// your-position strip, mode filters, pagination and Join. The Boost flow and
 /// fair-play / presence indicators stay UI-only until a backend exists.
-class LobbyBoard extends ConsumerStatefulWidget {
+class LobbyBoard extends HookConsumerWidget {
   const LobbyBoard({super.key, required this.balance});
 
   final double balance;
 
   @override
-  ConsumerState<LobbyBoard> createState() => _LobbyBoardState();
-}
-
-class _LobbyBoardState extends ConsumerState<LobbyBoard> {
-  String _filter = 'All';
-  bool _boostOpen = false;
-
-  // Populated from the provider on each build.
-  List<LobbyRow> _rows = const [];
-  int _total = 0;
-  int _pageNumber = 0;
-  int _totalPages = 1;
-  int _myRank = 0;
-
-  bool _matches(LobbyRow g) => switch (_filter) {
-    'Classic' => g.mode == .classic,
-    'Crazyhouse' => g.mode == .crazyHouse,
-    'Chess960' => g.mode == .chess960,
-    'Bullet' => _speed(g.tc) == .bullet,
-    'Blitz' => _speed(g.tc) == .blitz,
-    'Rapid' => _speed(g.tc) == .rapid,
-    _ => true,
-  };
-
-  GameSpeedClass _speed(String tc) {
-    if (tc == '∞') {
-      return .classical;
-    }
-
-    final parts = tc.split('+');
-    final base = int.tryParse(parts.first) ?? 0;
-    final inc = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
-
-    return GameSpeedClass.fromTimeControl(base, inc);
-  }
-
-  Future<void> _join(String id) async {
-    try {
-      await ref.read(lobbyControllerProvider.notifier).acceptGame(id);
-
-      if (mounted) {
-        context.go('/$id');
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.t.lobby.board.joinError)),
-        );
-      }
-    }
-  }
-
-  // Boost has no backend yet — acknowledge and close.
-  void _confirmBoost(int targetIdx) {
-    setState(() => _boostOpen = false);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.t.lobby.board.boostUnavailable)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filter = useState<_Filter?>(null);
+    final boostOpen = useState(false);
     final lobbyAsync = ref.watch(lobbyProvider);
     final myNick = ref.watch(currentUserProvider).value?.nickname;
     final now = DateTime.now();
+
+    Future<void> join(String id) async {
+      try {
+        await ref.read(lobbyControllerProvider.notifier).acceptGame(id);
+
+        if (context.mounted) {
+          context.go('/$id');
+        }
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.t.lobby.board.joinError)),
+          );
+        }
+      }
+    }
+
+    // Boost has no backend yet — acknowledge and close.
+    void confirmBoost(int targetIdx) {
+      boostOpen.value = false;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t.lobby.board.boostUnavailable)),
+      );
+    }
 
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -129,64 +122,61 @@ class _LobbyBoardState extends ConsumerState<LobbyBoard> {
         skipLoadingOnReload: true,
         data: (lobby) {
           final page = lobby.page;
-          _total = page.totalElements;
-          _pageNumber = page.number;
-          _totalPages = page.totalPages;
-          _rows = [
-            for (final game in page.content) lobbyRowFrom(game, myNick, now),
-          ].where(_matches).toList();
-          _myRank = _rows.indexWhere((g) => g.mine) + 1;
+          final total = page.totalElements;
+          final pageNumber = page.number;
+          final totalPages = page.totalPages;
 
+          final rows = [
+            for (final game in page.content) lobbyRowFrom(game, myNick, now),
+          ].where((g) => _matches(g, filter.value)).toList();
+
+          final myRank = rows.indexWhere((g) => g.mine) + 1;
           final controller = ref.read(lobbyControllerProvider.notifier);
 
           return Column(
             crossAxisAlignment: .stretch,
             mainAxisSize: .min,
             children: [
-              _Header(total: _total),
-              if (_myRank > 0)
+              _Header(total: total),
+              if (myRank > 0)
                 _YourPositionStrip(
-                  row: _rows[_myRank - 1],
-                  rank: _myRank,
-                  total: _total,
-                  boostOpen: _boostOpen,
-                  onToggleBoost: () => setState(() => _boostOpen = !_boostOpen),
+                  row: rows[myRank - 1],
+                  rank: myRank,
+                  total: total,
+                  boostOpen: boostOpen.value,
+                  onToggleBoost: () => boostOpen.value = !boostOpen.value,
                 ),
               _FilterRow(
-                selected: _filter,
-                onSelect: (f) => setState(() => _filter = f),
+                selected: filter.value,
+                onSelect: (f) => filter.value = f,
               ),
               LayoutBuilder(
                 builder: (context, c) {
-                  final boost = _boostOpen && _myRank > 0
+                  final boost = boostOpen.value && myRank > 0
                       ? BoostPanel(
-                          rank: _myRank,
-                          balance: widget.balance,
-                          onClose: () => setState(() => _boostOpen = false),
-                          onConfirm: _confirmBoost,
+                          rank: myRank,
+                          balance: balance,
+                          onClose: () => boostOpen.value = false,
+                          onConfirm: confirmBoost,
                         )
                       : null;
 
                   return c.maxWidth >= _tableMinWidth
-                      ? LobbyTable(
-                          rows: _rows,
-                          onJoin: _join,
-                          boostPanel: boost,
-                        )
+                      ? LobbyTable(rows: rows, onJoin: join, boostPanel: boost)
                       : _LobbyCardList(
-                          rows: _rows,
-                          onJoin: _join,
+                          rows: rows,
+                          onJoin: join,
                           boostPanel: boost,
                         );
                 },
               ),
               _Pager(
-                total: _total,
-                pageNumber: _pageNumber,
-                rowCount: _rows.length,
-                totalPages: _totalPages,
-                onPrev: _pageNumber > 0 ? controller.prevPage : null,
-                onNext: _pageNumber < _totalPages - 1
+                total: total,
+                pageNumber: pageNumber,
+                rowCount: rows.length,
+                totalPages: totalPages,
+                onPrev: pageNumber > 0 ? controller.prevPage : null,
+                onNext: pageNumber < totalPages - 1
                     ? controller.nextPage
                     : null,
               ),
@@ -453,8 +443,8 @@ class _BoostButton extends StatelessWidget {
 class _FilterRow extends StatelessWidget {
   const _FilterRow({required this.selected, required this.onSelect});
 
-  final String selected;
-  final ValueChanged<String> onSelect;
+  final _Filter? selected;
+  final ValueChanged<_Filter?> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -468,7 +458,7 @@ class _FilterRow extends StatelessWidget {
         child: Row(
           children: [
             for (final f in _filters) ...[
-              if (f != 'All') const SizedBox(width: 6),
+              if (f != null) const SizedBox(width: 6),
               AppFilterChip(
                 label: _filterLabel(context, f),
                 selected: selected == f,
