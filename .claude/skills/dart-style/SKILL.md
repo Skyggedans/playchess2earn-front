@@ -340,6 +340,43 @@ class LiveBlock extends HookConsumerWidget {
 Fall back to a StatefulWidget only when hooks genuinely can't express the
 lifecycle cleanly (rare; state the reason when you do).
 
+### 9. No `k` prefix on constants
+
+Per Effective Dart, constants are plain `lowerCamelCase` — never the Flutter-SDK
+internal `k` prefix.
+
+```dart
+// BAD
+const String kDisplayFontFamily = 'Roboto Vidaloka';
+const LinearGradient kPrimaryGradient = LinearGradient(/* ... */);
+
+// GOOD
+const String displayFontFamily = 'Roboto Vidaloka';
+const LinearGradient primaryGradient = LinearGradient(/* ... */);
+```
+
+When touching code that still has a `k`-prefixed constant, rename it (and its
+references) rather than propagating the prefix.
+
+### 10. Never build a TextStyle from scratch
+
+Always start from an existing theme token — `AppText.*`
+(core/theme/text_styles.dart), `context.appText.*` (the `AppTextTheme`
+extension), or `context.textTheme.*` — and `copyWith` only the deltas. If no
+token fits, add a named token to `AppText` instead of inlining the style.
+
+```dart
+// BAD — raw style duplicating token metrics
+Text(nickname, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Palette.ink))
+
+// GOOD — token, modified only where needed
+Text(nickname, style: AppText.bodyBold)
+Text(label, style: AppText.bodyBold.copyWith(color: foreground))
+```
+
+A color-only override on a `TextSpan` that inherits its parent's style is fine —
+that's a modification, not a new style.
+
 ## Combined example
 
 ```dart

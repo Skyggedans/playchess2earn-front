@@ -1,27 +1,28 @@
 import 'package:flutter/widgets.dart';
 import 'package:playchess2earn/src/core/theme/palette.dart';
 
-/// Display serif (Vidaloka in the mockup; Georgia fallback) for headings.
-const String kDisplayFontFamily = 'Georgia';
+/// Display serif for headings — the bundled Vidaloka (declared in pubspec as
+/// the 'Roboto Vidaloka' family), matching the mockup's --font-display.
+const String displayFontFamily = 'Roboto Vidaloka';
 
 /// Shared heading/body text styles used across screens.
 abstract final class AppText {
   static const TextStyle display = TextStyle(
-    fontFamily: kDisplayFontFamily,
+    fontFamily: displayFontFamily,
     fontWeight: FontWeight.w400,
     color: Palette.ink,
     height: 1.12,
   );
 
   static const TextStyle h2 = TextStyle(
-    fontFamily: kDisplayFontFamily,
+    fontFamily: displayFontFamily,
     fontSize: 22,
     fontWeight: FontWeight.w400,
     color: Palette.ink,
   );
 
   static const TextStyle h3 = TextStyle(
-    fontFamily: kDisplayFontFamily,
+    fontFamily: displayFontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w400,
     color: Palette.ink,
@@ -95,5 +96,57 @@ abstract final class AppText {
   static const TextStyle captionFaint = TextStyle(
     fontSize: 12,
     color: Palette.inkFaint,
+  );
+
+  /// Bold 14px name/title text — nicknames, menu rows.
+  static const TextStyle bodyBold = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+    color: Palette.ink,
+  );
+
+  /// Bold 16px heading that titles a dropdown/menu card.
+  static const TextStyle menuTitle = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    color: Palette.ink,
+  );
+
+  /// Compact 12px emphasized status line.
+  static const TextStyle status = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: Palette.ink,
+  );
+
+  /// Bold 15px inline action text (accept / decline).
+  static const TextStyle actionStrong = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w800,
+    color: Palette.ink,
+  );
+
+  /// Gold pill label (ratings and similar chips).
+  static const TextStyle pill = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w800,
+    color: Palette.yellow,
+  );
+
+  /// The brand wordmark in the app bar.
+  static const TextStyle brand = TextStyle(
+    fontFamily: displayFontFamily,
+    fontSize: 23,
+    letterSpacing: 0.3,
+    color: Palette.ink,
+  );
+
+  /// The glowing brand mark (the pawn glyph) beside the wordmark.
+  static const TextStyle brandMark = TextStyle(
+    fontSize: 26,
+    color: Palette.yellow,
+    shadows: [
+      Shadow(color: Palette.yellowGlow, blurRadius: 6, offset: Offset(0, 2)),
+    ],
   );
 }

@@ -133,7 +133,7 @@ class _RatingRangeSlider extends HookWidget {
                     top: _trackTop,
                     child: const DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: kPrimaryGradient,
+                        gradient: primaryGradient,
                         borderRadius: BorderRadius.all(Radius.circular(6)),
                       ),
                       child: SizedBox(height: 8),

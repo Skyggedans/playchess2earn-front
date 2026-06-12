@@ -42,6 +42,7 @@ abstract final class Palette {
   static const lineStrong = Color(0x47E3B172); // yellow @ 28%
 
   // ---- translucent yellow fills (selection / hover tints) ----
+  static const yellowGlow = Color(0x66E3B172); // yellow @ 40%, brand glow
   static const yellowFill08 = Color(0x14E3B172);
   static const yellowFill12 = Color(0x1FE3B172);
   static const yellowFill14 = Color(0x24E3B172);
@@ -54,20 +55,20 @@ abstract final class Palette {
 }
 
 /// Amber → gold gradient for primary actions and the money panel.
-const LinearGradient kPrimaryGradient = LinearGradient(
+const LinearGradient primaryGradient = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
   colors: [Palette.yellowSoft, Palette.yellowBright],
 );
 
 /// Blue gradient for the secondary ("place bet" / "add funds") action.
-const LinearGradient kSecondaryGradient = LinearGradient(
+const LinearGradient secondaryGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
   colors: [Palette.blueBright, Palette.blueDeep],
 );
 
-const List<BoxShadow> kSurfaceShadow = [
+const List<BoxShadow> surfaceShadow = [
   BoxShadow(
     color: Color(0xA6000000),
     blurRadius: 50,
@@ -76,7 +77,7 @@ const List<BoxShadow> kSurfaceShadow = [
   ),
 ];
 
-const List<BoxShadow> kPrimaryShadow = [
+const List<BoxShadow> primaryShadow = [
   BoxShadow(
     color: Color(0x59E3B172),
     blurRadius: 40,

@@ -155,7 +155,7 @@ class _Brand extends StatelessWidget {
             ],
           ),
           style: TextStyle(
-            fontFamily: kDisplayFontFamily,
+            fontFamily: displayFontFamily,
             fontSize: 24,
             color: Palette.ink,
           ),

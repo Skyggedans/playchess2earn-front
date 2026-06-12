@@ -409,7 +409,7 @@ class _BoostButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          gradient: open ? null : kPrimaryGradient,
+          gradient: open ? null : primaryGradient,
           color: open ? Palette.navy4 : null,
           borderRadius: const BorderRadius.all(Radius.circular(11)),
           border: Border.all(

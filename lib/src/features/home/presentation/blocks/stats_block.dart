@@ -259,7 +259,7 @@ class _HeroCard extends StatelessWidget {
               Text(
                 '$sign${stats.net.abs()}',
                 style: TextStyle(
-                  fontFamily: kDisplayFontFamily,
+                  fontFamily: displayFontFamily,
                   fontSize: 34,
                   height: 1.05,
                   color: up ? Palette.green : Palette.red,
@@ -472,7 +472,7 @@ class _Tiles extends StatelessWidget {
   }
 
   static const _valStyle = TextStyle(
-    fontFamily: kDisplayFontFamily,
+    fontFamily: displayFontFamily,
     fontSize: 26,
     color: Palette.ink,
   );

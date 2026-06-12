@@ -62,7 +62,7 @@ class MissionBlock extends StatelessWidget {
                 l10n.home.mission.headline,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: kDisplayFontFamily,
+                  fontFamily: displayFontFamily,
                   fontSize: 40,
                   height: 1.1,
                   color: Palette.ink,
@@ -194,7 +194,7 @@ class _PointCard extends StatelessWidget {
         border: Border.all(
           color: highlight ? Palette.lineStrong : Palette.line,
         ),
-        boxShadow: highlight ? kPrimaryShadow : null,
+        boxShadow: highlight ? primaryShadow : null,
       ),
       child: Row(
         crossAxisAlignment: .start,

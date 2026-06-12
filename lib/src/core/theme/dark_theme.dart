@@ -321,9 +321,9 @@ final darkTheme = ThemeData(
       surfaceRaised: Palette.navy3,
       toggleColor: _primarySwatch.shade900,
       menuSurface: _backgroundSwatch.shade800,
-      primaryGradient: kPrimaryGradient,
-      secondaryGradient: kSecondaryGradient,
-      primaryShadow: kPrimaryShadow,
+      primaryGradient: primaryGradient,
+      secondaryGradient: secondaryGradient,
+      primaryShadow: primaryShadow,
     ),
   ],
 );
