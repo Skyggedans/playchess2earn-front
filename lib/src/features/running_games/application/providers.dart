@@ -1,3 +1,7 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/running_games/data/datasources/live_game_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/running_games/data/datasources/running_games_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/running_games/data/repositories/running_games_repository_impl.dart';
 import 'package:playchess2earn/src/features/running_games/domain/repositories/running_games_repository.dart';
@@ -13,6 +17,13 @@ RunningGamesRepository runningGamesRepository(Ref ref) {
     dataSourceFor: (userId) => RunningGamesRealtimeDataSource(
       ref.watch(authorizedStompChannelProvider('/user/$userId/running')),
     ),
+    // The live topics are public — no token, anonymous-friendly.
+    liveDataSource: () => RunningGamesRealtimeDataSource(
+      ref.watch(stompChannelProvider('/topic/games/live')),
+    ),
+    liveGameDataSourceFor: (gameId) => LiveGameRealtimeDataSource(
+      ref.watch(stompChannelProvider('/topic/game/$gameId')),
+    ),
   );
 }
 
@@ -21,4 +32,17 @@ WatchRunningGamesForUserUseCase watchRunningGamesForUserUseCase(Ref ref) {
   return WatchRunningGamesForUserUseCase(
     runningGamesRepository: ref.watch(runningGamesRepositoryProvider),
   );
+}
+
+/// The backend's periodic top-running-games snapshot (`/topic/games/live`).
+@riverpod
+Stream<IList<GameState>> liveGames(Ref ref) {
+  return ref.watch(runningGamesRepositoryProvider).watchLive();
+}
+
+/// Realtime state of one public game, for keeping a visible live card fresh
+/// between snapshots.
+@riverpod
+Stream<GameState> liveGameState(Ref ref, String gameId) {
+  return ref.watch(runningGamesRepositoryProvider).watchLiveGame(gameId);
 }
