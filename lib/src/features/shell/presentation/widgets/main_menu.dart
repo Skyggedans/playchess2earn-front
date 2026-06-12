@@ -1,43 +1,75 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 class MainMenu extends ConsumerWidget {
   const MainMenu({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    final currentLocation = router.routerDelegate.currentConfiguration.uri.path;
+    final menu = context.t.shell.mainMenu;
+
     return SizedBox(
       height: 40,
       child: Row(
         mainAxisSize: .min,
+        spacing: 6,
         children: [
-          TextButton(
-            onPressed: () {},
-            child: Text(context.t.shell.mainMenu.play),
+          _NavLink(label: menu.puzzles, onPressed: () {}),
+          _NavLink(
+            label: menu.play,
+            active: currentLocation == '/',
+            onPressed: () => router.go('/'),
           ),
-          const SizedBox(width: 50),
-          TextButton(
-            onPressed: () {},
-            child: Text(context.t.shell.mainMenu.learn),
-          ),
-          const SizedBox(width: 50),
-          TextButton(
-            onPressed: () {},
-            child: Text(context.t.shell.mainMenu.watch),
-          ),
-          const SizedBox(width: 50),
-          TextButton(
-            onPressed: () {},
-            child: Text(context.t.shell.mainMenu.community),
-          ),
-          const SizedBox(width: 50),
-          TextButton(
-            onPressed: () {},
-            child: Text(context.t.shell.mainMenu.more),
-          ),
+          _NavLink(label: menu.tournaments, onPressed: () {}),
+          _NavLink(label: menu.watch, onPressed: () {}),
         ],
       ),
+    );
+  }
+}
+
+class _NavLink extends StatelessWidget {
+  const _NavLink({
+    required this.label,
+    required this.onPressed,
+    this.active = false,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = context.colorScheme.primary;
+    final foreground = WidgetStateProperty.resolveWith<Color>((states) {
+      if (active) {
+        return primary;
+      }
+
+      return states.contains(WidgetState.hovered)
+          ? Palette.ink
+          : Palette.inkDim;
+    });
+
+    return TextButton(
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        backgroundColor: active ? primary.withValues(alpha: 0.12) : null,
+        textStyle: context.textTheme.labelLarge?.copyWith(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+        ),
+      ).copyWith(foregroundColor: foreground),
+      onPressed: onPressed,
+      child: Text(label),
     );
   }
 }

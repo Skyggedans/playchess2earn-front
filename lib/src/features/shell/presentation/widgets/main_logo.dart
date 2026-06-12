@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+
+class MainLogo extends ConsumerWidget {
+  const MainLogo({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    final title = context.t.common.appTitle;
+    final accentIndex = title.indexOf('2');
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => router.go('/'),
+        child: Row(
+          mainAxisSize: .min,
+          crossAxisAlignment: .baseline,
+          textBaseline: .alphabetic,
+          spacing: 10,
+          children: [
+            const Text('♟', style: AppText.brandMark),
+            Text.rich(
+              accentIndex < 0
+                  ? TextSpan(text: title)
+                  : TextSpan(
+                      children: [
+                        TextSpan(text: title.substring(0, accentIndex)),
+                        TextSpan(
+                          text: title[accentIndex],
+                          style: const TextStyle(color: Palette.yellow),
+                        ),
+                        TextSpan(text: title.substring(accentIndex + 1)),
+                      ],
+                    ),
+              style: AppText.brand,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

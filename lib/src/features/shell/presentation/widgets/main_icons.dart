@@ -12,15 +12,14 @@ class MainIcons extends StatelessWidget {
       data: IconButtonThemeData(
         style: context.theme.iconButtonTheme.style!.copyWith(
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-          iconSize: const WidgetStatePropertyAll(16),
+          iconSize: const WidgetStatePropertyAll(19),
         ),
       ),
       child: Row(
         children: [
-          IconButton(icon: const Icon(Icons.search), onPressed: () {}),
           const NotificationsButton(),
-          const RunningGamesButton(),
           IconButton(icon: const Icon(Icons.mail), onPressed: () {}),
+          const RunningGamesButton(),
         ],
       ),
     );

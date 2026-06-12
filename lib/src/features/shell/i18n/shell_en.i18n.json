@@ -1,11 +1,8 @@
 {
   "mainMenu": {
-    "community": "Community",
-    "learn": "Learn",
-    "more": "More",
     "play": "Play",
-    "signIn": "Sign in",
-    "signOut": "Sign out",
+    "puzzles": "Puzzles",
+    "tournaments": "Tournaments",
     "watch": "Watch"
   }
 }

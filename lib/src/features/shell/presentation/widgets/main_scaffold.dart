@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
-import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/balance_pill.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_icons.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/main_logo.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
 
 class MainScaffold extends ConsumerWidget {
@@ -29,18 +30,19 @@ class MainScaffold extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: context.appColors.backgroundSwatch.shade500,
         leading: currentLocation == '/' ? null : const _BackButton(),
-        title: GestureDetector(
-          onTap: () => router.go('/'),
-          child: Text(
-            context.t.common.appTitle,
-            style: TextStyle(color: context.colorScheme.primary),
-          ),
+        title: const Row(
+          mainAxisSize: .min,
+          spacing: 24,
+          children: [MainLogo(), MainMenu()],
         ),
         toolbarHeight: 40,
         actions: [
-          const MainMenu(),
-          const SizedBox(width: 100),
-          if (isLoggedIn) ...[const MainIcons(), const Spacer10()],
+          if (isLoggedIn) ...[
+            const BalancePill(),
+            const Spacer10(),
+            const MainIcons(),
+            const Spacer10(),
+          ],
           const UserAccountButton(),
           const Spacer10(),
         ],
