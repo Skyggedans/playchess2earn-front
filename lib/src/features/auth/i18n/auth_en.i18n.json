@@ -28,5 +28,11 @@
     "title": "Sign up to PlayChess2Earn",
     "userName": "Name",
     "emailSent": "You have successfully registered to PlayChess2Earn!\nConfirmation E-mail has been sent to {email}"
+  },
+  "userMenu": {
+    "inbox": "Inbox",
+    "preferences": "Preferences",
+    "profile": "Profile",
+    "signOut": "Sign out"
   }
 }

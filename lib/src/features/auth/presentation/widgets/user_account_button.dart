@@ -1,18 +1,15 @@
+import 'package:flexible_dropdown/flexible_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 class UserAccountButton extends ConsumerWidget {
   const UserAccountButton({super.key});
-
-  String _getLabelForItem(BuildContext context, _UserMenuItem item) =>
-      switch (item) {
-        .signOut => context.t.shell.mainMenu.signOut,
-      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,33 +17,126 @@ class UserAccountButton extends ConsumerWidget {
 
     return authUserAsync.maybeWhen(
       data: (authUser) => authUser != null
-          ? PopUpMenu(
-              customButton: Row(
-                mainAxisSize: .min,
-                spacing: 6,
-                children: [const UserAvatar(), Text(authUser.nickname)],
+          ? FlexibleDropdown(
+              animationType: .scaleY,
+              animationAlignment: Alignment.topRight,
+              barrierShape: .headerTrans,
+              duration: const Duration(milliseconds: 200),
+              overlayChild: _UserMenuCard(userId: authUser.id.toString()),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+                child: Row(
+                  mainAxisSize: .min,
+                  spacing: 8,
+                  children: [
+                    TileAvatar(name: authUser.nickname, size: 32),
+                    Text(authUser.nickname, style: AppText.bodyBold),
+                    const Icon(
+                      Icons.arrow_drop_down,
+                      size: 16,
+                      color: Palette.inkDim,
+                    ),
+                  ],
+                ),
               ),
-              items: _UserMenuItem.values,
-              itemBuilder: (context, item) {
-                return Text(
-                  _getLabelForItem(context, item),
-                  style: const TextStyle(fontSize: 14),
-                );
-              },
-              dropdownDirection: .left,
-              dropdownWidth: 150,
-              onItemSelected: (item) async {
-                switch (item) {
-                  case .signOut:
-                    {
-                      await ref.read(authControllerProvider.notifier).signOut();
-                    }
-                  default:
-                }
-              },
             )
           : _SignInButton(),
       orElse: () => _SignInButton(),
+    );
+  }
+}
+
+class _UserMenuCard extends ConsumerWidget {
+  const _UserMenuCard({required this.userId});
+
+  final String userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    final location = router.routerDelegate.currentConfiguration.uri.path;
+    final menu = context.t.auth.userMenu;
+    final profileLocation = UserProfileRoute(userId).location;
+
+    void close() => Navigator.of(context).pop();
+
+    return DropdownCard(
+      width: 270,
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          _MenuRow(
+            icon: Icons.person,
+            label: menu.profile,
+            active: location == profileLocation,
+            onTap: () {
+              close();
+              router.push(profileLocation);
+            },
+          ),
+          _MenuRow(icon: Icons.mail, label: menu.inbox, onTap: close),
+          _MenuRow(
+            icon: Icons.settings,
+            label: menu.preferences,
+            onTap: close,
+          ),
+          Container(
+            height: 1,
+            margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+            color: Palette.line,
+          ),
+          _MenuRow(
+            icon: Icons.logout,
+            label: menu.signOut,
+            onTap: () async {
+              close();
+              await ref.read(authControllerProvider.notifier).signOut();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.active = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = active ? Palette.onPrimary : Palette.ink;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(9),
+      hoverColor: Palette.navy3,
+      onTap: onTap,
+      child: Ink(
+        decoration: active
+            ? BoxDecoration(
+                gradient: primaryGradient,
+                borderRadius: BorderRadius.circular(9),
+              )
+            : null,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        child: Row(
+          spacing: 12,
+          children: [
+            Icon(icon, size: 18, color: active ? Palette.onPrimary : Palette.yellow),
+            Text(label, style: AppText.bodyBold.copyWith(color: foreground)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -56,12 +146,10 @@ class _SignInButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton.icon(
       icon: const Icon(Icons.login),
-      label: Text(context.t.shell.mainMenu.signIn),
+      label: Text(context.t.auth.signIn.signIn),
       onPressed: () {
         const SignInRoute().push<void>(context);
       },
     );
   }
 }
-
-enum _UserMenuItem { signOut }
