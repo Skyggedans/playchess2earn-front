@@ -14,7 +14,7 @@ import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
-import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
+import 'package:playchess2earn/src/features/running_games/integration/controllers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';

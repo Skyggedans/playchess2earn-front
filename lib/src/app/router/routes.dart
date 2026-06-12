@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/src/app/router/pages/pages.dart';
-import 'package:playchess2earn/src/features/auth/presentation/pages/email_confirm_page.dart';
-import 'package:playchess2earn/src/features/auth/presentation/pages/signin_page.dart';
-import 'package:playchess2earn/src/features/auth/presentation/pages/signup_page.dart';
-import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
-import 'package:playchess2earn/src/features/home/presentation/dialogs/add_funds_dialog.dart';
-import 'package:playchess2earn/src/features/home/presentation/pages/home_page.dart';
-import 'package:playchess2earn/src/features/home/presentation/widgets/main_scaffold.dart';
+import 'package:playchess2earn/src/features/auth/integration/pages.dart';
+import 'package:playchess2earn/src/features/game/integration/pages.dart';
+import 'package:playchess2earn/src/features/home/integration/pages.dart';
+import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
 part 'routes.g.dart';
 

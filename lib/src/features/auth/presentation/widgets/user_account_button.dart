@@ -11,7 +11,7 @@ class UserAccountButton extends ConsumerWidget {
 
   String _getLabelForItem(BuildContext context, _UserMenuItem item) =>
       switch (item) {
-        .signOut => context.t.home.mainMenu.signOut,
+        .signOut => context.t.shell.mainMenu.signOut,
       };
 
   @override
@@ -56,7 +56,7 @@ class _SignInButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton.icon(
       icon: const Icon(Icons.login),
-      label: Text(context.t.home.mainMenu.signIn),
+      label: Text(context.t.shell.mainMenu.signIn),
       onPressed: () {
         const SignInRoute().push<void>(context);
       },

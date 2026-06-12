@@ -14,27 +14,27 @@ class MainMenu extends ConsumerWidget {
         children: [
           TextButton(
             onPressed: () {},
-            child: Text(context.t.home.mainMenu.play),
+            child: Text(context.t.shell.mainMenu.play),
           ),
           const SizedBox(width: 50),
           TextButton(
             onPressed: () {},
-            child: Text(context.t.home.mainMenu.learn),
+            child: Text(context.t.shell.mainMenu.learn),
           ),
           const SizedBox(width: 50),
           TextButton(
             onPressed: () {},
-            child: Text(context.t.home.mainMenu.watch),
+            child: Text(context.t.shell.mainMenu.watch),
           ),
           const SizedBox(width: 50),
           TextButton(
             onPressed: () {},
-            child: Text(context.t.home.mainMenu.community),
+            child: Text(context.t.shell.mainMenu.community),
           ),
           const SizedBox(width: 50),
           TextButton(
             onPressed: () {},
-            child: Text(context.t.home.mainMenu.more),
+            child: Text(context.t.shell.mainMenu.more),
           ),
         ],
       ),

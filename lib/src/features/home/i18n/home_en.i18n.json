@@ -1,13 +1,4 @@
 {
-  "mainMenu": {
-    "community": "Community",
-    "learn": "Learn",
-    "more": "More",
-    "play": "Play",
-    "signIn": "Sign in",
-    "signOut": "Sign out",
-    "watch": "Watch"
-  },
   "hero": {
     "greeting": "Hi, {nickname}.",
     "callToWin": "Let’s play and win money!",

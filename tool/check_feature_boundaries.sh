@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 #
-# Guard: cross-feature import boundaries.
+# Guard: feature presentation/ is private.
 #
-# A file in features/<X> must NOT import features/<other>/presentation/ directly.
-# Cross-feature widgets/extensions are exposed only through the target feature's
-# integration/ barrel (integration/widgets.dart, integration/extensions.dart),
-# and consumers import that. Non-feature code (app/, core/) is exempt; the
-# domain/application/data layers are not gated — only presentation/.
+# Nothing outside features/<X> — другие фичи, app/ (router, bootstrap), core/ —
+# may import features/<X>/presentation/ directly. Public widgets, pages,
+# dialogs, controllers and extensions are exposed only through the feature's
+# integration/ barrels (widgets.dart, pages.dart, controllers.dart,
+# extensions.dart), and consumers import those. The domain/application/data
+# layers are not gated — only presentation/.
 #
 # NOTE: this is the dependency-free stopgap. The preferred enforcement is an
 # in-IDE custom_lint rule, currently BLOCKED — custom_lint pins analyzer ^8
@@ -32,16 +33,15 @@ while IFS= read -r entry; do
   content="${content#*:}"
 
   importer="$(printf '%s' "$file" | sed -n 's|.*/features/\([a-z0-9_]*\)/.*|\1|p')"
-  if [ -z "$importer" ]; then
-    continue # not inside a feature (app/, core/, …) — allowed
-  fi
-
   target="$(printf '%s' "$content" | sed -n 's|.*features/\([a-z0-9_]*\)/presentation/.*|\1|p')"
+
+  # Only same-feature imports may touch presentation/ (app/, core/ have no
+  # feature of their own and must go through integration/ like everyone else).
   if [ -z "$target" ] || [ "$target" = "$importer" ]; then
     continue
   fi
 
-  echo "✗ [$importer] → [$target]/presentation   $file"
+  echo "✗ [${importer:-app/core}] → [$target]/presentation   $file"
   echo "    ${content#"${content%%[![:space:]]*}"}"
   violations=$((violations + 1))
 done <<< "$matches"
