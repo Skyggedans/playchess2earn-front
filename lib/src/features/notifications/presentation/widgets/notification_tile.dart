@@ -1,43 +1,36 @@
 import 'package:flutter/material.dart' hide Notification;
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
-abstract class NotificationTile extends HookConsumerWidget {
+abstract class NotificationTile extends ConsumerWidget {
   const NotificationTile({
     super.key,
     required this.notification,
-    required this.color,
     this.hasFooter = true,
   });
 
-  factory NotificationTile.create({
-    required Notification notification,
-    required Color color,
-  }) {
+  factory NotificationTile.create({required Notification notification}) {
     return switch (notification.type) {
       .inviteToGame => _InviteToGameNotificationTile(
         notification: notification,
-        color: color,
       ),
       .gameAccepted => _GameAcceptedNotificationTile(
         notification: notification,
-        color: color,
       ),
     };
   }
 
   final Notification notification;
-  final Color color;
   final bool hasFooter;
 
   Widget buildContent(BuildContext context, Notification notification);
@@ -47,72 +40,133 @@ abstract class NotificationTile extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isHovered = useState(false);
-
-    return MouseRegion(
-      onEnter: (event) => isHovered.value = true,
-      onExit: (event) => isHovered.value = false,
+    return Container(
+      margin: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Palette.navy3,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Palette.line),
+      ),
       child: Stack(
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(color: color),
+          Padding(
+            padding: const EdgeInsets.all(14),
             child: Column(
+              crossAxisAlignment: .stretch,
+              spacing: 11,
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: buildContent(context, notification),
-                ),
-                if (hasFooter) ...[
-                  const Divider(),
-                  Padding(
-                    padding: const EdgeInsets.all(10),
+                buildContent(context, notification),
+                if (hasFooter)
+                  Container(
+                    decoration: const BoxDecoration(
+                      border: Border(top: BorderSide(color: Palette.line)),
+                    ),
+                    padding: const EdgeInsets.only(top: 11),
                     child: buildFooter(context, notification),
                   ),
-                ],
               ],
             ),
           ),
-          if (isHovered.value)
-            Positioned(
-              top: 0,
-              right: 0,
-              child: IconButton(
-                icon: const Icon(Icons.close),
-                style: context.theme.iconButtonTheme.style!.copyWith(
-                  iconColor: const WidgetStatePropertyAll(Colors.white),
-                ),
-                onPressed: () {
-                  ref
-                      .read(notificationsControllerProvider.notifier)
-                      .delete(notification);
-
-                  Navigator.of(context).pop();
-                },
-              ),
-            ),
+          Positioned(top: 8, right: 8, child: _CloseButton(notification)),
         ],
       ),
     );
   }
 }
 
+class _CloseButton extends ConsumerWidget {
+  const _CloseButton(this.notification);
+
+  final Notification notification;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        hoverColor: Palette.navy4,
+        onTap: () => ref
+            .read(notificationsControllerProvider.notifier)
+            .delete(notification),
+        child: const SizedBox(
+          width: 22,
+          height: 22,
+          child: Icon(Icons.close, size: 13, color: Palette.inkDim),
+        ),
+      ),
+    );
+  }
+}
+
+class _SenderRow extends StatelessWidget {
+  const _SenderRow({required this.notification, required this.action});
+
+  final Notification notification;
+  final String action;
+
+  @override
+  Widget build(BuildContext context) {
+    final sender = notification.fromUser!;
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 18),
+      child: Row(
+        spacing: 10,
+        children: [
+          TileAvatar(name: sender.nickname, size: 34),
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              crossAxisAlignment: .center,
+              children: [
+                Text(sender.nickname, style: AppText.bodyBold),
+                UserRating(rating: sender.rating ?? 1500),
+                Text(action, style: AppText.body),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GameRow extends StatelessWidget {
+  const _GameRow({required this.notification});
+
+  final Notification notification;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = notification.lobbyGame!;
+
+    return Row(
+      spacing: 7,
+      children: [
+        GameVariantAndTimeLimit(game: game),
+        const Text('·', style: AppText.bodyDim),
+        CoinAmount(amount: formatMoneyNoTrailingZeroes(game.bet), size: 13),
+      ],
+    );
+  }
+}
+
 class _InviteToGameNotificationTile extends NotificationTile {
-  const _InviteToGameNotificationTile({
-    required super.notification,
-    required super.color,
-  });
+  const _InviteToGameNotificationTile({required super.notification});
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
     return Column(
+      crossAxisAlignment: .stretch,
+      spacing: 11,
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            UserTag(user: notification.fromUser!),
-            Text(context.t.notifications.notificationTile.invited),
-          ],
+        _SenderRow(
+          notification: notification,
+          action: context.t.notifications.notificationTile.invited,
         ),
+        if (notification.lobbyGame != null)
+          _GameRow(notification: notification),
       ],
     );
   }
@@ -124,27 +178,20 @@ class _InviteToGameNotificationTile extends NotificationTile {
 }
 
 class _GameAcceptedNotificationTile extends NotificationTile {
-  const _GameAcceptedNotificationTile({
-    required super.notification,
-    required super.color,
-  });
+  const _GameAcceptedNotificationTile({required super.notification});
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
     return Column(
+      crossAxisAlignment: .stretch,
+      spacing: 11,
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            UserTag(user: notification.fromUser!),
-            Text(
-              context.t.notifications.notificationTile.accepted,
-              style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
-            ),
-          ],
+        _SenderRow(
+          notification: notification,
+          action: context.t.notifications.notificationTile.accepted,
         ),
-        const Spacer8(),
-        Row(children: [GameTag(game: notification.lobbyGame!)]),
+        if (notification.lobbyGame != null)
+          _GameRow(notification: notification),
       ],
     );
   }
@@ -166,12 +213,13 @@ class _NotificationFooter extends ConsumerWidget {
       children: [
         Text(
           '${DateFormat.E().format(notification.createdAt)} ${DateFormat.Hm().format(notification.createdAt)}',
-          style: context.bodyMediumTextStyle!.copyWith(color: Colors.grey),
+          style: AppText.caption,
         ),
         const Spacer(),
-        TextButton.icon(
-          icon: Icon(Icons.check, color: context.appColors.okColor),
-          label: Text(context.t.common.accept),
+        _FooterAction(
+          icon: Icons.check,
+          label: context.t.common.accept,
+          color: Palette.green,
           onPressed: () async {
             await ref
                 .read(notificationsControllerProvider.notifier)
@@ -186,18 +234,42 @@ class _NotificationFooter extends ConsumerWidget {
             }
           },
         ),
-        TextButton.icon(
-          icon: Icon(Icons.close, color: context.colorSchemeError),
-          label: Text(context.t.common.decline),
-          onPressed: () {
-            ref
-                .read(notificationsControllerProvider.notifier)
-                .decline(notification);
-
-            Navigator.of(context).pop();
-          },
+        _FooterAction(
+          icon: Icons.close,
+          label: context.t.common.decline,
+          color: Palette.red,
+          onPressed: () => ref
+              .read(notificationsControllerProvider.notifier)
+              .decline(notification),
         ),
       ],
+    );
+  }
+}
+
+class _FooterAction extends StatelessWidget {
+  const _FooterAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      style: TextButton.styleFrom(
+        foregroundColor: color,
+        textStyle: AppText.actionStrong,
+      ),
+      icon: Icon(icon, size: 16, color: color),
+      label: Text(label),
+      onPressed: onPressed,
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 
+/// Rating pill: gold figure on a translucent gold stadium.
 class UserRating extends StatelessWidget {
   const UserRating({super.key, required this.rating});
 
@@ -10,17 +10,12 @@ class UserRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: ShapeDecoration(
-        color: context.appColors.primarySwatch.shade800,
-        shape: const StadiumBorder(),
+      decoration: const ShapeDecoration(
+        color: Palette.yellowFill16,
+        shape: StadiumBorder(),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Text(
-        rating.toString(),
-        style: context.labelSmallTextStyle!.copyWith(
-          color: context.backgroundColor,
-        ),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+      child: Text(rating.toString(), style: AppText.pill),
     );
   }
 }

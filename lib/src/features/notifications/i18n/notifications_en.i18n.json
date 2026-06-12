@@ -1,7 +1,7 @@
 {
   "notificationsCard": {
     "clearAll": "Clear all",
-    "empty": "No notifications yet",
+    "empty": "You're all caught up",
     "title": "Notifications"
   },
   "notificationTile": {
