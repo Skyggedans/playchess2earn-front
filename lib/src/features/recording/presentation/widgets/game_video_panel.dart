@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
@@ -11,7 +10,8 @@ import 'package:livekit_client/livekit_client.dart'
     as livekit
     show ConnectionState;
 import 'package:playchess2earn/app_config.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
@@ -29,7 +29,7 @@ class GameVideoPanel extends ConsumerWidget {
     return gameStateAsync.maybeWhen(
       data: (gameState) {
         if (gameState.lobbyGame?.recordable != true) {
-          return const SizedBox.shrink();
+          return const _NoRecordingPanel();
         }
 
         return _LiveGameVideoPanel(
@@ -71,6 +71,7 @@ class _LiveGameVideoPanel extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.t.recording.videoPanel;
     final room = useMemoized(Room.new);
     final connectScheduled = useRef(false);
     final isConnecting = useState(false);
@@ -92,29 +93,30 @@ class _LiveGameVideoPanel extends HookConsumerWidget {
         return;
       }
 
-      final deniedDevices = <String>[];
+      var cameraDenied = false;
+      var microphoneDenied = false;
 
       try {
         await localParticipant.setCameraEnabled(true);
       } catch (_) {
-        deniedDevices.add('camera');
+        cameraDenied = true;
       }
 
       try {
         await localParticipant.setMicrophoneEnabled(true);
       } catch (_) {
-        deniedDevices.add('microphone');
+        microphoneDenied = true;
       }
 
-      if (deniedDevices.isEmpty || !context.mounted) {
+      if (!(cameraDenied || microphoneDenied) || !context.mounted) {
         return;
       }
 
-      connectionError.value = switch (deniedDevices.length) {
-        1 =>
-          '${_capitalize(deniedDevices.first)} permission is required for recording',
-        _ => 'Camera and microphone permissions are required for recording',
-      };
+      connectionError.value = cameraDenied && microphoneDenied
+          ? l10n.bothPermissions
+          : cameraDenied
+          ? l10n.cameraPermission
+          : l10n.microphonePermission;
     }
 
     Future<void> doConnect() async {
@@ -124,7 +126,7 @@ class _LiveGameVideoPanel extends HookConsumerWidget {
       }
 
       if (AppConfig.livekiturl.isEmpty) {
-        connectionError.value = 'LiveKit URL is not configured';
+        connectionError.value = l10n.livekitNotConfigured;
 
         return;
       }
@@ -142,7 +144,7 @@ class _LiveGameVideoPanel extends HookConsumerWidget {
         }
       } catch (_) {
         if (context.mounted) {
-          connectionError.value = 'Recording stream is unavailable';
+          connectionError.value = l10n.streamUnavailable;
         }
       } finally {
         if (context.mounted) {
@@ -166,15 +168,15 @@ class _LiveGameVideoPanel extends HookConsumerWidget {
       isConnecting: isConnecting.value,
       onVisibilityChanged: (visible) => showVideo.value = visible,
       showVideo: showVideo.value,
-      white: _PlayerCameraTile(
+      white: _CameraTile(
         participant: _participantFor(room, state.whitePlayerNickname),
         nickname: state.whitePlayerNickname ?? '',
-        showVideo: showVideo.value,
+        isConnecting: isConnecting.value,
       ),
-      black: _PlayerCameraTile(
+      black: _CameraTile(
         participant: _participantFor(room, state.blackPlayerNickname),
         nickname: state.blackPlayerNickname ?? '',
-        showVideo: showVideo.value,
+        isConnecting: isConnecting.value,
       ),
     );
   }
@@ -194,9 +196,6 @@ Future<void> _disposeRoom(Room room) async {
     // Disposing a partially disconnected room is best-effort cleanup.
   }
 }
-
-String _capitalize(String value) =>
-    value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);
 
 Participant? _participantFor(Room room, String? nickname) {
   if (nickname == null) {
@@ -261,11 +260,13 @@ class _LoadingVideoPanel extends StatelessWidget {
   Widget build(BuildContext context) => const _VideoPanelLayout(
     isConnecting: true,
     showVideo: true,
-    white: _PlayerCameraTile(nickname: '', showVideo: true),
-    black: _PlayerCameraTile(nickname: '', showVideo: true),
+    white: _CameraTile(nickname: '', isConnecting: true),
+    black: _CameraTile(nickname: '', isConnecting: true),
   );
 }
 
+/// The design's video card: a REC chip with a Show/Hide segment on top, then
+/// either the two camera tiles or the "video hidden" explainer.
 class _VideoPanelLayout extends StatelessWidget {
   const _VideoPanelLayout({
     required this.white,
@@ -285,98 +286,245 @@ class _VideoPanelLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: context.appColors.backgroundSwatch.shade600,
-      child: SizedBox(
-        height: 194,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 11, 12, 10),
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Expanded(child: white),
-                    const SizedBox(width: 11),
-                    Expanded(child: black),
-                  ],
+    return Container(
+      clipBehavior: .antiAlias,
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        border: Border.all(color: Palette.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              spacing: 8,
+              children: [
+                const _RecModeChip(),
+                _ShowHideSegment(
+                  showVideo: showVideo,
+                  onChanged: onVisibilityChanged,
                 ),
+              ],
+            ),
+          ),
+          if (connectionError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+              child: Text(
+                connectionError!,
+                style: AppText.caption.copyWith(color: Palette.red),
               ),
-              const SizedBox(height: 12),
-              Row(
+            ),
+          if (showVideo)
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                spacing: 8,
                 children: [
-                  Expanded(
-                    child: Text(
-                      connectionError ??
-                          (isConnecting
-                              ? 'Connecting to player media...'
-                              : 'The game video and audio will be available for viewing.'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.bodySmallTextStyle!.copyWith(
-                        color: Colors.grey,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _VisibilitySelector(
-                    enabled: onVisibilityChanged != null,
-                    showVideo: showVideo,
-                    onChanged: onVisibilityChanged,
-                  ),
+                  Expanded(child: white),
+                  Expanded(child: black),
                 ],
               ),
-            ],
-          ),
-        ),
+            )
+          else
+            const _VideoHidden(),
+        ],
       ),
     );
   }
 }
 
-class _VisibilitySelector extends StatelessWidget {
-  const _VisibilitySelector({
-    required this.enabled,
-    required this.showVideo,
-    this.onChanged,
-  });
+/// `recmode` — the recording status chip: REC lead, captured channels, state.
+///
+/// When [on] is false the chip switches to its muted "off" variant — a plain
+/// outline, no pulsing dot, and struck-through channel icons.
+class _RecModeChip extends StatelessWidget {
+  const _RecModeChip({this.on = true});
 
-  final bool enabled;
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.recording.videoPanel;
+    final channelColor = on ? Palette.green : Palette.inkFaint;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: on ? Palette.green.withValues(alpha: 0.07) : Colors.transparent,
+        border: Border.all(
+          color: on ? Palette.green.withValues(alpha: 0.32) : Palette.line,
+        ),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        spacing: 8,
+        children: [
+          if (on)
+            Container(
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: Palette.red,
+                shape: .circle,
+              ),
+            ),
+          Text(
+            l10n.rec,
+            style: AppText.label.copyWith(
+              fontSize: 10,
+              letterSpacing: 1.2,
+              color: on ? Palette.red : Palette.inkFaint,
+            ),
+          ),
+          const Spacer(),
+          Icon(
+            on
+                ? Icons.desktop_windows_outlined
+                : Icons.desktop_access_disabled_outlined,
+            size: 14,
+            color: channelColor,
+          ),
+          Icon(
+            on ? Icons.mic_none_outlined : Icons.mic_off_outlined,
+            size: 14,
+            color: channelColor,
+          ),
+          Icon(
+            on ? Icons.videocam_outlined : Icons.videocam_off_outlined,
+            size: 14,
+            color: channelColor,
+          ),
+          const Spacer(),
+          Text(
+            on ? l10n.on : l10n.off,
+            style: AppText.label.copyWith(
+              fontSize: 10.5,
+              letterSpacing: 0,
+              color: channelColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown in place of the camera tiles when the game isn't recordable: the
+/// "off" recording chip and a short note that nothing is being captured.
+class _NoRecordingPanel extends StatelessWidget {
+  const _NoRecordingPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.recording.videoPanel;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        border: Border.all(color: Palette.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(10, 10, 10, 0),
+            child: _RecModeChip(on: false),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: .start,
+              spacing: 11,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Palette.navy1,
+                    border: Border.all(color: Palette.line),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: const Icon(
+                    Icons.videocam_off_outlined,
+                    size: 18,
+                    color: Palette.inkDim,
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    spacing: 3,
+                    children: [
+                      Text(l10n.offTitle, style: AppText.captionStrong),
+                      Text(
+                        l10n.offDesc,
+                        style: AppText.statusLabel.copyWith(
+                          color: Palette.inkDim,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `seg` — the gold Show/Hide segmented switch.
+class _ShowHideSegment extends StatelessWidget {
+  const _ShowHideSegment({required this.showVideo, this.onChanged});
+
   final ValueChanged<bool>? onChanged;
   final bool showVideo;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: context.appColors.backgroundSwatch.shade800,
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: Row(
-      mainAxisSize: .min,
-      children: [
-        _VisibilityButton(
-          icon: Icons.visibility_outlined,
-          label: 'Show',
-          selected: showVideo,
-          onTap: enabled ? () => onChanged?.call(true) : null,
-        ),
-        const SizedBox(width: 4),
-        _VisibilityButton(
-          icon: Icons.visibility_off_outlined,
-          label: 'Hide',
-          selected: !showVideo,
-          onTap: enabled ? () => onChanged?.call(false) : null,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = context.t.recording.videoPanel;
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Palette.navy1,
+        border: Border.all(color: Palette.line),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _SegmentButton(
+              icon: Icons.visibility_outlined,
+              label: l10n.show,
+              selected: showVideo,
+              onTap: onChanged == null ? null : () => onChanged!(true),
+            ),
+          ),
+          Expanded(
+            child: _SegmentButton(
+              icon: Icons.visibility_off_outlined,
+              label: l10n.hide,
+              selected: !showVideo,
+              onTap: onChanged == null ? null : () => onChanged!(false),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _VisibilityButton extends StatelessWidget {
-  const _VisibilityButton({
+class _SegmentButton extends StatelessWidget {
+  const _SegmentButton({
     required this.icon,
     required this.label,
     required this.selected,
@@ -389,52 +537,108 @@ class _VisibilityButton extends StatelessWidget {
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: selected
-        ? context.appColors.primarySwatch.shade700
-        : Colors.transparent,
-    borderRadius: BorderRadius.circular(4),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(4),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: selected
-                  ? context.appColors.backgroundSwatch
-                  : Colors.grey,
-              size: 16,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: context.bodySmallTextStyle!.copyWith(
-                color: selected
-                    ? context.appColors.backgroundSwatch
-                    : Colors.grey,
-                fontSize: 11,
+  Widget build(BuildContext context) {
+    final foreground = selected ? Palette.onPrimary : Palette.inkDim;
+
+    return Material(
+      color: selected ? Palette.yellow : Colors.transparent,
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            mainAxisAlignment: .center,
+            spacing: 6,
+            children: [
+              Icon(icon, size: 14, color: foreground),
+              Text(
+                label,
+                style: AppText.status.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: foreground,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-class _PlayerCameraTile extends StatelessWidget {
-  const _PlayerCameraTile({
+/// `video-hidden` — shown instead of the tiles when the viewer mutes them.
+class _VideoHidden extends StatelessWidget {
+  const _VideoHidden();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.recording.videoPanel;
+
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: .start,
+        spacing: 11,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Palette.navy1,
+              border: Border.all(color: Palette.line),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: const Icon(
+              Icons.visibility_off_outlined,
+              size: 18,
+              color: Palette.inkDim,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: .start,
+              spacing: 3,
+              children: [
+                Text(l10n.hiddenTitle, style: AppText.captionStrong),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: '${l10n.hiddenDesc}\n'),
+                      TextSpan(
+                        text: l10n.hiddenRecOn,
+                        style: const TextStyle(color: Palette.ink),
+                      ),
+                    ],
+                  ),
+                  style: AppText.statusLabel.copyWith(
+                    color: Palette.inkDim,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `vid` — one camera feed: video with a name badge and a mic indicator, or
+/// the "hid video & sound" / waiting fallbacks.
+class _CameraTile extends StatelessWidget {
+  const _CameraTile({
     required this.nickname,
-    required this.showVideo,
+    required this.isConnecting,
     this.participant,
   });
 
+  final bool isConnecting;
   final String nickname;
   final Participant? participant;
-  final bool showVideo;
 
   VideoTrack? get _track =>
       participant?.videoTrackPublications
@@ -443,41 +647,204 @@ class _PlayerCameraTile extends StatelessWidget {
               ?.track
           as VideoTrack?;
 
+  bool get _micMuted =>
+      participant?.audioTrackPublications.none(
+        (publication) => !publication.muted,
+      ) ??
+      true;
+
   @override
   Widget build(BuildContext context) {
     final track = _track;
+    final hasVideo = track != null && !track.muted;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
-      child: ColoredBox(
-        color: context.appColors.backgroundSwatch.shade800,
+    return AspectRatio(
+      aspectRatio: 16 / 11,
+      child: Container(
+        clipBehavior: .antiAlias,
+        decoration: BoxDecoration(
+          color: Palette.navyVideoTile,
+          border: Border.all(color: Palette.lineStrong),
+          borderRadius: BorderRadius.circular(10),
+        ),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (showVideo && track != null && !track.muted)
+            _SilhouetteBackdrop(nickname: nickname),
+            if (hasVideo)
               VideoTrackRenderer(track)
-            else
-              Icon(
-                showVideo
-                    ? Icons.videocam_off_outlined
-                    : Icons.visibility_off_outlined,
-                color: Colors.grey,
-                size: 26,
-              ),
-            if (nickname.isNotEmpty)
-              Positioned(
-                top: 10,
-                left: 12,
-                child: Text(
-                  nickname,
-                  style: context.labelSmallTextStyle!.copyWith(
-                    color: Colors.white,
-                    shadows: const [Shadow(blurRadius: 3)],
+            else if (!isConnecting && participant != null)
+              _HiddenOverlay(nickname: nickname),
+            if (!hasVideo && (isConnecting || participant == null))
+              const Positioned(
+                right: 7,
+                bottom: 7,
+                child: SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Palette.inkDim,
                   ),
                 ),
               ),
+            if (nickname.isNotEmpty)
+              Positioned(
+                left: 7,
+                top: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Palette.overlayBadge,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    nickname,
+                    style: AppText.pill.copyWith(
+                      fontSize: 10.5,
+                      color: Palette.ink,
+                    ),
+                  ),
+                ),
+              ),
+            Positioned(
+              left: 7,
+              bottom: 7,
+              child: Container(
+                width: 24,
+                height: 24,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Palette.overlayBadge,
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: Icon(
+                  _micMuted ? Icons.mic_off_outlined : Icons.mic_none_outlined,
+                  size: 14,
+                  color: Palette.ink,
+                ),
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The tile's resting state: a radial gradient tinted per player with a
+/// person silhouette — the video feed renders on top of it once available.
+class _SilhouetteBackdrop extends StatelessWidget {
+  const _SilhouetteBackdrop({required this.nickname});
+
+  final String nickname;
+
+  double get _hue {
+    if (nickname.isEmpty) {
+      return 222;
+    }
+
+    var hash = 0;
+
+    for (final unit in nickname.codeUnits) {
+      hash = (hash * 31 + unit) & 0x7fffffff;
+    }
+
+    return (hash % 360).toDouble();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hue = _hue;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: const Alignment(0, -0.64),
+          radius: 1.1,
+          colors: [
+            HSLColor.fromAHSL(1, hue, 0.35, 0.40).toColor(),
+            HSLColor.fromAHSL(1, hue, 0.30, 0.14).toColor(),
+          ],
+          stops: const [0, 0.7],
+        ),
+      ),
+      child: CustomPaint(painter: _SilhouettePainter()),
+    );
+  }
+}
+
+class _SilhouettePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Palette.ink.withValues(alpha: 0.16);
+    final unit = size.height / 70;
+    final centerX = size.width / 2;
+
+    // Head.
+    canvas.drawCircle(Offset(centerX, 34 * unit), 13 * unit, paint);
+
+    // Shoulders: a half-disc rising from the bottom edge.
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(centerX, 70 * unit), radius: 22 * unit),
+      3.14159,
+      3.14159,
+      true,
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SilhouettePainter oldDelegate) => false;
+}
+
+/// `vid-off` — the participant disabled their camera.
+class _HiddenOverlay extends StatelessWidget {
+  const _HiddenOverlay({required this.nickname});
+
+  final String nickname;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.recording.videoPanel;
+
+    return ColoredBox(
+      color: Palette.overlayScrim,
+      child: Column(
+        mainAxisAlignment: .center,
+        spacing: 4,
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Palette.yellowFill08,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.visibility_off_outlined,
+              size: 15,
+              color: Palette.inkDim,
+            ),
+          ),
+          Text(
+            l10n.hidVideo(nickname: nickname),
+            textAlign: .center,
+            style: AppText.label.copyWith(fontSize: 10, letterSpacing: 0),
+          ),
+          Text(
+            l10n.cantSeeYou,
+            textAlign: .center,
+            style: AppText.statusLabel.copyWith(
+              fontSize: 9,
+              color: Palette.inkFaint,
+            ),
+          ),
+        ],
       ),
     );
   }

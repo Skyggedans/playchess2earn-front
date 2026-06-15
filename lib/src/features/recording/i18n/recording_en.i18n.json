@@ -1,0 +1,23 @@
+{
+  "videoPanel": {
+    "bothPermissions": "Camera and microphone permissions are required for recording",
+    "cameraPermission": "Camera permission is required for recording",
+    "cantSeeYou": "Can't see or hear you",
+    "connecting": "Connecting to player media…",
+    "hiddenDesc": "You muted both feeds on your screen only.",
+    "hiddenRecOn": "Recording & sharing keep running — your opponent still sees and hears you.",
+    "hiddenTitle": "Video hidden for you",
+    "hide": "Hide",
+    "hidVideo": "{nickname} hid video & sound",
+    "livekitNotConfigured": "LiveKit URL is not configured",
+    "microphonePermission": "Microphone permission is required for recording",
+    "off": "Off",
+    "offDesc": "This game isn't being recorded — no screen, camera or microphone is captured.",
+    "offTitle": "Recording is off this game",
+    "on": "On",
+    "rec": "REC",
+    "show": "Show",
+    "streamUnavailable": "Recording stream is unavailable",
+    "waitingForOpponent": "Waiting for opponent"
+  }
+}
