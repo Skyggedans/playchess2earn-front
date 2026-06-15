@@ -13,6 +13,7 @@ generated_*.*
 Generated*.*
 devtools_options.yaml
 .certs/
+design/
 
 # IntelliJ related
 *.iml

@@ -64,7 +64,6 @@ class _Bar extends StatelessWidget {
     final wide = MediaQuery.of(context).size.width >= 1100;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(8, 8, 8, 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         gradient: const LinearGradient(

@@ -77,6 +77,11 @@
   "rematch": "Rematch",
   "rematchOfferSent": "Rematch offer sent",
   "rematchOffered": "Your opponent wants to play a new game with you",
+  "result": {
+    "gameOver": "Game over",
+    "youLost": "You lost",
+    "youWon": "You won!"
+  },
   "sideIsVictorious(context = SideContext)": {
     "white": "White is victorious",
     "black": "Black is victorious"
