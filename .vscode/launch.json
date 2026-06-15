@@ -50,6 +50,7 @@
             "type": "dart",
             "program": "lib/main.dart",
             "preLaunchTask": "Prepare LAN HTTPS debug",
+            "postDebugTask": "Stop LAN HTTPS backend proxies",
             "toolArgs": [
                 "--dart-define-from-file=config.json",
                 "--dart-define=baseUrl=https://${config:playchess2earn.lanHost}:8443",

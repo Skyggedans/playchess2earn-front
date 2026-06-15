@@ -82,6 +82,16 @@
                 "reveal": "silent",
                 "panel": "dedicated"
             }
+        },
+        {
+            "label": "Stop LAN HTTPS backend proxies",
+            "type": "shell",
+            "command": "nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/lan_https_proxy_error.log\" -c tool/lan_https_proxy.conf -s stop || true",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated"
+            }
         }
     ]
 }
