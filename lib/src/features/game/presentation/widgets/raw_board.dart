@@ -7,8 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+
+/// Outer radius of the board frame. The board is inset by [boardBorderWidth]
+/// on every side so it still fits exactly within its allotted square.
+const double boardBorderWidth = 2.0;
+const double boardCornerRadius = 14.0;
 
 class RawBoard extends HookConsumerWidget {
   const RawBoard({
@@ -115,51 +121,72 @@ class RawBoard extends HookConsumerWidget {
         final sideToMove = _getSideToMove(gameState);
         final lastMove = _getLastMove(gameState);
         final validMoves = _getValidMoves(gameState);
+        final size = min(constraints.maxHeight, constraints.maxWidth);
+        final innerRadius = BorderRadius.circular(
+          boardCornerRadius - boardBorderWidth,
+        );
 
         return Stack(
           children: [
-            cg.Chessboard(
-              size: min(constraints.maxHeight, constraints.maxWidth),
-              settings: cg.ChessboardSettings(enableCoordinates: !isPreview),
-              orientation: orientation,
-              fen: gameState.fen!,
-              lastMove: lastMove,
-              game: cg.GameData(
-                playerSide: playerSide,
-                sideToMove: sideToMove,
-                validMoves: validMoves,
-                promotionMove: promotionMove.value,
-                isCheck: gameState.inCheck ? true : null,
-                premovable: (
-                  premove: premove.value,
-                  onSetPremove: (move) =>
-                      premove.value = move as dc.NormalMove?,
+            Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: Palette.yellow,
+                  width: boardBorderWidth,
                 ),
-                onMove: (move, {viaDragAndDrop}) {
-                  if (move is! dc.NormalMove) return;
-                  if (_isPromotionMove(move, sideToMove)) {
-                    promotionMove.value = move;
-                  } else {
-                    onMove?.call(
-                      move.from.name,
-                      move.to.name,
-                      move.uci,
-                      isDrop: viaDragAndDrop,
-                    );
-                  }
-                },
-                onPromotionSelection: (role) {
-                  final pending = promotionMove.value;
-                  promotionMove.value = null;
-                  if (pending == null || role == null) return;
-                  final fullMove = pending.withPromotion(role);
-                  onMove?.call(
-                    pending.from.name,
-                    pending.to.name,
-                    fullMove.uci,
-                    promotion: _getPromotionPiece(role, gameState),
-                  );
-                },
+                borderRadius: BorderRadius.circular(boardCornerRadius),
+              ),
+              child: ClipRRect(
+                borderRadius: innerRadius,
+                child: cg.Chessboard(
+                  size: size - boardBorderWidth * 2,
+                  settings: cg.ChessboardSettings(
+                    enableCoordinates: !isPreview,
+                    borderRadius: innerRadius,
+                  ),
+                  orientation: orientation,
+                  fen: gameState.fen!,
+                  lastMove: lastMove,
+                  game: cg.GameData(
+                    playerSide: playerSide,
+                    sideToMove: sideToMove,
+                    validMoves: validMoves,
+                    promotionMove: promotionMove.value,
+                    isCheck: gameState.inCheck ? true : null,
+                    premovable: (
+                      premove: premove.value,
+                      onSetPremove: (move) =>
+                          premove.value = move as dc.NormalMove?,
+                    ),
+                    onMove: (move, {viaDragAndDrop}) {
+                      if (move is! dc.NormalMove) return;
+                      if (_isPromotionMove(move, sideToMove)) {
+                        promotionMove.value = move;
+                      } else {
+                        onMove?.call(
+                          move.from.name,
+                          move.to.name,
+                          move.uci,
+                          isDrop: viaDragAndDrop,
+                        );
+                      }
+                    },
+                    onPromotionSelection: (role) {
+                      final pending = promotionMove.value;
+                      promotionMove.value = null;
+                      if (pending == null || role == null) return;
+                      final fullMove = pending.withPromotion(role);
+                      onMove?.call(
+                        pending.from.name,
+                        pending.to.name,
+                        fullMove.uci,
+                        promotion: _getPromotionPiece(role, gameState),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
             Positioned(

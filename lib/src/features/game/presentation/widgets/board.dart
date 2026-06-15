@@ -1,6 +1,7 @@
 import 'package:chessground/chessground.dart' as cg;
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/evaluation_bar.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/raw_board.dart';
@@ -63,10 +64,31 @@ class Board extends HookConsumerWidget {
                     height: constraints.maxWidth - 30,
                   ),
                   const SizedBox(width: 8),
-                  cg.Chessboard.fixed(
-                    size: constraints.maxWidth - 30,
-                    orientation: .white,
-                    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',
+                  Container(
+                    width: constraints.maxWidth - 30,
+                    height: constraints.maxWidth - 30,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: Palette.yellow,
+                        width: boardBorderWidth,
+                      ),
+                      borderRadius: BorderRadius.circular(boardCornerRadius),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        boardCornerRadius - boardBorderWidth,
+                      ),
+                      child: cg.Chessboard.fixed(
+                        size: constraints.maxWidth - 30 - boardBorderWidth * 2,
+                        settings: cg.ChessboardSettings(
+                          borderRadius: BorderRadius.circular(
+                            boardCornerRadius - boardBorderWidth,
+                          ),
+                        ),
+                        orientation: .white,
+                        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',
+                      ),
+                    ),
                   ),
                 ],
               ),
