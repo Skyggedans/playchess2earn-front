@@ -18,7 +18,7 @@ class UserTag extends StatelessWidget {
     return Row(
       spacing: 6,
       children: [
-        const UserAvatar(),
+        UserAvatar(avatarUrl: user.avatarUrl),
         Text(
           user.nickname,
           style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
