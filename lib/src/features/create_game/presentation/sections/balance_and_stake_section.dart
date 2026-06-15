@@ -175,8 +175,11 @@ class _StakeInput extends StatelessWidget {
               cursorColor: Palette.yellow,
               decoration: const InputDecoration(
                 isDense: true,
+                filled: false,
                 contentPadding: EdgeInsets.zero,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
               ),
             ),
           ),

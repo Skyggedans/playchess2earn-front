@@ -31,29 +31,32 @@ class FairPlaySection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 9),
-        Row(
-          children: [
-            Expanded(
-              flex: 1,
-              child: _FpOption(
-                name: 'Off',
-                sub: 'No recording',
-                selected: !recordable,
-                onTap: () => onGameUpdated(game.copyWith(recordable: false)),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: .stretch,
+            children: [
+              Expanded(
+                flex: 10,
+                child: _FpOption(
+                  name: 'Off',
+                  sub: 'No\nrecording',
+                  selected: !recordable,
+                  onTap: () => onGameUpdated(game.copyWith(recordable: false)),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 17,
-              child: _FpOption(
-                name: 'Full',
-                sub: 'Cam · screen · mic',
-                recBadge: true,
-                selected: recordable,
-                onTap: () => onGameUpdated(game.copyWith(recordable: true)),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 17,
+                child: _FpOption(
+                  name: 'Full',
+                  sub: 'Cam · screen · mic',
+                  recBadge: true,
+                  selected: recordable,
+                  onTap: () => onGameUpdated(game.copyWith(recordable: true)),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         if (recordable) ...[
           const SizedBox(height: 10),
@@ -120,6 +123,7 @@ class _FpOption extends StatelessWidget {
             Expanded(
               child: Text(
                 sub,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.captionFaint,
               ),

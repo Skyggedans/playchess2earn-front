@@ -82,78 +82,77 @@ class TimeControlSection extends StatelessWidget {
               Expanded(
                 child: GestureDetector(
                   onTap: () => _setLimited(true),
-                  child: Opacity(
-                    opacity: _timed ? 1 : .45,
-                    child: Container(
-                      padding: const EdgeInsets.all(11),
-                      decoration: BoxDecoration(
-                        color: Palette.navy3,
-                        borderRadius: AppRadii.brMd,
-                        border: Border.all(color: Palette.line),
+                  child: Container(
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: _timed ? Palette.yellowFill12 : Palette.navy3,
+                      borderRadius: AppRadii.brMd,
+                      border: Border.all(
+                        color: _timed ? Palette.yellow : Palette.line,
+                        width: 1.5,
                       ),
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        mainAxisSize: .min,
-                        children: [
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            alignment: WrapAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisSize: .min,
-                                children: [
-                                  _TimeField(
-                                    value: _base,
-                                    unit: context.t.home.cg.minUnit,
-                                    onMinus: () =>
-                                        _setBase(_base > 1 ? _base - 1 : _base),
-                                    onPlus: () => _setBase(
-                                      _base < 180 ? _base + 1 : _base,
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                    ),
-                                    child: Text(
-                                      '+',
-                                      style: AppText.captionFaint.copyWith(
-                                        fontSize: 20,
-                                      ),
-                                    ),
-                                  ),
-                                  _TimeField(
-                                    value: _inc,
-                                    unit: context.t.home.cg.secUnit,
-                                    onMinus: () =>
-                                        _setInc(_inc > 0 ? _inc - 1 : _inc),
-                                    onPlus: () =>
-                                        _setInc(_inc < 60 ? _inc + 1 : _inc),
-                                  ),
-                                ],
-                              ),
-                              _SpeedBadge(speed: speed, timed: _timed),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 7,
-                            runSpacing: 7,
-                            children: [
-                              for (final p in _popularTimes)
-                                _PopularChip(
-                                  base: p.$1,
-                                  inc: p.$2,
-                                  selected:
-                                      _timed && _base == p.$1 && _inc == p.$2,
-                                  onTap: () => _setPreset(p.$1, p.$2),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      mainAxisSize: .min,
+                      children: [
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          alignment: WrapAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisSize: .min,
+                              children: [
+                                _TimeField(
+                                  value: _base,
+                                  unit: context.t.home.cg.minUnit,
+                                  onMinus: () =>
+                                      _setBase(_base > 1 ? _base - 1 : _base),
+                                  onPlus: () =>
+                                      _setBase(_base < 180 ? _base + 1 : _base),
                                 ),
-                            ],
-                          ),
-                        ],
-                      ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                  ),
+                                  child: Text(
+                                    '+',
+                                    style: AppText.captionFaint.copyWith(
+                                      fontSize: 20,
+                                    ),
+                                  ),
+                                ),
+                                _TimeField(
+                                  value: _inc,
+                                  unit: context.t.home.cg.secUnit,
+                                  onMinus: () =>
+                                      _setInc(_inc > 0 ? _inc - 1 : _inc),
+                                  onPlus: () =>
+                                      _setInc(_inc < 60 ? _inc + 1 : _inc),
+                                ),
+                              ],
+                            ),
+                            _SpeedBadge(speed: speed, timed: _timed),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 7,
+                          runSpacing: 7,
+                          children: [
+                            for (final p in _popularTimes)
+                              _PopularChip(
+                                base: p.$1,
+                                inc: p.$2,
+                                selected:
+                                    _timed && _base == p.$1 && _inc == p.$2,
+                                onTap: () => _setPreset(p.$1, p.$2),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
