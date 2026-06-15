@@ -4,8 +4,8 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:linear_timer/linear_timer.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
@@ -27,8 +27,13 @@ class GameHistoryCard extends HookConsumerWidget {
     // Just for keeping it alive
     ref.watch(bishopNavigatorProvider(gameId));
 
-    return Card(
-      color: context.appColors.backgroundSwatch.shade700,
+    return Container(
+      clipBehavior: .antiAlias,
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        border: Border.all(color: Palette.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: gameStateAsync.maybeWhen(
         data: (gameState) {
           final isBottomBarVisible = !const <GameStatus>[
@@ -42,73 +47,35 @@ class GameHistoryCard extends HookConsumerWidget {
           return Column(
             crossAxisAlignment: .stretch,
             children: [
-              Row(
-                mainAxisSize: .max,
-                children: [
-                  IconButton(icon: const Icon(Icons.cached), onPressed: () {}),
-                  const Spacer(),
-                  PagerBar(
-                    onFirst: () => ref
-                        .read(gameHistoryControllerProvider(gameId).notifier)
-                        .first(),
-                    onPrevious: () => ref
-                        .read(gameHistoryControllerProvider(gameId).notifier)
-                        .previous(),
-                    onNext: () => ref
-                        .read(gameHistoryControllerProvider(gameId).notifier)
-                        .next(),
-                    onLast: () => ref
-                        .read(gameHistoryControllerProvider(gameId).notifier)
-                        .last(),
-                  ),
-                ],
-              ),
-              const Divider(),
+              _MoveNav(gameId: gameId),
               Container(
                 constraints: const BoxConstraints(
                   minHeight: 70,
                   maxHeight: 226,
                 ),
-                decoration: BoxDecoration(
-                  color: context.appColors.backgroundSwatch.shade800,
-                  borderRadius: !isBottomBarVisible
-                      ? const BorderRadius.only(
-                          bottomLeft: Radius.circular(4),
-                          bottomRight: Radius.circular(4),
-                        )
-                      : null,
-                ),
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: gameState.lastMove == null && gameState.ownSide != null
                     ? _Greeting(gameState: gameState)
                     : SingleChildScrollView(
                         child: Column(
                           crossAxisAlignment: .stretch,
-                          spacing: 10,
                           children: [
-                            Wrap(
-                              crossAxisAlignment: .start,
-                              runSpacing: 8,
-                              runAlignment: .start,
-                              spacing: 8,
-                              children: gameState.history
-                                  .slices(2)
-                                  .mapIndexed(
-                                    (index, moves) => _MovePair(
-                                      index: index,
-                                      gameId: gameId,
-                                      movePair: moves,
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
+                            ...gameState.history
+                                .slices(2)
+                                .mapIndexed(
+                                  (index, moves) => _MoveRow(
+                                    index: index,
+                                    gameId: gameId,
+                                    movePair: moves,
+                                  ),
+                                ),
                             _GameStatus(gameState: gameState),
                           ],
                         ),
                       ),
               ),
               if (isBottomBarVisible && !gameState.isSpectator) ...[
-                const Divider(),
+                Container(height: 1, color: Palette.line),
                 _GameControls(gameId: gameId),
               ],
             ],
@@ -123,9 +90,67 @@ class GameHistoryCard extends HookConsumerWidget {
   }
 }
 
-class _MovePair extends ConsumerWidget {
-  const _MovePair({
-    // ignore: unused_element
+/// `move-nav` — the flip button and the first/prev/next/last pager.
+class _MoveNav extends ConsumerWidget {
+  const _MoveNav({required this.gameId});
+
+  final String gameId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final history = ref.read(gameHistoryControllerProvider(gameId).notifier);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: Row(
+        mainAxisAlignment: .spaceBetween,
+        children: [
+          _NavButton(icon: Icons.cached, onTap: () {}),
+          Row(
+            spacing: 2,
+            children: [
+              _NavButton(icon: Icons.first_page, onTap: history.first),
+              _NavButton(icon: Icons.chevron_left, onTap: history.previous),
+              _NavButton(icon: Icons.chevron_right, onTap: history.next),
+              _NavButton(icon: Icons.last_page, onTap: history.last),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavButton extends StatelessWidget {
+  const _NavButton({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        hoverColor: Palette.navy3,
+        onTap: onTap,
+        child: SizedBox(
+          width: 26,
+          height: 26,
+          child: Icon(icon, size: 15, color: Palette.inkDim),
+        ),
+      ),
+    );
+  }
+}
+
+/// `mv-row` — "1. | e4 | e5": the move number gutter and both half-moves.
+class _MoveRow extends ConsumerWidget {
+  const _MoveRow({
     required this.index,
     required this.gameId,
     required this.movePair,
@@ -137,28 +162,37 @@ class _MovePair extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final historyGameStateAsync = ref.watch(
-      gameHistoryControllerProvider(gameId),
-    );
+    final currentNumber = ref
+        .watch(gameHistoryControllerProvider(gameId))
+        .value
+        ?.lastMove
+        ?.number;
 
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        Text(
-          '${index + 1}. ',
-          style: context.bodyLargeTextStyle!.copyWith(color: Colors.grey),
-        ),
-        ...movePair.map(
-          (move) => historyGameStateAsync.maybeWhen(
-            data: (historyGameState) => _Move(
-              gameId: gameId,
-              isSelected: historyGameState.lastMove?.number == move.number,
-              move: move,
+    return ColoredBox(
+      color: index.isEven
+          ? Palette.ink.withValues(alpha: 0.02)
+          : Colors.transparent,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 34,
+            child: Text(
+              '${index + 1}.',
+              textAlign: .center,
+              style: AppText.statusLabel.copyWith(fontSize: 12.5),
             ),
-            orElse: () => _Move(gameId: gameId, move: move),
           ),
-        ),
-      ],
+          for (final move in movePair)
+            Expanded(
+              child: _MoveCell(
+                gameId: gameId,
+                move: move,
+                isSelected: currentNumber == move.number,
+              ),
+            ),
+          if (movePair.length < 2) const Expanded(child: SizedBox.shrink()),
+        ],
+      ),
     );
   }
 }
@@ -415,9 +449,12 @@ class _GameStatus extends StatelessWidget {
   }
 }
 
-class _Move extends ConsumerWidget {
-  const _Move({
-    // ignore: unused_element
+/// `mv` — a clickable half-move; the current one is gold on dark. Hover is
+/// tracked manually: an InkWell hover overlay keeps its colour from the
+/// moment the pointer entered, so it would keep painting the dark highlight
+/// over a cell that just became selected.
+class _MoveCell extends HookConsumerWidget {
+  const _MoveCell({
     required this.gameId,
     required this.move,
     this.isSelected = false,
@@ -429,20 +466,36 @@ class _Move extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Material(
-      color: isSelected ? context.colorSchemePrimary : Colors.transparent,
-      child: InkWell(
-        hoverColor: context.colorSchemePrimary,
+    final hovered = useState(false);
+    final background = isSelected
+        ? Palette.yellow
+        : hovered.value
+        ? Palette.navy3
+        : Colors.transparent;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => hovered.value = true,
+      onExit: (_) => hovered.value = false,
+      child: GestureDetector(
         onTap: () {
           ref
               .read(gameHistoryControllerProvider(gameId).notifier)
               .go(move.number!);
         },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(5),
+          ),
           child: Text(
             move.san ?? '',
-            style: context.appText.algebraic.copyWith(color: Colors.white),
+            style: context.appText.algebraic.copyWith(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: isSelected ? Palette.onPrimary : Palette.ink,
+            ),
           ),
         ),
       ),
