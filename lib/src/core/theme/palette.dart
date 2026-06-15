@@ -52,6 +52,14 @@ abstract final class Palette {
   static const greenFill16 = Color(0x2938CC5D);
   static const redFill16 = Color(0x29FD6746);
   static const blueFill16 = Color(0x295B6CF0);
+
+  // ---- game-screen panel shades ----
+  static const navyPanel = Color(0xFF0E1540); // raised blue panel / icon tiles
+  static const navyVideoTile = Color(0xFF0C1130); // video tile backdrop
+  static const whiteSideOverlay = Color(0x0BF8EFE9); // ink @ 4.5%, White tiles
+  static const blackSideOverlay = Color(0x80060A1C); // deep @ 50%, Black tiles
+  static const overlayBadge = Color(0xB30A0F29); // navy1 @ 70%, chips on video
+  static const overlayScrim = Color(0xD6080B1C); // scrim behind tile overlays
 }
 
 /// Amber → gold gradient for primary actions and the money panel.

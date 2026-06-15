@@ -1,15 +1,9 @@
 export 'board.dart';
+export 'evaluation_bar.dart';
 export 'game_chat_card.dart';
 export 'game_ending_text.dart';
 export 'game_history_card.dart';
-export 'game_info_card.dart';
-export 'game_rating_and_score.dart';
 export 'game_score_text.dart';
-export 'game_stats.dart';
-export 'game_stats_card.dart';
 export 'game_variant_and_time_limit.dart';
-export 'evaluation_bar.dart';
-export 'player_card.dart';
-export 'player_time_card.dart';
-export 'player_turn_card.dart';
+export 'info_bar.dart';
 export 'raw_board.dart';

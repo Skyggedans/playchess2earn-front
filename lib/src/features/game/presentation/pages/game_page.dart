@@ -23,7 +23,7 @@ class GamePage extends StatelessWidget {
         crossAxisAlignment: .center,
         mainAxisSize: .max,
         children: [
-          GameStats(gameId: gameId),
+          InfoBar(gameId: gameId),
           Row(
             crossAxisAlignment: .start,
             mainAxisSize: .max,

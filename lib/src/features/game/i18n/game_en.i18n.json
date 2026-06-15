@@ -43,6 +43,29 @@
     "racingKings": "Racing Kings",
     "threeCheck": "Three-check"
   },
+  "infoBar": {
+    "betPool": "Bet pool $",
+    "betsPlaced": "Bets placed",
+    "black": "Black",
+    "cancel": "Cancel",
+    "casual": "Casual",
+    "finished": "finished",
+    "matchingSub": "Matching a player at your level",
+    "noLimit": "No time limit",
+    "offerDraw": "Propose a draw",
+    "playingNow": "playing now",
+    "proposeMoveBack": "Request move-back",
+    "rated": "Rated",
+    "ready": "ready",
+    "resign": "Resign",
+    "timeControl": "{minutes} min+{seconds} sec",
+    "toMove": "to move",
+    "viewers": "Viewers",
+    "waiting": "waiting to start",
+    "waitingForOpponent": "Waiting for opponent…",
+    "white": "White",
+    "winner": "winner"
+  },
   "playerTimer": {
     "yourTurn": "Your turn",
     "waitingForOpponent": "Waiting for opponent"
@@ -52,15 +75,15 @@
     "yourTurn": "Your turn"
   },
   "rematch": "Rematch",
-  "rematchOffered": "Your opponent wants to play a new game with you",
   "rematchOfferSent": "Rematch offer sent",
-  "sideResigned(context = SideContext)": {
-    "white": "White resigned",
-    "black": "Black resigned"
-  },
+  "rematchOffered": "Your opponent wants to play a new game with you",
   "sideIsVictorious(context = SideContext)": {
     "white": "White is victorious",
     "black": "Black is victorious"
+  },
+  "sideResigned(context = SideContext)": {
+    "white": "White resigned",
+    "black": "Black resigned"
   },
   "sideTimedOut(context = SideContext)": {
     "white": "White timeout",
