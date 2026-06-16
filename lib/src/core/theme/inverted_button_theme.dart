@@ -5,9 +5,9 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 
 class InvertedButtonTheme extends StatelessWidget {
-  const InvertedButtonTheme({super.key, required this.child});
+  const InvertedButtonTheme({super.key, required this._child});
 
-  final Widget child;
+  final Widget _child;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class InvertedButtonTheme extends StatelessWidget {
           ),
         ),
       ),
-      child: child,
+      child: _child,
     );
   }
 }

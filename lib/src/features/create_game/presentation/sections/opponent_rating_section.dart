@@ -13,18 +13,18 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 class OpponentRatingSection extends ConsumerWidget {
   const OpponentRatingSection({
     super.key,
-    required this.game,
-    required this.onGameUpdated,
+    required this._game,
+    required this._onGameUpdated,
   });
 
-  final Game game;
-  final void Function(Game) onGameUpdated;
+  final Game _game;
+  final void Function(Game) _onGameUpdated;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rating = ref.watch(currentUserProvider).value?.rating ?? 1263;
-    final low = -(game.opponentRatingRangeMin ?? 0);
-    final high = game.opponentRatingRangeMax ?? 0;
+    final low = -(_game.opponentRatingRangeMin ?? 0);
+    final high = _game.opponentRatingRangeMax ?? 0;
 
     return Column(
       crossAxisAlignment: .start,
@@ -34,8 +34,8 @@ class OpponentRatingSection extends ConsumerWidget {
           rating: rating,
           low: low,
           high: high,
-          onChanged: (low, high) => onGameUpdated(
-            game.copyWith(
+          onChanged: (low, high) => _onGameUpdated(
+            _game.copyWith(
               opponentRatingRangeMin: -low,
               opponentRatingRangeMax: high,
             ),
@@ -52,16 +52,16 @@ class OpponentRatingSection extends ConsumerWidget {
 /// ticks show the resulting opponent ratings.
 class _RatingRangeSlider extends HookWidget {
   const _RatingRangeSlider({
-    required this.rating,
-    required this.low,
-    required this.high,
-    required this.onChanged,
+    required this._rating,
+    required this._low,
+    required this._high,
+    required this._onChanged,
   });
 
-  final int rating;
-  final int low;
-  final int high;
-  final void Function(int low, int high) onChanged;
+  final int _rating;
+  final int _low;
+  final int _high;
+  final void Function(int low, int high) _onChanged;
 
   static const double _max = 750;
   // Keeps the knobs inside the box at the extremes.
@@ -79,8 +79,8 @@ class _RatingRangeSlider extends HookWidget {
         builder: (context, c) {
           final half = (c.maxWidth - _pad * 2) / 2;
           final centerX = _pad + half;
-          final leftX = centerX - (low / _max) * half;
-          final rightX = centerX + (high / _max) * half;
+          final leftX = centerX - (_low / _max) * half;
+          final rightX = centerX + (_high / _max) * half;
 
           int lowFromX(double x) =>
               ((centerX - x) / half * _max).clamp(0.0, _max).round();
@@ -98,9 +98,9 @@ class _RatingRangeSlider extends HookWidget {
             final x = d.localPosition.dx;
 
             if (dragLeft.value) {
-              onChanged(lowFromX(x), high);
+              _onChanged(lowFromX(x), _high);
             } else {
-              onChanged(low, highFromX(x));
+              _onChanged(_low, highFromX(x));
             }
           }
 
@@ -140,9 +140,9 @@ class _RatingRangeSlider extends HookWidget {
                     ),
                   ),
                   // dynamic ticks above each knob
-                  _Tick(x: leftX, text: '${rating - low}'),
-                  _Tick(x: centerX, text: '$rating'),
-                  _Tick(x: rightX, text: '${rating + high}'),
+                  _Tick(x: leftX, text: '${_rating - _low}'),
+                  _Tick(x: centerX, text: '$_rating'),
+                  _Tick(x: rightX, text: '${_rating + _high}'),
                   // knobs: fixed "you" in the centre, draggable thumbs on the ends
                   _Knob(x: centerX, you: true),
                   _Knob(x: leftX),
@@ -176,19 +176,19 @@ class _RatingRangeSlider extends HookWidget {
 
 /// A rating label centred above the knob at horizontal offset [x].
 class _Tick extends StatelessWidget {
-  const _Tick({required this.x, required this.text});
+  const _Tick({required this._x, required this._text});
 
-  final double x;
-  final String text;
+  final double _x;
+  final String _text;
 
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      left: x - 30,
+      left: _x - 30,
       width: 60,
       top: 0,
       child: Text(
-        text,
+        _text,
         textAlign: TextAlign.center,
         style: AppText.caption.copyWith(fontSize: 11),
       ),
@@ -199,24 +199,24 @@ class _Tick extends StatelessWidget {
 /// A draggable thumb at horizontal offset [x]; the centre "you" knob is filled
 /// in the primary colour.
 class _Knob extends StatelessWidget {
-  const _Knob({required this.x, this.you = false});
+  const _Knob({required this._x, this._you = false});
 
   // Knob centre aligns with the track centre.
   static const double _top = 22;
 
-  final double x;
-  final bool you;
+  final double _x;
+  final bool _you;
 
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      left: x - 8,
+      left: _x - 8,
       top: _top,
       child: Container(
         width: 16,
         height: 16,
         decoration: BoxDecoration(
-          color: you ? Palette.yellow : Colors.white,
+          color: _you ? Palette.yellow : Colors.white,
           shape: BoxShape.circle,
           border: Border.all(color: Palette.yellowDeep, width: 2),
         ),

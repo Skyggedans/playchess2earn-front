@@ -4,9 +4,9 @@ import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 
 class GameBet extends StatelessWidget {
-  const GameBet({super.key, required this.bet});
+  const GameBet({super.key, required this._bet});
 
-  final Money bet;
+  final Money _bet;
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,7 @@ class GameBet extends StatelessWidget {
       spacing: 6,
       children: [
         const Icon(Boxicons.bx_dollar_circle, size: 20),
-        Text(formatMoneyNoTrailingZeroes(bet)),
+        Text(formatMoneyNoTrailingZeroes(_bet)),
       ],
     );
   }

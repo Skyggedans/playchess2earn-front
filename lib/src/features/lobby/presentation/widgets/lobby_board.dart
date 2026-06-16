@@ -74,9 +74,9 @@ bool _matches(LobbyRow g, _Filter? filter) => switch (filter) {
 /// your-position strip, mode filters, pagination and Join. The Boost flow and
 /// fair-play / presence indicators stay UI-only until a backend exists.
 class LobbyBoard extends HookConsumerWidget {
-  const LobbyBoard({super.key, required this.balance});
+  const LobbyBoard({super.key, required this._balance});
 
-  final double balance;
+  final double _balance;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -155,7 +155,7 @@ class LobbyBoard extends HookConsumerWidget {
                   final boost = boostOpen.value && myRank > 0
                       ? BoostPanel(
                           rank: myRank,
-                          balance: balance,
+                          balance: _balance,
                           onClose: () => boostOpen.value = false,
                           onConfirm: confirmBoost,
                         )
@@ -202,9 +202,9 @@ class LobbyBoard extends HookConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.total});
+  const _Header({required this._total});
 
-  final int total;
+  final int _total;
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +227,7 @@ class _Header extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  context.t.lobby.board.gamesWaiting(count: total),
+                  context.t.lobby.board.gamesWaiting(count: _total),
                   overflow: TextOverflow.ellipsis,
                   style: AppText.caption,
                 ),
@@ -275,36 +275,36 @@ class _SortPill extends StatelessWidget {
 /// The highlighted "your game" strip with rank and the boost toggle.
 class _YourPositionStrip extends StatelessWidget {
   const _YourPositionStrip({
-    required this.row,
-    required this.rank,
-    required this.total,
-    required this.boostOpen,
-    required this.onToggleBoost,
+    required this._row,
+    required this._rank,
+    required this._total,
+    required this._boostOpen,
+    required this._onToggleBoost,
   });
 
-  final LobbyRow row;
-  final int rank;
-  final int total;
-  final bool boostOpen;
-  final VoidCallback onToggleBoost;
+  final LobbyRow _row;
+  final int _rank;
+  final int _total;
+  final bool _boostOpen;
+  final VoidCallback _onToggleBoost;
 
   @override
   Widget build(BuildContext context) {
-    final info = _YourGameInfo(row: row);
+    final info = _YourGameInfo(row: _row);
     final rankBoost = Row(
       mainAxisSize: .min,
       children: [
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: '#$rank'),
-              TextSpan(text: ' / $total', style: AppText.caption),
+              TextSpan(text: '#$_rank'),
+              TextSpan(text: ' / $_total', style: AppText.caption),
             ],
           ),
           style: AppText.display.copyWith(fontSize: 20, color: Palette.yellow),
         ),
         const SizedBox(width: 14),
-        _BoostButton(open: boostOpen, onTap: onToggleBoost),
+        _BoostButton(open: _boostOpen, onTap: _onToggleBoost),
       ],
     );
 
@@ -340,13 +340,13 @@ class _YourPositionStrip extends StatelessWidget {
 }
 
 class _YourGameInfo extends StatelessWidget {
-  const _YourGameInfo({required this.row});
+  const _YourGameInfo({required this._row});
 
-  final LobbyRow row;
+  final LobbyRow _row;
 
   @override
   Widget build(BuildContext context) {
-    final modeLabel = row.mode.label(context);
+    final modeLabel = _row.mode.label(context);
 
     return Row(
       mainAxisSize: .min,
@@ -375,11 +375,11 @@ class _YourGameInfo extends StatelessWidget {
                       style: const TextStyle(fontSize: 13, color: Palette.ink),
                     ),
                     Text(
-                      '$modeLabel ${row.tc} · ',
+                      '$modeLabel ${_row.tc} · ',
                       style: AppText.captionStrong,
                     ),
                     Coin(size: 11),
-                    Text(row.stake, style: AppText.captionStrong),
+                    Text(_row.stake, style: AppText.captionStrong),
                   ],
                 ),
               ),
@@ -397,33 +397,33 @@ class _YourGameInfo extends StatelessWidget {
 }
 
 class _BoostButton extends StatelessWidget {
-  const _BoostButton({required this.open, required this.onTap});
+  const _BoostButton({required this._open, required this._onTap});
 
-  final bool open;
-  final VoidCallback onTap;
+  final bool _open;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          gradient: open ? null : primaryGradient,
-          color: open ? Palette.navy4 : null,
+          gradient: _open ? null : primaryGradient,
+          color: _open ? Palette.navy4 : null,
           borderRadius: const BorderRadius.all(Radius.circular(11)),
           border: Border.all(
-            color: open ? Palette.lineStrong : Colors.transparent,
+            color: _open ? Palette.lineStrong : Colors.transparent,
           ),
         ),
         child: DefaultTextStyle.merge(
           style: AppText.captionStrong.copyWith(
-            color: open ? Palette.yellow : Palette.onPrimary,
+            color: _open ? Palette.yellow : Palette.onPrimary,
           ),
           child: IconTheme.merge(
             data: IconThemeData(
               size: 15,
-              color: open ? Palette.yellow : Palette.onPrimary,
+              color: _open ? Palette.yellow : Palette.onPrimary,
             ),
             child: Row(
               mainAxisSize: .min,
@@ -441,10 +441,10 @@ class _BoostButton extends StatelessWidget {
 }
 
 class _FilterRow extends StatelessWidget {
-  const _FilterRow({required this.selected, required this.onSelect});
+  const _FilterRow({required this._selected, required this._onSelect});
 
-  final _Filter? selected;
-  final ValueChanged<_Filter?> onSelect;
+  final _Filter? _selected;
+  final ValueChanged<_Filter?> _onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -461,8 +461,8 @@ class _FilterRow extends StatelessWidget {
               if (f != null) const SizedBox(width: 6),
               AppFilterChip(
                 label: _filterLabel(context, f),
-                selected: selected == f,
-                onTap: () => onSelect(f),
+                selected: _selected == f,
+                onTap: () => _onSelect(f),
               ),
             ],
           ],
@@ -476,18 +476,18 @@ class _FilterRow extends StatelessWidget {
 /// inserted under the viewer's own card.
 class _LobbyCardList extends StatelessWidget {
   const _LobbyCardList({
-    required this.rows,
-    required this.onJoin,
-    this.boostPanel,
+    required this._rows,
+    required this._onJoin,
+    this._boostPanel,
   });
 
-  final List<LobbyRow> rows;
-  final ValueChanged<String> onJoin;
-  final Widget? boostPanel;
+  final List<LobbyRow> _rows;
+  final ValueChanged<String> _onJoin;
+  final Widget? _boostPanel;
 
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) {
+    if (_rows.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(32),
         child: Center(
@@ -504,13 +504,13 @@ class _LobbyCardList extends StatelessWidget {
       child: Column(
         mainAxisSize: .min,
         children: [
-          for (var i = 0; i < rows.length; i++) ...[
+          for (var i = 0; i < _rows.length; i++) ...[
             if (i > 0) const SizedBox(height: 8),
-            LobbyGameCard(game: rows[i], rank: i + 1, onJoin: onJoin),
-            if (rows[i].mine && boostPanel != null)
+            LobbyGameCard(game: _rows[i], rank: i + 1, onJoin: _onJoin),
+            if (_rows[i].mine && _boostPanel != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: boostPanel,
+                child: _boostPanel,
               ),
           ],
         ],
@@ -521,25 +521,25 @@ class _LobbyCardList extends StatelessWidget {
 
 class _Pager extends StatelessWidget {
   const _Pager({
-    required this.total,
-    required this.pageNumber,
-    required this.rowCount,
+    required this._total,
+    required this._pageNumber,
+    required this._rowCount,
     required this.totalPages,
-    this.onPrev,
-    this.onNext,
+    this._onPrev,
+    this._onNext,
   });
 
-  final int total;
-  final int pageNumber;
-  final int rowCount;
+  final int _total;
+  final int _pageNumber;
+  final int _rowCount;
   final int totalPages;
-  final VoidCallback? onPrev;
-  final VoidCallback? onNext;
+  final VoidCallback? _onPrev;
+  final VoidCallback? _onNext;
 
   @override
   Widget build(BuildContext context) {
-    final from = total == 0 ? 0 : pageNumber * pageSize + 1;
-    final to = pageNumber * pageSize + rowCount;
+    final from = _total == 0 ? 0 : _pageNumber * pageSize + 1;
+    final to = _pageNumber * pageSize + _rowCount;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
@@ -547,15 +547,15 @@ class _Pager extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              context.t.lobby.board.showing(from: from, to: to, total: total),
+              context.t.lobby.board.showing(from: from, to: to, total: _total),
               style: AppText.caption,
             ),
           ),
-          PagerButton(label: '‹', active: false, onTap: onPrev),
+          PagerButton(label: '‹', active: false, onTap: _onPrev),
           const SizedBox(width: 6),
-          PagerButton(label: '${pageNumber + 1}', active: true),
+          PagerButton(label: '${_pageNumber + 1}', active: true),
           const SizedBox(width: 6),
-          PagerButton(label: '›', active: false, onTap: onNext),
+          PagerButton(label: '›', active: false, onTap: _onNext),
         ],
       ),
     );

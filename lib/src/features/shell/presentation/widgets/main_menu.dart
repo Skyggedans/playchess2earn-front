@@ -36,20 +36,20 @@ class MainMenu extends ConsumerWidget {
 
 class _NavLink extends StatelessWidget {
   const _NavLink({
-    required this.label,
-    required this.onPressed,
-    this.active = false,
+    required this._label,
+    required this._onPressed,
+    this._active = false,
   });
 
-  final String label;
-  final VoidCallback onPressed;
-  final bool active;
+  final String _label;
+  final VoidCallback _onPressed;
+  final bool _active;
 
   @override
   Widget build(BuildContext context) {
     final primary = context.colorScheme.primary;
     final foreground = WidgetStateProperty.resolveWith<Color>((states) {
-      if (active) {
+      if (_active) {
         return primary;
       }
 
@@ -62,14 +62,14 @@ class _NavLink extends StatelessWidget {
       style: TextButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        backgroundColor: active ? primary.withValues(alpha: 0.12) : null,
+        backgroundColor: _active ? primary.withValues(alpha: 0.12) : null,
         textStyle: context.textTheme.labelLarge?.copyWith(
           fontSize: 15,
           fontWeight: FontWeight.w700,
         ),
       ).copyWith(foregroundColor: foreground),
-      onPressed: onPressed,
-      child: Text(label),
+      onPressed: _onPressed,
+      child: Text(_label),
     );
   }
 }

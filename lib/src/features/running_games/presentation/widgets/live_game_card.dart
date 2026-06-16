@@ -33,15 +33,15 @@ String _fmtClock(Duration d) {
 /// public topic while the card is visible. Tapping opens the game as a
 /// spectator.
 class LiveGameCard extends ConsumerWidget {
-  const LiveGameCard({super.key, required this.snapshot});
+  const LiveGameCard({super.key, required this._snapshot});
 
-  final GameState snapshot;
+  final GameState _snapshot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = snapshot.id!;
-    final state = ref.watch(liveGameStateProvider(id)).value ?? snapshot;
-    final lobby = state.lobbyGame ?? snapshot.lobbyGame;
+    final id = _snapshot.id!;
+    final state = ref.watch(liveGameStateProvider(id)).value ?? _snapshot;
+    final lobby = state.lobbyGame ?? _snapshot.lobbyGame;
     final variant = lobby?.variant;
     final stake = lobby == null ? 0 : moneyToDouble(lobby.bet).round();
 
@@ -161,22 +161,22 @@ class LiveGameCard extends ConsumerWidget {
 
 class _PlayerRow extends StatelessWidget {
   const _PlayerRow({
-    required this.name,
-    required this.rating,
-    required this.time,
-    required this.white,
-    required this.toMove,
+    required this._name,
+    required this._rating,
+    required this._time,
+    required this._white,
+    required this._toMove,
   });
 
-  final String name;
-  final int? rating;
-  final Duration time;
-  final bool white;
-  final bool toMove;
+  final String _name;
+  final int? _rating;
+  final Duration _time;
+  final bool _white;
+  final bool _toMove;
 
   @override
   Widget build(BuildContext context) {
-    final danger = toMove && time < _dangerTime;
+    final danger = _toMove && _time < _dangerTime;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
@@ -186,7 +186,7 @@ class _PlayerRow extends StatelessWidget {
             width: 12,
             height: 12,
             decoration: BoxDecoration(
-              color: white ? const Color(0xFFF3ECDD) : const Color(0xFF14183A),
+              color: _white ? const Color(0xFFF3ECDD) : const Color(0xFF14183A),
               borderRadius: const BorderRadius.all(Radius.circular(4)),
               border: Border.all(color: const Color(0x4DF8EFE9)),
             ),
@@ -194,12 +194,12 @@ class _PlayerRow extends StatelessWidget {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              name,
+              _name,
               overflow: TextOverflow.ellipsis,
               style: AppText.bodyStrong,
             ),
           ),
-          if (rating != null) ...[
+          if (_rating != null) ...[
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -207,7 +207,7 @@ class _PlayerRow extends StatelessWidget {
                 color: Palette.navy3,
                 borderRadius: BorderRadius.all(Radius.circular(6)),
               ),
-              child: Text('$rating', style: AppText.statusLabel),
+              child: Text('$_rating', style: AppText.statusLabel),
             ),
           ],
           const Spacer(),
@@ -218,7 +218,7 @@ class _PlayerRow extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Text(
-            _fmtClock(time),
+            _fmtClock(_time),
             style: AppText.bodyStrong.copyWith(
               color: danger ? const Color(0xFFFF8D77) : Palette.ink,
             ),

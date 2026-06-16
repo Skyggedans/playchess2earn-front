@@ -8,9 +8,9 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/common/gam
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 
 class GameTag extends StatelessWidget {
-  const GameTag({super.key, required this.game});
+  const GameTag({super.key, required this._game});
 
-  final Game game;
+  final Game _game;
 
   @override
   Widget build(BuildContext context) {
@@ -23,15 +23,15 @@ class GameTag extends StatelessWidget {
         child: Row(
           spacing: 6,
           children: [
-            GameVariantIcon(variant: game.variant),
-            GameVariantText(variant: game.variant),
-            if (game.timeLimit == .limited)
+            GameVariantIcon(variant: _game.variant),
+            GameVariantText(variant: _game.variant),
+            if (_game.timeLimit == .limited)
               GameTimesShort(
-                time: game.time,
-                timeIncrement: game.timeIncrement,
+                time: _game.time,
+                timeIncrement: _game.timeIncrement,
               ),
             const MidDot(),
-            GameBet(bet: game.bet),
+            GameBet(bet: _game.bet),
           ],
         ),
       ),

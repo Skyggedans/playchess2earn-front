@@ -19,24 +19,24 @@ import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 class ChatTimeline extends HookConsumerWidget {
   const ChatTimeline({
     super.key,
-    this.gameId,
-    this.spectators = false,
-    this.onReply,
-    this.mentionCandidates = const [],
+    this._gameId,
+    this._spectators = false,
+    this._onReply,
+    this._mentionCandidates = const [],
   });
 
-  final String? gameId;
-  final bool spectators;
-  final ValueChanged<ChatMessage>? onReply;
+  final String? _gameId;
+  final bool _spectators;
+  final ValueChanged<ChatMessage>? _onReply;
 
   /// Host-supplied people who can be @mentioned — used (together with the
   /// people who have posted) to recognise mentions when highlighting text.
-  final List<ChatMentionCandidate> mentionCandidates;
+  final List<ChatMentionCandidate> _mentionCandidates;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final messagesAsync = ref.watch(
-      chatControllerProvider(gameId, spectators: spectators),
+      chatControllerProvider(_gameId, spectators: _spectators),
     );
 
     final currentUser = ref.watch(currentUserProvider).value;
@@ -51,12 +51,12 @@ class ChatTimeline extends HookConsumerWidget {
             currentUserId: currentUser?.id,
             currentNickname: currentUser?.nickname,
             knownNicknames: {
-              for (final candidate in mentionCandidates) candidate.nickname,
+              for (final candidate in _mentionCandidates) candidate.nickname,
               for (final message in messages) ?message.fromUser?.nickname,
             },
-            onReply: onReply,
+            onReply: _onReply,
           ),
-        AsyncData() || AsyncError() => _EmptyChat(spectators: spectators),
+        AsyncData() || AsyncError() => _EmptyChat(spectators: _spectators),
         _ => const Center(
           child: SizedBox(
             height: 20,
@@ -71,18 +71,18 @@ class ChatTimeline extends HookConsumerWidget {
 
 class _MessageList extends HookWidget {
   const _MessageList({
-    required this.messages,
-    required this.currentUserId,
-    required this.currentNickname,
-    required this.knownNicknames,
-    required this.onReply,
+    required this._messages,
+    required this._currentUserId,
+    required this._currentNickname,
+    required this._knownNicknames,
+    required this._onReply,
   });
 
-  final IList<ChatMessage> messages;
-  final int? currentUserId;
-  final String? currentNickname;
-  final Set<String> knownNicknames;
-  final ValueChanged<ChatMessage>? onReply;
+  final IList<ChatMessage> _messages;
+  final int? _currentUserId;
+  final String? _currentNickname;
+  final Set<String> _knownNicknames;
+  final ValueChanged<ChatMessage>? _onReply;
 
   @override
   Widget build(BuildContext context) {
@@ -97,19 +97,19 @@ class _MessageList extends HookWidget {
       });
 
       return null;
-    }, [messages.length]);
+    }, [_messages.length]);
 
     return ListView.separated(
       controller: scrollController,
       shrinkWrap: true,
-      itemCount: messages.length,
+      itemCount: _messages.length,
       separatorBuilder: (context, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) => _MessageRow(
-        message: messages[index],
-        isOwn: messages[index].fromUser?.id == currentUserId,
-        currentNickname: currentNickname,
-        knownNicknames: knownNicknames,
-        onReply: onReply,
+        message: _messages[index],
+        isOwn: _messages[index].fromUser?.id == _currentUserId,
+        currentNickname: _currentNickname,
+        knownNicknames: _knownNicknames,
+        onReply: _onReply,
       ),
     );
   }
@@ -119,38 +119,38 @@ class _MessageList extends HookWidget {
 /// with the text, and a footer with the time and (on hover) a reply action.
 class _MessageRow extends HookWidget {
   const _MessageRow({
-    required this.message,
-    required this.isOwn,
-    required this.currentNickname,
-    required this.knownNicknames,
-    required this.onReply,
+    required this._message,
+    required this._isOwn,
+    required this._currentNickname,
+    required this._knownNicknames,
+    required this._onReply,
   });
 
-  final ChatMessage message;
-  final bool isOwn;
-  final String? currentNickname;
-  final Set<String> knownNicknames;
-  final ValueChanged<ChatMessage>? onReply;
+  final ChatMessage _message;
+  final bool _isOwn;
+  final String? _currentNickname;
+  final Set<String> _knownNicknames;
+  final ValueChanged<ChatMessage>? _onReply;
 
   @override
   Widget build(BuildContext context) {
     final hovered = useState(false);
-    final sender = message.fromUser?.nickname;
-    final time = message.createdAt;
-    final canReply = !isOwn && onReply != null;
+    final sender = _message.fromUser?.nickname;
+    final time = _message.createdAt;
+    final canReply = !_isOwn && _onReply != null;
 
     return MouseRegion(
       onEnter: (_) => hovered.value = true,
       onExit: (_) => hovered.value = false,
       child: Column(
-        crossAxisAlignment: isOwn ? .end : .start,
+        crossAxisAlignment: _isOwn ? .end : .start,
         children: [
-          if (!isOwn && sender != null) ...[
+          if (!_isOwn && sender != null) ...[
             Row(
               mainAxisSize: .min,
               spacing: 6,
               children: [
-                UserAvatar(avatarUrl: message.fromUser?.avatarUrl, size: 20),
+                UserAvatar(avatarUrl: _message.fromUser?.avatarUrl, size: 20),
                 Text(
                   sender,
                   style: AppText.caption.copyWith(
@@ -159,7 +159,7 @@ class _MessageRow extends HookWidget {
                     color: Palette.yellow,
                   ),
                 ),
-                if (message.fromUser?.rating case final rating?)
+                if (_message.fromUser?.rating case final rating?)
                   UserRating(rating: rating),
               ],
             ),
@@ -170,20 +170,20 @@ class _MessageRow extends HookWidget {
               maxWidth: MediaQuery.sizeOf(context).width * 0.84,
             ),
             child: _Bubble(
-              message: message,
-              isOwn: isOwn,
-              currentNickname: currentNickname,
-              knownNicknames: knownNicknames,
+              message: _message,
+              isOwn: _isOwn,
+              currentNickname: _currentNickname,
+              knownNicknames: _knownNicknames,
             ),
           ),
           const SizedBox(height: 3),
           Row(
             mainAxisSize: .min,
-            mainAxisAlignment: isOwn ? .end : .start,
+            mainAxisAlignment: _isOwn ? .end : .start,
             spacing: 8,
             children: [
               if (canReply && hovered.value)
-                _ReplyButton(onTap: () => onReply!(message)),
+                _ReplyButton(onTap: () => _onReply(_message)),
               if (time != null)
                 Text(
                   DateFormat.Hm().format(time.toLocal()),
@@ -204,30 +204,30 @@ class _MessageRow extends HookWidget {
 /// messages, a raised navy panel for everyone else.
 class _Bubble extends StatelessWidget {
   const _Bubble({
-    required this.message,
-    required this.isOwn,
-    required this.currentNickname,
-    required this.knownNicknames,
+    required this._message,
+    required this._isOwn,
+    required this._currentNickname,
+    required this._knownNicknames,
   });
 
-  final ChatMessage message;
-  final bool isOwn;
-  final String? currentNickname;
-  final Set<String> knownNicknames;
+  final ChatMessage _message;
+  final bool _isOwn;
+  final String? _currentNickname;
+  final Set<String> _knownNicknames;
 
   @override
   Widget build(BuildContext context) {
-    final quote = message.quote;
+    final quote = _message.quote;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
-        color: isOwn ? Palette.yellow : Palette.navy3,
+        color: _isOwn ? Palette.yellow : Palette.navy3,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(14),
           topRight: const Radius.circular(14),
-          bottomLeft: Radius.circular(isOwn ? 14 : 3),
-          bottomRight: Radius.circular(isOwn ? 3 : 14),
+          bottomLeft: Radius.circular(_isOwn ? 14 : 3),
+          bottomRight: Radius.circular(_isOwn ? 3 : 14),
         ),
       ),
       child: Column(
@@ -235,14 +235,14 @@ class _Bubble extends StatelessWidget {
         mainAxisSize: .min,
         children: [
           if (quote != null) ...[
-            _QuoteBlock(quote: quote, onGold: isOwn),
+            _QuoteBlock(quote: quote, onGold: _isOwn),
             const SizedBox(height: 6),
           ],
           _MessageText(
-            text: message.content ?? '',
-            isOwn: isOwn,
-            currentNickname: currentNickname,
-            knownNicknames: knownNicknames,
+            text: _message.content ?? '',
+            isOwn: _isOwn,
+            currentNickname: _currentNickname,
+            knownNicknames: _knownNicknames,
           ),
         ],
       ),
@@ -256,31 +256,31 @@ class _Bubble extends StatelessWidget {
 /// handles containing spaces are matched whole.
 class _MessageText extends StatelessWidget {
   const _MessageText({
-    required this.text,
-    required this.isOwn,
-    required this.currentNickname,
-    required this.knownNicknames,
+    required this._text,
+    required this._isOwn,
+    required this._currentNickname,
+    required this._knownNicknames,
   });
 
-  final String text;
-  final bool isOwn;
-  final String? currentNickname;
-  final Set<String> knownNicknames;
+  final String _text;
+  final bool _isOwn;
+  final String? _currentNickname;
+  final Set<String> _knownNicknames;
 
   @override
   Widget build(BuildContext context) {
     final base = AppText.caption.copyWith(
-      color: isOwn ? Palette.navy1 : Palette.ink,
+      color: _isOwn ? Palette.navy1 : Palette.ink,
       height: 1.4,
     );
 
-    final mentionColor = isOwn ? Palette.navy1 : Palette.yellow;
-    final me = currentNickname?.toLowerCase();
+    final mentionColor = _isOwn ? Palette.navy1 : Palette.yellow;
+    final me = _currentNickname?.toLowerCase();
 
     return Text.rich(
       TextSpan(
         children: [
-          for (final segment in ChatMentions.resolve(text, knownNicknames))
+          for (final segment in ChatMentions.resolve(_text, _knownNicknames))
             if (segment.mentioned case final mentioned?)
               TextSpan(
                 text: segment.text,
@@ -304,23 +304,23 @@ class _MessageText extends StatelessWidget {
 /// `cquote` — the quoted snippet rendered inside a reply: sender handle over a
 /// truncated preview, with an accent left border.
 class _QuoteBlock extends ConsumerWidget {
-  const _QuoteBlock({required this.quote, required this.onGold});
+  const _QuoteBlock({required this._quote, required this._onGold});
 
-  final ChatQuote quote;
-  final bool onGold;
+  final ChatQuote _quote;
+  final bool _onGold;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentNickname = ref.watch(currentUserProvider).value?.nickname;
-    final isMine = quote.who != null && quote.who == currentNickname;
-    final who = isMine ? context.t.chat.chatTimeline.you : (quote.who ?? '');
-    final accent = onGold ? Palette.navy1 : Palette.yellow;
-    final textColor = onGold ? Palette.navy1 : Palette.inkDim;
+    final isMine = _quote.who != null && _quote.who == currentNickname;
+    final who = isMine ? context.t.chat.chatTimeline.you : (_quote.who ?? '');
+    final accent = _onGold ? Palette.navy1 : Palette.yellow;
+    final textColor = _onGold ? Palette.navy1 : Palette.inkDim;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
       decoration: BoxDecoration(
-        color: onGold
+        color: _onGold
             ? Palette.navy1.withValues(alpha: 0.12)
             : Palette.ink.withValues(alpha: 0.05),
         border: Border(left: BorderSide(color: accent, width: 2)),
@@ -344,7 +344,7 @@ class _QuoteBlock extends ConsumerWidget {
             ),
           ),
           Text(
-            quote.text ?? '',
+            _quote.text ?? '',
             maxLines: 1,
             overflow: .ellipsis,
             style: AppText.caption.copyWith(fontSize: 12, color: textColor),
@@ -357,14 +357,14 @@ class _QuoteBlock extends ConsumerWidget {
 
 /// `creply` — the hover-revealed "quote this message" action.
 class _ReplyButton extends StatelessWidget {
-  const _ReplyButton({required this.onTap});
+  const _ReplyButton({required this._onTap});
 
-  final VoidCallback onTap;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: _onTap,
       borderRadius: AppRadii.brSm,
       child: Row(
         mainAxisSize: .min,
@@ -386,9 +386,9 @@ class _ReplyButton extends StatelessWidget {
 }
 
 class _EmptyChat extends StatelessWidget {
-  const _EmptyChat({required this.spectators});
+  const _EmptyChat({required this._spectators});
 
-  final bool spectators;
+  final bool _spectators;
 
   @override
   Widget build(BuildContext context) {
@@ -405,7 +405,7 @@ class _EmptyChat extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            spectators ? l10n.spectatorsEmpty : l10n.wishAGoodGame,
+            _spectators ? l10n.spectatorsEmpty : l10n.wishAGoodGame,
             textAlign: .center,
             style: AppText.caption,
           ),

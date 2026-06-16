@@ -43,12 +43,12 @@ class UserAvatar extends StatelessWidget {
 }
 
 class _AvatarPlaceholder extends StatelessWidget {
-  const _AvatarPlaceholder({this.theme});
+  const _AvatarPlaceholder({this._theme});
 
-  final SvgTheme? theme;
+  final SvgTheme? _theme;
 
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset('assets/svg/avatar.svg', theme: theme);
+    return SvgPicture.asset('assets/svg/avatar.svg', theme: _theme);
   }
 }

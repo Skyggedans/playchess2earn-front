@@ -89,9 +89,9 @@ class MissionBlock extends StatelessWidget {
 }
 
 class _Eyebrow extends StatelessWidget {
-  const _Eyebrow({required this.label});
+  const _Eyebrow({required this._label});
 
-  final String label;
+  final String _label;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +115,7 @@ class _Eyebrow extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          label.toUpperCase(),
+          _label.toUpperCase(),
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
@@ -129,19 +129,19 @@ class _Eyebrow extends StatelessWidget {
 }
 
 class _Points extends StatelessWidget {
-  const _Points({required this.stacked, required this.points});
+  const _Points({required this._stacked, required this._points});
 
-  final bool stacked;
-  final List<_Point> points;
+  final bool _stacked;
+  final List<_Point> _points;
 
   @override
   Widget build(BuildContext context) {
     final items = [
-      for (final p in points)
+      for (final p in _points)
         _PointCard(icon: p.icon, title: p.title, desc: p.desc, highlight: p.hi),
     ];
 
-    if (stacked) {
+    if (_stacked) {
       return Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
@@ -166,16 +166,16 @@ class _Points extends StatelessWidget {
 
 class _PointCard extends StatelessWidget {
   const _PointCard({
-    required this.icon,
-    required this.title,
-    required this.desc,
-    required this.highlight,
+    required this._icon,
+    required this._title,
+    required this._desc,
+    required this._highlight,
   });
 
-  final IconData icon;
-  final String title;
-  final String desc;
-  final bool highlight;
+  final IconData _icon;
+  final String _title;
+  final String _desc;
+  final bool _highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -183,7 +183,7 @@ class _PointCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Palette.navy2,
-        gradient: highlight
+        gradient: _highlight
             ? const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -192,15 +192,15 @@ class _PointCard extends StatelessWidget {
             : null,
         borderRadius: AppRadii.brXl,
         border: Border.all(
-          color: highlight ? Palette.lineStrong : Palette.line,
+          color: _highlight ? Palette.lineStrong : Palette.line,
         ),
-        boxShadow: highlight ? primaryShadow : null,
+        boxShadow: _highlight ? primaryShadow : null,
       ),
       child: Row(
         crossAxisAlignment: .start,
         children: [
           GlyphBadge(
-            icon: icon,
+            icon: _icon,
             boxSize: 42,
             iconSize: 20,
             background: Palette.yellowFill16,
@@ -213,7 +213,7 @@ class _PointCard extends StatelessWidget {
               mainAxisSize: .min,
               children: [
                 Text(
-                  title,
+                  _title,
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -222,7 +222,7 @@ class _PointCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  desc,
+                  _desc,
                   style: const TextStyle(
                     fontSize: 12.5,
                     height: 1.5,

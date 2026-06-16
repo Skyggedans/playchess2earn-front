@@ -9,31 +9,31 @@ const BorderRadius _brXl = BorderRadius.all(Radius.circular(20));
 class Pill extends StatelessWidget {
   const Pill({
     super.key,
-    required this.child,
-    this.background,
-    this.foreground,
+    required this._child,
+    this._background,
+    this._foreground,
   });
 
-  final Widget child;
-  final Color? background;
-  final Color? foreground;
+  final Widget _child;
+  final Color? _background;
+  final Color? _foreground;
 
   @override
   Widget build(BuildContext context) {
     final ui = UiKitTheme.of(context);
-    final fg = foreground ?? ui.primary;
+    final fg = _foreground ?? ui.primary;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: background ?? ui.primaryFill(),
+        color: _background ?? ui.primaryFill(),
         borderRadius: const BorderRadius.all(Radius.circular(999)),
       ),
       child: DefaultTextStyle.merge(
         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: fg),
         child: IconTheme.merge(
           data: IconThemeData(color: fg, size: 12),
-          child: child,
+          child: _child,
         ),
       ),
     );
@@ -44,37 +44,37 @@ class Pill extends StatelessWidget {
 class GoldButton extends StatelessWidget {
   const GoldButton({
     super.key,
-    required this.onPressed,
-    required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
-    this.expand = false,
+    required this._onPressed,
+    required this._child,
+    this._padding = const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+    this._expand = false,
   });
 
-  final VoidCallback? onPressed;
-  final Widget child;
-  final EdgeInsets padding;
-  final bool expand;
+  final VoidCallback? _onPressed;
+  final Widget _child;
+  final EdgeInsets _padding;
+  final bool _expand;
 
   @override
   Widget build(BuildContext context) {
     final ui = UiKitTheme.of(context);
 
     return _PressableButton(
-      onPressed: onPressed,
-      expand: expand,
+      onPressed: _onPressed,
+      expand: _expand,
       decoration: BoxDecoration(
         gradient: ui.primaryGradient,
         borderRadius: _brMd,
         boxShadow: ui.primaryShadow,
       ),
-      padding: padding,
+      padding: _padding,
       textStyle: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w800,
         color: ui.onPrimary,
       ),
       iconColor: ui.onPrimary,
-      child: child,
+      child: _child,
     );
   }
 }
@@ -83,54 +83,54 @@ class GoldButton extends StatelessWidget {
 class GhostButton extends StatelessWidget {
   const GhostButton({
     super.key,
-    required this.onPressed,
-    required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
-    this.expand = false,
+    required this._onPressed,
+    required this._child,
+    this._padding = const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+    this._expand = false,
   });
 
-  final VoidCallback? onPressed;
-  final Widget child;
-  final EdgeInsets padding;
-  final bool expand;
+  final VoidCallback? _onPressed;
+  final Widget _child;
+  final EdgeInsets _padding;
+  final bool _expand;
 
   @override
   Widget build(BuildContext context) {
     final ui = UiKitTheme.of(context);
 
     return _PressableButton(
-      onPressed: onPressed,
-      expand: expand,
+      onPressed: _onPressed,
+      expand: _expand,
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
         borderRadius: _brMd,
         border: Border.all(color: ui.line),
       ),
-      padding: padding,
+      padding: _padding,
       textStyle: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w800,
         color: ui.ink,
       ),
       iconColor: ui.ink,
-      child: child,
+      child: _child,
     );
   }
 }
 
 /// Secondary (blue) gradient action.
 class BlueButton extends StatelessWidget {
-  const BlueButton({super.key, required this.onPressed, required this.child});
+  const BlueButton({super.key, required this._onPressed, required this._child});
 
-  final VoidCallback? onPressed;
-  final Widget child;
+  final VoidCallback? _onPressed;
+  final Widget _child;
 
   @override
   Widget build(BuildContext context) {
     final ui = UiKitTheme.of(context);
 
     return _PressableButton(
-      onPressed: onPressed,
+      onPressed: _onPressed,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
       decoration: BoxDecoration(
         gradient: ui.secondaryGradient,
@@ -142,29 +142,29 @@ class BlueButton extends StatelessWidget {
         color: Color(0xFFFFFFFF),
       ),
       iconColor: const Color(0xFFFFFFFF),
-      child: child,
+      child: _child,
     );
   }
 }
 
 class _PressableButton extends StatefulWidget {
   const _PressableButton({
-    required this.onPressed,
-    required this.child,
-    required this.decoration,
-    required this.padding,
-    required this.textStyle,
-    required this.iconColor,
-    this.expand = false,
+    required this._onPressed,
+    required this._child,
+    required this._decoration,
+    required this._padding,
+    required this._textStyle,
+    required this._iconColor,
+    this._expand = false,
   });
 
-  final VoidCallback? onPressed;
-  final Widget child;
-  final BoxDecoration decoration;
-  final EdgeInsets padding;
-  final TextStyle textStyle;
-  final Color iconColor;
-  final bool expand;
+  final VoidCallback? _onPressed;
+  final Widget _child;
+  final BoxDecoration _decoration;
+  final EdgeInsets _padding;
+  final TextStyle _textStyle;
+  final Color _iconColor;
+  final bool _expand;
 
   @override
   State<_PressableButton> createState() => _PressableButtonState();
@@ -175,20 +175,20 @@ class _PressableButtonState extends State<_PressableButton> {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = widget.onPressed != null;
+    final enabled = widget._onPressed != null;
 
     final content = AnimatedScale(
       scale: _down ? .99 : 1,
       duration: const Duration(milliseconds: 120),
       child: Container(
-        padding: widget.padding,
-        decoration: widget.decoration,
+        padding: widget._padding,
+        decoration: widget._decoration,
         child: DefaultTextStyle.merge(
-          style: widget.textStyle,
+          style: widget._textStyle,
           textAlign: TextAlign.center,
           child: IconTheme.merge(
-            data: IconThemeData(color: widget.iconColor, size: 16),
-            child: widget.child,
+            data: IconThemeData(color: widget._iconColor, size: 16),
+            child: widget._child,
           ),
         ),
       ),
@@ -200,8 +200,8 @@ class _PressableButtonState extends State<_PressableButton> {
         onTapDown: enabled ? (_) => setState(() => _down = true) : null,
         onTapUp: enabled ? (_) => setState(() => _down = false) : null,
         onTapCancel: enabled ? () => setState(() => _down = false) : null,
-        onTap: widget.onPressed,
-        child: widget.expand
+        onTap: widget._onPressed,
+        child: widget._expand
             ? SizedBox(width: double.infinity, child: content)
             : content,
       ),
@@ -213,32 +213,32 @@ class _PressableButtonState extends State<_PressableButton> {
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
-    required this.child,
-    this.padding,
-    this.color,
-    this.radius = _brXl,
-    this.clip = false,
+    required this._child,
+    this._padding,
+    this._color,
+    this._radius = _brXl,
+    this._clip = false,
   });
 
-  final Widget child;
-  final EdgeInsetsGeometry? padding;
-  final Color? color;
-  final BorderRadius radius;
-  final bool clip;
+  final Widget _child;
+  final EdgeInsetsGeometry? _padding;
+  final Color? _color;
+  final BorderRadius _radius;
+  final bool _clip;
 
   @override
   Widget build(BuildContext context) {
     final ui = UiKitTheme.of(context);
 
     return Container(
-      padding: padding,
-      clipBehavior: clip ? Clip.antiAlias : Clip.none,
+      padding: _padding,
+      clipBehavior: _clip ? Clip.antiAlias : Clip.none,
       decoration: BoxDecoration(
-        color: color ?? ui.surface,
-        borderRadius: radius,
+        color: _color ?? ui.surface,
+        borderRadius: _radius,
         border: Border.all(color: ui.line),
       ),
-      child: child,
+      child: _child,
     );
   }
 }
@@ -247,43 +247,43 @@ class SurfaceCard extends StatelessWidget {
 class AppFilterChip extends StatelessWidget {
   const AppFilterChip({
     super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.icon,
+    required this._label,
+    required this._selected,
+    required this._onTap,
+    this._icon,
   });
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
+  final String _label;
+  final bool _selected;
+  final VoidCallback _onTap;
+  final IconData? _icon;
 
   @override
   Widget build(BuildContext context) {
     final ui = UiKitTheme.of(context);
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? ui.primaryFill() : ui.surfaceRaised,
+          color: _selected ? ui.primaryFill() : ui.surfaceRaised,
           borderRadius: _brSm,
-          border: Border.all(color: selected ? ui.lineStrong : ui.line),
+          border: Border.all(color: _selected ? ui.lineStrong : ui.line),
         ),
         child: Row(
           mainAxisSize: .min,
           children: [
-            if (icon != null) ...[
-              Icon(icon, size: 15, color: ui.primary),
+            if (_icon != null) ...[
+              Icon(_icon, size: 15, color: ui.primary),
               const SizedBox(width: 6),
             ],
             Text(
-              label,
+              _label,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: selected ? ui.primary : ui.inkDim,
+                color: _selected ? ui.primary : ui.inkDim,
               ),
             ),
           ],
@@ -297,33 +297,33 @@ class AppFilterChip extends StatelessWidget {
 class GlyphBadge extends StatelessWidget {
   const GlyphBadge({
     super.key,
-    required this.icon,
-    this.boxSize = 38,
-    this.iconSize = 19,
-    this.background,
-    this.foreground,
-    this.radius = _brMd,
+    required this._icon,
+    this._boxSize = 38,
+    this._iconSize = 19,
+    this._background,
+    this._foreground,
+    this._radius = _brMd,
   });
 
-  final IconData icon;
-  final double boxSize;
-  final double iconSize;
-  final Color? background;
-  final Color? foreground;
-  final BorderRadius radius;
+  final IconData _icon;
+  final double _boxSize;
+  final double _iconSize;
+  final Color? _background;
+  final Color? _foreground;
+  final BorderRadius _radius;
 
   @override
   Widget build(BuildContext context) {
     final ui = UiKitTheme.of(context);
 
     return Container(
-      width: boxSize,
-      height: boxSize,
+      width: _boxSize,
+      height: _boxSize,
       decoration: BoxDecoration(
-        color: background ?? ui.primaryFill(.14),
-        borderRadius: radius,
+        color: _background ?? ui.primaryFill(.14),
+        borderRadius: _radius,
       ),
-      child: Icon(icon, size: iconSize, color: foreground ?? ui.primary),
+      child: Icon(_icon, size: _iconSize, color: _foreground ?? ui.primary),
     );
   }
 }

@@ -4,11 +4,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:playchess2earn/src/core/storage/providers/storage.dart';
 
 class CookieRepository implements Storage {
-  CookieRepository(this.ref);
+  CookieRepository(this._ref);
 
-  final Ref ref;
+  final Ref _ref;
 
-  FlutterSecureStorage get _secureStorage => ref.read(secureStorageProvider);
+  FlutterSecureStorage get _secureStorage => _ref.read(secureStorageProvider);
 
   @override
   Future<void> init(bool persistSession, bool ignoreExpires) async {}

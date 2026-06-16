@@ -16,16 +16,16 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/game_score
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 class GameHistoryCard extends HookConsumerWidget {
-  const GameHistoryCard({super.key, required this.gameId});
+  const GameHistoryCard({super.key, required this._gameId});
 
-  final String gameId;
+  final String _gameId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateFeedProvider(_gameId));
 
     // Just for keeping it alive
-    ref.watch(bishopNavigatorProvider(gameId));
+    ref.watch(bishopNavigatorProvider(_gameId));
 
     return Container(
       clipBehavior: .antiAlias,
@@ -47,7 +47,7 @@ class GameHistoryCard extends HookConsumerWidget {
           return Column(
             crossAxisAlignment: .stretch,
             children: [
-              _MoveNav(gameId: gameId),
+              _MoveNav(gameId: _gameId),
               Container(
                 constraints: const BoxConstraints(
                   minHeight: 70,
@@ -65,7 +65,7 @@ class GameHistoryCard extends HookConsumerWidget {
                                 .mapIndexed(
                                   (index, moves) => _MoveRow(
                                     index: index,
-                                    gameId: gameId,
+                                    gameId: _gameId,
                                     movePair: moves,
                                   ),
                                 ),
@@ -76,7 +76,7 @@ class GameHistoryCard extends HookConsumerWidget {
               ),
               if (isBottomBarVisible && !gameState.isSpectator) ...[
                 Container(height: 1, color: Palette.line),
-                _GameControls(gameId: gameId),
+                _GameControls(gameId: _gameId),
               ],
             ],
           );
@@ -92,13 +92,13 @@ class GameHistoryCard extends HookConsumerWidget {
 
 /// `move-nav` — the flip button and the first/prev/next/last pager.
 class _MoveNav extends ConsumerWidget {
-  const _MoveNav({required this.gameId});
+  const _MoveNav({required this._gameId});
 
-  final String gameId;
+  final String _gameId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final history = ref.read(gameHistoryControllerProvider(gameId).notifier);
+    final history = ref.read(gameHistoryControllerProvider(_gameId).notifier);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -125,10 +125,10 @@ class _MoveNav extends ConsumerWidget {
 }
 
 class _NavButton extends StatelessWidget {
-  const _NavButton({required this.icon, required this.onTap});
+  const _NavButton({required this._icon, required this._onTap});
 
-  final IconData icon;
-  final VoidCallback onTap;
+  final IconData _icon;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -137,11 +137,11 @@ class _NavButton extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(6),
         hoverColor: Palette.navy3,
-        onTap: onTap,
+        onTap: _onTap,
         child: SizedBox(
           width: 26,
           height: 26,
-          child: Icon(icon, size: 15, color: Palette.inkDim),
+          child: Icon(_icon, size: 15, color: Palette.inkDim),
         ),
       ),
     );
@@ -151,25 +151,25 @@ class _NavButton extends StatelessWidget {
 /// `mv-row` — "1. | e4 | e5": the move number gutter and both half-moves.
 class _MoveRow extends ConsumerWidget {
   const _MoveRow({
-    required this.index,
-    required this.gameId,
-    required this.movePair,
+    required this._index,
+    required this._gameId,
+    required this._movePair,
   });
 
-  final String gameId;
-  final int index;
-  final List<Move> movePair;
+  final String _gameId;
+  final int _index;
+  final List<Move> _movePair;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentNumber = ref
-        .watch(gameHistoryControllerProvider(gameId))
+        .watch(gameHistoryControllerProvider(_gameId))
         .value
         ?.lastMove
         ?.number;
 
     return ColoredBox(
-      color: index.isEven
+      color: _index.isEven
           ? Palette.ink.withValues(alpha: 0.02)
           : Colors.transparent,
       child: Row(
@@ -177,20 +177,20 @@ class _MoveRow extends ConsumerWidget {
           SizedBox(
             width: 34,
             child: Text(
-              '${index + 1}.',
+              '${_index + 1}.',
               textAlign: .center,
               style: AppText.statusLabel.copyWith(fontSize: 12.5),
             ),
           ),
-          for (final move in movePair)
+          for (final move in _movePair)
             Expanded(
               child: _MoveCell(
-                gameId: gameId,
+                gameId: _gameId,
                 move: move,
                 isSelected: currentNumber == move.number,
               ),
             ),
-          if (movePair.length < 2) const Expanded(child: SizedBox.shrink()),
+          if (_movePair.length < 2) const Expanded(child: SizedBox.shrink()),
         ],
       ),
     );
@@ -200,10 +200,10 @@ class _MoveRow extends ConsumerWidget {
 class _GameControls extends HookConsumerWidget {
   const _GameControls({
     // ignore: unused_element
-    required this.gameId,
+    required this._gameId,
   });
 
-  final String gameId;
+  final String _gameId;
 
   Widget _renderConfirmation(
     BuildContext context,
@@ -274,9 +274,9 @@ class _GameControls extends HookConsumerWidget {
       ref,
       context.t.game.gameControls.drawOfferReceived,
       isRequest: false,
-      () => ref.read(gameControllerProvider(gameId).notifier).acceptDraw(),
+      () => ref.read(gameControllerProvider(_gameId).notifier).acceptDraw(),
       onDeny: () =>
-          ref.read(gameControllerProvider(gameId).notifier).declineDraw(),
+          ref.read(gameControllerProvider(_gameId).notifier).declineDraw(),
     );
   }
 
@@ -290,7 +290,7 @@ class _GameControls extends HookConsumerWidget {
       ref,
       context.t.game.gameControls.offerDraw,
       holder: holder,
-      () => ref.read(gameControllerProvider(gameId).notifier).offerDraw(),
+      () => ref.read(gameControllerProvider(_gameId).notifier).offerDraw(),
     );
   }
 
@@ -304,7 +304,7 @@ class _GameControls extends HookConsumerWidget {
       ref,
       context.t.game.gameControls.offerRevertMove,
       holder: holder,
-      () => ref.read(gameControllerProvider(gameId).notifier).offerRevertMove(),
+      () => ref.read(gameControllerProvider(_gameId).notifier).offerRevertMove(),
     );
   }
 
@@ -318,7 +318,7 @@ class _GameControls extends HookConsumerWidget {
       ref,
       context.t.game.gameControls.resign,
       holder: holder,
-      () => ref.read(gameControllerProvider(gameId).notifier).resign(),
+      () => ref.read(gameControllerProvider(_gameId).notifier).resign(),
     );
   }
 
@@ -333,16 +333,16 @@ class _GameControls extends HookConsumerWidget {
       context.t.game.gameControls.revertMoveOfferReceived,
       isRequest: false,
       () =>
-          ref.read(gameControllerProvider(gameId).notifier).acceptRevertMove(),
+          ref.read(gameControllerProvider(_gameId).notifier).acceptRevertMove(),
       onDeny: () =>
-          ref.read(gameControllerProvider(gameId).notifier).declineRevertMove(),
+          ref.read(gameControllerProvider(_gameId).notifier).declineRevertMove(),
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authUserAsync = ref.watch(currentUserProvider);
-    final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateFeedProvider(_gameId));
     final confirmationHolder = useState<Widget?>(null);
     final authUser = authUserAsync.value;
 
@@ -376,7 +376,7 @@ class _GameControls extends HookConsumerWidget {
                         IconButton(
                           icon: const Icon(Icons.clear),
                           onPressed: () => ref
-                              .read(gameControllerProvider(gameId).notifier)
+                              .read(gameControllerProvider(_gameId).notifier)
                               .abort(),
                         ),
                       if (firstMovesAreMade)
@@ -426,9 +426,9 @@ class _GameControls extends HookConsumerWidget {
 }
 
 class _GameStatus extends StatelessWidget {
-  const _GameStatus({required this.gameState});
+  const _GameStatus({required this._gameState});
 
-  final GameState gameState;
+  final GameState _gameState;
 
   @override
   Widget build(BuildContext context) {
@@ -437,11 +437,11 @@ class _GameStatus extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         GameScoreText(
-          gameState: gameState,
+          gameState: _gameState,
           style: context.bodyMediumTextStyle!.copyWith(color: Colors.white),
         ),
         GameEndingText(
-          gameState: gameState,
+          gameState: _gameState,
           style: context.bodySmallTextStyle!.copyWith(color: Colors.white),
         ),
       ],
@@ -455,19 +455,19 @@ class _GameStatus extends StatelessWidget {
 /// over a cell that just became selected.
 class _MoveCell extends HookConsumerWidget {
   const _MoveCell({
-    required this.gameId,
-    required this.move,
-    this.isSelected = false,
+    required this._gameId,
+    required this._move,
+    this._isSelected = false,
   });
 
-  final String gameId;
-  final Move move;
-  final bool isSelected;
+  final String _gameId;
+  final Move _move;
+  final bool _isSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hovered = useState(false);
-    final background = isSelected
+    final background = _isSelected
         ? Palette.yellow
         : hovered.value
         ? Palette.navy3
@@ -480,8 +480,8 @@ class _MoveCell extends HookConsumerWidget {
       child: GestureDetector(
         onTap: () {
           ref
-              .read(gameHistoryControllerProvider(gameId).notifier)
-              .go(move.number!);
+              .read(gameHistoryControllerProvider(_gameId).notifier)
+              .go(_move.number!);
         },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -490,11 +490,11 @@ class _MoveCell extends HookConsumerWidget {
             borderRadius: BorderRadius.circular(5),
           ),
           child: Text(
-            move.san ?? '',
+            _move.san ?? '',
             style: context.appText.algebraic.copyWith(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: isSelected ? Palette.onPrimary : Palette.ink,
+              color: _isSelected ? Palette.onPrimary : Palette.ink,
             ),
           ),
         ),
@@ -504,9 +504,9 @@ class _MoveCell extends HookConsumerWidget {
 }
 
 class _Greeting extends StatelessWidget {
-  const _Greeting({required this.gameState});
+  const _Greeting({required this._gameState});
 
-  final GameState gameState;
+  final GameState _gameState;
 
   @override
   Widget build(BuildContext context) {
@@ -522,10 +522,10 @@ class _Greeting extends StatelessWidget {
             children: [
               Text(
                 context.t.game.gameHistory.youPlayPieces(
-                  context: SideContext.values.byName(gameState.ownSide!.name),
+                  context: SideContext.values.byName(_gameState.ownSide!.name),
                 ),
               ),
-              if (gameState.currentSide == gameState.ownSide)
+              if (_gameState.currentSide == _gameState.ownSide)
                 Text(context.t.game.gameHistory.itsYourTurn),
             ],
           ),

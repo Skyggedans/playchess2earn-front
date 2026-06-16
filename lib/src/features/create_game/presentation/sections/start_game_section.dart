@@ -15,20 +15,20 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 class StartGameSection extends HookConsumerWidget {
   const StartGameSection({
     super.key,
-    required this.game,
-    required this.balance,
-    required this.onAddFunds,
+    required this._game,
+    required this._balance,
+    required this._onAddFunds,
   });
 
-  final Game game;
-  final double balance;
-  final VoidCallback onAddFunds;
+  final Game _game;
+  final double _balance;
+  final VoidCallback _onAddFunds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final creating = useState(false);
-    final amount = game.betAmount;
-    final insufficient = amount > balance;
+    final amount = _game.betAmount;
+    final insufficient = amount > _balance;
 
     Future<void> submit() async {
       if (creating.value) {
@@ -40,7 +40,7 @@ class StartGameSection extends HookConsumerWidget {
       try {
         final created = await ref
             .read(createGameControllerProvider.notifier)
-            .create(game);
+            .create(_game);
 
         if (context.mounted) {
           context.go('/${created.id}');
@@ -79,8 +79,8 @@ class StartGameSection extends HookConsumerWidget {
         const SizedBox(height: 11),
         if (insufficient)
           _InsufficientNotice(
-            shortfall: (amount - balance).toStringAsFixed(0),
-            onAddFunds: onAddFunds,
+            shortfall: (amount - _balance).toStringAsFixed(0),
+            onAddFunds: _onAddFunds,
           )
         else
           GoldButton(
@@ -100,12 +100,12 @@ class StartGameSection extends HookConsumerWidget {
 
 class _InsufficientNotice extends StatelessWidget {
   const _InsufficientNotice({
-    required this.shortfall,
-    required this.onAddFunds,
+    required this._shortfall,
+    required this._onAddFunds,
   });
 
-  final String shortfall;
-  final VoidCallback onAddFunds;
+  final String _shortfall;
+  final VoidCallback _onAddFunds;
 
   @override
   Widget build(BuildContext context) {
@@ -131,14 +131,14 @@ class _InsufficientNotice extends StatelessWidget {
                 ),
                 Coin(size: 12, color: accent),
                 Text(
-                  ' $shortfall ${context.t.home.cg.needSuffix}',
+                  ' $_shortfall ${context.t.home.cg.needSuffix}',
                   style: AppText.captionMedium.copyWith(color: accent),
                 ),
               ],
             ),
           ),
           BlueButton(
-            onPressed: onAddFunds,
+            onPressed: _onAddFunds,
             child: Text(context.t.lobby.balanceCard.addFunds),
           ),
         ],

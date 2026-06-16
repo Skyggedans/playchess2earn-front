@@ -11,14 +11,14 @@ class ChatRepositoryImpl implements ChatRepository {
   ChatRepositoryImpl({
     required this._realtimeDataSource,
     required this._remoteDataSource,
-    required this.gameId,
-    required this.currentUserId,
-    this.spectators = false,
+    required this._gameId,
+    required this._currentUserId,
+    this._spectators = false,
   });
 
-  final String? gameId;
-  final int? currentUserId;
-  final bool spectators;
+  final String? _gameId;
+  final int? _currentUserId;
+  final bool _spectators;
   final ChatRealtimeDataSource _realtimeDataSource;
   final ChatRemoteDataSource _remoteDataSource;
 
@@ -28,7 +28,7 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   void send(String content, {String? replyToId}) {
-    final recipientId = gameId ?? currentUserId;
+    final recipientId = _gameId ?? _currentUserId;
 
     if (recipientId == null) {
       throw StateError(
@@ -36,8 +36,8 @@ class ChatRepositoryImpl implements ChatRepository {
       );
     }
 
-    final template = gameId != null
-        ? (spectators ? _spectatorDestination : _gameDestination)
+    final template = _gameId != null
+        ? (_spectators ? _spectatorDestination : _gameDestination)
         : _privateDestination;
 
     _realtimeDataSource.send(
@@ -48,13 +48,13 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   Future<IList<ChatMessage>> fetchHistory() async {
-    final id = gameId;
+    final id = _gameId;
 
     if (id == null) return const IListConst([]);
 
     final messages = await _remoteDataSource.getHistory(
       gameId: id,
-      spectators: spectators,
+      spectators: _spectators,
     );
 
     return messages.map(chatMessageModelToChatMessage).toList().lock;

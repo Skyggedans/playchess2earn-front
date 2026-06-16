@@ -3,15 +3,15 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
 
 class GameVariantText extends StatelessWidget {
-  const GameVariantText({super.key, required this.variant});
+  const GameVariantText({super.key, required this._variant});
 
-  final GameVariant variant;
+  final GameVariant _variant;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t;
 
-    return Text(switch (variant) {
+    return Text(switch (_variant) {
       .antiChess => t.game.gameVariant.antiChess,
       .atomic => t.game.gameVariant.atomic,
       .chess960 => t.game.gameVariant.chess960,

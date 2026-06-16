@@ -47,16 +47,16 @@ class UserAccountButton extends ConsumerWidget {
 }
 
 class _UserMenuCard extends ConsumerWidget {
-  const _UserMenuCard({required this.userId});
+  const _UserMenuCard({required this._userId});
 
-  final String userId;
+  final String _userId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final location = router.routerDelegate.currentConfiguration.uri.path;
     final menu = context.t.auth.userMenu;
-    final profileLocation = UserProfileRoute(userId).location;
+    final profileLocation = UserProfileRoute(_userId).location;
 
     void close() => Navigator.of(context).pop();
 
@@ -102,27 +102,27 @@ class _UserMenuCard extends ConsumerWidget {
 
 class _MenuRow extends StatelessWidget {
   const _MenuRow({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.active = false,
+    required this._icon,
+    required this._label,
+    required this._onTap,
+    this._active = false,
   });
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool active;
+  final IconData _icon;
+  final String _label;
+  final VoidCallback _onTap;
+  final bool _active;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = active ? Palette.onPrimary : Palette.ink;
+    final foreground = _active ? Palette.onPrimary : Palette.ink;
 
     return InkWell(
       borderRadius: BorderRadius.circular(9),
       hoverColor: Palette.navy3,
-      onTap: onTap,
+      onTap: _onTap,
       child: Ink(
-        decoration: active
+        decoration: _active
             ? BoxDecoration(
                 gradient: primaryGradient,
                 borderRadius: BorderRadius.circular(9),
@@ -132,8 +132,8 @@ class _MenuRow extends StatelessWidget {
         child: Row(
           spacing: 12,
           children: [
-            Icon(icon, size: 18, color: active ? Palette.onPrimary : Palette.yellow),
-            Text(label, style: AppText.bodyBold.copyWith(color: foreground)),
+            Icon(_icon, size: 18, color: _active ? Palette.onPrimary : Palette.yellow),
+            Text(_label, style: AppText.bodyBold.copyWith(color: foreground)),
           ],
         ),
       ),

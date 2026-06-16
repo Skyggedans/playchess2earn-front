@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 
 class DialogPage<T> extends Page<T> {
-  final Offset? anchorPoint;
-  final Color? barrierColor;
-  final bool barrierDismissible;
-  final String? barrierLabel;
-  final bool useSafeArea;
-  final CapturedThemes? themes;
-  final WidgetBuilder builder;
+  final Offset? _anchorPoint;
+  final Color? _barrierColor;
+  final bool _barrierDismissible;
+  final String? _barrierLabel;
+  final bool _useSafeArea;
+  final CapturedThemes? _themes;
+  final WidgetBuilder _builder;
 
   const DialogPage({
-    required this.builder,
-    this.anchorPoint,
-    this.barrierColor = Colors.black54,
-    this.barrierDismissible = true,
-    this.barrierLabel,
-    this.useSafeArea = true,
-    this.themes,
+    required this._builder,
+    this._anchorPoint,
+    this._barrierColor = Colors.black54,
+    this._barrierDismissible = true,
+    this._barrierLabel,
+    this._useSafeArea = true,
+    this._themes,
     super.key,
     super.name,
     super.arguments,
@@ -27,13 +27,13 @@ class DialogPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => DialogRoute<T>(
     context: context,
     settings: this,
-    builder: builder,
-    anchorPoint: anchorPoint,
-    barrierColor: barrierColor,
-    barrierDismissible: barrierDismissible,
-    barrierLabel: barrierLabel,
-    useSafeArea: useSafeArea,
-    themes: themes,
+    builder: _builder,
+    anchorPoint: _anchorPoint,
+    barrierColor: _barrierColor,
+    barrierDismissible: _barrierDismissible,
+    barrierLabel: _barrierLabel,
+    useSafeArea: _useSafeArea,
+    themes: _themes,
   );
 
   @override

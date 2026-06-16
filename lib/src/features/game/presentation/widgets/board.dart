@@ -7,13 +7,13 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/evaluation
 import 'package:playchess2earn/src/features/game/presentation/widgets/raw_board.dart';
 
 class Board extends HookConsumerWidget {
-  const Board({super.key, required this.gameId});
+  const Board({super.key, required this._gameId});
 
-  final String gameId;
+  final String _gameId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameStateAsync = ref.watch(gameStateSwitcherProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateSwitcherProvider(_gameId));
 
     return LayoutBuilder(
       builder: (context, constraints) => gameStateAsync.maybeWhen(
@@ -37,7 +37,7 @@ class Board extends HookConsumerWidget {
                   child: RawBoard(
                     gameState: gameState,
                     onMove: (from, to, uci, {promotion, isDrop}) => ref
-                        .read(gameControllerProvider(gameId).notifier)
+                        .read(gameControllerProvider(_gameId).notifier)
                         .move(
                           from,
                           to,

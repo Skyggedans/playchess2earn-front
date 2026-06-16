@@ -13,12 +13,12 @@ import 'package:playchess2earn/src/features/create_game/presentation/sections/se
 class CreateGameForm extends ConsumerWidget {
   const CreateGameForm({
     super.key,
-    required this.balance,
-    required this.onAddFunds,
+    required this._balance,
+    required this._onAddFunds,
   });
 
-  final double balance;
-  final VoidCallback onAddFunds;
+  final double _balance;
+  final VoidCallback _onAddFunds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,8 +43,8 @@ class CreateGameForm extends ConsumerWidget {
                 BalanceAndStakeSection(
                   game: game,
                   onGameUpdated: draft.update,
-                  balance: balance,
-                  onAddFunds: onAddFunds,
+                  balance: _balance,
+                  onAddFunds: _onAddFunds,
                 ),
                 ModeAndSideSection(game: game, onGameUpdated: draft.update),
                 TimeControlSection(game: game, onGameUpdated: draft.update),
@@ -52,8 +52,8 @@ class CreateGameForm extends ConsumerWidget {
                 OpponentRatingSection(game: game, onGameUpdated: draft.update),
                 StartGameSection(
                   game: game,
-                  balance: balance,
-                  onAddFunds: onAddFunds,
+                  balance: _balance,
+                  onAddFunds: _onAddFunds,
                 ),
               ],
             ),

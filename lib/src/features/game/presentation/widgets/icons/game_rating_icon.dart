@@ -6,28 +6,28 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_rating.dart';
 class GameRatingIcon extends StatelessWidget {
   const GameRatingIcon({
     super.key,
-    required this.rating,
-    this.color,
-    this.size = 20,
+    required this._rating,
+    this._color,
+    this._size = 20,
   });
 
-  final GameRating rating;
-  final Color? color;
-  final double? size;
+  final GameRating _rating;
+  final Color? _color;
+  final double? _size;
 
   @override
   Widget build(BuildContext context) {
-    final fileName = switch (rating) {
+    final fileName = switch (_rating) {
       .casual => 'casual.svg',
       .rated => 'rated.svg',
     };
 
     return SvgPicture.asset(
       'assets/svg/$fileName',
-      height: size,
-      width: size,
+      height: _size,
+      width: _size,
       colorFilter: ColorFilter.mode(
-        color ?? context.iconTheme.color ?? context.colorSchemePrimary,
+        _color ?? context.iconTheme.color ?? context.colorSchemePrimary,
         .srcIn,
       ),
     );

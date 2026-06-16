@@ -3,25 +3,25 @@ import 'package:playchess2earn/src/features/create_game/integration/widgets.dart
 import 'package:playchess2earn/src/features/lobby/integration/widgets.dart';
 
 /// The create-game form beside the lobby board — side by side, or stacked into
-/// one column when [stacked].
+/// one column when stacked.
 class LobbyBlock extends StatelessWidget {
   const LobbyBlock({
     super.key,
-    required this.balance,
-    required this.stacked,
-    required this.onAddFunds,
+    required this._balance,
+    required this._stacked,
+    required this._onAddFunds,
   });
 
-  final double balance;
-  final bool stacked;
-  final VoidCallback onAddFunds;
+  final double _balance;
+  final bool _stacked;
+  final VoidCallback _onAddFunds;
 
   @override
   Widget build(BuildContext context) {
-    final form = CreateGameForm(balance: balance, onAddFunds: onAddFunds);
-    final lobby = LobbyBoard(balance: balance);
+    final form = CreateGameForm(balance: _balance, onAddFunds: _onAddFunds);
+    final lobby = LobbyBoard(balance: _balance);
 
-    if (stacked) {
+    if (_stacked) {
       return Column(
         crossAxisAlignment: .stretch,
         children: [form, const SizedBox(height: 22), lobby],

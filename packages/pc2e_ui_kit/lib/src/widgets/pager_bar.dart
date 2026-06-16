@@ -6,16 +6,16 @@ import 'package:flutter/material.dart';
 class PagerBar extends StatelessWidget {
   const PagerBar({
     super.key,
-    required this.onFirst,
-    required this.onPrevious,
-    required this.onNext,
-    required this.onLast,
+    required this._onFirst,
+    required this._onPrevious,
+    required this._onNext,
+    required this._onLast,
   });
 
-  final VoidCallback onFirst;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
-  final VoidCallback onLast;
+  final VoidCallback _onFirst;
+  final VoidCallback _onPrevious;
+  final VoidCallback _onNext;
+  final VoidCallback _onLast;
 
   @override
   Widget build(BuildContext context) {
@@ -23,19 +23,19 @@ class PagerBar extends StatelessWidget {
       spacing: 10,
       children: [
         IconButton(
-          onPressed: onFirst,
+          onPressed: _onFirst,
           icon: const Icon(Boxicons.bx_chevrons_left),
         ),
         IconButton(
-          onPressed: onPrevious,
+          onPressed: _onPrevious,
           icon: const Icon(Boxicons.bx_chevron_left),
         ),
         IconButton(
-          onPressed: onNext,
+          onPressed: _onNext,
           icon: const Icon(Boxicons.bx_chevron_right),
         ),
         IconButton(
-          onPressed: onLast,
+          onPressed: _onLast,
           icon: const Icon(Boxicons.bx_chevrons_right),
         ),
       ],

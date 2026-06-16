@@ -7,9 +7,9 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/common/gam
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 
 class GameVariantButtonBar extends StatelessWidget {
-  const GameVariantButtonBar({super.key, required this.onChanged});
+  const GameVariantButtonBar({super.key, required this._onChanged});
 
-  final void Function(GameVariant gameVariant) onChanged;
+  final void Function(GameVariant gameVariant) _onChanged;
 
   static const List<GameVariant> _gameVariants = [
     .classic,
@@ -61,7 +61,7 @@ class GameVariantButtonBar extends StatelessWidget {
             )
             .toList(),
         onTap: (index) {
-          onChanged(_gameVariants[index]);
+          _onChanged(_gameVariants[index]);
         },
       ),
     );

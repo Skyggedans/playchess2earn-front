@@ -4,14 +4,14 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 
 class EmailConfirmPage extends HookConsumerWidget {
-  const EmailConfirmPage({super.key, required this.token});
+  const EmailConfirmPage({super.key, required this._token});
 
-  final String token;
+  final String _token;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     useEffect(() {
-      ref.read(confirmEmailUseCaseProvider).call(token: token);
+      ref.read(confirmEmailUseCaseProvider).call(token: _token);
 
       return null;
     }, const []);

@@ -9,24 +9,24 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cel
 class LobbyGameCard extends StatelessWidget {
   const LobbyGameCard({
     super.key,
-    required this.game,
-    required this.rank,
-    required this.onJoin,
+    required this._game,
+    required this._rank,
+    required this._onJoin,
   });
 
-  final LobbyRow game;
-  final int rank;
-  final ValueChanged<String> onJoin;
+  final LobbyRow _game;
+  final int _rank;
+  final ValueChanged<String> _onJoin;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(13, 13, 16, 13),
       decoration: BoxDecoration(
-        color: game.mine ? Palette.yellowFill08 : Palette.navy3,
+        color: _game.mine ? Palette.yellowFill08 : Palette.navy3,
         borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border(
-          left: game.mine
+          left: _game.mine
               ? const BorderSide(color: Palette.yellow, width: 3)
               : BorderSide.none,
         ),
@@ -39,34 +39,34 @@ class LobbyGameCard extends StatelessWidget {
               SizedBox(
                 width: 24,
                 child: Text(
-                  '$rank',
+                  '$_rank',
                   style: AppText.display.copyWith(
                     fontSize: 16,
-                    color: game.mine ? Palette.yellow : Palette.inkDim,
+                    color: _game.mine ? Palette.yellow : Palette.inkDim,
                   ),
                 ),
               ),
-              PlayerAvatar(name: game.name, online: game.online, size: 30),
+              PlayerAvatar(name: _game.name, online: _game.online, size: 30),
               const SizedBox(width: 8),
               Expanded(
                 child: Row(
                   children: [
                     Flexible(
                       child: Text(
-                        game.name,
+                        _game.name,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.bodyStrong,
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Pill(child: Text('${game.rating}')),
+                    Pill(child: Text('${_game.rating}')),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              game.mine
+              _game.mine
                   ? const SizedBox.shrink()
-                  : JoinButton(onTap: () => onJoin(game.id)),
+                  : JoinButton(onTap: () => _onJoin(_game.id)),
             ],
           ),
           const SizedBox(height: 9),
@@ -77,10 +77,10 @@ class LobbyGameCard extends StatelessWidget {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                ModeCell(mode: game.mode, tc: game.tc),
-                WaitCell(wait: game.wait),
+                ModeCell(mode: _game.mode, tc: _game.tc),
+                WaitCell(wait: _game.wait),
                 CoinAmount(
-                  amount: game.stake,
+                  amount: _game.stake,
                   size: 13,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),

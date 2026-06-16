@@ -8,19 +8,19 @@ import 'package:playchess2earn/src/features/game/domain/entities/position_evalua
 class EvaluationBar extends StatelessWidget {
   const EvaluationBar({
     super.key,
-    required this.evaluation,
-    required this.height,
-    this.width = 18,
+    required this._evaluation,
+    required this._height,
+    this._width = 18,
   });
 
-  final PositionEvaluation? evaluation;
-  final double height;
-  final double width;
+  final PositionEvaluation? _evaluation;
+  final double _height;
+  final double _width;
 
   static const _maxCp = 1000;
 
   double get _whiteRatio {
-    final evaluation = this.evaluation;
+    final evaluation = _evaluation;
 
     if (evaluation == null) {
       return 0.5;
@@ -44,7 +44,7 @@ class EvaluationBar extends StatelessWidget {
   }
 
   String get _label {
-    final evaluation = this.evaluation;
+    final evaluation = _evaluation;
 
     if (evaluation == null) {
       return '0';
@@ -71,33 +71,33 @@ class EvaluationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final whiteHeight = max(0.0, height * _whiteRatio);
-    final blackHeight = max(0.0, height - whiteHeight);
+    final whiteHeight = max(0.0, _height * _whiteRatio);
+    final blackHeight = max(0.0, _height - whiteHeight);
 
     return SizedBox(
-      width: width,
-      height: height,
+      width: _width,
+      height: _height,
       child: Column(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(width / 2),
+            borderRadius: BorderRadius.circular(_width / 2),
             child: SizedBox(
-              width: width,
-              height: height - 22,
+              width: _width,
+              height: _height - 22,
               child: Column(
                 children: [
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeOutCubic,
-                    width: width,
-                    height: blackHeight * ((height - 22) / height),
+                    width: _width,
+                    height: blackHeight * ((_height - 22) / _height),
                     color: Colors.grey.shade900,
                   ),
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeOutCubic,
-                    width: width,
-                    height: whiteHeight * ((height - 22) / height),
+                    width: _width,
+                    height: whiteHeight * ((_height - 22) / _height),
                     color: Colors.grey.shade300,
                   ),
                 ],

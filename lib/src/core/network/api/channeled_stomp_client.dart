@@ -21,8 +21,8 @@ typedef SinkMessage = (
 
 class StompClientChannel with StreamChannelMixin<dynamic> {
   StompClientChannel(
-    this.client,
-    this.destination, {
+    this._client,
+    this._destination, {
     Map<String, String> headers = const {},
   }) {
     _txController.stream
@@ -34,8 +34,8 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
         .listen(_onTxData, onDone: _onTxDone);
   }
 
-  final ChanneledStompClient client;
-  final String destination;
+  final ChanneledStompClient _client;
+  final String _destination;
 
   final _rxController = StreamController<dynamic>();
   final _txController = StreamController<SinkMessage>();
@@ -54,9 +54,9 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
   Stream<dynamic> get stream => _rxStream;
 
   @override
-  String toString() => 'StompClientChannel(destination: $destination)';
+  String toString() => 'StompClientChannel(destination: $_destination)';
 
-  bool get isConnected => client.isConnected;
+  bool get isConnected => _client.isConnected;
 
   void onRxData(StompFrame frame) {
     if (frame.command == 'MESSAGE' &&
@@ -85,7 +85,7 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
   // }
 
   void _onTxData(SinkMessage message) {
-    client.send(
+    _client.send(
       destination: message.$1,
       headers: message.headers,
       body: message.body,
@@ -94,7 +94,7 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
   }
 
   void _onTxDone() {
-    client.dropChannel(this);
+    _client.dropChannel(this);
   }
 }
 
@@ -103,7 +103,7 @@ class ChanneledStompClient {
     String url, {
     Map<String, String> headers = const {},
     bool startConnected = true,
-    this.subscribeToErrors = true,
+    this._subscribeToErrors = true,
     void Function(dynamic error)? onWebSocketError,
   }) {
     _plainClient = StompClient(
@@ -125,7 +125,7 @@ class ChanneledStompClient {
     }
   }
 
-  final bool subscribeToErrors;
+  final bool _subscribeToErrors;
 
   static final _log = Logger('ChanneledStompClient');
 
@@ -244,13 +244,13 @@ class ChanneledStompClient {
 
   void _subscribeChannel(StompClientChannel channel) {
     final unsubscribeData = _plainClient.subscribe(
-      destination: channel.destination,
+      destination: channel._destination,
       callback: channel.onRxData,
     );
 
-    final unsubscribeErrors = subscribeToErrors
+    final unsubscribeErrors = _subscribeToErrors
         ? _plainClient.subscribe(
-            destination: '${channel.destination}/errors',
+            destination: '${channel._destination}/errors',
             callback: channel.onRxError,
           )
         : null;

@@ -6,18 +6,18 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart'
 class GameVariantIcon extends StatelessWidget {
   const GameVariantIcon({
     super.key,
-    required this.variant,
-    this.color,
-    this.size = 20,
+    required this._variant,
+    this._color,
+    this._size = 20,
   });
 
-  final GameVariant variant;
-  final Color? color;
-  final double? size;
+  final GameVariant _variant;
+  final Color? _color;
+  final double? _size;
 
   @override
   Widget build(BuildContext context) {
-    final fileName = switch (variant) {
+    final fileName = switch (_variant) {
       .antiChess => 'ic_anti.svg',
       .atomic => 'ic_atomic.svg',
       .chess960 => 'ic_360.svg',
@@ -30,12 +30,12 @@ class GameVariantIcon extends StatelessWidget {
     };
 
     return SizedBox(
-      height: size,
-      width: size,
+      height: _size,
+      width: _size,
       child: SvgPicture.asset(
         'assets/svg/$fileName',
         colorFilter: ColorFilter.mode(
-          color ?? context.iconTheme.color ?? context.colorSchemePrimary,
+          _color ?? context.iconTheme.color ?? context.colorSchemePrimary,
           .srcIn,
         ),
       ),

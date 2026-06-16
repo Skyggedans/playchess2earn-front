@@ -10,10 +10,10 @@ class GameVariantAndTimeLimit extends StatelessWidget {
   const GameVariantAndTimeLimit({
     // ignore: unused_element
     super.key,
-    required this.game,
+    required this._game,
   });
 
-  final Game game;
+  final Game _game;
 
   @override
   Widget build(BuildContext context) {
@@ -22,11 +22,11 @@ class GameVariantAndTimeLimit extends StatelessWidget {
       child: Row(
         mainAxisSize: .min,
         children: [
-          GameVariantIcon(variant: game.variant, size: 14, color: Colors.white),
+          GameVariantIcon(variant: _game.variant, size: 14, color: Colors.white),
           const Spacer6(),
-          GameTimeLimitIcon(timeLimit: game.timeLimit),
-          if (game.timeLimit == .limited)
-            GameTimesShort(time: game.time, timeIncrement: game.timeIncrement),
+          GameTimeLimitIcon(timeLimit: _game.timeLimit),
+          if (_game.timeLimit == .limited)
+            GameTimesShort(time: _game.time, timeIncrement: _game.timeIncrement),
         ],
       ),
     );

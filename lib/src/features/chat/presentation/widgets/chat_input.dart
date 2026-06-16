@@ -18,21 +18,21 @@ import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 class ChatInput extends HookConsumerWidget {
   const ChatInput({
     super.key,
-    this.gameId,
-    this.spectators = false,
-    this.replyTo,
-    this.onClearReply,
-    this.mentionCandidates = const [],
+    this._gameId,
+    this._spectators = false,
+    this._replyTo,
+    this._onClearReply,
+    this._mentionCandidates = const [],
   });
 
-  final String? gameId;
-  final bool spectators;
-  final ChatMessage? replyTo;
-  final VoidCallback? onClearReply;
+  final String? _gameId;
+  final bool _spectators;
+  final ChatMessage? _replyTo;
+  final VoidCallback? _onClearReply;
 
   /// Host-supplied people who can be @mentioned (e.g. the game's players or a
   /// tournament roster). Merged with everyone who has already posted.
-  final List<ChatMentionCandidate> mentionCandidates;
+  final List<ChatMentionCandidate> _mentionCandidates;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,11 +40,11 @@ class ChatInput extends HookConsumerWidget {
     final mentionQuery = useState<String?>(null);
     final currentNickname = ref.watch(currentUserProvider).value?.nickname;
     final messagesAsync = ref.watch(
-      chatControllerProvider(gameId, spectators: spectators),
+      chatControllerProvider(_gameId, spectators: _spectators),
     );
 
     final candidates = _buildCandidates(
-      passed: mentionCandidates,
+      passed: _mentionCandidates,
       messages: messagesAsync.value,
       exclude: currentNickname,
     );
@@ -67,11 +67,11 @@ class ChatInput extends HookConsumerWidget {
       if (text.isEmpty) return;
 
       ref
-          .read(chatControllerProvider(gameId, spectators: spectators).notifier)
-          .send(text, replyToId: replyTo?.id);
+          .read(chatControllerProvider(_gameId, spectators: _spectators).notifier)
+          .send(text, replyToId: _replyTo?.id);
       controller.clear();
       mentionQuery.value = null;
-      onClearReply?.call();
+      _onClearReply?.call();
     }
 
     void pick(String nickname) {
@@ -95,8 +95,8 @@ class ChatInput extends HookConsumerWidget {
           _MentionSuggestions(suggestions: suggestions, onPick: pick),
           const SizedBox(height: 8),
         ],
-        if (replyTo != null) ...[
-          _ReplyingTo(message: replyTo!, onCancel: onClearReply),
+        if (_replyTo != null) ...[
+          _ReplyingTo(message: _replyTo, onCancel: _onClearReply),
           const SizedBox(height: 8),
         ],
         Row(
@@ -154,10 +154,10 @@ class ChatInput extends HookConsumerWidget {
 
 /// `cm-sugg` — the @mention autocomplete popover listing matching people.
 class _MentionSuggestions extends StatelessWidget {
-  const _MentionSuggestions({required this.suggestions, required this.onPick});
+  const _MentionSuggestions({required this._suggestions, required this._onPick});
 
-  final List<ChatMentionCandidate> suggestions;
-  final ValueChanged<String> onPick;
+  final List<ChatMentionCandidate> _suggestions;
+  final ValueChanged<String> _onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -179,8 +179,8 @@ class _MentionSuggestions extends StatelessWidget {
               style: AppText.label.copyWith(fontSize: 9.5),
             ),
           ),
-          for (final candidate in suggestions)
-            _MentionRow(candidate: candidate, onTap: () => onPick(candidate.nickname)),
+          for (final candidate in _suggestions)
+            _MentionRow(candidate: candidate, onTap: () => _onPick(candidate.nickname)),
         ],
       ),
     );
@@ -188,25 +188,25 @@ class _MentionSuggestions extends StatelessWidget {
 }
 
 class _MentionRow extends StatelessWidget {
-  const _MentionRow({required this.candidate, required this.onTap});
+  const _MentionRow({required this._candidate, required this._onTap});
 
-  final ChatMentionCandidate candidate;
-  final VoidCallback onTap;
+  final ChatMentionCandidate _candidate;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: _onTap,
       borderRadius: AppRadii.brSm,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           spacing: 8,
           children: [
-            UserAvatar(avatarUrl: candidate.avatarUrl, size: 18),
+            UserAvatar(avatarUrl: _candidate.avatarUrl, size: 18),
             Expanded(
               child: Text(
-                candidate.nickname,
+                _candidate.nickname,
                 overflow: .ellipsis,
                 style: AppText.caption.copyWith(
                   fontWeight: .w800,
@@ -214,7 +214,7 @@ class _MentionRow extends StatelessWidget {
                 ),
               ),
             ),
-            if (candidate.rating != null) UserRating(rating: candidate.rating!),
+            if (_candidate.rating != null) UserRating(rating: _candidate.rating!),
           ],
         ),
       ),
@@ -225,15 +225,15 @@ class _MentionRow extends StatelessWidget {
 /// `cq-pend` — the "Replying to …" banner with the quoted preview and a
 /// cancel control.
 class _ReplyingTo extends ConsumerWidget {
-  const _ReplyingTo({required this.message, required this.onCancel});
+  const _ReplyingTo({required this._message, required this._onCancel});
 
-  final ChatMessage message;
-  final VoidCallback? onCancel;
+  final ChatMessage _message;
+  final VoidCallback? _onCancel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentNickname = ref.watch(currentUserProvider).value?.nickname;
-    final author = message.fromUser?.nickname;
+    final author = _message.fromUser?.nickname;
     final isMine = author != null && author == currentNickname;
     final who = isMine ? context.t.chat.chatTimeline.you : (author ?? '');
 
@@ -265,7 +265,7 @@ class _ReplyingTo extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  message.content ?? '',
+                  _message.content ?? '',
                   maxLines: 1,
                   overflow: .ellipsis,
                   style: AppText.caption.copyWith(
@@ -277,7 +277,7 @@ class _ReplyingTo extends ConsumerWidget {
             ),
           ),
           IconButton(
-            onPressed: onCancel,
+            onPressed: _onCancel,
             iconSize: 16,
             visualDensity: .compact,
             icon: const Icon(Icons.close, color: Palette.inkDim),
@@ -289,9 +289,9 @@ class _ReplyingTo extends ConsumerWidget {
 }
 
 class _SendButton extends StatelessWidget {
-  const _SendButton({required this.onPressed});
+  const _SendButton({required this._onPressed});
 
-  final VoidCallback onPressed;
+  final VoidCallback _onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -299,7 +299,7 @@ class _SendButton extends StatelessWidget {
       color: Palette.navy3,
       borderRadius: AppRadii.brSm,
       child: InkWell(
-        onTap: onPressed,
+        onTap: _onPressed,
         borderRadius: AppRadii.brSm,
         child: const SizedBox(
           width: 40,

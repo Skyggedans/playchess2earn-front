@@ -4,29 +4,29 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// `.hp-hero` — greeting headline + subtitle.
 ///
-/// Centered when [stacked] (the design centers the hero once form + lobby
+/// Centered when stacked (the design centers the hero once form + lobby
 /// collapse into one column at ≤980px).
 class HeroBlock extends StatelessWidget {
-  const HeroBlock({super.key, required this.nickname, this.stacked = false});
+  const HeroBlock({super.key, required this._nickname, this._stacked = false});
 
-  final String nickname;
-  final bool stacked;
+  final String _nickname;
+  final bool _stacked;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.t;
-    final align = stacked ? TextAlign.center : TextAlign.start;
+    final align = _stacked ? TextAlign.center : TextAlign.start;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 30, 0, 22),
       child: Column(
-        crossAxisAlignment: stacked ? .center : .start,
+        crossAxisAlignment: _stacked ? .center : .start,
         children: [
           Text.rich(
             TextSpan(
               children: [
                 TextSpan(
-                  text: '${l10n.home.hero.greeting(nickname: nickname)} ',
+                  text: '${l10n.home.hero.greeting(nickname: _nickname)} ',
                 ),
                 TextSpan(
                   text: l10n.home.hero.callToWin,
@@ -35,7 +35,7 @@ class HeroBlock extends StatelessWidget {
               ],
             ),
             textAlign: align,
-            style: AppText.display.copyWith(fontSize: stacked ? 32 : 40),
+            style: AppText.display.copyWith(fontSize: _stacked ? 32 : 40),
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),

@@ -22,24 +22,24 @@ const _popularTimes = <(int, int)>[
 class TimeControlSection extends StatelessWidget {
   const TimeControlSection({
     super.key,
-    required this.game,
-    required this.onGameUpdated,
+    required this._game,
+    required this._onGameUpdated,
   });
 
-  final Game game;
-  final void Function(Game) onGameUpdated;
+  final Game _game;
+  final void Function(Game) _onGameUpdated;
 
-  bool get _timed => game.timeLimit == GameTimeLimit.limited;
-  int get _base => game.time.inMinutes;
-  int get _inc => game.timeIncrement.inSeconds;
+  bool get _timed => _game.timeLimit == GameTimeLimit.limited;
+  int get _base => _game.time.inMinutes;
+  int get _inc => _game.timeIncrement.inSeconds;
 
   void _setLimited(bool limited) {
-    onGameUpdated(game.copyWith(timeLimit: limited ? .limited : .unlimited));
+    _onGameUpdated(_game.copyWith(timeLimit: limited ? .limited : .unlimited));
   }
 
   void _setBase(int minutes) {
-    onGameUpdated(
-      game.copyWith(
+    _onGameUpdated(
+      _game.copyWith(
         timeLimit: .limited,
         time: Duration(minutes: minutes),
       ),
@@ -47,8 +47,8 @@ class TimeControlSection extends StatelessWidget {
   }
 
   void _setInc(int seconds) {
-    onGameUpdated(
-      game.copyWith(
+    _onGameUpdated(
+      _game.copyWith(
         timeLimit: .limited,
         timeIncrement: Duration(seconds: seconds),
       ),
@@ -56,8 +56,8 @@ class TimeControlSection extends StatelessWidget {
   }
 
   void _setPreset(int base, int inc) {
-    onGameUpdated(
-      game.copyWith(
+    _onGameUpdated(
+      _game.copyWith(
         timeLimit: .limited,
         time: Duration(minutes: base),
         timeIncrement: Duration(seconds: inc),
@@ -166,24 +166,24 @@ class TimeControlSection extends StatelessWidget {
 }
 
 class _UnlimitedBox extends StatelessWidget {
-  const _UnlimitedBox({required this.selected, required this.onTap});
+  const _UnlimitedBox({required this._selected, required this._onTap});
 
-  final bool selected;
-  final VoidCallback onTap;
+  final bool _selected;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? Palette.yellow : Palette.inkDim;
+    final color = _selected ? Palette.yellow : Palette.inkDim;
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         width: 58,
         decoration: BoxDecoration(
-          color: selected ? Palette.yellowFill12 : Palette.navy3,
+          color: _selected ? Palette.yellowFill12 : Palette.navy3,
           borderRadius: AppRadii.brMd,
           border: Border.all(
-            color: selected ? Palette.yellow : Palette.line,
+            color: _selected ? Palette.yellow : Palette.line,
             width: 1.5,
           ),
         ),
@@ -216,24 +216,24 @@ class _UnlimitedBox extends StatelessWidget {
 }
 
 class _SpeedBadge extends StatelessWidget {
-  const _SpeedBadge({required this.speed, required this.timed});
+  const _SpeedBadge({required this._speed, required this._timed});
 
-  final GameSpeedClass speed;
-  final bool timed;
+  final GameSpeedClass _speed;
+  final bool _timed;
 
   @override
   Widget build(BuildContext context) {
-    final color = timed ? speed.color : Palette.inkDim;
+    final color = _timed ? _speed.color : Palette.inkDim;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: timed ? color.withValues(alpha: .16) : Palette.navy1,
+        color: _timed ? color.withValues(alpha: .16) : Palette.navy1,
         borderRadius: const BorderRadius.all(Radius.circular(999)),
       ),
       child: Text(
-        timed
-            ? speed.label(context).toUpperCase()
+        _timed
+            ? _speed.label(context).toUpperCase()
             : context.t.home.cg.unlimited.toUpperCase(),
         style: AppText.captionStrong.copyWith(
           fontSize: 10.5,
@@ -247,16 +247,16 @@ class _SpeedBadge extends StatelessWidget {
 
 class _TimeField extends StatelessWidget {
   const _TimeField({
-    required this.value,
-    required this.unit,
-    required this.onMinus,
-    required this.onPlus,
+    required this._value,
+    required this._unit,
+    required this._onMinus,
+    required this._onPlus,
   });
 
-  final int value;
-  final String unit;
-  final VoidCallback onMinus;
-  final VoidCallback onPlus;
+  final int _value;
+  final String _unit;
+  final VoidCallback _onMinus;
+  final VoidCallback _onPlus;
 
   @override
   Widget build(BuildContext context) {
@@ -270,13 +270,13 @@ class _TimeField extends StatelessWidget {
       child: Row(
         mainAxisSize: .min,
         children: [
-          _StepButton(glyph: '−', onTap: onMinus),
+          _StepButton(glyph: '−', onTap: _onMinus),
           const SizedBox(width: 3),
           Column(
             mainAxisSize: .min,
             children: [
               Text(
-                '$value',
+                '$_value',
                 style: AppText.display.copyWith(
                   fontSize: 20,
                   height: 1.1,
@@ -284,7 +284,7 @@ class _TimeField extends StatelessWidget {
                 ),
               ),
               Text(
-                unit.toUpperCase(),
+                _unit.toUpperCase(),
                 style: AppText.captionFaint.copyWith(
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
@@ -294,7 +294,7 @@ class _TimeField extends StatelessWidget {
             ],
           ),
           const SizedBox(width: 3),
-          _StepButton(glyph: '+', onTap: onPlus),
+          _StepButton(glyph: '+', onTap: _onPlus),
         ],
       ),
     );
@@ -302,15 +302,15 @@ class _TimeField extends StatelessWidget {
 }
 
 class _StepButton extends StatelessWidget {
-  const _StepButton({required this.glyph, required this.onTap});
+  const _StepButton({required this._glyph, required this._onTap});
 
-  final String glyph;
-  final VoidCallback onTap;
+  final String _glyph;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         width: 22,
         height: 22,
@@ -320,7 +320,7 @@ class _StepButton extends StatelessWidget {
           borderRadius: BorderRadius.all(Radius.circular(7)),
         ),
         child: Text(
-          glyph,
+          _glyph,
           style: AppText.captionStrong.copyWith(
             fontSize: 16,
             height: 1,
@@ -334,35 +334,35 @@ class _StepButton extends StatelessWidget {
 
 class _PopularChip extends StatelessWidget {
   const _PopularChip({
-    required this.base,
-    required this.inc,
-    required this.selected,
-    required this.onTap,
+    required this._base,
+    required this._inc,
+    required this._selected,
+    required this._onTap,
   });
 
-  final int base;
-  final int inc;
-  final bool selected;
-  final VoidCallback onTap;
+  final int _base;
+  final int _inc;
+  final bool _selected;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? Palette.yellowFill16 : Colors.transparent,
+          color: _selected ? Palette.yellowFill16 : Colors.transparent,
           borderRadius: const BorderRadius.all(Radius.circular(9)),
           border: Border.all(
-            color: selected ? Palette.lineStrong : Palette.line,
+            color: _selected ? Palette.lineStrong : Palette.line,
           ),
         ),
         child: Text(
-          '$base+$inc',
+          '$_base+$_inc',
           style: AppText.captionStrong.copyWith(
             fontSize: 12.5,
-            color: selected ? Palette.yellow : Palette.inkDim,
+            color: _selected ? Palette.yellow : Palette.inkDim,
           ),
         ),
       ),

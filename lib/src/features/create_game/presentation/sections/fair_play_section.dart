@@ -9,16 +9,16 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 class FairPlaySection extends StatelessWidget {
   const FairPlaySection({
     super.key,
-    required this.game,
-    required this.onGameUpdated,
+    required this._game,
+    required this._onGameUpdated,
   });
 
-  final Game game;
-  final void Function(Game) onGameUpdated;
+  final Game _game;
+  final void Function(Game) _onGameUpdated;
 
   @override
   Widget build(BuildContext context) {
-    final recordable = game.recordable;
+    final recordable = _game.recordable;
 
     return Column(
       crossAxisAlignment: .start,
@@ -41,7 +41,8 @@ class FairPlaySection extends StatelessWidget {
                   name: 'Off',
                   sub: 'No\nrecording',
                   selected: !recordable,
-                  onTap: () => onGameUpdated(game.copyWith(recordable: false)),
+                  onTap: () =>
+                      _onGameUpdated(_game.copyWith(recordable: false)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -52,7 +53,7 @@ class FairPlaySection extends StatelessWidget {
                   sub: 'Cam · screen · mic',
                   recBadge: true,
                   selected: recordable,
-                  onTap: () => onGameUpdated(game.copyWith(recordable: true)),
+                  onTap: () => _onGameUpdated(_game.copyWith(recordable: true)),
                 ),
               ),
             ],
@@ -89,46 +90,46 @@ class FairPlaySection extends StatelessWidget {
 
 class _FpOption extends StatelessWidget {
   const _FpOption({
-    required this.name,
-    required this.sub,
-    required this.selected,
-    required this.onTap,
-    this.recBadge = false,
+    required this._name,
+    required this._sub,
+    required this._selected,
+    required this._onTap,
+    this._recBadge = false,
   });
 
-  final String name;
-  final String sub;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool recBadge;
+  final String _name;
+  final String _sub;
+  final bool _selected;
+  final VoidCallback _onTap;
+  final bool _recBadge;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
         decoration: BoxDecoration(
-          color: selected ? Palette.yellowFill08 : Palette.navy3,
+          color: _selected ? Palette.yellowFill08 : Palette.navy3,
           borderRadius: AppRadii.brMd,
           border: Border.all(
-            color: selected ? Palette.yellow : Palette.line,
+            color: _selected ? Palette.yellow : Palette.line,
             width: 1.5,
           ),
         ),
         child: Row(
           children: [
-            Text(name, style: AppText.captionStrong.copyWith(fontSize: 13.5)),
+            Text(_name, style: AppText.captionStrong.copyWith(fontSize: 13.5)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                sub,
+                _sub,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.captionFaint,
               ),
             ),
-            if (recBadge)
+            if (_recBadge)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: const BoxDecoration(

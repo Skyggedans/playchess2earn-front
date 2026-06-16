@@ -77,9 +77,9 @@ class ChessApp extends ConsumerWidget {
 }
 
 class _EagerInitialization extends ConsumerWidget {
-  const _EagerInitialization({required this.child});
+  const _EagerInitialization({required this._child});
 
-  final Widget child;
+  final Widget _child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,6 +91,6 @@ class _EagerInitialization extends ConsumerWidget {
     ref.watch(notificationsControllerProvider);
     ref.watch(runningGamesProvider);
 
-    return child;
+    return _child;
   }
 }

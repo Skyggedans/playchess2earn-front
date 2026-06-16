@@ -18,13 +18,13 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 
 class GameVideoPanel extends ConsumerWidget {
-  const GameVideoPanel({super.key, required this.gameId});
+  const GameVideoPanel({super.key, required this._gameId});
 
-  final String gameId;
+  final String _gameId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateFeedProvider(_gameId));
 
     return gameStateAsync.maybeWhen(
       data: (gameState) {
@@ -33,8 +33,8 @@ class GameVideoPanel extends ConsumerWidget {
         }
 
         return _LiveGameVideoPanel(
-          key: ValueKey('$gameId-${gameState.currentRoundNumber}'),
-          gameId: gameId,
+          key: ValueKey('$_gameId-${gameState.currentRoundNumber}'),
+          gameId: _gameId,
           state: gameState,
           connect: _canJoinRecordingRoom(gameState.status),
         );
@@ -60,14 +60,14 @@ class GameVideoPanel extends ConsumerWidget {
 class _LiveGameVideoPanel extends HookConsumerWidget {
   const _LiveGameVideoPanel({
     super.key,
-    required this.gameId,
-    required this.state,
-    required this.connect,
+    required this._gameId,
+    required this._state,
+    required this._connect,
   });
 
-  final bool connect;
-  final String gameId;
-  final GameState state;
+  final bool _connect;
+  final String _gameId;
+  final GameState _state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -135,11 +135,11 @@ class _LiveGameVideoPanel extends HookConsumerWidget {
       connectionError.value = null;
 
       try {
-        final token = await getRoomToken(gameId);
+        final token = await getRoomToken(_gameId);
 
         await room.connect(AppConfig.livekiturl, token);
 
-        if (!state.isSpectator) {
+        if (!_state.isSpectator) {
           await publishPlayerMedia();
         }
       } catch (_) {
@@ -153,7 +153,7 @@ class _LiveGameVideoPanel extends HookConsumerWidget {
       }
     }
 
-    if (connect && !connectScheduled.value) {
+    if (_connect && !connectScheduled.value) {
       connectScheduled.value = true;
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -169,13 +169,13 @@ class _LiveGameVideoPanel extends HookConsumerWidget {
       onVisibilityChanged: (visible) => showVideo.value = visible,
       showVideo: showVideo.value,
       white: _CameraTile(
-        participant: _participantFor(room, state.whitePlayerNickname),
-        nickname: state.whitePlayerNickname ?? '',
+        participant: _participantFor(room, _state.whitePlayerNickname),
+        nickname: _state.whitePlayerNickname ?? '',
         isConnecting: isConnecting.value,
       ),
       black: _CameraTile(
-        participant: _participantFor(room, state.blackPlayerNickname),
-        nickname: state.blackPlayerNickname ?? '',
+        participant: _participantFor(room, _state.blackPlayerNickname),
+        nickname: _state.blackPlayerNickname ?? '',
         isConnecting: isConnecting.value,
       ),
     );
@@ -269,20 +269,20 @@ class _LoadingVideoPanel extends StatelessWidget {
 /// either the two camera tiles or the "video hidden" explainer.
 class _VideoPanelLayout extends StatelessWidget {
   const _VideoPanelLayout({
-    required this.white,
-    required this.black,
+    required this._white,
+    required this._black,
     required this.isConnecting,
-    required this.showVideo,
-    this.connectionError,
-    this.onVisibilityChanged,
+    required this._showVideo,
+    this._connectionError,
+    this._onVisibilityChanged,
   });
 
-  final Widget black;
-  final String? connectionError;
+  final Widget _black;
+  final String? _connectionError;
   final bool isConnecting;
-  final ValueChanged<bool>? onVisibilityChanged;
-  final bool showVideo;
-  final Widget white;
+  final ValueChanged<bool>? _onVisibilityChanged;
+  final bool _showVideo;
+  final Widget _white;
 
   @override
   Widget build(BuildContext context) {
@@ -304,28 +304,28 @@ class _VideoPanelLayout extends StatelessWidget {
               children: [
                 const _RecModeChip(),
                 _ShowHideSegment(
-                  showVideo: showVideo,
-                  onChanged: onVisibilityChanged,
+                  showVideo: _showVideo,
+                  onChanged: _onVisibilityChanged,
                 ),
               ],
             ),
           ),
-          if (connectionError != null)
+          if (_connectionError != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
               child: Text(
-                connectionError!,
+                _connectionError,
                 style: AppText.caption.copyWith(color: Palette.red),
               ),
             ),
-          if (showVideo)
+          if (_showVideo)
             Padding(
               padding: const EdgeInsets.all(10),
               child: Row(
                 spacing: 8,
                 children: [
-                  Expanded(child: white),
-                  Expanded(child: black),
+                  Expanded(child: _white),
+                  Expanded(child: _black),
                 ],
               ),
             )
@@ -342,28 +342,28 @@ class _VideoPanelLayout extends StatelessWidget {
 /// When [on] is false the chip switches to its muted "off" variant — a plain
 /// outline, no pulsing dot, and struck-through channel icons.
 class _RecModeChip extends StatelessWidget {
-  const _RecModeChip({this.on = true});
+  const _RecModeChip({this._on = true});
 
-  final bool on;
+  final bool _on;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.t.recording.videoPanel;
-    final channelColor = on ? Palette.green : Palette.inkFaint;
+    final channelColor = _on ? Palette.green : Palette.inkFaint;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: on ? Palette.green.withValues(alpha: 0.07) : Colors.transparent,
+        color: _on ? Palette.green.withValues(alpha: 0.07) : Colors.transparent,
         border: Border.all(
-          color: on ? Palette.green.withValues(alpha: 0.32) : Palette.line,
+          color: _on ? Palette.green.withValues(alpha: 0.32) : Palette.line,
         ),
         borderRadius: BorderRadius.circular(9),
       ),
       child: Row(
         spacing: 8,
         children: [
-          if (on)
+          if (_on)
             Container(
               width: 7,
               height: 7,
@@ -377,30 +377,30 @@ class _RecModeChip extends StatelessWidget {
             style: AppText.label.copyWith(
               fontSize: 10,
               letterSpacing: 1.2,
-              color: on ? Palette.red : Palette.inkFaint,
+              color: _on ? Palette.red : Palette.inkFaint,
             ),
           ),
           const Spacer(),
           Icon(
-            on
+            _on
                 ? Icons.desktop_windows_outlined
                 : Icons.desktop_access_disabled_outlined,
             size: 14,
             color: channelColor,
           ),
           Icon(
-            on ? Icons.mic_none_outlined : Icons.mic_off_outlined,
+            _on ? Icons.mic_none_outlined : Icons.mic_off_outlined,
             size: 14,
             color: channelColor,
           ),
           Icon(
-            on ? Icons.videocam_outlined : Icons.videocam_off_outlined,
+            _on ? Icons.videocam_outlined : Icons.videocam_off_outlined,
             size: 14,
             color: channelColor,
           ),
           const Spacer(),
           Text(
-            on ? l10n.on : l10n.off,
+            _on ? l10n.on : l10n.off,
             style: AppText.label.copyWith(
               fontSize: 10.5,
               letterSpacing: 0,
@@ -483,10 +483,10 @@ class _NoRecordingPanel extends StatelessWidget {
 
 /// `seg` — the gold Show/Hide segmented switch.
 class _ShowHideSegment extends StatelessWidget {
-  const _ShowHideSegment({required this.showVideo, this.onChanged});
+  const _ShowHideSegment({required this._showVideo, this._onChanged});
 
-  final ValueChanged<bool>? onChanged;
-  final bool showVideo;
+  final ValueChanged<bool>? _onChanged;
+  final bool _showVideo;
 
   @override
   Widget build(BuildContext context) {
@@ -505,16 +505,16 @@ class _ShowHideSegment extends StatelessWidget {
             child: _SegmentButton(
               icon: Icons.visibility_outlined,
               label: l10n.show,
-              selected: showVideo,
-              onTap: onChanged == null ? null : () => onChanged!(true),
+              selected: _showVideo,
+              onTap: _onChanged == null ? null : () => _onChanged(true),
             ),
           ),
           Expanded(
             child: _SegmentButton(
               icon: Icons.visibility_off_outlined,
               label: l10n.hide,
-              selected: !showVideo,
-              onTap: onChanged == null ? null : () => onChanged!(false),
+              selected: !_showVideo,
+              onTap: _onChanged == null ? null : () => _onChanged(false),
             ),
           ),
         ],
@@ -525,36 +525,36 @@ class _ShowHideSegment extends StatelessWidget {
 
 class _SegmentButton extends StatelessWidget {
   const _SegmentButton({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    this.onTap,
+    required this._icon,
+    required this._label,
+    required this._selected,
+    this._onTap,
   });
 
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  final bool selected;
+  final IconData _icon;
+  final String _label;
+  final VoidCallback? _onTap;
+  final bool _selected;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? Palette.onPrimary : Palette.inkDim;
+    final foreground = _selected ? Palette.onPrimary : Palette.inkDim;
 
     return Material(
-      color: selected ? Palette.yellow : Colors.transparent,
+      color: _selected ? Palette.yellow : Colors.transparent,
       borderRadius: BorderRadius.circular(6),
       child: InkWell(
         borderRadius: BorderRadius.circular(6),
-        onTap: onTap,
+        onTap: _onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             mainAxisAlignment: .center,
             spacing: 6,
             children: [
-              Icon(icon, size: 14, color: foreground),
+              Icon(_icon, size: 14, color: foreground),
               Text(
-                label,
+                _label,
                 style: AppText.status.copyWith(
                   fontWeight: FontWeight.w800,
                   color: foreground,
@@ -631,24 +631,24 @@ class _VideoHidden extends StatelessWidget {
 /// the "hid video & sound" / waiting fallbacks.
 class _CameraTile extends StatelessWidget {
   const _CameraTile({
-    required this.nickname,
-    required this.isConnecting,
-    this.participant,
+    required this._nickname,
+    required this._isConnecting,
+    this._participant,
   });
 
-  final bool isConnecting;
-  final String nickname;
-  final Participant? participant;
+  final bool _isConnecting;
+  final String _nickname;
+  final Participant? _participant;
 
   VideoTrack? get _track =>
-      participant?.videoTrackPublications
+      _participant?.videoTrackPublications
               .where((publication) => publication.source == TrackSource.camera)
               .firstOrNull
               ?.track
           as VideoTrack?;
 
   bool get _micMuted =>
-      participant?.audioTrackPublications.none(
+      _participant?.audioTrackPublications.none(
         (publication) => !publication.muted,
       ) ??
       true;
@@ -670,12 +670,12 @@ class _CameraTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            _SilhouetteBackdrop(nickname: nickname),
+            _SilhouetteBackdrop(nickname: _nickname),
             if (hasVideo)
               VideoTrackRenderer(track)
-            else if (!isConnecting && participant != null)
-              _HiddenOverlay(nickname: nickname),
-            if (!hasVideo && (isConnecting || participant == null))
+            else if (!_isConnecting && _participant != null)
+              _HiddenOverlay(nickname: _nickname),
+            if (!hasVideo && (_isConnecting || _participant == null))
               const Positioned(
                 right: 7,
                 bottom: 7,
@@ -688,7 +688,7 @@ class _CameraTile extends StatelessWidget {
                   ),
                 ),
               ),
-            if (nickname.isNotEmpty)
+            if (_nickname.isNotEmpty)
               Positioned(
                 left: 7,
                 top: 6,
@@ -702,7 +702,7 @@ class _CameraTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    nickname,
+                    _nickname,
                     style: AppText.pill.copyWith(
                       fontSize: 10.5,
                       color: Palette.ink,
@@ -738,18 +738,18 @@ class _CameraTile extends StatelessWidget {
 /// The tile's resting state: a radial gradient tinted per player with a
 /// person silhouette — the video feed renders on top of it once available.
 class _SilhouetteBackdrop extends StatelessWidget {
-  const _SilhouetteBackdrop({required this.nickname});
+  const _SilhouetteBackdrop({required this._nickname});
 
-  final String nickname;
+  final String _nickname;
 
   double get _hue {
-    if (nickname.isEmpty) {
+    if (_nickname.isEmpty) {
       return 222;
     }
 
     var hash = 0;
 
-    for (final unit in nickname.codeUnits) {
+    for (final unit in _nickname.codeUnits) {
       hash = (hash * 31 + unit) & 0x7fffffff;
     }
 
@@ -803,9 +803,9 @@ class _SilhouettePainter extends CustomPainter {
 
 /// `vid-off` — the participant disabled their camera.
 class _HiddenOverlay extends StatelessWidget {
-  const _HiddenOverlay({required this.nickname});
+  const _HiddenOverlay({required this._nickname});
 
-  final String nickname;
+  final String _nickname;
 
   @override
   Widget build(BuildContext context) {
@@ -832,7 +832,7 @@ class _HiddenOverlay extends StatelessWidget {
             ),
           ),
           Text(
-            l10n.hidVideo(nickname: nickname),
+            l10n.hidVideo(nickname: _nickname),
             textAlign: .center,
             style: AppText.label.copyWith(fontSize: 10, letterSpacing: 0),
           ),

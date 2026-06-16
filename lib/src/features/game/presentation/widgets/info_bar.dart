@@ -34,16 +34,16 @@ _Phase _phaseOf(GameState gameState) => switch (gameState.status) {
 /// The game page's top panel: game meta, players with clocks and controls,
 /// and the audience stats.
 class InfoBar extends ConsumerWidget {
-  const InfoBar({super.key, required this.gameId});
+  const InfoBar({super.key, required this._gameId});
 
-  final String gameId;
+  final String _gameId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateFeedProvider(_gameId));
 
     return gameStateAsync.maybeWhen(
-      data: (gameState) => _Bar(gameId: gameId, gameState: gameState),
+      data: (gameState) => _Bar(gameId: _gameId, gameState: gameState),
       orElse: () => const SizedBox(
         height: 100,
         child: Center(child: CircularProgressIndicator()),
@@ -53,14 +53,14 @@ class InfoBar extends ConsumerWidget {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.gameId, required this.gameState});
+  const _Bar({required this._gameId, required this._gameState});
 
-  final String gameId;
-  final GameState gameState;
+  final String _gameId;
+  final GameState _gameState;
 
   @override
   Widget build(BuildContext context) {
-    final phase = _phaseOf(gameState);
+    final phase = _phaseOf(_gameState);
     final wide = MediaQuery.of(context).size.width >= 1100;
 
     return Container(
@@ -79,17 +79,17 @@ class _Bar extends StatelessWidget {
         children: [
           if (wide)
             Expanded(
-              child: _MetaZone(gameState: gameState, phase: phase),
+              child: _MetaZone(gameState: _gameState, phase: phase),
             ),
           Expanded(
             flex: 2,
             child: _PlayersZone(
-              gameId: gameId,
-              gameState: gameState,
+              gameId: _gameId,
+              gameState: _gameState,
               phase: phase,
             ),
           ),
-          if (wide) Expanded(child: _StatsZone(gameState: gameState)),
+          if (wide) Expanded(child: _StatsZone(gameState: _gameState)),
         ],
       ),
     );
@@ -101,15 +101,15 @@ class _Bar extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _MetaZone extends StatelessWidget {
-  const _MetaZone({required this.gameState, required this.phase});
+  const _MetaZone({required this._gameState, required this._phase});
 
-  final GameState gameState;
-  final _Phase phase;
+  final GameState _gameState;
+  final _Phase _phase;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.t.game.infoBar;
-    final game = gameState.lobbyGame!;
+    final game = _gameState.lobbyGame!;
     final timeText = game.timeLimit == .limited
         ? l10n.timeControl(
             minutes: formatDurationInFractionalMins(game.time),
@@ -117,7 +117,7 @@ class _MetaZone extends StatelessWidget {
           )
         : l10n.noLimit;
     final ratingText = game.rating == .rated ? l10n.rated : l10n.casual;
-    final statusText = switch (phase) {
+    final statusText = switch (_phase) {
       .waiting => l10n.waiting,
       .live => l10n.playingNow,
       .finished => l10n.finished,
@@ -168,18 +168,18 @@ class _MetaZone extends StatelessWidget {
 
 class _PlayersZone extends StatelessWidget {
   const _PlayersZone({
-    required this.gameId,
-    required this.gameState,
-    required this.phase,
+    required this._gameId,
+    required this._gameState,
+    required this._phase,
   });
 
-  final String gameId;
-  final GameState gameState;
-  final _Phase phase;
+  final String _gameId;
+  final GameState _gameState;
+  final _Phase _phase;
 
   @override
   Widget build(BuildContext context) {
-    final game = gameState.lobbyGame!;
+    final game = _gameState.lobbyGame!;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -193,28 +193,28 @@ class _PlayersZone extends StatelessWidget {
           crossAxisAlignment: .stretch,
           spacing: 8,
           children: [
-            _Clock(gameState: gameState, side: .white, phase: phase),
+            _Clock(gameState: _gameState, side: .white, phase: _phase),
             Expanded(
               child: _PlayerSide(
                 player: game.whitePlayer,
                 side: .white,
-                gameState: gameState,
-                phase: phase,
+                gameState: _gameState,
+                phase: _phase,
               ),
             ),
-            _CenterBadge(gameState: gameState),
+            _CenterBadge(gameState: _gameState),
             Expanded(
               child: _PlayerSide(
                 player: game.blackPlayer,
                 side: .black,
-                gameState: gameState,
-                phase: phase,
+                gameState: _gameState,
+                phase: _phase,
                 right: true,
               ),
             ),
-            if (!gameState.isSpectator)
-              _Controls(gameId: gameId, gameState: gameState, phase: phase),
-            _Clock(gameState: gameState, side: .black, phase: phase),
+            if (!_gameState.isSpectator)
+              _Controls(gameId: _gameId, gameState: _gameState, phase: _phase),
+            _Clock(gameState: _gameState, side: .black, phase: _phase),
           ],
         ),
       ),
@@ -224,14 +224,14 @@ class _PlayersZone extends StatelessWidget {
 
 class _Clock extends HookWidget {
   const _Clock({
-    required this.gameState,
-    required this.side,
-    required this.phase,
+    required this._gameState,
+    required this._side,
+    required this._phase,
   });
 
-  final GameState gameState;
-  final GameSide side;
-  final _Phase phase;
+  final GameState _gameState;
+  final GameSide _side;
+  final _Phase _phase;
 
   static String _fmt(Duration d) {
     final h = d.inHours;
@@ -244,14 +244,14 @@ class _Clock extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.t.game.infoBar;
-    final limited = gameState.lobbyGame!.timeLimit == .limited;
-    final active = phase == .live && gameState.currentSide == side;
-    final won = phase == .finished && gameState.winnerSide == side;
-    final drawn = gameState.status == .drawn;
-    final baseTime = side == .white
-        ? gameState.whitePlayerTime
-        : gameState.blackPlayerTime;
-    final since = gameState.timersUpdatedAt ?? gameState.receivedAt;
+    final limited = _gameState.lobbyGame!.timeLimit == .limited;
+    final active = _phase == .live && _gameState.currentSide == _side;
+    final won = _phase == .finished && _gameState.winnerSide == _side;
+    final drawn = _gameState.status == .drawn;
+    final baseTime = _side == .white
+        ? _gameState.whitePlayerTime
+        : _gameState.blackPlayerTime;
+    final since = _gameState.timersUpdatedAt ?? _gameState.receivedAt;
 
     final remaining = useState(baseTime);
 
@@ -273,10 +273,10 @@ class _Clock extends HookWidget {
     );
 
     final low =
-        phase == .live &&
+        _phase == .live &&
         limited &&
         remaining.value < const Duration(seconds: 60);
-    final timeText = switch (phase) {
+    final timeText = switch (_phase) {
       .finished => won ? '1' : (drawn ? '½' : '0'),
       _ => limited ? _fmt(remaining.value) : '∞',
     };
@@ -284,7 +284,7 @@ class _Clock extends HookWidget {
         ? Palette.yellow
         : low
         ? Palette.red
-        : phase == .finished
+        : _phase == .finished
         ? Palette.inkDim
         : active
         ? Palette.yellow
@@ -298,7 +298,7 @@ class _Clock extends HookWidget {
             ? Palette.yellowFill20
             : active
             ? Palette.yellowFill08
-            : side == .white
+            : _side == .white
             ? Palette.whiteSideOverlay
             : Palette.blackSideOverlay,
         border: Border.all(color: won ? Palette.yellow : Palette.line),
@@ -310,7 +310,7 @@ class _Clock extends HookWidget {
           Text(
             timeText,
             style: AppText.bodyStrong.copyWith(
-              fontSize: phase == .finished && !won ? 22 : 27,
+              fontSize: _phase == .finished && !won ? 22 : 27,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.5,
               height: 1,
@@ -320,7 +320,7 @@ class _Clock extends HookWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            (side == .white ? l10n.white : l10n.black).toUpperCase(),
+            (_side == .white ? l10n.white : l10n.black).toUpperCase(),
             style: AppText.label.copyWith(
               fontSize: 10,
               letterSpacing: 1.4,
@@ -335,32 +335,32 @@ class _Clock extends HookWidget {
 
 class _PlayerSide extends StatelessWidget {
   const _PlayerSide({
-    required this.player,
-    required this.side,
-    required this.gameState,
-    required this.phase,
-    this.right = false,
+    required this._player,
+    required this._side,
+    required this._gameState,
+    required this._phase,
+    this._right = false,
   });
 
-  final User? player;
-  final GameSide side;
-  final GameState gameState;
-  final _Phase phase;
-  final bool right;
+  final User? _player;
+  final GameSide _side;
+  final GameState _gameState;
+  final _Phase _phase;
+  final bool _right;
 
   @override
   Widget build(BuildContext context) {
-    if (player == null) {
+    if (_player == null) {
       return const _WaitingCard();
     }
 
-    final active = phase == .live && gameState.currentSide == side;
-    final won = phase == .finished && gameState.winnerSide == side;
+    final active = _phase == .live && _gameState.currentSide == _side;
+    final won = _phase == .finished && _gameState.winnerSide == _side;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 5, 8, 5),
       decoration: BoxDecoration(
-        color: side == .white
+        color: _side == .white
             ? Palette.whiteSideOverlay
             : Palette.blackSideOverlay,
         borderRadius: BorderRadius.circular(10),
@@ -370,7 +370,7 @@ class _PlayerSide extends StatelessWidget {
         ),
       ),
       child: Row(
-        textDirection: right ? TextDirection.rtl : TextDirection.ltr,
+        textDirection: _right ? TextDirection.rtl : TextDirection.ltr,
         spacing: 9,
         children: [
           Container(
@@ -382,30 +382,30 @@ class _PlayerSide extends StatelessWidget {
                     ]
                   : null,
             ),
-            child: TileAvatar(name: player!.nickname, size: 38),
+            child: TileAvatar(name: _player.nickname, size: 38),
           ),
           Expanded(
             child: Column(
               mainAxisSize: .min,
-              crossAxisAlignment: right ? .end : .start,
+              crossAxisAlignment: _right ? .end : .start,
               children: [
                 Row(
-                  textDirection: right ? TextDirection.rtl : TextDirection.ltr,
+                  textDirection: _right ? TextDirection.rtl : TextDirection.ltr,
                   spacing: 6,
                   children: [
-                    _SideSwatch(side: side),
+                    _SideSwatch(side: _side),
                     Flexible(
                       child: Text(
-                        player!.nickname,
+                        _player.nickname,
                         style: AppText.captionStrong,
                         overflow: .ellipsis,
                       ),
                     ),
-                    _RatingChip(rating: player!.rating ?? 1500),
+                    _RatingChip(rating: _player.rating ?? 1500),
                   ],
                 ),
                 const SizedBox(height: 4),
-                if (phase == .waiting)
+                if (_phase == .waiting)
                   const _ReadyTag()
                 else if (won)
                   const _WinnerTag()
@@ -413,15 +413,15 @@ class _PlayerSide extends StatelessWidget {
                   const _ToMoveTag()
                 else
                   Align(
-                    alignment: right
+                    alignment: _right
                         ? Alignment.centerRight
                         : Alignment.centerLeft,
                     child: FittedBox(
                       fit: .scaleDown,
                       child: _CapturedRow(
-                        gameState: gameState,
-                        side: side,
-                        right: right,
+                        gameState: _gameState,
+                        side: _side,
+                        right: _right,
                       ),
                     ),
                   ),
@@ -435,9 +435,9 @@ class _PlayerSide extends StatelessWidget {
 }
 
 class _SideSwatch extends StatelessWidget {
-  const _SideSwatch({required this.side});
+  const _SideSwatch({required this._side});
 
-  final GameSide side;
+  final GameSide _side;
 
   @override
   Widget build(BuildContext context) {
@@ -445,10 +445,10 @@ class _SideSwatch extends StatelessWidget {
       width: 10,
       height: 10,
       decoration: BoxDecoration(
-        color: side == .white ? Palette.ink : Palette.navy2,
+        color: _side == .white ? Palette.ink : Palette.navy2,
         borderRadius: BorderRadius.circular(3),
         border: Border.all(
-          color: side == .white ? Palette.navy1 : Palette.inkFaint,
+          color: _side == .white ? Palette.navy1 : Palette.inkFaint,
         ),
       ),
     );
@@ -456,9 +456,9 @@ class _SideSwatch extends StatelessWidget {
 }
 
 class _RatingChip extends StatelessWidget {
-  const _RatingChip({required this.rating});
+  const _RatingChip({required this._rating});
 
-  final int rating;
+  final int _rating;
 
   @override
   Widget build(BuildContext context) {
@@ -470,7 +470,7 @@ class _RatingChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(5),
       ),
       child: Text(
-        rating.toString(),
+        _rating.toString(),
         style: AppText.pill.copyWith(fontSize: 10.5, height: 16 / 10.5),
       ),
     );
@@ -551,9 +551,9 @@ class _ReadyTag extends StatelessWidget {
 
 class _CapturedRow extends StatelessWidget {
   const _CapturedRow({
-    required this.gameState,
-    required this.side,
-    required this.right,
+    required this._gameState,
+    required this._side,
+    required this._right,
   });
 
   static const Map<GameSide, List<Piece>> _capturablePieces = {
@@ -575,14 +575,14 @@ class _CapturedRow extends StatelessWidget {
     ],
   };
 
-  final GameState gameState;
-  final GameSide side;
-  final bool right;
+  final GameState _gameState;
+  final GameSide _side;
+  final bool _right;
 
   int _countCapturedPiecesOfType(Piece piece) {
-    final pieceCount = gameState.capturedPieces.get(piece) ?? 0;
+    final pieceCount = _gameState.capturedPieces.get(piece) ?? 0;
     final oppositePieceCount =
-        gameState.capturedPieces.get(piece.opposite) ?? 0;
+        _gameState.capturedPieces.get(piece.opposite) ?? 0;
 
     return pieceCount < oppositePieceCount
         ? 0
@@ -591,7 +591,7 @@ class _CapturedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final children = _capturablePieces[side]!
+    final children = _capturablePieces[_side]!
         .map((piece) {
           final piecesOfType = _countCapturedPiecesOfType(piece);
 
@@ -616,7 +616,7 @@ class _CapturedRow extends StatelessWidget {
       height: 16,
       child: Row(
         mainAxisSize: .min,
-        textDirection: right ? TextDirection.rtl : TextDirection.ltr,
+        textDirection: _right ? TextDirection.rtl : TextDirection.ltr,
         children: children,
       ),
     );
@@ -723,19 +723,19 @@ enum _MenuAction { offerDraw, requestMoveBack }
 
 class _Controls extends ConsumerWidget {
   const _Controls({
-    required this.gameId,
+    required this._gameId,
     required this.gameState,
-    required this.phase,
+    required this._phase,
   });
 
-  final String gameId;
+  final String _gameId;
   final GameState gameState;
-  final _Phase phase;
+  final _Phase _phase;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game.infoBar;
-    final controller = ref.read(gameControllerProvider(gameId).notifier);
+    final controller = ref.read(gameControllerProvider(_gameId).notifier);
 
     return IntrinsicWidth(
       child: Column(
@@ -744,7 +744,7 @@ class _Controls extends ConsumerWidget {
         crossAxisAlignment: .stretch,
         spacing: 5,
         children: [
-          switch (phase) {
+          switch (_phase) {
             .finished => _AmberButton(
               icon: Icons.refresh,
               label: context.t.game.rematch,
@@ -761,7 +761,7 @@ class _Controls extends ConsumerWidget {
               onPressed: controller.resign,
             ),
           },
-          if (phase == .live)
+          if (_phase == .live)
             PopupMenuButton<_MenuAction>(
               tooltip: '',
               color: Palette.navy3,
@@ -807,11 +807,11 @@ class _Controls extends ConsumerWidget {
 }
 
 class _MenuRow extends StatelessWidget {
-  const _MenuRow({this.icon, this.glyph, required this.label});
+  const _MenuRow({this._icon, this._glyph, required this._label});
 
-  final IconData? icon;
-  final String? glyph;
-  final String label;
+  final IconData? _icon;
+  final String? _glyph;
+  final String _label;
 
   @override
   Widget build(BuildContext context) {
@@ -820,15 +820,15 @@ class _MenuRow extends StatelessWidget {
       children: [
         SizedBox(
           width: 18,
-          child: glyph != null
+          child: _glyph != null
               ? Text(
-                  glyph!,
+                  _glyph,
                   textAlign: .center,
                   style: AppText.bodyStrong.copyWith(color: Palette.yellow),
                 )
-              : Icon(icon, size: 16, color: Palette.yellow),
+              : Icon(_icon, size: 16, color: Palette.yellow),
         ),
-        Text(label, style: AppText.bodyBold),
+        Text(_label, style: AppText.bodyBold),
       ],
     );
   }
@@ -836,14 +836,14 @@ class _MenuRow extends StatelessWidget {
 
 class _DangerButton extends StatelessWidget {
   const _DangerButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
+    required this._icon,
+    required this._label,
+    required this._onPressed,
   });
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
+  final IconData _icon;
+  final String _label;
+  final VoidCallback _onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -857,23 +857,23 @@ class _DangerButton extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         textStyle: AppText.label.copyWith(fontSize: 11.5, letterSpacing: 0),
       ),
-      icon: Icon(icon, size: 13, color: Palette.red),
-      label: Text(label),
-      onPressed: onPressed,
+      icon: Icon(_icon, size: 13, color: Palette.red),
+      label: Text(_label),
+      onPressed: _onPressed,
     );
   }
 }
 
 class _AmberButton extends StatelessWidget {
   const _AmberButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
+    required this._icon,
+    required this._label,
+    required this._onPressed,
   });
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
+  final IconData _icon;
+  final String _label;
+  final VoidCallback _onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -887,9 +887,9 @@ class _AmberButton extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
         textStyle: AppText.label.copyWith(fontSize: 12, letterSpacing: 0),
       ),
-      icon: Icon(icon, size: 14, color: Palette.onPrimary),
-      label: Text(label),
-      onPressed: onPressed,
+      icon: Icon(_icon, size: 14, color: Palette.onPrimary),
+      label: Text(_label),
+      onPressed: _onPressed,
     );
   }
 }
@@ -899,9 +899,9 @@ class _AmberButton extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _StatsZone extends StatelessWidget {
-  const _StatsZone({required this.gameState});
+  const _StatsZone({required this._gameState});
 
-  final GameState gameState;
+  final GameState _gameState;
 
   @override
   Widget build(BuildContext context) {
@@ -912,17 +912,17 @@ class _StatsZone extends StatelessWidget {
       spacing: 26,
       children: [
         _Stat(
-          value: formatMoneyNoTrailingZeroes(gameState.lobbyGame!.bet),
+          value: formatMoneyNoTrailingZeroes(_gameState.lobbyGame!.bet),
           label: l10n.betPool,
           leading: const Coin(size: 15),
         ),
         _Stat(
-          value: gameState.viewers.toString(),
+          value: _gameState.viewers.toString(),
           label: l10n.viewers,
           leading: const Icon(Icons.group, size: 15, color: Palette.yellow),
         ),
         _Stat(
-          value: gameState.bets.toString(),
+          value: _gameState.bets.toString(),
           label: l10n.betsPlaced,
           leading: const Icon(Icons.person, size: 15, color: Palette.yellow),
         ),
@@ -933,14 +933,14 @@ class _StatsZone extends StatelessWidget {
 
 class _Stat extends StatelessWidget {
   const _Stat({
-    required this.value,
-    required this.label,
-    required this.leading,
+    required this._value,
+    required this._label,
+    required this._leading,
   });
 
-  final String value;
-  final String label;
-  final Widget leading;
+  final String _value;
+  final String _label;
+  final Widget _leading;
 
   @override
   Widget build(BuildContext context) {
@@ -952,9 +952,9 @@ class _Stat extends StatelessWidget {
           mainAxisSize: .min,
           spacing: 6,
           children: [
-            leading,
+            _leading,
             Text(
-              value,
+              _value,
               style: AppText.bodyStrong.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
@@ -962,7 +962,7 @@ class _Stat extends StatelessWidget {
             ),
           ],
         ),
-        Text(label, style: AppText.statusLabel.copyWith(color: Palette.inkDim)),
+        Text(_label, style: AppText.statusLabel.copyWith(color: Palette.inkDim)),
       ],
     );
   }

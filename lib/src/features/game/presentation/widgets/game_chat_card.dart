@@ -11,13 +11,13 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 /// spectators see the shared spectators' room. Styled to sit beside the moves
 /// history card.
 class GameChatCard extends ConsumerWidget {
-  const GameChatCard({super.key, required this.gameId});
+  const GameChatCard({super.key, required this._gameId});
 
-  final String gameId;
+  final String _gameId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameState = ref.watch(gameStateFeedProvider(gameId)).value;
+    final gameState = ref.watch(gameStateFeedProvider(_gameId)).value;
     final isSpectator = gameState?.isSpectator ?? false;
 
     final mentionCandidates = [
@@ -41,7 +41,7 @@ class GameChatCard extends ConsumerWidget {
           _ChatHeader(spectators: isSpectator),
           Container(height: 1, color: Palette.line),
           ChatConversation(
-            gameId: gameId,
+            gameId: _gameId,
             spectators: isSpectator,
             mentionCandidates: mentionCandidates,
           ),
@@ -53,9 +53,9 @@ class GameChatCard extends ConsumerWidget {
 
 /// `chat-head` — the spectators' room label, or the local player's identity.
 class _ChatHeader extends ConsumerWidget {
-  const _ChatHeader({required this.spectators});
+  const _ChatHeader({required this._spectators});
 
-  final bool spectators;
+  final bool _spectators;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,7 +65,7 @@ class _ChatHeader extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         spacing: 8,
-        children: spectators
+        children: _spectators
             ? [
                 const Icon(Icons.groups, size: 24, color: Palette.inkDim),
                 Text(context.t.chat.chatHeader.spectators, style: AppText.bodyBold),

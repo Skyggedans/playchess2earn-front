@@ -9,10 +9,10 @@ import 'package:sprintf/sprintf.dart';
 class GameCommandRepositoryImpl implements GameCommandRepository {
   GameCommandRepositoryImpl({
     required GameCommandRealtimeDataSource realtimeDataSource,
-    required this.gameId,
+    required this._gameId,
   }) : _realtimeDataSource = realtimeDataSource;
 
-  final String gameId;
+  final String _gameId;
   final GameCommandRealtimeDataSource _realtimeDataSource;
 
   static const _interactionDestination = '/app/game/%s/interaction';
@@ -20,7 +20,7 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
 
   void _sendInteraction(StompGameInteractionModel interaction) {
     _realtimeDataSource.sendInteraction(
-      destination: sprintf(_interactionDestination, [gameId]),
+      destination: sprintf(_interactionDestination, [_gameId]),
       interaction: interaction,
     );
   }
@@ -91,7 +91,7 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
 
   void _sendMove(StompMoveModel move) {
     _realtimeDataSource.sendMove(
-      destination: sprintf(_moveDestination, [gameId]),
+      destination: sprintf(_moveDestination, [_gameId]),
       move: move,
     );
   }

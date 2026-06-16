@@ -126,10 +126,10 @@ class StatsBlock extends HookWidget {
 }
 
 class _Head extends StatelessWidget {
-  const _Head({required this.period, required this.onPeriod});
+  const _Head({required this._period, required this._onPeriod});
 
-  final String period;
-  final ValueChanged<String> onPeriod;
+  final String _period;
+  final ValueChanged<String> _onPeriod;
 
   @override
   Widget build(BuildContext context) {
@@ -164,8 +164,8 @@ class _Head extends StatelessWidget {
               for (final p in ['Day', 'Week', 'Month'])
                 _SegButton(
                   label: p,
-                  selected: p == period,
-                  onTap: () => onPeriod(p),
+                  selected: p == _period,
+                  onTap: () => _onPeriod(p),
                 ),
             ],
           ),
@@ -177,31 +177,31 @@ class _Head extends StatelessWidget {
 
 class _SegButton extends StatelessWidget {
   const _SegButton({
-    required this.label,
-    required this.selected,
-    required this.onTap,
+    required this._label,
+    required this._selected,
+    required this._onTap,
   });
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+  final String _label;
+  final bool _selected;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? Palette.navy1 : null,
+          color: _selected ? Palette.navy1 : null,
           borderRadius: AppRadii.brSm,
         ),
         child: Text(
-          label,
+          _label,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
-            color: selected ? Palette.ink : Palette.inkDim,
+            color: _selected ? Palette.ink : Palette.inkDim,
           ),
         ),
       ),
@@ -211,36 +211,36 @@ class _SegButton extends StatelessWidget {
 
 class _StatCard extends StatelessWidget {
   const _StatCard({
-    required this.child,
-    this.padding = const EdgeInsets.all(18),
+    required this._child,
+    this._padding = const EdgeInsets.all(18),
   });
 
-  final Widget child;
-  final EdgeInsets padding;
+  final Widget _child;
+  final EdgeInsets _padding;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: padding,
+      padding: _padding,
       decoration: BoxDecoration(
         color: Palette.navy2,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: Palette.line),
       ),
-      child: child,
+      child: _child,
     );
   }
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.period, required this.stats});
+  const _HeroCard({required this._period, required this._stats});
 
-  final String period;
-  final _Stats stats;
+  final String _period;
+  final _Stats _stats;
 
   @override
   Widget build(BuildContext context) {
-    final up = stats.net >= 0;
+    final up = _stats.net >= 0;
     final sign = up ? '+' : '−';
 
     return _StatCard(
@@ -248,7 +248,7 @@ class _HeroCard extends StatelessWidget {
         crossAxisAlignment: .start,
         children: [
           Text(
-            '${context.t.home.stats.netProfit} · ${stats.unit}'.toUpperCase(),
+            '${context.t.home.stats.netProfit} · ${_stats.unit}'.toUpperCase(),
             style: AppText.label,
           ),
           const SizedBox(height: 6),
@@ -257,7 +257,7 @@ class _HeroCard extends StatelessWidget {
               Coin(size: 20, color: up ? Palette.green : Palette.red),
               const SizedBox(width: 6),
               Text(
-                '$sign${stats.net.abs()}',
+                '$sign${_stats.net.abs()}',
                 style: TextStyle(
                   fontFamily: displayFontFamily,
                   fontSize: 34,
@@ -269,16 +269,16 @@ class _HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${stats.netPct >= 0 ? '▲' : '▼'} ${stats.netPct.abs()}% vs '
-            'previous ${period.toLowerCase()}',
+            '${_stats.netPct >= 0 ? '▲' : '▼'} ${_stats.netPct.abs()}% vs '
+            'previous ${_period.toLowerCase()}',
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: stats.netPct >= 0 ? Palette.green : Palette.red,
+              color: _stats.netPct >= 0 ? Palette.green : Palette.red,
             ),
           ),
           const SizedBox(height: 16),
-          _ProfitChart(data: stats.chart),
+          _ProfitChart(data: _stats.chart),
         ],
       ),
     );
@@ -286,13 +286,16 @@ class _HeroCard extends StatelessWidget {
 }
 
 class _ProfitChart extends StatelessWidget {
-  const _ProfitChart({required this.data});
+  const _ProfitChart({required this._data});
 
-  final List<(String, double)> data;
+  final List<(String, double)> _data;
 
   @override
   Widget build(BuildContext context) {
-    final max = data.fold<double>(1, (m, e) => e.$2.abs() > m ? e.$2.abs() : m);
+    final max = _data.fold<double>(
+      1,
+      (m, e) => e.$2.abs() > m ? e.$2.abs() : m,
+    );
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -303,10 +306,10 @@ class _ProfitChart extends StatelessWidget {
           child: Row(
             crossAxisAlignment: .stretch,
             children: [
-              for (var i = 0; i < data.length; i++) ...[
+              for (var i = 0; i < _data.length; i++) ...[
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
-                  child: _Bar(value: data[i].$2, max: max),
+                  child: _Bar(value: _data[i].$2, max: max),
                 ),
               ],
             ],
@@ -315,11 +318,11 @@ class _ProfitChart extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            for (var i = 0; i < data.length; i++) ...[
+            for (var i = 0; i < _data.length; i++) ...[
               if (i > 0) const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  data[i].$1,
+                  _data[i].$1,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 11,
@@ -338,15 +341,15 @@ class _ProfitChart extends StatelessWidget {
 
 /// A single up/down bar growing from a centre axis.
 class _Bar extends StatelessWidget {
-  const _Bar({required this.value, required this.max});
+  const _Bar({required this._value, required this._max});
 
-  final double value;
-  final double max;
+  final double _value;
+  final double _max;
 
   @override
   Widget build(BuildContext context) {
-    final up = value >= 0;
-    final frac = (value.abs() / max).clamp(0.0, 1.0);
+    final up = _value >= 0;
+    final frac = (_value.abs() / _max).clamp(0.0, 1.0);
 
     final bar = FractionallySizedBox(
       heightFactor: frac == 0 ? 0.03 : frac,
@@ -387,14 +390,14 @@ class _Bar extends StatelessWidget {
 }
 
 class _Tiles extends StatelessWidget {
-  const _Tiles({required this.stats});
+  const _Tiles({required this._stats});
 
-  final _Stats stats;
+  final _Stats _stats;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.t;
-    final winRate = (stats.w / stats.games * 100).round();
+    final winRate = (_stats.w / _stats.games * 100).round();
     final tiles = <Widget>[
       _Tile(
         label: l10n.home.stats.winRate,
@@ -403,16 +406,16 @@ class _Tiles extends StatelessWidget {
           TextSpan(
             children: [
               TextSpan(
-                text: '${stats.w}W',
+                text: '${_stats.w}W',
                 style: const TextStyle(color: Palette.green),
               ),
               const TextSpan(text: ' · '),
               TextSpan(
-                text: '${stats.l}L',
+                text: '${_stats.l}L',
                 style: const TextStyle(color: Palette.red),
               ),
               const TextSpan(text: ' · '),
-              TextSpan(text: '${stats.d}D'),
+              TextSpan(text: '${_stats.d}D'),
             ],
           ),
           style: const TextStyle(
@@ -424,31 +427,31 @@ class _Tiles extends StatelessWidget {
       ),
       _Tile(
         label: l10n.home.stats.gamesPlayed,
-        value: Text('${stats.games}', style: _valStyle),
-        footer: Text(stats.unit, style: _subStyle),
+        value: Text('${_stats.games}', style: _valStyle),
+        footer: Text(_stats.unit, style: _subStyle),
       ),
       _Tile(
         label: l10n.home.stats.rating,
-        value: Text('${stats.rating}', style: _valStyle),
+        value: Text('${_stats.rating}', style: _valStyle),
         footer: Text(
-          '${stats.ratingD >= 0 ? '▲' : '▼'} ${stats.ratingD.abs()} '
-          '${stats.unit}',
+          '${_stats.ratingD >= 0 ? '▲' : '▼'} ${_stats.ratingD.abs()} '
+          '${_stats.unit}',
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: stats.ratingD >= 0 ? Palette.green : Palette.red,
+            color: _stats.ratingD >= 0 ? Palette.green : Palette.red,
           ),
         ),
       ),
       _Tile(
         label: l10n.home.stats.biggestWin,
         value: CoinAmount(
-          amount: '${stats.biggest}',
+          amount: '${_stats.biggest}',
           size: 16,
           style: _valStyle.copyWith(color: Palette.yellow),
         ),
         footer: Text(
-          l10n.home.stats.betsWon(won: stats.betsWon, total: stats.betsTotal),
+          l10n.home.stats.betsWon(won: _stats.betsWon, total: _stats.betsTotal),
           style: _subStyle,
         ),
       ),
@@ -481,11 +484,15 @@ class _Tiles extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.label, required this.value, required this.footer});
+  const _Tile({
+    required this._label,
+    required this._value,
+    required this._footer,
+  });
 
-  final String label;
-  final Widget value;
-  final Widget footer;
+  final String _label;
+  final Widget _value;
+  final Widget _footer;
 
   @override
   Widget build(BuildContext context) {
@@ -495,11 +502,11 @@ class _Tile extends StatelessWidget {
         crossAxisAlignment: .start,
         mainAxisSize: .min,
         children: [
-          Text(label.toUpperCase(), style: AppText.label),
+          Text(_label.toUpperCase(), style: AppText.label),
           const SizedBox(height: 4),
-          value,
+          _value,
           const SizedBox(height: 7),
-          footer,
+          _footer,
         ],
       ),
     );

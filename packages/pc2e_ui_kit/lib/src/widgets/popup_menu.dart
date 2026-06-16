@@ -8,63 +8,63 @@ import 'package:pc2e_ui_kit/src/ui_kit_theme.dart';
 class PopUpMenu<I> extends HookWidget {
   const PopUpMenu({
     super.key,
-    required this.items,
-    required this.itemBuilder,
-    required this.onItemSelected,
-    this.customButton,
-    this.rememberSelection = false,
-    this.value,
-    this.dropdownWidth,
-    this.dropdownDirection = .textDirection,
+    required this._items,
+    required this._itemBuilder,
+    required this._onItemSelected,
+    this._customButton,
+    this._rememberSelection = false,
+    this._value,
+    this._dropdownWidth,
+    this._dropdownDirection = .textDirection,
   });
 
-  final Widget? customButton;
-  final DropdownDirection dropdownDirection;
-  final double? dropdownWidth;
-  final Widget Function(BuildContext context, I item) itemBuilder;
-  final List<I> items;
-  final void Function(I? value) onItemSelected;
-  final bool rememberSelection;
-  final I? value;
+  final Widget? _customButton;
+  final DropdownDirection _dropdownDirection;
+  final double? _dropdownWidth;
+  final Widget Function(BuildContext context, I item) _itemBuilder;
+  final List<I> _items;
+  final void Function(I? value) _onItemSelected;
+  final bool _rememberSelection;
+  final I? _value;
 
   @override
   Widget build(BuildContext context) {
-    final selectedValue = useState<I?>(value);
+    final selectedValue = useState<I?>(_value);
 
     useEffect(() {
-      selectedValue.value = value;
+      selectedValue.value = _value;
 
       return null;
-    }, [value]);
+    }, [_value]);
 
     return DropdownButtonHideUnderline(
       child: DropdownButton2<I>(
         isExpanded: true,
         valueListenable: selectedValue,
         onChanged: (I? value) {
-          if (rememberSelection) {
+          if (_rememberSelection) {
             selectedValue.value = value;
           }
 
-          onItemSelected(value);
+          _onItemSelected(value);
         },
-        customButton: customButton,
-        items: items
+        customButton: _customButton,
+        items: _items
             .map(
               (item) => DropdownItem<I>(
                 value: item,
-                child: itemBuilder(context, item),
+                child: _itemBuilder(context, item),
               ),
             )
             .toList(),
         dropdownStyleData: DropdownStyleData(
-          direction: dropdownDirection,
+          direction: _dropdownDirection,
           decoration: BoxDecoration(
             color: UiKitTheme.of(context).menuSurface,
             borderRadius: BorderRadius.circular(4),
           ),
           padding: const EdgeInsets.all(6),
-          width: dropdownWidth,
+          width: _dropdownWidth,
         ),
         iconStyleData: IconStyleData(
           icon: const Icon(Boxicons.bx_chevron_down),

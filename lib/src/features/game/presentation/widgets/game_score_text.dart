@@ -2,18 +2,18 @@ import 'package:flutter/widgets.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 
 class GameScoreText extends StatelessWidget {
-  const GameScoreText({super.key, required this.gameState, this.style});
+  const GameScoreText({super.key, required this._gameState, this._style});
 
-  final GameState gameState;
-  final TextStyle? style;
+  final GameState _gameState;
+  final TextStyle? _style;
 
   @override
   Widget build(BuildContext context) {
-    return Text(switch (gameState.status) {
+    return Text(switch (_gameState.status) {
       .drawn => '½ - ½',
-      .finished when gameState.winnerSide == .white => '1 - 0',
-      .finished when gameState.winnerSide == .black => '0 - 1',
+      .finished when _gameState.winnerSide == .white => '1 - 0',
+      .finished when _gameState.winnerSide == .black => '0 - 1',
       _ => '',
-    }, style: style);
+    }, style: _style);
   }
 }

@@ -10,20 +10,20 @@ enum MenuPosition { top, bottom }
 class RawFlexDropDown extends StatefulWidget {
   const RawFlexDropDown({
     super.key,
-    required this.controller,
-    required this.buttonBuilder,
-    required this.menuBuilder,
-    this.alignment = AlignmentDirectional.topStart,
-    this.targetAnchor = Alignment.bottomLeft,
-    this.offset = const Offset(0, 0),
+    required this._controller,
+    required this._buttonBuilder,
+    required this._menuBuilder,
+    this._alignment = AlignmentDirectional.topStart,
+    this._targetAnchor = Alignment.bottomLeft,
+    this._offset = const Offset(0, 0),
   });
 
-  final AlignmentGeometry alignment;
-  final ButtonBuilder buttonBuilder;
-  final OverlayPortalController controller;
-  final MenuBuilder menuBuilder;
-  final Alignment targetAnchor;
-  final Offset offset;
+  final AlignmentGeometry _alignment;
+  final ButtonBuilder _buttonBuilder;
+  final OverlayPortalController _controller;
+  final MenuBuilder _menuBuilder;
+  final Alignment _targetAnchor;
+  final Offset _offset;
 
   @override
   State<RawFlexDropDown> createState() => _RawFlexDropDownState();
@@ -38,7 +38,7 @@ class _RawFlexDropDownState extends State<RawFlexDropDown> {
   void onTap() {
     _buttonWidth = context.size?.width;
 
-    widget.controller.toggle();
+    widget._controller.toggle();
   }
 
   @override
@@ -46,20 +46,20 @@ class _RawFlexDropDownState extends State<RawFlexDropDown> {
     return CompositedTransformTarget(
       link: _link,
       child: OverlayPortal(
-        controller: widget.controller,
+        controller: widget._controller,
         overlayChildBuilder: (BuildContext context) {
           return CompositedTransformFollower(
             link: _link,
-            targetAnchor: widget.targetAnchor,
+            targetAnchor: widget._targetAnchor,
             showWhenUnlinked: false,
-            offset: widget.offset,
+            offset: widget._offset,
             child: Align(
-              alignment: widget.alignment,
-              child: widget.menuBuilder(context, _buttonWidth),
+              alignment: widget._alignment,
+              child: widget._menuBuilder(context, _buttonWidth),
             ),
           );
         },
-        child: widget.buttonBuilder(context, onTap),
+        child: widget._buttonBuilder(context, onTap),
       ),
     );
   }

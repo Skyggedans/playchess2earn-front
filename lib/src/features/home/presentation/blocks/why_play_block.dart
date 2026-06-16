@@ -70,11 +70,15 @@ class WhyPlayBlock extends StatelessWidget {
 }
 
 class _WhyItem extends StatelessWidget {
-  const _WhyItem({required this.icon, required this.title, required this.desc});
+  const _WhyItem({
+    required this._icon,
+    required this._title,
+    required this._desc,
+  });
 
-  final IconData icon;
-  final String title;
-  final String desc;
+  final IconData _icon;
+  final String _title;
+  final String _desc;
 
   @override
   Widget build(BuildContext context) {
@@ -85,10 +89,10 @@ class _WhyItem extends StatelessWidget {
         crossAxisAlignment: .start,
         mainAxisSize: .min,
         children: [
-          GlyphBadge(icon: icon),
+          GlyphBadge(icon: _icon),
           const SizedBox(height: 11),
           Text(
-            title,
+            _title,
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
@@ -97,7 +101,7 @@ class _WhyItem extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            desc,
+            _desc,
             style: const TextStyle(
               fontSize: 12.5,
               height: 1.5,

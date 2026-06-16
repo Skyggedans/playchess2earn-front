@@ -28,22 +28,22 @@ const _modeVariants = [
 class ModeAndSideSection extends HookWidget {
   const ModeAndSideSection({
     super.key,
-    required this.game,
-    required this.onGameUpdated,
+    required this._game,
+    required this._onGameUpdated,
   });
 
-  final Game game;
-  final void Function(Game) onGameUpdated;
+  final Game _game;
+  final void Function(Game) _onGameUpdated;
 
   @override
   Widget build(BuildContext context) {
     final open = useState(false);
-    final variant = game.variant;
+    final variant = _game.variant;
 
     void selectMode(GameVariant value) {
       open.value = false;
 
-      onGameUpdated(game.copyWith(variant: value));
+      _onGameUpdated(_game.copyWith(variant: value));
     }
 
     return Row(
@@ -64,8 +64,8 @@ class ModeAndSideSection extends HookWidget {
           children: [
             FieldLabel(context.t.home.cg.side),
             _SidePicker(
-              side: game.side,
-              onChanged: (s) => onGameUpdated(game.copyWith(side: s)),
+              side: _game.side,
+              onChanged: (s) => _onGameUpdated(_game.copyWith(side: s)),
             ),
           ],
         ),
@@ -76,14 +76,14 @@ class ModeAndSideSection extends HookWidget {
 
 class _ModeSelect extends StatelessWidget {
   const _ModeSelect({
-    required this.variant,
-    required this.open,
-    required this.onSelect,
+    required this._variant,
+    required this._open,
+    required this._onSelect,
   });
 
-  final GameVariant variant;
-  final ValueNotifier<bool> open;
-  final void Function(GameVariant) onSelect;
+  final GameVariant _variant;
+  final ValueNotifier<bool> _open;
+  final void Function(GameVariant) _onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -92,14 +92,14 @@ class _ModeSelect extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         GestureDetector(
-          onTap: () => open.value = !open.value,
+          onTap: () => _open.value = !_open.value,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: open.value ? Palette.navy1 : Palette.navy3,
+              color: _open.value ? Palette.navy1 : Palette.navy3,
               borderRadius: AppRadii.brMd,
               border: Border.all(
-                color: open.value ? Palette.lineStrong : Palette.line,
+                color: _open.value ? Palette.lineStrong : Palette.line,
               ),
             ),
             child: Row(
@@ -116,9 +116,9 @@ class _ModeSelect extends StatelessWidget {
                     crossAxisAlignment: .start,
                     mainAxisSize: .min,
                     children: [
-                      Text(variant.label(context), style: AppText.bodyStrong),
+                      Text(_variant.label(context), style: AppText.bodyStrong),
                       Text(
-                        variant.description(context),
+                        _variant.description(context),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.caption.copyWith(fontSize: 12),
@@ -127,7 +127,7 @@ class _ModeSelect extends StatelessWidget {
                   ),
                 ),
                 AnimatedRotation(
-                  turns: open.value ? .5 : 0,
+                  turns: _open.value ? .5 : 0,
                   duration: const Duration(milliseconds: 200),
                   child: Icon(
                     Icons.keyboard_arrow_down_rounded,
@@ -139,7 +139,7 @@ class _ModeSelect extends StatelessWidget {
             ),
           ),
         ),
-        if (open.value)
+        if (_open.value)
           Container(
             margin: const EdgeInsets.only(top: 8),
             padding: const EdgeInsets.all(6),
@@ -156,8 +156,8 @@ class _ModeSelect extends StatelessWidget {
                   for (final v in _modeVariants)
                     _ModeOption(
                       variant: v,
-                      selected: variant == v,
-                      onTap: () => onSelect(v),
+                      selected: _variant == v,
+                      onTap: () => _onSelect(v),
                     ),
                 ],
               ),
@@ -170,23 +170,23 @@ class _ModeSelect extends StatelessWidget {
 
 class _ModeOption extends StatelessWidget {
   const _ModeOption({
-    required this.variant,
-    required this.selected,
-    required this.onTap,
+    required this._variant,
+    required this._selected,
+    required this._onTap,
   });
 
-  final GameVariant variant;
-  final bool selected;
-  final VoidCallback onTap;
+  final GameVariant _variant;
+  final bool _selected;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? Palette.yellowFill12 : null,
+          color: _selected ? Palette.yellowFill12 : null,
           borderRadius: const BorderRadius.all(Radius.circular(9)),
         ),
         child: Row(
@@ -195,7 +195,7 @@ class _ModeOption extends StatelessWidget {
               icon: Icons.grid_view_rounded,
               boxSize: 30,
               iconSize: 17,
-              background: selected ? Palette.yellowFill20 : Palette.navy3,
+              background: _selected ? Palette.yellowFill20 : Palette.navy3,
               radius: const BorderRadius.all(Radius.circular(8)),
             ),
             const SizedBox(width: 11),
@@ -205,17 +205,17 @@ class _ModeOption extends StatelessWidget {
                 mainAxisSize: .min,
                 children: [
                   Text(
-                    variant.label(context),
+                    _variant.label(context),
                     style: AppText.captionStrong.copyWith(fontSize: 13.5),
                   ),
                   Text(
-                    variant.description(context),
+                    _variant.description(context),
                     style: AppText.caption.copyWith(fontSize: 11.5),
                   ),
                 ],
               ),
             ),
-            if (selected)
+            if (_selected)
               Icon(Icons.check_rounded, size: 15, color: Palette.yellow),
           ],
         ),
@@ -225,10 +225,10 @@ class _ModeOption extends StatelessWidget {
 }
 
 class _SidePicker extends StatelessWidget {
-  const _SidePicker({required this.side, required this.onChanged});
+  const _SidePicker({required this._side, required this._onChanged});
 
-  final GameSideSelection side;
-  final void Function(GameSideSelection) onChanged;
+  final GameSideSelection _side;
+  final void Function(GameSideSelection) _onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -248,7 +248,7 @@ class _SidePicker extends StatelessWidget {
             GameSideSelection.random,
             GameSideSelection.black,
           ])
-            _SideDisc(side: s, selected: side == s, onTap: () => onChanged(s)),
+            _SideDisc(side: s, selected: _side == s, onTap: () => _onChanged(s)),
         ],
       ),
     );
@@ -257,27 +257,27 @@ class _SidePicker extends StatelessWidget {
 
 class _SideDisc extends StatelessWidget {
   const _SideDisc({
-    required this.side,
-    required this.selected,
-    required this.onTap,
+    required this._side,
+    required this._selected,
+    required this._onTap,
   });
 
-  final GameSideSelection side;
-  final bool selected;
-  final VoidCallback onTap;
+  final GameSideSelection _side;
+  final bool _selected;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         width: 34,
         height: 34,
         decoration: BoxDecoration(
-          color: selected ? Palette.yellowFill14 : Palette.navy1,
+          color: _selected ? Palette.yellowFill14 : Palette.navy1,
           borderRadius: const BorderRadius.all(Radius.circular(9)),
           border: Border.all(
-            color: selected ? Palette.yellow : Colors.transparent,
+            color: _selected ? Palette.yellow : Colors.transparent,
             width: 1.5,
           ),
         ),
@@ -287,15 +287,15 @@ class _SideDisc extends StatelessWidget {
             height: 22,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: side == .random
+              gradient: _side == .random
                   ? const LinearGradient(
                       colors: [Color(0xFFF3ECDD), Color(0xFF14183A)],
                       stops: [.5, .5],
                     )
                   : null,
-              color: side == .white
+              color: _side == .white
                   ? const Color(0xFFF3ECDD)
-                  : side == .black
+                  : _side == .black
                   ? const Color(0xFF14183A)
                   : null,
             ),

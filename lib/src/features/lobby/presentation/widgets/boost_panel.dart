@@ -60,22 +60,22 @@ const _tiers = <_Tier>[
 class BoostPanel extends HookWidget {
   const BoostPanel({
     super.key,
-    required this.rank,
-    required this.balance,
-    required this.onClose,
-    required this.onConfirm,
+    required this._rank,
+    required this._balance,
+    required this._onClose,
+    required this._onConfirm,
   });
 
-  final int rank;
-  final double balance;
-  final VoidCallback onClose;
-  final ValueChanged<int> onConfirm;
+  final int _rank;
+  final double _balance;
+  final VoidCallback _onClose;
+  final ValueChanged<int> _onConfirm;
 
   @override
   Widget build(BuildContext context) {
     final sel = useState('front');
     final tier = _tiers.firstWhere((t) => t.key == sel.value);
-    final insufficient = tier.cost > balance;
+    final insufficient = tier.cost > _balance;
 
     return Container(
       margin: const EdgeInsets.only(top: 4, bottom: 14),
@@ -113,7 +113,7 @@ class BoostPanel extends HookWidget {
             _TierRow(
               tier: t,
               selected: sel.value == t.key,
-              fromRank: rank,
+              fromRank: _rank,
               onTap: () => sel.value = t.key,
             ),
             const SizedBox(height: 9),
@@ -132,7 +132,7 @@ class BoostPanel extends HookWidget {
                   ]
                 : [
                     GhostButton(
-                      onPressed: onClose,
+                      onPressed: _onClose,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,
@@ -140,7 +140,7 @@ class BoostPanel extends HookWidget {
                       child: Text(context.t.common.cancel),
                     ),
                     GoldButton(
-                      onPressed: () => onConfirm(tier.targetIdx),
+                      onPressed: () => _onConfirm(tier.targetIdx),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,
@@ -165,30 +165,30 @@ class BoostPanel extends HookWidget {
 /// A single selectable boost tier in [BoostPanel].
 class _TierRow extends StatelessWidget {
   const _TierRow({
-    required this.tier,
-    required this.selected,
-    required this.fromRank,
-    required this.onTap,
+    required this._tier,
+    required this._selected,
+    required this._fromRank,
+    required this._onTap,
   });
 
-  final _Tier tier;
-  final bool selected;
-  final int fromRank;
-  final VoidCallback onTap;
+  final _Tier _tier;
+  final bool _selected;
+  final int _fromRank;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
-    final t = tier;
+    final t = _tier;
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
         decoration: BoxDecoration(
-          color: selected ? Palette.yellowFill08 : Palette.navy2,
+          color: _selected ? Palette.yellowFill08 : Palette.navy2,
           borderRadius: AppRadii.brMd,
           border: Border.all(
-            color: selected ? Palette.yellow : Palette.line,
+            color: _selected ? Palette.yellow : Palette.line,
             width: 1.5,
           ),
         ),
@@ -209,7 +209,7 @@ class _TierRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'from #$fromRank',
+                    'from #$_fromRank',
                     style: const TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,

@@ -6,15 +6,15 @@ import 'package:pc2e_ui_kit/src/ui_kit_theme.dart';
 class RoundedToggleButtons extends StatefulWidget {
   const RoundedToggleButtons({
     super.key,
-    required this.height,
+    required this._height,
     required this.width,
-    required this.children,
-    this.value = 0,
+    required this._children,
+    this._value = 0,
   });
 
-  final Map<int, Widget> children;
-  final double height;
-  final int? value;
+  final Map<int, Widget> _children;
+  final double _height;
+  final int? _value;
   final double width;
 
   @override
@@ -22,10 +22,10 @@ class RoundedToggleButtons extends StatefulWidget {
 }
 
 class _Themed extends StatelessWidget {
-  const _Themed({required this.child, required this.isSelected});
+  const _Themed({required this._child, required this._isSelected});
 
-  final Widget child;
-  final bool isSelected;
+  final Widget _child;
+  final bool _isSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class _Themed extends StatelessWidget {
     return Theme(
       data: context.theme.copyWith(
         iconTheme: iconThemeData.copyWith(
-          color: isSelected
+          color: _isSelected
               ? context.backgroundColor
               : context.colorSchemePrimary,
           size: 14,
@@ -42,11 +42,11 @@ class _Themed extends StatelessWidget {
       ),
       child: DefaultTextStyle(
         style: context.bodySmallTextStyle!.copyWith(
-          color: isSelected
+          color: _isSelected
               ? context.backgroundColor
               : context.colorSchemePrimary,
         ),
-        child: child,
+        child: _child,
       ),
     );
   }
@@ -59,16 +59,16 @@ class _RoundedToggleButtonsState extends State<RoundedToggleButtons> {
   void initState() {
     super.initState();
 
-    currentValue = widget.value;
+    currentValue = widget._value;
   }
 
   @override
   Widget build(BuildContext context) {
     return CustomSlidingSegmentedControl<int>(
-      initialValue: widget.value,
-      height: widget.height,
+      initialValue: widget._value,
+      height: widget._height,
       children: {
-        for (final child in widget.children.entries.map((entry) {
+        for (final child in widget._children.entries.map((entry) {
           final isActive = entry.key == currentValue;
 
           return (

@@ -19,13 +19,13 @@ const double boardCornerRadius = 14.0;
 class RawBoard extends HookConsumerWidget {
   const RawBoard({
     super.key,
-    required this.gameState,
-    this.isPreview = false,
-    this.onMove,
+    required this._gameState,
+    this._isPreview = false,
+    this._onMove,
   });
 
-  final GameState gameState;
-  final bool isPreview;
+  final GameState _gameState;
+  final bool _isPreview;
   final void Function(
     String from,
     String to,
@@ -33,7 +33,7 @@ class RawBoard extends HookConsumerWidget {
     Piece? promotion,
     bool? isDrop,
   })?
-  onMove;
+  _onMove;
 
   cg.PlayerSide _getPlayerSide(GameState gameState) {
     if (const <GameStatus>[
@@ -116,11 +116,11 @@ class RawBoard extends HookConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final playerSide = _getPlayerSide(gameState);
-        final orientation = _getOrientation(gameState);
-        final sideToMove = _getSideToMove(gameState);
-        final lastMove = _getLastMove(gameState);
-        final validMoves = _getValidMoves(gameState);
+        final playerSide = _getPlayerSide(_gameState);
+        final orientation = _getOrientation(_gameState);
+        final sideToMove = _getSideToMove(_gameState);
+        final lastMove = _getLastMove(_gameState);
+        final validMoves = _getValidMoves(_gameState);
         final size = min(constraints.maxHeight, constraints.maxWidth);
         final innerRadius = BorderRadius.circular(
           boardCornerRadius - boardBorderWidth,
@@ -143,18 +143,18 @@ class RawBoard extends HookConsumerWidget {
                 child: cg.Chessboard(
                   size: size - boardBorderWidth * 2,
                   settings: cg.ChessboardSettings(
-                    enableCoordinates: !isPreview,
+                    enableCoordinates: !_isPreview,
                     borderRadius: innerRadius,
                   ),
                   orientation: orientation,
-                  fen: gameState.fen!,
+                  fen: _gameState.fen!,
                   lastMove: lastMove,
                   game: cg.GameData(
                     playerSide: playerSide,
                     sideToMove: sideToMove,
                     validMoves: validMoves,
                     promotionMove: promotionMove.value,
-                    isCheck: gameState.inCheck ? true : null,
+                    isCheck: _gameState.inCheck ? true : null,
                     premovable: (
                       premove: premove.value,
                       onSetPremove: (move) =>
@@ -165,7 +165,7 @@ class RawBoard extends HookConsumerWidget {
                       if (_isPromotionMove(move, sideToMove)) {
                         promotionMove.value = move;
                       } else {
-                        onMove?.call(
+                        _onMove?.call(
                           move.from.name,
                           move.to.name,
                           move.uci,
@@ -178,11 +178,11 @@ class RawBoard extends HookConsumerWidget {
                       promotionMove.value = null;
                       if (pending == null || role == null) return;
                       final fullMove = pending.withPromotion(role);
-                      onMove?.call(
+                      _onMove?.call(
                         pending.from.name,
                         pending.to.name,
                         fullMove.uci,
-                        promotion: _getPromotionPiece(role, gameState),
+                        promotion: _getPromotionPiece(role, _gameState),
                       );
                     },
                   ),
@@ -193,7 +193,7 @@ class RawBoard extends HookConsumerWidget {
               top: 0,
               left: 0,
               child: Text(
-                gameState.id ?? '',
+                _gameState.id ?? '',
                 style: context.textTheme.labelSmall,
               ),
             ),

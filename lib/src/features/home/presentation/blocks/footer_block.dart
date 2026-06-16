@@ -82,16 +82,16 @@ class FooterBlock extends StatelessWidget {
 }
 
 class _Top extends StatelessWidget {
-  const _Top({required this.stacked, required this.cols});
+  const _Top({required this._stacked, required this._cols});
 
-  final bool stacked;
-  final List<_FooterCol> cols;
+  final bool _stacked;
+  final List<_FooterCol> _cols;
 
   @override
   Widget build(BuildContext context) {
-    final columns = _Columns(cols: cols);
+    final columns = _Columns(cols: _cols);
 
-    if (stacked) {
+    if (_stacked) {
       return Column(
         crossAxisAlignment: .start,
         children: [const _Brand(), const SizedBox(height: 28), columns],
@@ -110,9 +110,9 @@ class _Top extends StatelessWidget {
 }
 
 class _Columns extends StatelessWidget {
-  const _Columns({required this.cols});
+  const _Columns({required this._cols});
 
-  final List<_FooterCol> cols;
+  final List<_FooterCol> _cols;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +120,7 @@ class _Columns extends StatelessWidget {
       spacing: 24,
       runSpacing: 24,
       children: [
-        for (final col in cols)
+        for (final col in _cols)
           SizedBox(
             width: 150,
             child: _LinkColumn(title: col.title, links: col.links),
@@ -189,9 +189,9 @@ class _Brand extends StatelessWidget {
 }
 
 class _SocialChip extends StatelessWidget {
-  const _SocialChip({required this.label});
+  const _SocialChip({required this._label});
 
-  final String label;
+  final String _label;
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +203,7 @@ class _SocialChip extends StatelessWidget {
         border: Border.all(color: Palette.line),
       ),
       child: Text(
-        label,
+        _label,
         style: const TextStyle(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
@@ -215,10 +215,10 @@ class _SocialChip extends StatelessWidget {
 }
 
 class _LinkColumn extends StatelessWidget {
-  const _LinkColumn({required this.title, required this.links});
+  const _LinkColumn({required this._title, required this._links});
 
-  final String title;
-  final List<String> links;
+  final String _title;
+  final List<String> _links;
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +227,7 @@ class _LinkColumn extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         Text(
-          title.toUpperCase(),
+          _title.toUpperCase(),
           style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -236,7 +236,7 @@ class _LinkColumn extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        for (final link in links)
+        for (final link in _links)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Text(
@@ -300,9 +300,9 @@ class _Bottom extends StatelessWidget {
 }
 
 class _PayBadge extends StatelessWidget {
-  const _PayBadge(this.label);
+  const _PayBadge(this._label);
 
-  final String label;
+  final String _label;
 
   @override
   Widget build(BuildContext context) {
@@ -314,7 +314,7 @@ class _PayBadge extends StatelessWidget {
         border: Border.all(color: Palette.line),
       ),
       child: Text(
-        label,
+        _label,
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w800,

@@ -5,17 +5,17 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 class GameTimesShort extends StatelessWidget {
   const GameTimesShort({
     super.key,
-    required this.time,
-    required this.timeIncrement,
+    required this._time,
+    required this._timeIncrement,
   });
 
-  final Duration time;
-  final Duration timeIncrement;
+  final Duration _time;
+  final Duration _timeIncrement;
 
   @override
   Widget build(BuildContext context) {
-    final minutes = formatDurationInFractionalMins(time);
-    final increment = timeIncrement.inSeconds;
+    final minutes = formatDurationInFractionalMins(_time);
+    final increment = _timeIncrement.inSeconds;
 
     return Text(
       '$minutes+$increment',

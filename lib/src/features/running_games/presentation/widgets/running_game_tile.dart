@@ -11,14 +11,14 @@ import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 class RunningGameTile extends ConsumerWidget {
-  const RunningGameTile({super.key, required this.gameState});
+  const RunningGameTile({super.key, required this._gameState});
 
-  final GameState gameState;
+  final GameState _gameState;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final game = gameState.lobbyGame!;
-    final opponent = gameState.ownSide == .black
+    final game = _gameState.lobbyGame!;
+    final opponent = _gameState.ownSide == .black
         ? game.whitePlayer!
         : game.blackPlayer!;
 
@@ -28,7 +28,7 @@ class RunningGameTile extends ConsumerWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: () {
           Navigator.of(context).pop();
-          context.go('/${gameState.id}');
+          context.go('/${_gameState.id}');
         },
         child: Ink(
           padding: const EdgeInsets.all(10),
@@ -45,7 +45,7 @@ class RunningGameTile extends ConsumerWidget {
                 child: SizedBox(
                   height: 56,
                   width: 56,
-                  child: RawBoard(gameState: gameState, isPreview: true),
+                  child: RawBoard(gameState: _gameState, isPreview: true),
                 ),
               ),
               Expanded(
@@ -66,8 +66,8 @@ class RunningGameTile extends ConsumerWidget {
                       ],
                     ),
                     GameVariantAndTimeLimit(game: game),
-                    if (gameState.lastMove != null)
-                      _LastMove(move: gameState.lastMove!),
+                    if (_gameState.lastMove != null)
+                      _LastMove(move: _gameState.lastMove!),
                   ],
                 ),
               ),
@@ -80,9 +80,9 @@ class RunningGameTile extends ConsumerWidget {
 }
 
 class _LastMove extends StatelessWidget {
-  const _LastMove({required this.move});
+  const _LastMove({required this._move});
 
-  final Move move;
+  final Move _move;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +91,7 @@ class _LastMove extends StatelessWidget {
         children: [
           TextSpan(text: '${context.t.runningGames.runningGameTile.madeMove} '),
           TextSpan(
-            text: move.san ?? '',
+            text: _move.san ?? '',
             style: context.appText.algebraic,
           ),
         ],

@@ -13,20 +13,20 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 class BalanceAndStakeSection extends HookWidget {
   const BalanceAndStakeSection({
     super.key,
-    required this.game,
-    required this.onGameUpdated,
-    required this.balance,
-    required this.onAddFunds,
+    required this._game,
+    required this._onGameUpdated,
+    required this._balance,
+    required this._onAddFunds,
   });
 
-  final Game game;
-  final void Function(Game) onGameUpdated;
-  final double balance;
-  final VoidCallback onAddFunds;
+  final Game _game;
+  final void Function(Game) _onGameUpdated;
+  final double _balance;
+  final VoidCallback _onAddFunds;
 
   @override
   Widget build(BuildContext context) {
-    final amount = game.betAmount;
+    final amount = _game.betAmount;
     final controller = useTextEditingController(text: '$amount');
 
     useEffect(() {
@@ -40,8 +40,8 @@ class BalanceAndStakeSection extends HookWidget {
     void setAmount(int value) {
       final clamped = value < 0 ? 0 : value;
 
-      onGameUpdated(
-        game.copyWith(bet: Money.fromNum(clamped, isoCode: 'USDT')),
+      _onGameUpdated(
+        _game.copyWith(bet: Money.fromNum(clamped, isoCode: 'USDT')),
       );
     }
 
@@ -72,7 +72,7 @@ class BalanceAndStakeSection extends HookWidget {
                   ),
                   const SizedBox(height: 3),
                   CoinAmount(
-                    amount: balance.toStringAsFixed(2),
+                    amount: _balance.toStringAsFixed(2),
                     size: 15,
                     style: const TextStyle(
                       fontSize: 21,
@@ -81,7 +81,7 @@ class BalanceAndStakeSection extends HookWidget {
                   ),
                   const SizedBox(height: 3),
                   GestureDetector(
-                    onTap: onAddFunds,
+                    onTap: _onAddFunds,
                     child: Row(
                       mainAxisSize: .min,
                       children: [
@@ -147,10 +147,10 @@ class BalanceAndStakeSection extends HookWidget {
 }
 
 class _StakeInput extends StatelessWidget {
-  const _StakeInput({required this.controller, required this.onChanged});
+  const _StakeInput({required this._controller, required this._onChanged});
 
-  final TextEditingController controller;
-  final void Function(int) onChanged;
+  final TextEditingController _controller;
+  final void Function(int) _onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -167,10 +167,10 @@ class _StakeInput extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
-              controller: controller,
+              controller: _controller,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (v) => onChanged(int.tryParse(v) ?? 0),
+              onChanged: (v) => _onChanged(int.tryParse(v) ?? 0),
               style: AppText.captionStrong.copyWith(fontSize: 20),
               cursorColor: Palette.yellow,
               decoration: const InputDecoration(
@@ -191,34 +191,34 @@ class _StakeInput extends StatelessWidget {
 
 class _StakePreset extends StatelessWidget {
   const _StakePreset({
-    required this.value,
-    required this.selected,
-    required this.onTap,
+    required this._value,
+    required this._selected,
+    required this._onTap,
   });
 
-  final int value;
-  final bool selected;
-  final VoidCallback onTap;
+  final int _value;
+  final bool _selected;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? Palette.yellowFill16 : Palette.navy1,
+          color: _selected ? Palette.yellowFill16 : Palette.navy1,
           borderRadius: const BorderRadius.all(Radius.circular(8)),
           border: Border.all(
-            color: selected ? Palette.lineStrong : Palette.line,
+            color: _selected ? Palette.lineStrong : Palette.line,
           ),
         ),
         child: Text(
-          '$value',
+          '$_value',
           style: AppText.captionStrong.copyWith(
             fontSize: 12,
-            color: selected ? Palette.yellow : Palette.inkDim,
+            color: _selected ? Palette.yellow : Palette.inkDim,
           ),
         ),
       ),

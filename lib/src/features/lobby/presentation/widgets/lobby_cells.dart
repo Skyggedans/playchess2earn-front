@@ -60,14 +60,14 @@ class GreenDot extends StatelessWidget {
 
 /// Fair-play score pill (`x/10`) with an optional flag count badge.
 class FairPill extends StatelessWidget {
-  const FairPill({super.key, required this.fair, this.flags = 0});
+  const FairPill({super.key, required this._fair, this._flags = 0});
 
-  final int fair;
-  final int flags;
+  final int _fair;
+  final int _flags;
 
   @override
   Widget build(BuildContext context) {
-    final tone = _fairTone(fair);
+    final tone = _fairTone(_fair);
 
     return Row(
       mainAxisSize: .min,
@@ -84,7 +84,7 @@ class FairPill extends StatelessWidget {
               Icon(Icons.shield_outlined, size: 12, color: tone.fg),
               const SizedBox(width: 6),
               Text(
-                '$fair/10',
+                '$_fair/10',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -94,7 +94,7 @@ class FairPill extends StatelessWidget {
             ],
           ),
         ),
-        if (flags > 0) ...[
+        if (_flags > 0) ...[
           const SizedBox(width: 4),
           Container(
             constraints: const BoxConstraints(minWidth: 16),
@@ -106,7 +106,7 @@ class FairPill extends StatelessWidget {
               borderRadius: BorderRadius.all(Radius.circular(999)),
             ),
             child: Text(
-              '$flags',
+              '$_flags',
               style: const TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
@@ -122,10 +122,10 @@ class FairPill extends StatelessWidget {
 
 /// Variant glyph + localized name + time control.
 class ModeCell extends StatelessWidget {
-  const ModeCell({super.key, required this.mode, required this.tc});
+  const ModeCell({super.key, required this._mode, required this._tc});
 
-  final GameVariant mode;
-  final String tc;
+  final GameVariant _mode;
+  final String _tc;
 
   @override
   Widget build(BuildContext context) {
@@ -135,12 +135,12 @@ class ModeCell extends StatelessWidget {
         Icon(
           Icons.grid_view_rounded,
           size: 17,
-          color: _modeDot[mode] ?? Palette.yellow,
+          color: _modeDot[_mode] ?? Palette.yellow,
         ),
         const SizedBox(width: 7),
         Flexible(
           child: Text(
-            mode.label(context),
+            _mode.label(context),
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 13,
@@ -150,7 +150,7 @@ class ModeCell extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(tc, style: AppText.captionMedium),
+        Text(_tc, style: AppText.captionMedium),
       ],
     );
   }
@@ -158,13 +158,13 @@ class ModeCell extends StatelessWidget {
 
 /// Coloured waiting-time indicator (green → yellow → red as it grows).
 class WaitCell extends StatelessWidget {
-  const WaitCell({super.key, required this.wait});
+  const WaitCell({super.key, required this._wait});
 
-  final int wait;
+  final int _wait;
 
   @override
   Widget build(BuildContext context) {
-    final color = _waitColor(wait);
+    final color = _waitColor(_wait);
 
     return Row(
       mainAxisSize: .min,
@@ -176,7 +176,7 @@ class WaitCell extends StatelessWidget {
         ),
         const SizedBox(width: 7),
         Text(
-          _fmtWait(wait),
+          _fmtWait(_wait),
           style: AppText.captionStrong.copyWith(color: color),
         ),
       ],
@@ -186,13 +186,13 @@ class WaitCell extends StatelessWidget {
 
 /// "REC" badge when the game records video, or a muted "off" label.
 class VideoCell extends StatelessWidget {
-  const VideoCell({super.key, required this.rec});
+  const VideoCell({super.key, required this._rec});
 
-  final bool rec;
+  final bool _rec;
 
   @override
   Widget build(BuildContext context) {
-    if (!rec) {
+    if (!_rec) {
       return const Text(
         '— off',
         style: TextStyle(
@@ -241,14 +241,14 @@ class VideoCell extends StatelessWidget {
 class PlayerAvatar extends StatelessWidget {
   const PlayerAvatar({
     super.key,
-    required this.name,
-    required this.online,
-    this.size = 32,
+    required this._name,
+    required this._online,
+    this._size = 32,
   });
 
-  final String name;
-  final bool online;
-  final double size;
+  final String _name;
+  final bool _online;
+  final double _size;
 
   static const _pieces = ['♟', '♞', '♝', '♜', '♛', '♚'];
 
@@ -256,19 +256,19 @@ class PlayerAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     var h = 0;
 
-    for (final c in name.codeUnits) {
+    for (final c in _name.codeUnits) {
       h = (h * 31 + c) & 0x7fffffff;
     }
 
     return SizedBox(
-      width: size,
-      height: size,
+      width: _size,
+      height: _size,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Container(
-            width: size,
-            height: size,
+            width: _size,
+            height: _size,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
@@ -281,7 +281,7 @@ class PlayerAvatar extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               _pieces[h % _pieces.length],
-              style: TextStyle(fontSize: size * 0.6, color: Palette.yellow),
+              style: TextStyle(fontSize: _size * 0.6, color: Palette.yellow),
             ),
           ),
           Positioned(
@@ -291,7 +291,7 @@ class PlayerAvatar extends StatelessWidget {
               width: 11,
               height: 11,
               decoration: BoxDecoration(
-                color: online ? Palette.green : Palette.inkFaint,
+                color: _online ? Palette.green : Palette.inkFaint,
                 shape: BoxShape.circle,
                 border: Border.all(color: Palette.navy2, width: 2),
               ),
@@ -305,14 +305,14 @@ class PlayerAvatar extends StatelessWidget {
 
 /// The gold "Join" action for an open game.
 class JoinButton extends StatelessWidget {
-  const JoinButton({super.key, required this.onTap});
+  const JoinButton({super.key, required this._onTap});
 
-  final VoidCallback onTap;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     return GoldButton(
-      onPressed: onTap,
+      onPressed: _onTap,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
       child: Text(context.t.lobby.board.join),
     );
@@ -323,21 +323,21 @@ class JoinButton extends StatelessWidget {
 class PagerButton extends StatelessWidget {
   const PagerButton({
     super.key,
-    required this.label,
-    required this.active,
-    this.onTap,
+    required this._label,
+    required this._active,
+    this._onTap,
   });
 
-  final String label;
-  final bool active;
-  final VoidCallback? onTap;
+  final String _label;
+  final bool _active;
+  final VoidCallback? _onTap;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = active || onTap != null;
+    final enabled = _active || _onTap != null;
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: _onTap,
       child: Opacity(
         opacity: enabled ? 1 : .4,
         child: Container(
@@ -345,16 +345,16 @@ class PagerButton extends StatelessWidget {
           height: 34,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: active ? Palette.yellowFill16 : Palette.navy3,
+            color: _active ? Palette.yellowFill16 : Palette.navy3,
             borderRadius: AppRadii.brSm,
             border: Border.all(
-              color: active ? Palette.lineStrong : Palette.line,
+              color: _active ? Palette.lineStrong : Palette.line,
             ),
           ),
           child: Text(
-            label,
+            _label,
             style: AppText.bodyStrong.copyWith(
-              color: active ? Palette.yellow : Palette.inkDim,
+              color: _active ? Palette.yellow : Palette.inkDim,
             ),
           ),
         ),

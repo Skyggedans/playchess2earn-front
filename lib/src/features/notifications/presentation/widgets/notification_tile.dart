@@ -16,7 +16,7 @@ abstract class NotificationTile extends ConsumerWidget {
   const NotificationTile({
     super.key,
     required this.notification,
-    this.hasFooter = true,
+    this._hasFooter = true,
   });
 
   factory NotificationTile.create({required Notification notification}) {
@@ -31,7 +31,7 @@ abstract class NotificationTile extends ConsumerWidget {
   }
 
   final Notification notification;
-  final bool hasFooter;
+  final bool _hasFooter;
 
   Widget buildContent(BuildContext context, Notification notification);
 
@@ -56,7 +56,7 @@ abstract class NotificationTile extends ConsumerWidget {
               spacing: 11,
               children: [
                 buildContent(context, notification),
-                if (hasFooter)
+                if (_hasFooter)
                   Container(
                     decoration: const BoxDecoration(
                       border: Border(top: BorderSide(color: Palette.line)),
@@ -75,9 +75,9 @@ abstract class NotificationTile extends ConsumerWidget {
 }
 
 class _CloseButton extends ConsumerWidget {
-  const _CloseButton(this.notification);
+  const _CloseButton(this._notification);
 
-  final Notification notification;
+  final Notification _notification;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,7 +88,7 @@ class _CloseButton extends ConsumerWidget {
         hoverColor: Palette.navy4,
         onTap: () => ref
             .read(notificationsControllerProvider.notifier)
-            .delete(notification),
+            .delete(_notification),
         child: const SizedBox(
           width: 22,
           height: 22,
@@ -100,14 +100,14 @@ class _CloseButton extends ConsumerWidget {
 }
 
 class _SenderRow extends StatelessWidget {
-  const _SenderRow({required this.notification, required this.action});
+  const _SenderRow({required this._notification, required this._action});
 
-  final Notification notification;
-  final String action;
+  final Notification _notification;
+  final String _action;
 
   @override
   Widget build(BuildContext context) {
-    final sender = notification.fromUser!;
+    final sender = _notification.fromUser!;
 
     return Padding(
       padding: const EdgeInsets.only(right: 18),
@@ -122,7 +122,7 @@ class _SenderRow extends StatelessWidget {
               children: [
                 Text(sender.nickname, style: AppText.bodyBold),
                 UserRating(rating: sender.rating ?? 1500),
-                Text(action, style: AppText.body),
+                Text(_action, style: AppText.body),
               ],
             ),
           ),
@@ -133,13 +133,13 @@ class _SenderRow extends StatelessWidget {
 }
 
 class _GameRow extends StatelessWidget {
-  const _GameRow({required this.notification});
+  const _GameRow({required this._notification});
 
-  final Notification notification;
+  final Notification _notification;
 
   @override
   Widget build(BuildContext context) {
-    final game = notification.lobbyGame!;
+    final game = _notification.lobbyGame!;
 
     return Row(
       spacing: 7,
@@ -203,16 +203,16 @@ class _GameAcceptedNotificationTile extends NotificationTile {
 }
 
 class _NotificationFooter extends ConsumerWidget {
-  const _NotificationFooter({required this.notification});
+  const _NotificationFooter({required this._notification});
 
-  final Notification notification;
+  final Notification _notification;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
         Text(
-          '${DateFormat.E().format(notification.createdAt)} ${DateFormat.Hm().format(notification.createdAt)}',
+          '${DateFormat.E().format(_notification.createdAt)} ${DateFormat.Hm().format(_notification.createdAt)}',
           style: AppText.caption,
         ),
         const Spacer(),
@@ -223,9 +223,9 @@ class _NotificationFooter extends ConsumerWidget {
           onPressed: () async {
             await ref
                 .read(notificationsControllerProvider.notifier)
-                .accept(notification);
+                .accept(_notification);
 
-            final gameId = notification.lobbyGame?.id;
+            final gameId = _notification.lobbyGame?.id;
 
             if (context.mounted) {
               if (gameId != null) context.go('/$gameId');
@@ -240,7 +240,7 @@ class _NotificationFooter extends ConsumerWidget {
           color: Palette.red,
           onPressed: () => ref
               .read(notificationsControllerProvider.notifier)
-              .decline(notification),
+              .decline(_notification),
         ),
       ],
     );
@@ -249,27 +249,27 @@ class _NotificationFooter extends ConsumerWidget {
 
 class _FooterAction extends StatelessWidget {
   const _FooterAction({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onPressed,
+    required this._icon,
+    required this._label,
+    required this._color,
+    required this._onPressed,
   });
 
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onPressed;
+  final IconData _icon;
+  final String _label;
+  final Color _color;
+  final VoidCallback _onPressed;
 
   @override
   Widget build(BuildContext context) {
     return TextButton.icon(
       style: TextButton.styleFrom(
-        foregroundColor: color,
+        foregroundColor: _color,
         textStyle: AppText.actionStrong,
       ),
-      icon: Icon(icon, size: 16, color: color),
-      label: Text(label),
-      onPressed: onPressed,
+      icon: Icon(_icon, size: 16, color: _color),
+      label: Text(_label),
+      onPressed: _onPressed,
     );
   }
 }

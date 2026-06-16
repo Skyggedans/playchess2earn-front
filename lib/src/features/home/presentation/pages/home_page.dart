@@ -64,28 +64,32 @@ class HomePage extends ConsumerWidget {
 }
 
 /// The centered content column: hero, the form/lobby grid, then the why-play,
-/// live and stats blocks. [stacked] collapses the hero and grid into a single
+/// live and stats blocks. [_stacked] collapses the hero and grid into a single
 /// column on narrow windows.
 class _HomeContent extends StatelessWidget {
   const _HomeContent({
-    required this.nickname,
-    required this.stacked,
-    required this.balance,
-    required this.onAddFunds,
+    required this._nickname,
+    required this._stacked,
+    required this._balance,
+    required this._onAddFunds,
   });
 
-  final String nickname;
-  final bool stacked;
-  final double balance;
-  final VoidCallback onAddFunds;
+  final String _nickname;
+  final bool _stacked;
+  final double _balance;
+  final VoidCallback _onAddFunds;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        HeroBlock(nickname: nickname, stacked: stacked),
-        LobbyBlock(balance: balance, stacked: stacked, onAddFunds: onAddFunds),
+        HeroBlock(nickname: _nickname, stacked: _stacked),
+        LobbyBlock(
+          balance: _balance,
+          stacked: _stacked,
+          onAddFunds: _onAddFunds,
+        ),
         const WhyPlayBlock(),
         const LiveBlock(),
         const StatsBlock(),

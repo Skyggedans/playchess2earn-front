@@ -9,12 +9,12 @@ const List<GameSideSelection> _gameSides = [.white, .random, .black];
 class GameSideButtonBar extends StatelessWidget {
   const GameSideButtonBar({
     super.key,
-    required this.gameSideSelection,
-    required this.onChanged,
+    required this._gameSideSelection,
+    required this._onChanged,
   });
 
-  final GameSideSelection gameSideSelection;
-  final void Function(GameSideSelection gameSide) onChanged;
+  final GameSideSelection _gameSideSelection;
+  final void Function(GameSideSelection gameSide) _onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +22,7 @@ class GameSideButtonBar extends StatelessWidget {
     final marginsPlusInternalPaddings = 4 * 2 * (_gameSides.length - 1);
 
     return DefaultTabController(
-      initialIndex: _gameSides.indexOf(gameSideSelection),
+      initialIndex: _gameSides.indexOf(_gameSideSelection),
       length: _gameSides.length,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -52,7 +52,7 @@ class GameSideButtonBar extends StatelessWidget {
                 )
                 .toList(),
             onTap: (index) {
-              onChanged(_gameSides[index]);
+              _onChanged(_gameSides[index]);
             },
           );
         },

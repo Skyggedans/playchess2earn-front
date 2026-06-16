@@ -13,7 +13,7 @@ import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 class GamePage extends StatelessWidget {
-  const GamePage({super.key, required this.gameId});
+  const GamePage({super.key, required this._gameId});
 
   /// Fixed width of the left (video / bets) and right (history / chat) columns.
   /// Only the board between them is fluid.
@@ -22,7 +22,7 @@ class GamePage extends StatelessWidget {
   /// Extra breathing room on the left and right of the board.
   static const double _boardSidePadding = 16;
 
-  final String gameId;
+  final String _gameId;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class GamePage extends StatelessWidget {
           mainAxisSize: .max,
           spacing: AppSpacing.gap,
           children: [
-            InfoBar(gameId: gameId),
+            InfoBar(gameId: _gameId),
             Row(
               crossAxisAlignment: .start,
               mainAxisSize: .max,
@@ -50,7 +50,7 @@ class GamePage extends StatelessWidget {
                     child: Column(
                       spacing: AppSpacing.gap,
                       children: [
-                        GameVideoPanel(gameId: gameId),
+                        GameVideoPanel(gameId: _gameId),
                         const SizedBox(
                           height: 300,
                           child: Placeholder(
@@ -70,8 +70,8 @@ class GamePage extends StatelessWidget {
                     ),
                     child: Stack(
                       children: [
-                        Board(gameId: gameId),
-                        Positioned.fill(child: _BoardOverlay(gameId: gameId)),
+                        Board(gameId: _gameId),
+                        Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
                       ],
                     ),
                   ),
@@ -81,8 +81,8 @@ class GamePage extends StatelessWidget {
                   child: Column(
                     spacing: AppSpacing.gap,
                     children: [
-                      GameHistoryCard(gameId: gameId),
-                      GameChatCard(gameId: gameId),
+                      GameHistoryCard(gameId: _gameId),
+                      GameChatCard(gameId: _gameId),
                     ],
                   ),
                 ),
@@ -96,14 +96,14 @@ class GamePage extends StatelessWidget {
 }
 
 class _BoardOverlay extends ConsumerWidget {
-  const _BoardOverlay({required this.gameId});
+  const _BoardOverlay({required this._gameId});
 
-  final String gameId;
+  final String _gameId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authUserAsync = ref.watch(currentUserProvider);
-    final gameStateAsync = ref.watch(gameStateFeedProvider(gameId));
+    final gameStateAsync = ref.watch(gameStateFeedProvider(_gameId));
     final authUser = authUserAsync.value;
 
     // TODO: maybe create a provider for this?
@@ -121,7 +121,7 @@ class _BoardOverlay extends ConsumerWidget {
         .givenUp ||
         .timedOut ||
         .resigned => _ResultPopup(
-          gameId: gameId,
+          gameId: _gameId,
           gameState: gameState,
           meIsOfferer: meIsOfferer,
         ),
@@ -137,24 +137,24 @@ class _BoardOverlay extends ConsumerWidget {
 /// and the rematch actions. Mirrors the "Game — Finished" mockup.
 class _ResultPopup extends ConsumerWidget {
   const _ResultPopup({
-    required this.gameId,
-    required this.gameState,
-    required this.meIsOfferer,
+    required this._gameId,
+    required this._gameState,
+    required this._meIsOfferer,
   });
 
-  final String gameId;
-  final GameState gameState;
-  final bool meIsOfferer;
+  final String _gameId;
+  final GameState _gameState;
+  final bool _meIsOfferer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game;
-    final spectator = gameState.isSpectator;
-    final winner = gameState.winnerSide;
-    final isAborted = gameState.status == .aborted;
-    final isDraw = gameState.status == .drawn;
-    final won = !spectator && winner != null && winner == gameState.ownSide;
-    final lost = !spectator && winner != null && winner != gameState.ownSide;
+    final spectator = _gameState.isSpectator;
+    final winner = _gameState.winnerSide;
+    final isAborted = _gameState.status == .aborted;
+    final isDraw = _gameState.status == .drawn;
+    final won = !spectator && winner != null && winner == _gameState.ownSide;
+    final lost = !spectator && winner != null && winner != _gameState.ownSide;
 
     final outcomeColor = won
         ? Palette.green
@@ -200,11 +200,11 @@ class _ResultPopup extends ConsumerWidget {
                   style: AppText.display.copyWith(fontSize: 38),
                 ),
                 const SizedBox(height: 2),
-                GameEndingText(gameState: gameState, style: AppText.caption),
+                GameEndingText(gameState: _gameState, style: AppText.caption),
                 if (!isAborted) ...[
                   const SizedBox(height: 16),
                   Text(
-                    '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
+                    '${_gameState.whitePlayerScore} – ${_gameState.blackPlayerScore}',
                     style: AppText.display.copyWith(
                       fontSize: 44,
                       color: outcomeColor,
@@ -212,15 +212,15 @@ class _ResultPopup extends ConsumerWidget {
                     ),
                   ),
                 ],
-                if (gameState.rematchOffered) ...[
+                if (_gameState.rematchOffered) ...[
                   const SizedBox(height: 14),
                   Text(
-                    meIsOfferer ? l10n.rematchOfferSent : l10n.rematchOffered,
+                    _meIsOfferer ? l10n.rematchOfferSent : l10n.rematchOffered,
                     textAlign: .center,
                     style: AppText.caption.copyWith(color: Palette.yellowSoft),
                   ),
                 ],
-                if (!spectator && !meIsOfferer) ...[
+                if (!spectator && !_meIsOfferer) ...[
                   const SizedBox(height: 22),
                   Row(
                     spacing: 12,
@@ -229,21 +229,21 @@ class _ResultPopup extends ConsumerWidget {
                         label: l10n.rematch,
                         icon: Icons.refresh,
                         primary: true,
-                        onPressed: () => gameState.rematchOffered
+                        onPressed: () => _gameState.rematchOffered
                             ? ref
-                                  .read(gameControllerProvider(gameId).notifier)
+                                  .read(gameControllerProvider(_gameId).notifier)
                                   .acceptRematch()
                             : ref
-                                  .read(gameControllerProvider(gameId).notifier)
+                                  .read(gameControllerProvider(_gameId).notifier)
                                   .offerRematch(),
                       ),
-                      if (gameState.rematchOffered)
+                      if (_gameState.rematchOffered)
                         _PopupButton(
                           label: context.t.common.decline,
                           icon: Icons.close,
                           primary: false,
                           onPressed: () => ref
-                              .read(gameControllerProvider(gameId).notifier)
+                              .read(gameControllerProvider(_gameId).notifier)
                               .declineRematch(),
                         ),
                     ],
@@ -262,16 +262,16 @@ class _ResultPopup extends ConsumerWidget {
 /// or a ghost (raised panel) secondary, matching the mockup's `.btn` styles.
 class _PopupButton extends StatelessWidget {
   const _PopupButton({
-    required this.label,
-    required this.icon,
-    required this.primary,
-    required this.onPressed,
+    required this._label,
+    required this._icon,
+    required this._primary,
+    required this._onPressed,
   });
 
-  final String label;
-  final IconData icon;
-  final bool primary;
-  final VoidCallback onPressed;
+  final String _label;
+  final IconData _icon;
+  final bool _primary;
+  final VoidCallback _onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -280,10 +280,10 @@ class _PopupButton extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: AppRadii.brMd,
         child: InkWell(
-          onTap: onPressed,
+          onTap: _onPressed,
           borderRadius: AppRadii.brMd,
           child: Ink(
-            decoration: primary
+            decoration: _primary
                 ? const BoxDecoration(
                     gradient: primaryGradient,
                     borderRadius: AppRadii.brMd,
@@ -301,14 +301,14 @@ class _PopupButton extends StatelessWidget {
                 spacing: 9,
                 children: [
                   Icon(
-                    icon,
+                    _icon,
                     size: 18,
-                    color: primary ? Palette.onPrimary : Palette.ink,
+                    color: _primary ? Palette.onPrimary : Palette.ink,
                   ),
                   Text(
-                    label,
+                    _label,
                     style: AppText.actionStrong.copyWith(
-                      color: primary ? Palette.onPrimary : Palette.ink,
+                      color: _primary ? Palette.onPrimary : Palette.ink,
                     ),
                   ),
                 ],

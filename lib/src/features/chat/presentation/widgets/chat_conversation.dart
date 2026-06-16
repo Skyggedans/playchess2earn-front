@@ -12,17 +12,17 @@ import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_timel
 class ChatConversation extends HookWidget {
   const ChatConversation({
     super.key,
-    this.gameId,
-    this.spectators = false,
-    this.mentionCandidates = const [],
+    this._gameId,
+    this._spectators = false,
+    this._mentionCandidates = const [],
   });
 
-  final String? gameId;
-  final bool spectators;
+  final String? _gameId;
+  final bool _spectators;
 
   /// People the host offers for @mention (e.g. the game's players or a
   /// tournament roster).
-  final List<ChatMentionCandidate> mentionCandidates;
+  final List<ChatMentionCandidate> _mentionCandidates;
 
   @override
   Widget build(BuildContext context) {
@@ -33,20 +33,20 @@ class ChatConversation extends HookWidget {
       mainAxisSize: .min,
       children: [
         ChatTimeline(
-          gameId: gameId,
-          spectators: spectators,
+          gameId: _gameId,
+          spectators: _spectators,
           onReply: (message) => replyTo.value = message,
-          mentionCandidates: mentionCandidates,
+          mentionCandidates: _mentionCandidates,
         ),
         Container(height: 1, color: Palette.line),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: ChatInput(
-            gameId: gameId,
-            spectators: spectators,
+            gameId: _gameId,
+            spectators: _spectators,
             replyTo: replyTo.value,
             onClearReply: () => replyTo.value = null,
-            mentionCandidates: mentionCandidates,
+            mentionCandidates: _mentionCandidates,
           ),
         ),
       ],

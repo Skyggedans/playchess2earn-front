@@ -10,14 +10,14 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cel
 class LobbyTable extends StatelessWidget {
   const LobbyTable({
     super.key,
-    required this.rows,
-    required this.onJoin,
-    this.boostPanel,
+    required this._rows,
+    required this._onJoin,
+    this._boostPanel,
   });
 
-  final List<LobbyRow> rows;
-  final ValueChanged<String> onJoin;
-  final Widget? boostPanel;
+  final List<LobbyRow> _rows;
+  final ValueChanged<String> _onJoin;
+  final Widget? _boostPanel;
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +25,12 @@ class LobbyTable extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         const _TableHeader(),
-        for (var i = 0; i < rows.length; i++) ...[
-          _TableRow(game: rows[i], rank: i + 1, onJoin: onJoin),
-          if (rows[i].mine && boostPanel != null)
+        for (var i = 0; i < _rows.length; i++) ...[
+          _TableRow(game: _rows[i], rank: i + 1, onJoin: _onJoin),
+          if (_rows[i].mine && _boostPanel != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: boostPanel,
+              child: _boostPanel,
             ),
         ],
       ],
@@ -72,22 +72,22 @@ class _TableHeader extends StatelessWidget {
 
 class _HeaderCell extends StatelessWidget {
   const _HeaderCell({
-    required this.label,
-    required this.flex,
-    this.align = TextAlign.start,
+    required this._label,
+    required this._flex,
+    this._align = TextAlign.start,
   });
 
-  final String label;
-  final int flex;
-  final TextAlign align;
+  final String _label;
+  final int _flex;
+  final TextAlign _align;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      flex: flex,
+      flex: _flex,
       child: Text(
-        label.toUpperCase(),
-        textAlign: align,
+        _label.toUpperCase(),
+        textAlign: _align,
         style: AppText.label.copyWith(
           letterSpacing: .5,
           color: Palette.inkFaint,
@@ -99,21 +99,21 @@ class _HeaderCell extends StatelessWidget {
 
 class _TableRow extends StatelessWidget {
   const _TableRow({
-    required this.game,
-    required this.rank,
-    required this.onJoin,
+    required this._game,
+    required this._rank,
+    required this._onJoin,
   });
 
-  final LobbyRow game;
-  final int rank;
-  final ValueChanged<String> onJoin;
+  final LobbyRow _game;
+  final int _rank;
+  final ValueChanged<String> _onJoin;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        gradient: game.mine
+        gradient: _game.mine
             ? const LinearGradient(
                 colors: [Palette.yellowFill12, Colors.transparent],
                 stops: [0, .7],
@@ -121,7 +121,7 @@ class _TableRow extends StatelessWidget {
             : null,
         border: Border(
           bottom: const BorderSide(color: Palette.line),
-          left: game.mine
+          left: _game.mine
               ? const BorderSide(color: Palette.yellow, width: 3)
               : BorderSide.none,
         ),
@@ -131,38 +131,38 @@ class _TableRow extends StatelessWidget {
           SizedBox(
             width: 28,
             child: Text(
-              '$rank',
+              '$_rank',
               style: AppText.display.copyWith(
                 fontSize: 17,
-                color: game.mine ? Palette.yellow : Palette.inkDim,
+                color: _game.mine ? Palette.yellow : Palette.inkDim,
               ),
             ),
           ),
-          Expanded(flex: 30, child: _PlayerCell(game: game)),
+          Expanded(flex: 30, child: _PlayerCell(game: _game)),
           Expanded(
             flex: 16,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: FairPill(fair: game.fair, flags: game.flags),
+              child: FairPill(fair: _game.fair, flags: _game.flags),
             ),
           ),
           Expanded(
             flex: 22,
-            child: ModeCell(mode: game.mode, tc: game.tc),
+            child: ModeCell(mode: _game.mode, tc: _game.tc),
           ),
           Expanded(
             flex: 16,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: WaitCell(wait: game.wait),
+              child: WaitCell(wait: _game.wait),
             ),
           ),
           Expanded(
             flex: 12,
             child: CoinAmount(
-              amount: game.stake,
+              amount: _game.stake,
               size: 13,
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
@@ -171,16 +171,16 @@ class _TableRow extends StatelessWidget {
             flex: 12,
             child: Align(
               alignment: Alignment.centerLeft,
-              child: VideoCell(rec: game.rec),
+              child: VideoCell(rec: _game.rec),
             ),
           ),
           Expanded(
             flex: 18,
             child: Align(
               alignment: Alignment.centerRight,
-              child: game.mine
+              child: _game.mine
                   ? const SizedBox.shrink()
-                  : JoinButton(onTap: () => onJoin(game.id)),
+                  : JoinButton(onTap: () => _onJoin(_game.id)),
             ),
           ),
         ],
@@ -190,15 +190,15 @@ class _TableRow extends StatelessWidget {
 }
 
 class _PlayerCell extends StatelessWidget {
-  const _PlayerCell({required this.game});
+  const _PlayerCell({required this._game});
 
-  final LobbyRow game;
+  final LobbyRow _game;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        PlayerAvatar(name: game.name, online: game.online),
+        PlayerAvatar(name: _game.name, online: _game.online),
         const SizedBox(width: 8),
         Flexible(
           child: Column(
@@ -210,12 +210,12 @@ class _PlayerCell extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      game.name,
+                      _game.name,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.bodyStrong,
                     ),
                   ),
-                  if (game.mine) ...[
+                  if (_game.mine) ...[
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -230,15 +230,15 @@ class _PlayerCell extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(width: 6),
-                  Pill(child: Text('${game.rating}')),
+                  Pill(child: Text('${_game.rating}')),
                 ],
               ),
               Text(
-                game.online
+                _game.online
                     ? context.t.lobby.board.online
                     : context.t.lobby.board.offline,
                 style: AppText.statusLabel.copyWith(
-                  color: game.online ? Palette.green : Palette.inkFaint,
+                  color: _game.online ? Palette.green : Palette.inkFaint,
                 ),
               ),
             ],
