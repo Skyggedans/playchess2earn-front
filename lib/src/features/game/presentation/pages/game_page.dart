@@ -81,23 +81,8 @@ class GamePage extends StatelessWidget {
                   child: Column(
                     spacing: AppSpacing.gap,
                     children: [
-                      // GameChatCard(
-                      //   gameId: gameId,
-                      // ),
                       GameHistoryCard(gameId: gameId),
-                      DefaultTextStyle(
-                        style: context.bodySmallTextStyle!.copyWith(
-                          color: Colors.grey,
-                        ),
-                        child: const SizedBox(
-                          height: 300,
-                          child: Placeholder(
-                            child: SizedBox.expand(
-                              child: Center(child: Text('Chat section')),
-                            ),
-                          ),
-                        ),
-                      ),
+                      GameChatCard(gameId: gameId),
                     ],
                   ),
                 ),

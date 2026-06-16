@@ -1,9 +1,17 @@
 {
+  "chatHeader": {
+    "spectators": "Spectators"
+  },
   "chatTimeline": {
     "empty": "No messages yet",
-    "wishAGoodGame": "Widh a good game to your opponent"
+    "wishAGoodGame": "Wish a good game to your opponent!",
+    "spectatorsEmpty": "Be the first to comment on the game",
+    "reply": "Reply",
+    "you": "you"
   },
   "chatInput": {
-    "startTyping": "Start typing..."
+    "startTyping": "Start typing…",
+    "replyingTo": "Replying to",
+    "mention": "Mention"
   }
 }

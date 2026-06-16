@@ -2,31 +2,28 @@ import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:playchess2earn/src/core/network/converters.dart';
 import 'package:playchess2earn/src/features/chat/data/models/chat.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
+import 'package:playchess2earn/src/features/chat/domain/entities/chat_quote.dart';
 import 'package:playchess2earn/src/features/chat/domain/enums/chat_message_type.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/integration/user_adapter.dart';
 
 import 'chat_mapper.auto_mappr.dart';
 
 @AutoMappr([
-  MapType<ChatMessageModel, ChatMessage>(
-    fields: [Field("createdAt", ignore: true)],
-  ),
-  MapType<ChatMessage, ChatMessageModel>(),
+  MapType<ChatMessageModel, ChatMessage>(),
+  MapType<ChatQuoteModel, ChatQuote>(),
 ], converters: _chatConverters)
 class ChatMapper extends $ChatMapper {}
 
 ChatMessage chatMessageModelToChatMessage(ChatMessageModel source) =>
     ChatMapper().convert<ChatMessageModel, ChatMessage>(source);
 
-ChatMessageModel chatMessageToChatMessageModel(ChatMessage source) =>
-    ChatMapper().convert<ChatMessage, ChatMessageModel>(source);
-
 const _chatConverters = [
   ...coreConverters,
+  TypeConverter<StompUserModel, User>(decodeRealtimeUser),
   TypeConverter<ChatMessageModelType, ChatMessageType>(
     chatMessageModelTypeToChatMessageType,
-  ),
-  TypeConverter<ChatMessageType, ChatMessageModelType>(
-    chatMessageTypeToChatMessageModelType,
   ),
 ];
 
@@ -35,13 +32,6 @@ ChatMessageType chatMessageModelTypeToChatMessageType(
 ) => switch (source) {
   .IN_GAME => .inGame,
   .PRIVATE => .private,
+  .SPECTATOR => .spectator,
   .SYSTEM => .system,
-};
-
-ChatMessageModelType chatMessageTypeToChatMessageModelType(
-  ChatMessageType source,
-) => switch (source) {
-  .inGame => .IN_GAME,
-  .private => .PRIVATE,
-  .system => .SYSTEM,
 };

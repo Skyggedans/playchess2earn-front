@@ -1,5 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:logging/logging.dart';
+import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/chat/data/api/chat_api.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/chat/data/datasources/chat_remote_datasource.dart';
 import 'package:playchess2earn/src/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_repository.dart';
@@ -9,6 +16,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
 
+final _log = Logger('ChatController');
+
 int? _currentUserId(Ref ref) {
   final authUserAsync = ref.watch(currentUserProvider);
 
@@ -16,41 +25,112 @@ int? _currentUserId(Ref ref) {
 }
 
 @riverpod
-ChatRepository chatRepository(Ref ref, String? gameId, int? currentUserId) {
+ChatRepository chatRepository(
+  Ref ref,
+  String? gameId,
+  int? currentUserId, {
+  bool spectators = false,
+}) {
+  final isGame = gameId != null;
+
+  final readTopic = isGame
+      ? (spectators
+            ? '/topic/game/$gameId/chat/spectators'
+            : '/topic/game/$gameId/chat')
+      : '/user/$currentUserId/chat';
+
+  final sendDestination = isGame
+      ? (spectators
+            ? '/app/game/$gameId/chat/spectators'
+            : '/app/game/$gameId/chat')
+      : '/user/$currentUserId/chat';
+
+  // A game's chat topic is public, so read it over the plain channel — that
+  // lets anonymous spectators follow live messages. The private chat is
+  // per-user and stays on the authorized channel. Posting always goes through
+  // the authorized (send-only) channel.
+  final subscribeChannel = isGame
+      ? ref.watch(stompChannelProvider(readTopic))
+      : ref.watch(authorizedStompChannelProvider(readTopic));
+
+  final sendChannel = ref.watch(
+    authorizedStompChannelProvider(sendDestination, subscribe: false),
+  );
+
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
   return ChatRepositoryImpl(
     realtimeDataSource: ChatRealtimeDataSource(
-      ref.watch(
-        authorizedStompChannelProvider(
-          gameId != null
-              ? '/topic/game/$gameId/chat'
-              : '/user/$currentUserId/chat',
-        ),
-      ),
+      subscribeChannel: subscribeChannel,
+      sendChannel: sendChannel,
+    ),
+    remoteDataSource: ChatRemoteDataSource(
+      // Chat history is a public read (like /game/{id}); use the plain dio so
+      // an anonymous viewer doesn't trip the auth token-refresh interceptor.
+      ChatApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+      cancelToken: cancelToken,
     ),
     gameId: gameId,
     currentUserId: currentUserId,
+    spectators: spectators,
   );
 }
 
 @riverpod
 class ChatController extends _$ChatController {
-  ChatRepository get _chatRepo =>
-      ref.read(chatRepositoryProvider(gameId, _currentUserId(ref)));
+  ChatRepository get _chatRepo => ref.read(
+    chatRepositoryProvider(gameId, _currentUserId(ref), spectators: spectators),
+  );
 
-  void send(String text) {
-    _chatRepo.send(text);
+  void send(String text, {String? replyToId}) {
+    _chatRepo.send(text, replyToId: replyToId);
   }
 
   @override
-  Stream<IList<ChatMessage>> build(String? gameId) async* {
+  Stream<IList<ChatMessage>> build(String? gameId, {bool spectators = false}) async* {
     final chatRepository = ref.watch(
-      chatRepositoryProvider(gameId, _currentUserId(ref)),
+      chatRepositoryProvider(
+        gameId,
+        _currentUserId(ref),
+        spectators: spectators,
+      ),
     );
+
+    // REST snapshot first — the reliable initial load on (re)open. Falls back
+    // to empty for anonymous viewers (no auth) or transient errors; live
+    // messages still arrive over STOMP below.
+    IList<ChatMessage> history;
+
+    try {
+      history = await chatRepository.fetchHistory();
+    } catch (error, stackTrace) {
+      _log.warning('Failed to load chat history', error, stackTrace);
+      history = const IListConst([]);
+    }
+
+    yield history;
 
     yield* chatRepository.watchMessages().asyncMap((newMessages) async {
       final previousMessages = await future;
 
-      return [...previousMessages, ...newMessages].lock;
+      // The server re-broadcasts the full history on every subscribe, so the
+      // same message can arrive more than once — de-duplicate by id, keeping
+      // arrival order.
+      final seenIds = previousMessages
+          .map((message) => message.id)
+          .whereType<String>()
+          .toSet();
+
+      final merged = [
+        ...previousMessages,
+        ...newMessages.where(
+          (message) => message.id == null || seenIds.add(message.id!),
+        ),
+      ];
+
+      return merged.lock;
     });
   }
 }

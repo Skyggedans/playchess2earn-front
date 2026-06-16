@@ -1,41 +1,79 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/chat/integration/widgets.dart';
+import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-import 'package:playchess2earn/src/features/user/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
-class GameChatCard extends HookConsumerWidget {
+/// `chatpanel` — the in-game chat card. Players see the private players' room;
+/// spectators see the shared spectators' room. Styled to sit beside the moves
+/// history card.
+class GameChatCard extends ConsumerWidget {
   const GameChatCard({super.key, required this.gameId});
 
   final String gameId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(currentUserProvider);
+    final gameState = ref.watch(gameStateFeedProvider(gameId)).value;
+    final isSpectator = gameState?.isSpectator ?? false;
 
-    return Card(
-      color: context.appColors.backgroundSwatch.shade700,
+    final mentionCandidates = [
+      for (final nickname in [
+        gameState?.whitePlayerNickname,
+        gameState?.blackPlayerNickname,
+      ])
+        if (nickname != null) ChatMentionCandidate(nickname: nickname),
+    ];
+
+    return Container(
+      clipBehavior: .antiAlias,
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        border: Border.all(color: Palette.line),
+        borderRadius: AppRadii.brMd,
+      ),
       child: Column(
+        crossAxisAlignment: .stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(children: [UserTag(user: authUserAsync.requireValue!)]),
-          ),
-          const Divider(),
-          Container(
-            constraints: const BoxConstraints(minHeight: 100),
-            decoration: BoxDecoration(
-              color: context.appColors.backgroundSwatch.shade800,
-            ),
-            child: ChatTimeline(gameId: gameId),
-          ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.all(10),
-            child: ChatInput(gameId: gameId),
+          _ChatHeader(spectators: isSpectator),
+          Container(height: 1, color: Palette.line),
+          ChatConversation(
+            gameId: gameId,
+            spectators: isSpectator,
+            mentionCandidates: mentionCandidates,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// `chat-head` — the spectators' room label, or the local player's identity.
+class _ChatHeader extends ConsumerWidget {
+  const _ChatHeader({required this.spectators});
+
+  final bool spectators;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentUser = ref.watch(currentUserProvider).value;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        spacing: 8,
+        children: spectators
+            ? [
+                const Icon(Icons.groups, size: 24, color: Palette.inkDim),
+                Text(context.t.chat.chatHeader.spectators, style: AppText.bodyBold),
+              ]
+            : [
+                UserAvatar(avatarUrl: currentUser?.avatarUrl, size: 26),
+                Text(currentUser?.nickname ?? '', style: AppText.bodyBold),
+              ],
       ),
     );
   }
