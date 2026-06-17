@@ -1,0 +1,28 @@
+# progress-bot — 24/7 Telegram listener for the /progress skill.
+# Secrets come from a gitignored .env next to this file (see .env.example).
+services:
+  bot:
+    build: .
+    image: pc2e-progress-bot:latest
+    container_name: pc2e-progress-bot
+    restart: unless-stopped
+    env_file: .env            # TELEGRAM_BOT_TOKEN, GITHUB_TOKEN, CLAUDE_CODE_OAUTH_TOKEN
+    environment:
+      FRONT_BRANCH: master
+      BACK_BRANCH: main
+      SYNC_INTERVAL: "900"    # pull repos every 15 min
+      CLAUDE_MODEL: claude-opus-4-8   # account default (Fable 5) is unavailable to the token
+      DISABLE_AUTOUPDATER: "1"        # don't self-update mid-session in the container
+    # Interactive channel session needs a TTY to stay alive headless:
+    tty: true
+    stdin_open: true
+    volumes:
+      - claude-state:/root/.claude   # plugin + pairing/allowlist survive restarts
+      - repo-state:/state/repos      # fresh clones of front/back
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  claude-state:
+  repo-state:

@@ -1,0 +1,71 @@
+# progress-bot
+
+A containerized, always-on Telegram bot that runs the [`/progress`](../../.claude/skills/progress/SKILL.md)
+skill (and answers code questions) against **fresh clones** of the front/back
+repos — it never touches your local working copies.
+
+## How it works
+
+A **print-mode bridge** (not the experimental `--channels` feature, which doesn't
+inject inbound messages headless). The container's entrypoint:
+
+1. shallow-clones `playchess2earn-front@master` + `playchess2earn-back@main` into
+   `/state/repos` and hard-resets them to `origin` every 15 min,
+2. polls Telegram itself (`getUpdates`) as the **sole** consumer of the bot token,
+3. for each message from the allowlisted user, runs `claude -p "<message>"` in the
+   frontend repo (so the `/progress` skill loads; backend at `$PC2E_BACKEND_DIR`),
+4. sends the answer back via the Telegram Bot API (chunked to 4096 chars).
+
+The container is the security boundary: Claude's shell access and credentials stay
+inside it, repos are clones in a volume — nothing on the host is mutated.
+
+> ⚠️ One `getUpdates` consumer per bot token. While this container runs, do **not**
+> run an interactive `claude --channels` session on the same token — they fight and
+> the bot goes silent. Use a separate bot for interactive use.
+
+## Setup
+
+```sh
+cp .env.example .env                      # TELEGRAM_BOT_TOKEN, GITHUB_TOKEN, TELEGRAM_ALLOW_FROM
+docker compose build
+docker compose run --rm -it bot auth      # 1) prints a Claude OAuth token (sk-ant-oat01-…)
+# 2) paste that token into .env as CLAUDE_CODE_OAUTH_TOKEN
+docker compose up -d                      # 3) start the bot
+docker compose logs -f                    # watch it sync repos + poll
+```
+
+**Step 1 (auth)** runs `claude setup-token` interactively — sign in with your
+Claude **subscription**. It **prints** a long-lived OAuth token (valid ~1 year, no
+API billing) and does *not* store it — copy it into `.env` as
+`CLAUDE_CODE_OAUTH_TOKEN` (step 2), which `claude` reads from the environment.
+
+Then just DM the bot. Get your numeric Telegram id from
+[@userinfobot](https://t.me/userinfobot) for `TELEGRAM_ALLOW_FROM` — only that id
+is answered; everything else is dropped (logged as `dropped message from …`).
+
+### Tokens (`.env`)
+
+| Var | Notes |
+|-----|-------|
+| `TELEGRAM_BOT_TOKEN` | The bot's BotFather token. Dedicate this bot to the container — see the one-consumer warning above. |
+| `GITHUB_TOKEN` | Read access to the two private repos; used via a credential helper, never persisted to repo configs. |
+| `CLAUDE_CODE_OAUTH_TOKEN` | Claude subscription token from the `auth` step (`sk-ant-oat01-…`). Or use `ANTHROPIC_API_KEY` instead for API billing. |
+| `TELEGRAM_ALLOW_FROM` | Your numeric Telegram user id — the only sender the bot answers. |
+
+## Usage
+
+DM the bot anything. For progress: `/progress`, `/progress <zone>` (e.g.
+`/progress wallet`), or `/progress <screen> deep`. Plain questions about the code
+work too.
+
+## Notes / caveats
+
+- Validated end-to-end: poll → `claude -p` → reply.
+- `claude -p` runs with `--allowedTools "Read,Grep,Glob,Bash,Task,WebFetch,WebSearch,TodoWrite"`
+  and `--strict-mcp-config` (no MCP servers) — read-only analysis + the `/progress`
+  fan-out, no permission prompts.
+- Each request has a 600s timeout; long answers are chunked.
+- Cost: idle polling is ~free; a full `/progress` overview fans out ~7 sub-agents.
+  Prefer focused `/progress <zone>` over the bot to keep per-request cost down.
+- If the bot goes silent, the usual cause is a second `getUpdates` consumer on the
+  same token (an interactive `--channels` session or an orphaned `bun server.ts`).
