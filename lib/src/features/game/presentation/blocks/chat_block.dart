@@ -10,8 +10,8 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 /// `chatpanel` — the in-game chat card. Players see the private players' room;
 /// spectators see the shared spectators' room. Styled to sit beside the moves
 /// history card.
-class GameChatCard extends ConsumerWidget {
-  const GameChatCard({super.key, required this._gameId});
+class ChatBlock extends ConsumerWidget {
+  const ChatBlock({super.key, required this._gameId});
 
   final String _gameId;
 

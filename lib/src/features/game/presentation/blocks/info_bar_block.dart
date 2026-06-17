@@ -33,8 +33,8 @@ _Phase _phaseOf(GameState gameState) => switch (gameState.status) {
 
 /// The game page's top panel: game meta, players with clocks and controls,
 /// and the audience stats.
-class InfoBar extends ConsumerWidget {
-  const InfoBar({super.key, required this._gameId});
+class InfoBarBlock extends ConsumerWidget {
+  const InfoBarBlock({super.key, required this._gameId});
 
   final String _gameId;
 

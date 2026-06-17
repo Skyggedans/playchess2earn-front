@@ -7,9 +7,9 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
-import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 class GamePage extends StatelessWidget {
@@ -35,7 +35,7 @@ class GamePage extends StatelessWidget {
           mainAxisSize: .max,
           spacing: AppSpacing.gap,
           children: [
-            InfoBar(gameId: _gameId),
+            InfoBarBlock(gameId: _gameId),
             Row(
               crossAxisAlignment: .start,
               mainAxisSize: .max,
@@ -50,15 +50,8 @@ class GamePage extends StatelessWidget {
                     child: Column(
                       spacing: AppSpacing.gap,
                       children: [
-                        GameVideoPanel(gameId: _gameId),
-                        const SizedBox(
-                          height: 300,
-                          child: Placeholder(
-                            child: SizedBox.expand(
-                              child: Center(child: Text('Bets section')),
-                            ),
-                          ),
-                        ),
+                        VideoBlock(gameId: _gameId),
+                        SpectatorsBlock(gameId: _gameId),
                       ],
                     ),
                   ),
@@ -70,7 +63,7 @@ class GamePage extends StatelessWidget {
                     ),
                     child: Stack(
                       children: [
-                        Board(gameId: _gameId),
+                        BoardBlock(gameId: _gameId),
                         Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
                       ],
                     ),
@@ -81,8 +74,8 @@ class GamePage extends StatelessWidget {
                   child: Column(
                     spacing: AppSpacing.gap,
                     children: [
-                      GameHistoryCard(gameId: _gameId),
-                      GameChatCard(gameId: _gameId),
+                      HistoryBlock(gameId: _gameId),
+                      ChatBlock(gameId: _gameId),
                     ],
                   ),
                 ),

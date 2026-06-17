@@ -15,8 +15,8 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/game_endin
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_score_text.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
-class GameHistoryCard extends HookConsumerWidget {
-  const GameHistoryCard({super.key, required this._gameId});
+class HistoryBlock extends HookConsumerWidget {
+  const HistoryBlock({super.key, required this._gameId});
 
   final String _gameId;
 

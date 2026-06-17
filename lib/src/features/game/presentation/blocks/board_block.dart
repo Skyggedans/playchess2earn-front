@@ -6,8 +6,8 @@ import 'package:playchess2earn/src/features/game/presentation/controllers/game.d
 import 'package:playchess2earn/src/features/game/presentation/widgets/evaluation_bar.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/raw_board.dart';
 
-class Board extends HookConsumerWidget {
-  const Board({super.key, required this._gameId});
+class BoardBlock extends HookConsumerWidget {
+  const BoardBlock({super.key, required this._gameId});
 
   final String _gameId;
 
