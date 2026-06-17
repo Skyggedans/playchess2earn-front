@@ -29,7 +29,11 @@ class MainScaffold extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: context.appColors.backgroundSwatch.shade500,
-        leading: currentLocation == '/' ? null : const _BackButton(),
+        // On the web the browser's own back control is enough, so we drop the
+        // in-app button entirely — a null leading also frees the reserved
+        // leading slot, keeping the logo flush-left. Desktop and mobile have no
+        // such affordance, so they keep the back button on non-home routes.
+        leading: kIsWeb || currentLocation == '/' ? null : const _BackButton(),
         title: const Row(
           mainAxisSize: .min,
           spacing: 24,
