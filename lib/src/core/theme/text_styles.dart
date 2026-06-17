@@ -141,7 +141,8 @@ abstract final class AppText {
     color: Palette.ink,
   );
 
-  /// The glowing brand mark (the pawn glyph) beside the wordmark.
+  /// A glyph in the brand colour with a soft gold glow — the piece initial in
+  /// the tile avatar.
   static const TextStyle brandMark = TextStyle(
     fontSize: 26,
     color: Palette.yellow,
