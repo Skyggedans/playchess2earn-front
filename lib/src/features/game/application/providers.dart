@@ -9,15 +9,22 @@ import 'package:playchess2earn/src/features/game/application/chess/build_game_st
 import 'package:playchess2earn/src/features/game/application/chess/enrich_game_state_from_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
+import 'package:playchess2earn/src/features/game/data/api/spectators_api.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/datasources/spectators_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/datasources/spectators_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_command_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
+import 'package:playchess2earn/src/features/game/data/repositories/spectators_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
+import 'package:playchess2earn/src/features/game/domain/repositories/spectators_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update_use_case.dart';
@@ -196,5 +203,58 @@ class GameStateFeed extends _$GameStateFeed {
 
       return newState;
     });
+  }
+}
+
+@riverpod
+SpectatorsRepository spectatorsRepository(Ref ref, String gameId) {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
+  final topic = '/topic/game/$gameId/spectators';
+  final authUserAsync = ref.watch(currentUserProvider);
+  final isSignedIn = authUserAsync.hasValue && authUserAsync.requireValue != null;
+
+  // The backend derives presence from the SUBSCRIBE's authenticated session,
+  // so a signed-in viewer must subscribe over the authorized (tokened) channel
+  // — otherwise the server sees an anonymous session and can't list them.
+  // Anonymous viewers fall back to the plain channel: they still read the
+  // public list, they just aren't tracked themselves.
+  final channel = isSignedIn
+      ? ref.watch(authorizedStompChannelProvider(topic))
+      : ref.watch(stompChannelProvider(topic));
+
+  return SpectatorsRepositoryImpl(
+    realtimeDataSource: SpectatorsRealtimeDataSource(channel),
+    remoteDataSource: SpectatorsRemoteDataSource(
+      // The snapshot is a public read; use the plain dio so an anonymous
+      // viewer doesn't trip the auth token-refresh interceptor.
+      SpectatorsApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+      cancelToken: cancelToken,
+    ),
+    gameId: gameId,
+  );
+}
+
+@riverpod
+class SpectatorsFeed extends _$SpectatorsFeed {
+  @override
+  Stream<IList<Spectator>> build(String gameId) async* {
+    final repository = ref.watch(spectatorsRepositoryProvider(gameId));
+
+    // REST snapshot first as the reliable initial state; live updates then
+    // arrive over STOMP. Falls back to empty on transient errors.
+    IList<Spectator> snapshot;
+
+    try {
+      snapshot = await repository.fetchSnapshot();
+    } catch (_) {
+      snapshot = const IListConst([]);
+    }
+
+    yield snapshot;
+
+    yield* repository.watch();
   }
 }

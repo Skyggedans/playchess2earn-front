@@ -1,0 +1,234 @@
+import 'package:collection/collection.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+
+/// The "Spectators" panel — who is watching the game live, mirroring the
+/// improved-game mockup: a header with the live count, a short note, then the
+/// ranked list of viewers with their ratings and a "live" badge.
+class SpectatorsBlock extends ConsumerWidget {
+  const SpectatorsBlock({super.key, required this._gameId});
+
+  final String _gameId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spectators =
+        ref.watch(spectatorsFeedProvider(_gameId)).value ??
+        const IListConst<Spectator>([]);
+
+    final currentUserId = ref.watch(currentUserProvider).value?.id;
+
+    return Container(
+      clipBehavior: .antiAlias,
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        border: Border.all(color: Palette.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          _Header(count: spectators.length),
+          if (spectators.isEmpty)
+            const _Empty()
+          else ...[
+            const _Note(),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 300),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    ...spectators.toList().mapIndexed(
+                      (index, spectator) => _SpectatorRow(
+                        rank: index + 1,
+                        spectator: spectator,
+                        isMe: spectator.userId == currentUserId,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this._count});
+
+  final int _count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: Row(
+        mainAxisAlignment: .spaceBetween,
+        children: [
+          Row(
+            spacing: 9,
+            children: [
+              const Icon(Icons.people_alt_outlined, size: 18, color: Palette.ink),
+              Text(context.t.game.spectators.title, style: AppText.bodyStrong),
+            ],
+          ),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '$_count ',
+                  style: AppText.captionStrong.copyWith(color: Palette.ink),
+                ),
+                TextSpan(
+                  text: context.t.game.spectators.watching,
+                  style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: .start,
+        spacing: 8,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 5),
+            width: 7,
+            height: 7,
+            decoration: const BoxDecoration(
+              color: Palette.green,
+              shape: .circle,
+              boxShadow: [BoxShadow(color: Palette.greenFill16, blurRadius: 3, spreadRadius: 3)],
+            ),
+          ),
+          Expanded(
+            child: Text(
+              context.t.game.spectators.note,
+              style: AppText.caption.copyWith(color: Palette.inkDim, height: 1.45),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+      child: Text(
+        context.t.game.spectators.empty,
+        textAlign: .center,
+        style: AppText.caption.copyWith(color: Palette.inkDim),
+      ),
+    );
+  }
+}
+
+class _SpectatorRow extends StatelessWidget {
+  const _SpectatorRow({
+    required this._rank,
+    required this._spectator,
+    required this._isMe,
+  });
+
+  final int _rank;
+  final Spectator _spectator;
+  final bool _isMe;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = _isMe
+        ? context.t.game.spectators.you(nickname: _spectator.nickname)
+        : _spectator.nickname;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: _isMe ? Palette.yellowFill08 : Colors.transparent,
+        border: const Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: Row(
+        spacing: 9,
+        children: [
+          SizedBox(
+            width: 16,
+            child: Text(
+              '$_rank',
+              textAlign: .center,
+              style: AppText.captionStrong.copyWith(color: Palette.inkFaint),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: AppText.captionStrong.copyWith(color: Palette.ink),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            decoration: BoxDecoration(
+              color: Palette.yellowFill12,
+              border: Border.all(color: Palette.lineStrong),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Text(
+              '${_spectator.rating}',
+              style: AppText.statusLabel.copyWith(
+                fontSize: 9.5,
+                color: Palette.yellowSoft,
+              ),
+            ),
+          ),
+          Row(
+            spacing: 3,
+            children: [
+              const Icon(Icons.videocam, size: 12, color: Palette.green),
+              Text(
+                context.t.game.spectators.live,
+                style: AppText.statusLabel.copyWith(
+                  fontSize: 9.5,
+                  color: Palette.green,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

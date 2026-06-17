@@ -90,6 +90,14 @@
     "white": "White resigned",
     "black": "Black resigned"
   },
+  "spectators": {
+    "title": "Spectators",
+    "watching": "watching",
+    "note": "People are watching this game live — following every move.",
+    "empty": "No spectators are watching yet.",
+    "live": "live",
+    "you(nickname)": "{nickname} (you)"
+  },
   "sideTimedOut(context = SideContext)": {
     "white": "White timeout",
     "black": "Black timeout"
