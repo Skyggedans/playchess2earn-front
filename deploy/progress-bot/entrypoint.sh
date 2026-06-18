@@ -54,9 +54,20 @@ sync_repo() {  # url dir branch
     git clone --depth 1 --branch "$br" "$url" "$dir"
   fi
 }
+
+# Place bot-bundled assets into the clone. Re-run after every sync — a re-clone or
+# reset would otherwise drop them (the skill isn't in origin; the catalog is
+# gitignored). Image-baked, so independent of any GitHub push.
+place_assets() {
+  mkdir -p "$FRONT/.claude/skills/progress" "$FRONT/design"
+  cp -f /opt/bot-assets/skills/progress/SKILL.md "$FRONT/.claude/skills/progress/SKILL.md"
+  cp -f /opt/bot-assets/map-data.jsx "$FRONT/design/map-data.jsx"
+}
+
 echo "[bot] syncing repos…"
 sync_repo "$FRONT_URL" "$FRONT" "$FRONT_BRANCH"
 sync_repo "$BACK_URL"  "$BACK"  "$BACK_BRANCH"
+place_assets
 
 # background refresh loop
 (
@@ -64,6 +75,7 @@ sync_repo "$BACK_URL"  "$BACK"  "$BACK_BRANCH"
     sleep "$SYNC_INTERVAL"
     sync_repo "$FRONT_URL" "$FRONT" "$FRONT_BRANCH" >/dev/null 2>&1 || true
     sync_repo "$BACK_URL"  "$BACK"  "$BACK_BRANCH"  >/dev/null 2>&1 || true
+    place_assets >/dev/null 2>&1 || true
   done
 ) &
 
@@ -117,7 +129,10 @@ while true; do
     fi
     echo "[bot] handling: ${text:0:60}"
     curl -s "$API/sendChatAction" --data-urlencode "chat_id=${chat}" -d action=typing >/dev/null || true
-    ans=$(answer_with_claude "$text")
+    # strip a leading "/" so "/progress …" isn't parsed by claude -p as a CLI
+    # slash-command (which fails with "Unknown command"); the skill auto-triggers.
+    prompt="${text#/}"
+    ans=$(answer_with_claude "$prompt")
     send_tg "$chat" "$ans"
   done < <(echo "$resp" | jq -c '.result[]')
 done

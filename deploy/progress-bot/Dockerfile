@@ -19,6 +19,10 @@ RUN npm install -g @anthropic-ai/claude-code
 
 RUN node --version && bun --version && git --version && claude --version
 
+# Bot-bundled assets placed into the clone at runtime (the /progress skill, and
+# design/map-data.jsx which is gitignored so never arrives via the clone).
+COPY vendor/ /opt/bot-assets/
+
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
