@@ -29,6 +29,9 @@ FRONT="$REPOS/front"
 BACK="$REPOS/back"
 export PC2E_BACKEND_DIR="$BACK"
 export DISABLE_AUTOUPDATER=1
+# UTF-8 locale so bash ${var:0:N} counts CHARACTERS (Telegram rejects chunks cut
+# mid-multibyte-char as "strings must be encoded in UTF-8").
+export LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 FRONT_BRANCH="${FRONT_BRANCH:-master}"
 BACK_BRANCH="${BACK_BRANCH:-main}"
@@ -89,8 +92,8 @@ send_tg() {  # chat_id text  — chunk to Telegram's 4096-char limit
   local chat="$1" text="$2" chunk
   [ -z "$text" ] && text="(пустой ответ)"
   while [ -n "$text" ]; do
-    chunk=$(printf '%s' "$text" | head -c 3800)
-    text=$(printf '%s' "$text" | tail -c +3801)
+    chunk="${text:0:3500}"     # CHARACTERS (UTF-8 locale) — keep < Telegram's 4096
+    text="${text:3500}"
     curl -s "$API/sendMessage" \
       --data-urlencode "chat_id=${chat}" \
       --data-urlencode "text=${chunk}" >/dev/null || true
