@@ -40,6 +40,9 @@ BACK_URL="https://github.com/playchess2earn-com/playchess2earn-back"
 SYNC_INTERVAL="${SYNC_INTERVAL:-900}"
 CLAUDE_MODEL="${CLAUDE_MODEL:-claude-opus-4-8}"
 API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
+# Comma-separated allowlist of Telegram user ids (spaces ignored), comma-bounded
+# for exact membership tests below.
+ALLOWLIST=",${TELEGRAM_ALLOW_FROM// /},"
 # Tools claude may use to answer (read-only analysis + the /progress fan-out).
 ALLOWED_TOOLS="Read,Grep,Glob,Bash,Task,WebFetch,WebSearch,TodoWrite"
 SYS_PROMPT="You are the playchess2earn progress assistant, reached over Telegram. The working directory is the frontend Flutter repo (branch ${FRONT_BRANCH}); the backend repo is at ${PC2E_BACKEND_DIR}. Use the /progress skill for any progress/coverage question. Keep answers concise and readable on a phone."
@@ -126,10 +129,10 @@ while true; do
     chat=$(echo "$upd" | jq -r '.message.chat.id // empty')
     text=$(echo "$upd" | jq -r '.message.text // empty')
     [ -z "$text" ] && continue
-    if [ "$from" != "$TELEGRAM_ALLOW_FROM" ]; then
-      echo "[bot] dropped message from $from (not allowlisted)"
-      continue
-    fi
+    case "$ALLOWLIST" in
+      *",$from,"*) ;;                                   # allowlisted
+      *) echo "[bot] dropped message from $from (not allowlisted)"; continue ;;
+    esac
     echo "[bot] handling: ${text:0:60}"
     curl -s "$API/sendChatAction" --data-urlencode "chat_id=${chat}" -d action=typing >/dev/null || true
     # strip a leading "/" so "/progress …" isn't parsed by claude -p as a CLI
