@@ -1,12 +1,14 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
+import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -15,10 +17,27 @@ import 'package:playchess2earn/src/features/game/presentation/extensions/game_en
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_rating_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
+import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 enum _Phase { waiting, live, finished }
+
+/// Whether the game is in a state where joining the recording room is allowed —
+/// mirrors the video block's gate so the in-bar camera tiles connect at the same
+/// time the panel would.
+bool _canJoinRecordingRoom(GameStatus? status) {
+  return !const <GameStatus?>[
+    null,
+    .aborted,
+    .drawn,
+    .finished,
+    .givenUp,
+    .resigned,
+    .timedOut,
+    .waitingForOpponent,
+  ].contains(status);
+}
 
 _Phase _phaseOf(GameState gameState) => switch (gameState.status) {
   .waitingForOpponent => .waiting,
@@ -61,10 +80,13 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phase = _phaseOf(_gameState);
-    final wide = MediaQuery.of(context).size.width >= 1100;
+    final width = MediaQuery.of(context).size.width;
+    // Below the tablet breakpoint the bar restacks into the mockup's three-row
+    // MGameHeader (meta + rec / players with inline tiles & clocks / captures).
+    final isCompact = width <= AppBreakpoints.tablet;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      clipBehavior: .antiAlias,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
@@ -74,23 +96,449 @@ class _Bar extends StatelessWidget {
         border: Border.all(color: Palette.line),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
-        spacing: 14,
-        children: [
-          if (wide)
-            Expanded(
-              child: _MetaZone(gameState: _gameState, phase: phase),
+      child: isCompact
+          ? _CompactBar(gameId: _gameId, gameState: _gameState, phase: phase)
+          // Wide: meta and stats size to content; the players zone takes the
+          // remaining width so the plates have room and nicknames don't squeeze.
+          : Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                spacing: 14,
+                children: [
+                  _MetaZone(gameState: _gameState, phase: phase),
+                  Expanded(
+                    child: _PlayersZone(
+                      gameId: _gameId,
+                      gameState: _gameState,
+                      phase: phase,
+                      isCompact: false,
+                    ),
+                  ),
+                  _StatsZone(gameState: _gameState),
+                ],
+              ),
             ),
-          Expanded(
-            flex: 2,
-            child: _PlayersZone(
-              gameId: _gameId,
-              gameState: _gameState,
-              phase: phase,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Compact bar — the mockup's three-row MGameHeader
+// ---------------------------------------------------------------------------
+
+/// The info bar restacked for compact tiers: a meta + recording row, a players
+/// row with inline camera tiles and clocks, then a captures + score row.
+class _CompactBar extends HookWidget {
+  const _CompactBar({
+    required this._gameId,
+    required this._gameState,
+    required this._phase,
+  });
+
+  final String _gameId;
+  final GameState _gameState;
+  final _Phase _phase;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = _gameState.lobbyGame!;
+    final isWaiting = _phase == .waiting;
+    // Local feed visibility — hiding stops the tiles rendering on this screen
+    // while recording and publishing keep running.
+    final isHidden = useState(false);
+
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        // Row 1 — game meta + recording status.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(11, 8, 11, 8),
+          child: Row(
+            spacing: 9,
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Palette.navyPanel,
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: GameVariantIcon(
+                  variant: game.variant,
+                  size: 15,
+                  color: Palette.yellow,
+                ),
+              ),
+              Expanded(
+                child: _CompactMeta(gameState: _gameState, phase: _phase),
+              ),
+              if (game.recordable) const RecModeChip(),
+              if (game.recordable && !isWaiting)
+                _HideButton(
+                  hidden: isHidden.value,
+                  onTap: () => isHidden.value = !isHidden.value,
+                ),
+            ],
+          ),
+        ),
+        const Divider(height: 1, color: Palette.line),
+        // Row 2 — players with inline camera tiles and clocks.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: .stretch,
+              children: [
+                Expanded(
+                  child: _CompactPlayer(
+                    gameId: _gameId,
+                    gameState: _gameState,
+                    phase: _phase,
+                    side: .white,
+                    hidden: isHidden.value,
+                  ),
+                ),
+                const VerticalDivider(
+                  width: 9,
+                  thickness: 1,
+                  indent: 3,
+                  endIndent: 3,
+                  color: Palette.line,
+                ),
+                Expanded(
+                  child: _CompactPlayer(
+                    gameId: _gameId,
+                    gameState: _gameState,
+                    phase: _phase,
+                    side: .black,
+                    hidden: isHidden.value,
+                  ),
+                ),
+              ],
             ),
           ),
-          if (wide) Expanded(child: _StatsZone(gameState: _gameState)),
+        ),
+        if (!isWaiting) ...[
+          const Divider(height: 1, color: Palette.line),
+          // Row 3 — captured material + score.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(11, 7, 11, 7),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      fit: .scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: _CapturedRow(
+                        gameState: _gameState,
+                        side: .white,
+                        right: false,
+                      ),
+                    ),
+                  ),
+                ),
+                _ScoreChip(gameState: _gameState),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: FittedBox(
+                      fit: .scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: _CapturedRow(
+                        gameState: _gameState,
+                        side: .black,
+                        right: true,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
+      ],
+    );
+  }
+}
+
+/// The game mode line for the compact bar: `variant · time` over
+/// `rating · status`, each ellipsized.
+class _CompactMeta extends StatelessWidget {
+  const _CompactMeta({required this._gameState, required this._phase});
+
+  final GameState _gameState;
+  final _Phase _phase;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.game.infoBar;
+    final game = _gameState.lobbyGame!;
+    final timeText = game.timeLimit == .limited
+        ? l10n.timeControl(
+            minutes: formatDurationInFractionalMins(game.time),
+            seconds: game.timeIncrement.inSeconds,
+          )
+        : l10n.noLimit;
+    final ratingText = game.rating == .rated ? l10n.rated : l10n.casual;
+    final statusText = switch (_phase) {
+      .waiting => l10n.waiting,
+      .live => l10n.playingNow,
+      .finished => l10n.finished,
+    };
+
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
+      children: [
+        Text(
+          '${game.variant.label(context)} · $timeText',
+          maxLines: 1,
+          overflow: .ellipsis,
+          style: AppText.captionStrong,
+        ),
+        Text(
+          '$ratingText · $statusText',
+          maxLines: 1,
+          overflow: .ellipsis,
+          style: AppText.statusLabel.copyWith(color: Palette.inkDim),
+        ),
+      ],
+    );
+  }
+}
+
+/// One player in the compact players row: camera tile · name + rating/tag ·
+/// inline clock.
+class _CompactPlayer extends StatelessWidget {
+  const _CompactPlayer({
+    required this._gameId,
+    required this._gameState,
+    required this._phase,
+    required this._side,
+    required this._hidden,
+  });
+
+  final String _gameId;
+  final GameState _gameState;
+  final _Phase _phase;
+  final GameSide _side;
+  final bool _hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = _gameState.lobbyGame!;
+    final player = _side == .white ? game.whitePlayer : game.blackPlayer;
+    final active = _phase == .live && _gameState.currentSide == _side;
+    final won = _phase == .finished && _gameState.winnerSide == _side;
+
+    if (player == null) {
+      final l10n = context.t.game.infoBar;
+
+      return Row(
+        spacing: 6,
+        children: [
+          const _CompactWaitingTile(),
+          Expanded(
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .start,
+              children: [
+                Text(
+                  l10n.waitingForOpponent,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.matchingSub,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: AppText.statusLabel,
+                ),
+              ],
+            ),
+          ),
+          _Clock(
+            gameState: _gameState,
+            side: _side,
+            phase: _phase,
+            compact: true,
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      spacing: 6,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: active
+                ? const [
+                    BoxShadow(color: Palette.yellowGlow, spreadRadius: 1.5),
+                  ]
+                : null,
+          ),
+          child: game.recordable
+              ? RecordingMiniTile(
+                  gameId: _gameId,
+                  nickname: player.nickname,
+                  isSpectator: _gameState.isSpectator,
+                  isConnectable: _canJoinRecordingRoom(_gameState.status),
+                  hidden: _hidden,
+                  size: 44,
+                )
+              : TileAvatar(name: player.nickname, size: 44),
+        ),
+        Expanded(
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .start,
+            children: [
+              Row(
+                spacing: 5,
+                children: [
+                  if (active) const PulsingDot(color: Palette.yellow, size: 6),
+                  _SideSwatch(side: _side),
+                  Flexible(
+                    child: Text(
+                      player.nickname,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: AppText.captionStrong,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Row(
+                spacing: 6,
+                children: [
+                  _RatingChip(rating: player.rating ?? 1500),
+                  if (won)
+                    const _WinnerTag()
+                  else if (_phase == .waiting && _side == .white)
+                    const _ReadyTag(),
+                ],
+              ),
+            ],
+          ),
+        ),
+        _Clock(
+          gameState: _gameState,
+          side: _side,
+          phase: _phase,
+          compact: true,
+        ),
+      ],
+    );
+  }
+}
+
+/// The waiting-opponent camera slot in the compact players row.
+class _CompactWaitingTile extends StatelessWidget {
+  const _CompactWaitingTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Palette.navy1,
+        border: Border.all(color: Palette.lineStrong),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: const SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(strokeWidth: 2, color: Palette.yellow),
+      ),
+    );
+  }
+}
+
+/// `.mgh-eye` — toggles local feed visibility in the compact bar. Recording and
+/// publishing keep running; this only hides the tiles on the local screen.
+class _HideButton extends StatelessWidget {
+  const _HideButton({required this.hidden, required this.onTap});
+
+  final bool hidden;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.recording.videoPanel;
+    final color = hidden ? Palette.yellow : Palette.inkDim;
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: AppRadii.brSm,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadii.brSm,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          decoration: BoxDecoration(
+            border: Border.all(color: Palette.line),
+            borderRadius: AppRadii.brSm,
+          ),
+          child: Row(
+            mainAxisSize: .min,
+            spacing: 5,
+            children: [
+              Icon(
+                hidden
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 14,
+                color: color,
+              ),
+              Text(
+                hidden ? l10n.show : l10n.hide,
+                style: AppText.label.copyWith(
+                  fontSize: 11,
+                  letterSpacing: 0,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The bare round-score chip used in the compact captures row — no rated/casual
+/// icon, just the score.
+class _ScoreChip extends StatelessWidget {
+  const _ScoreChip({required this.gameState});
+
+  final GameState gameState;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        border: Border.all(color: Palette.lineStrong),
+        borderRadius: BorderRadius.circular(7),
+      ),
+      child: Text(
+        '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
+        style: AppText.label.copyWith(
+          fontSize: 11.5,
+          letterSpacing: 0,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
     );
   }
@@ -124,6 +572,7 @@ class _MetaZone extends StatelessWidget {
     };
 
     return Row(
+      mainAxisSize: .min,
       spacing: 9,
       children: [
         Container(
@@ -140,22 +589,21 @@ class _MetaZone extends StatelessWidget {
             color: Palette.yellow,
           ),
         ),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                '${game.variant.label(context)} · $timeText',
-                style: AppText.captionStrong,
-                overflow: .ellipsis,
-              ),
-              Text(
-                '$ratingText · $statusText',
-                style: AppText.statusLabel.copyWith(color: Palette.inkDim),
-                overflow: .ellipsis,
-              ),
-            ],
-          ),
+        Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              '${game.variant.label(context)} · $timeText',
+              maxLines: 1,
+              style: AppText.captionStrong,
+            ),
+            Text(
+              '$ratingText · $statusText',
+              maxLines: 1,
+              style: AppText.statusLabel.copyWith(color: Palette.inkDim),
+            ),
+          ],
         ),
       ],
     );
@@ -171,11 +619,13 @@ class _PlayersZone extends StatelessWidget {
     required this._gameId,
     required this._gameState,
     required this._phase,
+    required this._isCompact,
   });
 
   final String _gameId;
   final GameState _gameState;
   final _Phase _phase;
+  final bool _isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -196,19 +646,23 @@ class _PlayersZone extends StatelessWidget {
             _Clock(gameState: _gameState, side: .white, phase: _phase),
             Expanded(
               child: _PlayerSide(
+                gameId: _gameId,
                 player: game.whitePlayer,
                 side: .white,
                 gameState: _gameState,
                 phase: _phase,
+                isCompact: _isCompact,
               ),
             ),
             _CenterBadge(gameState: _gameState),
             Expanded(
               child: _PlayerSide(
+                gameId: _gameId,
                 player: game.blackPlayer,
                 side: .black,
                 gameState: _gameState,
                 phase: _phase,
+                isCompact: _isCompact,
                 right: true,
               ),
             ),
@@ -227,11 +681,15 @@ class _Clock extends HookWidget {
     required this._gameState,
     required this._side,
     required this._phase,
+    this._compact = false,
   });
 
   final GameState _gameState;
   final GameSide _side;
   final _Phase _phase;
+
+  /// The small inline clock used in the compact info bar (no side tag).
+  final bool _compact;
 
   static String _fmt(Duration d) {
     final h = d.inHours;
@@ -290,6 +748,30 @@ class _Clock extends HookWidget {
         ? Palette.yellow
         : Palette.ink;
 
+    if (_compact) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+        decoration: BoxDecoration(
+          color: active ? Palette.yellowFill08 : Palette.navy1,
+          border: Border.all(
+            color: active || won ? Palette.yellow : Palette.line,
+          ),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          timeText,
+          style: AppText.bodyStrong.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            height: 1,
+            letterSpacing: -0.4,
+            color: timeColor,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      );
+    }
+
     return Container(
       constraints: const BoxConstraints(minWidth: 104),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
@@ -335,27 +817,34 @@ class _Clock extends HookWidget {
 
 class _PlayerSide extends StatelessWidget {
   const _PlayerSide({
+    required this._gameId,
     required this._player,
     required this._side,
     required this._gameState,
     required this._phase,
+    required this._isCompact,
     this._right = false,
   });
 
+  final String _gameId;
   final User? _player;
   final GameSide _side;
   final GameState _gameState;
   final _Phase _phase;
+  final bool _isCompact;
   final bool _right;
 
   @override
   Widget build(BuildContext context) {
     if (_player == null) {
-      return const _WaitingCard();
+      return _WaitingCard(right: _right);
     }
 
     final active = _phase == .live && _gameState.currentSide == _side;
     final won = _phase == .finished && _gameState.winnerSide == _side;
+    // On the compact tiers the camera tile replaces the avatar (the standalone
+    // video panel is hidden there); on wider tiers the panel carries the feeds.
+    final showsCamera = _isCompact && _gameState.lobbyGame?.recordable == true;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 5, 8, 5),
@@ -382,49 +871,63 @@ class _PlayerSide extends StatelessWidget {
                     ]
                   : null,
             ),
-            child: TileAvatar(name: _player.nickname, size: 38),
+            child: showsCamera
+                ? RecordingMiniTile(
+                    gameId: _gameId,
+                    nickname: _player.nickname,
+                    isSpectator: _gameState.isSpectator,
+                    isConnectable: _canJoinRecordingRoom(_gameState.status),
+                  )
+                : TileAvatar(name: _player.nickname, size: 38),
           ),
           Expanded(
             child: Column(
               mainAxisSize: .min,
               crossAxisAlignment: _right ? .end : .start,
               children: [
-                Row(
-                  textDirection: _right ? TextDirection.rtl : TextDirection.ltr,
-                  spacing: 6,
-                  children: [
-                    _SideSwatch(side: _side),
-                    Flexible(
-                      child: Text(
+                // Scale the identity line and the status tag down rather than
+                // overflow when the plate is squeezed (narrow windows or the
+                // global zoom shrinking the logical width).
+                FittedBox(
+                  fit: .scaleDown,
+                  alignment: _right
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: Row(
+                    textDirection: _right
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
+                    mainAxisSize: .min,
+                    spacing: 6,
+                    children: [
+                      _SideSwatch(side: _side),
+                      Text(
                         _player.nickname,
+                        maxLines: 1,
                         style: AppText.captionStrong,
-                        overflow: .ellipsis,
                       ),
-                    ),
-                    _RatingChip(rating: _player.rating ?? 1500),
-                  ],
+                      _RatingChip(rating: _player.rating ?? 1500),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 4),
-                if (_phase == .waiting)
-                  const _ReadyTag()
-                else if (won)
-                  const _WinnerTag()
-                else if (active)
-                  const _ToMoveTag()
-                else
-                  Align(
-                    alignment: _right
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: FittedBox(
-                      fit: .scaleDown,
-                      child: _CapturedRow(
-                        gameState: _gameState,
-                        side: _side,
-                        right: _right,
-                      ),
-                    ),
-                  ),
+                FittedBox(
+                  fit: .scaleDown,
+                  alignment: _right
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: _phase == .waiting
+                      ? const _ReadyTag()
+                      : won
+                      ? const _WinnerTag()
+                      : active
+                      ? const _ToMoveTag()
+                      : _CapturedRow(
+                          gameState: _gameState,
+                          side: _side,
+                          right: _right,
+                        ),
+                ),
               ],
             ),
           ),
@@ -486,14 +989,7 @@ class _ToMoveTag extends StatelessWidget {
       mainAxisSize: .min,
       spacing: 5,
       children: [
-        Container(
-          width: 5,
-          height: 5,
-          decoration: const BoxDecoration(
-            color: Palette.yellow,
-            shape: .circle,
-          ),
-        ),
+        const PulsingDot(color: Palette.yellow, size: 5),
         Text(
           context.t.game.infoBar.toMove.toUpperCase(),
           style: AppText.label.copyWith(
@@ -541,7 +1037,7 @@ class _ReadyTag extends StatelessWidget {
       children: [
         const Icon(Icons.check, size: 13, color: Palette.green),
         Text(
-          context.t.game.infoBar.ready,
+          context.t.game.infoBar.ready.toUpperCase(),
           style: AppText.label.copyWith(fontSize: 9.5, color: Palette.green),
         ),
       ],
@@ -624,7 +1120,9 @@ class _CapturedRow extends StatelessWidget {
 }
 
 class _WaitingCard extends StatelessWidget {
-  const _WaitingCard();
+  const _WaitingCard({this._right = false});
+
+  final bool _right;
 
   @override
   Widget build(BuildContext context) {
@@ -637,25 +1135,41 @@ class _WaitingCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
+        textDirection: _right ? TextDirection.rtl : TextDirection.ltr,
         spacing: 9,
         children: [
-          const SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(strokeWidth: 2.5),
+          Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Palette.navyPanel,
+              border: Border.all(color: Palette.lineStrong),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Palette.yellow,
+              ),
+            ),
           ),
           Expanded(
             child: Column(
               mainAxisSize: .min,
-              crossAxisAlignment: .start,
+              crossAxisAlignment: _right ? .end : .start,
               children: [
                 Text(
                   l10n.waitingForOpponent,
+                  textAlign: _right ? .right : .left,
                   style: AppText.captionStrong,
                   overflow: .ellipsis,
                 ),
                 Text(
                   l10n.matchingSub,
+                  textAlign: _right ? .right : .left,
                   style: AppText.statusLabel,
                   overflow: .ellipsis,
                 ),
@@ -735,7 +1249,10 @@ class _Controls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game.infoBar;
-    final controller = ref.read(gameControllerProvider(_gameId).notifier);
+    // Watch (not read) the notifier so the auto-dispose provider stays alive
+    // for this widget's lifetime — otherwise the captured controller's Ref is
+    // disposed before a delayed button tap (e.g. Cancel) runs.
+    final controller = ref.watch(gameControllerProvider(_gameId).notifier);
 
     return IntrinsicWidth(
       child: Column(
@@ -753,7 +1270,13 @@ class _Controls extends ConsumerWidget {
             .waiting => _DangerButton(
               icon: Icons.close,
               label: l10n.cancel,
-              onPressed: controller.abort,
+              onPressed: () async {
+                await controller.cancelWaitingGame();
+
+                if (context.mounted) {
+                  context.go('/');
+                }
+              },
             ),
             .live => _DangerButton(
               icon: Icons.flag,
@@ -908,7 +1431,7 @@ class _StatsZone extends StatelessWidget {
     final l10n = context.t.game.infoBar;
 
     return Row(
-      mainAxisAlignment: .end,
+      mainAxisSize: .min,
       spacing: 26,
       children: [
         _Stat(
@@ -962,7 +1485,10 @@ class _Stat extends StatelessWidget {
             ),
           ],
         ),
-        Text(_label, style: AppText.statusLabel.copyWith(color: Palette.inkDim)),
+        Text(
+          _label,
+          style: AppText.statusLabel.copyWith(color: Palette.inkDim),
+        ),
       ],
     );
   }

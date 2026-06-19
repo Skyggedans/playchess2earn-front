@@ -1,85 +1,366 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
-class GamePage extends StatelessWidget {
+/// The game page lays out into three responsive tiers, mirroring the improved
+/// mockup's breakpoints:
+///
+/// * **desktop** (`> 1024`): a three-column grid (video/waiting · board ·
+///   history/chat), the content capped to the same width as the home page so a
+///   maximised browser doesn't stretch the board edge-to-edge.
+/// * **tablet** (`701–1024`): board on the left, a single side rail on the right
+///   (chat, video, waiting/spectators).
+/// * **mobile** (`≤ 700`): one stacked column.
+class GamePage extends ConsumerWidget {
   const GamePage({super.key, required this._gameId});
 
-  /// Fixed width of the left (video / bets) and right (history / chat) columns.
-  /// Only the board between them is fluid.
-  static const double _sideColumnWidth = 320;
+  /// Per-tier content cap + horizontal padding. Desktop reuses the shared
+  /// [AppLayout] content tokens (matching the home page); the narrower tiers
+  /// follow the mockup.
+  static const double _tabletMaxWidth = 1000;
+  static const double _tabletPadding = 16;
+  static const double _mobileMaxWidth = 620;
+  static const double _mobilePadding = 10;
 
-  /// Extra breathing room on the left and right of the board.
-  static const double _boardSidePadding = 16;
+  /// Width of the desktop side columns and the tablet side rail.
+  static const double _leftColumnWidth = 298;
+  static const double _rightColumnWidth = 320;
+  static const double _railWidth = 340;
+
+  /// Largest board edge on the tablet tier, matching the mockup.
+  static const double _tabletBoardMax = 560;
+
+  final String _gameId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // While the table is open, the side rails swap to the pre-game layout: the
+    // waiting room replaces the spectators panel, and the (still empty) move
+    // history is hidden so only the chat remains.
+    final isWaiting =
+        ref.watch(gameStateFeedProvider(_gameId)).value?.status ==
+        GameStatus.waitingForOpponent;
+
+    final width = MediaQuery.sizeOf(context).width;
+
+    // The mobile tier owns its own scroll + a pinned bottom tab bar, so it isn't
+    // wrapped in the shared scroll view.
+    if (width <= AppBreakpoints.mobile) {
+      return _MobileLayout(gameId: _gameId, isWaiting: isWaiting);
+    }
+
+    final (
+      double maxWidth,
+      double hPadding,
+      Widget layout,
+    ) = width > AppBreakpoints.tablet
+        ? (
+            AppLayout.contentMaxWidth,
+            AppLayout.contentSidePadding,
+            _DesktopLayout(gameId: _gameId, isWaiting: isWaiting),
+          )
+        : (
+            _tabletMaxWidth,
+            _tabletPadding,
+            _TabletLayout(gameId: _gameId, isWaiting: isWaiting),
+          );
+
+    return SingleChildScrollView(
+      scrollDirection: .vertical,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              hPadding,
+              AppSpacing.page,
+              hPadding,
+              AppLayout.contentBottomPadding,
+            ),
+            child: layout,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The board with its pre-game / result overlay — shared by every tier.
+class _Board extends StatelessWidget {
+  const _Board({required this._gameId});
 
   final String _gameId;
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: .vertical,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.page),
-        child: Column(
-          crossAxisAlignment: .stretch,
-          mainAxisSize: .max,
+    return Stack(
+      children: [
+        BoardBlock(gameId: _gameId),
+        Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
+      ],
+    );
+  }
+}
+
+class _DesktopLayout extends StatelessWidget {
+  const _DesktopLayout({required this.gameId, required this.isWaiting});
+
+  final String gameId;
+  final bool isWaiting;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      spacing: AppSpacing.gap,
+      children: [
+        InfoBarBlock(gameId: gameId),
+        Row(
+          crossAxisAlignment: .start,
           spacing: AppSpacing.gap,
           children: [
-            InfoBarBlock(gameId: _gameId),
-            Row(
-              crossAxisAlignment: .start,
-              mainAxisSize: .max,
-              spacing: AppSpacing.gap,
-              children: [
-                SizedBox(
-                  width: _sideColumnWidth,
-                  child: DefaultTextStyle(
-                    style: context.bodySmallTextStyle!.copyWith(
-                      color: Colors.grey,
-                    ),
-                    child: Column(
-                      spacing: AppSpacing.gap,
-                      children: [
-                        VideoBlock(gameId: _gameId),
-                        SpectatorsBlock(gameId: _gameId),
-                      ],
-                    ),
+            SizedBox(
+              width: GamePage._leftColumnWidth,
+              child: Column(
+                spacing: AppSpacing.gap,
+                children: [
+                  VideoBlock(gameId: gameId),
+                  if (isWaiting)
+                    WaitingRoomBlock(gameId: gameId)
+                  else
+                    SpectatorsBlock(gameId: gameId),
+                ],
+              ),
+            ),
+            Expanded(child: _Board(gameId: gameId)),
+            SizedBox(
+              width: GamePage._rightColumnWidth,
+              child: Column(
+                spacing: AppSpacing.gap,
+                children: [
+                  if (!isWaiting) HistoryBlock(gameId: gameId),
+                  ChatBlock(gameId: gameId),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _TabletLayout extends StatelessWidget {
+  const _TabletLayout({required this.gameId, required this.isWaiting});
+
+  final String gameId;
+  final bool isWaiting;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      spacing: AppSpacing.gap,
+      children: [
+        InfoBarBlock(gameId: gameId),
+        Row(
+          crossAxisAlignment: .start,
+          spacing: AppSpacing.gap,
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: GamePage._tabletBoardMax,
                   ),
+                  child: _Board(gameId: gameId),
                 ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: _boardSidePadding,
-                    ),
-                    child: Stack(
-                      children: [
-                        BoardBlock(gameId: _gameId),
-                        Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
-                      ],
-                    ),
+              ),
+            ),
+            SizedBox(
+              width: GamePage._railWidth,
+              // No standalone video panel here — in the compact tiers the camera
+              // tiles live inside the info bar (the mockup's MGameHeader); the
+              // desktop-only VideoBlock stays on the desktop tier.
+              child: Column(
+                spacing: AppSpacing.gap,
+                children: [
+                  ChatBlock(gameId: gameId),
+                  if (!isWaiting) HistoryBlock(gameId: gameId),
+                  if (isWaiting)
+                    WaitingRoomBlock(gameId: gameId)
+                  else
+                    SpectatorsBlock(gameId: gameId),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+enum _MobileTab { game, chat }
+
+/// The phone tier: one section at a time (board vs chat), chosen from a pinned
+/// bottom tab bar — the mockup's `.mtabs`. The standalone video panel is gone;
+/// the camera tiles live inside the info bar (the mockup's MGameHeader).
+class _MobileLayout extends HookWidget {
+  const _MobileLayout({required this.gameId, required this.isWaiting});
+
+  final String gameId;
+  final bool isWaiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = useState(_MobileTab.game);
+
+    final section = switch (tab.value) {
+      _MobileTab.game => Column(
+        crossAxisAlignment: .stretch,
+        spacing: AppSpacing.gap,
+        children: [
+          InfoBarBlock(gameId: gameId),
+          _Board(gameId: gameId),
+          if (isWaiting)
+            WaitingRoomBlock(gameId: gameId)
+          else
+            SpectatorsBlock(gameId: gameId),
+        ],
+      ),
+      _MobileTab.chat => Column(
+        crossAxisAlignment: .stretch,
+        spacing: AppSpacing.gap,
+        children: [
+          ChatBlock(gameId: gameId),
+          if (!isWaiting) HistoryBlock(gameId: gameId),
+        ],
+      ),
+    };
+
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: GamePage._mobileMaxWidth,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    GamePage._mobilePadding,
+                    AppSpacing.page,
+                    GamePage._mobilePadding,
+                    AppSpacing.page,
                   ),
+                  child: section,
                 ),
-                SizedBox(
-                  width: _sideColumnWidth,
-                  child: Column(
-                    spacing: AppSpacing.gap,
-                    children: [
-                      HistoryBlock(gameId: _gameId),
-                      ChatBlock(gameId: _gameId),
-                    ],
-                  ),
+              ),
+            ),
+          ),
+        ),
+        _MobileTabBar(
+          active: tab.value,
+          onChanged: (value) => tab.value = value,
+        ),
+      ],
+    );
+  }
+}
+
+class _MobileTabBar extends StatelessWidget {
+  const _MobileTabBar({required this.active, required this.onChanged});
+
+  final _MobileTab active;
+  final ValueChanged<_MobileTab> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.game.tabs;
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Palette.navy1,
+        border: Border(top: BorderSide(color: Palette.lineStrong)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: _MobileTabButton(
+                  icon: Icons.grid_view_rounded,
+                  label: l10n.game,
+                  isSelected: active == _MobileTab.game,
+                  onTap: () => onChanged(_MobileTab.game),
                 ),
-              ],
+              ),
+              Expanded(
+                child: _MobileTabButton(
+                  icon: Icons.chat_bubble_outline,
+                  label: l10n.chat,
+                  isSelected: active == _MobileTab.chat,
+                  onTap: () => onChanged(_MobileTab.chat),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MobileTabButton extends StatelessWidget {
+  const _MobileTabButton({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isSelected ? Palette.yellow : Palette.inkFaint;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: AppRadii.brSm,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          mainAxisSize: .min,
+          spacing: 3,
+          children: [
+            Icon(icon, size: 24, color: color),
+            Text(
+              label,
+              style: AppText.label.copyWith(
+                fontSize: 11,
+                letterSpacing: 0,
+                color: color,
+              ),
             ),
           ],
         ),
@@ -118,9 +399,64 @@ class _BoardOverlay extends ConsumerWidget {
           gameState: gameState,
           meIsOfferer: meIsOfferer,
         ),
+        .waitingForOpponent => const _WaitingOverlay(),
         _ => const SizedBox.shrink(),
       },
       orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+/// The pre-game board scrim: a dimmed, blurred cover over the locked board with
+/// a spinner and a short note that play begins once both players are ready.
+/// Mirrors the "Waiting for opponent to join…" overlay in the mockup.
+class _WaitingOverlay extends StatelessWidget {
+  const _WaitingOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.game.boardWaiting;
+
+    return ClipRRect(
+      borderRadius: AppRadii.brLg,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 1.5, sigmaY: 1.5),
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.all(24),
+          color: Palette.overlayScrim,
+          child: Column(
+            mainAxisSize: .min,
+            spacing: 12,
+            children: [
+              const SizedBox(
+                width: 34,
+                height: 34,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: Palette.yellow,
+                ),
+              ),
+              Text(
+                l10n.title,
+                textAlign: .center,
+                style: AppText.display.copyWith(fontSize: 22),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 300),
+                child: Text(
+                  l10n.subtitle,
+                  textAlign: .center,
+                  style: AppText.caption.copyWith(
+                    color: Palette.inkDim,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -224,10 +560,14 @@ class _ResultPopup extends ConsumerWidget {
                         primary: true,
                         onPressed: () => _gameState.rematchOffered
                             ? ref
-                                  .read(gameControllerProvider(_gameId).notifier)
+                                  .read(
+                                    gameControllerProvider(_gameId).notifier,
+                                  )
                                   .acceptRematch()
                             : ref
-                                  .read(gameControllerProvider(_gameId).notifier)
+                                  .read(
+                                    gameControllerProvider(_gameId).notifier,
+                                  )
                                   .offerRematch(),
                       ),
                       if (_gameState.rematchOffered)
