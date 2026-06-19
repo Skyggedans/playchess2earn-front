@@ -13,5 +13,8 @@
     "startTyping": "Start typing…",
     "replyingTo": "Replying to",
     "mention": "Mention"
+  },
+  "system": {
+    "waitingForOpponent": "Waiting for an opponent to join…"
   }
 }

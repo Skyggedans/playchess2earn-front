@@ -15,6 +15,7 @@ class ChatConversation extends HookWidget {
     this._gameId,
     this._spectators = false,
     this._mentionCandidates = const [],
+    this._disabledHint,
   });
 
   final String? _gameId;
@@ -23,6 +24,11 @@ class ChatConversation extends HookWidget {
   /// People the host offers for @mention (e.g. the game's players or a
   /// tournament roster).
   final List<ChatMentionCandidate> _mentionCandidates;
+
+  /// When set, posting is disabled and this note replaces the input — the
+  /// timeline (incl. any system messages) stays visible. Used e.g. while a game
+  /// waits for an opponent, when there is no one to receive messages yet.
+  final String? _disabledHint;
 
   @override
   Widget build(BuildContext context) {
@@ -39,17 +45,48 @@ class ChatConversation extends HookWidget {
           mentionCandidates: _mentionCandidates,
         ),
         Container(height: 1, color: Palette.line),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: ChatInput(
-            gameId: _gameId,
-            spectators: _spectators,
-            replyTo: replyTo.value,
-            onClearReply: () => replyTo.value = null,
-            mentionCandidates: _mentionCandidates,
+        if (_disabledHint case final hint?)
+          _DisabledNote(hint: hint)
+        else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: ChatInput(
+              gameId: _gameId,
+              spectators: _spectators,
+              replyTo: replyTo.value,
+              onClearReply: () => replyTo.value = null,
+              mentionCandidates: _mentionCandidates,
+            ),
           ),
-        ),
       ],
+    );
+  }
+}
+
+/// Replaces the input while posting is disabled: a lock glyph and an
+/// explanatory note, so the chat still reads as present (and keeps showing the
+/// timeline) without offering a dead text field.
+class _DisabledNote extends StatelessWidget {
+  const _DisabledNote({required this._hint});
+
+  final String _hint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      child: Row(
+        spacing: 8,
+        children: [
+          const Icon(Icons.lock_outline, size: 15, color: Palette.inkFaint),
+          Expanded(
+            child: Text(
+              _hint,
+              style: AppText.caption.copyWith(color: Palette.inkDim),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -32,6 +32,10 @@ abstract class ChatMessageModel with _$ChatMessageModel {
     @JsonKey(name: 'fu') StompUserModel? fromUser,
     @JsonKey(name: 'tu') StompUserModel? toUser,
     @JsonKey(name: 'q') ChatQuoteModel? quote,
+    @JsonKey(name: 'sc') String? systemCode,
+    @JsonKey(name: 'sp')
+    @Default(<String, String>{})
+    Map<String, String> params,
     @JsonKey(name: 'r') bool? read,
   }) = _ChatMessageModel;
 

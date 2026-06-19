@@ -17,6 +17,8 @@ abstract class ChatMessage with _$ChatMessage {
     User? toUser,
     Game? lobbyGame,
     ChatQuote? quote,
+    String? systemCode,
+    @Default(<String, String>{}) Map<String, String> params,
     bool? read,
   }) = _ChatMessage;
 }

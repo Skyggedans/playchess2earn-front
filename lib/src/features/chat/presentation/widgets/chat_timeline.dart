@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_quote.dart';
+import 'package:playchess2earn/src/features/chat/domain/enums/chat_message_type.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mention_candidate.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mentions.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -104,12 +105,64 @@ class _MessageList extends HookWidget {
       shrinkWrap: true,
       itemCount: _messages.length,
       separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) => _MessageRow(
-        message: _messages[index],
-        isOwn: _messages[index].fromUser?.id == _currentUserId,
-        currentNickname: _currentNickname,
-        knownNicknames: _knownNicknames,
-        onReply: _onReply,
+      itemBuilder: (context, index) {
+        final message = _messages[index];
+
+        if (message.type == ChatMessageType.system) {
+          return _SystemRow(message: message);
+        }
+
+        return _MessageRow(
+          message: message,
+          isOwn: message.fromUser?.id == _currentUserId,
+          currentNickname: _currentNickname,
+          knownNicknames: _knownNicknames,
+          onReply: _onReply,
+        );
+      },
+    );
+  }
+}
+
+/// A centered, muted status line for SYSTEM messages (e.g. "Waiting for an
+/// opponent to join…") — no sender, avatar or bubble, so it reads as an
+/// announcement rather than a participant's message.
+class _SystemRow extends StatelessWidget {
+  const _SystemRow({required this._message});
+
+  final ChatMessage _message;
+
+  /// Render the localized text from the message's [ChatMessage.systemCode] and
+  /// params. Falls back to the server-rendered [ChatMessage.content] when the
+  /// code is unknown (e.g. this client is older than the backend). Parameterized
+  /// codes pass values through, e.g.
+  /// `l10n.playerJoined(nickname: _message.params['nickname'] ?? '')`.
+  String _resolve(BuildContext context) {
+    final l10n = context.t.chat.system;
+
+    return switch (_message.systemCode) {
+      'waitingForOpponent' => l10n.waitingForOpponent,
+      _ => _message.content ?? '',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        decoration: BoxDecoration(
+          color: Palette.navy1,
+          borderRadius: AppRadii.brSm,
+        ),
+        child: Text(
+          _resolve(context),
+          textAlign: .center,
+          style: AppText.caption.copyWith(
+            fontSize: 11.5,
+            color: Palette.inkFaint,
+          ),
+        ),
       ),
     );
   }
