@@ -53,6 +53,10 @@ abstract final class Palette {
   static const redFill16 = Color(0x29FD6746);
   static const blueFill16 = Color(0x295B6CF0);
 
+  // ---- piece / side swatches ----
+  static const pieceWhite = Color(0xFFF3ECDD); // warm cream, White pieces/side
+  static const pieceBlack = Color(0xFF14183A); // deep navy, Black pieces/side
+
   // ---- game-screen panel shades ----
   static const navyPanel = Color(0xFF0E1540); // raised blue panel / icon tiles
   static const navyVideoTile = Color(0xFF0C1130); // video tile backdrop

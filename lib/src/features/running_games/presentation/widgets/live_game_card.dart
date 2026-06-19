@@ -186,7 +186,7 @@ class _PlayerRow extends StatelessWidget {
             width: 12,
             height: 12,
             decoration: BoxDecoration(
-              color: _white ? const Color(0xFFF3ECDD) : const Color(0xFF14183A),
+              color: _white ? Palette.pieceWhite : Palette.pieceBlack,
               borderRadius: const BorderRadius.all(Radius.circular(4)),
               border: Border.all(color: const Color(0x4DF8EFE9)),
             ),
@@ -214,13 +214,13 @@ class _PlayerRow extends StatelessWidget {
           Icon(
             Icons.schedule,
             size: 12,
-            color: danger ? const Color(0xFFFF8D77) : Palette.inkDim,
+            color: danger ? Palette.redSoft : Palette.inkDim,
           ),
           const SizedBox(width: 5),
           Text(
             _fmtClock(_time),
             style: AppText.bodyStrong.copyWith(
-              color: danger ? const Color(0xFFFF8D77) : Palette.ink,
+              color: danger ? Palette.redSoft : Palette.ink,
             ),
           ),
         ],

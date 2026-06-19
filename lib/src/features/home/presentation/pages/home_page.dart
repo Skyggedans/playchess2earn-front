@@ -28,12 +28,19 @@ class HomePage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            // Centered content column (`.hp`, max-width 1320, side padding).
+            // Centered content column (`.hp`) — the shared content cap + inset.
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1320),
+                constraints: const BoxConstraints(
+                  maxWidth: AppLayout.contentMaxWidth,
+                ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 0, 22, 40),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppLayout.contentSidePadding,
+                    0,
+                    AppLayout.contentSidePadding,
+                    AppLayout.contentBottomPadding,
+                  ),
                   // Stack the hero + form/lobby into one column on compact and
                   // medium windows; lay them out side by side once we have room
                   // (expanded and up).

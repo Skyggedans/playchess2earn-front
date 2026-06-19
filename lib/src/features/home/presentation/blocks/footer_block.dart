@@ -64,7 +64,9 @@ class FooterBlock extends StatelessWidget {
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1320),
+          constraints: const BoxConstraints(
+            maxWidth: AppLayout.contentMaxWidth,
+          ),
           child: Column(
             crossAxisAlignment: .stretch,
             children: [

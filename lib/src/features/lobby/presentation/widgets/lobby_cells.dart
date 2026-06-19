@@ -15,7 +15,7 @@ const _modeDot = {
 };
 
 Color _waitColor(int s) => s >= 1800
-    ? const Color(0xFFFF8D77)
+    ? Palette.redSoft
     : s >= 300
     ? Palette.yellow
     : Palette.green;
@@ -24,7 +24,7 @@ Color _waitColor(int s) => s >= 1800
     ? (bg: Palette.greenFill16, fg: Palette.green)
     : x >= 5
     ? (bg: Palette.yellowFill16, fg: Palette.yellow)
-    : (bg: Palette.redFill16, fg: const Color(0xFFFF8D77));
+    : (bg: Palette.redFill16, fg: Palette.redSoft);
 
 String _fmtWait(int s) {
   if (s < 60) {
@@ -228,7 +228,7 @@ class VideoCell extends StatelessWidget {
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: Color(0xFFFF8D77),
+              color: Palette.redSoft,
             ),
           ),
         ],

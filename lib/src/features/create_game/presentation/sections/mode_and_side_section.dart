@@ -248,7 +248,11 @@ class _SidePicker extends StatelessWidget {
             GameSideSelection.random,
             GameSideSelection.black,
           ])
-            _SideDisc(side: s, selected: _side == s, onTap: () => _onChanged(s)),
+            _SideDisc(
+              side: s,
+              selected: _side == s,
+              onTap: () => _onChanged(s),
+            ),
         ],
       ),
     );
@@ -289,14 +293,14 @@ class _SideDisc extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: _side == .random
                   ? const LinearGradient(
-                      colors: [Color(0xFFF3ECDD), Color(0xFF14183A)],
+                      colors: [Palette.pieceWhite, Palette.pieceBlack],
                       stops: [.5, .5],
                     )
                   : null,
               color: _side == .white
-                  ? const Color(0xFFF3ECDD)
+                  ? Palette.pieceWhite
                   : _side == .black
-                  ? const Color(0xFF14183A)
+                  ? Palette.pieceBlack
                   : null,
             ),
           ),
