@@ -12,11 +12,17 @@ class CameraTile extends StatelessWidget {
     required this.nickname,
     required this.isConnecting,
     this.participant,
+    this.waiting = false,
   });
 
   final bool isConnecting;
   final String nickname;
   final Participant? participant;
+
+  /// Whether this slot is holding for an opponent who hasn't joined the table
+  /// yet — renders the dashed "Waiting for opponent" placeholder instead of a
+  /// feed.
+  final bool waiting;
 
   VideoTrack? get _track =>
       participant?.videoTrackPublications
@@ -33,6 +39,10 @@ class CameraTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (waiting) {
+      return const _WaitingTile();
+    }
+
     final track = _track;
     final hasVideo = track != null && !track.muted;
 
@@ -177,6 +187,46 @@ class _SilhouettePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SilhouettePainter oldDelegate) => false;
+}
+
+/// `vid-wait` — a slot held for an opponent who hasn't joined yet: a centered
+/// spinner over a muted tile with a "Waiting for opponent" caption.
+class _WaitingTile extends StatelessWidget {
+  const _WaitingTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 16 / 11,
+      child: Container(
+        clipBehavior: .antiAlias,
+        decoration: BoxDecoration(
+          color: Palette.navy1,
+          border: Border.all(color: Palette.lineStrong),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          mainAxisAlignment: .center,
+          spacing: 9,
+          children: [
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Palette.yellow,
+              ),
+            ),
+            Text(
+              context.t.recording.videoPanel.waitingForOpponent,
+              textAlign: .center,
+              style: AppText.statusLabel.copyWith(color: Palette.inkDim),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// `vid-off` — the participant disabled their camera.
