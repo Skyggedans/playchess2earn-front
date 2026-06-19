@@ -377,6 +377,29 @@ Text(label, style: AppText.bodyBold.copyWith(color: foreground))
 A color-only override on a `TextSpan` that inherits its parent's style is fine —
 that's a modification, not a new style.
 
+### 11. Prefix boolean names with is / are / has / was
+
+Boolean variables, parameters, and fields read as yes/no questions — give them an
+`is` / `are` / `has` / `was` prefix. Applies to locals, named params, and class
+fields (including private ones).
+
+```dart
+// BAD
+final compact = width <= 1024;
+const _MobileTab({required this.selected});
+bool waiting, cameraDenied;
+
+// GOOD
+final isCompact = width <= 1024;
+const _MobileTab({required this.isSelected});
+bool isWaiting, isCameraDenied;
+```
+
+Past-state flags take `was`/`has` (`hasConnected`, `wasDismissed`). Don't prefix
+non-booleans, and don't force it onto names that already read as a predicate from
+a different verb where a prefix would be awkward (`mounted`, `visible` →
+`isVisible` is still preferred, but SDK-provided names like `mounted` stay).
+
 ## Combined example
 
 ```dart
