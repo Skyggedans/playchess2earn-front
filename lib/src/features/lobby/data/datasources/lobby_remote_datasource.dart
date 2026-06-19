@@ -4,6 +4,12 @@ import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart'
     show GameModel, GameModelStatus;
 
+/// [_cancelToken] is bound only to reads. The lobby repository disposes its
+/// token when the provider is torn down, and the provider rebuilds whenever the
+/// shared STOMP channel it watches re-settles (e.g. after a game page churns the
+/// websocket). Binding a write to that token means a mid-flight create/accept/
+/// cancel gets aborted by an unrelated reconnect. Writes are intentional and
+/// must complete regardless of navigation/provider churn; only GETs cancel.
 class LobbyRemoteDataSource {
   LobbyRemoteDataSource(this._lobbyApi, {CancelToken? cancelToken})
     : _cancelToken = cancelToken;
@@ -12,19 +18,19 @@ class LobbyRemoteDataSource {
   final CancelToken? _cancelToken;
 
   Future<GameModel> acceptGame({required String id}) {
-    return _lobbyApi.acceptGame(id: id, cancelToken: _cancelToken);
+    return _lobbyApi.acceptGame(id: id);
   }
 
   Future<void> cancelAllChallenges() {
-    return _lobbyApi.cancelAllChallenges(cancelToken: _cancelToken);
+    return _lobbyApi.cancelAllChallenges();
   }
 
   Future<void> cancelGame({required String id}) {
-    return _lobbyApi.cancelGame(id: id, cancelToken: _cancelToken);
+    return _lobbyApi.cancelGame(id: id);
   }
 
   Future<GameModel> createGame({required CreateGameRequest request}) {
-    return _lobbyApi.createGame(request: request, cancelToken: _cancelToken);
+    return _lobbyApi.createGame(request: request);
   }
 
   Future<GameModel> getGameById({required String id}) {

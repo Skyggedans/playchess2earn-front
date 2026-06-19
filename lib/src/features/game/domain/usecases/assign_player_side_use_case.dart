@@ -1,5 +1,4 @@
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 class AssignPlayerSideUseCase {
@@ -10,19 +9,25 @@ class AssignPlayerSideUseCase {
       return gameState.copyWith(isSpectator: true, ownSide: null);
     }
 
-    final players = [
-      gameState.blackPlayerNickname,
-      gameState.whitePlayerNickname,
-    ];
+    // Once play starts the per-side nicknames are populated directly. Before
+    // that — while the table is waiting for an opponent — only the lobby game
+    // carries the seated creator, so fall back to it. This keeps the waiting
+    // offerer recognised as a player (their controls and waiting room stay
+    // visible) rather than misclassified as a spectator.
+    final lobby = gameState.lobbyGame;
+    final whiteNickname =
+        gameState.whitePlayerNickname ?? lobby?.whitePlayer?.nickname;
+    final blackNickname =
+        gameState.blackPlayerNickname ?? lobby?.blackPlayer?.nickname;
 
-    if (!players.contains(authUser.nickname)) {
-      return gameState.copyWith(isSpectator: true, ownSide: null);
+    if (authUser.nickname == whiteNickname) {
+      return gameState.copyWith(isSpectator: false, ownSide: .white);
     }
 
-    final GameSide ownSide = gameState.blackPlayerNickname == authUser.nickname
-        ? .black
-        : .white;
+    if (authUser.nickname == blackNickname) {
+      return gameState.copyWith(isSpectator: false, ownSide: .black);
+    }
 
-    return gameState.copyWith(isSpectator: false, ownSide: ownSide);
+    return gameState.copyWith(isSpectator: true, ownSide: null);
   }
 }

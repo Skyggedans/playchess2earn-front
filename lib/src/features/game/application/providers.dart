@@ -26,8 +26,10 @@ import 'package:playchess2earn/src/features/game/domain/repositories/game_comman
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/spectators_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/cancel_waiting_game_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update_use_case.dart';
+import 'package:playchess2earn/src/features/lobby/integration/lobby_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -76,6 +78,16 @@ GameCommandRepository gameCommandRepository(Ref ref, String gameId) {
 GameCommandsUseCase gameCommandsUseCase(Ref ref, String gameId) {
   return GameCommandsUseCase(
     gameCommandRepository: ref.read(gameCommandRepositoryProvider(gameId)),
+  );
+}
+
+/// Binds the use case's cancellation port to the lobby's integration adapter
+/// (a waiting game is a lobby entry — cancelling it removes it from the lobby's
+/// waiting list).
+@riverpod
+CancelWaitingGameUseCase cancelWaitingGameUseCase(Ref ref) {
+  return CancelWaitingGameUseCase(
+    cancelGame: (gameId) => cancelLobbyGame(ref, gameId),
   );
 }
 
@@ -214,7 +226,8 @@ SpectatorsRepository spectatorsRepository(Ref ref, String gameId) {
 
   final topic = '/topic/game/$gameId/spectators';
   final authUserAsync = ref.watch(currentUserProvider);
-  final isSignedIn = authUserAsync.hasValue && authUserAsync.requireValue != null;
+  final isSignedIn =
+      authUserAsync.hasValue && authUserAsync.requireValue != null;
 
   // The backend derives presence from the SUBSCRIBE's authenticated session,
   // so a signed-in viewer must subscribe over the authorized (tokened) channel

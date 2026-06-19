@@ -22,8 +22,16 @@ class VideoBlock extends ConsumerWidget {
         key: ValueKey('$_gameId-${gameState.currentRoundNumber}'),
         gameId: _gameId,
         recordable: gameState.lobbyGame?.recordable == true,
-        whiteNickname: gameState.whitePlayerNickname,
-        blackNickname: gameState.blackPlayerNickname,
+        // Before the game starts the per-side nicknames aren't populated yet —
+        // only the lobby holds the seated player. Falling back to it keeps my
+        // own tile rendered normally and leaves only the empty opponent seat as
+        // the waiting placeholder.
+        whiteNickname:
+            gameState.whitePlayerNickname ??
+            gameState.lobbyGame?.whitePlayer?.nickname,
+        blackNickname:
+            gameState.blackPlayerNickname ??
+            gameState.lobbyGame?.blackPlayer?.nickname,
         isSpectator: gameState.isSpectator,
         connect: _canJoinRecordingRoom(gameState.status),
       ),

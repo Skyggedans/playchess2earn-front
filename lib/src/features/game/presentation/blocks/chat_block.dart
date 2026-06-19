@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/chat/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -19,6 +20,10 @@ class ChatBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final gameState = ref.watch(gameStateFeedProvider(_gameId)).value;
     final isSpectator = gameState?.isSpectator ?? false;
+    // No started game (hence no chat backend) exists while waiting, and there is
+    // no opponent to receive messages — disable posting, keep the panel so any
+    // system messages still show.
+    final waiting = gameState?.status == GameStatus.waitingForOpponent;
 
     final mentionCandidates = [
       for (final nickname in [
@@ -44,6 +49,7 @@ class ChatBlock extends ConsumerWidget {
             gameId: _gameId,
             spectators: isSpectator,
             mentionCandidates: mentionCandidates,
+            disabledHint: waiting ? context.t.game.chatWaiting : null,
           ),
         ],
       ),
@@ -68,7 +74,10 @@ class _ChatHeader extends ConsumerWidget {
         children: _spectators
             ? [
                 const Icon(Icons.groups, size: 24, color: Palette.inkDim),
-                Text(context.t.chat.chatHeader.spectators, style: AppText.bodyBold),
+                Text(
+                  context.t.chat.chatHeader.spectators,
+                  style: AppText.bodyBold,
+                ),
               ]
             : [
                 UserAvatar(avatarUrl: currentUser?.avatarUrl, size: 26),

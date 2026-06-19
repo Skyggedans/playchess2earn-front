@@ -1,4 +1,9 @@
 {
+  "boardWaiting": {
+    "title": "Waiting for opponent to join…",
+    "subtitle": "The board unlocks and clocks start when both players are ready."
+  },
+  "chatWaiting": "Chat opens when your opponent joins.",
   "checkmate": "Checkmate",
   "draw": "Draw",
   "gameAborted": "Game aborted",
@@ -103,6 +108,21 @@
     "black": "Black timeout"
   },
   "stalemate": "Stalemate",
+  "tabs": {
+    "game": "Game",
+    "chat": "Chat"
+  },
   "thanksForTheGame": "Thank you for the game",
+  "waitingRoom": {
+    "title": "Waiting room",
+    "tableOpen": "Table open",
+    "matching": "Matching an opponent near {rating}…",
+    "inviteLabel": "Invite a friend instead",
+    "copy": "Copy",
+    "copied": "Copied",
+    "cameraReady": "Camera & mic ready",
+    "captureReady": "Screen capture allowed",
+    "spectatorsNote": "Spectators can watch live once the game starts"
+  },
   "welcomeMessage": "Hi {name}. Let's play and win money!"
 }

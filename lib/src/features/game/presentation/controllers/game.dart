@@ -21,6 +21,12 @@ class GameController extends _$GameController {
 
   void acceptDraw() => _commands.acceptDraw();
 
+  /// Cancel the table while it is still waiting for an opponent. A waiting game
+  /// is a lobby entry (no game session has started yet), so this routes through
+  /// the lobby cancellation use case rather than the in-game cancel command.
+  Future<void> cancelWaitingGame() =>
+      ref.read(cancelWaitingGameUseCaseProvider)(gameId);
+
   void acceptRematch() => _commands.acceptRematch();
 
   void acceptRevertMove() => _commands.acceptRevertMove();
