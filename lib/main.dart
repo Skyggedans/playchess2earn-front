@@ -72,6 +72,45 @@ class ChessApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: router,
       theme: themeData,
+      builder: (context, child) => _GlobalUiScale(child: child),
+    );
+  }
+}
+
+/// A baked-in UI zoom. The design is dense at native size, so scale the whole
+/// view uniformly — text, icons, fixed pixel sizes and the board alike, exactly
+/// like a browser zoom — without editing individual tokens. Tune [_factor].
+class _GlobalUiScale extends StatelessWidget {
+  const _GlobalUiScale({required this.child});
+
+  /// 1.0 = native. The user reads the native layout as a touch small; ~1.2
+  /// lands around a comfortable 120% browser-zoom.
+  static const double _factor = 1.2;
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (child == null) {
+      return const SizedBox.shrink();
+    }
+
+    final mq = MediaQuery.of(context);
+    // Lay the app out in a logical space shrunk by [_factor], then scale that
+    // space up to fill the real window — so every size grows by [_factor].
+    final scaledSize = mq.size / _factor;
+
+    return MediaQuery(
+      data: mq.copyWith(
+        size: scaledSize,
+        padding: mq.padding * (1 / _factor),
+        viewPadding: mq.viewPadding * (1 / _factor),
+        viewInsets: mq.viewInsets * (1 / _factor),
+      ),
+      child: FittedBox(
+        fit: .fill,
+        child: SizedBox.fromSize(size: scaledSize, child: child),
+      ),
     );
   }
 }
