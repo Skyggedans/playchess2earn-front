@@ -13,7 +13,7 @@ enum GameInteractionModelAction { OFFER, CONFIRM, CANCEL }
 
 enum GameInteractionModelInteraction {
   DRAW,
-  GIVE_UP,
+  RESIGN,
   REVERT_MOVE,
   CANCEL_GAME,
   REMATCH,
@@ -27,7 +27,6 @@ enum GameStateModelStatus {
   CANCEL,
   DRAW,
   FINISH,
-  GIVE_UP,
   OFFER_DRAW,
   OFFER_REVERT_MOVE,
   PROGRESS,
@@ -113,8 +112,8 @@ abstract class StompGameInteractionModel with _$StompGameInteractionModel {
   factory StompGameInteractionModel.fromJson(Map<String, dynamic> json) =>
       _$StompGameInteractionModelFromJson(json);
 
-  factory StompGameInteractionModel.giveUp() =>
-      const StompGameInteractionModel(action: .OFFER, interaction: .GIVE_UP);
+  factory StompGameInteractionModel.resign() =>
+      const StompGameInteractionModel(action: .OFFER, interaction: .RESIGN);
 
   factory StompGameInteractionModel.offerDraw() =>
       const StompGameInteractionModel(action: .OFFER, interaction: .DRAW);

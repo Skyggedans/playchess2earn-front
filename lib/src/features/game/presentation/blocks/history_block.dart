@@ -40,7 +40,7 @@ class HistoryBlock extends HookConsumerWidget {
             .aborted,
             .drawn,
             .finished,
-            .givenUp,
+            .resigned,
             .waitingForOpponent,
           ].contains(gameState.status);
 

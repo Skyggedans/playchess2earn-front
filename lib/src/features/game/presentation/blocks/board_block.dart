@@ -20,7 +20,6 @@ bool _showsEvaluation(GameStatus? status) => const <GameStatus>[
   .aborted,
   .drawn,
   .finished,
-  .givenUp,
   .resigned,
   .timedOut,
 ].contains(status);

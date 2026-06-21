@@ -139,7 +139,6 @@ GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
       .CANCEL => .aborted,
       .DRAW => .drawn,
       .FINISH => .finished,
-      .GIVE_UP => .givenUp,
       .OFFER_DRAW => .drawOffered,
       .OFFER_REVERT_MOVE => .revertMoveOffered,
       .PROGRESS => .inProgress,

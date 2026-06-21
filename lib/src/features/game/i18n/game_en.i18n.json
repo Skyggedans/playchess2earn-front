@@ -63,6 +63,8 @@
     "rated": "Rated",
     "ready": "ready",
     "resign": "Resign",
+    "resignConfirm": "Resign the game?",
+    "resignConfirmYes": "Yes, resign",
     "timeControl": "{minutes} min+{seconds} sec",
     "toMove": "to move",
     "viewers": "Viewers",

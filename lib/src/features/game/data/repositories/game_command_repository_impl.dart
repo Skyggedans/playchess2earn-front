@@ -8,9 +8,9 @@ import 'package:sprintf/sprintf.dart';
 
 class GameCommandRepositoryImpl implements GameCommandRepository {
   GameCommandRepositoryImpl({
-    required GameCommandRealtimeDataSource realtimeDataSource,
+    required this._realtimeDataSource,
     required this._gameId,
-  }) : _realtimeDataSource = realtimeDataSource;
+  });
 
   final String _gameId;
   final GameCommandRealtimeDataSource _realtimeDataSource;
@@ -52,9 +52,6 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
       _sendInteraction(StompGameInteractionModel.declineRevertMove());
 
   @override
-  void giveUp() => _sendInteraction(StompGameInteractionModel.giveUp());
-
-  @override
   void move(
     String from,
     String to,
@@ -85,6 +82,9 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
   @override
   void offerRevertMove() =>
       _sendInteraction(StompGameInteractionModel.offerRevertMove());
+
+  @override
+  void resign() => _sendInteraction(StompGameInteractionModel.resign());
 
   @override
   void sendMove(Move move) => _sendMove(moveToStompMoveModel(move));

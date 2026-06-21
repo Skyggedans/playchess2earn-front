@@ -3,27 +3,23 @@ import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 
 class GameCommandsUseCase {
-  const GameCommandsUseCase({
-    required GameCommandRepository gameCommandRepository,
-  }) : _repo = gameCommandRepository;
+  const GameCommandsUseCase({required this._gameCommandRepository});
 
-  final GameCommandRepository _repo;
+  final GameCommandRepository _gameCommandRepository;
 
-  void abort() => _repo.abort();
+  void abort() => _gameCommandRepository.abort();
 
-  void acceptDraw() => _repo.acceptDraw();
+  void acceptDraw() => _gameCommandRepository.acceptDraw();
 
-  void acceptRematch() => _repo.acceptRematch();
+  void acceptRematch() => _gameCommandRepository.acceptRematch();
 
-  void acceptRevertMove() => _repo.acceptRevertMove();
+  void acceptRevertMove() => _gameCommandRepository.acceptRevertMove();
 
-  void declineDraw() => _repo.declineDraw();
+  void declineDraw() => _gameCommandRepository.declineDraw();
 
-  void declineRematch() => _repo.declineRematch();
+  void declineRematch() => _gameCommandRepository.declineRematch();
 
-  void declineRevertMove() => _repo.declineRevertMove();
-
-  void giveUp() => _repo.giveUp();
+  void declineRevertMove() => _gameCommandRepository.declineRevertMove();
 
   void move(
     String from,
@@ -31,13 +27,21 @@ class GameCommandsUseCase {
     String uci, {
     Piece? promotion,
     bool? isDrop,
-  }) => _repo.move(from, to, uci, promotion: promotion, isDrop: isDrop);
+  }) => _gameCommandRepository.move(
+    from,
+    to,
+    uci,
+    promotion: promotion,
+    isDrop: isDrop,
+  );
 
-  void offerDraw() => _repo.offerDraw();
+  void offerDraw() => _gameCommandRepository.offerDraw();
 
-  void offerRematch() => _repo.offerRematch();
+  void offerRematch() => _gameCommandRepository.offerRematch();
 
-  void offerRevertMove() => _repo.offerRevertMove();
+  void offerRevertMove() => _gameCommandRepository.offerRevertMove();
 
-  void sendMove(Move move) => _repo.sendMove(move);
+  void resign() => _gameCommandRepository.resign();
+
+  void sendMove(Move move) => _gameCommandRepository.sendMove(move);
 }

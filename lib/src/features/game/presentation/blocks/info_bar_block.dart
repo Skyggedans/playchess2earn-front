@@ -32,7 +32,6 @@ bool _canJoinRecordingRoom(GameStatus? status) {
     .aborted,
     .drawn,
     .finished,
-    .givenUp,
     .resigned,
     .timedOut,
     .waitingForOpponent,
@@ -44,7 +43,6 @@ _Phase _phaseOf(GameState gameState) => switch (gameState.status) {
   .aborted ||
   .drawn ||
   .finished ||
-  .givenUp ||
   .timedOut ||
   .resigned => .finished,
   _ => .live,
@@ -1244,7 +1242,7 @@ class _CenterBadge extends StatelessWidget {
 
 enum _MenuAction { offerDraw, requestMoveBack }
 
-class _Controls extends ConsumerWidget {
+class _Controls extends HookConsumerWidget {
   const _Controls({
     required this._gameId,
     required this.gameState,
@@ -1262,6 +1260,7 @@ class _Controls extends ConsumerWidget {
     // for this widget's lifetime — otherwise the captured controller's Ref is
     // disposed before a delayed button tap (e.g. Cancel) runs.
     final controller = ref.watch(gameControllerProvider(_gameId).notifier);
+    final isConfirmingResign = useState(false);
 
     return IntrinsicWidth(
       child: Column(
@@ -1287,13 +1286,21 @@ class _Controls extends ConsumerWidget {
                 }
               },
             ),
-            .live => _DangerButton(
-              icon: Icons.flag,
-              label: l10n.resign,
-              onPressed: controller.resign,
-            ),
+            .live => isConfirmingResign.value
+                ? _ResignConfirm(
+                    onConfirm: () {
+                      isConfirmingResign.value = false;
+                      controller.resign();
+                    },
+                    onCancel: () => isConfirmingResign.value = false,
+                  )
+                : _DangerButton(
+                    icon: Icons.flag,
+                    label: l10n.resign,
+                    onPressed: () => isConfirmingResign.value = true,
+                  ),
           },
-          if (_phase == .live)
+          if (_phase == .live && !isConfirmingResign.value)
             PopupMenuButton<_MenuAction>(
               tooltip: '',
               color: Palette.navy3,
@@ -1392,6 +1399,49 @@ class _DangerButton extends StatelessWidget {
       icon: Icon(_icon, size: 13, color: Palette.red),
       label: Text(_label),
       onPressed: _onPressed,
+    );
+  }
+}
+
+class _ResignConfirm extends StatelessWidget {
+  const _ResignConfirm({required this.onConfirm, required this.onCancel});
+
+  final VoidCallback onConfirm;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.game.infoBar;
+
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      spacing: 5,
+      children: [
+        Text(
+          l10n.resignConfirm,
+          textAlign: .center,
+          style: AppText.label.copyWith(fontSize: 11.5, color: Palette.red),
+        ),
+        _DangerButton(
+          icon: Icons.flag,
+          label: l10n.resignConfirmYes,
+          onPressed: onConfirm,
+        ),
+        TextButton(
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            minimumSize: const Size.fromHeight(32),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            textStyle: AppText.label.copyWith(fontSize: 11.5, letterSpacing: 0),
+          ),
+          onPressed: onCancel,
+          child: Text(l10n.cancel),
+        ),
+      ],
     );
   }
 }

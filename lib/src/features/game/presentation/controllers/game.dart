@@ -37,8 +37,6 @@ class GameController extends _$GameController {
 
   void declineRevertMove() => _commands.declineRevertMove();
 
-  void giveUp() => _commands.giveUp();
-
   Future<void> move(
     String from,
     String to,
@@ -55,7 +53,7 @@ class GameController extends _$GameController {
 
   void offerRevertMove() => _commands.offerRevertMove();
 
-  void resign() => _commands.giveUp();
+  void resign() => _commands.resign();
 
   @override
   Stream<GameState> build(String gameId) async* {

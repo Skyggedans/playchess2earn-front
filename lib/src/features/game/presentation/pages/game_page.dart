@@ -18,7 +18,6 @@ const _finishedStatuses = <GameStatus>{
   GameStatus.aborted,
   GameStatus.drawn,
   GameStatus.finished,
-  GameStatus.givenUp,
   GameStatus.resigned,
   GameStatus.timedOut,
 };

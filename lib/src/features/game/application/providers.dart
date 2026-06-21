@@ -230,7 +230,6 @@ class ResultPopupDismissed extends _$ResultPopupDismissed {
     GameStatus.aborted,
     GameStatus.drawn,
     GameStatus.finished,
-    GameStatus.givenUp,
     GameStatus.resigned,
     GameStatus.timedOut,
   };

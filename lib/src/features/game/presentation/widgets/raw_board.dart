@@ -40,7 +40,7 @@ class RawBoard extends HookConsumerWidget {
       .aborted,
       .drawn,
       .finished,
-      .givenUp,
+      .resigned,
       .timedOut,
       .waitingForOpponent,
     ].contains(gameState.status)) {

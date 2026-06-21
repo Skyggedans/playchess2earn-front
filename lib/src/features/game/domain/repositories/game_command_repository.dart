@@ -16,8 +16,6 @@ abstract interface class GameCommandRepository {
 
   void declineRevertMove();
 
-  void giveUp();
-
   void move(
     String from,
     String to,
@@ -32,6 +30,8 @@ abstract interface class GameCommandRepository {
   void offerRematch();
 
   void offerRevertMove();
+
+  void resign();
 
   void sendMove(Move move);
 }

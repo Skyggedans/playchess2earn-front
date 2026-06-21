@@ -3,7 +3,6 @@ enum GameStatus {
   drawn,
   drawOffered,
   finished,
-  givenUp,
   inProgress,
   moveReverted,
   resigned,
