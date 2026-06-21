@@ -1,0 +1,53 @@
+import 'package:dio/dio.dart';
+import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/features/analysis/data/api/analysis_api.dart';
+import 'package:playchess2earn/src/features/analysis/data/datasources/analysis_remote_datasource.dart';
+import 'package:playchess2earn/src/features/analysis/data/repositories/analysis_repository_impl.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
+import 'package:playchess2earn/src/features/analysis/domain/repositories/analysis_repository.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'providers.g.dart';
+
+@riverpod
+AnalysisRepository analysisRepository(Ref ref, String gameId) {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
+  return AnalysisRepositoryImpl(
+    remoteDataSource: AnalysisRemoteDataSource(
+      AnalysisApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+      cancelToken: cancelToken,
+    ),
+  );
+}
+
+/// Post-game analysis feed. The deeper engine pass runs server-side, so the
+/// first fetch usually returns `pending`; we re-poll until it resolves to
+/// `ready` or `failed`, then stop. Only meaningful once the game is finished.
+@riverpod
+class GameAnalysisFeed extends _$GameAnalysisFeed {
+  static const _pollInterval = Duration(seconds: 2);
+
+  @override
+  Stream<GameAnalysis> build(String gameId) async* {
+    final repository = ref.watch(analysisRepositoryProvider(gameId));
+    var disposed = false;
+
+    ref.onDispose(() => disposed = true);
+
+    while (!disposed) {
+      final analysis = await repository.getAnalysis(gameId);
+
+      yield analysis;
+
+      if (analysis.status != GameAnalysisStatus.pending) {
+        break;
+      }
+
+      await Future<void>.delayed(_pollInterval);
+    }
+  }
+}

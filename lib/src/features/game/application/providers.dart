@@ -22,6 +22,7 @@ import 'package:playchess2earn/src/features/game/data/repositories/game_reposito
 import 'package:playchess2earn/src/features/game/data/repositories/spectators_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/spectators_repository.dart';
@@ -216,6 +217,38 @@ class GameStateFeed extends _$GameStateFeed {
       return newState;
     });
   }
+}
+
+/// Whether the game-over popup has been dismissed for the current finished
+/// game, revealing the inline analysis underneath. Lives in a provider (not
+/// widget state) so it survives the responsive layout swapping the board's
+/// subtree, and resets when the game leaves a terminal state — e.g. a rematch
+/// starts on the same game id.
+@riverpod
+class ResultPopupDismissed extends _$ResultPopupDismissed {
+  static const _terminal = <GameStatus>{
+    GameStatus.aborted,
+    GameStatus.drawn,
+    GameStatus.finished,
+    GameStatus.givenUp,
+    GameStatus.resigned,
+    GameStatus.timedOut,
+  };
+
+  @override
+  bool build(String gameId) {
+    ref.listen(gameStateFeedProvider(gameId), (_, next) {
+      final status = next.value?.status;
+
+      if (status != null && !_terminal.contains(status)) {
+        state = false;
+      }
+    });
+
+    return false;
+  }
+
+  void dismiss() => state = true;
 }
 
 @riverpod

@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
@@ -12,6 +12,18 @@ import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+
+/// Terminal statuses where the post-game analysis replaces the live side rail.
+const _finishedStatuses = <GameStatus>{
+  GameStatus.aborted,
+  GameStatus.drawn,
+  GameStatus.finished,
+  GameStatus.givenUp,
+  GameStatus.resigned,
+  GameStatus.timedOut,
+};
+
+bool _isFinished(GameStatus? status) => _finishedStatuses.contains(status);
 
 /// The game page lays out into three responsive tiers, mirroring the improved
 /// mockup's breakpoints:
@@ -45,53 +57,85 @@ class GamePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(gameStateFeedProvider(_gameId)).value?.status;
+
     // While the table is open, the side rails swap to the pre-game layout: the
     // waiting room replaces the spectators panel, and the (still empty) move
     // history is hidden so only the chat remains.
-    final isWaiting =
-        ref.watch(gameStateFeedProvider(_gameId)).value?.status ==
-        GameStatus.waitingForOpponent;
+    final isWaiting = status == GameStatus.waitingForOpponent;
+
+    // Once the game ends the side rail switches to the post-game analysis
+    // (result, advantage graph, analysed moves, accuracy).
+    final isFinished = _isFinished(status);
+
+    // Anchor the popup-dismissed state on the stable page element so it isn't
+    // disposed (and the popup re-shown) when a breakpoint change rebuilds the
+    // board into a different layout subtree.
+    ref.watch(resultPopupDismissedProvider(_gameId));
 
     final width = MediaQuery.sizeOf(context).width;
+
+    final Widget body;
 
     // The mobile tier owns its own scroll + a pinned bottom tab bar, so it isn't
     // wrapped in the shared scroll view.
     if (width <= AppBreakpoints.mobile) {
-      return _MobileLayout(gameId: _gameId, isWaiting: isWaiting);
-    }
+      body = _MobileLayout(
+        gameId: _gameId,
+        isWaiting: isWaiting,
+        isFinished: isFinished,
+      );
+    } else {
+      final (
+        double maxWidth,
+        double hPadding,
+        Widget layout,
+      ) = width > AppBreakpoints.tablet
+          ? (
+              AppLayout.contentMaxWidth,
+              AppLayout.contentSidePadding,
+              _DesktopLayout(
+                gameId: _gameId,
+                isWaiting: isWaiting,
+                isFinished: isFinished,
+              ),
+            )
+          : (
+              _tabletMaxWidth,
+              _tabletPadding,
+              _TabletLayout(
+                gameId: _gameId,
+                isWaiting: isWaiting,
+                isFinished: isFinished,
+              ),
+            );
 
-    final (
-      double maxWidth,
-      double hPadding,
-      Widget layout,
-    ) = width > AppBreakpoints.tablet
-        ? (
-            AppLayout.contentMaxWidth,
-            AppLayout.contentSidePadding,
-            _DesktopLayout(gameId: _gameId, isWaiting: isWaiting),
-          )
-        : (
-            _tabletMaxWidth,
-            _tabletPadding,
-            _TabletLayout(gameId: _gameId, isWaiting: isWaiting),
-          );
-
-    return SingleChildScrollView(
-      scrollDirection: .vertical,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              hPadding,
-              AppSpacing.page,
-              hPadding,
-              AppLayout.contentBottomPadding,
+      body = SingleChildScrollView(
+        scrollDirection: .vertical,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                hPadding,
+                AppSpacing.page,
+                hPadding,
+                AppLayout.contentBottomPadding,
+              ),
+              child: layout,
             ),
-            child: layout,
           ),
         ),
-      ),
+      );
+    }
+
+    // The game-over result is a page-level modal layered over the whole page
+    // (not just the board), so it dims everything behind it until dismissed.
+    return Stack(
+      children: [
+        body,
+        if (isFinished) Positioned.fill(child: _ResultOverlay(gameId: _gameId)),
+      ],
     );
   }
 }
@@ -114,10 +158,15 @@ class _Board extends StatelessWidget {
 }
 
 class _DesktopLayout extends StatelessWidget {
-  const _DesktopLayout({required this.gameId, required this.isWaiting});
+  const _DesktopLayout({
+    required this.gameId,
+    required this.isWaiting,
+    required this.isFinished,
+  });
 
   final String gameId;
   final bool isWaiting;
+  final bool isFinished;
 
   @override
   Widget build(BuildContext context) {
@@ -149,8 +198,12 @@ class _DesktopLayout extends StatelessWidget {
               child: Column(
                 spacing: AppSpacing.gap,
                 children: [
-                  if (!isWaiting) HistoryBlock(gameId: gameId),
-                  ChatBlock(gameId: gameId),
+                  if (isFinished)
+                    AnalysisBlock(gameId: gameId)
+                  else ...[
+                    if (!isWaiting) HistoryBlock(gameId: gameId),
+                    ChatBlock(gameId: gameId),
+                  ],
                 ],
               ),
             ),
@@ -162,10 +215,15 @@ class _DesktopLayout extends StatelessWidget {
 }
 
 class _TabletLayout extends StatelessWidget {
-  const _TabletLayout({required this.gameId, required this.isWaiting});
+  const _TabletLayout({
+    required this.gameId,
+    required this.isWaiting,
+    required this.isFinished,
+  });
 
   final String gameId;
   final bool isWaiting;
+  final bool isFinished;
 
   @override
   Widget build(BuildContext context) {
@@ -197,11 +255,12 @@ class _TabletLayout extends StatelessWidget {
               child: Column(
                 spacing: AppSpacing.gap,
                 children: [
+                  if (isFinished) AnalysisBlock(gameId: gameId),
                   ChatBlock(gameId: gameId),
-                  if (!isWaiting) HistoryBlock(gameId: gameId),
+                  if (!isWaiting && !isFinished) HistoryBlock(gameId: gameId),
                   if (isWaiting)
                     WaitingRoomBlock(gameId: gameId)
-                  else
+                  else if (!isFinished)
                     SpectatorsBlock(gameId: gameId),
                 ],
               ),
@@ -219,10 +278,15 @@ enum _MobileTab { game, chat }
 /// bottom tab bar — the mockup's `.mtabs`. The standalone video panel is gone;
 /// the camera tiles live inside the info bar (the mockup's MGameHeader).
 class _MobileLayout extends HookWidget {
-  const _MobileLayout({required this.gameId, required this.isWaiting});
+  const _MobileLayout({
+    required this.gameId,
+    required this.isWaiting,
+    required this.isFinished,
+  });
 
   final String gameId;
   final bool isWaiting;
+  final bool isFinished;
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +299,9 @@ class _MobileLayout extends HookWidget {
         children: [
           InfoBarBlock(gameId: gameId),
           _Board(gameId: gameId),
-          if (isWaiting)
+          if (isFinished)
+            AnalysisBlock(gameId: gameId)
+          else if (isWaiting)
             WaitingRoomBlock(gameId: gameId)
           else
             SpectatorsBlock(gameId: gameId),
@@ -246,7 +312,7 @@ class _MobileLayout extends HookWidget {
         spacing: AppSpacing.gap,
         children: [
           ChatBlock(gameId: gameId),
-          if (!isWaiting) HistoryBlock(gameId: gameId),
+          if (!isWaiting && !isFinished) HistoryBlock(gameId: gameId),
         ],
       ),
     };
@@ -369,6 +435,9 @@ class _MobileTabButton extends StatelessWidget {
   }
 }
 
+/// Board-bound scrim — only the pre-game "waiting for opponent" cover. The
+/// game-over result is a page-level modal ([_ResultOverlay]), not a board
+/// overlay, so it can dim the whole page rather than just the board.
 class _BoardOverlay extends ConsumerWidget {
   const _BoardOverlay({required this._gameId});
 
@@ -376,33 +445,49 @@ class _BoardOverlay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(currentUserProvider);
-    final gameStateAsync = ref.watch(gameStateFeedProvider(_gameId));
-    final authUser = authUserAsync.value;
+    final status = ref.watch(gameStateFeedProvider(_gameId)).value?.status;
 
-    // TODO: maybe create a provider for this?
+    return status == GameStatus.waitingForOpponent
+        ? const _WaitingOverlay()
+        : const SizedBox.shrink();
+  }
+}
+
+/// The page-level game-over modal: dims and blurs the whole page (top bar
+/// excluded — it lives above the page) behind the centered result card. Shown
+/// until dismissed, after which the inline analysis underneath is revealed.
+class _ResultOverlay extends ConsumerWidget {
+  const _ResultOverlay({required this._gameId});
+
+  final String _gameId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authUser = ref.watch(currentUserProvider).value;
+    final gameState = ref.watch(gameStateFeedProvider(_gameId)).value;
+
+    if (gameState == null || !_isFinished(gameState.status)) {
+      return const SizedBox.shrink();
+    }
+
+    if (ref.watch(resultPopupDismissedProvider(_gameId))) {
+      return const SizedBox.shrink();
+    }
+
     final meIsOfferer =
-        authUser != null &&
-        gameStateAsync.hasValue &&
-        gameStateAsync.value != null &&
-        gameStateAsync.requireValue.offerNickname == authUser.nickname;
+        authUser != null && gameState.offerNickname == authUser.nickname;
 
-    return gameStateAsync.maybeWhen(
-      data: (gameState) => switch (gameState.status) {
-        .aborted ||
-        .drawn ||
-        .finished ||
-        .givenUp ||
-        .timedOut ||
-        .resigned => _ResultPopup(
-          gameId: _gameId,
-          gameState: gameState,
-          meIsOfferer: meIsOfferer,
-        ),
-        .waitingForOpponent => const _WaitingOverlay(),
-        _ => const SizedBox.shrink(),
-      },
-      orElse: () => const SizedBox.shrink(),
+    // Opaque barrier — absorbs pointer events so the page behind the modal
+    // can't be interacted with until the popup is dismissed.
+    return GestureDetector(
+      behavior: .opaque,
+      child: _ResultPopup(
+        gameId: _gameId,
+        gameState: gameState,
+        meIsOfferer: meIsOfferer,
+        onDismiss: () =>
+            ref.read(resultPopupDismissedProvider(_gameId).notifier).dismiss(),
+      ),
     );
   }
 }
@@ -469,11 +554,13 @@ class _ResultPopup extends ConsumerWidget {
     required this._gameId,
     required this._gameState,
     required this._meIsOfferer,
+    required this._onDismiss,
   });
 
   final String _gameId;
   final GameState _gameState;
   final bool _meIsOfferer;
+  final VoidCallback _onDismiss;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -503,86 +590,131 @@ class _ResultPopup extends ConsumerWidget {
         ? l10n.sideIsVictorious(context: SideContext.values.byName(winner.name))
         : l10n.result.gameOver;
 
+    // A page-level modal: blur + dim the whole page behind the card, which
+    // scrolls/centres so it can't overflow on short viewports.
     return BackdropFilter(
       filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-      child: Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.all(20),
+      child: ColoredBox(
         color: Palette.overlayScrim,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 34),
-            decoration: BoxDecoration(
-              color: Palette.navy2,
-              border: Border.all(color: Palette.lineStrong),
-              borderRadius: AppRadii.brXl,
-            ),
-            child: Column(
-              mainAxisSize: .min,
-              children: [
-                Icon(Icons.emoji_events, size: 56, color: outcomeColor),
-                const SizedBox(height: 8),
-                Text(
-                  headline,
-                  textAlign: .center,
-                  style: AppText.display.copyWith(fontSize: 38),
-                ),
-                const SizedBox(height: 2),
-                GameEndingText(gameState: _gameState, style: AppText.caption),
-                if (!isAborted) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    '${_gameState.whitePlayerScore} – ${_gameState.blackPlayerScore}',
-                    style: AppText.display.copyWith(
-                      fontSize: 44,
-                      color: outcomeColor,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 30,
+                        vertical: 34,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Palette.navy2,
+                        border: Border.all(color: Palette.lineStrong),
+                        borderRadius: AppRadii.brXl,
+                      ),
+                      child: Column(
+                        mainAxisSize: .min,
+                        children: [
+                          Icon(
+                            Icons.emoji_events,
+                            size: 56,
+                            color: outcomeColor,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            headline,
+                            textAlign: .center,
+                            style: AppText.display.copyWith(fontSize: 38),
+                          ),
+                          const SizedBox(height: 2),
+                          GameEndingText(
+                            gameState: _gameState,
+                            style: AppText.caption,
+                          ),
+                          if (!isAborted) ...[
+                            const SizedBox(height: 16),
+                            Text(
+                              '${_gameState.whitePlayerScore} – ${_gameState.blackPlayerScore}',
+                              style: AppText.display.copyWith(
+                                fontSize: 44,
+                                color: outcomeColor,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (_gameState.rematchOffered) ...[
+                            const SizedBox(height: 14),
+                            Text(
+                              _meIsOfferer
+                                  ? l10n.rematchOfferSent
+                                  : l10n.rematchOffered,
+                              textAlign: .center,
+                              style: AppText.caption.copyWith(
+                                color: Palette.yellowSoft,
+                              ),
+                            ),
+                          ],
+                          if (!spectator && !_meIsOfferer) ...[
+                            const SizedBox(height: 22),
+                            Row(
+                              spacing: 12,
+                              children: [
+                                _PopupButton(
+                                  label: l10n.rematch,
+                                  icon: Icons.refresh,
+                                  primary: true,
+                                  onPressed: () => _gameState.rematchOffered
+                                      ? ref
+                                            .read(
+                                              gameControllerProvider(
+                                                _gameId,
+                                              ).notifier,
+                                            )
+                                            .acceptRematch()
+                                      : ref
+                                            .read(
+                                              gameControllerProvider(
+                                                _gameId,
+                                              ).notifier,
+                                            )
+                                            .offerRematch(),
+                                ),
+                                if (_gameState.rematchOffered)
+                                  _PopupButton(
+                                    label: context.t.common.decline,
+                                    icon: Icons.close,
+                                    primary: false,
+                                    onPressed: () => ref
+                                        .read(
+                                          gameControllerProvider(
+                                            _gameId,
+                                          ).notifier,
+                                        )
+                                        .declineRematch(),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          const SizedBox(height: 14),
+                          TextButton.icon(
+                            onPressed: _onDismiss,
+                            icon: const Icon(Icons.insights, size: 18),
+                            label: Text(context.t.analysis.viewAnalysis),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Palette.yellowSoft,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ],
-                if (_gameState.rematchOffered) ...[
-                  const SizedBox(height: 14),
-                  Text(
-                    _meIsOfferer ? l10n.rematchOfferSent : l10n.rematchOffered,
-                    textAlign: .center,
-                    style: AppText.caption.copyWith(color: Palette.yellowSoft),
-                  ),
-                ],
-                if (!spectator && !_meIsOfferer) ...[
-                  const SizedBox(height: 22),
-                  Row(
-                    spacing: 12,
-                    children: [
-                      _PopupButton(
-                        label: l10n.rematch,
-                        icon: Icons.refresh,
-                        primary: true,
-                        onPressed: () => _gameState.rematchOffered
-                            ? ref
-                                  .read(
-                                    gameControllerProvider(_gameId).notifier,
-                                  )
-                                  .acceptRematch()
-                            : ref
-                                  .read(
-                                    gameControllerProvider(_gameId).notifier,
-                                  )
-                                  .offerRematch(),
-                      ),
-                      if (_gameState.rematchOffered)
-                        _PopupButton(
-                          label: context.t.common.decline,
-                          icon: Icons.close,
-                          primary: false,
-                          onPressed: () => ref
-                              .read(gameControllerProvider(_gameId).notifier)
-                              .declineRematch(),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
+                ),
+              ),
             ),
           ),
         ),

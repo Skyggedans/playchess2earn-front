@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
@@ -71,36 +69,29 @@ class EvaluationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final whiteHeight = max(0.0, _height * _whiteRatio);
-    final blackHeight = max(0.0, _height - whiteHeight);
-
     return SizedBox(
       width: _width,
       height: _height,
       child: Column(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(_width / 2),
-            child: SizedBox(
-              width: _width,
-              height: _height - 22,
-              child: Column(
-                children: [
-                  AnimatedContainer(
+          // The bar fills the space left above the label. The white share is a
+          // fraction of the bar (never a pixel height), so it can't overflow
+          // while the board — and thus this bar — animates its size on resize.
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(_width / 2),
+              child: ColoredBox(
+                color: Colors.grey.shade900,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: AnimatedFractionallySizedBox(
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeOutCubic,
-                    width: _width,
-                    height: blackHeight * ((_height - 22) / _height),
-                    color: Colors.grey.shade900,
+                    widthFactor: 1,
+                    heightFactor: _whiteRatio,
+                    child: ColoredBox(color: Colors.grey.shade300),
                   ),
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOutCubic,
-                    width: _width,
-                    height: whiteHeight * ((_height - 22) / _height),
-                    color: Colors.grey.shade300,
-                  ),
-                ],
+                ),
               ),
             ),
           ),

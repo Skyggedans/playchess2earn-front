@@ -174,7 +174,12 @@ class _CompactBar extends HookWidget {
               Expanded(
                 child: _CompactMeta(gameState: _gameState, phase: _phase),
               ),
-              if (game.recordable) const RecModeChip(),
+              if (game.recordable)
+                Expanded(
+                  child: RecModeChip(
+                    recording: _canJoinRecordingRoom(_gameState.status),
+                  ),
+                ),
               if (game.recordable && !isWaiting)
                 _HideButton(
                   hidden: isHidden.value,
@@ -773,7 +778,11 @@ class _Clock extends HookWidget {
     }
 
     return Container(
-      constraints: const BoxConstraints(minWidth: 104),
+      // Finished plates show only the single-digit result, so they don't need
+      // the live clock's width floor — keeping it would squeeze the player
+      // plates past their avatar's minimum and overflow near the desktop/tablet
+      // boundary (where the Rematch button also joins the row).
+      constraints: BoxConstraints(minWidth: _phase == .finished ? 56 : 104),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
       decoration: BoxDecoration(
         color: won

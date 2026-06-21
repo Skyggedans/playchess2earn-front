@@ -1,0 +1,23 @@
+{
+  "title": "Analysis",
+  "viewAnalysis": "View analysis",
+  "engineTitle": "Local evaluation",
+  "engineDepth": "depth {depth}",
+  "advantageTitle": "Advantage over the game",
+  "advantageSubtitle": "white vs black",
+  "accuracy": "Accuracy",
+  "inaccuracies": "Inaccuracies",
+  "mistakes": "Mistakes",
+  "blunders": "Blunders",
+  "avgCentipawnLoss": "Avg. centipawn loss",
+  "analyzing": "Analyzing the game…",
+  "analyzingSubtitle": "Re-checking every move with the engine. This only takes a moment.",
+  "unavailable": "Analysis unavailable",
+  "unavailableSubtitle": "We couldn't analyze this game.",
+  "bestWas": "{move} was best.",
+  "quality": {
+    "inaccuracy": "Inaccuracy",
+    "mistake": "Mistake",
+    "blunder": "Blunder"
+  }
+}

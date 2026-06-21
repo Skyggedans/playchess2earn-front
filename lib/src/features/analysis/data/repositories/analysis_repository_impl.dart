@@ -1,0 +1,17 @@
+import 'package:playchess2earn/src/features/analysis/data/datasources/analysis_remote_datasource.dart';
+import 'package:playchess2earn/src/features/analysis/data/mappers/game_analysis_mapper.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
+import 'package:playchess2earn/src/features/analysis/domain/repositories/analysis_repository.dart';
+
+class AnalysisRepositoryImpl implements AnalysisRepository {
+  AnalysisRepositoryImpl({required this._remoteDataSource});
+
+  final AnalysisRemoteDataSource _remoteDataSource;
+
+  @override
+  Future<GameAnalysis> getAnalysis(String gameId) async {
+    return gameAnalysisModelToGameAnalysis(
+      await _remoteDataSource.getAnalysis(gameId),
+    );
+  }
+}

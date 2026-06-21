@@ -2,6 +2,7 @@
 // the side-rail panels (video, spectators, history, chat). Leaf/support
 // widgets live in ../widgets; these blocks are internal to the game feature
 // and are not re-exported through integration.
+export 'analysis_block.dart';
 export 'board_block.dart';
 export 'chat_block.dart';
 export 'history_block.dart';

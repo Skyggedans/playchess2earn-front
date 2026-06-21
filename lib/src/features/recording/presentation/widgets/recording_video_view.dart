@@ -118,6 +118,9 @@ class _LiveVideo extends HookConsumerWidget {
     return _VideoPanelLayout(
       connectionError: connectionError,
       isConnecting: roomState.isConnecting,
+      // The game is being recorded only inside the connect window (live +
+      // recordable); outside it the chip drops to its muted, no-pulse state.
+      isRecording: _connect,
       onVisibilityChanged: (visible) => showVideo.value = visible,
       showVideo: showVideo.value,
       white: CameraTile(
@@ -142,6 +145,7 @@ class _LoadingVideoPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const _VideoPanelLayout(
     isConnecting: true,
+    isRecording: false,
     showVideo: true,
     white: CameraTile(nickname: '', isConnecting: true),
     black: CameraTile(nickname: '', isConnecting: true),
@@ -155,6 +159,7 @@ class _VideoPanelLayout extends StatelessWidget {
     required this._white,
     required this._black,
     required this.isConnecting,
+    required this.isRecording,
     required this._showVideo,
     this._connectionError,
     this._onVisibilityChanged,
@@ -163,6 +168,7 @@ class _VideoPanelLayout extends StatelessWidget {
   final Widget _black;
   final String? _connectionError;
   final bool isConnecting;
+  final bool isRecording;
   final ValueChanged<bool>? _onVisibilityChanged;
   final bool _showVideo;
   final Widget _white;
@@ -185,7 +191,7 @@ class _VideoPanelLayout extends StatelessWidget {
               crossAxisAlignment: .stretch,
               spacing: 8,
               children: [
-                const RecModeChip(expand: true),
+                RecModeChip(recording: isRecording),
                 ShowHideSegment(
                   showVideo: _showVideo,
                   onChanged: _onVisibilityChanged,
@@ -220,8 +226,9 @@ class _VideoPanelLayout extends StatelessWidget {
   }
 }
 
-/// Shown in place of the camera tiles when the game isn't recordable: the
-/// "off" recording chip and a short note that nothing is being captured.
+/// Shown in place of the camera tiles when the game isn't recordable: a short
+/// note that nothing is being captured. No REC chip — the channels aren't
+/// active, so the always-green chip would be misleading here.
 class _NoRecordingPanel extends StatelessWidget {
   const _NoRecordingPanel();
 
@@ -238,10 +245,6 @@ class _NoRecordingPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(10, 10, 10, 0),
-            child: RecModeChip(on: false),
-          ),
           Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
