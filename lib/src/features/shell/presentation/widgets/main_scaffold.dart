@@ -51,13 +51,21 @@ class MainScaffold extends ConsumerWidget {
             : kIsWeb || currentLocation == '/'
             ? null
             : const _BackButton(),
-        title: Row(
-          mainAxisSize: .min,
-          spacing: 24,
-          children: [
-            if (showLogo) const MainLogo(),
-            if (!isCompact) const MainMenu(),
-          ],
+        // AppBar gives its actions priority, so a tight window squeezes the
+        // (min-width) title and it overflows — and Firefox renders the menu a
+        // hair wider, tipping it over. Scaling the title down absorbs those few
+        // pixels instead of overflowing.
+        title: FittedBox(
+          fit: .scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: .min,
+            spacing: 24,
+            children: [
+              if (showLogo) const MainLogo(),
+              if (!isCompact) const MainMenu(),
+            ],
+          ),
         ),
         toolbarHeight: 40,
         actions: [
