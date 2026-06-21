@@ -11,6 +11,7 @@ abstract class AnalysisApi {
   @GET('/game/{gameId}/analysis')
   Future<GameAnalysisModel> getAnalysis({
     @Path() required String gameId,
+    @Query('round') int? round,
     @CancelRequest() CancelToken? cancelToken,
   });
 }

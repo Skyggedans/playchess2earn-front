@@ -36,6 +36,7 @@ abstract class MoveAnalysisModel with _$MoveAnalysisModel {
     String? bestMove,
     @Default(0) int cpLoss,
     String? judgment,
+    String? fen,
   }) = _MoveAnalysisModel;
 
   factory MoveAnalysisModel.fromJson(Map<String, dynamic> json) =>

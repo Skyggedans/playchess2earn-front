@@ -27,6 +27,7 @@ MoveAnalysis _moveToEntity(MoveAnalysisModel model) {
     bestMove: model.bestMove,
     cpLoss: model.cpLoss,
     quality: _qualityFromString(model.judgment),
+    fen: model.fen,
   );
 }
 

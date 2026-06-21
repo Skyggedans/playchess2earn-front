@@ -1,17 +1,18 @@
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter/widgets.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/features/analysis/integration/application.dart';
 import 'package:playchess2earn/src/features/analysis/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
-import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_ending_text.dart';
 
 /// Thin adapter between the game page and the standalone `analysis` feature: it
-/// reads game state + the board move-navigator and hands the analysis view the
-/// plain inputs it needs, keeping `analysis` independent of `game`.
+/// resolves the selected round + cursor ply (so the analysis can be re-pointed
+/// to any round) and hands the analysis view the plain inputs it needs, keeping
+/// `analysis` independent of `game`.
 class AnalysisBlock extends ConsumerWidget {
   const AnalysisBlock({super.key, required this._gameId});
 
@@ -25,23 +26,35 @@ class AnalysisBlock extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final currentPly = ref
-        .watch(gameStateSwitcherProvider(_gameId))
-        .value
-        ?.lastMove
-        ?.number;
-    final history = ref.read(gameHistoryControllerProvider(_gameId).notifier);
+    final cursor = ref.watch(analysisCursorProvider(_gameId));
+    final round = cursor.round ?? gameState.currentRoundNumber;
+    final analysis = ref.watch(gameAnalysisFeedProvider(_gameId, round)).value;
+    final moveCount =
+        analysis != null && analysis.status == GameAnalysisStatus.ready
+        ? analysis.moves.length
+        : 0;
+    final ply = moveCount == 0
+        ? 0
+        : (cursor.ply ?? moveCount).clamp(1, moveCount);
+    final notifier = ref.read(analysisCursorProvider(_gameId).notifier);
+
+    void seek(int target) {
+      if (moveCount > 0) {
+        notifier.go(target.clamp(1, moveCount));
+      }
+    }
 
     return AnalysisView(
       gameId: _gameId,
+      round: round,
       result: _resultOf(context, gameState),
       navigation: AnalysisNavigation(
-        currentPly: currentPly,
-        onSeek: history.go,
-        onFirst: history.first,
-        onPrevious: history.previous,
-        onNext: history.next,
-        onLast: history.last,
+        currentPly: ply == 0 ? null : ply,
+        onSeek: seek,
+        onFirst: () => seek(1),
+        onPrevious: () => seek(ply - 1),
+        onNext: () => seek(ply + 1),
+        onLast: () => seek(moveCount),
       ),
     );
   }

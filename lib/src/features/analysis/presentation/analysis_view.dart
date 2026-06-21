@@ -19,17 +19,19 @@ class AnalysisView extends ConsumerWidget {
   const AnalysisView({
     super.key,
     required this.gameId,
+    required this.round,
     required this.result,
     required this.navigation,
   });
 
   final String gameId;
+  final int round;
   final AnalysisResultInfo result;
   final AnalysisNavigation navigation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final analysis = ref.watch(gameAnalysisFeedProvider(gameId)).value;
+    final analysis = ref.watch(gameAnalysisFeedProvider(gameId, round)).value;
 
     return Column(
       crossAxisAlignment: .stretch,

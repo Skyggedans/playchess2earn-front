@@ -24,22 +24,23 @@ AnalysisRepository analysisRepository(Ref ref, String gameId) {
   );
 }
 
-/// Post-game analysis feed. The deeper engine pass runs server-side, so the
-/// first fetch usually returns `pending`; we re-poll until it resolves to
-/// `ready` or `failed`, then stop. Only meaningful once the game is finished.
+/// Post-game analysis feed for a specific round. The deeper engine pass runs
+/// server-side, so the first fetch usually returns `pending`; we re-poll until
+/// it resolves to `ready` or `failed`, then stop. Only meaningful once the round
+/// is finished.
 @riverpod
 class GameAnalysisFeed extends _$GameAnalysisFeed {
   static const _pollInterval = Duration(seconds: 2);
 
   @override
-  Stream<GameAnalysis> build(String gameId) async* {
+  Stream<GameAnalysis> build(String gameId, int round) async* {
     final repository = ref.watch(analysisRepositoryProvider(gameId));
     var disposed = false;
 
     ref.onDispose(() => disposed = true);
 
     while (!disposed) {
-      final analysis = await repository.getAnalysis(gameId);
+      final analysis = await repository.getAnalysis(gameId, round);
 
       yield analysis;
 

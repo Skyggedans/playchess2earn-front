@@ -9,9 +9,9 @@ class AnalysisRepositoryImpl implements AnalysisRepository {
   final AnalysisRemoteDataSource _remoteDataSource;
 
   @override
-  Future<GameAnalysis> getAnalysis(String gameId) async {
+  Future<GameAnalysis> getAnalysis(String gameId, int round) async {
     return gameAnalysisModelToGameAnalysis(
-      await _remoteDataSource.getAnalysis(gameId),
+      await _remoteDataSource.getAnalysis(gameId, round),
     );
   }
 }

@@ -8,7 +8,11 @@ class AnalysisRemoteDataSource {
   final AnalysisApi _api;
   final CancelToken? _cancelToken;
 
-  Future<GameAnalysisModel> getAnalysis(String gameId) {
-    return _api.getAnalysis(gameId: gameId, cancelToken: _cancelToken);
+  Future<GameAnalysisModel> getAnalysis(String gameId, int round) {
+    return _api.getAnalysis(
+      gameId: gameId,
+      round: round,
+      cancelToken: _cancelToken,
+    );
   }
 }

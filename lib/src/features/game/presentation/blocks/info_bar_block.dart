@@ -17,6 +17,7 @@ import 'package:playchess2earn/src/features/game/presentation/extensions/game_en
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_rating_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/round_history_anchor.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -244,7 +245,11 @@ class _CompactBar extends HookWidget {
                     ),
                   ),
                 ),
-                _ScoreChip(gameState: _gameState),
+                _ScoreChip(
+                  gameId: _gameId,
+                  gameState: _gameState,
+                  isFinished: _phase == .finished,
+                ),
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerRight,
@@ -523,24 +528,35 @@ class _HideButton extends StatelessWidget {
 /// The bare round-score chip used in the compact captures row — no rated/casual
 /// icon, just the score.
 class _ScoreChip extends StatelessWidget {
-  const _ScoreChip({required this.gameState});
+  const _ScoreChip({
+    required this.gameId,
+    required this.gameState,
+    required this.isFinished,
+  });
 
+  final String gameId;
   final GameState gameState;
+  final bool isFinished;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        border: Border.all(color: Palette.lineStrong),
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Text(
-        '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
-        style: AppText.label.copyWith(
-          fontSize: 11.5,
-          letterSpacing: 0,
-          fontFeatures: const [FontFeature.tabularFigures()],
+    return RoundHistoryAnchor(
+      gameId: gameId,
+      gameState: gameState,
+      enabled: isFinished,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          border: Border.all(color: Palette.lineStrong),
+          borderRadius: BorderRadius.circular(7),
+        ),
+        child: Text(
+          '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
+          style: AppText.label.copyWith(
+            fontSize: 11.5,
+            letterSpacing: 0,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
       ),
     );
@@ -657,7 +673,11 @@ class _PlayersZone extends StatelessWidget {
                 isCompact: _isCompact,
               ),
             ),
-            _CenterBadge(gameState: _gameState),
+            _CenterBadge(
+              gameId: _gameId,
+              gameState: _gameState,
+              isFinished: _phase == .finished,
+            ),
             Expanded(
               child: _PlayerSide(
                 gameId: _gameId,
@@ -1190,9 +1210,15 @@ class _WaitingCard extends StatelessWidget {
 }
 
 class _CenterBadge extends StatelessWidget {
-  const _CenterBadge({required this.gameState});
+  const _CenterBadge({
+    required this.gameId,
+    required this.gameState,
+    required this.isFinished,
+  });
 
+  final String gameId;
   final GameState gameState;
+  final bool isFinished;
 
   @override
   Widget build(BuildContext context) {
@@ -1216,18 +1242,23 @@ class _CenterBadge extends StatelessWidget {
             color: Palette.yellow,
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            border: Border.all(color: Palette.lineStrong),
-            borderRadius: BorderRadius.circular(7),
-          ),
-          child: Text(
-            '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
-            style: AppText.label.copyWith(
-              fontSize: 11.5,
-              letterSpacing: 0,
-              fontFeatures: const [FontFeature.tabularFigures()],
+        RoundHistoryAnchor(
+          gameId: gameId,
+          gameState: gameState,
+          enabled: isFinished,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              border: Border.all(color: Palette.lineStrong),
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: Text(
+              '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
+              style: AppText.label.copyWith(
+                fontSize: 11.5,
+                letterSpacing: 0,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),

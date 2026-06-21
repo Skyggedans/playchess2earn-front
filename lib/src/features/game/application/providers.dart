@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/game/application/chess/map_bishop_hi
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
+import 'package:playchess2earn/src/features/game/data/api/game_rounds_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/spectators_api.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
@@ -20,6 +21,7 @@ import 'package:playchess2earn/src/features/game/data/datasources/spectators_rem
 import 'package:playchess2earn/src/features/game/data/repositories/game_command_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/spectators_repository_impl.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/game_round_mapper.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
@@ -248,6 +250,41 @@ class ResultPopupDismissed extends _$ResultPopupDismissed {
   }
 
   void dismiss() => state = true;
+}
+
+/// The rounds of a finished game (rematch series) — result per round for the
+/// history dropdown and each round's final position for the analysis board's
+/// fallback while its deeper pass is still running.
+@riverpod
+Future<List<GameRound>> gameRounds(Ref ref, String gameId) async {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
+  final api = GameRoundsApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl);
+  final rounds = await api.getRounds(gameId: gameId, cancelToken: cancelToken);
+
+  return rounds.map(gameRoundModelToGameRound).toList();
+}
+
+/// Which round + ply the post-game analysis is showing. `round`/`ply` are null
+/// until chosen — consumers resolve them to the current round and the last ply.
+/// Selecting a round resets the ply to that round's end.
+class AnalysisCursorState {
+  const AnalysisCursorState({this.round, this.ply});
+
+  final int? round;
+  final int? ply;
+}
+
+@riverpod
+class AnalysisCursor extends _$AnalysisCursor {
+  @override
+  AnalysisCursorState build(String gameId) => const AnalysisCursorState();
+
+  void selectRound(int round) => state = AnalysisCursorState(round: round);
+
+  void go(int ply) => state = AnalysisCursorState(round: state.round, ply: ply);
 }
 
 @riverpod
