@@ -31,11 +31,9 @@
     "ultraBullet": "Ultra Bullet"
   },
   "gameStats": {
-    "bet": "Bet",
-    "bets": "Bets on this game",
     "playingNow": "Rated, playing now",
     "requirements": "Requirements",
-    "viewers": "Viewers"
+    "spectators": "Spectators"
   },
   "gameVariant": {
     "antiChess": "Antichess",
@@ -49,8 +47,6 @@
     "threeCheck": "Three-check"
   },
   "infoBar": {
-    "betPool": "Bet pool $",
-    "betsPlaced": "Bets placed",
     "black": "Black",
     "cancel": "Cancel",
     "casual": "Casual",
@@ -67,7 +63,7 @@
     "resignConfirmYes": "Yes, resign",
     "timeControl": "{minutes} min+{seconds} sec",
     "toMove": "to move",
-    "viewers": "Viewers",
+    "spectators": "Spectators",
     "waiting": "waiting to start",
     "waitingForOpponent": "Waiting for opponent…",
     "white": "White",

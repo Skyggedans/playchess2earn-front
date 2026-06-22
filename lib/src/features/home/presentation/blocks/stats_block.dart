@@ -16,8 +16,6 @@ typedef _Stats = ({
   int ratingD,
   int rating,
   int biggest,
-  int betsWon,
-  int betsTotal,
   List<(String, double)> chart,
 });
 
@@ -33,8 +31,6 @@ const Map<String, _Stats> _statsByPeriod = {
     ratingD: 11,
     rating: 1263,
     biggest: 25,
-    betsWon: 2,
-    betsTotal: 3,
     chart: [
       ('09', 5),
       ('11', -10),
@@ -55,8 +51,6 @@ const Map<String, _Stats> _statsByPeriod = {
     ratingD: 38,
     rating: 1263,
     biggest: 50,
-    betsWon: 7,
-    betsTotal: 9,
     chart: [
       ('Mon', 22),
       ('Tue', -14),
@@ -78,8 +72,6 @@ const Map<String, _Stats> _statsByPeriod = {
     ratingD: 74,
     rating: 1263,
     biggest: 100,
-    betsWon: 24,
-    betsTotal: 33,
     chart: [('W1', 86), ('W2', -32), ('W3', 168), ('W4', 290)],
   ),
 };
@@ -451,7 +443,7 @@ class _Tiles extends StatelessWidget {
           style: _valStyle.copyWith(color: Palette.yellow),
         ),
         footer: Text(
-          l10n.home.stats.betsWon(won: _stats.betsWon, total: _stats.betsTotal),
+          l10n.home.stats.gamesWon(won: _stats.w, total: _stats.games),
           style: _subStyle,
         ),
       ),

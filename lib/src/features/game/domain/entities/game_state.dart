@@ -26,8 +26,6 @@ abstract class GameState with _$GameState {
     @Default(Duration.zero) Duration time,
     @Default(Duration.zero) Duration timeIncrement,
     @Default([]) List<Move> moves,
-    @Default(0) int viewers,
-    @Default(0) int bets,
     @Default(0) int halfMoves,
     @Default(1) int fullMoves,
     @Default(0) int whitePlayerScore,

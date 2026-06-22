@@ -5,7 +5,6 @@ class MergeGameStateUpdateUseCase {
 
   GameState call({required GameState previous, required GameState incoming}) {
     var merged = previous.copyWith(
-      bets: incoming.bets,
       currentSide: incoming.currentSide,
       halfMoves: incoming.halfMoves,
       fullMoves: incoming.fullMoves,
@@ -16,7 +15,6 @@ class MergeGameStateUpdateUseCase {
       rematchOffered: incoming.rematchOffered,
       status: incoming.status,
       currentRoundNumber: incoming.currentRoundNumber,
-      viewers: incoming.viewers,
       winnerSide: incoming.winnerSide,
     );
 

@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'spectator.freezed.dart';
 
-/// One authenticated viewer currently watching a game live.
+/// One authenticated spectator currently watching a game live.
 @Freezed(toJson: false, fromJson: false)
 abstract class Spectator with _$Spectator {
   const factory Spectator({

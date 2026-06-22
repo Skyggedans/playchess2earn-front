@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
@@ -113,7 +112,7 @@ class _Bar extends StatelessWidget {
                       isCompact: false,
                     ),
                   ),
-                  _StatsZone(gameState: _gameState),
+                  _StatsZone(gameId: _gameId),
                 ],
               ),
             ),
@@ -1511,35 +1510,21 @@ class _AmberButton extends StatelessWidget {
 // Zone 3 — audience stats
 // ---------------------------------------------------------------------------
 
-class _StatsZone extends StatelessWidget {
-  const _StatsZone({required this._gameState});
+class _StatsZone extends ConsumerWidget {
+  const _StatsZone({required this._gameId});
 
-  final GameState _gameState;
+  final String _gameId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game.infoBar;
+    final spectatorCount =
+        ref.watch(spectatorsFeedProvider(_gameId)).value?.length ?? 0;
 
-    return Row(
-      mainAxisSize: .min,
-      spacing: 26,
-      children: [
-        _Stat(
-          value: formatMoneyNoTrailingZeroes(_gameState.lobbyGame!.bet),
-          label: l10n.betPool,
-          leading: const Coin(size: 15),
-        ),
-        _Stat(
-          value: _gameState.viewers.toString(),
-          label: l10n.viewers,
-          leading: const Icon(Icons.group, size: 15, color: Palette.yellow),
-        ),
-        _Stat(
-          value: _gameState.bets.toString(),
-          label: l10n.betsPlaced,
-          leading: const Icon(Icons.person, size: 15, color: Palette.yellow),
-        ),
-      ],
+    return _Stat(
+      value: spectatorCount.toString(),
+      label: l10n.spectators,
+      leading: const Icon(Icons.group, size: 15, color: Palette.yellow),
     );
   }
 }

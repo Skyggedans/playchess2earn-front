@@ -5,7 +5,7 @@ import 'package:playchess2earn/src/features/game/data/models/spectator.dart';
 class SpectatorsRealtimeDataSource {
   SpectatorsRealtimeDataSource(this._channel);
 
-  /// Subscribing to the spectators topic both registers this viewer's presence
+  /// Subscribing to the spectators topic both registers this spectator's presence
   /// on the backend and streams the live list back.
   final StompClientChannel _channel;
 

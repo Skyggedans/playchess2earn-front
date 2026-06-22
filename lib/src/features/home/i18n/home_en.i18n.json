@@ -13,8 +13,8 @@
     "fairDesc": "Optional webcam + screen capture. Cheats are caught and funds returned.",
     "payoutsTitle": "Instant payouts",
     "payoutsDesc": "Win and your balance updates immediately. Cash out USDT/USDC anytime.",
-    "watchTitle": "Watch & bet",
-    "watchDesc": "Spectate live money games and bet on who converts the advantage."
+    "watchTitle": "Watch live",
+    "watchDesc": "Spectate live money games and see who converts the advantage."
   },
   "mission": {
     "eyebrow": "Our mission",
@@ -64,14 +64,13 @@
     "gamesPlayed": "Games played",
     "rating": "Rating",
     "biggestWin": "Biggest win",
-    "betsWon": "Bets won {won}/{total}"
+    "gamesWon": "Games won {won}/{total}"
   },
   "live": {
     "heading": "Live now",
-    "watch": "Live",
-    "placedBets": "{count} placed bets",
+    "liveBadge": "Live",
+    "watch": "Watch",
     "win": "Win",
-    "placeBet": "Place bet",
     "inProgress": "{count} money games in progress",
     "empty": "No live games right now — check back in a moment.",
     "loadError": "Couldn’t load live games."

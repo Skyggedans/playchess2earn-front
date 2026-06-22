@@ -10,7 +10,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 
 /// The "Spectators" panel — who is watching the game live, mirroring the
 /// improved-game mockup: a header with the live count, a short note, then the
-/// ranked list of viewers with their ratings and a "live" badge.
+/// ranked list of spectators with their ratings and a "live" badge.
 class SpectatorsBlock extends ConsumerWidget {
   const SpectatorsBlock({super.key, required this._gameId});
 

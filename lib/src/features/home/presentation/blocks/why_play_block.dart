@@ -29,7 +29,7 @@ class WhyPlayBlock extends StatelessWidget {
         desc: l10n.home.why.payoutsDesc,
       ),
       (
-        icon: Icons.bolt,
+        icon: Icons.visibility_outlined,
         title: l10n.home.why.watchTitle,
         desc: l10n.home.why.watchDesc,
       ),

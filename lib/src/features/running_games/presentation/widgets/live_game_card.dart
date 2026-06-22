@@ -79,7 +79,7 @@ class LiveGameCard extends ConsumerWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '${context.t.home.live.watch} →',
+                  '${context.t.home.live.liveBadge} →',
                   style: AppText.captionStrong.copyWith(color: Palette.yellow),
                 ),
               ],
@@ -110,20 +110,6 @@ class LiveGameCard extends ConsumerWidget {
             const SizedBox(height: 11),
             Row(
               children: [
-                Icon(Icons.person_outline, size: 13, color: Palette.inkDim),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    context.t.home.live.placedBets(count: state.bets),
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.captionMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 11),
-            Row(
-              children: [
                 Coin(size: 14),
                 const SizedBox(width: 6),
                 Text('${context.t.home.live.win} ', style: AppText.caption),
@@ -144,9 +130,9 @@ class LiveGameCard extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: .min,
                     children: [
-                      Icon(Icons.bolt, size: 13),
+                      Icon(Icons.visibility_outlined, size: 13),
                       const SizedBox(width: 6),
-                      Text(context.t.home.live.placeBet),
+                      Text(context.t.home.live.watch),
                     ],
                   ),
                 ),
