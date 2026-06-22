@@ -20,8 +20,10 @@ class AnalysisResultInfo {
 
   final String? whiteNickname;
   final String? blackNickname;
-  final int whiteScore;
-  final int blackScore;
+
+  /// Display labels for the centre score (e.g. `1`/`0`, or `½`/`½` for a draw).
+  final String whiteScore;
+  final String blackScore;
   final AnalysisOutcome outcome;
 
   /// Localized "White/Black is victorious" / "Draw" line.

@@ -17,6 +17,8 @@ abstract class GameRoundModel with _$GameRoundModel {
     String? fen,
   }) = _GameRoundModel;
 
+  // status / winnerSide are the backend GameStatus / GameSide enum names.
+
   factory GameRoundModel.fromJson(Map<String, dynamic> json) =>
       _$GameRoundModelFromJson(json);
 }
