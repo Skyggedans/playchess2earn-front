@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +30,22 @@ void main() async {
   runApp(
     ProviderScope(
       observers: [AppObserver()],
+      // Deterministic client errors (4xx) won't change on a repeat — retrying
+      // them just masks the failure as a perpetual loading state (e.g. a game
+      // opened with a non-existent id 404s, and the default backoff would spin
+      // for ~10 attempts before settling). Skip retry for those so the error
+      // surfaces at once; everything else keeps the default exponential backoff.
+      retry: (retryCount, error) {
+        if (error is DioException) {
+          final status = error.response?.statusCode;
+
+          if (status != null && status >= 400 && status < 500) {
+            return null;
+          }
+        }
+
+        return ProviderContainer.defaultRetry(retryCount, error);
+      },
       overrides: [
         // Wire the neutral session contract to the auth feature's implementation.
         // This is the only place auth and shared/infrastructure meet.

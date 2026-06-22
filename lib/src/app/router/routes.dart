@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/app/router/pages/pages.dart';
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
 part 'routes.g.dart';
@@ -17,6 +18,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<SignInRoute>(path: '/signin'),
     TypedGoRoute<SignUpRoute>(path: '/signup'),
     TypedGoRoute<AddFundsRoute>(path: '/add-funds'),
+    // Declared before the catch-all `/:id` so the literal segment wins the
+    // match and `/404` resolves to the not-found page rather than a game lookup.
+    TypedGoRoute<NotFoundRoute>(path: '/404'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<UserProfileRoute>(path: '/@/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
@@ -57,6 +61,18 @@ class UserProfileRoute extends GoRouteData with $UserProfileRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const Center(child: Text('Here will be the user profile page soon'));
+  }
+}
+
+class NotFoundRoute extends GoRouteData with $NotFoundRoute {
+  const NotFoundRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const NotFoundPage();
   }
 }
 
