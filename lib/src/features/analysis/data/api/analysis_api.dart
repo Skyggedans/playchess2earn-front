@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/analysis/data/models/game_analysis_model.dart';
+import 'package:playchess2earn/src/features/analysis/data/models/game_narrative_model.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'analysis_api.g.dart';
@@ -12,6 +13,14 @@ abstract class AnalysisApi {
   Future<GameAnalysisModel> getAnalysis({
     @Path() required String gameId,
     @Query('round') int? round,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/game/{gameId}/narrative')
+  Future<GameNarrativeModel> getNarrative({
+    @Path() required String gameId,
+    @Query('round') int? round,
+    @Query('lang') String? lang,
     @CancelRequest() CancelToken? cancelToken,
   });
 }

@@ -15,6 +15,11 @@
   "unavailable": "Analysis unavailable",
   "unavailableSubtitle": "We couldn't analyze this game.",
   "bestWas": "{move} was best.",
+  "aiAnalysisTooltip": "AI game recap",
+  "aiAnalysisTitle": "AI game recap",
+  "aiAnalysisLoading": "Writing the recap…",
+  "aiAnalysisError": "Couldn't generate the recap. Please try again later.",
+  "aiAnalysisClose": "Close",
   "quality": {
     "inaccuracy": "Inaccuracy",
     "mistake": "Mistake",

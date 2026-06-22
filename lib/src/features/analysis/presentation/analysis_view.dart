@@ -53,7 +53,12 @@ class AnalysisView extends ConsumerWidget {
     }
 
     return [
-      AdvantageGraph(moves: analysis.moves, navigation: navigation),
+      AdvantageGraph(
+        gameId: gameId,
+        round: round,
+        moves: analysis.moves,
+        navigation: navigation,
+      ),
       AnalysisMoves(analysis: analysis, navigation: navigation),
       AccuracyTable(
         result: result,

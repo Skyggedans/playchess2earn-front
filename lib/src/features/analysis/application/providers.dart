@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/features/analysis/data/api/analysis_api.dart'
 import 'package:playchess2earn/src/features/analysis/data/datasources/analysis_remote_datasource.dart';
 import 'package:playchess2earn/src/features/analysis/data/repositories/analysis_repository_impl.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/game_narrative.dart';
 import 'package:playchess2earn/src/features/analysis/domain/repositories/analysis_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -51,4 +52,20 @@ class GameAnalysisFeed extends _$GameAnalysisFeed {
       await Future<void>.delayed(_pollInterval);
     }
   }
+}
+
+/// AI narrative recap for a finished round, fetched on demand when the user
+/// opens the recap dialog. The server generates it once (slow — Gemini) and
+/// caches it, so subsequent opens resolve immediately. [lang] is the ISO
+/// language code the recap should be written in.
+@riverpod
+Future<GameNarrative> gameNarrative(
+  Ref ref,
+  String gameId,
+  int round,
+  String lang,
+) {
+  final repository = ref.watch(analysisRepositoryProvider(gameId));
+
+  return repository.getNarrative(gameId, round, lang);
 }
