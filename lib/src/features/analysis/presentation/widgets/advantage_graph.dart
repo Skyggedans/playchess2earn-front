@@ -8,7 +8,8 @@ import 'package:playchess2earn/src/features/analysis/presentation/analysis_input
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_card.dart';
 
 /// The centipawn advantage curve over the game (white above the line, black
-/// below), with a cursor at the current ply; tapping seeks the board.
+/// below), with a cursor at the current ply; tap or drag (mouse/finger) along
+/// the graph to scrub — the board and everything else follow the cursor.
 class AdvantageGraph extends StatelessWidget {
   const AdvantageGraph({
     super.key,
@@ -45,22 +46,29 @@ class AdvantageGraph extends StatelessWidget {
           SizedBox(
             height: 96,
             child: LayoutBuilder(
-              builder: (context, constraints) => GestureDetector(
-                onTapDown: (details) => navigation.onSeek(
-                  _plyFromX(
-                    details.localPosition.dx,
-                    constraints.maxWidth,
-                    moves.length,
+              builder: (context, constraints) {
+                void scrubTo(double dx) => navigation.onSeek(
+                  _plyFromX(dx, constraints.maxWidth, moves.length),
+                );
+
+                // Horizontal drag (not pan) so the surrounding column can still
+                // scroll vertically; tap keeps the single-point seek.
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (details) => scrubTo(details.localPosition.dx),
+                  onHorizontalDragStart: (details) =>
+                      scrubTo(details.localPosition.dx),
+                  onHorizontalDragUpdate: (details) =>
+                      scrubTo(details.localPosition.dx),
+                  child: CustomPaint(
+                    size: Size(constraints.maxWidth, 96),
+                    painter: _AdvantageGraphPainter(
+                      moves: moves,
+                      currentPly: navigation.currentPly,
+                    ),
                   ),
-                ),
-                child: CustomPaint(
-                  size: Size(constraints.maxWidth, 96),
-                  painter: _AdvantageGraphPainter(
-                    moves: moves,
-                    currentPly: navigation.currentPly,
-                  ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ],
