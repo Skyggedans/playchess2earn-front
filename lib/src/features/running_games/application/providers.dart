@@ -15,7 +15,7 @@ part 'providers.g.dart';
 RunningGamesRepository runningGamesRepository(Ref ref) {
   return RunningGamesRepositoryImpl(
     dataSourceFor: (userId) => RunningGamesRealtimeDataSource(
-      ref.watch(authorizedStompChannelProvider('/user/$userId/running')),
+      ref.watch(authorizedStompChannelProvider('/topic/user/$userId/running')),
     ),
     // The live topics are public — no token, anonymous-friendly.
     liveDataSource: () => RunningGamesRealtimeDataSource(

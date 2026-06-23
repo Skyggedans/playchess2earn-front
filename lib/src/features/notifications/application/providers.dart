@@ -28,7 +28,7 @@ NotificationsRepository notificationsRepository(Ref ref) {
       cancelToken: cancelToken,
     ),
     realtimeDataSource: (userId) => NotificationsRealtimeDataSource(
-      ref.watch(authorizedStompChannelProvider('/user/$userId/notifications')),
+      ref.watch(authorizedStompChannelProvider('/topic/user/$userId/notifications')),
     ),
   );
 }
