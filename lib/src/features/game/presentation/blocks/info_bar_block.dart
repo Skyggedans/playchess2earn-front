@@ -20,6 +20,7 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/round_hist
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 enum _Phase { waiting, live, finished }
 
@@ -40,11 +41,7 @@ bool _canJoinRecordingRoom(GameStatus? status) {
 
 _Phase _phaseOf(GameState gameState) => switch (gameState.status) {
   .waitingForOpponent => .waiting,
-  .aborted ||
-  .drawn ||
-  .finished ||
-  .timedOut ||
-  .resigned => .finished,
+  .aborted || .drawn || .finished || .timedOut || .resigned => .finished,
   _ => .live,
 };
 
@@ -414,11 +411,18 @@ class _CompactPlayer extends StatelessWidget {
                   if (active) const PulsingDot(color: Palette.yellow, size: 6),
                   _SideSwatch(side: _side),
                   Flexible(
-                    child: Text(
-                      player.nickname,
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                      style: AppText.captionStrong,
+                    child: GestureDetector(
+                      onTap: () => openUserProfile(context, player.nickname),
+                      behavior: .opaque,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: Text(
+                          player.nickname,
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                          style: AppText.captionStrong,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -927,10 +931,17 @@ class _PlayerSide extends StatelessWidget {
                     spacing: 6,
                     children: [
                       _SideSwatch(side: _side),
-                      Text(
-                        _player.nickname,
-                        maxLines: 1,
-                        style: AppText.captionStrong,
+                      GestureDetector(
+                        onTap: () => openUserProfile(context, _player.nickname),
+                        behavior: .opaque,
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: Text(
+                            _player.nickname,
+                            maxLines: 1,
+                            style: AppText.captionStrong,
+                          ),
+                        ),
                       ),
                       _RatingChip(rating: _player.rating ?? 1500),
                     ],
@@ -1316,19 +1327,20 @@ class _Controls extends HookConsumerWidget {
                 }
               },
             ),
-            .live => isConfirmingResign.value
-                ? _ResignConfirm(
-                    onConfirm: () {
-                      isConfirmingResign.value = false;
-                      controller.resign();
-                    },
-                    onCancel: () => isConfirmingResign.value = false,
-                  )
-                : _DangerButton(
-                    icon: Icons.flag,
-                    label: l10n.resign,
-                    onPressed: () => isConfirmingResign.value = true,
-                  ),
+            .live =>
+              isConfirmingResign.value
+                  ? _ResignConfirm(
+                      onConfirm: () {
+                        isConfirmingResign.value = false;
+                        controller.resign();
+                      },
+                      onCancel: () => isConfirmingResign.value = false,
+                    )
+                  : _DangerButton(
+                      icon: Icons.flag,
+                      label: l10n.resign,
+                      onPressed: () => isConfirmingResign.value = true,
+                    ),
           },
           if (_phase == .live && !isConfirmingResign.value)
             PopupMenuButton<_MenuAction>(

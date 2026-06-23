@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/integration/pages.dart';
 
 part 'routes.g.dart';
 
@@ -21,8 +22,12 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // Declared before the catch-all `/:id` so the literal segment wins the
     // match and `/404` resolves to the not-found page rather than a game lookup.
     TypedGoRoute<NotFoundRoute>(path: '/404'),
+    // Profile routes, also before `/:id`: `/@me` for the signed-in user and
+    // `/@<nickname>` for anyone else. `/@me` precedes the param route so the
+    // literal wins.
+    TypedGoRoute<MyProfileRoute>(path: '/@me'),
+    TypedGoRoute<UserProfileRoute>(path: '/@:nickname'),
     TypedGoRoute<GameRoute>(path: '/:id'),
-    TypedGoRoute<UserProfileRoute>(path: '/@/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
   ],
@@ -50,17 +55,29 @@ class HomeRoute extends GoRouteData with $HomeRoute {
   }
 }
 
-class UserProfileRoute extends GoRouteData with $UserProfileRoute {
-  const UserProfileRoute(this.id);
+class MyProfileRoute extends GoRouteData with $MyProfileRoute {
+  const MyProfileRoute();
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
-  final String id;
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const ProfilePage(nickname: null);
+  }
+}
+
+class UserProfileRoute extends GoRouteData with $UserProfileRoute {
+  const UserProfileRoute(this.nickname);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String nickname;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const Center(child: Text('Here will be the user profile page soon'));
+    return ProfilePage(nickname: nickname);
   }
 }
 

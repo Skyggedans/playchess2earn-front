@@ -1,0 +1,1010 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_game_view.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
+
+const int _pageSize = 8;
+
+const List<String> _modeFilters = [
+  'All',
+  'Ultrabullet',
+  'Bullet',
+  'Blitz',
+  'Rapid',
+  'Classic',
+  'Crazyhouse',
+  'Chess960',
+  'King of the Hill',
+  'Three-check',
+  'Antichess',
+  'Atomic',
+  'Horde',
+  'Racing Kings',
+];
+
+/// How the games list is currently sorted.
+enum _Sort { date, opponent, result, money, kind }
+
+/// The Games tab. Loads the profile user's real game history (when [userId] is
+/// known), falling back to demo data otherwise, then renders [_GamesView].
+class GamesTab extends ConsumerWidget {
+  const GamesTab({super.key, required this.user, required this.userId});
+
+  final ProfileUser user;
+  final int? userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = userId;
+
+    if (id == null) {
+      return _GamesView(user: user, games: fullGames);
+    }
+
+    return ref
+        .watch(profileGamesProvider(id))
+        .when(
+          data: (games) => _GamesView(
+            user: user,
+            games: games.map(recentGameFromProfile).toList(),
+          ),
+          loading: () => const _GamesPlaceholder(child: _Loading()),
+          error: (_, _) => const _GamesPlaceholder(
+            child: Text(
+              "Couldn't load games. Pull to retry.",
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Palette.inkDim,
+              ),
+            ),
+          ),
+        );
+  }
+}
+
+/// A card-height placeholder for the Games tab while loading or on error.
+class _GamesPlaceholder extends StatelessWidget {
+  const _GamesPlaceholder({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return PfCard(
+      title: 'Game history',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Center(child: child),
+      ),
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 26,
+      height: 26,
+      child: CircularProgressIndicator(strokeWidth: 2.4, color: Palette.yellow),
+    );
+  }
+}
+
+/// The Games tab body: mode-icon tabs, a count-stat filter row, a sortable
+/// header, two-player rows and pagination. Tapping a row opens the game.
+class _GamesView extends HookWidget {
+  const _GamesView({required this.user, required this.games});
+
+  final ProfileUser user;
+  final List<RecentGame> games;
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = useState('All');
+    final stat = useState('games');
+    final page = useState(1);
+    final query = useState('');
+    final isSearchOpen = useState(false);
+    final sort = useState(_Sort.date);
+    final isAscending = useState(false);
+
+    final order = {for (var i = 0; i < games.length; i++) games[i].id: i};
+
+    final byMode = games
+        .where((g) => mode.value == 'All' || g.mode == mode.value)
+        .toList();
+
+    var list = byMode.where((g) => _matchesStat(g, stat.value)).where((g) {
+      final q = query.value.trim().toLowerCase();
+
+      return q.isEmpty || g.opponent.toLowerCase().contains(q);
+    }).toList();
+
+    list = _sorted(list, sort.value, isAscending.value, order);
+
+    final pages = (list.length / _pageSize).ceil().clamp(1, 999);
+    final current = page.value.clamp(1, pages);
+    final slice = list.skip((current - 1) * _pageSize).take(_pageSize).toList();
+
+    void resetPage() => page.value = 1;
+
+    void onSort(_Sort s) {
+      if (sort.value == s) {
+        isAscending.value = !isAscending.value;
+      } else {
+        sort.value = s;
+        isAscending.value = false;
+      }
+
+      resetPage();
+    }
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        PfCard(
+          isPadded: false,
+          title: 'Game history',
+          action: PfCardLink(label: '⬇ Download PGN', onTap: () {}),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              _ModeTabs(
+                selected: mode.value,
+                isSearchOpen: isSearchOpen.value,
+                onSelect: (m) {
+                  mode.value = m;
+                  resetPage();
+                },
+                onToggleSearch: () {
+                  isSearchOpen.value = !isSearchOpen.value;
+                  query.value = '';
+                  resetPage();
+                },
+              ),
+              if (isSearchOpen.value)
+                _SearchField(
+                  onChanged: (v) {
+                    query.value = v;
+                    resetPage();
+                  },
+                ),
+              _StatFilters(
+                games: byMode,
+                selected: stat.value,
+                onSelect: (s) {
+                  stat.value = s;
+                  resetPage();
+                },
+              ),
+              _Header(
+                sort: sort.value,
+                isAscending: isAscending.value,
+                onSort: onSort,
+              ),
+              if (slice.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 28),
+                  child: Text(
+                    'No games match these filters',
+                    textAlign: .center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: Palette.inkDim,
+                    ),
+                  ),
+                )
+              else
+                for (var i = 0; i < slice.length; i++)
+                  _GameRow(
+                    game: slice[i],
+                    me: user.name,
+                    myRating: user.rating,
+                    isStriped: i.isOdd,
+                  ),
+              _Pager(
+                current: current,
+                pages: pages,
+                onSelect: (p) => page.value = p,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        const _Footnote(),
+      ],
+    );
+  }
+
+  static bool _matchesStat(RecentGame g, String stat) => switch (stat) {
+    'games' => true,
+    'wins' => g.result == .win,
+    'losses' => g.result == .loss,
+    'draws' => g.result == .draw,
+    'bookmarks' => g.isBookmarked,
+    'casual' => g.kind == .casual,
+    'rated' => g.kind == .rated,
+    'tournament' => g.kind == .tournament,
+    _ => true,
+  };
+
+  static List<RecentGame> _sorted(
+    List<RecentGame> games,
+    _Sort sort,
+    bool isAscending,
+    Map<String, int> order,
+  ) {
+    int rank(RecentGame g) => switch (sort) {
+      // The source list is newest-first, so a lower original index is newer.
+      _Sort.date => -(order[g.id] ?? 0),
+      _Sort.opponent => g.opponentRating,
+      _Sort.result => switch (g.result) {
+        .win => 2,
+        .draw => 1,
+        .loss => 0,
+      },
+      _Sort.money => (g.money * 100).round(),
+      _Sort.kind => switch (g.kind) {
+        .tournament => 2,
+        .rated => 1,
+        .casual => 0,
+      },
+    };
+
+    final sorted = [...games]
+      ..sort((a, b) => rank(a).compareTo(rank(b)) * (isAscending ? 1 : -1));
+
+    return sorted;
+  }
+}
+
+class _ModeTabs extends StatelessWidget {
+  const _ModeTabs({
+    required this.selected,
+    required this.isSearchOpen,
+    required this.onSelect,
+    required this.onToggleSearch,
+  });
+
+  final String selected;
+  final bool isSearchOpen;
+  final ValueChanged<String> onSelect;
+  final VoidCallback onToggleSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: .horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            for (final m in _modeFilters)
+              _ModeTab(
+                mode: m,
+                isSelected: m == selected,
+                onTap: () => onSelect(m),
+              ),
+            const SizedBox(width: 12),
+            _IconTab(
+              icon: Icons.search,
+              isSelected: isSearchOpen,
+              onTap: onToggleSearch,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ModeTab extends StatelessWidget {
+  const _ModeTab({
+    required this.mode,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String mode;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isSelected ? Palette.yellow : Palette.inkFaint;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: .opaque,
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 48),
+        padding: const EdgeInsets.fromLTRB(11, 13, 11, 11),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected ? Palette.yellow : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: mode == 'All'
+            ? Text(
+                'All',
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              )
+            : Icon(gameModeIcon(mode), size: 20, color: color),
+      ),
+    );
+  }
+}
+
+class _IconTab extends StatelessWidget {
+  const _IconTab({
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: .opaque,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(11, 13, 11, 11),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected ? Palette.yellow : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: Icon(
+          icon,
+          size: 18,
+          color: isSelected ? Palette.yellow : Palette.inkFaint,
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.onChanged});
+
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
+      child: TextField(
+        autofocus: true,
+        onChanged: onChanged,
+        style: const TextStyle(fontSize: 14, color: Palette.ink),
+        decoration: InputDecoration(
+          isDense: true,
+          filled: true,
+          fillColor: Palette.navy1,
+          hintText: 'Search by opponent…',
+          hintStyle: const TextStyle(color: Palette.inkFaint),
+          prefixIcon: const Icon(
+            Icons.search,
+            size: 18,
+            color: Palette.inkFaint,
+          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 11),
+          border: OutlineInputBorder(
+            borderRadius: AppRadii.brMd,
+            borderSide: const BorderSide(color: Palette.line),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: AppRadii.brMd,
+            borderSide: const BorderSide(color: Palette.line),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: AppRadii.brMd,
+            borderSide: const BorderSide(color: Palette.lineStrong),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatFilters extends StatelessWidget {
+  const _StatFilters({
+    required this.games,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<RecentGame> games;
+  final String selected;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    int count(bool Function(RecentGame) test) => games.where(test).length;
+
+    final stats = <(String, String, int)>[
+      ('games', 'Games', games.length),
+      ('wins', 'Wins', count((g) => g.result == .win)),
+      ('losses', 'Losses', count((g) => g.result == .loss)),
+      ('draws', 'Draws', count((g) => g.result == .draw)),
+      ('casual', 'Casual', count((g) => g.kind == .casual)),
+      ('rated', 'Rated', count((g) => g.kind == .rated)),
+      ('tournament', 'Tournament', count((g) => g.kind == .tournament)),
+      ('bookmarks', 'Bookmarks', count((g) => g.isBookmarked)),
+    ];
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Palette.navy1,
+        border: Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: .horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Row(
+          children: [
+            for (final s in stats)
+              _StatFilter(
+                label: s.$2,
+                count: s.$3,
+                isSelected: s.$1 == selected,
+                onTap: () => onSelect(s.$1),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatFilter extends StatelessWidget {
+  const _StatFilter({
+    required this.label,
+    required this.count,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final numberColor = isSelected ? Palette.yellow : Palette.inkDim;
+    final labelColor = isSelected ? Palette.yellowSoft : Palette.inkFaint;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: .opaque,
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 86),
+        padding: const EdgeInsets.fromLTRB(10, 13, 10, 11),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected ? Palette.yellow : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: numberColor,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: labelColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shared column layout between the sort header and the rows.
+class _Columns extends StatelessWidget {
+  const _Columns({
+    required this.width,
+    required this.icon,
+    required this.players,
+    required this.result,
+    required this.money,
+    required this.kind,
+    required this.date,
+  });
+
+  final double width;
+  final Widget icon;
+  final Widget players;
+  final Widget result;
+  final Widget money;
+  final Widget kind;
+  final Widget date;
+
+  @override
+  Widget build(BuildContext context) {
+    final showResult = width >= 560;
+    final showKind = width >= 780;
+    final showDate = width >= 920;
+
+    return Row(
+      children: [
+        SizedBox(width: 30, child: icon),
+        const SizedBox(width: 12),
+        Expanded(flex: 6, child: players),
+        if (showResult) ...[
+          const SizedBox(width: 12),
+          Expanded(flex: 4, child: result),
+        ],
+        const SizedBox(width: 12),
+        SizedBox(width: 72, child: money),
+        if (showKind) ...[
+          const SizedBox(width: 12),
+          Expanded(flex: 3, child: kind),
+        ],
+        if (showDate) ...[
+          const SizedBox(width: 12),
+          SizedBox(width: 96, child: date),
+        ],
+      ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.sort,
+    required this.isAscending,
+    required this.onSort,
+  });
+
+  final _Sort sort;
+  final bool isAscending;
+  final ValueChanged<_Sort> onSort;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: Palette.navy1,
+            border: Border(bottom: BorderSide(color: Palette.line)),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+          child: _Columns(
+            width: constraints.maxWidth,
+            icon: const SizedBox.shrink(),
+            players: _SortLabel(
+              label: 'Players',
+              field: _Sort.opponent,
+              active: sort,
+              isAscending: isAscending,
+              onTap: onSort,
+            ),
+            result: _SortLabel(
+              label: 'Result',
+              field: _Sort.result,
+              active: sort,
+              isAscending: isAscending,
+              onTap: onSort,
+            ),
+            money: _SortLabel(
+              label: 'Money',
+              field: _Sort.money,
+              active: sort,
+              isAscending: isAscending,
+              onTap: onSort,
+              align: .right,
+            ),
+            kind: _SortLabel(
+              label: 'Type',
+              field: _Sort.kind,
+              active: sort,
+              isAscending: isAscending,
+              onTap: onSort,
+            ),
+            date: _SortLabel(
+              label: 'Date',
+              field: _Sort.date,
+              active: sort,
+              isAscending: isAscending,
+              onTap: onSort,
+              align: .right,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SortLabel extends StatelessWidget {
+  const _SortLabel({
+    required this.label,
+    required this.field,
+    required this.active,
+    required this.isAscending,
+    required this.onTap,
+    this.align = .left,
+  });
+
+  final String label;
+  final _Sort field;
+  final _Sort active;
+  final bool isAscending;
+  final ValueChanged<_Sort> onTap;
+  final TextAlign align;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = field == active;
+    final color = isActive ? Palette.yellow : Palette.inkDim;
+    final arrow = !isActive ? '▲▼' : (isAscending ? '▲' : '▼');
+
+    return GestureDetector(
+      onTap: () => onTap(field),
+      behavior: .opaque,
+      child: Row(
+        mainAxisAlignment: align == .right ? .end : .start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: .5,
+              color: color,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            arrow,
+            style: TextStyle(fontSize: 8, color: color.withValues(alpha: .7)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GameRow extends StatelessWidget {
+  const _GameRow({
+    required this.game,
+    required this.me,
+    required this.myRating,
+    required this.isStriped,
+  });
+
+  final RecentGame game;
+  final String me;
+  final int myRating;
+  final bool isStriped;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return InkWell(
+          onTap: () => context.go('/${game.id}'),
+          child: Container(
+            color: isStriped ? const Color(0x59171F5B) : null,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+            child: _Columns(
+              width: constraints.maxWidth,
+              icon: Icon(gameModeIcon(game.mode), size: 24, color: Palette.ink),
+              players: GamePlayers(game: game, me: me, myRating: myRating),
+              result: GameResultText(game: game),
+              money: GameMoney(amount: game.money),
+              kind: _KindCell(game: game),
+              date: _DateCell(game: game),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _KindCell extends StatelessWidget {
+  const _KindCell({required this.game});
+
+  final RecentGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg, label) = switch (game.kind) {
+      .casual => (Palette.navy3, Palette.inkDim, 'casual'),
+      .rated => (Palette.blueFill16, Palette.blueBright, 'rated'),
+      .tournament => (Palette.yellowFill16, Palette.yellow, 'tournament'),
+    };
+
+    return Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: const BorderRadius.all(Radius.circular(999)),
+          ),
+          child: Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: .4,
+              color: fg,
+            ),
+          ),
+        ),
+        if (game.tournament != null) ...[
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              const Icon(
+                Icons.emoji_events_outlined,
+                size: 11,
+                color: Palette.inkDim,
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  game.tournament!,
+                  overflow: .ellipsis,
+                  style: const TextStyle(fontSize: 11.5, color: Palette.inkDim),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _DateCell extends StatelessWidget {
+  const _DateCell({required this.game});
+
+  final RecentGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .end,
+      mainAxisSize: .min,
+      children: [
+        Row(
+          mainAxisSize: .min,
+          children: [
+            if (game.isBookmarked) ...[
+              const Text(
+                '★',
+                style: TextStyle(fontSize: 11, color: Palette.yellow),
+              ),
+              const SizedBox(width: 4),
+            ],
+            Flexible(
+              child: Text(
+                game.date,
+                overflow: .ellipsis,
+                textAlign: .right,
+                style: const TextStyle(fontSize: 12, color: Palette.inkDim),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisSize: .min,
+          children: [
+            const Icon(Icons.schedule, size: 11, color: Palette.inkFaint),
+            const SizedBox(width: 4),
+            Text(
+              game.timeControl,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: Palette.inkFaint,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Pager extends StatelessWidget {
+  const _Pager({
+    required this.current,
+    required this.pages,
+    required this.onSelect,
+  });
+
+  final int current;
+  final int pages;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Palette.line)),
+      ),
+      child: Row(
+        mainAxisAlignment: .spaceBetween,
+        children: [
+          _Arrow(
+            icon: Icons.chevron_left,
+            isEnabled: current > 1,
+            onTap: () => onSelect(current - 1),
+          ),
+          Row(
+            mainAxisSize: .min,
+            children: [
+              for (var n = 1; n <= pages; n++)
+                _PageNumber(
+                  number: n,
+                  isSelected: n == current,
+                  onTap: () => onSelect(n),
+                ),
+            ],
+          ),
+          _Arrow(
+            icon: Icons.chevron_right,
+            isEnabled: current < pages,
+            onTap: () => onSelect(current + 1),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Arrow extends StatelessWidget {
+  const _Arrow({
+    required this.icon,
+    required this.isEnabled,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final bool isEnabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: isEnabled ? 1 : .3,
+      child: GestureDetector(
+        onTap: isEnabled ? onTap : null,
+        behavior: .opaque,
+        child: SizedBox(
+          width: 34,
+          height: 34,
+          child: Icon(icon, size: 20, color: Palette.inkDim),
+        ),
+      ),
+    );
+  }
+}
+
+class _PageNumber extends StatelessWidget {
+  const _PageNumber({
+    required this.number,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final int number;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: .opaque,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        width: 34,
+        height: 34,
+        alignment: .center,
+        decoration: BoxDecoration(
+          color: isSelected ? Palette.yellowFill16 : null,
+          borderRadius: AppRadii.brSm,
+        ),
+        child: Text(
+          '$number',
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w800,
+            color: isSelected ? Palette.yellow : Palette.inkDim,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Footnote extends StatelessWidget {
+  const _Footnote();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4),
+      child: Text.rich(
+        TextSpan(
+          style: TextStyle(fontSize: 13, height: 1.55, color: Palette.inkDim),
+          children: [
+            TextSpan(
+              text: 'Casual',
+              style: TextStyle(fontWeight: FontWeight.w800, color: Palette.ink),
+            ),
+            TextSpan(text: ' games carry no stake and no rating change. '),
+            TextSpan(
+              text: 'Rated',
+              style: TextStyle(fontWeight: FontWeight.w800, color: Palette.ink),
+            ),
+            TextSpan(text: ' games move rating and money. '),
+            TextSpan(
+              text: 'Tournament',
+              style: TextStyle(fontWeight: FontWeight.w800, color: Palette.ink),
+            ),
+            TextSpan(
+              text:
+                  ' games link to their event — prizes are paid from the '
+                  'tournament pool, so the per-game money column shows the '
+                  'entry round only.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

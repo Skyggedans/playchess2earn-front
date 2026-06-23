@@ -1,0 +1,510 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+
+/// The profile header: avatar (with presence dot), identity (name, title badge,
+/// reputation chip, activity line), the own/visitor action row, and the
+/// five-cell stats strip.
+class ProfileHeader extends HookWidget {
+  const ProfileHeader({
+    super.key,
+    required this.user,
+    required this.isOwn,
+    required this.onReputationTap,
+  });
+
+  final ProfileUser user;
+  final bool isOwn;
+  final VoidCallback onReputationTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final friendState = useState(_FriendState.none);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 34, bottom: 24),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Wrap(
+            spacing: 24,
+            runSpacing: 18,
+            crossAxisAlignment: WrapCrossAlignment.start,
+            children: [
+              _Avatar(isOnline: user.isOnline, name: user.name),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 240, maxWidth: 560),
+                child: _Identity(user: user, onReputationTap: onReputationTap),
+              ),
+              if (isOwn)
+                _OwnActions()
+              else
+                _VisitorActions(friendState: friendState),
+            ],
+          ),
+          const SizedBox(height: 22),
+          _StatsStrip(user: user),
+        ],
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.isOnline, required this.name});
+
+  final bool isOnline;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 100,
+      height: 100,
+      child: Stack(
+        clipBehavior: .none,
+        children: [
+          TileAvatar(name: name, size: 96),
+          if (isOnline)
+            Positioned(
+              right: -4,
+              bottom: -4,
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  color: Palette.green,
+                  shape: .circle,
+                  border: Border.all(color: Palette.navy1, width: 3),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Identity extends StatelessWidget {
+  const _Identity({required this.user, required this.onReputationTap});
+
+  final ProfileUser user;
+  final VoidCallback onReputationTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        Wrap(
+          spacing: 14,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              user.name,
+              style: AppText.display.copyWith(fontSize: 38, height: 1),
+            ),
+            if (user.title.isNotEmpty) TitleBadge(title: user.title),
+            ReputationChip(score: user.reputation, onTap: onReputationTap),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _MetaLine(
+          segments: [
+            user.active,
+            user.country,
+            if (user.member.isNotEmpty) 'Member since ${user.member}',
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The identity meta line — non-empty [segments] separated by faint dots.
+class _MetaLine extends StatelessWidget {
+  const _MetaLine({required this.segments});
+
+  final List<String> segments;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = segments.where((s) => s.isNotEmpty).toList();
+
+    return DefaultTextStyle.merge(
+      style: const TextStyle(fontSize: 14, color: Palette.inkDim),
+      child: Wrap(
+        spacing: 14,
+        runSpacing: 4,
+        children: [
+          for (var i = 0; i < shown.length; i++) ...[
+            if (i > 0)
+              const Text('·', style: TextStyle(color: Palette.inkFaint)),
+            Text(shown[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The small gold "CM / GM" title pill (`.title-badge`).
+class TitleBadge extends StatelessWidget {
+  const TitleBadge({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: const BoxDecoration(
+        color: Palette.yellow,
+        borderRadius: BorderRadius.all(Radius.circular(5)),
+      ),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          letterSpacing: .4,
+          color: Palette.navy1,
+        ),
+      ),
+    );
+  }
+}
+
+/// The reputation pill: a band-coloured dot plus `score · band` (`.pf-rep-chip`).
+class ReputationChip extends StatelessWidget {
+  const ReputationChip({super.key, required this.score, required this.onTap});
+
+  final int score;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final band = repBandFor(score);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(
+          color: Palette.navy3,
+          borderRadius: const BorderRadius.all(Radius.circular(999)),
+          border: Border.all(color: Palette.line),
+        ),
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: band.color, shape: .circle),
+            ),
+            const SizedBox(width: 7),
+            Text(
+              '$score · ${band.label}',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Palette.ink,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OwnActions extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return GhostButton(
+      onPressed: () {},
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+      child: const Row(
+        mainAxisSize: .min,
+        children: [
+          Icon(Icons.settings_outlined, size: 16),
+          SizedBox(width: 8),
+          Text('Settings', style: TextStyle(fontSize: 14)),
+        ],
+      ),
+    );
+  }
+}
+
+enum _FriendState { none, requested, friends }
+
+class _VisitorActions extends StatelessWidget {
+  const _VisitorActions({required this.friendState});
+
+  final ValueNotifier<_FriendState> friendState;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _FriendButton(state: friendState),
+        GoldButton(
+          onPressed: () {},
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+          child: const Row(
+            mainAxisSize: .min,
+            children: [
+              Icon(Icons.grid_view_rounded, size: 16),
+              SizedBox(width: 8),
+              Text('Challenge', style: TextStyle(fontSize: 14)),
+            ],
+          ),
+        ),
+        GhostButton(
+          onPressed: () {},
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+          child: const Row(
+            mainAxisSize: .min,
+            children: [
+              Icon(Icons.mail_outline_rounded, size: 16),
+              SizedBox(width: 8),
+              Text('Message', style: TextStyle(fontSize: 14)),
+            ],
+          ),
+        ),
+        const _MoreButton(),
+      ],
+    );
+  }
+}
+
+class _FriendButton extends StatelessWidget {
+  const _FriendButton({required this.state});
+
+  final ValueNotifier<_FriendState> state;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, fg, bg, border) = switch (state.value) {
+      .none => ('+ Add friend', Palette.ink, Palette.navy3, Palette.line),
+      .requested => (
+        'Request sent',
+        Palette.yellow,
+        Palette.navy3,
+        Palette.lineStrong,
+      ),
+      .friends => (
+        '✓ Friends',
+        Palette.green,
+        Palette.greenFill16,
+        Palette.green,
+      ),
+    };
+
+    return GestureDetector(
+      onTap: () => state.value = switch (state.value) {
+        .none => .requested,
+        .requested => .none,
+        .friends => .friends,
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: AppRadii.brMd,
+          border: Border.all(color: border),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: fg,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MoreButton extends StatelessWidget {
+  const _MoreButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {},
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: .center,
+        decoration: BoxDecoration(
+          color: Palette.navy3,
+          borderRadius: AppRadii.brMd,
+          border: Border.all(color: Palette.line),
+        ),
+        child: const Text(
+          '⋯',
+          style: TextStyle(fontSize: 18, color: Palette.inkDim),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatsStrip extends StatelessWidget {
+  const _StatsStrip({required this.user});
+
+  final ProfileUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = <(Widget, String)>[
+      (_StatValue(text: _thousands(user.games)), 'games played'),
+      (_StatValue(text: user.timePlayed), 'spent playing'),
+      (_StatValue(text: user.completed), 'games completed'),
+      (
+        CoinAmount(
+          amount: _thousands(user.earned),
+          size: 15,
+          style: const TextStyle(
+            fontFamily: displayFontFamily,
+            fontSize: 21,
+            color: Palette.yellow,
+          ),
+        ),
+        'total winnings',
+      ),
+      (_StatValue(text: '${user.followers}'), 'followers'),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth <= 460
+            ? 2
+            : constraints.maxWidth <= 860
+            ? 3
+            : 5;
+
+        final rows = <Widget>[];
+
+        for (var i = 0; i < stats.length; i += columns) {
+          final slice = stats.skip(i).take(columns).toList();
+
+          rows.add(
+            Row(
+              children: [
+                for (var c = 0; c < columns; c++) ...[
+                  if (c > 0)
+                    const SizedBox(
+                      width: 1,
+                      child: ColoredBox(color: Palette.line),
+                    ),
+                  Expanded(
+                    child: c < slice.length
+                        ? _StatCell(value: slice[c].$1, label: slice[c].$2)
+                        : const ColoredBox(color: Palette.navy2),
+                  ),
+                ],
+              ],
+            ),
+          );
+        }
+
+        return Container(
+          clipBehavior: .antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: AppRadii.brLg,
+            border: Border.all(color: Palette.line),
+          ),
+          child: IntrinsicHeight(
+            child: Column(
+              children: [
+                for (var r = 0; r < rows.length; r++) ...[
+                  if (r > 0)
+                    const SizedBox(
+                      height: 1,
+                      child: ColoredBox(color: Palette.line),
+                    ),
+                  rows[r],
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  static String _thousands(int value) {
+    final digits = value.toString();
+    final buffer = StringBuffer();
+
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
+
+      buffer.write(digits[i]);
+    }
+
+    return buffer.toString();
+  }
+}
+
+class _StatCell extends StatelessWidget {
+  const _StatCell({required this.value, required this.label});
+
+  final Widget value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Palette.navy2,
+      padding: const EdgeInsets.fromLTRB(20, 11, 20, 11),
+      child: Column(
+        crossAxisAlignment: .start,
+        mainAxisSize: .min,
+        children: [
+          value,
+          const SizedBox(height: 5),
+          Text(
+            label.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: .5,
+              color: Palette.inkDim,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatValue extends StatelessWidget {
+  const _StatValue({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontFamily: displayFontFamily,
+        fontSize: 21,
+        color: Palette.ink,
+      ),
+    );
+  }
+}

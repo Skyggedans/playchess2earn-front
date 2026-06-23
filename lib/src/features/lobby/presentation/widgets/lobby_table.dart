@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
+import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 /// The dense, wide-layout lobby table: a header row followed by one row per
 /// game. [boostPanel], when given, is inserted just under the viewer's own row.
@@ -209,10 +210,13 @@ class _PlayerCell extends StatelessWidget {
                 mainAxisSize: .min,
                 children: [
                   Flexible(
-                    child: Text(
-                      _game.name,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.bodyStrong,
+                    child: ProfileLink(
+                      nickname: _game.name,
+                      child: Text(
+                        _game.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.bodyStrong,
+                      ),
                     ),
                   ),
                   if (_game.mine) ...[

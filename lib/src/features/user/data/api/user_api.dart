@@ -21,6 +21,12 @@ abstract class UserApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/user/{nickname}')
+  Future<UserModel> getUserByNickname({
+    @Path('nickname') required String nickname,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/user/confirm')
   Future<UserModel> confirmEmail({
     @Query('token') required String token,

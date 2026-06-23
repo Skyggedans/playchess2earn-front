@@ -19,5 +19,6 @@ abstract class User with _$User {
     bool? enabled,
     String? avatarUrl,
     int? rating,
+    int? createdAt,
   }) = _User;
 }

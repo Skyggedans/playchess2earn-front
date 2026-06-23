@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
+import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 const _modeDot = {
   GameVariant.classic: Palette.yellow,
@@ -179,10 +180,21 @@ class _PlayerRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Flexible(
-            child: Text(
-              _name,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.bodyStrong,
+            child: GestureDetector(
+              onTap: _name == '—'
+                  ? null
+                  : () => openUserProfile(context, _name),
+              behavior: .opaque,
+              child: MouseRegion(
+                cursor: _name == '—'
+                    ? MouseCursor.defer
+                    : SystemMouseCursors.click,
+                child: Text(
+                  _name,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.bodyStrong,
+                ),
+              ),
             ),
           ),
           if (_rating != null) ...[

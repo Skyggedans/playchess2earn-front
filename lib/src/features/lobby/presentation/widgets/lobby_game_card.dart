@@ -3,6 +3,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
+import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 /// `@media (max-width:860px)` reflow — rank | player | action on top, a packed
 /// meta row (mode · awaiting · stake) below. Fair-play & video are dropped.
@@ -52,10 +53,13 @@ class LobbyGameCard extends StatelessWidget {
                 child: Row(
                   children: [
                     Flexible(
-                      child: Text(
-                        _game.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.bodyStrong,
+                      child: ProfileLink(
+                        nickname: _game.name,
+                        child: Text(
+                          _game.name,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.bodyStrong,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),

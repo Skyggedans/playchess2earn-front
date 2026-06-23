@@ -24,6 +24,7 @@ abstract class UserModel with _$UserModel {
     bool? enabled,
     String? avatarUrl,
     int? rating,
+    int? createdAt,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
@@ -47,6 +48,7 @@ abstract class StompUserModel with _$StompUserModel {
     @JsonKey(name: 'en') bool? enabled,
     @JsonKey(name: 'a') String? avatarUrl,
     @JsonKey(name: 'ra') int? rating,
+    @JsonKey(name: 'ca') int? createdAt,
   }) = _StompUserModel;
 
   factory StompUserModel.fromJson(Map<String, dynamic> json) =>
