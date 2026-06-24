@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/router.dart';
+import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -56,7 +58,27 @@ class GamePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final status = ref.watch(gameStateFeedProvider(_gameId)).value?.status;
+    final feed = ref.watch(gameStateFeedProvider(_gameId));
+
+    // A non-existent game id 404s when its lobby record loads — bounce to the
+    // global not-found page instead of holding on a board that never arrives.
+    if (isNotFoundError(feed.error)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) const NotFoundRoute().go(context);
+      });
+
+      return const SizedBox.shrink();
+    }
+
+    // Until the first game state arrives, hold on a single page loader rather
+    // than the full board skeleton with its many sub-spinners — so a
+    // non-existent game never flashes an empty table before bouncing to /404,
+    // and a real game's initial load reads as one clean spinner.
+    if (!feed.hasValue) {
+      return const _GameLoading();
+    }
+
+    final status = feed.requireValue.status;
 
     // While the table is open, the side rails swap to the pre-game layout: the
     // waiting room replaces the spectators panel, and the (still empty) move
@@ -152,6 +174,24 @@ class _Board extends StatelessWidget {
         BoardBlock(gameId: _gameId),
         Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
       ],
+    );
+  }
+}
+
+/// The single, centered spinner shown while the game's first state is still in
+/// flight — replacing the full board skeleton so an unknown game id can't flash
+/// an empty table on its way to /404.
+class _GameLoading extends StatelessWidget {
+  const _GameLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: SizedBox(
+        width: 34,
+        height: 34,
+        child: CircularProgressIndicator(strokeWidth: 3, color: Palette.yellow),
+      ),
     );
   }
 }

@@ -15,6 +15,11 @@ GoRouter router(Ref ref) {
     initialLocation: const HomeRoute().location,
     routes: $appRoutes,
     observers: [TalkerRouteObserver(talker)],
+    // Any URL that matches no route (e.g. an unknown multi-segment path) lands
+    // on the global not-found page. Single-segment unknowns instead match the
+    // `/:id` game route and 404 at data-load, which GamePage funnels here too.
+    onException: (context, state, router) =>
+        router.go(const NotFoundRoute().location),
   );
 
   ref.onDispose(router.dispose);

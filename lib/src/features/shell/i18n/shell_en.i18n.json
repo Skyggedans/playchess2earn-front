@@ -4,5 +4,11 @@
     "puzzles": "Puzzles",
     "tournaments": "Tournaments",
     "watch": "Watch"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page not found",
+    "message": "The page you're looking for doesn't exist or has moved. The game may have ended long ago, or the link is mistyped.",
+    "backHome": "Back to home"
   }
 }
