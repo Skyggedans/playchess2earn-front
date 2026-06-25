@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
@@ -42,12 +43,9 @@ class RecentGamesCard extends ConsumerWidget {
           loading: () => _Card.placeholder(onSeeAll, const _Loading()),
           error: (_, _) => _Card.placeholder(
             onSeeAll,
-            const Text(
-              "Couldn't load games",
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Palette.inkDim,
-              ),
+            Text(
+              context.t.user.profile.recentGames.cantLoad,
+              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
             ),
           ),
         );
@@ -71,23 +69,23 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     return PfCard(
       isPadded: false,
-      title: 'Recent games',
-      action: PfCardLink(label: 'All games →', onTap: onSeeAll),
+      title: context.t.user.profile.recentGames.title,
+      action: PfCardLink(
+        label: context.t.user.profile.actions.allGames,
+        onTap: onSeeAll,
+      ),
       child: placeholderChild != null
           ? Padding(
               padding: const EdgeInsets.symmetric(vertical: 36),
               child: Center(child: placeholderChild),
             )
           : games.isEmpty
-          ? const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
               child: Center(
                 child: Text(
-                  'No games yet',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: Palette.inkDim,
-                  ),
+                  context.t.user.profile.recentGames.empty,
+                  style: AppText.bodyBold.copyWith(color: Palette.inkDim),
                 ),
               ),
             )

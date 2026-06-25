@@ -85,11 +85,7 @@ class PfCardLink extends StatelessWidget {
       onTap: onTap,
       child: Text(
         label,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w800,
-          color: Palette.yellow,
-        ),
+        style: AppText.captionStrong.copyWith(color: Palette.yellow),
       ),
     );
   }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
@@ -38,7 +40,7 @@ class ProfilePage extends ConsumerWidget {
               rating: current.rating,
               country: current.country ?? '',
               member: _memberSince(current.createdAt),
-              active: 'Online now',
+              active: context.t.user.profile.status.onlineNow,
               isOnline: true,
             );
 
@@ -79,32 +81,14 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
           ),
-          error: (_, _) => const _ProfileStatus(
+          error: (_, _) => _ProfileStatus(
             child: Text(
-              "Couldn't load this profile.",
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Palette.inkDim,
-              ),
+              context.t.user.profile.status.cantLoadProfile,
+              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
             ),
           ),
         );
   }
-
-  static const _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
 
   /// Formats an epoch-millis timestamp as `Mon d, yyyy`, or '' when absent.
   static String _memberSince(int? epochMs) {
@@ -112,7 +96,7 @@ class ProfilePage extends ConsumerWidget {
 
     final d = DateTime.fromMillisecondsSinceEpoch(epochMs);
 
-    return '${_months[d.month - 1]} ${d.day}, ${d.year}';
+    return DateFormat('MMM d, yyyy').format(d);
   }
 }
 
@@ -160,7 +144,7 @@ class _ProfileScaffold extends HookConsumerWidget {
     );
 
     final tab = useState('overview');
-    final tabs = _buildTabs(shownUser, isOwn);
+    final tabs = _buildTabs(context, shownUser, isOwn);
 
     return ColoredBox(
       color: Palette.navy1,
@@ -207,18 +191,24 @@ class _ProfileScaffold extends HookConsumerWidget {
     );
   }
 
-  List<ProfileTab> _buildTabs(ProfileUser user, bool isOwn) {
+  List<ProfileTab> _buildTabs(
+    BuildContext context,
+    ProfileUser user,
+    bool isOwn,
+  ) {
+    final tabs = context.t.user.profile.tabs;
+
     return [
-      (key: 'overview', label: 'Overview', count: null),
-      (key: 'games', label: 'Games', count: _thousands(user.games)),
-      (key: 'trophies', label: 'Trophies', count: null),
-      (key: 'friends', label: 'Friends', count: '${user.friendsCount}'),
-      (key: 'reputation', label: 'Reputation', count: '${user.reputation}'),
+      (key: 'overview', label: tabs.overview, count: null),
+      (key: 'games', label: tabs.games, count: _thousands(user.games)),
+      (key: 'trophies', label: tabs.trophies, count: null),
+      (key: 'friends', label: tabs.friends, count: '${user.friendsCount}'),
+      (key: 'reputation', label: tabs.reputation, count: '${user.reputation}'),
       if (isOwn) ...[
-        (key: 'balance', label: 'Balance', count: null),
-        (key: 'wallet', label: 'Wallet', count: null),
+        (key: 'balance', label: tabs.balance, count: null),
+        (key: 'wallet', label: tabs.wallet, count: null),
       ],
-      (key: 'tribunal', label: 'Tribunal', count: '3'),
+      (key: 'tribunal', label: tabs.tribunal, count: '3'),
     ];
   }
 
@@ -282,7 +272,18 @@ class _ComingSoon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = tab[0].toUpperCase() + tab.substring(1);
+    final tabs = context.t.user.profile.tabs;
+    final label = switch (tab) {
+      'overview' => tabs.overview,
+      'games' => tabs.games,
+      'trophies' => tabs.trophies,
+      'friends' => tabs.friends,
+      'reputation' => tabs.reputation,
+      'balance' => tabs.balance,
+      'wallet' => tabs.wallet,
+      'tribunal' => tabs.tribunal,
+      _ => tab[0].toUpperCase() + tab.substring(1),
+    };
 
     return Container(
       margin: const EdgeInsets.only(top: 40),
@@ -301,12 +302,8 @@ class _ComingSoon extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            '$label — coming soon',
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: Palette.inkDim,
-            ),
+            context.t.user.profile.status.comingSoon(label: label),
+            style: AppText.actionStrong.copyWith(color: Palette.inkDim),
           ),
         ],
       ),

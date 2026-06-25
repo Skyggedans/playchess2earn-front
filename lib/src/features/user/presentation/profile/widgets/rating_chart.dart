@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// One line in the rating chart: a name, colour, the (already range-sliced)
@@ -34,7 +35,12 @@ class RatingChart extends StatelessWidget {
       height: height,
       width: double.infinity,
       child: CustomPaint(
-        painter: _ChartPainter(series: series, dates: dates, hasArea: hasArea),
+        painter: _ChartPainter(
+          series: series,
+          dates: dates,
+          hasArea: hasArea,
+          todayLabel: context.t.user.profile.chart.today,
+        ),
       ),
     );
   }
@@ -45,11 +51,13 @@ class _ChartPainter extends CustomPainter {
     required this.series,
     required this.dates,
     required this.hasArea,
+    required this.todayLabel,
   });
 
   final List<ChartSeries> series;
   final List<String> dates;
   final bool hasArea;
+  final String todayLabel;
 
   static const _padL = 40.0;
   static const _padR = 12.0;
@@ -121,11 +129,7 @@ class _ChartPainter extends CustomPainter {
 
       final tp = _text(
         '$t',
-        const TextStyle(
-          fontSize: 9.5,
-          color: Palette.inkFaint,
-          fontWeight: FontWeight.w700,
-        ),
+        AppText.statusLabel.copyWith(fontSize: 9.5, color: Palette.inkFaint),
       );
 
       tp.paint(canvas, Offset(_padL - 7 - tp.width, y - tp.height / 2));
@@ -259,18 +263,13 @@ class _ChartPainter extends CustomPainter {
     }
 
     for (final i in indices) {
-      final label = i == n - 1 ? 'Today' : (i < dates.length ? dates[i] : '');
+      final label = i == n - 1
+          ? todayLabel
+          : (i < dates.length ? dates[i] : '');
 
       if (label.isEmpty) continue;
 
-      final tp = _text(
-        label,
-        const TextStyle(
-          fontSize: 10,
-          color: Palette.inkDim,
-          fontWeight: FontWeight.w700,
-        ),
-      );
+      final tp = _text(label, AppText.captionMedium.copyWith(fontSize: 10));
 
       final x = i == 0
           ? xAt(i)

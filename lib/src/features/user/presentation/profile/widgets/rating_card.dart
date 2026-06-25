@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:intl/intl.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
@@ -7,21 +9,6 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 
 const String _allMode = 'All';
-
-const List<String> _monthAbbr = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
 
 /// The "Rating" overview card: a range selector, a horizontal strip of
 /// game-mode tabs, the rating line chart, a legend, and a collapsible stats
@@ -70,7 +57,7 @@ class RatingCard extends HookWidget {
 
     return PfCard(
       isPadded: false,
-      title: 'Rating',
+      title: context.t.user.profile.rating.title,
       action: _RangeChips(
         selected: range.value,
         onSelect: (r) => range.value = r,
@@ -113,7 +100,7 @@ class RatingCard extends HookWidget {
     ];
   }
 
-  String _format(DateTime d) => '${_monthAbbr[d.month - 1]} ${d.day}';
+  String _format(DateTime d) => DateFormat('MMM d').format(d);
 }
 
 class _RangeChips extends StatelessWidget {
@@ -166,9 +153,8 @@ class _Chip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(
+          style: AppText.bodyStrong.copyWith(
             fontSize: 12,
-            fontWeight: FontWeight.w800,
             color: isSelected ? Palette.yellow : Palette.inkDim,
           ),
         ),
@@ -198,7 +184,7 @@ class _ModeTabs extends StatelessWidget {
           _ModeTab(
             name: _allMode,
             rating: '$overallRating',
-            sub: 'overview',
+            sub: context.t.user.profile.rating.overview,
             color: Palette.yellow,
             isSelected: selected == _allMode,
             isPlayed: true,
@@ -209,7 +195,9 @@ class _ModeTabs extends StatelessWidget {
             _ModeTab(
               name: m.name,
               rating: '${m.series.last ?? 1500}',
-              sub: m.isPlayed ? '${m.games} games' : 'not played',
+              sub: m.isPlayed
+                  ? context.t.user.profile.rating.gamesCount(games: m.games)
+                  : context.t.user.profile.rating.notPlayed,
               color: m.color,
               isSelected: selected == m.name,
               isPlayed: m.isPlayed,
@@ -265,9 +253,8 @@ class _ModeTab extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               name,
-              style: TextStyle(
+              style: AppText.bodyStrong.copyWith(
                 fontSize: 12.5,
-                fontWeight: FontWeight.w800,
                 color: isSelected ? Palette.ink : Palette.inkDim,
               ),
             ),
@@ -277,15 +264,15 @@ class _ModeTab extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: rating,
-                    style: TextStyle(
+                    style: AppText.bodyStrong.copyWith(
+                      fontSize: 12,
                       color: isPlayed ? Palette.ink : Palette.inkDim,
-                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   TextSpan(text: ' · $sub'),
                 ],
               ),
-              style: const TextStyle(fontSize: 12, color: Palette.inkDim),
+              style: AppText.captionFaint.copyWith(color: Palette.inkDim),
             ),
           ],
         ),
@@ -314,7 +301,9 @@ class _Legend extends StatelessWidget {
             ),
           _LegendChip(
             color: Palette.inkFaint,
-            label: 'Not played · $unplayed variants',
+            label: context.t.user.profile.rating.notPlayedVariants(
+              count: unplayed,
+            ),
             value: '1500',
             isDashed: true,
           ),
@@ -361,23 +350,9 @@ class _LegendChip extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 7),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: Palette.inkDim,
-            ),
-          ),
+          Text(label, style: AppText.captionMedium.copyWith(fontSize: 12.5)),
           const SizedBox(width: 7),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-              color: Palette.ink,
-            ),
-          ),
+          Text(value, style: AppText.captionStrong.copyWith(fontSize: 12.5)),
         ],
       ),
     );
@@ -409,12 +384,10 @@ class _StatsToggle extends StatelessWidget {
             border: Border.all(color: Palette.line),
           ),
           child: Text(
-            isOpen ? 'Hide detailed stats ▴' : 'All stats ▾',
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: Palette.ink,
-            ),
+            isOpen
+                ? context.t.user.profile.rating.hideStats
+                : context.t.user.profile.rating.allStats,
+            style: AppText.captionStrong,
           ),
         ),
       ),
@@ -440,11 +413,12 @@ class _StatsPanel extends StatelessWidget {
         : values.reduce((a, b) => a < b ? a : b);
     final games = mode?.games;
 
+    final t = context.t.user.profile.rating;
     final cells = <(String, String)>[
-      ('Current', '$current'),
-      ('Peak', '$peak'),
-      ('Lowest', '$low'),
-      ('Games', games == null ? '—' : '$games'),
+      (t.current, '$current'),
+      (t.peak, '$peak'),
+      (t.lowest, '$low'),
+      (t.games, games == null ? '—' : '$games'),
     ];
 
     return Container(
@@ -457,12 +431,8 @@ class _StatsPanel extends StatelessWidget {
         crossAxisAlignment: .start,
         children: [
           Text(
-            mode == null ? 'Overall' : mode!.name,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: Palette.ink,
-            ),
+            mode == null ? t.overall : mode!.name,
+            style: AppText.bodyStrong,
           ),
           const SizedBox(height: 12),
           Row(
@@ -502,14 +472,7 @@ class _StatTile extends StatelessWidget {
         children: [
           Text(label.toUpperCase(), style: AppText.label),
           const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(
-              fontFamily: displayFontFamily,
-              fontSize: 18,
-              color: Palette.ink,
-            ),
-          ),
+          Text(value, style: AppText.display.copyWith(fontSize: 18)),
         ],
       ),
     );

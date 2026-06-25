@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
@@ -55,13 +56,10 @@ class GamesTab extends ConsumerWidget {
             games: games.map(recentGameFromProfile).toList(),
           ),
           loading: () => const _GamesPlaceholder(child: _Loading()),
-          error: (_, _) => const _GamesPlaceholder(
+          error: (_, _) => _GamesPlaceholder(
             child: Text(
-              "Couldn't load games. Pull to retry.",
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Palette.inkDim,
-              ),
+              context.t.user.profile.games.cantLoad,
+              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
             ),
           ),
         );
@@ -77,7 +75,7 @@ class _GamesPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PfCard(
-      title: 'Game history',
+      title: context.t.user.profile.games.history,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 48),
         child: Center(child: child),
@@ -153,8 +151,11 @@ class _GamesView extends HookWidget {
       children: [
         PfCard(
           isPadded: false,
-          title: 'Game history',
-          action: PfCardLink(label: '⬇ Download PGN', onTap: () {}),
+          title: context.t.user.profile.games.history,
+          action: PfCardLink(
+            label: context.t.user.profile.actions.downloadPgn,
+            onTap: () {},
+          ),
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
@@ -192,15 +193,12 @@ class _GamesView extends HookWidget {
                 onSort: onSort,
               ),
               if (slice.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
                   child: Text(
-                    'No games match these filters',
+                    context.t.user.profile.games.noMatch,
                     textAlign: .center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: Palette.inkDim,
-                    ),
+                    style: AppText.bodyBold.copyWith(color: Palette.inkDim),
                   ),
                 )
               else
@@ -342,9 +340,8 @@ class _ModeTab extends StatelessWidget {
         child: mode == 'All'
             ? Text(
                 'All',
-                style: TextStyle(
+                style: AppText.bodyStrong.copyWith(
                   fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
                   color: color,
                 ),
               )
@@ -402,13 +399,13 @@ class _SearchField extends StatelessWidget {
       child: TextField(
         autofocus: true,
         onChanged: onChanged,
-        style: const TextStyle(fontSize: 14, color: Palette.ink),
+        style: AppText.body,
         decoration: InputDecoration(
           isDense: true,
           filled: true,
           fillColor: Palette.navy1,
-          hintText: 'Search by opponent…',
-          hintStyle: const TextStyle(color: Palette.inkFaint),
+          hintText: context.t.user.profile.games.searchHint,
+          hintStyle: AppText.body.copyWith(color: Palette.inkFaint),
           prefixIcon: const Icon(
             Icons.search,
             size: 18,
@@ -449,14 +446,42 @@ class _StatFilters extends StatelessWidget {
     int count(bool Function(RecentGame) test) => games.where(test).length;
 
     final stats = <(String, String, int)>[
-      ('games', 'Games', games.length),
-      ('wins', 'Wins', count((g) => g.result == .win)),
-      ('losses', 'Losses', count((g) => g.result == .loss)),
-      ('draws', 'Draws', count((g) => g.result == .draw)),
-      ('casual', 'Casual', count((g) => g.kind == .casual)),
-      ('rated', 'Rated', count((g) => g.kind == .rated)),
-      ('tournament', 'Tournament', count((g) => g.kind == .tournament)),
-      ('bookmarks', 'Bookmarks', count((g) => g.isBookmarked)),
+      ('games', context.t.user.profile.games.filterGames, games.length),
+      (
+        'wins',
+        context.t.user.profile.games.filterWins,
+        count((g) => g.result == .win),
+      ),
+      (
+        'losses',
+        context.t.user.profile.games.filterLosses,
+        count((g) => g.result == .loss),
+      ),
+      (
+        'draws',
+        context.t.user.profile.games.filterDraws,
+        count((g) => g.result == .draw),
+      ),
+      (
+        'casual',
+        context.t.user.profile.games.filterCasual,
+        count((g) => g.kind == .casual),
+      ),
+      (
+        'rated',
+        context.t.user.profile.games.filterRated,
+        count((g) => g.kind == .rated),
+      ),
+      (
+        'tournament',
+        context.t.user.profile.games.filterTournament,
+        count((g) => g.kind == .tournament),
+      ),
+      (
+        'bookmarks',
+        context.t.user.profile.games.filterBookmarks,
+        count((g) => g.isBookmarked),
+      ),
     ];
 
     return Container(
@@ -520,18 +545,16 @@ class _StatFilter extends StatelessWidget {
           children: [
             Text(
               '$count',
-              style: TextStyle(
+              style: AppText.bodyStrong.copyWith(
                 fontSize: 16,
-                fontWeight: FontWeight.w800,
                 color: numberColor,
               ),
             ),
             const SizedBox(height: 3),
             Text(
               label,
-              style: TextStyle(
+              style: AppText.statusLabel.copyWith(
                 fontSize: 11.5,
-                fontWeight: FontWeight.w700,
                 color: labelColor,
               ),
             ),
@@ -617,21 +640,21 @@ class _Header extends StatelessWidget {
             width: constraints.maxWidth,
             icon: const SizedBox.shrink(),
             players: _SortLabel(
-              label: 'Players',
+              label: context.t.user.profile.games.colPlayers,
               field: _Sort.opponent,
               active: sort,
               isAscending: isAscending,
               onTap: onSort,
             ),
             result: _SortLabel(
-              label: 'Result',
+              label: context.t.user.profile.games.colResult,
               field: _Sort.result,
               active: sort,
               isAscending: isAscending,
               onTap: onSort,
             ),
             money: _SortLabel(
-              label: 'Money',
+              label: context.t.user.profile.games.colMoney,
               field: _Sort.money,
               active: sort,
               isAscending: isAscending,
@@ -639,14 +662,14 @@ class _Header extends StatelessWidget {
               align: .right,
             ),
             kind: _SortLabel(
-              label: 'Type',
+              label: context.t.user.profile.games.colType,
               field: _Sort.kind,
               active: sort,
               isAscending: isAscending,
               onTap: onSort,
             ),
             date: _SortLabel(
-              label: 'Date',
+              label: context.t.user.profile.games.colDate,
               field: _Sort.date,
               active: sort,
               isAscending: isAscending,
@@ -691,17 +714,15 @@ class _SortLabel extends StatelessWidget {
         children: [
           Text(
             label.toUpperCase(),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: .5,
-              color: color,
-            ),
+            style: AppText.label.copyWith(letterSpacing: .5, color: color),
           ),
           const SizedBox(width: 4),
           Text(
             arrow,
-            style: TextStyle(fontSize: 8, color: color.withValues(alpha: .7)),
+            style: AppText.captionFaint.copyWith(
+              fontSize: 8,
+              color: color.withValues(alpha: .7),
+            ),
           ),
         ],
       ),
@@ -772,12 +793,7 @@ class _KindCell extends StatelessWidget {
           ),
           child: Text(
             label.toUpperCase(),
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: .4,
-              color: fg,
-            ),
+            style: AppText.label.copyWith(fontSize: 10.5, color: fg),
           ),
         ),
         if (game.tournament != null) ...[
@@ -794,7 +810,7 @@ class _KindCell extends StatelessWidget {
                 child: Text(
                   game.tournament!,
                   overflow: .ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: Palette.inkDim),
+                  style: AppText.caption.copyWith(fontSize: 11.5),
                 ),
               ),
             ],
@@ -831,7 +847,7 @@ class _DateCell extends StatelessWidget {
                 game.date,
                 overflow: .ellipsis,
                 textAlign: .right,
-                style: const TextStyle(fontSize: 12, color: Palette.inkDim),
+                style: AppText.caption.copyWith(fontSize: 12),
               ),
             ),
           ],
@@ -844,9 +860,8 @@ class _DateCell extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               game.timeControl,
-              style: const TextStyle(
+              style: AppText.bodyStrong.copyWith(
                 fontSize: 12,
-                fontWeight: FontWeight.w800,
                 color: Palette.inkFaint,
               ),
             ),
@@ -960,9 +975,8 @@ class _PageNumber extends StatelessWidget {
         ),
         child: Text(
           '$number',
-          style: TextStyle(
+          style: AppText.captionStrong.copyWith(
             fontSize: 13.5,
-            fontWeight: FontWeight.w800,
             color: isSelected ? Palette.yellow : Palette.inkDim,
           ),
         ),
@@ -976,32 +990,27 @@ class _Footnote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 4),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Text.rich(
         TextSpan(
-          style: TextStyle(fontSize: 13, height: 1.55, color: Palette.inkDim),
+          style: AppText.caption.copyWith(height: 1.55),
           children: [
             TextSpan(
-              text: 'Casual',
-              style: TextStyle(fontWeight: FontWeight.w800, color: Palette.ink),
+              text: context.t.user.profile.games.footnoteCasualLead,
+              style: AppText.captionStrong,
             ),
-            TextSpan(text: ' games carry no stake and no rating change. '),
+            TextSpan(text: context.t.user.profile.games.footnoteCasualRest),
             TextSpan(
-              text: 'Rated',
-              style: TextStyle(fontWeight: FontWeight.w800, color: Palette.ink),
+              text: context.t.user.profile.games.footnoteRatedLead,
+              style: AppText.captionStrong,
             ),
-            TextSpan(text: ' games move rating and money. '),
+            TextSpan(text: context.t.user.profile.games.footnoteRatedRest),
             TextSpan(
-              text: 'Tournament',
-              style: TextStyle(fontWeight: FontWeight.w800, color: Palette.ink),
+              text: context.t.user.profile.games.footnoteTournamentLead,
+              style: AppText.captionStrong,
             ),
-            TextSpan(
-              text:
-                  ' games link to their event — prizes are paid from the '
-                  'tournament pool, so the per-game money column shows the '
-                  'entry round only.',
-            ),
+            TextSpan(text: context.t.user.profile.games.footnoteTournamentRest),
           ],
         ),
       ),

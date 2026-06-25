@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
@@ -79,9 +80,7 @@ class _PlayerLine extends StatelessWidget {
     final nameText = Text(
       name,
       overflow: .ellipsis,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w800,
+      style: AppText.bodyStrong.copyWith(
         color: isMe ? Palette.ink : Palette.inkDim,
       ),
     );
@@ -103,21 +102,13 @@ class _PlayerLine extends StatelessWidget {
                 ),
         ),
         const SizedBox(width: 7),
-        Text(
-          '$rating',
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: Palette.ink,
-          ),
-        ),
+        Text('$rating', style: AppText.captionStrong),
         if (delta != null) ...[
           const SizedBox(width: 4),
           Text(
             delta! > 0 ? '+$delta' : '$delta',
-            style: TextStyle(
+            style: AppText.bodyStrong.copyWith(
               fontSize: 11.5,
-              fontWeight: FontWeight.w800,
               color: delta! > 0 ? Palette.green : Palette.red,
             ),
           ),
@@ -128,8 +119,7 @@ class _PlayerLine extends StatelessWidget {
           child: Text(
             score,
             textAlign: .center,
-            style: TextStyle(
-              fontSize: 14,
+            style: AppText.bodyStrong.copyWith(
               fontWeight: FontWeight.w900,
               color: score == '1'
                   ? Palette.green
@@ -174,22 +164,25 @@ class GameResultText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (text, color) = switch (game.result) {
-      .draw => ('Draw', Palette.inkDim),
+      .draw => (context.t.user.profile.result.draw, Palette.inkDim),
       .win => (
-        game.isWhite ? 'White is victorious' : 'Black is victorious',
+        game.isWhite
+            ? context.t.user.profile.result.whiteWins
+            : context.t.user.profile.result.blackWins,
         Palette.green,
       ),
       .loss => (
-        game.isWhite ? 'Black is victorious' : 'White is victorious',
+        game.isWhite
+            ? context.t.user.profile.result.blackWins
+            : context.t.user.profile.result.whiteWins,
         Palette.red,
       ),
     };
 
     return Text(
       text,
-      style: TextStyle(
+      style: AppText.captionStrong.copyWith(
         fontSize: 13.5,
-        fontWeight: FontWeight.w800,
         height: 1.3,
         color: color,
       ),
@@ -215,11 +208,7 @@ class GameMoney extends StatelessWidget {
     return Text(
       text,
       textAlign: align,
-      style: TextStyle(
-        fontSize: 14.5,
-        fontWeight: FontWeight.w800,
-        color: color,
-      ),
+      style: AppText.bodyStrong.copyWith(fontSize: 14.5, color: color),
     );
   }
 

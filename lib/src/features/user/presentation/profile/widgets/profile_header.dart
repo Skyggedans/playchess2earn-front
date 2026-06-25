@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
@@ -131,7 +132,8 @@ class _Identity extends StatelessWidget {
           segments: [
             user.active,
             user.country,
-            if (user.member.isNotEmpty) 'Member since ${user.member}',
+            if (user.member.isNotEmpty)
+              context.t.user.profile.status.memberSince(date: user.member),
           ],
         ),
       ],
@@ -150,14 +152,14 @@ class _MetaLine extends StatelessWidget {
     final shown = segments.where((s) => s.isNotEmpty).toList();
 
     return DefaultTextStyle.merge(
-      style: const TextStyle(fontSize: 14, color: Palette.inkDim),
+      style: AppText.body.copyWith(color: Palette.inkDim),
       child: Wrap(
         spacing: 14,
         runSpacing: 4,
         children: [
           for (var i = 0; i < shown.length; i++) ...[
             if (i > 0)
-              const Text('·', style: TextStyle(color: Palette.inkFaint)),
+              Text('·', style: AppText.body.copyWith(color: Palette.inkFaint)),
             Text(shown[i]),
           ],
         ],
@@ -180,15 +182,7 @@ class TitleBadge extends StatelessWidget {
         color: Palette.yellow,
         borderRadius: BorderRadius.all(Radius.circular(5)),
       ),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: .4,
-          color: Palette.navy1,
-        ),
-      ),
+      child: Text(title, style: AppText.label.copyWith(color: Palette.navy1)),
     );
   }
 }
@@ -223,12 +217,11 @@ class ReputationChip extends StatelessWidget {
             ),
             const SizedBox(width: 7),
             Text(
-              '$score · ${band.label}',
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: Palette.ink,
+              context.t.user.profile.status.reputationChip(
+                score: score,
+                band: band.label,
               ),
+              style: AppText.captionStrong,
             ),
           ],
         ),
@@ -243,12 +236,15 @@ class _OwnActions extends StatelessWidget {
     return GhostButton(
       onPressed: () {},
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-      child: const Row(
+      child: Row(
         mainAxisSize: .min,
         children: [
-          Icon(Icons.settings_outlined, size: 16),
-          SizedBox(width: 8),
-          Text('Settings', style: TextStyle(fontSize: 14)),
+          const Icon(Icons.settings_outlined, size: 16),
+          const SizedBox(width: 8),
+          Text(
+            context.t.user.profile.actions.settings,
+            style: AppText.bodyStrong,
+          ),
         ],
       ),
     );
@@ -274,24 +270,30 @@ class _VisitorActions extends StatelessWidget {
         GoldButton(
           onPressed: () {},
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-          child: const Row(
+          child: Row(
             mainAxisSize: .min,
             children: [
-              Icon(Icons.grid_view_rounded, size: 16),
-              SizedBox(width: 8),
-              Text('Challenge', style: TextStyle(fontSize: 14)),
+              const Icon(Icons.grid_view_rounded, size: 16),
+              const SizedBox(width: 8),
+              Text(
+                context.t.user.profile.actions.challenge,
+                style: AppText.bodyStrong.copyWith(color: Palette.onPrimary),
+              ),
             ],
           ),
         ),
         GhostButton(
           onPressed: () {},
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-          child: const Row(
+          child: Row(
             mainAxisSize: .min,
             children: [
-              Icon(Icons.mail_outline_rounded, size: 16),
-              SizedBox(width: 8),
-              Text('Message', style: TextStyle(fontSize: 14)),
+              const Icon(Icons.mail_outline_rounded, size: 16),
+              const SizedBox(width: 8),
+              Text(
+                context.t.user.profile.actions.message,
+                style: AppText.bodyStrong,
+              ),
             ],
           ),
         ),
@@ -310,15 +312,20 @@ class _FriendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, fg, bg, border) = switch (state.value) {
-      .none => ('+ Add friend', Palette.ink, Palette.navy3, Palette.line),
+      .none => (
+        context.t.user.profile.actions.addFriend,
+        Palette.ink,
+        Palette.navy3,
+        Palette.line,
+      ),
       .requested => (
-        'Request sent',
+        context.t.user.profile.actions.requestSent,
         Palette.yellow,
         Palette.navy3,
         Palette.lineStrong,
       ),
       .friends => (
-        '✓ Friends',
+        context.t.user.profile.actions.areFriends,
         Palette.green,
         Palette.greenFill16,
         Palette.green,
@@ -341,14 +348,7 @@ class _FriendButton extends StatelessWidget {
           borderRadius: AppRadii.brMd,
           border: Border.all(color: border),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            color: fg,
-          ),
-        ),
+        child: Text(label, style: AppText.bodyStrong.copyWith(color: fg)),
       ),
     );
   }
@@ -370,9 +370,9 @@ class _MoreButton extends StatelessWidget {
           borderRadius: AppRadii.brMd,
           border: Border.all(color: Palette.line),
         ),
-        child: const Text(
+        child: Text(
           '⋯',
-          style: TextStyle(fontSize: 18, color: Palette.inkDim),
+          style: AppText.body.copyWith(fontSize: 18, color: Palette.inkDim),
         ),
       ),
     );
@@ -387,22 +387,30 @@ class _StatsStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stats = <(Widget, String)>[
-      (_StatValue(text: _thousands(user.games)), 'games played'),
-      (_StatValue(text: user.timePlayed), 'spent playing'),
-      (_StatValue(text: user.completed), 'games completed'),
+      (
+        _StatValue(text: _thousands(user.games)),
+        context.t.user.profile.stats.gamesPlayed,
+      ),
+      (
+        _StatValue(text: user.timePlayed),
+        context.t.user.profile.stats.spentPlaying,
+      ),
+      (
+        _StatValue(text: user.completed),
+        context.t.user.profile.stats.gamesCompleted,
+      ),
       (
         CoinAmount(
           amount: _thousands(user.earned),
           size: 15,
-          style: const TextStyle(
-            fontFamily: displayFontFamily,
-            fontSize: 21,
-            color: Palette.yellow,
-          ),
+          style: AppText.display.copyWith(fontSize: 21, color: Palette.yellow),
         ),
-        'total winnings',
+        context.t.user.profile.stats.totalWinnings,
       ),
-      (_StatValue(text: '${user.followers}'), 'followers'),
+      (
+        _StatValue(text: '${user.followers}'),
+        context.t.user.profile.stats.followers,
+      ),
     ];
 
     return LayoutBuilder(
@@ -496,12 +504,7 @@ class _StatCell extends StatelessWidget {
           const SizedBox(height: 5),
           Text(
             label.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: .5,
-              color: Palette.inkDim,
-            ),
+            style: AppText.label.copyWith(fontSize: 10.5, letterSpacing: .5),
           ),
         ],
       ),
@@ -516,13 +519,6 @@ class _StatValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        fontFamily: displayFontFamily,
-        fontSize: 21,
-        color: Palette.ink,
-      ),
-    );
+    return Text(text, style: AppText.display.copyWith(fontSize: 21));
   }
 }

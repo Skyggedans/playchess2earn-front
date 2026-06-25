@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
@@ -29,7 +30,7 @@ class FriendsTab extends StatelessWidget {
     final id = userId;
 
     if (id == null) {
-      return const _Status(child: Text('Sign in to see friends.'));
+      return _Status(child: Text(context.t.user.profile.friends.signInPrompt));
     }
 
     return LayoutBuilder(
@@ -90,7 +91,7 @@ class _RequestsCard extends ConsumerWidget {
 
     return PfCard(
       isPadded: false,
-      title: 'Friend requests',
+      title: context.t.user.profile.friends.requests,
       action: _CountPill(count: requests.length),
       child: Column(
         children: [for (final r in requests) _RequestRow(request: r)],
@@ -128,11 +129,7 @@ class _RequestRow extends ConsumerWidget {
                       child: Text(
                         request.nickname,
                         overflow: .ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                          color: Palette.ink,
-                        ),
+                        style: AppText.bodyStrong.copyWith(fontSize: 14.5),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -141,8 +138,10 @@ class _RequestRow extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Wants to be friends · ${_ago(request.createdAt)}',
-                  style: const TextStyle(fontSize: 13, color: Palette.inkDim),
+                  context.t.user.profile.friends.wantsToBeFriends(
+                    ago: _ago(context, request.createdAt),
+                  ),
+                  style: AppText.caption,
                 ),
               ],
             ),
@@ -151,13 +150,19 @@ class _RequestRow extends ConsumerWidget {
           GoldButton(
             onPressed: () => actions.accept(request.userId),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            child: const Text('Accept', style: TextStyle(fontSize: 13)),
+            child: Text(
+              context.t.user.profile.actions.accept,
+              style: AppText.captionStrong.copyWith(color: Palette.onPrimary),
+            ),
           ),
           const SizedBox(width: 8),
           GhostButton(
             onPressed: () => actions.decline(request.userId),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            child: const Text('Decline', style: TextStyle(fontSize: 13)),
+            child: Text(
+              context.t.user.profile.actions.decline,
+              style: AppText.captionStrong,
+            ),
           ),
         ],
       ),
@@ -186,7 +191,9 @@ class _FriendsListCard extends HookConsumerWidget {
     final query = useState('');
     final sort = useState(_Sort.status);
 
-    final title = isOwn ? 'Your friends' : "$ownerName's friends";
+    final title = isOwn
+        ? context.t.user.profile.friends.yourFriends
+        : context.t.user.profile.friends.theirFriends(name: ownerName);
 
     return async.when(
       loading: () => PfCard(
@@ -198,15 +205,12 @@ class _FriendsListCard extends HookConsumerWidget {
       ),
       error: (_, _) => PfCard(
         title: title,
-        child: const Padding(
-          padding: EdgeInsets.symmetric(vertical: 28),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 28),
           child: Center(
             child: Text(
-              "Couldn't load friends",
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Palette.inkDim,
-              ),
+              context.t.user.profile.friends.cantLoad,
+              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
             ),
           ),
         ),
@@ -245,26 +249,22 @@ class _FriendsListCard extends HookConsumerWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      '${all.length} · $online online',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Palette.inkDim,
+                      context.t.user.profile.friends.countOnline(
+                        count: all.length,
+                        online: online,
                       ),
+                      style: AppText.captionMedium,
                     ),
                   ],
                 ),
               ),
               if (list.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(
                     child: Text(
-                      'Nobody found',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: Palette.inkDim,
-                      ),
+                      context.t.user.profile.friends.nobodyFound,
+                      style: AppText.bodyBold.copyWith(color: Palette.inkDim),
                     ),
                   ),
                 )
@@ -308,11 +308,7 @@ class _FriendRow extends ConsumerWidget {
                         child: Text(
                           friend.nickname,
                           overflow: .ellipsis,
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
-                            color: Palette.ink,
-                          ),
+                          style: AppText.bodyStrong.copyWith(fontSize: 14.5),
                         ),
                       ),
                     ),
@@ -324,8 +320,11 @@ class _FriendRow extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${friend.rating} · ${_presenceLabel(friend.presence)}',
-                  style: const TextStyle(fontSize: 12.5, color: Palette.inkDim),
+                  context.t.user.profile.friends.subtitle(
+                    rating: friend.rating,
+                    presence: _presenceLabel(context, friend.presence),
+                  ),
+                  style: AppText.caption.copyWith(fontSize: 12.5),
                 ),
               ],
             ),
@@ -334,7 +333,10 @@ class _FriendRow extends ConsumerWidget {
           GhostButton(
             onPressed: () => openUserProfile(context, friend.nickname),
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-            child: const Text('View', style: TextStyle(fontSize: 12.5)),
+            child: Text(
+              context.t.user.profile.actions.view,
+              style: AppText.captionStrong.copyWith(fontSize: 12.5),
+            ),
           ),
           if (isOwn) ...[
             const SizedBox(width: 8),
@@ -367,7 +369,7 @@ class _MutualCard extends ConsumerWidget {
     if (mutual.isEmpty) return const SizedBox.shrink();
 
     return PfCard(
-      title: 'Mutual friends',
+      title: context.t.user.profile.friends.mutualTitle,
       child: GridView.count(
         crossAxisCount: 4,
         mainAxisSpacing: 12,
@@ -390,11 +392,7 @@ class _MutualCard extends ConsumerWidget {
                   f.nickname,
                   maxLines: 1,
                   overflow: .ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: Palette.inkDim,
-                  ),
+                  style: AppText.captionMedium.copyWith(fontSize: 11.5),
                 ),
               ],
             ),
@@ -407,21 +405,23 @@ class _MutualCard extends ConsumerWidget {
 class _HowFriendsWork extends StatelessWidget {
   const _HowFriendsWork();
 
-  static const _points = [
-    'Friends see each other in the lobby and get one-tap rematch invites.',
-    'Online status is shared with friends only.',
-    'Declining a request is silent.',
-    'Friend challenges can be casual even in money pools.',
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final friends = context.t.user.profile.friends;
+
+    final points = [
+      friends.howPoint1,
+      friends.howPoint2,
+      friends.howPoint3,
+      friends.howPoint4,
+    ];
+
     return PfCard(
-      title: 'How friends work',
+      title: friends.howTitle,
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          for (final p in _points)
+          for (final p in points)
             Padding(
               padding: const EdgeInsets.only(bottom: 9),
               child: Row(
@@ -436,10 +436,9 @@ class _HowFriendsWork extends StatelessWidget {
                   Expanded(
                     child: Text(
                       p,
-                      style: const TextStyle(
+                      style: AppText.caption.copyWith(
                         fontSize: 13.5,
                         height: 1.45,
-                        color: Palette.inkDim,
                       ),
                     ),
                   ),
@@ -458,18 +457,13 @@ class _GrowCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PfCard(
-      title: 'Grow your circle',
+      title: context.t.user.profile.friends.growTitle,
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          const Text(
-            'Players you’ve met over the board make the best friends. Open a '
-            'profile from a game or the lobby and send a request.',
-            style: TextStyle(
-              fontSize: 13.5,
-              height: 1.5,
-              color: Palette.inkDim,
-            ),
+          Text(
+            context.t.user.profile.friends.growBody,
+            style: AppText.bodyDim.copyWith(fontSize: 13.5),
           ),
         ],
       ),
@@ -485,11 +479,15 @@ int _rank(FriendPresence p) => switch (p) {
   .offline => 2,
 };
 
-String _presenceLabel(FriendPresence p) => switch (p) {
-  .playing => 'Playing',
-  .online => 'Online',
-  .offline => 'Offline',
-};
+String _presenceLabel(BuildContext context, FriendPresence p) {
+  final friends = context.t.user.profile.friends;
+
+  return switch (p) {
+    .playing => friends.presencePlaying,
+    .online => friends.presenceOnline,
+    .offline => friends.presenceOffline,
+  };
+}
 
 Color _presenceColor(FriendPresence p) => switch (p) {
   .playing => Palette.yellow,
@@ -497,16 +495,18 @@ Color _presenceColor(FriendPresence p) => switch (p) {
   .offline => Palette.inkFaint,
 };
 
-String _ago(DateTime t) {
+String _ago(BuildContext context, DateTime t) {
+  final friends = context.t.user.profile.friends;
+
   final d = DateTime.now().difference(t);
 
-  if (d.inMinutes < 1) return 'just now';
+  if (d.inMinutes < 1) return friends.agoJustNow;
 
-  if (d.inHours < 1) return '${d.inMinutes}m ago';
+  if (d.inHours < 1) return friends.agoMinutes(minutes: d.inMinutes);
 
-  if (d.inDays < 1) return '${d.inHours}h ago';
+  if (d.inDays < 1) return friends.agoHours(hours: d.inHours);
 
-  return '${d.inDays}d ago';
+  return friends.agoDays(days: d.inDays);
 }
 
 class _PresenceAvatar extends StatelessWidget {
@@ -555,13 +555,9 @@ class _MutualTag extends StatelessWidget {
         color: Palette.blueFill16,
         borderRadius: BorderRadius.all(Radius.circular(999)),
       ),
-      child: const Text(
-        'mutual',
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          color: Palette.blueBright,
-        ),
+      child: Text(
+        context.t.user.profile.friends.mutualTag,
+        style: AppText.pill.copyWith(color: Palette.blueBright),
       ),
     );
   }
@@ -582,11 +578,7 @@ class _CountPill extends StatelessWidget {
       ),
       child: Text(
         '$count',
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          color: Palette.red,
-        ),
+        style: AppText.bodyStrong.copyWith(fontSize: 12, color: Palette.red),
       ),
     );
   }
@@ -601,7 +593,11 @@ class _SortLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PfCardLink(
-      label: 'Sort: ${sort == _Sort.status ? 'online first' : 'rating'} ⇅',
+      label: context.t.user.profile.friends.sort(
+        mode: sort == _Sort.status
+            ? context.t.user.profile.friends.sortOnlineFirst
+            : context.t.user.profile.friends.sortRating,
+      ),
       onTap: onTap,
     );
   }
@@ -616,13 +612,13 @@ class _SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       onChanged: onChanged,
-      style: const TextStyle(fontSize: 14, color: Palette.ink),
+      style: AppText.body,
       decoration: InputDecoration(
         isDense: true,
         filled: true,
         fillColor: Palette.navy1,
-        hintText: 'Search friends…',
-        hintStyle: const TextStyle(color: Palette.inkFaint),
+        hintText: context.t.user.profile.friends.searchHint,
+        hintStyle: AppText.body.copyWith(color: Palette.inkFaint),
         prefixIcon: const Icon(Icons.search, size: 18, color: Palette.inkFaint),
         contentPadding: const EdgeInsets.symmetric(vertical: 11),
         border: OutlineInputBorder(
@@ -655,20 +651,20 @@ class _RemoveButton extends StatelessWidget {
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: Palette.navy2,
-            title: const Text(
-              'Remove friend?',
-              style: TextStyle(color: Palette.ink),
+            title: Text(
+              context.t.user.profile.friends.removeTitle,
+              style: const TextStyle(color: Palette.ink),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
+                child: Text(context.t.user.profile.actions.cancel),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text(
-                  'Remove',
-                  style: TextStyle(color: Palette.red),
+                child: Text(
+                  context.t.user.profile.actions.remove,
+                  style: const TextStyle(color: Palette.red),
                 ),
               ),
             ],
@@ -707,10 +703,7 @@ class _Status extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 60),
       child: Center(
         child: DefaultTextStyle.merge(
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            color: Palette.inkDim,
-          ),
+          style: AppText.bodyBold.copyWith(color: Palette.inkDim),
           child: child,
         ),
       ),

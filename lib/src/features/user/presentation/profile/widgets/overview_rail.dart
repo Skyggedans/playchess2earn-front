@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
@@ -20,32 +21,26 @@ class AboutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PfCard(
-      title: 'About me',
-      action: isOwn ? PfCardLink(label: 'edit →', onTap: () {}) : null,
+      title: context.t.user.profile.overview.aboutMe,
+      action: isOwn
+          ? PfCardLink(label: context.t.user.profile.actions.edit, onTap: () {})
+          : null,
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Text(
-            user.realName,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: Palette.ink,
-            ),
-          ),
+          Text(user.realName, style: AppText.actionStrong),
           const SizedBox(height: 3),
           Text(
-            '${user.country} · member since ${user.member}',
-            style: const TextStyle(fontSize: 13, color: Palette.inkDim),
+            context.t.user.profile.overview.aboutMeta(
+              country: user.country,
+              member: user.member,
+            ),
+            style: AppText.caption,
           ),
           const SizedBox(height: 12),
           Text(
             user.about,
-            style: const TextStyle(
-              fontSize: 14,
-              height: 1.55,
-              color: Palette.inkDim,
-            ),
+            style: AppText.body.copyWith(height: 1.55, color: Palette.inkDim),
           ),
           if (user.socials.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -82,11 +77,7 @@ class _SocialRow extends StatelessWidget {
             child: Text(
               social.handle,
               overflow: .ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: Palette.inkDim,
-              ),
+              style: AppText.captionMedium,
             ),
           ),
         ],
@@ -125,18 +116,17 @@ class FriendsPreviewCard extends ConsumerWidget {
     final preview = friends.take(8).toList();
 
     return PfCard(
-      title: 'Friends',
+      title: context.t.user.profile.overview.friends,
       action: PfCardLink(
-        label: isOwn ? 'Manage →' : 'See all →',
+        label: isOwn
+            ? context.t.user.profile.actions.manage
+            : context.t.user.profile.actions.seeAll,
         onTap: onSeeAll,
       ),
       child: preview.isEmpty
-          ? const Text(
-              'No friends yet',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Palette.inkDim,
-              ),
+          ? Text(
+              context.t.user.profile.overview.noFriends,
+              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
             )
           : GridView.count(
               crossAxisCount: 4,
@@ -190,11 +180,7 @@ class _FriendTile extends StatelessWidget {
             friend.nickname,
             maxLines: 1,
             overflow: .ellipsis,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: Palette.inkDim,
-            ),
+            style: AppText.captionMedium.copyWith(fontSize: 11.5),
           ),
         ],
       ),
@@ -216,7 +202,7 @@ class ActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return PfCard(
       isPadded: false,
-      title: 'Latest activity',
+      title: context.t.user.profile.overview.latestActivity,
       child: Column(
         children: [
           for (var i = 0; i < activityItems.length; i++)
@@ -254,30 +240,21 @@ class _ActivityRow extends StatelessWidget {
             width: 44,
             child: Text(
               item.date,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Palette.inkDim,
-              ),
+              style: AppText.captionMedium.copyWith(fontSize: 12),
             ),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Text(
               item.text,
-              style: const TextStyle(
-                fontSize: 13.5,
-                height: 1.45,
-                color: Palette.ink,
-              ),
+              style: AppText.body.copyWith(fontSize: 13.5, height: 1.45),
             ),
           ),
           const SizedBox(width: 10),
           Text(
             item.delta,
-            style: const TextStyle(
+            style: AppText.bodyStrong.copyWith(
               fontSize: 13.5,
-              fontWeight: FontWeight.w800,
               color: Palette.green,
             ),
           ),
@@ -317,11 +294,10 @@ class ChallengesCard extends HookWidget {
         children: [
           Row(
             children: [
-              const Text(
-                'Upcoming challenges',
-                style: TextStyle(
+              Text(
+                context.t.user.profile.overview.upcomingChallenges,
+                style: AppText.bodyStrong.copyWith(
                   fontSize: 16.5,
-                  fontWeight: FontWeight.w800,
                   color: Palette.onPrimary,
                 ),
               ),
@@ -334,9 +310,8 @@ class ChallengesCard extends HookWidget {
                 ),
                 child: Text(
                   '${items.length}',
-                  style: const TextStyle(
+                  style: AppText.bodyStrong.copyWith(
                     fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
                     color: Palette.yellowSoft,
                   ),
                 ),
@@ -346,10 +321,11 @@ class ChallengesCard extends HookWidget {
                 GestureDetector(
                   onTap: () => isExpanded.value = !isExpanded.value,
                   child: Text(
-                    isExpanded.value ? 'Collapse' : 'Show all',
-                    style: const TextStyle(
+                    isExpanded.value
+                        ? context.t.user.profile.overview.collapse
+                        : context.t.user.profile.overview.showAll,
+                    style: AppText.bodyStrong.copyWith(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
                       color: Palette.onPrimary,
                       decoration: .underline,
                     ),
@@ -399,8 +375,14 @@ class _ChallengeItem extends StatelessWidget {
         crossAxisAlignment: .start,
         children: [
           Text(
-            'Join ${challenge.opponent} (${challenge.rating}) now!',
-            style: const TextStyle(fontSize: 13.5, color: Palette.onPrimary),
+            context.t.user.profile.overview.joinChallenge(
+              opponent: challenge.opponent,
+              rating: challenge.rating,
+            ),
+            style: AppText.body.copyWith(
+              fontSize: 13.5,
+              color: Palette.onPrimary,
+            ),
           ),
           const SizedBox(height: 10),
           Row(
@@ -408,9 +390,8 @@ class _ChallengeItem extends StatelessWidget {
               Expanded(
                 child: Text(
                   '${challenge.mode} · ${challenge.timeControl}',
-                  style: const TextStyle(
+                  style: AppText.bodyStrong.copyWith(
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
                     color: Palette.onPrimary,
                   ),
                 ),
@@ -419,9 +400,8 @@ class _ChallengeItem extends StatelessWidget {
                 amount: '${challenge.stake}',
                 size: 13,
                 color: Palette.onPrimary,
-                style: const TextStyle(
+                style: AppText.bodyStrong.copyWith(
                   fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
                   color: Palette.onPrimary,
                 ),
               ),
@@ -432,7 +412,7 @@ class _ChallengeItem extends StatelessWidget {
             children: [
               Expanded(
                 child: _ChallengeButton(
-                  label: 'Accept',
+                  label: context.t.user.profile.actions.accept,
                   color: Palette.green,
                   onTap: onAccept,
                 ),
@@ -440,7 +420,7 @@ class _ChallengeItem extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _ChallengeButton(
-                  label: 'Decline',
+                  label: context.t.user.profile.actions.decline,
                   color: Palette.red,
                   onTap: onDecline,
                 ),
@@ -477,11 +457,7 @@ class _ChallengeButton extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
+          style: AppText.bodyStrong.copyWith(fontSize: 13, color: color),
         ),
       ),
     );
@@ -496,8 +472,11 @@ class ReferralCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return PfCard(
       isPadded: false,
-      title: 'Referrals',
-      action: PfCardLink(label: 'Open →', onTap: () {}),
+      title: context.t.user.profile.overview.referrals,
+      action: PfCardLink(
+        label: context.t.user.profile.actions.open,
+        onTap: () {},
+      ),
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
@@ -507,11 +486,23 @@ class ReferralCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                _RefStat(value: '24', label: 'invited', color: Palette.ink),
+                _RefStat(
+                  value: '24',
+                  label: context.t.user.profile.overview.refInvited,
+                  color: Palette.ink,
+                ),
                 const _Divider(),
-                _RefStat(value: '7', label: 'active', color: Palette.green),
+                _RefStat(
+                  value: '7',
+                  label: context.t.user.profile.overview.refActive,
+                  color: Palette.green,
+                ),
                 const _Divider(),
-                _RefStat(value: '\$35', label: 'earned', color: Palette.yellow),
+                _RefStat(
+                  value: '\$35',
+                  label: context.t.user.profile.overview.refEarned,
+                  color: Palette.yellow,
+                ),
               ],
             ),
           ),
@@ -520,20 +511,15 @@ class ReferralCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: .stretch,
               children: [
-                const Text(
-                  'Bring people you enjoy playing with — track who joins and '
-                  "what you've earned.",
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    height: 1.5,
-                    color: Palette.inkDim,
-                  ),
+                Text(
+                  context.t.user.profile.overview.refBlurb,
+                  style: AppText.bodyDim.copyWith(fontSize: 13.5),
                 ),
                 const SizedBox(height: 12),
                 GoldButton(
                   onPressed: () {},
                   expand: true,
-                  child: const Text('Invite a friend →'),
+                  child: Text(context.t.user.profile.actions.inviteAFriend),
                 ),
               ],
             ),
@@ -579,21 +565,12 @@ class _RefStat extends StatelessWidget {
           children: [
             Text(
               value,
-              style: TextStyle(
-                fontFamily: displayFontFamily,
-                fontSize: 20,
-                color: color,
-              ),
+              style: AppText.display.copyWith(fontSize: 20, color: color),
             ),
             const SizedBox(height: 4),
             Text(
               label.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w800,
-                letterSpacing: .4,
-                color: Palette.inkDim,
-              ),
+              style: AppText.label.copyWith(fontSize: 10.5),
             ),
           ],
         ),

@@ -75,11 +75,7 @@ class _Tab extends StatelessWidget {
           children: [
             Text(
               tab.label,
-              style: TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
+              style: AppText.bodyStrong.copyWith(fontSize: 14.5, color: color),
             ),
             if (tab.count != null) ...[
               const SizedBox(width: 7),
@@ -108,9 +104,8 @@ class _CountPill extends StatelessWidget {
       ),
       child: Text(
         count,
-        style: TextStyle(
+        style: AppText.bodyStrong.copyWith(
           fontSize: 11.5,
-          fontWeight: FontWeight.w800,
           color: isSelected ? Palette.yellow : Palette.inkDim,
         ),
       ),

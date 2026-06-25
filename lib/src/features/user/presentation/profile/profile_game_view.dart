@@ -1,20 +1,6 @@
+import 'package:intl/intl.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
-
-const List<String> _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
 
 /// Adapts a domain [ProfileGame] to the [RecentGame] row view-model the
 /// profile UI renders. Fields the backend doesn't track yet (rating delta,
@@ -71,9 +57,4 @@ String _speedLabel(int base, int inc) {
   return 'Classic';
 }
 
-String _formatDate(DateTime d) {
-  final hh = d.hour.toString().padLeft(2, '0');
-  final mm = d.minute.toString().padLeft(2, '0');
-
-  return '${_months[d.month - 1]} ${d.day}, $hh:$mm';
-}
+String _formatDate(DateTime d) => DateFormat('MMM d, HH:mm').format(d);
