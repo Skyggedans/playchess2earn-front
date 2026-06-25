@@ -43,7 +43,7 @@ abstract class LobbyResponse with _$LobbyResponse {
 abstract class CreateGameRequest with _$CreateGameRequest {
   const factory CreateGameRequest({
     required double bet,
-    required GameModelSide side,
+    required GameModelSideSelection side,
     required GameModelVariant variant,
     required GameModelType type,
     required GameModelTimeLimit timeLimit,

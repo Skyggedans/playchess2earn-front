@@ -54,7 +54,9 @@ const _gameConverters = [
   ...coreConverters,
   TypeConverter<UserModel, User>(decodeRestUser),
   TypeConverter<StompUserModel, User>(decodeRealtimeUser),
-  TypeConverter<GameModelSide, GameSideSelection>(gameModelColorToGameSide),
+  TypeConverter<GameModelSideSelection, GameSideSelection>(
+    gameModelColorToGameSide,
+  ),
   TypeConverter<GameModelType, GameType>(gameModelTypeToGameType),
   TypeConverter<GameModelVariant, GameVariant>(gameModelModeToGameVariant),
   TypeConverter<GameModelStatus, LobbyStatus>(gameModelStatusToGameStatus),
@@ -84,7 +86,7 @@ Move stompMoveModelToMove(StompMoveModel source) =>
 StompMoveModel moveToStompMoveModel(Move source) =>
     GameMapper().convert<Move, StompMoveModel>(source);
 
-GameSideSelection gameModelColorToGameSide(GameModelSide source) =>
+GameSideSelection gameModelColorToGameSide(GameModelSideSelection source) =>
     switch (source) {
       .BLACK => .black,
       .WHITE => .white,

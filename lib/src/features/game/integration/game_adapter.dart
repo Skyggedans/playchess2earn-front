@@ -14,3 +14,10 @@ Game decodeRealtimeGame(StompGameModel model) => stompGameModelToGame(model);
 /// into the game data layer.
 GameVariant decodeGameVariant(GameModelVariant model) =>
     gameModelModeToGameVariant(model);
+
+/// Public converter: the concrete wire [GameModelSide] into the domain
+/// [GameSide].
+GameSide decodeGameSide(GameModelSide model) => switch (model) {
+  .WHITE => .white,
+  .BLACK => .black,
+};

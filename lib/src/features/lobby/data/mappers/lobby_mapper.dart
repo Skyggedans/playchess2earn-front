@@ -13,7 +13,7 @@ import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dar
     show
         GameModel,
         GameModelRating,
-        GameModelSide,
+        GameModelSideSelection,
         GameModelStatus,
         GameModelTimeLimit,
         GameModelType,
@@ -44,7 +44,9 @@ CreateGameRequest gameToCreateGameRequest(Game source) =>
 
 const _lobbyConverters = [
   ...coreConverters,
-  TypeConverter<GameSideSelection, GameModelSide>(gameSideToGameModelColor),
+  TypeConverter<GameSideSelection, GameModelSideSelection>(
+    gameSideToGameModelColor,
+  ),
   TypeConverter<GameType, GameModelType>(gameTypeToGameModelType),
   TypeConverter<GameVariant, GameModelVariant>(gameVariantToGameModelMode),
   TypeConverter<LobbyStatus, GameModelStatus>(gameStatusToGameModelStatus),
@@ -57,7 +59,7 @@ const _lobbyConverters = [
   ),
 ];
 
-GameModelSide gameSideToGameModelColor(GameSideSelection source) =>
+GameModelSideSelection gameSideToGameModelColor(GameSideSelection source) =>
     switch (source) {
       .black => .BLACK,
       .white => .WHITE,

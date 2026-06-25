@@ -18,7 +18,9 @@ enum GameModelVariant {
   RACING_KINGS,
 }
 
-enum GameModelSide { RANDOM, WHITE, BLACK }
+enum GameModelSide { WHITE, BLACK }
+
+enum GameModelSideSelection { RANDOM, WHITE, BLACK }
 
 enum GameModelStatus { WAIT, ACCEPTED, CANCELED }
 
@@ -36,7 +38,7 @@ abstract class GameModel with _$GameModel {
   const factory GameModel({
     required String id,
     required double bet,
-    required GameModelSide side,
+    required GameModelSideSelection side,
     required GameModelVariant variant,
     required GameModelTimeLimit timeLimit,
     required GameModelType type,
@@ -69,7 +71,7 @@ abstract class StompGameModel with _$StompGameModel {
   const factory StompGameModel({
     required String id,
     @JsonKey(name: 'b') required double bet,
-    @JsonKey(name: 's') required GameModelSide side,
+    @JsonKey(name: 's') required GameModelSideSelection side,
     @JsonKey(name: 'v') required GameModelVariant variant,
     @JsonKey(name: 'tl') required GameModelTimeLimit timeLimit,
     @JsonKey(name: 'ty') required GameModelType type,
