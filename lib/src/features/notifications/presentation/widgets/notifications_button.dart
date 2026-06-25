@@ -13,6 +13,7 @@ class NotificationsButton extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authUserAsync = ref.watch(currentUserProvider);
+
     final unreadNotificationsCount = ref.watch(
       unreadNotificationsCountProvider,
     );

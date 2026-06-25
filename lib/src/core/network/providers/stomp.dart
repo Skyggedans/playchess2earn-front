@@ -44,6 +44,7 @@ StompClientChannel stompChannel(
   final client = ref.watch(
     channeledStompClientProvider(token: token, startConnected: startConnected),
   );
+
   final channel = client.getChannelFor(
     destination,
     subscribe: subscribe,

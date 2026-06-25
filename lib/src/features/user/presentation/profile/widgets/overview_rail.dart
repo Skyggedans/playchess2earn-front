@@ -110,9 +110,11 @@ class FriendsPreviewCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = userId;
+
     final friends = id == null
         ? const <Friend>[]
         : (ref.watch(friendsProvider(id)).value ?? const <Friend>[]);
+
     final preview = friends.take(8).toList();
 
     return PfCard(

@@ -28,6 +28,7 @@ Dio authorizedDio(Ref ref) {
 ChanneledStompClient authorizedChanneledStompClient(Ref ref) {
   final session = ref.watch(sessionGatewayProvider);
   final accessToken = ref.watch(sessionAccessTokenProvider);
+
   final uri = Uri.parse(
     AppConfig.websocketurl,
   ).replace(queryParameters: accessToken != null ? {'token': accessToken} : {});

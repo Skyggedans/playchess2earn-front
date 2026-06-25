@@ -17,6 +17,7 @@ Future<User> profileUser(Ref ref, String nickname) async {
   ref.onDispose(cancelToken.cancel);
 
   final api = UserApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl);
+
   final model = await api.getUserByNickname(
     nickname: nickname,
     cancelToken: cancelToken,

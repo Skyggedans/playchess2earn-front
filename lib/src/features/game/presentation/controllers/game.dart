@@ -126,6 +126,7 @@ class GameHistoryController extends _$GameHistoryController {
     bishop.BishopState bishopState,
   ) async {
     final gameState = await ref.read(gameStateFeedProvider(gameId).future);
+
     final bishopGame = await ref.read(
       bishopGameProvider(gameId, gameState.currentRoundNumber),
     );

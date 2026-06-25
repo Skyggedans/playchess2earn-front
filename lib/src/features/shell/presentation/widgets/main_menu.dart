@@ -48,6 +48,7 @@ class _NavLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = context.colorScheme.primary;
+
     final foreground = WidgetStateProperty.resolveWith<Color>((states) {
       if (_active) {
         return primary;

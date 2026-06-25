@@ -26,6 +26,7 @@ class RawBoard extends HookConsumerWidget {
 
   final GameState _gameState;
   final bool _isPreview;
+
   final void Function(
     String from,
     String to,
@@ -122,6 +123,7 @@ class RawBoard extends HookConsumerWidget {
         final lastMove = _getLastMove(_gameState);
         final validMoves = _getValidMoves(_gameState);
         final size = min(constraints.maxHeight, constraints.maxWidth);
+
         final innerRadius = BorderRadius.circular(
           boardCornerRadius - boardBorderWidth,
         );

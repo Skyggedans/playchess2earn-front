@@ -390,6 +390,7 @@ class _Tiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.t;
     final winRate = (_stats.w / _stats.games * 100).round();
+
     final tiles = <Widget>[
       _Tile(
         label: l10n.home.stats.winRate,

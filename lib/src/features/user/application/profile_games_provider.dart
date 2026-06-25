@@ -20,6 +20,7 @@ Future<List<ProfileGame>> profileGames(Ref ref, int userId) async {
     ref.read(authorizedDioProvider),
     baseUrl: AppConfig.baseurl,
   );
+
   final models = await api.getUserGames(
     userId: userId,
     cancelToken: cancelToken,

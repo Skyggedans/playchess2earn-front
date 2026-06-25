@@ -151,6 +151,7 @@ class _SignInInner extends HookConsumerWidget {
                   : () async {
                       final userName = userNameController.text.trim();
                       final password = passwordController.text.trim();
+
                       final authController = ref.read(
                         authControllerProvider.notifier,
                       );

@@ -295,6 +295,7 @@ SpectatorsRepository spectatorsRepository(Ref ref, String gameId) {
 
   final topic = '/topic/game/$gameId/spectators';
   final authUserAsync = ref.watch(currentUserProvider);
+
   final isSignedIn =
       authUserAsync.hasValue && authUserAsync.requireValue != null;
 

@@ -291,6 +291,7 @@ class _YourPositionStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = _YourGameInfo(row: _row);
+
     final rankBoost = Row(
       mainAxisSize: .min,
       children: [

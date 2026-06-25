@@ -33,13 +33,16 @@ class AnalysisBlock extends ConsumerWidget {
     final round = cursor.round ?? gameState.currentRoundNumber;
     final rounds = ref.watch(gameRoundsProvider(_gameId)).value ?? const [];
     final analysis = ref.watch(gameAnalysisFeedProvider(_gameId, round)).value;
+
     final moveCount =
         analysis != null && analysis.status == GameAnalysisStatus.ready
         ? analysis.moves.length
         : 0;
+
     final ply = moveCount == 0
         ? 0
         : (cursor.ply ?? moveCount).clamp(1, moveCount);
+
     final notifier = ref.read(analysisCursorProvider(_gameId).notifier);
 
     void seek(int target) {

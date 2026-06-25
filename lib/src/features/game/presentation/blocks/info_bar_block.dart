@@ -281,13 +281,16 @@ class _CompactMeta extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.t.game.infoBar;
     final game = _gameState.lobbyGame!;
+
     final timeText = game.timeLimit == .limited
         ? l10n.timeControl(
             minutes: formatDurationInFractionalMins(game.time),
             seconds: game.timeIncrement.inSeconds,
           )
         : l10n.noLimit;
+
     final ratingText = game.rating == .rated ? l10n.rated : l10n.casual;
+
     final statusText = switch (_phase) {
       .waiting => l10n.waiting,
       .live => l10n.playingNow,
@@ -580,13 +583,16 @@ class _MetaZone extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.t.game.infoBar;
     final game = _gameState.lobbyGame!;
+
     final timeText = game.timeLimit == .limited
         ? l10n.timeControl(
             minutes: formatDurationInFractionalMins(game.time),
             seconds: game.timeIncrement.inSeconds,
           )
         : l10n.noLimit;
+
     final ratingText = game.rating == .rated ? l10n.rated : l10n.casual;
+
     final statusText = switch (_phase) {
       .waiting => l10n.waiting,
       .live => l10n.playingNow,
@@ -732,9 +738,11 @@ class _Clock extends HookWidget {
     final active = _phase == .live && _gameState.currentSide == _side;
     final won = _phase == .finished && _gameState.winnerSide == _side;
     final drawn = _gameState.status == .drawn;
+
     final baseTime = _side == .white
         ? _gameState.whitePlayerTime
         : _gameState.blackPlayerTime;
+
     final since = _gameState.timersUpdatedAt ?? _gameState.receivedAt;
 
     final remaining = useState(baseTime);
@@ -760,10 +768,12 @@ class _Clock extends HookWidget {
         _phase == .live &&
         limited &&
         remaining.value < const Duration(seconds: 60);
+
     final timeText = switch (_phase) {
       .finished => won ? '1' : (drawn ? '½' : '0'),
       _ => limited ? _fmt(remaining.value) : '∞',
     };
+
     final timeColor = won
         ? Palette.yellow
         : low
@@ -1114,6 +1124,7 @@ class _CapturedRow extends StatelessWidget {
 
   int _countCapturedPiecesOfType(Piece piece) {
     final pieceCount = _gameState.capturedPieces.get(piece) ?? 0;
+
     final oppositePieceCount =
         _gameState.capturedPieces.get(piece.opposite) ?? 0;
 
@@ -1530,6 +1541,7 @@ class _StatsZone extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game.infoBar;
+
     final spectatorCount =
         ref.watch(spectatorsFeedProvider(_gameId)).value?.length ?? 0;
 

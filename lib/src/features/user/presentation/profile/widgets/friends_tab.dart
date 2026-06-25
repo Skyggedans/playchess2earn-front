@@ -218,6 +218,7 @@ class _FriendsListCard extends HookConsumerWidget {
       data: (all) {
         final online = all.where((f) => f.presence != .offline).length;
         final q = query.value.trim().toLowerCase();
+
         final list = all
             .where((f) => q.isEmpty || f.nickname.toLowerCase().contains(q))
             .toList();

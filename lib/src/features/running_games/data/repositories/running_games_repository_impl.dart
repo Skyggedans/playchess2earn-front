@@ -16,6 +16,7 @@ class RunningGamesRepositoryImpl implements RunningGamesRepository {
 
   final RunningGamesRealtimeDataSource Function(int userId) _dataSourceFor;
   final RunningGamesRealtimeDataSource Function() _liveDataSource;
+
   final LiveGameRealtimeDataSource Function(String gameId)
   _liveGameDataSourceFor;
 

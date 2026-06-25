@@ -15,8 +15,10 @@ class AssignPlayerSideUseCase {
     // offerer recognised as a player (their controls and waiting room stay
     // visible) rather than misclassified as a spectator.
     final lobby = gameState.lobbyGame;
+
     final whiteNickname =
         gameState.whitePlayerNickname ?? lobby?.whitePlayer?.nickname;
+
     final blackNickname =
         gameState.blackPlayerNickname ?? lobby?.blackPlayer?.nickname;
 
