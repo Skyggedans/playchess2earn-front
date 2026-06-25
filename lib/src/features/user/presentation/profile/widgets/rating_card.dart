@@ -40,6 +40,7 @@ class RatingCard extends HookWidget {
     ];
 
     final isAll = mode.value == _allMode;
+
     final selectedMode = isAll
         ? null
         : ratingModes.firstWhere((m) => m.name == mode.value);
@@ -183,6 +184,7 @@ class _ModeTabs extends StatelessWidget {
         children: [
           _ModeTab(
             name: _allMode,
+            label: context.t.user.profile.rating.all,
             rating: '$overallRating',
             sub: context.t.user.profile.rating.overview,
             color: Palette.yellow,
@@ -194,6 +196,7 @@ class _ModeTabs extends StatelessWidget {
             const SizedBox(width: 6),
             _ModeTab(
               name: m.name,
+              label: m.name,
               rating: '${m.series.last ?? 1500}',
               sub: m.isPlayed
                   ? context.t.user.profile.rating.gamesCount(games: m.games)
@@ -213,6 +216,7 @@ class _ModeTabs extends StatelessWidget {
 class _ModeTab extends StatelessWidget {
   const _ModeTab({
     required this.name,
+    required this.label,
     required this.rating,
     required this.sub,
     required this.color,
@@ -221,7 +225,11 @@ class _ModeTab extends StatelessWidget {
     required this.onTap,
   });
 
+  /// Stable mode key used for the icon and selection (e.g. `All`, `Bullet`).
   final String name;
+
+  /// The text shown on the tab (localized; `name` is an internal identifier).
+  final String label;
   final String rating;
   final String sub;
   final Color color;
@@ -252,7 +260,7 @@ class _ModeTab extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              name,
+              label,
               style: AppText.bodyStrong.copyWith(
                 fontSize: 12.5,
                 color: isSelected ? Palette.ink : Palette.inkDim,

@@ -1,6 +1,7 @@
 // ignore_for_file: invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 
 part 'profile_game.freezed.dart';
 part 'profile_game.g.dart';
@@ -11,7 +12,7 @@ part 'profile_game.g.dart';
 abstract class ProfileGameModel with _$ProfileGameModel {
   const factory ProfileGameModel({
     required String id,
-    required String variant,
+    required GameModelVariant variant,
     required int timeBase,
     required int timeIncrement,
     String? opponentNickname,

@@ -46,6 +46,7 @@
     },
     "rating": {
       "title": "Rating",
+      "all": "All",
       "overview": "overview",
       "gamesCount": "{games} games",
       "notPlayed": "not played",

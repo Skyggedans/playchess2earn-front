@@ -5,7 +5,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_game_view.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 

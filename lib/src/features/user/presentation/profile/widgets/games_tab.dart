@@ -5,29 +5,13 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_game_view.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 
 const int _pageSize = 8;
-
-const List<String> _modeFilters = [
-  'All',
-  'Ultrabullet',
-  'Bullet',
-  'Blitz',
-  'Rapid',
-  'Classic',
-  'Crazyhouse',
-  'Chess960',
-  'King of the Hill',
-  'Three-check',
-  'Antichess',
-  'Atomic',
-  'Horde',
-  'Racing Kings',
-];
 
 /// How the games list is currently sorted.
 enum _Sort { date, opponent, result, money, kind }
@@ -289,7 +273,7 @@ class _ModeTabs extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: [
-            for (final m in _modeFilters)
+            for (final m in gameModeFilters)
               _ModeTab(
                 mode: m,
                 isSelected: m == selected,

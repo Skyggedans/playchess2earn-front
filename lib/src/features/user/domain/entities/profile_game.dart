@@ -1,10 +1,12 @@
+import 'package:playchess2earn/src/features/game/integration/enums.dart';
+
 /// The outcome of a finished game, relative to the profile's user.
 enum ProfileGameResult { win, loss, draw }
 
 /// One finished game in a user's profile history, expressed relative to that
 /// user (their side, opponent and winnings). Mirrors the backend
-/// `GameHistoryDto`. [variant] is the raw backend name (e.g. `CLASSIC`,
-/// `CRAZY_HOUSE`); the display mode is derived in the presentation layer.
+/// `GameHistoryDto`, with the variant decoded to the shared [GameVariant] at
+/// the data boundary.
 class ProfileGame {
   const ProfileGame({
     required this.id,
@@ -13,7 +15,7 @@ class ProfileGame {
     required this.timeIncrement,
     required this.opponentNickname,
     required this.opponentRating,
-    required this.isWhite,
+    required this.side,
     required this.result,
     required this.ratingDelta,
     required this.stake,
@@ -22,12 +24,12 @@ class ProfileGame {
   });
 
   final String id;
-  final String variant;
+  final GameVariant variant;
   final int timeBase;
   final int timeIncrement;
   final String? opponentNickname;
   final int? opponentRating;
-  final bool isWhite;
+  final GameSide side;
   final ProfileGameResult result;
   final int ratingDelta;
   final double stake;

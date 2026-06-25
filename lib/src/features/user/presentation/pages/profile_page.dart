@@ -27,6 +27,7 @@ class ProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(currentUserProvider).value;
+
     final isOwn =
         nickname == null || (current != null && nickname == current.nickname);
 
@@ -135,9 +136,11 @@ class _ProfileScaffold extends HookConsumerWidget {
     final realGamesCount = profileUserId == null
         ? null
         : ref.watch(profileGamesProvider(profileUserId!)).value?.length;
+
     final realFriendsCount = profileUserId == null
         ? null
         : ref.watch(friendsProvider(profileUserId!)).value?.length;
+
     final shownUser = user.copyWith(
       games: realGamesCount,
       friendsCount: realFriendsCount,
@@ -273,6 +276,7 @@ class _ComingSoon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = context.t.user.profile.tabs;
+
     final label = switch (tab) {
       'overview' => tabs.overview,
       'games' => tabs.games,
