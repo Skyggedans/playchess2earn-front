@@ -1,22 +1,32 @@
+import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:playchess2earn/src/features/game/data/models/game_round_model.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/game/integration/game_adapter.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 
-GameRound gameRoundModelToGameRound(GameRoundModel model) {
-  return GameRound(
-    number: model.number,
-    status: switch (model.status) {
-      .CANCEL => .aborted,
-      .DRAW => .drawn,
-      .FINISH => .finished,
-      .RESIGN => .resigned,
-      .TIMEOUT => .timedOut,
-      _ => null,
-    },
-    winnerSide: switch (model.winnerSide) {
-      .WHITE => .white,
-      .BLACK => .black,
-      null => null,
-    },
-    fen: model.fen,
-  );
+import 'game_round_mapper.auto_mappr.dart';
+
+@AutoMappr([
+  MapType<GameRoundModel, GameRound>(
+    fields: [Field('status', custom: GameRoundMapper.status)],
+  ),
+], converters: _gameRoundConverters)
+class GameRoundMapper extends $GameRoundMapper {
+  /// Round history only surfaces terminal statuses; anything else stays null.
+  static GameStatus? status(GameRoundModel model) => switch (model.status) {
+    .CANCEL => .aborted,
+    .DRAW => .drawn,
+    .FINISH => .finished,
+    .RESIGN => .resigned,
+    .TIMEOUT => .timedOut,
+    _ => null,
+  };
 }
+
+const _gameRoundConverters = [
+  TypeConverter<GameModelSide, GameSide>(decodeGameSide),
+];
+
+GameRound gameRoundModelToGameRound(GameRoundModel source) =>
+    GameRoundMapper().convert<GameRoundModel, GameRound>(source);
