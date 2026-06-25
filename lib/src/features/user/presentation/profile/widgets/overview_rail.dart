@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
+import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 
@@ -98,38 +102,53 @@ class _SocialRow extends StatelessWidget {
   };
 }
 
-/// The "Friends" rail preview: a 4-column grid of presence-tagged avatars.
-class FriendsPreviewCard extends StatelessWidget {
+/// The "Friends" rail preview: a 4-column grid of presence-tagged avatars,
+/// loaded from the real friends list.
+class FriendsPreviewCard extends ConsumerWidget {
   const FriendsPreviewCard({
     super.key,
-    required this.count,
+    required this.userId,
     required this.isOwn,
     required this.onSeeAll,
   });
 
-  final int count;
+  final int? userId;
   final bool isOwn;
   final VoidCallback onSeeAll;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = userId;
+    final friends = id == null
+        ? const <Friend>[]
+        : (ref.watch(friendsProvider(id)).value ?? const <Friend>[]);
+    final preview = friends.take(8).toList();
+
     return PfCard(
       title: 'Friends',
       action: PfCardLink(
         label: isOwn ? 'Manage →' : 'See all →',
         onTap: onSeeAll,
       ),
-      child: GridView.count(
-        crossAxisCount: 4,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.82,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [
-          for (final friend in friendPreviews) _FriendTile(friend: friend),
-        ],
-      ),
+      child: preview.isEmpty
+          ? const Text(
+              'No friends yet',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Palette.inkDim,
+              ),
+            )
+          : GridView.count(
+              crossAxisCount: 4,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.82,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                for (final friend in preview) _FriendTile(friend: friend),
+              ],
+            ),
     );
   }
 }
@@ -137,51 +156,55 @@ class FriendsPreviewCard extends StatelessWidget {
 class _FriendTile extends StatelessWidget {
   const _FriendTile({required this.friend});
 
-  final FriendPreview friend;
+  final Friend friend;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        Stack(
-          clipBehavior: .none,
-          children: [
-            TileAvatar(name: friend.name, size: 46),
-            Positioned(
-              right: -2,
-              bottom: -2,
-              child: Container(
-                width: 11,
-                height: 11,
-                decoration: BoxDecoration(
-                  color: _statusColor(friend.status),
-                  shape: .circle,
-                  border: Border.all(color: Palette.navy2, width: 2),
+    return GestureDetector(
+      onTap: () => openUserProfile(context, friend.nickname),
+      behavior: .opaque,
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          Stack(
+            clipBehavior: .none,
+            children: [
+              TileAvatar(name: friend.nickname, size: 46),
+              Positioned(
+                right: -2,
+                bottom: -2,
+                child: Container(
+                  width: 11,
+                  height: 11,
+                  decoration: BoxDecoration(
+                    color: _statusColor(friend.presence),
+                    shape: .circle,
+                    border: Border.all(color: Palette.navy2, width: 2),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          friend.name,
-          maxLines: 1,
-          overflow: .ellipsis,
-          style: const TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            color: Palette.inkDim,
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 6),
+          Text(
+            friend.nickname,
+            maxLines: 1,
+            overflow: .ellipsis,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: Palette.inkDim,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Color _statusColor(FriendStatus status) => switch (status) {
+  Color _statusColor(FriendPresence presence) => switch (presence) {
     .online => Palette.green,
     .playing => Palette.yellow,
-    .off => Palette.inkFaint,
+    .offline => Palette.inkFaint,
   };
 }
 

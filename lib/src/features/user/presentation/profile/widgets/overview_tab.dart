@@ -32,11 +32,7 @@ class OverviewTab extends StatelessWidget {
     final rail = [
       if (isOwn) ...[const ChallengesCard(), const ReferralCard()],
       AboutCard(user: user, isOwn: isOwn),
-      FriendsPreviewCard(
-        count: user.friendsCount,
-        isOwn: isOwn,
-        onSeeAll: onGoToFriends,
-      ),
+      FriendsPreviewCard(userId: userId, isOwn: isOwn, onSeeAll: onGoToFriends),
       const ActivityCard(),
     ];
 

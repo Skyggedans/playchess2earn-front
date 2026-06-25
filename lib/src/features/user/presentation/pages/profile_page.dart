@@ -3,9 +3,11 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_user_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/friends_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/games_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/overview_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_header.dart';
@@ -144,13 +146,18 @@ class _ProfileScaffold extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // "Games played" = the real history count once loaded; demo until then.
+    // Games-played and friends counts come from real lists once loaded; demo
+    // values stand in until then.
     final realGamesCount = profileUserId == null
         ? null
         : ref.watch(profileGamesProvider(profileUserId!)).value?.length;
-    final shownUser = realGamesCount == null
-        ? user
-        : user.copyWith(games: realGamesCount);
+    final realFriendsCount = profileUserId == null
+        ? null
+        : ref.watch(friendsProvider(profileUserId!)).value?.length;
+    final shownUser = user.copyWith(
+      games: realGamesCount,
+      friendsCount: realFriendsCount,
+    );
 
     final tab = useState('overview');
     final tabs = _buildTabs(shownUser, isOwn);
@@ -175,6 +182,7 @@ class _ProfileScaffold extends HookConsumerWidget {
                 children: [
                   ProfileHeader(
                     user: shownUser,
+                    userId: profileUserId,
                     isOwn: isOwn,
                     onReputationTap: () => tab.value = 'reputation',
                   ),
@@ -257,6 +265,10 @@ class _TabBody extends StatelessWidget {
 
     if (tab == 'games') {
       return GamesTab(user: user, userId: userId);
+    }
+
+    if (tab == 'friends') {
+      return FriendsTab(user: user, userId: userId, isOwn: isOwn);
     }
 
     return _ComingSoon(tab: tab);

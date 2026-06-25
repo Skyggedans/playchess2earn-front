@@ -1,28 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 
 /// The profile header: avatar (with presence dot), identity (name, title badge,
 /// reputation chip, activity line), the own/visitor action row, and the
 /// five-cell stats strip.
-class ProfileHeader extends HookWidget {
+class ProfileHeader extends HookConsumerWidget {
   const ProfileHeader({
     super.key,
     required this.user,
+    required this.userId,
     required this.isOwn,
     required this.onReputationTap,
   });
 
   final ProfileUser user;
+  final int? userId;
   final bool isOwn;
   final VoidCallback onReputationTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final friendState = useState(_FriendState.none);
+
+    void addFriend() {
+      final id = userId;
+
+      if (id != null) ref.read(friendActionsProvider.notifier).sendRequest(id);
+    }
 
     return Padding(
       padding: const EdgeInsets.only(top: 34, bottom: 24),
@@ -42,7 +52,10 @@ class ProfileHeader extends HookWidget {
               if (isOwn)
                 _OwnActions()
               else
-                _VisitorActions(friendState: friendState),
+                _VisitorActions(
+                  friendState: friendState,
+                  onAddFriend: addFriend,
+                ),
             ],
           ),
           const SizedBox(height: 22),
@@ -245,9 +258,10 @@ class _OwnActions extends StatelessWidget {
 enum _FriendState { none, requested, friends }
 
 class _VisitorActions extends StatelessWidget {
-  const _VisitorActions({required this.friendState});
+  const _VisitorActions({required this.friendState, required this.onAddFriend});
 
   final ValueNotifier<_FriendState> friendState;
+  final VoidCallback onAddFriend;
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +270,7 @@ class _VisitorActions extends StatelessWidget {
       runSpacing: 10,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _FriendButton(state: friendState),
+        _FriendButton(state: friendState, onAddFriend: onAddFriend),
         GoldButton(
           onPressed: () {},
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
@@ -288,9 +302,10 @@ class _VisitorActions extends StatelessWidget {
 }
 
 class _FriendButton extends StatelessWidget {
-  const _FriendButton({required this.state});
+  const _FriendButton({required this.state, required this.onAddFriend});
 
   final ValueNotifier<_FriendState> state;
+  final VoidCallback onAddFriend;
 
   @override
   Widget build(BuildContext context) {
@@ -311,10 +326,13 @@ class _FriendButton extends StatelessWidget {
     };
 
     return GestureDetector(
-      onTap: () => state.value = switch (state.value) {
-        .none => .requested,
-        .requested => .none,
-        .friends => .friends,
+      // Only the first tap acts: there is no cancel-request endpoint yet, so
+      // 'requested'/'friends' are terminal here.
+      onTap: () {
+        if (state.value != .none) return;
+
+        onAddFriend();
+        state.value = .requested;
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
