@@ -5,17 +5,17 @@ GameRound gameRoundModelToGameRound(GameRoundModel model) {
   return GameRound(
     number: model.number,
     status: switch (model.status) {
-      'CANCEL' => .aborted,
-      'DRAW' => .drawn,
-      'FINISH' => .finished,
-      'RESIGN' => .resigned,
-      'TIMEOUT' => .timedOut,
+      .CANCEL => .aborted,
+      .DRAW => .drawn,
+      .FINISH => .finished,
+      .RESIGN => .resigned,
+      .TIMEOUT => .timedOut,
       _ => null,
     },
     winnerSide: switch (model.winnerSide) {
-      'WHITE' => .white,
-      'BLACK' => .black,
-      _ => null,
+      .WHITE => .white,
+      .BLACK => .black,
+      null => null,
     },
     fen: model.fen,
   );

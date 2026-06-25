@@ -1,6 +1,8 @@
 // ignore_for_file: invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/game/data/models/game.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 
 part 'game_round_model.freezed.dart';
 part 'game_round_model.g.dart';
@@ -12,12 +14,10 @@ part 'game_round_model.g.dart';
 abstract class GameRoundModel with _$GameRoundModel {
   const factory GameRoundModel({
     required int number,
-    String? status,
-    String? winnerSide,
+    GameStateModelStatus? status,
+    GameModelSide? winnerSide,
     String? fen,
   }) = _GameRoundModel;
-
-  // status / winnerSide are the backend GameStatus / GameSide enum names.
 
   factory GameRoundModel.fromJson(Map<String, dynamic> json) =>
       _$GameRoundModelFromJson(json);
