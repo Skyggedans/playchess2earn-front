@@ -11,7 +11,7 @@ import 'profile_game_mapper.auto_mappr.dart';
   MapType<ProfileGameModel, ProfileGame>(
     fields: [
       Field('side', custom: ProfileGameMapper.side),
-      Field('result', custom: ProfileGameMapper.result),
+      Field('winnerSide', custom: ProfileGameMapper.winnerSide),
       Field('playedAt', custom: ProfileGameMapper.playedAt),
     ],
   ),
@@ -19,12 +19,13 @@ import 'profile_game_mapper.auto_mappr.dart';
 class ProfileGameMapper extends $ProfileGameMapper {
   static GameSide side(ProfileGameModel model) => model.white ? .white : .black;
 
-  static ProfileGameResult result(ProfileGameModel model) =>
-      switch (model.result) {
-        'WIN' => .win,
-        'LOSS' => .loss,
-        _ => .draw,
-      };
+  /// The winning side, or null for a draw, from the user-relative wire result
+  /// combined with the side they played.
+  static GameSide? winnerSide(ProfileGameModel model) => switch (model.result) {
+    'WIN' => model.white ? .white : .black,
+    'LOSS' => model.white ? .black : .white,
+    _ => null,
+  };
 
   static DateTime playedAt(ProfileGameModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.playedAt);

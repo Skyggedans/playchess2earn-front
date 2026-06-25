@@ -1,12 +1,9 @@
 import 'package:playchess2earn/src/features/game/integration/enums.dart';
 
-/// The outcome of a finished game, relative to the profile's user.
-enum ProfileGameResult { win, loss, draw }
-
 /// One finished game in a user's profile history, expressed relative to that
 /// user (their side, opponent and winnings). Mirrors the backend
 /// `GameHistoryDto`, with the variant decoded to the shared [GameVariant] at
-/// the data boundary.
+/// the data boundary. [winnerSide] is the side that won, or null for a draw.
 class ProfileGame {
   const ProfileGame({
     required this.id,
@@ -16,7 +13,7 @@ class ProfileGame {
     required this.opponentNickname,
     required this.opponentRating,
     required this.side,
-    required this.result,
+    required this.winnerSide,
     required this.ratingDelta,
     required this.stake,
     required this.money,
@@ -30,7 +27,7 @@ class ProfileGame {
   final String? opponentNickname;
   final int? opponentRating;
   final GameSide side;
-  final ProfileGameResult result;
+  final GameSide? winnerSide;
   final int ratingDelta;
   final double stake;
   final double money;

@@ -16,11 +16,7 @@ RecentGame recentGameFromProfile(ProfileGame game) {
     isWhite: game.side == GameSide.white,
     opponent: game.opponentNickname ?? 'Unknown',
     opponentRating: game.opponentRating ?? 1500,
-    result: switch (game.result) {
-      ProfileGameResult.win => GameResult.win,
-      ProfileGameResult.loss => GameResult.loss,
-      ProfileGameResult.draw => GameResult.draw,
-    },
+    result: _result(game),
     money: game.money,
     ratingDelta: game.ratingDelta,
     date: _formatDate(game.playedAt),
@@ -38,6 +34,14 @@ String _modeKey(ProfileGame game) {
           GameSpeedClass.fromTimeControl(game.timeBase, game.timeIncrement),
         )
       : variantModeKey(game.variant);
+}
+
+/// The result from the profile user's perspective, derived from the winning
+/// side and the side they played.
+GameResult _result(ProfileGame game) {
+  if (game.winnerSide == null) return .draw;
+
+  return game.winnerSide == game.side ? .win : .loss;
 }
 
 String _formatDate(DateTime d) => DateFormat('MMM d, HH:mm').format(d);
