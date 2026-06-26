@@ -152,14 +152,15 @@ class _Head extends StatelessWidget {
           ),
           child: Row(
             mainAxisSize: .min,
-            children: [
-              for (final p in ['Day', 'Week', 'Month'])
-                _SegButton(
-                  label: p,
-                  selected: p == _period,
-                  onTap: () => _onPeriod(p),
-                ),
-            ],
+            children: ['Day', 'Week', 'Month']
+                .map(
+                  (p) => _SegButton(
+                    label: p,
+                    selected: p == _period,
+                    onTap: () => _onPeriod(p),
+                  ),
+                )
+                .toList(),
           ),
         ),
       ],
@@ -297,34 +298,38 @@ class _ProfitChart extends StatelessWidget {
           height: 96,
           child: Row(
             crossAxisAlignment: .stretch,
-            children: [
-              for (var i = 0; i < _data.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: _Bar(value: _data[i].$2, max: max),
-                ),
-              ],
-            ],
+            children: _data.indexed
+                .expand(
+                  (e) => [
+                    if (e.$1 > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: _Bar(value: e.$2.$2, max: max),
+                    ),
+                  ],
+                )
+                .toList(),
           ),
         ),
         const SizedBox(height: 8),
         Row(
-          children: [
-            for (var i = 0; i < _data.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _data[i].$1,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: Palette.inkFaint,
+          children: _data.indexed
+              .expand(
+                (e) => [
+                  if (e.$1 > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      e.$2.$1,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Palette.inkFaint,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ],
-          ],
+                ],
+              )
+              .toList(),
         ),
       ],
     );
@@ -459,9 +464,9 @@ class _Tiles extends StatelessWidget {
         return Wrap(
           spacing: spacing,
           runSpacing: spacing,
-          children: [
-            for (final tile in tiles) SizedBox(width: itemW, child: tile),
-          ],
+          children: tiles
+              .map((tile) => SizedBox(width: itemW, child: tile))
+              .toList(),
         );
       },
     );

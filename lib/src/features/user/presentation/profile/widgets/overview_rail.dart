@@ -44,10 +44,12 @@ class AboutCard extends StatelessWidget {
           ),
           if (user.socials.isNotEmpty) ...[
             const SizedBox(height: 12),
-            for (final social in user.socials) ...[
-              _SocialRow(social: social),
-              const SizedBox(height: 7),
-            ],
+            ...user.socials.expand(
+              (social) => [
+                _SocialRow(social: social),
+                const SizedBox(height: 7),
+              ],
+            ),
           ],
         ],
       ),
@@ -137,9 +139,9 @@ class FriendsPreviewCard extends ConsumerWidget {
               childAspectRatio: 0.82,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (final friend in preview) _FriendTile(friend: friend),
-              ],
+              children: preview
+                  .map((friend) => _FriendTile(friend: friend))
+                  .toList(),
             ),
     );
   }
@@ -206,13 +208,14 @@ class ActivityCard extends StatelessWidget {
       isPadded: false,
       title: context.t.user.profile.overview.latestActivity,
       child: Column(
-        children: [
-          for (var i = 0; i < activityItems.length; i++)
-            _ActivityRow(
-              item: activityItems[i],
-              hasDivider: i < activityItems.length - 1,
-            ),
-        ],
+        children: activityItems.indexed
+            .map(
+              (entry) => _ActivityRow(
+                item: entry.$2,
+                hasDivider: entry.$1 < activityItems.length - 1,
+              ),
+            )
+            .toList(),
       ),
     );
   }
@@ -335,13 +338,14 @@ class ChallengesCard extends HookWidget {
                 ),
             ],
           ),
-          for (var i = 0; i < visible.length; i++)
-            _ChallengeItem(
-              challenge: visible[i],
-              hasDivider: i > 0,
-              onAccept: () => remove(visible[i]),
-              onDecline: () => remove(visible[i]),
+          ...visible.indexed.map(
+            (entry) => _ChallengeItem(
+              challenge: entry.$2,
+              hasDivider: entry.$1 > 0,
+              onAccept: () => remove(entry.$2),
+              onDecline: () => remove(entry.$2),
             ),
+          ),
         ],
       ),
     );

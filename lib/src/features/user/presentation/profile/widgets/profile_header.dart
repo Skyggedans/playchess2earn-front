@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -156,13 +157,18 @@ class _MetaLine extends StatelessWidget {
       child: Wrap(
         spacing: 14,
         runSpacing: 4,
-        children: [
-          for (var i = 0; i < shown.length; i++) ...[
-            if (i > 0)
-              Text('·', style: AppText.body.copyWith(color: Palette.inkFaint)),
-            Text(shown[i]),
-          ],
-        ],
+        children: shown.indexed
+            .expand(
+              (entry) => [
+                if (entry.$1 > 0)
+                  Text(
+                    '·',
+                    style: AppText.body.copyWith(color: Palette.inkFaint),
+                  ),
+                Text(entry.$2),
+              ],
+            )
+            .toList(),
       ),
     );
   }
@@ -421,30 +427,28 @@ class _StatsStrip extends StatelessWidget {
             ? 3
             : 5;
 
-        final rows = <Widget>[];
-
-        for (var i = 0; i < stats.length; i += columns) {
-          final slice = stats.skip(i).take(columns).toList();
-
-          rows.add(
-            Row(
-              children: [
-                for (var c = 0; c < columns; c++) ...[
-                  if (c > 0)
-                    const SizedBox(
-                      width: 1,
-                      child: ColoredBox(color: Palette.line),
+        final rows = stats
+            .slices(columns)
+            .map(
+              (slice) => Row(
+                children: List.generate(
+                  columns,
+                  (c) => <Widget>[
+                    if (c > 0)
+                      const SizedBox(
+                        width: 1,
+                        child: ColoredBox(color: Palette.line),
+                      ),
+                    Expanded(
+                      child: c < slice.length
+                          ? _StatCell(value: slice[c].$1, label: slice[c].$2)
+                          : const ColoredBox(color: Palette.navy2),
                     ),
-                  Expanded(
-                    child: c < slice.length
-                        ? _StatCell(value: slice[c].$1, label: slice[c].$2)
-                        : const ColoredBox(color: Palette.navy2),
-                  ),
-                ],
-              ],
-            ),
-          );
-        }
+                  ],
+                ).expand((cells) => cells).toList(),
+              ),
+            )
+            .toList();
 
         return Container(
           clipBehavior: .antiAlias,
@@ -454,16 +458,18 @@ class _StatsStrip extends StatelessWidget {
           ),
           child: IntrinsicHeight(
             child: Column(
-              children: [
-                for (var r = 0; r < rows.length; r++) ...[
-                  if (r > 0)
-                    const SizedBox(
-                      height: 1,
-                      child: ColoredBox(color: Palette.line),
-                    ),
-                  rows[r],
-                ],
-              ],
+              children: rows.indexed
+                  .expand(
+                    (entry) => [
+                      if (entry.$1 > 0)
+                        const SizedBox(
+                          height: 1,
+                          child: ColoredBox(color: Palette.line),
+                        ),
+                      entry.$2,
+                    ],
+                  )
+                  .toList(),
             ),
           ),
         );

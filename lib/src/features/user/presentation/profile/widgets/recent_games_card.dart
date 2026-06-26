@@ -90,15 +90,16 @@ class _Card extends StatelessWidget {
               ),
             )
           : Column(
-              children: [
-                for (var i = 0; i < games.length; i++)
-                  _GameRow(
-                    game: games[i],
-                    me: user!.name,
-                    myRating: user!.rating,
-                    isStriped: i.isOdd,
-                  ),
-              ],
+              children: games.indexed
+                  .map(
+                    (e) => _GameRow(
+                      game: e.$2,
+                      me: user!.name,
+                      myRating: user!.rating,
+                      isStriped: e.$1.isOdd,
+                    ),
+                  )
+                  .toList(),
             ),
     );
   }

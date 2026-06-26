@@ -219,11 +219,13 @@ class _ProfileScaffold extends HookConsumerWidget {
     final digits = value.toString();
     final buffer = StringBuffer();
 
-    for (var i = 0; i < digits.length; i++) {
+    digits.split('').indexed.forEach((e) {
+      final (i, d) = e;
+
       if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
 
-      buffer.write(digits[i]);
-    }
+      buffer.write(d);
+    });
 
     return buffer.toString();
   }

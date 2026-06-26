@@ -26,14 +26,18 @@ class LobbyTable extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         const _TableHeader(),
-        for (var i = 0; i < _rows.length; i++) ...[
-          _TableRow(game: _rows[i], rank: i + 1, onJoin: _onJoin),
-          if (_rows[i].mine && _boostPanel != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _boostPanel,
-            ),
-        ],
+        ..._rows.indexed.expand((entry) {
+          final (i, game) = entry;
+
+          return [
+            _TableRow(game: game, rank: i + 1, onJoin: _onJoin),
+            if (game.mine && _boostPanel != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _boostPanel,
+              ),
+          ];
+        }),
       ],
     );
   }

@@ -249,14 +249,8 @@ const int _defaultRating = 1500;
 /// swings while provisional, then settles toward [target]. Ported verbatim from
 /// the design generator so range-switching matches the mockup.
 List<int?> _walk(int seed, int startWeek, int target) {
-  final out = <int?>[];
-
-  for (var i = 0; i < 52; i++) {
-    if (i < startWeek) {
-      out.add(null);
-
-      continue;
-    }
+  return List<int?>.generate(52, (i) {
+    if (i < startWeek) return null;
 
     final t = i - startWeek;
     final len = 52 - startWeek;
@@ -267,10 +261,8 @@ List<int?> _walk(int seed, int startWeek, int target) {
     final wave = math.sin(t / 4.2 + seed) * 14 * (1 - p * 0.5);
     final v = 1500 + (target - 1500) * ease + (t == 0 ? 0 : noise + wave);
 
-    out.add((i == 51 ? target : v).round());
-  }
-
-  return out;
+    return (i == 51 ? target : v).round();
+  });
 }
 
 final List<int?> _flatSeries = List<int?>.filled(52, _defaultRating);

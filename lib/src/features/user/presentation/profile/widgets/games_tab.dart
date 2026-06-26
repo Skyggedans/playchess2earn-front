@@ -99,7 +99,9 @@ class _GamesView extends HookWidget {
     final sort = useState(_Sort.date);
     final isAscending = useState(false);
 
-    final order = {for (var i = 0; i < games.length; i++) games[i].id: i};
+    final order = Map.fromEntries(
+      games.indexed.map((e) => MapEntry(e.$2.id, e.$1)),
+    );
 
     final byMode = games
         .where((g) => mode.value == 'All' || g.mode == mode.value)
@@ -186,13 +188,14 @@ class _GamesView extends HookWidget {
                   ),
                 )
               else
-                for (var i = 0; i < slice.length; i++)
-                  _GameRow(
-                    game: slice[i],
+                ...slice.indexed.map(
+                  (e) => _GameRow(
+                    game: e.$2,
                     me: user.name,
                     myRating: user.rating,
-                    isStriped: i.isOdd,
+                    isStriped: e.$1.isOdd,
                   ),
+                ),
               _Pager(
                 current: current,
                 pages: pages,
@@ -273,12 +276,13 @@ class _ModeTabs extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: [
-            for (final m in gameModeFilters)
-              _ModeTab(
+            ...gameModeFilters.map(
+              (m) => _ModeTab(
                 mode: m,
                 isSelected: m == selected,
                 onTap: () => onSelect(m),
               ),
+            ),
             const SizedBox(width: 12),
             _IconTab(
               icon: Icons.search,
@@ -477,15 +481,16 @@ class _StatFilters extends StatelessWidget {
         scrollDirection: .horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Row(
-          children: [
-            for (final s in stats)
-              _StatFilter(
-                label: s.$2,
-                count: s.$3,
-                isSelected: s.$1 == selected,
-                onTap: () => onSelect(s.$1),
-              ),
-          ],
+          children: stats
+              .map(
+                (s) => _StatFilter(
+                  label: s.$2,
+                  count: s.$3,
+                  isSelected: s.$1 == selected,
+                  onTap: () => onSelect(s.$1),
+                ),
+              )
+              .toList(),
         ),
       ),
     );
@@ -884,14 +889,15 @@ class _Pager extends StatelessWidget {
           ),
           Row(
             mainAxisSize: .min,
-            children: [
-              for (var n = 1; n <= pages; n++)
-                _PageNumber(
-                  number: n,
-                  isSelected: n == current,
-                  onTap: () => onSelect(n),
-                ),
-            ],
+            children: List.generate(pages, (i) {
+              final n = i + 1;
+
+              return _PageNumber(
+                number: n,
+                isSelected: n == current,
+                onTap: () => onSelect(n),
+              );
+            }),
           ),
           _Arrow(
             icon: Icons.chevron_right,

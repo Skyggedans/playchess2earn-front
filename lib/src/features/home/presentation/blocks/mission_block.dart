@@ -136,30 +136,35 @@ class _Points extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      for (final p in _points)
-        _PointCard(icon: p.icon, title: p.title, desc: p.desc, highlight: p.hi),
-    ];
+    final items = _points
+        .map(
+          (p) => _PointCard(
+            icon: p.icon,
+            title: p.title,
+            desc: p.desc,
+            highlight: p.hi,
+          ),
+        )
+        .toList();
 
     if (_stacked) {
       return Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: 14),
-            items[i],
-          ],
-        ],
+        children: items.indexed
+            .expand((e) => [if (e.$1 > 0) const SizedBox(height: 14), e.$2])
+            .toList(),
       );
     }
 
     return Row(
       crossAxisAlignment: .start,
-      children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 14),
-          Expanded(child: items[i]),
-        ],
-      ],
+      children: items.indexed
+          .expand(
+            (e) => [
+              if (e.$1 > 0) const SizedBox(width: 14),
+              Expanded(child: e.$2),
+            ],
+          )
+          .toList(),
     );
   }
 }

@@ -126,9 +126,10 @@ class LobbyBoard extends HookConsumerWidget {
           final pageNumber = page.number;
           final totalPages = page.totalPages;
 
-          final rows = [
-            for (final game in page.content) lobbyRowFrom(game, myNick, now),
-          ].where((g) => _matches(g, filter.value)).toList();
+          final rows = page.content
+              .map((game) => lobbyRowFrom(game, myNick, now))
+              .where((g) => _matches(g, filter.value))
+              .toList();
 
           final myRank = rows.indexWhere((g) => g.mine) + 1;
           final controller = ref.read(lobbyControllerProvider.notifier);
@@ -457,16 +458,18 @@ class _FilterRow extends StatelessWidget {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
-          children: [
-            for (final f in _filters) ...[
-              if (f != null) const SizedBox(width: 6),
-              AppFilterChip(
-                label: _filterLabel(context, f),
-                selected: _selected == f,
-                onTap: () => _onSelect(f),
-              ),
-            ],
-          ],
+          children: _filters
+              .expand(
+                (f) => [
+                  if (f != null) const SizedBox(width: 6),
+                  AppFilterChip(
+                    label: _filterLabel(context, f),
+                    selected: _selected == f,
+                    onTap: () => _onSelect(f),
+                  ),
+                ],
+              )
+              .toList(),
         ),
       ),
     );
@@ -504,17 +507,19 @@ class _LobbyCardList extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: Column(
         mainAxisSize: .min,
-        children: [
-          for (var i = 0; i < _rows.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
-            LobbyGameCard(game: _rows[i], rank: i + 1, onJoin: _onJoin),
-            if (_rows[i].mine && _boostPanel != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: _boostPanel,
-              ),
-          ],
-        ],
+        children: _rows.indexed
+            .expand(
+              (e) => [
+                if (e.$1 > 0) const SizedBox(height: 8),
+                LobbyGameCard(game: e.$2, rank: e.$1 + 1, onJoin: _onJoin),
+                if (e.$2.mine && _boostPanel != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: _boostPanel,
+                  ),
+              ],
+            )
+            .toList(),
       ),
     );
   }
