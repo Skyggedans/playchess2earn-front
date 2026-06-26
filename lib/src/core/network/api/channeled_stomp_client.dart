@@ -145,9 +145,7 @@ class ChanneledStompClient {
   }
 
   void dispose() {
-    for (final unsubscribe in _subscribedChannels.values) {
-      unsubscribe.call();
-    }
+    _subscribedChannels.values.forEach((unsubscribe) => unsubscribe.call());
 
     _subscribedChannels.clear();
     _sendOnlyChannels.clear();
@@ -211,12 +209,13 @@ class ChanneledStompClient {
   void _onConnect(StompFrame frame) {
     _log.info('STOMP connected: $frame');
 
-    for (final channel in _channels.values) {
-      if (!_sendOnlyChannels.contains(channel) &&
-          !_subscribedChannels.containsKey(channel)) {
-        _subscribeChannel(channel);
-      }
-    }
+    _channels.values
+        .where(
+          (channel) =>
+              !_sendOnlyChannels.contains(channel) &&
+              !_subscribedChannels.containsKey(channel),
+        )
+        .forEach(_subscribeChannel);
   }
 
   void _onDisconnect(StompFrame frame) {

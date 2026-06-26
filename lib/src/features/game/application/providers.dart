@@ -199,9 +199,9 @@ class GameStateFeed extends _$GameStateFeed {
         newState = mergeUpdate(previous: previousState, incoming: gameState);
       } else {
         // No GameState has been received yet, starting the game from scratch
-        for (final move in gameState.moves) {
+        gameState.moves.forEach((move) {
           applyMoveOrUndo.loadMove(bishopGame, move);
-        }
+        });
 
         newState = gameState;
       }

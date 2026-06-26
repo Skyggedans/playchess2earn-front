@@ -71,14 +71,13 @@ class OverviewTab extends StatelessWidget {
   }
 
   List<Widget> _withGaps(List<Widget> children) {
-    final out = <Widget>[];
+    return children.indexed.expand((entry) {
+      final (i, child) = entry;
 
-    for (var i = 0; i < children.length; i++) {
-      if (i > 0) out.add(const SizedBox(height: 18));
-
-      out.add(children[i]);
-    }
-
-    return out;
+      return [
+        if (i > 0) const SizedBox(height: 18),
+        child,
+      ];
+    }).toList();
   }
 }

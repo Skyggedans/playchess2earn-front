@@ -475,11 +475,13 @@ class _StatsStrip extends StatelessWidget {
     final digits = value.toString();
     final buffer = StringBuffer();
 
-    for (var i = 0; i < digits.length; i++) {
+    digits.split('').indexed.forEach((entry) {
+      final (i, digit) = entry;
+
       if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
 
-      buffer.write(digits[i]);
-    }
+      buffer.write(digit);
+    });
 
     return buffer.toString();
   }

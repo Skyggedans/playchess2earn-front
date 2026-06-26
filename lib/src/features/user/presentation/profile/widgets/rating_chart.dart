@@ -186,13 +186,10 @@ class _ChartPainter extends CustomPainter {
     double Function(int) xAt,
     double Function(num) yAt,
   ) {
-    final points = <Offset>[];
-
-    for (var i = 0; i < s.data.length; i++) {
-      final v = s.data[i];
-
-      if (v != null) points.add(Offset(xAt(i), yAt(v)));
-    }
+    final points = s.data.indexed
+        .where((e) => e.$2 != null)
+        .map((e) => Offset(xAt(e.$1), yAt(e.$2!)))
+        .toList();
 
     if (points.isEmpty) return;
 
@@ -208,9 +205,7 @@ class _ChartPainter extends CustomPainter {
     } else {
       final path = Path()..moveTo(points.first.dx, points.first.dy);
 
-      for (final p in points.skip(1)) {
-        path.lineTo(p.dx, p.dy);
-      }
+      points.skip(1).forEach((p) => path.lineTo(p.dx, p.dy));
 
       canvas.drawPath(path, paint);
 
@@ -262,12 +257,12 @@ class _ChartPainter extends CustomPainter {
       indices.insert(0, i);
     }
 
-    for (final i in indices) {
+    indices.forEach((i) {
       final label = i == n - 1
           ? todayLabel
           : (i < dates.length ? dates[i] : '');
 
-      if (label.isEmpty) continue;
+      if (label.isEmpty) return;
 
       final tp = _text(label, AppText.captionMedium.copyWith(fontSize: 10));
 
@@ -278,7 +273,7 @@ class _ChartPainter extends CustomPainter {
           : xAt(i) - tp.width / 2;
 
       tp.paint(canvas, Offset(x, size.height - tp.height - 2));
-    }
+    });
   }
 
   TextPainter _text(String text, TextStyle style) {

@@ -254,11 +254,10 @@ class PlayerAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var h = 0;
-
-    for (final c in _name.codeUnits) {
-      h = (h * 31 + c) & 0x7fffffff;
-    }
+    final h = _name.codeUnits.fold(
+      0,
+      (acc, c) => (acc * 31 + c) & 0x7fffffff,
+    );
 
     return SizedBox(
       width: _size,

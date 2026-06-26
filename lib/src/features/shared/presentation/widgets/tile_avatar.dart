@@ -13,11 +13,10 @@ class TileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var hash = 0;
-
-    for (final unit in name.codeUnits) {
-      hash = (hash * 31 + unit) & 0x7fffffff;
-    }
+    final hash = name.codeUnits.fold(
+      0,
+      (acc, unit) => (acc * 31 + unit) & 0x7fffffff,
+    );
 
     final piece = _pieces[hash % _pieces.length];
 

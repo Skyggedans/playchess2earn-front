@@ -135,11 +135,10 @@ class _SilhouetteBackdrop extends StatelessWidget {
       return 222;
     }
 
-    var hash = 0;
-
-    for (final unit in _nickname.codeUnits) {
-      hash = (hash * 31 + unit) & 0x7fffffff;
-    }
+    final hash = _nickname.codeUnits.fold(
+      0,
+      (acc, unit) => (acc * 31 + unit) & 0x7fffffff,
+    );
 
     return (hash % 360).toDouble();
   }
