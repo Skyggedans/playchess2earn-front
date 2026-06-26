@@ -122,7 +122,10 @@ class _ChartPainter extends CustomPainter {
       ..color = const Color(0x12F8EFE9)
       ..strokeWidth = 1;
 
-    for (var t = yMin; t <= yMax; t += step) {
+    Iterable<int>.generate(
+      (yMax - yMin) ~/ step + 1,
+      (k) => yMin + k * step,
+    ).forEach((t) {
       final y = yAt(t);
 
       canvas.drawLine(Offset(_padL, y), Offset(size.width - _padR, y), grid);
@@ -133,7 +136,7 @@ class _ChartPainter extends CustomPainter {
       );
 
       tp.paint(canvas, Offset(_padL - 7 - tp.width, y - tp.height / 2));
-    }
+    });
   }
 
   void _paintArea(
@@ -251,11 +254,10 @@ class _ChartPainter extends CustomPainter {
     if (dates.isEmpty) return;
 
     final every = ((n - 1) / 6).ceil().clamp(1, n);
-    final indices = <int>[];
-
-    for (var i = n - 1; i >= 0; i -= every) {
-      indices.insert(0, i);
-    }
+    final indices = List.generate(
+      (n - 1) ~/ every + 1,
+      (k) => (n - 1) - k * every,
+    ).reversed.toList();
 
     indices.forEach((i) {
       final label = i == n - 1
