@@ -18,8 +18,8 @@ extension Fen on BishopState {
 
     for (int i = 0; i < game.variant.boardSize.v; i++) {
       for (int j = 0; j < game.variant.boardSize.h; j++) {
-        int s = (i * game.variant.boardSize.h * 2) + j;
-        Square sq = board[s];
+        final int s = (i * game.variant.boardSize.h * 2) + j;
+        final Square sq = board[s];
         if (sq.isEmpty) {
           empty++;
         } else {
@@ -38,10 +38,10 @@ extension Fen on BishopState {
       fen = '$fen[${game.handString}]';
     }
     if (game.variant.gatingMode == .flex) {
-      String whiteGate = gates![Bishop.white]
+      final String whiteGate = gates![Bishop.white]
           .map((p) => game.variant.pieces[p].symbol.toUpperCase())
           .join('');
-      String blackGate = gates![Bishop.black]
+      final String blackGate = gates![Bishop.black]
           .map((p) => game.variant.pieces[p].symbol.toLowerCase())
           .join('');
       fen = '$fen[$whiteGate$blackGate]';
@@ -57,7 +57,7 @@ extension Fen on BishopState {
       String processGate(String g) {
         String o = '';
         int n = 0;
-        for (String c in g.split('')) {
+        for (final String c in g.split('')) {
           if (c == '.') {
             n++;
           } else {
@@ -79,7 +79,7 @@ extension Fen on BishopState {
 
       fen = '$blackGate/$fen/$whiteGate';
     }
-    String turnStr = turn == Bishop.white ? 'w' : 'b';
+    final String turnStr = turn == Bishop.white ? 'w' : 'b';
     String castling = this.castlingRights.formatted;
     if (game.variant.outputOptions.castlingFormat == .shredder) {
       castling = replaceMultiple(
@@ -89,15 +89,15 @@ extension Fen on BishopState {
       );
     }
     if (game.variant.outputOptions.virginFiles) {
-      String whiteVFiles = virginFiles[Bishop.white]
+      final String whiteVFiles = virginFiles[Bishop.white]
           .map((e) => fileSymbol(e).toUpperCase())
           .join('');
-      String blackVFiles = virginFiles[Bishop.black]
+      final String blackVFiles = virginFiles[Bishop.black]
           .map((e) => fileSymbol(e))
           .join('');
       castling = '$castling$whiteVFiles$blackVFiles';
     }
-    String ep = epSquare != null ? game.size.squareName(epSquare!) : '-';
+    final String ep = epSquare != null ? game.size.squareName(epSquare!) : '-';
     String aux = '';
     if (game.variant.gameEndConditions.hasCheckLimit) {
       aux = ' +${checks[Bishop.white]}+${checks[Bishop.black]}';

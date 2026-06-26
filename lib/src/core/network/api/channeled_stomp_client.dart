@@ -72,7 +72,7 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
     if (frame.body != null && frame.body!.isNotEmpty) {
       final body = jsonDecode(frame.body!);
 
-      if (body case {'code': String code, 'message': String message}) {
+      if (body case {'code': final String code, 'message': final String message}) {
         final stompErrorCode = StompErrorCode.fromCode(code);
 
         _rxController.sink.addError(StompException(stompErrorCode, message));

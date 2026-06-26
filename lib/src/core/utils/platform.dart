@@ -8,15 +8,15 @@ Future<void> initPlatformSpecifics() async {
 }
 
 Future<void> registerAppSchemeWin(String scheme) async {
-  String appPath = Platform.resolvedExecutable;
+  final String appPath = Platform.resolvedExecutable;
 
-  String protocolRegKey = 'Software\\Classes\\$scheme';
+  final String protocolRegKey = 'Software\\Classes\\$scheme';
   const RegistryValue protocolRegValue = RegistryValue.string(
     'URL Protocol',
     '',
   );
-  String protocolCmdRegKey = 'shell\\open\\command';
-  RegistryValue protocolCmdRegValue = RegistryValue.string(
+  final String protocolCmdRegKey = 'shell\\open\\command';
+  final RegistryValue protocolCmdRegValue = RegistryValue.string(
     '',
     '"$appPath" "%1"',
   );
