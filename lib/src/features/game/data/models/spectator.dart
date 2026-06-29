@@ -1,7 +1,6 @@
 // ignore_for_file: invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 
 part 'spectator.freezed.dart';
 part 'spectator.g.dart';
@@ -23,13 +22,4 @@ abstract class SpectatorModel with _$SpectatorModel {
 
   factory SpectatorModel.fromJson(Map<String, dynamic> json) =>
       _$SpectatorModelFromJson(json);
-}
-
-extension SpectatorModelX on SpectatorModel {
-  Spectator toEntity() => Spectator(
-    userId: userId,
-    nickname: nickname,
-    rating: rating,
-    avatarUrl: avatarUrl,
-  );
 }

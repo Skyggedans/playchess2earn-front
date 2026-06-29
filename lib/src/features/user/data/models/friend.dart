@@ -1,9 +1,13 @@
-// ignore_for_file: invalid_annotation_target
+// ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'friend.freezed.dart';
 part 'friend.g.dart';
+
+/// Wire presence value — mirrors the backend `FriendPresence`. ONLINE is not
+/// produced by the backend yet (no global presence registry).
+enum FriendModelPresence { ONLINE, PLAYING, OFFLINE }
 
 /// Wire model for one accepted friend — mirrors the backend `FriendDto`.
 @Freezed(copyWith: false, equal: false)
@@ -13,7 +17,7 @@ abstract class FriendModel with _$FriendModel {
     required String nickname,
     required int rating,
     String? avatarUrl,
-    required String presence,
+    required FriendModelPresence presence,
     required bool mutual,
   }) = _FriendModel;
 

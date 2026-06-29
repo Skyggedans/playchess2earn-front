@@ -1,4 +1,4 @@
-// ignore_for_file: invalid_annotation_target
+// ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -8,10 +8,20 @@ part 'game_analysis_model.g.dart';
 GameAnalysisModel deserializeGameAnalysisModel(Map<String, dynamic> json) =>
     GameAnalysisModel.fromJson(json);
 
+/// Wire lifecycle value — mirrors the backend `GameAnalysisStatus`.
+enum GameAnalysisModelStatus { PENDING, READY, FAILED }
+
+/// Wire side value produced by the analysis engine (lowercase `white`/`black`).
+enum MoveAnalysisModelSide { white, black }
+
+/// Wire move-quality flag from the engine — `inaccuracy`/`mistake`/`blunder`,
+/// or absent (decoded to null) for a sound move.
+enum MoveAnalysisModelJudgment { inaccuracy, mistake, blunder }
+
 @Freezed(copyWith: false, equal: false)
 abstract class GameAnalysisModel with _$GameAnalysisModel {
   const factory GameAnalysisModel({
-    required String status,
+    required GameAnalysisModelStatus status,
     String? engine,
     int? depth,
     int? moveTimeMs,
@@ -28,14 +38,15 @@ abstract class GameAnalysisModel with _$GameAnalysisModel {
 abstract class MoveAnalysisModel with _$MoveAnalysisModel {
   const factory MoveAnalysisModel({
     required int ply,
-    required String side,
+    required MoveAnalysisModelSide side,
     String? san,
     String? uci,
     int? cp,
     int? mate,
     String? bestMove,
     @Default(0) int cpLoss,
-    String? judgment,
+    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    MoveAnalysisModelJudgment? judgment,
     String? fen,
   }) = _MoveAnalysisModel;
 

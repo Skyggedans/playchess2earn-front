@@ -1,29 +1,35 @@
+import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:playchess2earn/src/features/user/data/models/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 
-Friend friendModelToEntity(FriendModel model) {
-  return Friend(
-    id: model.id,
-    nickname: model.nickname,
-    rating: model.rating,
-    avatarUrl: model.avatarUrl,
-    presence: _presence(model.presence),
-    isMutual: model.mutual,
-  );
+import 'friend_mapper.auto_mappr.dart';
+
+@AutoMappr([
+  MapType<FriendModel, Friend>(fields: [Field('isMutual', from: 'mutual')]),
+  MapType<FriendRequestModel, FriendRequest>(
+    fields: [Field('createdAt', custom: FriendMapper.createdAt)],
+  ),
+], converters: _friendConverters)
+class FriendMapper extends $FriendMapper {
+  static DateTime createdAt(FriendRequestModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.createdAt);
 }
 
-FriendRequest friendRequestModelToEntity(FriendRequestModel model) {
-  return FriendRequest(
-    userId: model.userId,
-    nickname: model.nickname,
-    rating: model.rating,
-    avatarUrl: model.avatarUrl,
-    createdAt: DateTime.fromMillisecondsSinceEpoch(model.createdAt),
-  );
-}
+const _friendConverters = [
+  TypeConverter<FriendModelPresence, FriendPresence>(
+    friendModelPresenceToFriendPresence,
+  ),
+];
 
-FriendPresence _presence(String raw) => switch (raw) {
-  'PLAYING' => .playing,
-  'ONLINE' => .online,
-  _ => .offline,
-};
+FriendPresence friendModelPresenceToFriendPresence(FriendModelPresence source) =>
+    switch (source) {
+      .ONLINE => .online,
+      .PLAYING => .playing,
+      .OFFLINE => .offline,
+    };
+
+Friend friendModelToEntity(FriendModel source) =>
+    FriendMapper().convert<FriendModel, Friend>(source);
+
+FriendRequest friendRequestModelToEntity(FriendRequestModel source) =>
+    FriendMapper().convert<FriendRequestModel, FriendRequest>(source);
