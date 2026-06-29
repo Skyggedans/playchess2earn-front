@@ -4,8 +4,7 @@ import 'package:playchess2earn/src/features/chat/data/api/chat_api.dart';
 import 'package:playchess2earn/src/features/chat/data/models/chat.dart';
 
 class ChatRemoteDataSource {
-  ChatRemoteDataSource(this._chatApi, {CancelToken? cancelToken})
-    : _cancelToken = cancelToken;
+  ChatRemoteDataSource(this._chatApi, {this._cancelToken});
 
   final ChatApi _chatApi;
   final CancelToken? _cancelToken;

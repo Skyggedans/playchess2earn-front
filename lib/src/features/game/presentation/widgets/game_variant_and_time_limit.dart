@@ -22,11 +22,18 @@ class GameVariantAndTimeLimit extends StatelessWidget {
       child: Row(
         mainAxisSize: .min,
         children: [
-          GameVariantIcon(variant: _game.variant, size: 14, color: Colors.white),
+          GameVariantIcon(
+            variant: _game.variant,
+            size: 14,
+            color: Colors.white,
+          ),
           const Spacer6(),
           GameTimeLimitIcon(timeLimit: _game.timeLimit),
           if (_game.timeLimit == .limited)
-            GameTimesShort(time: _game.time, timeIncrement: _game.timeIncrement),
+            GameTimesShort(
+              time: _game.time,
+              timeIncrement: _game.timeIncrement,
+            ),
         ],
       ),
     );

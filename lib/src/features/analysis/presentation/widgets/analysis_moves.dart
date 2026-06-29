@@ -75,18 +75,18 @@ class AnalysisMoves extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(
                 crossAxisAlignment: .stretch,
-                children: [
-                  for (var row = 0; row < rowCount; row++)
-                    _MoveRow(
-                      number: row + 1,
-                      white: moves[row * 2],
-                      black: row * 2 + 1 < moves.length
-                          ? moves[row * 2 + 1]
-                          : null,
-                      currentPly: navigation.currentPly,
-                      onSeek: navigation.onSeek,
-                    ),
-                ],
+                children: List.generate(
+                  rowCount,
+                  (row) => _MoveRow(
+                    number: row + 1,
+                    white: moves[row * 2],
+                    black: row * 2 + 1 < moves.length
+                        ? moves[row * 2 + 1]
+                        : null,
+                    currentPly: navigation.currentPly,
+                    onSeek: navigation.onSeek,
+                  ),
+                ),
               ),
             ),
           ),
@@ -158,11 +158,12 @@ class _MoveRow extends StatelessWidget {
 
   /// The worst-tagged move in the row earns the inline note.
   MoveAnalysis? _noted() {
-    final candidates = [white, black]
-        .whereType<MoveAnalysis>()
-        .where((move) => move.quality != null)
-        .toList()
-      ..sort((a, b) => b.quality!.index.compareTo(a.quality!.index));
+    final candidates =
+        [white, black]
+            .whereType<MoveAnalysis>()
+            .where((move) => move.quality != null)
+            .toList()
+          ..sort((a, b) => b.quality!.index.compareTo(a.quality!.index));
 
     return candidates.isEmpty ? null : candidates.first;
   }
@@ -249,6 +250,7 @@ class _MoveNote extends StatelessWidget {
     final l10n = context.t.analysis;
     final quality = move.quality!;
     final color = qualityColor(quality);
+
     final word = switch (quality) {
       MoveQuality.inaccuracy => l10n.quality.inaccuracy,
       MoveQuality.mistake => l10n.quality.mistake,

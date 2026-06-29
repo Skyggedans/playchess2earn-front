@@ -6,12 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// (e.g. the picture coming from a Google sign-in), falling back to the
 /// bundled [_AvatarPlaceholder] when it is missing or fails to load.
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({
-    super.key,
-    this.avatarUrl,
-    this.size = 24,
-    this.theme,
-  });
+  const UserAvatar({super.key, this.avatarUrl, this.size = 24, this.theme});
 
   final String? avatarUrl;
   final double size;

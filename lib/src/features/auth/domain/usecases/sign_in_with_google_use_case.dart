@@ -5,12 +5,10 @@ import 'package:playchess2earn/src/features/user/domain/repositories/user_reposi
 
 class SignInWithGoogleUseCase {
   const SignInWithGoogleUseCase({
-    required GoogleSignInRepository googleSignInRepository,
-    required TokenRepository tokenRepository,
-    required UserRepository userRepository,
-  }) : _googleSignInRepository = googleSignInRepository,
-       _tokenRepository = tokenRepository,
-       _userRepository = userRepository;
+    required this._googleSignInRepository,
+    required this._tokenRepository,
+    required this._userRepository,
+  });
 
   final GoogleSignInRepository _googleSignInRepository;
   final TokenRepository _tokenRepository;

@@ -6,13 +6,10 @@ import 'package:playchess2earn/src/features/running_games/domain/repositories/ru
 
 class RunningGamesRepositoryImpl implements RunningGamesRepository {
   RunningGamesRepositoryImpl({
-    required RunningGamesRealtimeDataSource Function(int userId) dataSourceFor,
-    required RunningGamesRealtimeDataSource Function() liveDataSource,
-    required LiveGameRealtimeDataSource Function(String gameId)
-    liveGameDataSourceFor,
-  }) : _dataSourceFor = dataSourceFor,
-       _liveDataSource = liveDataSource,
-       _liveGameDataSourceFor = liveGameDataSourceFor;
+    required this._dataSourceFor,
+    required this._liveDataSource,
+    required this._liveGameDataSourceFor,
+  });
 
   final RunningGamesRealtimeDataSource Function(int userId) _dataSourceFor;
   final RunningGamesRealtimeDataSource Function() _liveDataSource;

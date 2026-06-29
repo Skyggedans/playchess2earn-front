@@ -81,7 +81,11 @@ class _Header extends StatelessWidget {
           Row(
             spacing: 9,
             children: [
-              const Icon(Icons.people_alt_outlined, size: 18, color: Palette.ink),
+              const Icon(
+                Icons.people_alt_outlined,
+                size: 18,
+                color: Palette.ink,
+              ),
               Text(context.t.game.spectators.title, style: AppText.bodyStrong),
             ],
           ),
@@ -126,13 +130,22 @@ class _Note extends StatelessWidget {
             decoration: const BoxDecoration(
               color: Palette.green,
               shape: .circle,
-              boxShadow: [BoxShadow(color: Palette.greenFill16, blurRadius: 3, spreadRadius: 3)],
+              boxShadow: [
+                BoxShadow(
+                  color: Palette.greenFill16,
+                  blurRadius: 3,
+                  spreadRadius: 3,
+                ),
+              ],
             ),
           ),
           Expanded(
             child: Text(
               context.t.game.spectators.note,
-              style: AppText.caption.copyWith(color: Palette.inkDim, height: 1.45),
+              style: AppText.caption.copyWith(
+                color: Palette.inkDim,
+                height: 1.45,
+              ),
             ),
           ),
         ],

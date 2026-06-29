@@ -1,8 +1,7 @@
 import 'package:playchess2earn/src/features/auth/domain/repositories/token_repository.dart';
 
 class SignOutUseCase {
-  const SignOutUseCase({required TokenRepository tokenRepository})
-    : _tokenRepository = tokenRepository;
+  const SignOutUseCase({required this._tokenRepository});
 
   final TokenRepository _tokenRepository;
 

@@ -12,16 +12,14 @@ import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dar
 
 class LobbyRepositoryImpl implements LobbyRepository {
   LobbyRepositoryImpl({
-    required LobbyRemoteDataSource remoteDataSource,
-    required LobbyRealtimeDataSource updatesDataSource,
-    required LobbyRealtimeDataSource Function(String topic)
-    filteredUpdatesDataSource,
-  }) : _remoteDataSource = remoteDataSource,
-       _updatesDataSource = updatesDataSource,
-       _filteredUpdatesDataSource = filteredUpdatesDataSource;
+    required this._remoteDataSource,
+    required this._updatesDataSource,
+    required this._filteredUpdatesDataSource,
+  });
 
   final LobbyRemoteDataSource _remoteDataSource;
   final LobbyRealtimeDataSource _updatesDataSource;
+
   final LobbyRealtimeDataSource Function(String topic)
   _filteredUpdatesDataSource;
 

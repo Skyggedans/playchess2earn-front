@@ -39,6 +39,7 @@ class ChatInput extends HookConsumerWidget {
     final controller = useTextEditingController();
     final mentionQuery = useState<String?>(null);
     final currentNickname = ref.watch(currentUserProvider).value?.nickname;
+
     final messagesAsync = ref.watch(
       chatControllerProvider(_gameId, spectators: _spectators),
     );
@@ -50,6 +51,7 @@ class ChatInput extends HookConsumerWidget {
     );
 
     final query = mentionQuery.value;
+
     final suggestions = query == null
         ? const <ChatMentionCandidate>[]
         : candidates
@@ -67,7 +69,9 @@ class ChatInput extends HookConsumerWidget {
       if (text.isEmpty) return;
 
       ref
-          .read(chatControllerProvider(_gameId, spectators: _spectators).notifier)
+          .read(
+            chatControllerProvider(_gameId, spectators: _spectators).notifier,
+          )
           .send(text, replyToId: _replyTo?.id);
       controller.clear();
       mentionQuery.value = null;
@@ -133,20 +137,24 @@ class ChatInput extends HookConsumerWidget {
     required Iterable<ChatMessage>? messages,
     required String? exclude,
   }) {
-    final senders = <ChatMentionCandidate>[
-      for (final message in messages ?? const <ChatMessage>[])
-        if (message.fromUser case final user?)
-          ChatMentionCandidate(
-            nickname: user.nickname,
-            avatarUrl: user.avatarUrl,
-            rating: user.rating,
-          ),
-    ];
+    final senders = (messages ?? const <ChatMessage>[])
+        .expand(
+          (message) => [
+            if (message.fromUser case final user?)
+              ChatMentionCandidate(
+                nickname: user.nickname,
+                avatarUrl: user.avatarUrl,
+                rating: user.rating,
+              ),
+          ],
+        )
+        .toList();
 
-    final byNickname = <String, ChatMentionCandidate>{
-      for (final candidate in [...passed, ...senders])
-        if (candidate.nickname != exclude) candidate.nickname: candidate,
-    };
+    final byNickname = Map<String, ChatMentionCandidate>.fromEntries(
+      [...passed, ...senders]
+          .where((candidate) => candidate.nickname != exclude)
+          .map((candidate) => MapEntry(candidate.nickname, candidate)),
+    );
 
     return byNickname.values.toList();
   }
@@ -154,7 +162,10 @@ class ChatInput extends HookConsumerWidget {
 
 /// `cm-sugg` — the @mention autocomplete popover listing matching people.
 class _MentionSuggestions extends StatelessWidget {
-  const _MentionSuggestions({required this._suggestions, required this._onPick});
+  const _MentionSuggestions({
+    required this._suggestions,
+    required this._onPick,
+  });
 
   final List<ChatMentionCandidate> _suggestions;
   final ValueChanged<String> _onPick;
@@ -179,8 +190,12 @@ class _MentionSuggestions extends StatelessWidget {
               style: AppText.label.copyWith(fontSize: 9.5),
             ),
           ),
-          for (final candidate in _suggestions)
-            _MentionRow(candidate: candidate, onTap: () => _onPick(candidate.nickname)),
+          ..._suggestions.map(
+            (candidate) => _MentionRow(
+              candidate: candidate,
+              onTap: () => _onPick(candidate.nickname),
+            ),
+          ),
         ],
       ),
     );
@@ -214,7 +229,8 @@ class _MentionRow extends StatelessWidget {
                 ),
               ),
             ),
-            if (_candidate.rating != null) UserRating(rating: _candidate.rating!),
+            if (_candidate.rating != null)
+              UserRating(rating: _candidate.rating!),
           ],
         ),
       ),

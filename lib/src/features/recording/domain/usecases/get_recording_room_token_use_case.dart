@@ -1,11 +1,10 @@
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
 
 class GetRecordingRoomTokenUseCase {
-  const GetRecordingRoomTokenUseCase({
-    required RecordingRepository recordingRepository,
-  }) : _repository = recordingRepository;
+  const GetRecordingRoomTokenUseCase({required this._recordingRepository});
 
-  final RecordingRepository _repository;
+  final RecordingRepository _recordingRepository;
 
-  Future<String> call(String gameId) => _repository.getRoomToken(gameId);
+  Future<String> call(String gameId) =>
+      _recordingRepository.getRoomToken(gameId);
 }

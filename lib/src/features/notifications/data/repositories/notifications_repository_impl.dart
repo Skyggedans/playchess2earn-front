@@ -7,13 +7,12 @@ import 'package:playchess2earn/src/features/notifications/domain/repositories/no
 
 class NotificationsRepositoryImpl implements NotificationsRepository {
   NotificationsRepositoryImpl({
-    required NotificationsRemoteDataSource remoteDataSource,
-    required NotificationsRealtimeDataSource Function(int userId)
-    realtimeDataSource,
-  }) : _remoteDataSource = remoteDataSource,
-       _realtimeDataSource = realtimeDataSource;
+    required this._remoteDataSource,
+    required this._realtimeDataSource,
+  });
 
   final NotificationsRemoteDataSource _remoteDataSource;
+
   final NotificationsRealtimeDataSource Function(int userId)
   _realtimeDataSource;
 

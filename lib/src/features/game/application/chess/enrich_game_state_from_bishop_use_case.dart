@@ -6,10 +6,9 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 
 class EnrichGameStateFromBishopUseCase {
   const EnrichGameStateFromBishopUseCase({
-    required MapBishopHistoryToMovesUseCase mapHistoryToMoves,
-    required MapBishopLegalMovesUseCase mapLegalMoves,
-  }) : _mapHistoryToMoves = mapHistoryToMoves,
-       _mapLegalMoves = mapLegalMoves;
+    required this._mapHistoryToMoves,
+    required this._mapLegalMoves,
+  });
 
   final MapBishopHistoryToMovesUseCase _mapHistoryToMoves;
   final MapBishopLegalMovesUseCase _mapLegalMoves;

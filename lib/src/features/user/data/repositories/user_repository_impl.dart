@@ -5,10 +5,9 @@ import 'package:playchess2earn/src/features/user/domain/repositories/user_reposi
 
 class UserRepositoryImpl implements UserRepository {
   UserRepositoryImpl({
-    required UserRemoteDataSource remoteDataSource,
-    required UserRemoteDataSource authorizedRemoteDataSource,
-  }) : _remoteDataSource = remoteDataSource,
-       _authorizedRemoteDataSource = authorizedRemoteDataSource;
+    required this._remoteDataSource,
+    required this._authorizedRemoteDataSource,
+  });
 
   final UserRemoteDataSource _remoteDataSource;
   final UserRemoteDataSource _authorizedRemoteDataSource;

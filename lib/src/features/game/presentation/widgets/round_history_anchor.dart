@@ -63,7 +63,11 @@ class RoundHistoryAnchor extends ConsumerWidget {
         ),
       ),
       menuChildren: [
-        _RoundHistoryPanel(gameId: gameId, gameState: gameState, rounds: rounds),
+        _RoundHistoryPanel(
+          gameId: gameId,
+          gameState: gameState,
+          rounds: rounds,
+        ),
       ],
     );
   }
@@ -129,21 +133,22 @@ class _RoundHistoryPanel extends ConsumerWidget {
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: .min,
-                children: [
-                  for (final round in rounds)
-                    _RoundRow(
-                      round: round,
-                      whiteRating: whiteRating,
-                      blackRating: blackRating,
-                      isSelected: round.number == selectedRound,
-                      onTap: () {
-                        ref
-                            .read(analysisCursorProvider(gameId).notifier)
-                            .selectRound(round.number);
-                        MenuController.maybeOf(context)?.close();
-                      },
-                    ),
-                ],
+                children: rounds
+                    .map(
+                      (round) => _RoundRow(
+                        round: round,
+                        whiteRating: whiteRating,
+                        blackRating: blackRating,
+                        isSelected: round.number == selectedRound,
+                        onTap: () {
+                          ref
+                              .read(analysisCursorProvider(gameId).notifier)
+                              .selectRound(round.number);
+                          MenuController.maybeOf(context)?.close();
+                        },
+                      ),
+                    )
+                    .toList(),
               ),
             ),
           ),
@@ -175,6 +180,7 @@ class _RoundRow extends StatelessWidget {
       GameSide.black => '0',
       null => '½',
     };
+
     final blackResult = switch (round.winnerSide) {
       GameSide.white => '0',
       GameSide.black => '1',
@@ -188,18 +194,14 @@ class _RoundRow extends StatelessWidget {
         color: isSelected ? Palette.yellowFill12 : Colors.transparent,
         child: Row(
           children: [
-            Expanded(
-              child: _Rating(rating: whiteRating, alignEnd: false),
-            ),
+            Expanded(child: _Rating(rating: whiteRating, alignEnd: false)),
             _ResultCell(result: whiteResult, side: GameSide.white),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
               child: Icon(Icons.circle, size: 5, color: Palette.inkFaint),
             ),
             _ResultCell(result: blackResult, side: GameSide.black),
-            Expanded(
-              child: _Rating(rating: blackRating, alignEnd: true),
-            ),
+            Expanded(child: _Rating(rating: blackRating, alignEnd: true)),
           ],
         ),
       ),

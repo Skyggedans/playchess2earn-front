@@ -6,10 +6,9 @@ import 'package:playchess2earn/src/features/game/domain/repositories/game_reposi
 
 class GameRepositoryImpl implements GameRepository {
   GameRepositoryImpl({
-    required GameRemoteDataSource remoteDataSource,
-    required GameRealtimeDataSource realtimeDataSource,
-  }) : _remoteDataSource = remoteDataSource,
-       _realtimeDataSource = realtimeDataSource;
+    required this._remoteDataSource,
+    required this._realtimeDataSource,
+  });
 
   final GameRemoteDataSource _remoteDataSource;
   final GameRealtimeDataSource _realtimeDataSource;

@@ -1,8 +1,7 @@
 import 'package:playchess2earn/src/features/user/domain/repositories/user_repository.dart';
 
 class SignUpWithPasswordUseCase {
-  const SignUpWithPasswordUseCase({required UserRepository userRepository})
-    : _userRepository = userRepository;
+  const SignUpWithPasswordUseCase({required this._userRepository});
 
   final UserRepository _userRepository;
 

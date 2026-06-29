@@ -2,9 +2,7 @@ import 'package:playchess2earn/src/features/recording/data/datasources/recording
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
 
 class RecordingRepositoryImpl implements RecordingRepository {
-  const RecordingRepositoryImpl({
-    required RecordingRemoteDataSource remoteDataSource,
-  }) : _remoteDataSource = remoteDataSource;
+  const RecordingRepositoryImpl({required this._remoteDataSource});
 
   final RecordingRemoteDataSource _remoteDataSource;
 

@@ -18,6 +18,7 @@ class RunningGameTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final game = _gameState.lobbyGame!;
+
     final opponent = _gameState.ownSide == .black
         ? game.whitePlayer!
         : game.blackPlayer!;
@@ -90,10 +91,7 @@ class _LastMove extends StatelessWidget {
       TextSpan(
         children: [
           TextSpan(text: '${context.t.runningGames.runningGameTile.madeMove} '),
-          TextSpan(
-            text: _move.san ?? '',
-            style: context.appText.algebraic,
-          ),
+          TextSpan(text: _move.san ?? '', style: context.appText.algebraic),
         ],
       ),
       style: AppText.status,

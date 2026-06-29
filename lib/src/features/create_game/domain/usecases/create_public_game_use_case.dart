@@ -4,9 +4,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 /// game; persistence is a port — the lobby provides it (the created game
 /// enters the lobby's waiting list).
 class CreatePublicGameUseCase {
-  const CreatePublicGameUseCase({
-    required Future<Game> Function(Game) createGame,
-  }) : _createGame = createGame;
+  const CreatePublicGameUseCase({required this._createGame});
 
   final Future<Game> Function(Game) _createGame;
 

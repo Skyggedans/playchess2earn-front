@@ -3,12 +3,10 @@ import 'package:playchess2earn/src/features/auth/domain/repositories/token_repos
 
 class RefreshTokensUseCase {
   const RefreshTokensUseCase({
-    required SignInRepository signInRepository,
-    required TokenRepository tokenRepository,
-    required bool Function(String token) isTokenExpired,
-  }) : _signInRepository = signInRepository,
-       _tokenRepository = tokenRepository,
-       _isTokenExpired = isTokenExpired;
+    required this._signInRepository,
+    required this._tokenRepository,
+    required this._isTokenExpired,
+  });
 
   final SignInRepository _signInRepository;
   final TokenRepository _tokenRepository;

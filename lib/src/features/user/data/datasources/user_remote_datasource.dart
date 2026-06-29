@@ -3,8 +3,7 @@ import 'package:playchess2earn/src/features/user/data/api/user_api.dart';
 import 'package:playchess2earn/src/features/user/data/models/user.dart';
 
 class UserRemoteDataSource {
-  UserRemoteDataSource(this._userApi, {CancelToken? cancelToken})
-    : _cancelToken = cancelToken;
+  UserRemoteDataSource(this._userApi, {this._cancelToken});
 
   final UserApi _userApi;
   final CancelToken? _cancelToken;

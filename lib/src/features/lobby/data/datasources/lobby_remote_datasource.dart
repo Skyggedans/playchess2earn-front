@@ -11,8 +11,7 @@ import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dar
 /// cancel gets aborted by an unrelated reconnect. Writes are intentional and
 /// must complete regardless of navigation/provider churn; only GETs cancel.
 class LobbyRemoteDataSource {
-  LobbyRemoteDataSource(this._lobbyApi, {CancelToken? cancelToken})
-    : _cancelToken = cancelToken;
+  LobbyRemoteDataSource(this._lobbyApi, {this._cancelToken});
 
   final LobbyApi _lobbyApi;
   final CancelToken? _cancelToken;

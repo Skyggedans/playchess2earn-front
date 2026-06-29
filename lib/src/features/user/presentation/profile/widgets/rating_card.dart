@@ -29,15 +29,16 @@ class RatingCard extends HookWidget {
 
     List<int?> slice(List<int?> arr) => arr.sublist(arr.length - points);
 
-    final allSeries = [
-      for (final m in ratingModes)
-        (
-          name: m.name,
-          color: m.color,
-          data: slice(m.series),
-          isDashed: !m.isPlayed,
-        ),
-    ];
+    final allSeries = ratingModes
+        .map(
+          (m) => (
+            name: m.name,
+            color: m.color,
+            data: slice(m.series),
+            isDashed: !m.isPlayed,
+          ),
+        )
+        .toList();
 
     final isAll = mode.value == _allMode;
 
@@ -95,10 +96,10 @@ class RatingCard extends HookWidget {
   List<String> _weeklyDates(int count) {
     final base = DateTime(2026, 6, 10);
 
-    return [
-      for (var i = 0; i < count; i++)
-        _format(base.subtract(Duration(days: (count - 1 - i) * 7))),
-    ];
+    return List.generate(
+      count,
+      (i) => _format(base.subtract(Duration(days: (count - 1 - i) * 7))),
+    );
   }
 
   String _format(DateTime d) => DateFormat('MMM d').format(d);
@@ -116,14 +117,15 @@ class _RangeChips extends StatelessWidget {
       spacing: 5,
       runSpacing: 5,
       alignment: .end,
-      children: [
-        for (final r in ratingRanges)
-          _Chip(
-            label: r.label.replaceFirst('Last ', ''),
-            isSelected: r.key == selected,
-            onTap: () => onSelect(r.key),
-          ),
-      ],
+      children: ratingRanges
+          .map(
+            (r) => _Chip(
+              label: r.label.replaceFirst('Last ', ''),
+              isSelected: r.key == selected,
+              onTap: () => onSelect(r.key),
+            ),
+          )
+          .toList(),
     );
   }
 }
@@ -192,21 +194,23 @@ class _ModeTabs extends StatelessWidget {
             isPlayed: true,
             onTap: () => onSelect(_allMode),
           ),
-          for (final m in ratingModes) ...[
-            const SizedBox(width: 6),
-            _ModeTab(
-              name: m.name,
-              label: m.name,
-              rating: '${m.series.last ?? 1500}',
-              sub: m.isPlayed
-                  ? context.t.user.profile.rating.gamesCount(games: m.games)
-                  : context.t.user.profile.rating.notPlayed,
-              color: m.color,
-              isSelected: selected == m.name,
-              isPlayed: m.isPlayed,
-              onTap: () => onSelect(m.name),
-            ),
-          ],
+          ...ratingModes.expand(
+            (m) => [
+              const SizedBox(width: 6),
+              _ModeTab(
+                name: m.name,
+                label: m.name,
+                rating: '${m.series.last ?? 1500}',
+                sub: m.isPlayed
+                    ? context.t.user.profile.rating.gamesCount(games: m.games)
+                    : context.t.user.profile.rating.notPlayed,
+                color: m.color,
+                isSelected: selected == m.name,
+                isPlayed: m.isPlayed,
+                onTap: () => onSelect(m.name),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -301,12 +305,13 @@ class _Legend extends StatelessWidget {
         spacing: 6,
         runSpacing: 6,
         children: [
-          for (final m in played)
-            _LegendChip(
+          ...played.map(
+            (m) => _LegendChip(
               color: m.color,
               label: m.name,
               value: '${m.series.last}',
             ),
+          ),
           _LegendChip(
             color: Palette.inkFaint,
             label: context.t.user.profile.rating.notPlayedVariants(
@@ -413,15 +418,18 @@ class _StatsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final values = mode?.series.whereType<int>().toList() ?? const <int>[];
     final current = mode?.series.last ?? overallRating;
+
     final peak = values.isEmpty
         ? current
         : values.reduce((a, b) => a > b ? a : b);
+
     final low = values.isEmpty
         ? current
         : values.reduce((a, b) => a < b ? a : b);
-    final games = mode?.games;
 
+    final games = mode?.games;
     final t = context.t.user.profile.rating;
+
     final cells = <(String, String)>[
       (t.current, '$current'),
       (t.peak, '$peak'),
@@ -444,14 +452,16 @@ class _StatsPanel extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Row(
-            children: [
-              for (var i = 0; i < cells.length; i++) ...[
-                if (i > 0) const SizedBox(width: 10),
-                Expanded(
-                  child: _StatTile(label: cells[i].$1, value: cells[i].$2),
-                ),
-              ],
-            ],
+            children: cells.indexed
+                .expand(
+                  (e) => [
+                    if (e.$1 > 0) const SizedBox(width: 10),
+                    Expanded(
+                      child: _StatTile(label: e.$2.$1, value: e.$2.$2),
+                    ),
+                  ],
+                )
+                .toList(),
           ),
         ],
       ),

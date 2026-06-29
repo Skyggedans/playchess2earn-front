@@ -1,8 +1,7 @@
 import 'package:playchess2earn/src/features/user/domain/repositories/user_repository.dart';
 
 class ConfirmEmailUseCase {
-  const ConfirmEmailUseCase({required UserRepository userRepository})
-    : _userRepository = userRepository;
+  const ConfirmEmailUseCase({required this._userRepository});
 
   final UserRepository _userRepository;
 

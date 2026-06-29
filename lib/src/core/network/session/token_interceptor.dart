@@ -9,12 +9,10 @@ typedef ClearSession = Future<void> Function();
 
 class TokenInterceptor extends Interceptor {
   TokenInterceptor({
-    required ReadAccessToken readAccessToken,
-    required RefreshAccessToken refreshAccessToken,
-    required ClearSession clearSession,
-  }) : _readAccessToken = readAccessToken,
-       _refreshAccessToken = refreshAccessToken,
-       _clearSession = clearSession;
+    required this._readAccessToken,
+    required this._refreshAccessToken,
+    required this._clearSession,
+  });
 
   static const _retryHeader = 'Retry-Count';
 

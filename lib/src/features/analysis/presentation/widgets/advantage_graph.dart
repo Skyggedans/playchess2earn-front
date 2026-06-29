@@ -140,8 +140,8 @@ class _AdvantageGraphPainter extends CustomPainter {
     final line = Path();
     final area = Path()..moveTo(0, mid);
 
-    for (var i = 0; i < moves.length; i++) {
-      final point = Offset(xAt(i), yAt(moves[i]));
+    for (final (i, move) in moves.indexed) {
+      final point = Offset(xAt(i), yAt(move));
 
       if (i == 0) {
         line.moveTo(point.dx, point.dy);

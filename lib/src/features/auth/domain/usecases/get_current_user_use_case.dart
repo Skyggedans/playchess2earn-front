@@ -2,8 +2,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/user_repository.dart';
 
 class GetCurrentUserUseCase {
-  const GetCurrentUserUseCase({required UserRepository userRepository})
-    : _userRepository = userRepository;
+  const GetCurrentUserUseCase({required this._userRepository});
 
   final UserRepository _userRepository;
 

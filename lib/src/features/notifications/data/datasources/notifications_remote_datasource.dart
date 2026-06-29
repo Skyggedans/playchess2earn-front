@@ -2,10 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/notifications_api.dart';
 
 class NotificationsRemoteDataSource {
-  NotificationsRemoteDataSource(
-    this._notificationsApi, {
-    CancelToken? cancelToken,
-  }) : _cancelToken = cancelToken;
+  NotificationsRemoteDataSource(this._notificationsApi, {this._cancelToken});
 
   final NotificationsApi _notificationsApi;
   final CancelToken? _cancelToken;

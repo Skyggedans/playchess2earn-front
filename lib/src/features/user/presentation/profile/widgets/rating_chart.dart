@@ -122,10 +122,10 @@ class _ChartPainter extends CustomPainter {
       ..color = const Color(0x12F8EFE9)
       ..strokeWidth = 1;
 
-    Iterable<int>.generate(
+    for (final t in Iterable<int>.generate(
       (yMax - yMin) ~/ step + 1,
       (k) => yMin + k * step,
-    ).forEach((t) {
+    )) {
       final y = yAt(t);
 
       canvas.drawLine(Offset(_padL, y), Offset(size.width - _padR, y), grid);
@@ -136,7 +136,7 @@ class _ChartPainter extends CustomPainter {
       );
 
       tp.paint(canvas, Offset(_padL - 7 - tp.width, y - tp.height / 2));
-    });
+    }
   }
 
   void _paintArea(
@@ -150,22 +150,15 @@ class _ChartPainter extends CustomPainter {
 
     if (first < 0) return;
 
-    final path = Path();
-    var started = false;
+    final points = s.data.indexed
+        .where((e) => e.$2 != null)
+        .map((e) => Offset(xAt(e.$1), yAt(e.$2!)))
+        .toList();
 
-    for (var i = first; i < s.data.length; i++) {
-      final v = s.data[i];
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
 
-      if (v == null) continue;
-
-      final p = Offset(xAt(i), yAt(v));
-
-      if (!started) {
-        path.moveTo(p.dx, p.dy);
-        started = true;
-      } else {
-        path.lineTo(p.dx, p.dy);
-      }
+    for (final p in points.skip(1)) {
+      path.lineTo(p.dx, p.dy);
     }
 
     path
@@ -217,8 +210,7 @@ class _ChartPainter extends CustomPainter {
   }
 
   void _drawDashed(Canvas canvas, List<Offset> points, Paint paint) {
-    for (var i = 0; i < points.length - 1; i++) {
-      final a = points[i];
+    for (final (i, a) in points.indexed.take(points.length - 1)) {
       final b = points[i + 1];
       final total = (b - a).distance;
 
@@ -259,12 +251,12 @@ class _ChartPainter extends CustomPainter {
       (k) => (n - 1) - k * every,
     ).reversed.toList();
 
-    indices.forEach((i) {
+    for (final i in indices) {
       final label = i == n - 1
           ? todayLabel
           : (i < dates.length ? dates[i] : '');
 
-      if (label.isEmpty) return;
+      if (label.isEmpty) continue;
 
       final tp = _text(label, AppText.captionMedium.copyWith(fontSize: 10));
 
@@ -275,7 +267,7 @@ class _ChartPainter extends CustomPainter {
           : xAt(i) - tp.width / 2;
 
       tp.paint(canvas, Offset(x, size.height - tp.height - 2));
-    });
+    }
   }
 
   TextPainter _text(String text, TextStyle style) {

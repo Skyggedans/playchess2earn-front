@@ -5,12 +5,10 @@ import 'package:playchess2earn/src/features/user/domain/repositories/user_reposi
 
 class SignInWithPasswordUseCase {
   const SignInWithPasswordUseCase({
-    required SignInRepository signInRepository,
-    required TokenRepository tokenRepository,
-    required UserRepository userRepository,
-  }) : _signInRepository = signInRepository,
-       _tokenRepository = tokenRepository,
-       _userRepository = userRepository;
+    required this._signInRepository,
+    required this._tokenRepository,
+    required this._userRepository,
+  });
 
   final SignInRepository _signInRepository;
   final TokenRepository _tokenRepository;

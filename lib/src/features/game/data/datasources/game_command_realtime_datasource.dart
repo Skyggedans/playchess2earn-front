@@ -5,10 +5,9 @@ import 'package:playchess2earn/src/features/game/data/models/game.dart';
 
 class GameCommandRealtimeDataSource {
   GameCommandRealtimeDataSource({
-    required StompClientChannel interactionChannel,
-    required StompClientChannel moveChannel,
-  }) : _interactionChannel = interactionChannel,
-       _moveChannel = moveChannel;
+    required this._interactionChannel,
+    required this._moveChannel,
+  });
 
   final StompClientChannel _interactionChannel;
   final StompClientChannel _moveChannel;

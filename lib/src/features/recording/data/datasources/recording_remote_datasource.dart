@@ -2,8 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/recording/data/api/recording_api.dart';
 
 class RecordingRemoteDataSource {
-  RecordingRemoteDataSource(this._api, {CancelToken? cancelToken})
-    : _cancelToken = cancelToken;
+  RecordingRemoteDataSource(this._api, {this._cancelToken});
 
   final RecordingApi _api;
   final CancelToken? _cancelToken;

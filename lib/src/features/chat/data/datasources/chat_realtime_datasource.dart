@@ -6,10 +6,9 @@ import 'package:playchess2earn/src/features/chat/data/models/chat.dart';
 
 class ChatRealtimeDataSource {
   ChatRealtimeDataSource({
-    required StompClientChannel subscribeChannel,
-    required StompClientChannel sendChannel,
-  }) : _subscribeChannel = subscribeChannel,
-       _sendChannel = sendChannel;
+    required this._subscribeChannel,
+    required this._sendChannel,
+  });
 
   /// Reads the room over a (possibly anonymous) channel — a game's chat topic
   /// is public, so spectators who aren't signed in still see live messages.

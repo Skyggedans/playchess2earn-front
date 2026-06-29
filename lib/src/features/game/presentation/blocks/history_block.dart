@@ -182,14 +182,15 @@ class _MoveRow extends ConsumerWidget {
               style: AppText.statusLabel.copyWith(fontSize: 12.5),
             ),
           ),
-          for (final move in _movePair)
-            Expanded(
+          ..._movePair.map(
+            (move) => Expanded(
               child: _MoveCell(
                 gameId: _gameId,
                 move: move,
                 isSelected: currentNumber == move.number,
               ),
             ),
+          ),
           if (_movePair.length < 2) const Expanded(child: SizedBox.shrink()),
         ],
       ),
@@ -304,7 +305,8 @@ class _GameControls extends HookConsumerWidget {
       ref,
       context.t.game.gameControls.offerRevertMove,
       holder: holder,
-      () => ref.read(gameControllerProvider(_gameId).notifier).offerRevertMove(),
+      () =>
+          ref.read(gameControllerProvider(_gameId).notifier).offerRevertMove(),
     );
   }
 
@@ -334,8 +336,9 @@ class _GameControls extends HookConsumerWidget {
       isRequest: false,
       () =>
           ref.read(gameControllerProvider(_gameId).notifier).acceptRevertMove(),
-      onDeny: () =>
-          ref.read(gameControllerProvider(_gameId).notifier).declineRevertMove(),
+      onDeny: () => ref
+          .read(gameControllerProvider(_gameId).notifier)
+          .declineRevertMove(),
     );
   }
 
@@ -467,6 +470,7 @@ class _MoveCell extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hovered = useState(false);
+
     final background = _isSelected
         ? Palette.yellow
         : hovered.value

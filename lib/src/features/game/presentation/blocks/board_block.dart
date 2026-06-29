@@ -91,24 +91,30 @@ class _AnalysisBoard extends ConsumerWidget {
     final analysis = ref.watch(gameAnalysisFeedProvider(gameId, round)).value;
     final rounds = ref.watch(gameRoundsProvider(gameId)).value ?? const [];
 
-    final moves = analysis != null && analysis.status == GameAnalysisStatus.ready
+    final moves =
+        analysis != null && analysis.status == GameAnalysisStatus.ready
         ? analysis.moves
         : const <MoveAnalysis>[];
+
     final ply = moves.isEmpty
         ? 0
         : (cursor.ply ?? moves.length).clamp(1, moves.length);
+
     final move = ply == 0 ? null : moves[ply - 1];
 
     final roundFen = rounds
         .where((r) => r.number == round)
         .map((r) => r.fen)
         .firstOrNull;
+
     final fen = move?.fen ?? roundFen ?? gameState?.fen ?? _startFen;
 
     final orientation = gameState?.ownSide == GameSide.black
         ? dc.Side.black
         : dc.Side.white;
+
     final lastMove = _lastMove(move?.uci);
+
     final evaluation = move == null
         ? null
         : PositionEvaluation(cp: move.cp, mate: move.mate);
@@ -182,7 +188,10 @@ class _BoardFrame extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              border: Border.all(color: Palette.yellow, width: boardBorderWidth),
+              border: Border.all(
+                color: Palette.yellow,
+                width: boardBorderWidth,
+              ),
               borderRadius: BorderRadius.circular(boardCornerRadius),
             ),
             child: ClipRRect(
