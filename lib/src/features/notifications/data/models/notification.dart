@@ -11,7 +11,12 @@ StompNotificationModel deserializeStompNotificationModel(
   Map<String, dynamic> json,
 ) => StompNotificationModel.fromJson(json);
 
-enum NotificationModelType { INVITE_TO_GAME, GAME_ACCEPTED }
+enum NotificationModelType {
+  INVITE_TO_GAME,
+  GAME_ACCEPTED,
+  FRIENDSHIP_REQUESTED,
+  FRIENDSHIP_ACCEPTED,
+}
 
 @Freezed(copyWith: false, equal: false)
 abstract class StompNotificationModel with _$StompNotificationModel {

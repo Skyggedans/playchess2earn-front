@@ -35,4 +35,6 @@ NotificationType notificationModelTypeToNotificationType(
 ) => switch (source) {
   .INVITE_TO_GAME => .inviteToGame,
   .GAME_ACCEPTED => .gameAccepted,
+  .FRIENDSHIP_REQUESTED => .friendshipRequested,
+  .FRIENDSHIP_ACCEPTED => .friendshipAccepted,
 };

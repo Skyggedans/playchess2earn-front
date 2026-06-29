@@ -1,1 +1,6 @@
-enum NotificationType { inviteToGame, gameAccepted }
+enum NotificationType {
+  inviteToGame,
+  gameAccepted,
+  friendshipRequested,
+  friendshipAccepted,
+}

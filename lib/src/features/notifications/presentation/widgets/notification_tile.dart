@@ -27,6 +27,12 @@ abstract class NotificationTile extends ConsumerWidget {
       .gameAccepted => _GameAcceptedNotificationTile(
         notification: notification,
       ),
+      .friendshipRequested => _FriendshipRequestedNotificationTile(
+        notification: notification,
+      ),
+      .friendshipAccepted => _FriendshipAcceptedNotificationTile(
+        notification: notification,
+      ),
     };
   }
 
@@ -202,6 +208,36 @@ class _GameAcceptedNotificationTile extends NotificationTile {
   }
 }
 
+class _FriendshipRequestedNotificationTile extends NotificationTile {
+  const _FriendshipRequestedNotificationTile({required super.notification});
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return _SenderRow(
+      notification: notification,
+      action: context.t.notifications.notificationTile.friendRequested,
+    );
+  }
+
+  @override
+  Widget buildFooter(BuildContext context, Notification notification) {
+    return _NotificationFooter(notification: notification);
+  }
+}
+
+class _FriendshipAcceptedNotificationTile extends NotificationTile {
+  const _FriendshipAcceptedNotificationTile({required super.notification})
+    : super(hasFooter: false);
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return _SenderRow(
+      notification: notification,
+      action: context.t.notifications.notificationTile.friendAccepted,
+    );
+  }
+}
+
 class _NotificationFooter extends ConsumerWidget {
   const _NotificationFooter({required this._notification});
 
@@ -227,9 +263,8 @@ class _NotificationFooter extends ConsumerWidget {
 
             final gameId = _notification.lobbyGame?.id;
 
-            if (context.mounted) {
-              if (gameId != null) context.go('/$gameId');
-
+            if (context.mounted && gameId != null) {
+              context.go('/$gameId');
               Navigator.of(context).pop();
             }
           },

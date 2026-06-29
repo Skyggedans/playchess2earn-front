@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/notifications/domain/entities/notifi
 import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/user/integration/friends.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
@@ -28,7 +29,9 @@ NotificationsRepository notificationsRepository(Ref ref) {
       cancelToken: cancelToken,
     ),
     realtimeDataSource: (userId) => NotificationsRealtimeDataSource(
-      ref.watch(authorizedStompChannelProvider('/topic/user/$userId/notifications')),
+      ref.watch(
+        authorizedStompChannelProvider('/topic/user/$userId/notifications'),
+      ),
     ),
   );
 }
@@ -45,6 +48,8 @@ class NotificationsController extends _$NotificationsController {
 
     state = await AsyncValue.guard(() async {
       await _notificationsRepo.accept(notification);
+
+      _refreshFriendsFor(notification);
 
       return _filterNotifications(notification, previousState);
     });
@@ -67,6 +72,8 @@ class NotificationsController extends _$NotificationsController {
 
     state = await AsyncValue.guard(() async {
       await _notificationsRepo.decline(notification);
+
+      _refreshFriendsFor(notification);
 
       return _filterNotifications(notification, previousState);
     });
@@ -94,6 +101,41 @@ class NotificationsController extends _$NotificationsController {
         .lock;
   }
 
+  /// After accepting/declining a friend request from the bell, refetch the
+  /// friends lists so the profile reflects the change without a manual reload.
+  void _refreshFriendsFor(Notification notification) {
+    if (notification.type == .friendshipRequested) {
+      refreshFriends(ref);
+      refreshFriendRequests(ref);
+    }
+  }
+
+  /// When a friendship notification first arrives over STOMP, refetch the
+  /// affected list: an accepted reply means a new friend; an incoming request
+  /// means a new pending request. Guarded by id so reconnect re-pushes (which
+  /// resend the whole unread set) don't trigger repeated refetches.
+  void _refreshFriendsForArrivals(
+    IList<Notification> previous,
+    IList<Notification> incoming,
+  ) {
+    final knownIds = previous.map((notification) => notification.id).toSet();
+    final arrivals = incoming.where(
+      (notification) => !knownIds.contains(notification.id),
+    );
+
+    if (arrivals.any(
+      (notification) => notification.type == .friendshipAccepted,
+    )) {
+      refreshFriends(ref);
+    }
+
+    if (arrivals.any(
+      (notification) => notification.type == .friendshipRequested,
+    )) {
+      refreshFriendRequests(ref);
+    }
+  }
+
   @override
   Stream<IList<Notification>> build() async* {
     final authUserAsync = ref.watch(currentUserProvider);
@@ -112,7 +154,21 @@ class NotificationsController extends _$NotificationsController {
           ) async {
             final previousNotifications = await future;
 
-            return [...previousNotifications, ...newNotifications].lock;
+            // Dedup by id: the backend re-pushes the full unread set on every
+            // STOMP (re)subscribe, so a blind concat would double tiles and
+            // inflate the unread badge after any reconnect. Later entries win,
+            // so a fresh push replaces the stale copy.
+            final byId = {
+              for (final notification in [
+                ...previousNotifications,
+                ...newNotifications,
+              ])
+                notification.id: notification,
+            };
+
+            _refreshFriendsForArrivals(previousNotifications, newNotifications);
+
+            return byId.values.toList().lock;
           });
         }
       default:

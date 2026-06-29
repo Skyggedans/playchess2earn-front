@@ -6,6 +6,8 @@
   },
   "notificationTile": {
     "accepted": "joined this game",
+    "friendAccepted": "accepted your friend request",
+    "friendRequested": "sent you a friend request",
     "invited": "invited you to the game"
   }
 }
