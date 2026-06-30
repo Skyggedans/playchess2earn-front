@@ -11,3 +11,7 @@ void refreshFriends(Ref ref) => ref.invalidate(friendsProvider);
 
 /// Invalidate the signed-in user's incoming friend-requests list.
 void refreshFriendRequests(Ref ref) => ref.invalidate(friendRequestsProvider);
+
+/// Invalidate the viewer's friendship-status for every profile so the profile
+/// action button refetches (e.g. flips to "Friends" when a request is accepted).
+void refreshFriendStatus(Ref ref) => ref.invalidate(friendshipStatusProvider);

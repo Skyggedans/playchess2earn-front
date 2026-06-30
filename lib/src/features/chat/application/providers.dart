@@ -10,6 +10,9 @@ import 'package:playchess2earn/src/features/chat/data/datasources/chat_remote_da
 import 'package:playchess2earn/src/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_repository.dart';
+import 'package:playchess2earn/src/features/chat/domain/usecases/fetch_chat_history_use_case.dart';
+import 'package:playchess2earn/src/features/chat/domain/usecases/send_chat_message_use_case.dart';
+import 'package:playchess2earn/src/features/chat/domain/usecases/watch_chat_messages_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -79,21 +82,76 @@ ChatRepository chatRepository(
 }
 
 @riverpod
-class ChatController extends _$ChatController {
-  ChatRepository get _chatRepo => ref.read(
-    chatRepositoryProvider(gameId, _currentUserId(ref), spectators: spectators),
-  );
+SendChatMessageUseCase sendChatMessageUseCase(
+  Ref ref,
+  String? gameId,
+  int? currentUserId, {
+  bool spectators = false,
+}) => SendChatMessageUseCase(
+  repository: ref.read(
+    chatRepositoryProvider(gameId, currentUserId, spectators: spectators),
+  ),
+);
 
+@riverpod
+FetchChatHistoryUseCase fetchChatHistoryUseCase(
+  Ref ref,
+  String? gameId,
+  int? currentUserId, {
+  bool spectators = false,
+}) => FetchChatHistoryUseCase(
+  repository: ref.read(
+    chatRepositoryProvider(gameId, currentUserId, spectators: spectators),
+  ),
+);
+
+@riverpod
+WatchChatMessagesUseCase watchChatMessagesUseCase(
+  Ref ref,
+  String? gameId,
+  int? currentUserId, {
+  bool spectators = false,
+}) => WatchChatMessagesUseCase(
+  repository: ref.read(
+    chatRepositoryProvider(gameId, currentUserId, spectators: spectators),
+  ),
+);
+
+@riverpod
+class ChatController extends _$ChatController {
   void send(String text, {String? replyToId}) {
-    _chatRepo.send(text, replyToId: replyToId);
+    ref
+        .read(
+          sendChatMessageUseCaseProvider(
+            gameId,
+            _currentUserId(ref),
+            spectators: spectators,
+          ),
+        )
+        .call(text, replyToId: replyToId);
   }
 
   @override
   Stream<IList<ChatMessage>> build(String? gameId, {bool spectators = false}) async* {
-    final chatRepository = ref.watch(
-      chatRepositoryProvider(
+    final currentUserId = _currentUserId(ref);
+
+    // Keep the keyed chat repository alive for this controller's lifetime.
+    ref.watch(
+      chatRepositoryProvider(gameId, currentUserId, spectators: spectators),
+    );
+
+    final fetchHistory = ref.read(
+      fetchChatHistoryUseCaseProvider(
         gameId,
-        _currentUserId(ref),
+        currentUserId,
+        spectators: spectators,
+      ),
+    );
+
+    final watchMessages = ref.read(
+      watchChatMessagesUseCaseProvider(
+        gameId,
+        currentUserId,
         spectators: spectators,
       ),
     );
@@ -104,7 +162,7 @@ class ChatController extends _$ChatController {
     IList<ChatMessage> history;
 
     try {
-      history = await chatRepository.fetchHistory();
+      history = await fetchHistory.call();
     } catch (error, stackTrace) {
       _log.warning('Failed to load chat history', error, stackTrace);
       history = const IListConst([]);
@@ -112,7 +170,7 @@ class ChatController extends _$ChatController {
 
     yield history;
 
-    yield* chatRepository.watchMessages().asyncMap((newMessages) async {
+    yield* watchMessages.call().asyncMap((newMessages) async {
       final previousMessages = await future;
 
       // The server re-broadcasts the full history on every subscribe, so the

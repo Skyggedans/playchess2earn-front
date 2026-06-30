@@ -2,6 +2,10 @@
 /// (no global presence registry); today only PLAYING and OFFLINE appear.
 enum FriendPresence { online, playing, offline }
 
+/// The signed-in viewer's relationship to a profile user, driving the profile
+/// action button (add / requested / accept incoming / friends).
+enum FriendshipRelation { none, outgoingPending, incomingPending, friends }
+
 /// One accepted friend on a profile.
 class Friend {
   const Friend({

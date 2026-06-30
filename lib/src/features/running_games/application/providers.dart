@@ -5,6 +5,8 @@ import 'package:playchess2earn/src/features/running_games/data/datasources/live_
 import 'package:playchess2earn/src/features/running_games/data/datasources/running_games_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/running_games/data/repositories/running_games_repository_impl.dart';
 import 'package:playchess2earn/src/features/running_games/domain/repositories/running_games_repository.dart';
+import 'package:playchess2earn/src/features/running_games/domain/usecases/watch_live_game_use_case.dart';
+import 'package:playchess2earn/src/features/running_games/domain/usecases/watch_live_games_use_case.dart';
 import 'package:playchess2earn/src/features/running_games/domain/usecases/watch_running_games_for_user_use_case.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -37,15 +39,29 @@ WatchRunningGamesForUserUseCase watchRunningGamesForUserUseCase(Ref ref) {
   );
 }
 
+@riverpod
+WatchLiveGamesUseCase watchLiveGamesUseCase(Ref ref) {
+  return WatchLiveGamesUseCase(
+    repository: ref.watch(runningGamesRepositoryProvider),
+  );
+}
+
+@riverpod
+WatchLiveGameUseCase watchLiveGameUseCase(Ref ref) {
+  return WatchLiveGameUseCase(
+    repository: ref.watch(runningGamesRepositoryProvider),
+  );
+}
+
 /// The backend's periodic top-running-games snapshot (`/topic/games/live`).
 @riverpod
 Stream<IList<GameState>> liveGames(Ref ref) {
-  return ref.watch(runningGamesRepositoryProvider).watchLive();
+  return ref.watch(watchLiveGamesUseCaseProvider).call();
 }
 
 /// Realtime state of one public game, for keeping a visible live card fresh
 /// between snapshots.
 @riverpod
 Stream<GameState> liveGameState(Ref ref, String gameId) {
-  return ref.watch(runningGamesRepositoryProvider).watchLiveGame(gameId);
+  return ref.watch(watchLiveGameUseCaseProvider).call(gameId: gameId);
 }

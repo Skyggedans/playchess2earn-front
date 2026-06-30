@@ -160,7 +160,14 @@ class GameStateSwitcher extends _$GameStateSwitcher {
     final feedStreamController = StreamController<_GameStates>();
     final historyStreamController = StreamController<_GameStates?>();
 
-    ref.listen(gameStateFeedProvider(gameId), (prev, next) {
+    // fireImmediately: the board only renders once gameStateFeed already has a
+    // value (game_page gates on it), so seed the switcher with the CURRENT
+    // state. Without this, combineLatest below waits for a gameStateFeed
+    // re-emission that never comes for a live, idle game — the board spins.
+    ref.listen(gameStateFeedProvider(gameId), fireImmediately: true, (
+      prev,
+      next,
+    ) {
       if (next.hasValue) {
         feedStreamController.sink.add((
           prev: prev?.value,

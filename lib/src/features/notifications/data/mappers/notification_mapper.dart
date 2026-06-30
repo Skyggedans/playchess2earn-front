@@ -37,4 +37,6 @@ NotificationType notificationModelTypeToNotificationType(
   .GAME_ACCEPTED => .gameAccepted,
   .FRIENDSHIP_REQUESTED => .friendshipRequested,
   .FRIENDSHIP_ACCEPTED => .friendshipAccepted,
+  .FRIENDSHIP_REMOVED => .friendshipRemoved,
+  .FRIENDSHIP_DECLINED => .friendshipDeclined,
 };

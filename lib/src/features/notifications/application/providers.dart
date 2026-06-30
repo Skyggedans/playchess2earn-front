@@ -7,6 +7,11 @@ import 'package:playchess2earn/src/features/notifications/data/datasources/notif
 import 'package:playchess2earn/src/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
 import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:playchess2earn/src/features/notifications/domain/usecases/accept_notification_use_case.dart';
+import 'package:playchess2earn/src/features/notifications/domain/usecases/clear_all_notifications_use_case.dart';
+import 'package:playchess2earn/src/features/notifications/domain/usecases/decline_notification_use_case.dart';
+import 'package:playchess2earn/src/features/notifications/domain/usecases/delete_notification_use_case.dart';
+import 'package:playchess2earn/src/features/notifications/domain/usecases/watch_notifications_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/user/integration/friends.dart';
@@ -37,68 +42,126 @@ NotificationsRepository notificationsRepository(Ref ref) {
 }
 
 @riverpod
+AcceptNotificationUseCase acceptNotificationUseCase(Ref ref) =>
+    AcceptNotificationUseCase(
+      repository: ref.read(notificationsRepositoryProvider),
+    );
+
+@riverpod
+DeclineNotificationUseCase declineNotificationUseCase(Ref ref) =>
+    DeclineNotificationUseCase(
+      repository: ref.read(notificationsRepositoryProvider),
+    );
+
+@riverpod
+DeleteNotificationUseCase deleteNotificationUseCase(Ref ref) =>
+    DeleteNotificationUseCase(
+      repository: ref.read(notificationsRepositoryProvider),
+    );
+
+@riverpod
+ClearAllNotificationsUseCase clearAllNotificationsUseCase(Ref ref) =>
+    ClearAllNotificationsUseCase(
+      repository: ref.read(notificationsRepositoryProvider),
+    );
+
+@riverpod
+WatchNotificationsUseCase watchNotificationsUseCase(Ref ref) =>
+    WatchNotificationsUseCase(
+      repository: ref.read(notificationsRepositoryProvider),
+    );
+
+@riverpod
 class NotificationsController extends _$NotificationsController {
-  NotificationsRepository get _notificationsRepo =>
-      ref.read(notificationsRepositoryProvider);
+  Future<void> accept(Notification notification) => _optimistic(
+    (list) => _without(list, notification),
+    () => ref
+        .read(acceptNotificationUseCaseProvider)
+        .call(notification: notification),
+    onSuccess: () => _refreshFriendsFor(notification),
+  );
 
-  Future<void> accept(Notification notification) async {
-    final previousState = await future;
+  Future<void> decline(Notification notification) => _optimistic(
+    (list) => _without(list, notification),
+    () => ref
+        .read(declineNotificationUseCaseProvider)
+        .call(notification: notification),
+    onSuccess: () => _refreshFriendsFor(notification),
+  );
 
-    state = const AsyncLoading();
+  Future<void> delete(Notification notification) => _optimistic(
+    (list) => _without(list, notification),
+    () => ref
+        .read(deleteNotificationUseCaseProvider)
+        .call(notification: notification),
+  );
 
-    state = await AsyncValue.guard(() async {
-      await _notificationsRepo.accept(notification);
+  Future<void> clearAll() => _optimistic(
+    (_) => List<Notification>.empty().lock,
+    () => ref.read(clearAllNotificationsUseCaseProvider).call(),
+  );
 
-      _refreshFriendsFor(notification);
+  /// Drop a still-open friend-request card from [requesterId] once the request
+  /// is accepted/declined from another surface (friends list / profile). The
+  /// backend already deletes the row server-side; this clears it from the live
+  /// bell (and the unread badge) without waiting for a reload.
+  void dismissFriendshipRequest(int requesterId) {
+    final current = state.value;
 
-      return _filterNotifications(notification, previousState);
-    });
+    if (current == null) return;
+
+    state = AsyncData(
+      current
+          .where(
+            (notification) =>
+                notification.type != .friendshipRequested ||
+                notification.fromUser?.id != requesterId,
+          )
+          .toList()
+          .lock,
+    );
   }
 
-  Future<void> clearAll() async {
-    state = const AsyncLoading();
+  /// Apply [update] to the current list immediately, then run [action], rolling
+  /// the list back if it fails. Removing or clearing a card must never replace
+  /// the whole feed with a spinner or an error state — we stay in AsyncData, so
+  /// a failed request only restores the affected item(s), never wipes the bell.
+  Future<void> _optimistic(
+    IList<Notification> Function(IList<Notification> list) update,
+    Future<void> Function() action, {
+    void Function()? onSuccess,
+  }) async {
+    final previous = state.value;
 
-    state = await AsyncValue.guard(() async {
-      await _notificationsRepo.clearAll();
+    if (previous == null) return;
 
-      return List<Notification>.empty().lock;
-    });
+    state = AsyncData(update(previous));
+
+    try {
+      await action();
+
+      onSuccess?.call();
+    } catch (_) {
+      // Roll back against the CURRENT list, not the captured snapshot, so a
+      // notification that arrived over STOMP during the request survives.
+      state = AsyncData(_mergeById(state.value ?? previous, previous));
+    }
   }
 
-  Future<void> decline(Notification notification) async {
-    final previousState = await future;
+  IList<Notification> _without(
+    IList<Notification> list,
+    Notification toRemove,
+  ) => list
+      .where((notification) => notification.id != toRemove.id)
+      .toList()
+      .lock;
 
-    state = const AsyncLoading();
+  IList<Notification> _mergeById(IList<Notification> a, IList<Notification> b) {
+    final byId = {
+      for (final notification in [...a, ...b]) notification.id: notification,
+    };
 
-    state = await AsyncValue.guard(() async {
-      await _notificationsRepo.decline(notification);
-
-      _refreshFriendsFor(notification);
-
-      return _filterNotifications(notification, previousState);
-    });
-  }
-
-  Future<void> delete(Notification notification) async {
-    final previousState = await future;
-
-    state = const AsyncLoading();
-
-    state = await AsyncValue.guard(() async {
-      await _notificationsRepo.delete(notification);
-
-      return _filterNotifications(notification, previousState);
-    });
-  }
-
-  Future<IList<Notification>> _filterNotifications(
-    Notification notificationToExclude,
-    IList<Notification> previousState,
-  ) async {
-    return previousState
-        .where((notification) => notification.id != notificationToExclude.id)
-        .toList()
-        .lock;
+    return byId.values.toList().lock;
   }
 
   /// After accepting/declining a friend request from the bell, refetch the
@@ -107,6 +170,7 @@ class NotificationsController extends _$NotificationsController {
     if (notification.type == .friendshipRequested) {
       refreshFriends(ref);
       refreshFriendRequests(ref);
+      refreshFriendStatus(ref);
     }
   }
 
@@ -124,15 +188,25 @@ class NotificationsController extends _$NotificationsController {
     );
 
     if (arrivals.any(
-      (notification) => notification.type == .friendshipAccepted,
+      (notification) =>
+          notification.type == .friendshipAccepted ||
+          notification.type == .friendshipRemoved,
     )) {
       refreshFriends(ref);
+      refreshFriendStatus(ref);
+    }
+
+    if (arrivals.any(
+      (notification) => notification.type == .friendshipDeclined,
+    )) {
+      refreshFriendStatus(ref);
     }
 
     if (arrivals.any(
       (notification) => notification.type == .friendshipRequested,
     )) {
       refreshFriendRequests(ref);
+      refreshFriendStatus(ref);
     }
   }
 
@@ -149,9 +223,10 @@ class NotificationsController extends _$NotificationsController {
           // game viewers must not subscribe to /user/{id}/notifications.
           ref.watch(notificationsRepositoryProvider);
 
-          yield* _notificationsRepo.watchForUser(authUser.id).asyncMap((
-            newNotifications,
-          ) async {
+          yield* ref
+              .read(watchNotificationsUseCaseProvider)
+              .call(userId: authUser.id)
+              .asyncMap((newNotifications) async {
             final previousNotifications = await future;
 
             // Dedup by id: the backend re-pushes the full unread set on every

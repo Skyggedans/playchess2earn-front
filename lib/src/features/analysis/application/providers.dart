@@ -7,6 +7,8 @@ import 'package:playchess2earn/src/features/analysis/data/repositories/analysis_
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_narrative.dart';
 import 'package:playchess2earn/src/features/analysis/domain/repositories/analysis_repository.dart';
+import 'package:playchess2earn/src/features/analysis/domain/usecases/get_game_analysis_use_case.dart';
+import 'package:playchess2earn/src/features/analysis/domain/usecases/get_game_narrative_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
@@ -25,6 +27,13 @@ AnalysisRepository analysisRepository(Ref ref, String gameId) {
   );
 }
 
+@riverpod
+GetGameAnalysisUseCase getGameAnalysisUseCase(Ref ref, String gameId) {
+  return GetGameAnalysisUseCase(
+    repository: ref.watch(analysisRepositoryProvider(gameId)),
+  );
+}
+
 /// Post-game analysis feed for a specific round. The deeper engine pass runs
 /// server-side, so the first fetch usually returns `pending`; we re-poll until
 /// it resolves to `ready` or `failed`, then stop. Only meaningful once the round
@@ -35,13 +44,13 @@ class GameAnalysisFeed extends _$GameAnalysisFeed {
 
   @override
   Stream<GameAnalysis> build(String gameId, int round) async* {
-    final repository = ref.watch(analysisRepositoryProvider(gameId));
+    final getAnalysis = ref.watch(getGameAnalysisUseCaseProvider(gameId));
     var disposed = false;
 
     ref.onDispose(() => disposed = true);
 
     while (!disposed) {
-      final analysis = await repository.getAnalysis(gameId, round);
+      final analysis = await getAnalysis(gameId, round);
 
       yield analysis;
 
@@ -59,13 +68,18 @@ class GameAnalysisFeed extends _$GameAnalysisFeed {
 /// caches it, so subsequent opens resolve immediately. [lang] is the ISO
 /// language code the recap should be written in.
 @riverpod
+GetGameNarrativeUseCase getGameNarrativeUseCase(Ref ref, String gameId) {
+  return GetGameNarrativeUseCase(
+    repository: ref.watch(analysisRepositoryProvider(gameId)),
+  );
+}
+
+@riverpod
 Future<GameNarrative> gameNarrative(
   Ref ref,
   String gameId,
   int round,
   String lang,
-) {
-  final repository = ref.watch(analysisRepositoryProvider(gameId));
-
-  return repository.getNarrative(gameId, round, lang);
-}
+) => ref
+    .watch(getGameNarrativeUseCaseProvider(gameId))
+    .call(gameId: gameId, round: round, lang: lang);

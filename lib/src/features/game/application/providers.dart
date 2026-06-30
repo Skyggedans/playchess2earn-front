@@ -30,8 +30,12 @@ import 'package:playchess2earn/src/features/game/domain/repositories/game_reposi
 import 'package:playchess2earn/src/features/game/domain/repositories/spectators_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/cancel_waiting_game_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/fetch_spectators_snapshot_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/get_game_by_id_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/watch_game_state_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/watch_spectators_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/integration/lobby_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -128,11 +132,26 @@ BuildGameStateFromBishopStateUseCase buildGameStateFromBishopStateUseCase(
 ) => const BuildGameStateFromBishopStateUseCase();
 
 @riverpod
-Future<Game> gameById(Ref ref, String gameId) async {
-  final gameRepository = ref.watch(gameRepositoryProvider(gameId));
-
-  return await gameRepository.getById(gameId);
+WatchGameStateUseCase watchGameStateUseCase(Ref ref, String gameId) {
+  // watch (not read): a stream use case whose repo holds the /topic/game STOMP
+  // subscription — it must stay alive while a consumer watches this provider.
+  return WatchGameStateUseCase(
+    repository: ref.watch(gameRepositoryProvider(gameId)),
+  );
 }
+
+@riverpod
+GetGameByIdUseCase getGameByIdUseCase(Ref ref, String gameId) {
+  // watch (not read): the repo cancels its in-flight HTTP request on dispose,
+  // so it must stay alive across getById.
+  return GetGameByIdUseCase(
+    repository: ref.watch(gameRepositoryProvider(gameId)),
+  );
+}
+
+@riverpod
+Future<Game> gameById(Ref ref, String gameId) =>
+    ref.watch(getGameByIdUseCaseProvider(gameId)).call(gameId: gameId);
 
 @riverpod
 Raw<Future<bishop.Game>> bishopGame(Ref ref, String gameId, int time) async {
@@ -165,7 +184,7 @@ class GameStateFeed extends _$GameStateFeed {
     // the page fragile when the initial websocket event is delayed.
     await ref.watch(gameByIdProvider(gameId).future);
 
-    final gameRepository = ref.watch(gameRepositoryProvider(gameId));
+    final watchGameState = ref.watch(watchGameStateUseCaseProvider(gameId));
     final applyMoveOrUndo = ref.read(applyMoveOrUndoToBishopUseCaseProvider);
     final mergeUpdate = ref.read(mergeGameStateUpdateUseCaseProvider);
     final enrichFromBishop = ref.read(enrichGameStateFromBishopUseCaseProvider);
@@ -179,7 +198,7 @@ class GameStateFeed extends _$GameStateFeed {
       }
     });
 
-    yield* gameRepository.watchState().asyncMap((gameState) async {
+    yield* watchGameState().asyncMap((gameState) async {
       final bishopGame = await ref.watch(
         bishopGameProvider(gameId, gameState.currentRoundNumber),
       );
@@ -321,23 +340,43 @@ SpectatorsRepository spectatorsRepository(Ref ref, String gameId) {
 }
 
 @riverpod
+FetchSpectatorsSnapshotUseCase fetchSpectatorsSnapshotUseCase(
+  Ref ref,
+  String gameId,
+) {
+  return FetchSpectatorsSnapshotUseCase(
+    repository: ref.watch(spectatorsRepositoryProvider(gameId)),
+  );
+}
+
+@riverpod
+WatchSpectatorsUseCase watchSpectatorsUseCase(Ref ref, String gameId) {
+  return WatchSpectatorsUseCase(
+    repository: ref.watch(spectatorsRepositoryProvider(gameId)),
+  );
+}
+
+@riverpod
 class SpectatorsFeed extends _$SpectatorsFeed {
   @override
   Stream<IList<Spectator>> build(String gameId) async* {
-    final repository = ref.watch(spectatorsRepositoryProvider(gameId));
+    final fetchSnapshot = ref.watch(
+      fetchSpectatorsSnapshotUseCaseProvider(gameId),
+    );
+    final watchSpectators = ref.watch(watchSpectatorsUseCaseProvider(gameId));
 
     // REST snapshot first as the reliable initial state; live updates then
     // arrive over STOMP. Falls back to empty on transient errors.
     IList<Spectator> snapshot;
 
     try {
-      snapshot = await repository.fetchSnapshot();
+      snapshot = await fetchSnapshot();
     } catch (_) {
       snapshot = const IListConst([]);
     }
 
     yield snapshot;
 
-    yield* repository.watch();
+    yield* watchSpectators();
   }
 }

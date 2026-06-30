@@ -10,7 +10,11 @@ import 'package:playchess2earn/src/features/auth/data/repositories/signin_reposi
 import 'package:playchess2earn/src/features/auth/data/repositories/token_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/signin_repository.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/token_repository.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/clear_all_tokens_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/get_access_token_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/refresh_tokens_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/set_access_token_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/set_refresh_token_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_out_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -29,10 +33,12 @@ class AccessTokenState extends _$AccessTokenState {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(() async {
-      await _tokenRepo.setAccessToken(accessToken);
+      await ref.read(setAccessTokenUseCaseProvider).call(token: accessToken);
 
       if (refreshToken != null) {
-        await _tokenRepo.setRefreshToken(refreshToken);
+        await ref
+            .read(setRefreshTokenUseCaseProvider)
+            .call(token: refreshToken);
       }
 
       return accessToken;
@@ -43,7 +49,7 @@ class AccessTokenState extends _$AccessTokenState {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(() async {
-      await _tokenRepo.clearAllTokens();
+      await ref.read(clearAllTokensUseCaseProvider).call();
 
       return null;
     });
@@ -62,11 +68,9 @@ class AccessTokenState extends _$AccessTokenState {
     });
   }
 
-  TokenRepository get _tokenRepo => ref.read(tokenRepositoryProvider);
-
   @override
   FutureOr<String?> build() async {
-    return await _tokenRepo.accessToken;
+    return await ref.read(getAccessTokenUseCaseProvider).call();
   }
 }
 
@@ -82,6 +86,26 @@ SignInRepository signInRepository(Ref ref) {
 @riverpod
 SignOutUseCase signOutUseCase(Ref ref) {
   return SignOutUseCase(tokenRepository: ref.read(tokenRepositoryProvider));
+}
+
+@riverpod
+SetAccessTokenUseCase setAccessTokenUseCase(Ref ref) {
+  return SetAccessTokenUseCase(repository: ref.read(tokenRepositoryProvider));
+}
+
+@riverpod
+SetRefreshTokenUseCase setRefreshTokenUseCase(Ref ref) {
+  return SetRefreshTokenUseCase(repository: ref.read(tokenRepositoryProvider));
+}
+
+@riverpod
+ClearAllTokensUseCase clearAllTokensUseCase(Ref ref) {
+  return ClearAllTokensUseCase(repository: ref.read(tokenRepositoryProvider));
+}
+
+@riverpod
+GetAccessTokenUseCase getAccessTokenUseCase(Ref ref) {
+  return GetAccessTokenUseCase(repository: ref.read(tokenRepositoryProvider));
 }
 
 @riverpod

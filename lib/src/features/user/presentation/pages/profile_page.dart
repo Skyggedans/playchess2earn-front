@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -19,10 +19,14 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pr
 /// `/@<userId>` renders another player's, fetched by id. Demo data still fills
 /// the fields the backend doesn't expose yet (see [profile_demo_data.dart]).
 class ProfilePage extends ConsumerWidget {
-  const ProfilePage({super.key, required this.nickname});
+  const ProfilePage({super.key, required this.nickname, this.tab = 'overview'});
 
   /// The visited user's nickname, or null for `/@me` (own profile).
   final String? nickname;
+
+  /// The selected tab key from the URL (`/@<nickname>/<tab>`); 'overview' when
+  /// the path has no tab segment.
+  final String tab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,6 +53,8 @@ class ProfilePage extends ConsumerWidget {
         user: user,
         isOwn: true,
         profileUserId: current?.id,
+        nickname: nickname,
+        tab: tab,
       );
     }
 
@@ -70,6 +76,8 @@ class ProfilePage extends ConsumerWidget {
               user: user,
               isOwn: false,
               profileUserId: u.id,
+              nickname: nickname,
+              tab: tab,
             );
           },
           loading: () => const _ProfileStatus(
@@ -118,16 +126,20 @@ class _ProfileStatus extends StatelessWidget {
 
 /// The profile chrome: header, tab bar and per-tab body. Holds the selected tab
 /// and overlays the real games-played count once the history loads.
-class _ProfileScaffold extends HookConsumerWidget {
+class _ProfileScaffold extends ConsumerWidget {
   const _ProfileScaffold({
     required this.user,
     required this.isOwn,
     required this.profileUserId,
+    required this.nickname,
+    required this.tab,
   });
 
   final ProfileUser user;
   final bool isOwn;
   final int? profileUserId;
+  final String? nickname;
+  final String tab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -146,8 +158,24 @@ class _ProfileScaffold extends HookConsumerWidget {
       friendsCount: realFriendsCount,
     );
 
-    final tab = useState('overview');
-    final tabs = _buildTabs(context, shownUser, isOwn);
+    final tabs = _buildTabs(
+      context,
+      shownUser,
+      isOwn,
+      realGamesCount,
+      realFriendsCount,
+    );
+
+    // Clamp an unknown URL segment (e.g. /@me/garbage) to Overview.
+    final selected = tabs.any((t) => t.key == tab) ? tab : 'overview';
+
+    void goToTab(String key) {
+      final base = nickname == null
+          ? '/@me'
+          : '/@${Uri.encodeComponent(nickname!)}';
+
+      context.go(key == 'overview' ? base : '$base/$key');
+    }
 
     return ColoredBox(
       color: Palette.navy1,
@@ -171,19 +199,19 @@ class _ProfileScaffold extends HookConsumerWidget {
                     user: shownUser,
                     userId: profileUserId,
                     isOwn: isOwn,
-                    onReputationTap: () => tab.value = 'reputation',
+                    onReputationTap: () => goToTab('reputation'),
                   ),
                   ProfileTabs(
                     tabs: tabs,
-                    selected: tab.value,
-                    onSelect: (key) => tab.value = key,
+                    selected: selected,
+                    onSelect: goToTab,
                   ),
                   _TabBody(
-                    tab: tab.value,
+                    tab: selected,
                     user: shownUser,
                     userId: profileUserId,
                     isOwn: isOwn,
-                    onSelectTab: (key) => tab.value = key,
+                    onSelectTab: goToTab,
                   ),
                 ],
               ),
@@ -198,14 +226,22 @@ class _ProfileScaffold extends HookConsumerWidget {
     BuildContext context,
     ProfileUser user,
     bool isOwn,
+    int? gamesCount,
+    int? friendsCount,
   ) {
     final tabs = context.t.user.profile.tabs;
 
+    // Counts that come from real async lists stay blank until loaded — the demo
+    // template must not flash a placeholder number on the tab.
     return [
       (key: 'overview', label: tabs.overview, count: null),
-      (key: 'games', label: tabs.games, count: _thousands(user.games)),
+      (
+        key: 'games',
+        label: tabs.games,
+        count: gamesCount == null ? null : _thousands(gamesCount),
+      ),
       (key: 'trophies', label: tabs.trophies, count: null),
-      (key: 'friends', label: tabs.friends, count: '${user.friendsCount}'),
+      (key: 'friends', label: tabs.friends, count: friendsCount?.toString()),
       (key: 'reputation', label: tabs.reputation, count: '${user.reputation}'),
       if (isOwn) ...[
         (key: 'balance', label: tabs.balance, count: null),

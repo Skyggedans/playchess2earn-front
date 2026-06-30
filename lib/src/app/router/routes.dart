@@ -26,7 +26,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // `/@<nickname>` for anyone else. `/@me` precedes the param route so the
     // literal wins.
     TypedGoRoute<MyProfileRoute>(path: '/@me'),
+    TypedGoRoute<MyProfileTabRoute>(path: '/@me/:tab'),
     TypedGoRoute<UserProfileRoute>(path: '/@:nickname'),
+    TypedGoRoute<UserProfileTabRoute>(path: '/@:nickname/:tab'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
@@ -67,6 +69,20 @@ class MyProfileRoute extends GoRouteData with $MyProfileRoute {
   }
 }
 
+class MyProfileTabRoute extends GoRouteData with $MyProfileTabRoute {
+  const MyProfileTabRoute(this.tab);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String tab;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ProfilePage(nickname: null, tab: tab);
+  }
+}
+
 class UserProfileRoute extends GoRouteData with $UserProfileRoute {
   const UserProfileRoute(this.nickname);
 
@@ -78,6 +94,21 @@ class UserProfileRoute extends GoRouteData with $UserProfileRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ProfilePage(nickname: nickname);
+  }
+}
+
+class UserProfileTabRoute extends GoRouteData with $UserProfileTabRoute {
+  const UserProfileTabRoute(this.nickname, this.tab);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String nickname;
+  final String tab;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ProfilePage(nickname: nickname, tab: tab);
   }
 }
 

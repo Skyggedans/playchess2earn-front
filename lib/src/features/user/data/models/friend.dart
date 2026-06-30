@@ -39,3 +39,17 @@ abstract class FriendRequestModel with _$FriendRequestModel {
   factory FriendRequestModel.fromJson(Map<String, dynamic> json) =>
       _$FriendRequestModelFromJson(json);
 }
+
+/// Wire relation value — mirrors the backend `FriendRelation`.
+enum FriendStatusModelRelation { NONE, OUTGOING_PENDING, INCOMING_PENDING, FRIENDS }
+
+/// Wire model for the viewer's relationship to a user — mirrors `FriendStatusDto`.
+@Freezed(copyWith: false, equal: false)
+abstract class FriendStatusModel with _$FriendStatusModel {
+  const factory FriendStatusModel({
+    required FriendStatusModelRelation relation,
+  }) = _FriendStatusModel;
+
+  factory FriendStatusModel.fromJson(Map<String, dynamic> json) =>
+      _$FriendStatusModelFromJson(json);
+}

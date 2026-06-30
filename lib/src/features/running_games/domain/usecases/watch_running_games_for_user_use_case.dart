@@ -6,8 +6,8 @@ import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 class WatchRunningGamesForUserUseCase {
   const WatchRunningGamesForUserUseCase({
-    required RunningGamesRepository runningGamesRepository,
-  }) : _runningGamesRepository = runningGamesRepository;
+    required this._runningGamesRepository,
+  });
 
   final RunningGamesRepository _runningGamesRepository;
 

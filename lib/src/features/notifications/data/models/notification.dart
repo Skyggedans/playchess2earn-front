@@ -16,6 +16,8 @@ enum NotificationModelType {
   GAME_ACCEPTED,
   FRIENDSHIP_REQUESTED,
   FRIENDSHIP_ACCEPTED,
+  FRIENDSHIP_REMOVED,
+  FRIENDSHIP_DECLINED,
 }
 
 @Freezed(copyWith: false, equal: false)

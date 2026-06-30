@@ -19,6 +19,12 @@ abstract class FriendsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/friends/{userId}/status')
+  Future<FriendStatusModel> status({
+    @Path() required int userId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/friends/{userId}')
   Future<void> sendRequest({
     @Path() required int userId,

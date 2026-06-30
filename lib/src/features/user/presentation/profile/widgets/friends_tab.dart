@@ -107,8 +107,6 @@ class _RequestRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final actions = ref.read(friendActionsProvider.notifier);
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
       decoration: const BoxDecoration(
@@ -148,7 +146,8 @@ class _RequestRow extends ConsumerWidget {
           ),
           const SizedBox(width: 10),
           GoldButton(
-            onPressed: () => actions.accept(request.userId),
+            onPressed: () =>
+                ref.read(friendActionsProvider.notifier).accept(request.userId),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: Text(
               context.t.user.profile.actions.accept,
@@ -157,7 +156,9 @@ class _RequestRow extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           GhostButton(
-            onPressed: () => actions.decline(request.userId),
+            onPressed: () => ref
+                .read(friendActionsProvider.notifier)
+                .decline(request.userId),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: Text(
               context.t.user.profile.actions.decline,

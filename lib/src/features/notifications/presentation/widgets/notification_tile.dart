@@ -33,6 +33,12 @@ abstract class NotificationTile extends ConsumerWidget {
       .friendshipAccepted => _FriendshipAcceptedNotificationTile(
         notification: notification,
       ),
+      .friendshipRemoved => _FriendshipRemovedNotificationTile(
+        notification: notification,
+      ),
+      .friendshipDeclined => _FriendshipDeclinedNotificationTile(
+        notification: notification,
+      ),
     };
   }
 
@@ -234,6 +240,32 @@ class _FriendshipAcceptedNotificationTile extends NotificationTile {
     return _SenderRow(
       notification: notification,
       action: context.t.notifications.notificationTile.friendAccepted,
+    );
+  }
+}
+
+class _FriendshipRemovedNotificationTile extends NotificationTile {
+  const _FriendshipRemovedNotificationTile({required super.notification})
+    : super(hasFooter: false);
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return _SenderRow(
+      notification: notification,
+      action: context.t.notifications.notificationTile.friendRemoved,
+    );
+  }
+}
+
+class _FriendshipDeclinedNotificationTile extends NotificationTile {
+  const _FriendshipDeclinedNotificationTile({required super.notification})
+    : super(hasFooter: false);
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return _SenderRow(
+      notification: notification,
+      action: context.t.notifications.notificationTile.friendDeclined,
     );
   }
 }

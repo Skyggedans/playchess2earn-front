@@ -3,4 +3,6 @@ enum NotificationType {
   gameAccepted,
   friendshipRequested,
   friendshipAccepted,
+  friendshipRemoved,
+  friendshipDeclined,
 }

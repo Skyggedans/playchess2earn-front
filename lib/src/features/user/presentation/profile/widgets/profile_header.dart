@@ -1,18 +1,18 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 
 /// The profile header: avatar (with presence dot), identity (name, title badge,
 /// reputation chip, activity line), the own/visitor action row, and the
 /// five-cell stats strip.
-class ProfileHeader extends HookConsumerWidget {
+class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
     required this.user,
@@ -27,15 +27,7 @@ class ProfileHeader extends HookConsumerWidget {
   final VoidCallback onReputationTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final friendState = useState(_FriendState.none);
-
-    void addFriend() {
-      final id = userId;
-
-      if (id != null) ref.read(friendActionsProvider.notifier).sendRequest(id);
-    }
-
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 34, bottom: 24),
       child: Column(
@@ -51,13 +43,7 @@ class ProfileHeader extends HookConsumerWidget {
                 constraints: const BoxConstraints(minWidth: 240, maxWidth: 560),
                 child: _Identity(user: user, onReputationTap: onReputationTap),
               ),
-              if (isOwn)
-                _OwnActions()
-              else
-                _VisitorActions(
-                  friendState: friendState,
-                  onAddFriend: addFriend,
-                ),
+              if (isOwn) _OwnActions() else _VisitorActions(userId: userId),
             ],
           ),
           const SizedBox(height: 22),
@@ -257,22 +243,26 @@ class _OwnActions extends StatelessWidget {
   }
 }
 
-enum _FriendState { none, requested, friends }
+class _VisitorActions extends ConsumerWidget {
+  const _VisitorActions({required this.userId});
 
-class _VisitorActions extends StatelessWidget {
-  const _VisitorActions({required this.friendState, required this.onAddFriend});
-
-  final ValueNotifier<_FriendState> friendState;
-  final VoidCallback onAddFriend;
+  final int? userId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = userId;
+
+    final relation = id == null
+        ? FriendshipRelation.none
+        : ref.watch(friendshipStatusProvider(id)).value ??
+              FriendshipRelation.none;
+
     return Wrap(
       spacing: 10,
       runSpacing: 10,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _FriendButton(state: friendState, onAddFriend: onAddFriend),
+        _FriendButton(relation: relation, userId: id),
         GoldButton(
           onPressed: () {},
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
@@ -303,50 +293,62 @@ class _VisitorActions extends StatelessWidget {
             ],
           ),
         ),
-        const _MoreButton(),
+        _MoreButton(relation: relation, userId: id),
       ],
     );
   }
 }
 
-class _FriendButton extends StatelessWidget {
-  const _FriendButton({required this.state, required this.onAddFriend});
+class _FriendButton extends ConsumerWidget {
+  const _FriendButton({required this.relation, required this.userId});
 
-  final ValueNotifier<_FriendState> state;
-  final VoidCallback onAddFriend;
+  final FriendshipRelation relation;
+  final int? userId;
 
   @override
-  Widget build(BuildContext context) {
-    final (label, fg, bg, border) = switch (state.value) {
-      .none => (
-        context.t.user.profile.actions.addFriend,
-        Palette.ink,
-        Palette.navy3,
-        Palette.line,
-      ),
-      .requested => (
-        context.t.user.profile.actions.requestSent,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.profile.actions;
+
+    final (label, fg, bg, border) = switch (relation) {
+      .none => (t.addFriend, Palette.ink, Palette.navy3, Palette.line),
+      .outgoingPending => (
+        t.requestSent,
         Palette.yellow,
         Palette.navy3,
         Palette.lineStrong,
       ),
+      .incomingPending => (
+        t.acceptRequest,
+        Palette.green,
+        Palette.greenFill16,
+        Palette.green,
+      ),
       .friends => (
-        context.t.user.profile.actions.areFriends,
+        t.areFriends,
         Palette.green,
         Palette.greenFill16,
         Palette.green,
       ),
     };
 
-    return GestureDetector(
-      // Only the first tap acts: there is no cancel-request endpoint yet, so
-      // 'requested'/'friends' are terminal here.
-      onTap: () {
-        if (state.value != .none) return;
+    // 'none' sends a request, an incoming request is accepted in place;
+    // 'requested'/'friends' are non-actionable here (remove lives in the ⋯ menu).
+    void onTap() {
+      final id = userId;
 
-        onAddFriend();
-        state.value = .requested;
-      },
+      if (id == null) return;
+
+      final notifier = ref.read(friendActionsProvider.notifier);
+
+      if (relation == .none) {
+        notifier.sendRequest(id);
+      } else if (relation == .incomingPending) {
+        notifier.accept(id);
+      }
+    }
+
+    return GestureDetector(
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
         decoration: BoxDecoration(
@@ -360,26 +362,75 @@ class _FriendButton extends StatelessWidget {
   }
 }
 
-class _MoreButton extends StatelessWidget {
-  const _MoreButton();
+class _MoreButton extends ConsumerWidget {
+  const _MoreButton({required this.relation, required this.userId});
+
+  final FriendshipRelation relation;
+  final int? userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = userId;
+
+    if (relation != .friends || id == null) {
+      return const _MoreBox();
+    }
+
+    return PopupMenuButton<String>(
+      tooltip: '',
+      position: .under,
+      color: Palette.navy3,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadii.brMd,
+        side: const BorderSide(color: Palette.line),
+      ),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'remove',
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              const Icon(
+                Icons.person_remove_outlined,
+                size: 16,
+                color: Palette.red,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                context.t.user.profile.actions.removeFriend,
+                style: AppText.bodyStrong.copyWith(color: Palette.red),
+              ),
+            ],
+          ),
+        ),
+      ],
+      onSelected: (value) {
+        if (value == 'remove') {
+          ref.read(friendActionsProvider.notifier).remove(id);
+        }
+      },
+      child: const _MoreBox(),
+    );
+  }
+}
+
+class _MoreBox extends StatelessWidget {
+  const _MoreBox();
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {},
-      child: Container(
-        width: 44,
-        height: 44,
-        alignment: .center,
-        decoration: BoxDecoration(
-          color: Palette.navy3,
-          borderRadius: AppRadii.brMd,
-          border: Border.all(color: Palette.line),
-        ),
-        child: Text(
-          '⋯',
-          style: AppText.body.copyWith(fontSize: 18, color: Palette.inkDim),
-        ),
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: .center,
+      decoration: BoxDecoration(
+        color: Palette.navy3,
+        borderRadius: AppRadii.brMd,
+        border: Border.all(color: Palette.line),
+      ),
+      child: Text(
+        '⋯',
+        style: AppText.body.copyWith(fontSize: 18, color: Palette.inkDim),
       ),
     );
   }
