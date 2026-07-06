@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/overview_rail.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_card.dart';
@@ -10,6 +11,7 @@ class OverviewTab extends StatelessWidget {
   const OverviewTab({
     super.key,
     required this.user,
+    required this.aboutUser,
     required this.userId,
     required this.isOwn,
     required this.onGoToGames,
@@ -17,6 +19,7 @@ class OverviewTab extends StatelessWidget {
   });
 
   final ProfileUser user;
+  final User? aboutUser;
   final int? userId;
   final bool isOwn;
   final VoidCallback onGoToGames;
@@ -25,13 +28,13 @@ class OverviewTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final main = [
-      RatingCard(user: user),
+      RatingCard(user: user, userId: userId),
       RecentGamesCard(user: user, userId: userId, onSeeAll: onGoToGames),
     ];
 
     final rail = [
       if (isOwn) ...[const ChallengesCard(), const ReferralCard()],
-      AboutCard(user: user, isOwn: isOwn),
+      AboutCard(user: user, aboutUser: aboutUser, isOwn: isOwn),
       FriendsPreviewCard(userId: userId, isOwn: isOwn, onSeeAll: onGoToFriends),
       const ActivityCard(),
     ];
@@ -74,10 +77,7 @@ class OverviewTab extends StatelessWidget {
     return children.indexed.expand((entry) {
       final (i, child) = entry;
 
-      return [
-        if (i > 0) const SizedBox(height: 18),
-        child,
-      ];
+      return [if (i > 0) const SizedBox(height: 18), child];
     }).toList();
   }
 }

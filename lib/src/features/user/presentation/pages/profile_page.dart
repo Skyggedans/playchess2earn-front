@@ -5,10 +5,13 @@ import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/friends_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/games_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/overview_tab.dart';
@@ -47,10 +50,17 @@ class ProfilePage extends ConsumerWidget {
               member: _memberSince(current.createdAt),
               active: context.t.user.profile.status.onlineNow,
               isOnline: true,
+              timePlayed: current.timePlayedMs == null
+                  ? null
+                  : formatPlayedTime(current.timePlayedMs!),
+              completed: current.gamesStarted == null
+                  ? null
+                  : completedPct(current.gamesCompleted, current.gamesStarted),
             );
 
       return _ProfileScaffold(
         user: user,
+        aboutUser: current,
         isOwn: true,
         profileUserId: current?.id,
         nickname: nickname,
@@ -70,10 +80,17 @@ class ProfilePage extends ConsumerWidget {
               // No last-seen signal for other players.
               active: '',
               isOnline: false,
+              timePlayed: u.timePlayedMs == null
+                  ? null
+                  : formatPlayedTime(u.timePlayedMs!),
+              completed: u.gamesStarted == null
+                  ? null
+                  : completedPct(u.gamesCompleted, u.gamesStarted),
             );
 
             return _ProfileScaffold(
               user: user,
+              aboutUser: u,
               isOwn: false,
               profileUserId: u.id,
               nickname: nickname,
@@ -129,6 +146,7 @@ class _ProfileStatus extends StatelessWidget {
 class _ProfileScaffold extends ConsumerWidget {
   const _ProfileScaffold({
     required this.user,
+    required this.aboutUser,
     required this.isOwn,
     required this.profileUserId,
     required this.nickname,
@@ -136,6 +154,7 @@ class _ProfileScaffold extends ConsumerWidget {
   });
 
   final ProfileUser user;
+  final User? aboutUser;
   final bool isOwn;
   final int? profileUserId;
   final String? nickname;
@@ -153,9 +172,14 @@ class _ProfileScaffold extends ConsumerWidget {
         ? null
         : ref.watch(friendsProvider(profileUserId!)).value?.length;
 
+    final realFollowersCount = profileUserId == null
+        ? null
+        : ref.watch(followCountsProvider(profileUserId!)).value?.followers;
+
     final shownUser = user.copyWith(
       games: realGamesCount,
       friendsCount: realFriendsCount,
+      followers: realFollowersCount,
     );
 
     final tabs = _buildTabs(
@@ -209,6 +233,7 @@ class _ProfileScaffold extends ConsumerWidget {
                   _TabBody(
                     tab: selected,
                     user: shownUser,
+                    aboutUser: aboutUser,
                     userId: profileUserId,
                     isOwn: isOwn,
                     onSelectTab: goToTab,
@@ -269,6 +294,7 @@ class _TabBody extends StatelessWidget {
   const _TabBody({
     required this.tab,
     required this.user,
+    required this.aboutUser,
     required this.userId,
     required this.isOwn,
     required this.onSelectTab,
@@ -276,6 +302,7 @@ class _TabBody extends StatelessWidget {
 
   final String tab;
   final ProfileUser user;
+  final User? aboutUser;
   final int? userId;
   final bool isOwn;
   final ValueChanged<String> onSelectTab;
@@ -285,6 +312,7 @@ class _TabBody extends StatelessWidget {
     if (tab == 'overview') {
       return OverviewTab(
         user: user,
+        aboutUser: aboutUser,
         userId: userId,
         isOwn: isOwn,
         onGoToGames: () => onSelectTab('games'),

@@ -1,25 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/identity_links.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 
-/// The "About me" rail card: real name, member metadata, bio and social links.
+/// The "About me" rail card: real name, member metadata, bio and identity
+/// links. Name/bio/links come from the real [aboutUser]; the country/member
+/// meta line reuses the already-formatted values on [user]. Empty fields hide
+/// their own row.
 class AboutCard extends StatelessWidget {
-  const AboutCard({super.key, required this.user, required this.isOwn});
+  const AboutCard({
+    super.key,
+    required this.user,
+    required this.aboutUser,
+    required this.isOwn,
+  });
 
   final ProfileUser user;
+  final User? aboutUser;
   final bool isOwn;
 
   @override
   Widget build(BuildContext context) {
+    final realName = [aboutUser?.firstName, aboutUser?.lastName]
+        .whereType<String>()
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .join(' ');
+
+    final bio = aboutUser?.bio?.trim() ?? '';
+
+    final links = aboutUser == null
+        ? const <IdentityLink>[]
+        : identityLinksOf(aboutUser!);
+
     return PfCard(
       title: context.t.user.profile.overview.aboutMe,
       action: isOwn
@@ -28,8 +58,10 @@ class AboutCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Text(user.realName, style: AppText.actionStrong),
-          const SizedBox(height: 3),
+          if (realName.isNotEmpty) ...[
+            Text(realName, style: AppText.actionStrong),
+            const SizedBox(height: 3),
+          ],
           Text(
             context.t.user.profile.overview.aboutMeta(
               country: user.country,
@@ -37,18 +69,17 @@ class AboutCard extends StatelessWidget {
             ),
             style: AppText.caption,
           ),
-          const SizedBox(height: 12),
-          Text(
-            user.about,
-            style: AppText.body.copyWith(height: 1.55, color: Palette.inkDim),
-          ),
-          if (user.socials.isNotEmpty) ...[
+          if (bio.isNotEmpty) ...[
             const SizedBox(height: 12),
-            ...user.socials.expand(
-              (social) => [
-                _SocialRow(social: social),
-                const SizedBox(height: 7),
-              ],
+            Text(
+              bio,
+              style: AppText.body.copyWith(height: 1.55, color: Palette.inkDim),
+            ),
+          ],
+          if (links.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            ...links.expand(
+              (link) => [_IdentityRow(link: link), const SizedBox(height: 7)],
             ),
           ],
         ],
@@ -57,13 +88,15 @@ class AboutCard extends StatelessWidget {
   }
 }
 
-class _SocialRow extends StatelessWidget {
-  const _SocialRow({required this.social});
+class _IdentityRow extends StatelessWidget {
+  const _IdentityRow({required this.link});
 
-  final ProfileSocial social;
+  final IdentityLink link;
 
   @override
   Widget build(BuildContext context) {
+    final label = link.kind.label;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
@@ -73,11 +106,18 @@ class _SocialRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(_icon(social.kind), size: 15, color: Palette.yellow),
+          Icon(link.kind.icon, size: 15, color: Palette.yellow),
           const SizedBox(width: 10),
+          if (label.isNotEmpty) ...[
+            Text(
+              label,
+              style: AppText.captionMedium.copyWith(color: Palette.inkDim),
+            ),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: Text(
-              social.handle,
+              link.value,
               overflow: .ellipsis,
               style: AppText.captionMedium,
             ),
@@ -86,13 +126,6 @@ class _SocialRow extends StatelessWidget {
       ),
     );
   }
-
-  IconData _icon(ProfileSocialKind kind) => switch (kind) {
-    .twitch => Icons.videogame_asset_outlined,
-    .youtube => Icons.play_circle_outline,
-    .x => Icons.alternate_email,
-    .discord => Icons.forum_outlined,
-  };
 }
 
 /// The "Friends" rail preview: a 4-column grid of presence-tagged avatars,
@@ -269,23 +302,24 @@ class _ActivityRow extends StatelessWidget {
   }
 }
 
-/// The own-profile "Upcoming challenges" gold card: a count header with a
-/// collapse/expand control and accept/decline rows.
-class ChallengesCard extends HookWidget {
+/// The own-profile "Upcoming challenges" gold card: the signed-in user's
+/// pending incoming challenges with a count header, a collapse/expand control
+/// and accept/decline rows. Hidden while the list is empty. Kept live by the
+/// notifications feature, which refreshes the list when challenge
+/// notifications arrive over STOMP or a challenge is resolved from the bell.
+class ChallengesCard extends HookConsumerWidget {
   const ChallengesCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final remaining = useState(challenges);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final items =
+        ref.watch(incomingChallengesControllerProvider).value ?? const <Game>[];
+
     final isExpanded = useState(false);
-    final items = remaining.value;
 
     if (items.isEmpty) return const SizedBox.shrink();
 
     final visible = isExpanded.value ? items : items.take(1).toList();
-
-    void remove(Challenge c) =>
-        remaining.value = items.where((x) => x != c).toList();
 
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
@@ -339,12 +373,8 @@ class ChallengesCard extends HookWidget {
             ],
           ),
           ...visible.indexed.map(
-            (entry) => _ChallengeItem(
-              challenge: entry.$2,
-              hasDivider: entry.$1 > 0,
-              onAccept: () => remove(entry.$2),
-              onDecline: () => remove(entry.$2),
-            ),
+            (entry) =>
+                _ChallengeItem(challenge: entry.$2, hasDivider: entry.$1 > 0),
           ),
         ],
       ),
@@ -352,21 +382,48 @@ class ChallengesCard extends HookWidget {
   }
 }
 
-class _ChallengeItem extends StatelessWidget {
-  const _ChallengeItem({
-    required this.challenge,
-    required this.hasDivider,
-    required this.onAccept,
-    required this.onDecline,
-  });
+class _ChallengeItem extends ConsumerWidget {
+  const _ChallengeItem({required this.challenge, required this.hasDivider});
 
-  final Challenge challenge;
+  final Game challenge;
   final bool hasDivider;
-  final VoidCallback onAccept;
-  final VoidCallback onDecline;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final challenger = challenge.creator;
+
+    void showUnavailable() {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.t.user.profile.overview.challengeUnavailable),
+        ),
+      );
+    }
+
+    Future<void> accept() async {
+      try {
+        final game = await ref
+            .read(incomingChallengesControllerProvider.notifier)
+            .accept(challenge);
+
+        if (context.mounted) {
+          context.go('/${game.id}');
+        }
+      } catch (_) {
+        if (context.mounted) showUnavailable();
+      }
+    }
+
+    Future<void> decline() async {
+      try {
+        await ref
+            .read(incomingChallengesControllerProvider.notifier)
+            .decline(challenge);
+      } catch (_) {
+        if (context.mounted) showUnavailable();
+      }
+    }
+
     return Container(
       margin: EdgeInsets.only(top: hasDivider ? 13 : 12),
       padding: EdgeInsets.only(top: hasDivider ? 13 : 0),
@@ -382,8 +439,8 @@ class _ChallengeItem extends StatelessWidget {
         children: [
           Text(
             context.t.user.profile.overview.joinChallenge(
-              opponent: challenge.opponent,
-              rating: challenge.rating,
+              opponent: challenger?.nickname ?? challenge.creatorNickname ?? '',
+              rating: challenger?.rating ?? 1500,
             ),
             style: AppText.body.copyWith(
               fontSize: 13.5,
@@ -393,17 +450,9 @@ class _ChallengeItem extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  '${challenge.mode} · ${challenge.timeControl}',
-                  style: AppText.bodyStrong.copyWith(
-                    fontSize: 14.5,
-                    color: Palette.onPrimary,
-                  ),
-                ),
-              ),
+              Expanded(child: _ChallengeMode(challenge: challenge)),
               CoinAmount(
-                amount: '${challenge.stake}',
+                amount: formatMoneyNoTrailingZeroes(challenge.bet),
                 size: 13,
                 color: Palette.onPrimary,
                 style: AppText.bodyStrong.copyWith(
@@ -420,7 +469,7 @@ class _ChallengeItem extends StatelessWidget {
                 child: _ChallengeButton(
                   label: context.t.user.profile.actions.accept,
                   color: Palette.green,
-                  onTap: onAccept,
+                  onTap: accept,
                 ),
               ),
               const SizedBox(width: 8),
@@ -428,13 +477,84 @@ class _ChallengeItem extends StatelessWidget {
                 child: _ChallengeButton(
                   label: context.t.user.profile.actions.decline,
                   color: Palette.red,
-                  onTap: onDecline,
+                  onTap: decline,
                 ),
               ),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The mode line of a challenge row: the variant's icon and label — or, for
+/// classic chess, the speed bucket's — followed by the time control,
+/// dark-on-gold per the mockup.
+class _ChallengeMode extends StatelessWidget {
+  const _ChallengeMode({required this.challenge});
+
+  final Game challenge;
+
+  @override
+  Widget build(BuildContext context) {
+    final speedClass = GameSpeedClass.fromTimeControl(
+      challenge.time.inMinutes,
+      challenge.timeIncrement.inSeconds,
+    );
+
+    final isClassic = challenge.variant == .classic;
+    final label = isClassic
+        ? speedClass.label(context)
+        : challenge.variant.label(context);
+
+    // Classic chess reads as its speed bucket ("Blitz 3+2"); the classical
+    // bucket has no speed icon, so it keeps the variant glyph.
+    final Widget icon = switch ((challenge.variant, speedClass)) {
+      (.classic, .bullet) => const GameSpeedIcon(
+        speed: .bullet,
+        size: 17,
+        color: Palette.onPrimary,
+      ),
+      (.classic, .blitz) => const GameSpeedIcon(
+        speed: .blitz,
+        size: 17,
+        color: Palette.onPrimary,
+      ),
+      (.classic, .rapid) => const GameSpeedIcon(
+        speed: .rapid,
+        size: 17,
+        color: Palette.onPrimary,
+      ),
+      _ => GameVariantIcon(
+        variant: challenge.variant,
+        size: 17,
+        color: Palette.onPrimary,
+      ),
+    };
+
+    return Row(
+      spacing: 7,
+      children: [
+        icon,
+        Flexible(
+          child: Text(
+            label,
+            overflow: .ellipsis,
+            style: AppText.bodyStrong.copyWith(
+              fontSize: 14.5,
+              color: Palette.onPrimary,
+            ),
+          ),
+        ),
+        Text(
+          '${challenge.time.inMinutes}+${challenge.timeIncrement.inSeconds}',
+          style: AppText.body.copyWith(
+            fontSize: 14.5,
+            color: Palette.onPrimary,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -16,9 +16,16 @@ abstract class User with _$User {
     String? fide,
     String? uscf,
     String? ecf,
+    String? twitch,
+    String? youtube,
+    String? x,
+    String? discord,
     bool? enabled,
     String? avatarUrl,
     int? rating,
     int? createdAt,
+    int? timePlayedMs,
+    int? gamesCompleted,
+    int? gamesStarted,
   }) = _User;
 }
