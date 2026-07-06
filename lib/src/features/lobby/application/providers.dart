@@ -22,7 +22,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
 
-const pageSize = 16;
+const _pageSize = 16;
 
 @Riverpod(keepAlive: true)
 class LobbySortingSelection extends _$LobbySortingSelection {
@@ -178,7 +178,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: 0,
-            pageSize: pageSize,
+            pageSize: _pageSize,
             sorting: previousState.page.sorting,
           ),
     );
@@ -198,7 +198,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: previousState.page.totalPages - 1,
-            pageSize: pageSize,
+            pageSize: _pageSize,
             sorting: previousState.page.sorting,
           ),
     );
@@ -218,7 +218,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: previousState.page.number + 1,
-            pageSize: pageSize,
+            pageSize: _pageSize,
             sorting: previousState.page.sorting,
           ),
     );
@@ -238,7 +238,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: previousState.page.number - 1,
-            pageSize: pageSize,
+            pageSize: _pageSize,
             sorting: previousState.page.sorting,
           ),
     );
@@ -256,7 +256,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: previousState.page.number,
-            pageSize: pageSize,
+            pageSize: _pageSize,
             sorting: sorting,
           ),
     );
@@ -272,7 +272,7 @@ class LobbyController extends _$LobbyController {
         .call(
           status: .waiting,
           pageNumber: 0,
-          pageSize: pageSize,
+          pageSize: _pageSize,
           sorting: sorting,
         );
   }
@@ -296,7 +296,7 @@ Stream<Lobby> lobby(Ref ref) async* {
     final merged = mergeUpdate(
       previous: previousState,
       update: update,
-      pageSize: pageSize,
+      pageSize: _pageSize,
     );
 
     if (merged == null) continue;

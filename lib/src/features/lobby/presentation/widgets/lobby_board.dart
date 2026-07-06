@@ -545,8 +545,8 @@ class _Pager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final from = _total == 0 ? 0 : _pageNumber * pageSize + 1;
-    final to = _pageNumber * pageSize + _rowCount;
+    final from = _total == 0 ? 0 : _pageNumber * _pageSize + 1;
+    final to = _pageNumber * _pageSize + _rowCount;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
