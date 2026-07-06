@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 
 /// The stacked two-player block of a game row: my line above the opponent's,
@@ -218,7 +219,7 @@ class GameMoney extends StatelessWidget {
 
 /// Returns a Material icon standing in for a game-mode glyph.
 IconData gameModeIcon(String name) => switch (name) {
-  'All' => Icons.dashboard_rounded,
+  allModeKey => Icons.dashboard_rounded,
   'Ultrabullet' => Icons.bolt,
   'Bullet' => Icons.flash_on,
   'Blitz' => Icons.electric_bolt,

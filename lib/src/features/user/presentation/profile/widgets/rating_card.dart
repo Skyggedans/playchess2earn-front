@@ -1,35 +1,129 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
+import 'package:playchess2earn/src/features/user/application/ratings_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 
-const String _allMode = 'All';
+/// Colours per mode key, sourced from the demo palette so real and fallback
+/// data share the same look.
+final Map<String, Color> _modeColors = {
+  for (final m in ratingModes) m.name: m.color,
+};
+
+/// Mode-tab order: the four speed buckets, then the non-classic variants.
+final List<String> _modeOrder = [
+  for (final speed in GameSpeedClass.values) speedModeKey(speed),
+  for (final variant in profileVariantModes) variantModeKey(variant),
+];
+
+/// Flat 1500 line for an unplayed mode (drawn dashed).
+final List<int?> _unplayedSeries = List<int?>.filled(52, 1500);
+
+/// Summary figures for the stats panel — current/peak/lowest and the game
+/// count (`null` renders as an em dash when there is nothing played).
+typedef _RatingStats = ({int current, int peak, int lowest, int? games});
+
+/// The mode-tab key a category belongs to: classic collapses to its speed
+/// bucket, every other variant maps to itself.
+String _modeKeyForSeries(UserRatingSeries s) =>
+    s.rating.variant == GameVariant.classic
+    ? speedModeKey(s.rating.speed)
+    : variantModeKey(s.rating.variant);
+
+/// Aggregate standing across every played category: the headline (most-played)
+/// rating, the all-time peak/lowest and the total games. [fallback] is used
+/// when nothing has been played yet.
+_RatingStats _overallStats(List<UserRatingSeries> series, int fallback) {
+  final played = series.where((s) => s.rating.gamesCount > 0).toList();
+
+  if (played.isEmpty) {
+    return (current: fallback, peak: fallback, lowest: fallback, games: null);
+  }
+
+  final headline = played
+      .reduce((a, b) => a.rating.gamesCount >= b.rating.gamesCount ? a : b)
+      .rating
+      .rating;
+
+  return (
+    current: headline,
+    peak: played.map((s) => s.rating.peak).reduce((a, b) => a > b ? a : b),
+    lowest: played.map((s) => s.rating.lowest).reduce((a, b) => a < b ? a : b),
+    games: played.fold<int>(0, (sum, s) => sum + s.rating.gamesCount),
+  );
+}
+
+/// Real standing for one mode tab, aggregating the categories it collapses.
+_RatingStats _modeStats(List<UserRatingSeries> series, String key) {
+  final group = series.where((s) => _modeKeyForSeries(s) == key).toList();
+
+  if (group.isEmpty) {
+    return (current: 1500, peak: 1500, lowest: 1500, games: 0);
+  }
+
+  final representative = group.reduce(
+    (a, b) => a.rating.gamesCount >= b.rating.gamesCount ? a : b,
+  );
+
+  return (
+    current: representative.rating.rating,
+    peak: group.map((s) => s.rating.peak).reduce((a, b) => a > b ? a : b),
+    lowest: group.map((s) => s.rating.lowest).reduce((a, b) => a < b ? a : b),
+    games: group.fold<int>(0, (sum, s) => sum + s.rating.gamesCount),
+  );
+}
+
+/// Stats derived from a demo [RatingMode] series (the `userId == null` path).
+_RatingStats _demoStats(RatingMode? mode, int overall) {
+  final values = mode?.series.whereType<int>().toList() ?? const <int>[];
+  final current = mode?.series.last ?? overall;
+
+  return (
+    current: current,
+    peak: values.isEmpty ? current : values.reduce((a, b) => a > b ? a : b),
+    lowest: values.isEmpty ? current : values.reduce((a, b) => a < b ? a : b),
+    games: mode?.games,
+  );
+}
 
 /// The "Rating" overview card: a range selector, a horizontal strip of
 /// game-mode tabs, the rating line chart, a legend, and a collapsible stats
-/// summary for the selected mode.
-class RatingCard extends HookWidget {
-  const RatingCard({super.key, required this.user});
+/// summary for the selected mode. Renders real per-category ratings when
+/// [userId] is known, falling back to demo data otherwise.
+class RatingCard extends HookConsumerWidget {
+  const RatingCard({super.key, required this.user, required this.userId});
 
   final ProfileUser user;
+  final int? userId;
 
   @override
-  Widget build(BuildContext context) {
-    final mode = useState(_allMode);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = useState(allModeKey);
     final range = useState('3m');
     final areStatsShown = useState(true);
+    final now = DateTime.now();
+    final id = userId;
 
+    final series = id == null
+        ? null
+        : ref.watch(userRatingSeriesProvider(id)).asData?.value;
+
+    final modes = series == null ? ratingModes : _realModes(series, now);
     final points = ratingRanges.firstWhere((r) => r.key == range.value).points;
-    final dates = _weeklyDates(points);
+    final dates = _weeklyDates(points, now);
 
     List<int?> slice(List<int?> arr) => arr.sublist(arr.length - points);
 
-    final allSeries = ratingModes
+    final allSeries = modes
         .map(
           (m) => (
             name: m.name,
@@ -40,11 +134,12 @@ class RatingCard extends HookWidget {
         )
         .toList();
 
-    final isAll = mode.value == _allMode;
+    final isAll =
+        mode.value == allModeKey || !modes.any((m) => m.name == mode.value);
 
     final selectedMode = isAll
         ? null
-        : ratingModes.firstWhere((m) => m.name == mode.value);
+        : modes.firstWhere((m) => m.name == mode.value);
 
     final chartSeries = isAll
         ? allSeries
@@ -57,6 +152,12 @@ class RatingCard extends HookWidget {
             ),
           ];
 
+    final stats = series == null
+        ? _demoStats(selectedMode, user.rating)
+        : isAll
+        ? _overallStats(series, user.rating)
+        : _modeStats(series, mode.value);
+
     return PfCard(
       isPadded: false,
       title: context.t.user.profile.rating.title,
@@ -68,6 +169,7 @@ class RatingCard extends HookWidget {
         crossAxisAlignment: .stretch,
         children: [
           _ModeTabs(
+            modes: modes,
             selected: mode.value,
             overallRating: user.rating,
             onSelect: (m) => mode.value = m,
@@ -81,28 +183,100 @@ class RatingCard extends HookWidget {
               hasArea: !isAll,
             ),
           ),
-          if (isAll) _Legend(),
+          if (isAll) _Legend(modes: modes),
           _StatsToggle(
             isOpen: areStatsShown.value,
             onTap: () => areStatsShown.value = !areStatsShown.value,
           ),
           if (areStatsShown.value)
-            _StatsPanel(mode: selectedMode, overallRating: user.rating),
+            _StatsPanel(
+              title: isAll
+                  ? context.t.user.profile.rating.overall
+                  : context.t.user.profile.modes[mode.value] ?? mode.value,
+              stats: stats,
+            ),
         ],
       ),
     );
   }
 
-  List<String> _weeklyDates(int count) {
-    final base = DateTime(2026, 6, 10);
-
+  List<String> _weeklyDates(int count, DateTime now) {
     return List.generate(
       count,
-      (i) => _format(base.subtract(Duration(days: (count - 1 - i) * 7))),
+      (i) => _format(now.subtract(Duration(days: (count - 1 - i) * 7))),
     );
   }
 
   String _format(DateTime d) => DateFormat('MMM d').format(d);
+}
+
+/// Aggregates a user's per-(variant, speed) categories into the mode tabs the
+/// card shows: classic collapses to its speed bucket, every other variant to
+/// itself. Where several categories share a tab the most-played one drives the
+/// line; games are summed. Unplayed modes render a flat dashed line.
+List<RatingMode> _realModes(List<UserRatingSeries> series, DateTime now) {
+  final byMode = <String, List<UserRatingSeries>>{};
+
+  for (final s in series) {
+    final key = s.rating.variant == GameVariant.classic
+        ? speedModeKey(s.rating.speed)
+        : variantModeKey(s.rating.variant);
+
+    (byMode[key] ??= []).add(s);
+  }
+
+  return _modeOrder.map((key) {
+    final group = byMode[key] ?? const <UserRatingSeries>[];
+    final color = _modeColors[key] ?? Palette.inkFaint;
+
+    if (group.isEmpty) {
+      return (
+        name: key,
+        games: 0,
+        isPlayed: false,
+        color: color,
+        series: _unplayedSeries,
+      );
+    }
+
+    final representative = group.reduce(
+      (a, b) => a.rating.gamesCount >= b.rating.gamesCount ? a : b,
+    );
+
+    final games = group.fold<int>(0, (sum, s) => sum + s.rating.gamesCount);
+
+    return (
+      name: key,
+      games: games,
+      isPlayed: games > 0,
+      color: color,
+      series: _weeklySeries(
+        representative.history,
+        representative.rating.rating,
+        now,
+      ),
+    );
+  }).toList();
+}
+
+/// Buckets a category's history into 52 weekly points ending today, carrying
+/// the last known rating forward and `null` before the first game. The final
+/// point is the authoritative current rating.
+List<int?> _weeklySeries(
+  List<RatingHistoryPoint> history,
+  int current,
+  DateTime now,
+) {
+  final sorted = [...history]..sort((a, b) => a.at.compareTo(b.at));
+
+  return List<int?>.generate(52, (i) {
+    if (i == 51) return current;
+
+    final cutoff = now.subtract(Duration(days: (51 - i) * 7));
+    final eligible = sorted.where((p) => !p.at.isAfter(cutoff));
+
+    return eligible.isEmpty ? null : eligible.last.rating;
+  });
 }
 
 class _RangeChips extends StatelessWidget {
@@ -168,38 +342,42 @@ class _Chip extends StatelessWidget {
 
 class _ModeTabs extends StatelessWidget {
   const _ModeTabs({
+    required this.modes,
     required this.selected,
     required this.overallRating,
     required this.onSelect,
   });
 
+  final List<RatingMode> modes;
   final String selected;
   final int overallRating;
   final ValueChanged<String> onSelect;
 
   @override
   Widget build(BuildContext context) {
+    final modeNames = context.t.user.profile.modes;
+
     return SingleChildScrollView(
       scrollDirection: .horizontal,
       padding: const EdgeInsets.fromLTRB(18, 4, 18, 14),
       child: Row(
         children: [
           _ModeTab(
-            name: _allMode,
-            label: context.t.user.profile.rating.all,
+            name: allModeKey,
+            label: modeNames[allModeKey] ?? allModeKey,
             rating: '$overallRating',
             sub: context.t.user.profile.rating.overview,
             color: Palette.yellow,
-            isSelected: selected == _allMode,
+            isSelected: selected == allModeKey,
             isPlayed: true,
-            onTap: () => onSelect(_allMode),
+            onTap: () => onSelect(allModeKey),
           ),
-          ...ratingModes.expand(
+          ...modes.expand(
             (m) => [
               const SizedBox(width: 6),
               _ModeTab(
                 name: m.name,
-                label: m.name,
+                label: modeNames[m.name] ?? m.name,
                 rating: '${m.series.last ?? 1500}',
                 sub: m.isPlayed
                     ? context.t.user.profile.rating.gamesCount(games: m.games)
@@ -294,10 +472,15 @@ class _ModeTab extends StatelessWidget {
 }
 
 class _Legend extends StatelessWidget {
+  const _Legend({required this.modes});
+
+  final List<RatingMode> modes;
+
   @override
   Widget build(BuildContext context) {
-    final played = ratingModes.where((m) => m.isPlayed).toList();
-    final unplayed = ratingModes.where((m) => !m.isPlayed).length;
+    final modeNames = context.t.user.profile.modes;
+    final played = modes.where((m) => m.isPlayed).toList();
+    final unplayed = modes.where((m) => !m.isPlayed).length;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
@@ -308,7 +491,7 @@ class _Legend extends StatelessWidget {
           ...played.map(
             (m) => _LegendChip(
               color: m.color,
-              label: m.name,
+              label: modeNames[m.name] ?? m.name,
               value: '${m.series.last}',
             ),
           ),
@@ -409,32 +592,20 @@ class _StatsToggle extends StatelessWidget {
 }
 
 class _StatsPanel extends StatelessWidget {
-  const _StatsPanel({required this.mode, required this.overallRating});
+  const _StatsPanel({required this.title, required this.stats});
 
-  final RatingMode? mode;
-  final int overallRating;
+  final String title;
+  final _RatingStats stats;
 
   @override
   Widget build(BuildContext context) {
-    final values = mode?.series.whereType<int>().toList() ?? const <int>[];
-    final current = mode?.series.last ?? overallRating;
-
-    final peak = values.isEmpty
-        ? current
-        : values.reduce((a, b) => a > b ? a : b);
-
-    final low = values.isEmpty
-        ? current
-        : values.reduce((a, b) => a < b ? a : b);
-
-    final games = mode?.games;
     final t = context.t.user.profile.rating;
 
     final cells = <(String, String)>[
-      (t.current, '$current'),
-      (t.peak, '$peak'),
-      (t.lowest, '$low'),
-      (t.games, games == null ? '—' : '$games'),
+      (t.current, '${stats.current}'),
+      (t.peak, '${stats.peak}'),
+      (t.lowest, '${stats.lowest}'),
+      (t.games, stats.games == null ? '—' : '${stats.games}'),
     ];
 
     return Container(
@@ -446,10 +617,7 @@ class _StatsPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Text(
-            mode == null ? t.overall : mode!.name,
-            style: AppText.bodyStrong,
-          ),
+          Text(title, style: AppText.bodyStrong),
           const SizedBox(height: 12),
           Row(
             children: cells.indexed

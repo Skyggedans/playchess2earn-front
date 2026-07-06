@@ -91,7 +91,7 @@ class _GamesView extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mode = useState('All');
+    final mode = useState(allModeKey);
     final stat = useState('games');
     final page = useState(1);
     final query = useState('');
@@ -104,7 +104,7 @@ class _GamesView extends HookWidget {
     );
 
     final byMode = games
-        .where((g) => mode.value == 'All' || g.mode == mode.value)
+        .where((g) => mode.value == allModeKey || g.mode == mode.value)
         .toList();
 
     var list = byMode.where((g) => _matchesStat(g, stat.value)).where((g) {
@@ -325,9 +325,9 @@ class _ModeTab extends StatelessWidget {
             ),
           ),
         ),
-        child: mode == 'All'
+        child: mode == allModeKey
             ? Text(
-                'All',
+                context.t.user.profile.modes[mode] ?? mode,
                 style: AppText.bodyStrong.copyWith(
                   fontSize: 14.5,
                   color: color,

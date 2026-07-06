@@ -100,15 +100,6 @@ enum FriendStatus { online, playing, off }
 /// One entry in the "Latest activity" rail card.
 typedef ActivityItem = ({String date, String text, String delta});
 
-/// One pending challenge in the own-profile rail card.
-typedef Challenge = ({
-  String opponent,
-  int rating,
-  String mode,
-  String timeControl,
-  int stake,
-});
-
 /// The full demo view-model backing the Profile page.
 class ProfileUser {
   const ProfileUser({
@@ -157,10 +148,13 @@ class ProfileUser {
     int? reputation,
     int? games,
     int? friendsCount,
+    int? followers,
     String? country,
     String? member,
     String? active,
     bool? isOnline,
+    String? timePlayed,
+    String? completed,
   }) {
     return ProfileUser(
       name: name ?? this.name,
@@ -171,10 +165,10 @@ class ProfileUser {
       active: active ?? this.active,
       isOnline: isOnline ?? this.isOnline,
       games: games ?? this.games,
-      timePlayed: timePlayed,
-      completed: completed,
+      timePlayed: timePlayed ?? this.timePlayed,
+      completed: completed ?? this.completed,
       earned: earned,
-      followers: followers,
+      followers: followers ?? this.followers,
       friendsCount: friendsCount ?? this.friendsCount,
       rating: rating ?? this.rating,
       ratingTrend: ratingTrend,
@@ -705,28 +699,4 @@ const List<ActivityItem> activityItems = [
     delta: '+17',
   ),
   (date: 'Jun 2', text: 'Reputation bonus for clean play', delta: '+2 rep'),
-];
-
-const List<Challenge> challenges = [
-  (
-    opponent: 'qwerty56',
-    rating: 1467,
-    mode: 'Crazyhouse',
-    timeControl: '5+8',
-    stake: 10,
-  ),
-  (
-    opponent: 'pawn_stars99',
-    rating: 1733,
-    mode: 'Blitz',
-    timeControl: '3+2',
-    stake: 5,
-  ),
-  (
-    opponent: 'silentrook88',
-    rating: 2611,
-    mode: 'Bullet',
-    timeControl: '1+0',
-    stake: 25,
-  ),
 ];

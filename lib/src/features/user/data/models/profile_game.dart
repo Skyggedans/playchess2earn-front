@@ -13,6 +13,7 @@ abstract class ProfileGameModel with _$ProfileGameModel {
   const factory ProfileGameModel({
     required String id,
     required GameModelVariant variant,
+    required GameModelSpeed speed,
     required int timeBase,
     required int timeIncrement,
     String? opponentNickname,

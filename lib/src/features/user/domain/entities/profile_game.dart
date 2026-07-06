@@ -1,35 +1,27 @@
-import 'package:playchess2earn/src/features/game/integration/enums.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
+
+part 'profile_game.freezed.dart';
 
 /// One finished game in a user's profile history, expressed relative to that
 /// user (their side, opponent and winnings). Mirrors the backend
 /// `GameHistoryDto`, with the variant decoded to the shared [GameVariant] at
 /// the data boundary. [winnerSide] is the side that won, or null for a draw.
-class ProfileGame {
-  const ProfileGame({
-    required this.id,
-    required this.variant,
-    required this.timeBase,
-    required this.timeIncrement,
-    required this.opponentNickname,
-    required this.opponentRating,
-    required this.side,
-    required this.winnerSide,
-    required this.ratingDelta,
-    required this.stake,
-    required this.money,
-    required this.playedAt,
-  });
-
-  final String id;
-  final GameVariant variant;
-  final int timeBase;
-  final int timeIncrement;
-  final String? opponentNickname;
-  final int? opponentRating;
-  final GameSide side;
-  final GameSide? winnerSide;
-  final int ratingDelta;
-  final double stake;
-  final double money;
-  final DateTime playedAt;
+@Freezed(fromJson: false, toJson: false)
+abstract class ProfileGame with _$ProfileGame {
+  const factory ProfileGame({
+    required String id,
+    required GameVariant variant,
+    required GameSpeedClass speed,
+    required int timeBase,
+    required int timeIncrement,
+    required String? opponentNickname,
+    required int? opponentRating,
+    required GameSide side,
+    required GameSide? winnerSide,
+    required int ratingDelta,
+    required double stake,
+    required double money,
+    required DateTime playedAt,
+  }) = _ProfileGame;
 }

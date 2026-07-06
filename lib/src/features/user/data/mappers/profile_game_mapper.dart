@@ -1,7 +1,7 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
-import 'package:playchess2earn/src/features/game/integration/enums.dart';
-import 'package:playchess2earn/src/features/game/integration/game_adapter.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
+import 'package:playchess2earn/src/features/shared/data/mappers/game_enum_converters.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/data/models/profile_game.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
 
@@ -19,6 +19,7 @@ class ProfileGameMapper extends $ProfileGameMapper {
 
 const _profileGameConverters = [
   TypeConverter<GameModelVariant, GameVariant>(decodeGameVariant),
+  TypeConverter<GameModelSpeed, GameSpeedClass>(decodeGameSpeed),
   TypeConverter<GameModelSide, GameSide>(decodeGameSide),
 ];
 

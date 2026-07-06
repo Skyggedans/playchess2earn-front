@@ -1,4 +1,4 @@
-import 'package:playchess2earn/src/features/game/integration/enums.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 
 /// The non-classic variants surfaced as profile game-mode tabs, in the order
 /// the mockup lists them. Sourced from [GameVariant] so adding a variant to the
@@ -38,10 +38,15 @@ String variantModeKey(GameVariant variant) => switch (variant) {
   .classic => 'Classic',
 };
 
+/// The stable "all modes" key used by the profile mode tabs and filters. Like
+/// the other mode keys it is a selection/icon identifier, not UI text — the
+/// localized display names live in the `user.profile.modes` i18n map.
+const String allModeKey = 'All';
+
 /// The Games-tab filter keys: `All`, then each speed bucket, then each
 /// non-classic variant — all derived from the game enums, not a hardcoded list.
 final List<String> gameModeFilters = [
-  'All',
+  allModeKey,
   for (final speed in GameSpeedClass.values) speedModeKey(speed),
   for (final variant in profileVariantModes) variantModeKey(variant),
 ];
