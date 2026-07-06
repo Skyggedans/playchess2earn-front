@@ -133,8 +133,13 @@ class ChanneledStompClient {
   late final StompClient _plainClient;
   final Map<StompClientChannel, StompUnsubscribe> _subscribedChannels = {};
   final Set<StompClientChannel> _sendOnlyChannels = {};
+  final _connectionController = StreamController<bool>.broadcast();
 
   bool get isConnected => _plainClient.connected;
+
+  /// Connection state changes: true on every (re)connect, false on disconnect.
+  /// Broadcast and change-only — late consumers should seed with [isConnected].
+  Stream<bool> get connectionChanges => _connectionController.stream;
 
   void connect() {
     _plainClient.activate();
@@ -151,6 +156,7 @@ class ChanneledStompClient {
     _sendOnlyChannels.clear();
     _channels.clear();
     _plainClient.deactivate();
+    _connectionController.close();
   }
 
   void dropChannel(StompClientChannel channel) {
@@ -216,11 +222,14 @@ class ChanneledStompClient {
               !_subscribedChannels.containsKey(channel),
         )
         .forEach(_subscribeChannel);
+
+    _connectionController.add(true);
   }
 
   void _onDisconnect(StompFrame frame) {
     _log.info('STOMP disconnected: $frame');
     _subscribedChannels.clear();
+    _connectionController.add(false);
   }
 
   void _onStompError(StompFrame frame) {

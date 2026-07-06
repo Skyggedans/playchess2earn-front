@@ -1,0 +1,56 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/core/domain/entities/page.dart';
+import 'package:playchess2earn/src/features/players/domain/enums/player_presence.dart';
+import 'package:playchess2earn/src/features/players/domain/enums/players_sort.dart';
+
+part 'player.freezed.dart';
+
+/// One leaderboard row. [winPct] and the win/draw/loss counts are aggregated
+/// over the player's finished games; [isFollowing] is the signed-in viewer's
+/// follow state (false for anonymous).
+@Freezed(fromJson: false, toJson: false)
+abstract class Player with _$Player {
+  const factory Player({
+    required int id,
+    required String nickname,
+    required String? avatarUrl,
+    required String? country,
+
+    /// Headline rating, or the selected category's rating; null when the player
+    /// has no rating in the category picked by the rating-type bar.
+    required int? rating,
+
+    /// Rating change from the player's most recent rated game (0 if none).
+    required int trend,
+
+    /// Tier badge (GM/IM/FM/CM) derived from rating, or null below CM.
+    required String? title,
+    required DateTime? joinedAt,
+    required int games,
+    required int wins,
+    required int draws,
+    required int losses,
+    required int winPct,
+
+    /// Last up-to-5 finished-game results, oldest→newest: "W" / "D" / "L".
+    required List<String> streak,
+    required PlayerPresence presence,
+    required bool isFollowing,
+  }) = _Player;
+}
+
+/// A page of the players leaderboard.
+@Freezed(fromJson: false, toJson: false)
+abstract class Players with _$Players {
+  const factory Players({required Page<Player, PlayersSort> page}) = _Players;
+}
+
+/// Headline counts for the leaderboard hero. [online] is how many users are
+/// connected right now (live STOMP presence).
+@Freezed(fromJson: false, toJson: false)
+abstract class PlayersStats with _$PlayersStats {
+  const factory PlayersStats({
+    required int total,
+    required int online,
+  }) = _PlayersStats;
+}

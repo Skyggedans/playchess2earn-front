@@ -168,6 +168,11 @@ class _MainDrawer extends ConsumerWidget {
               onTap: () => Navigator.of(context).pop(),
             ),
             _DrawerLink(
+              label: menu.players,
+              isActive: currentLocation == '/players',
+              onTap: () => go('/players'),
+            ),
+            _DrawerLink(
               label: menu.tournaments,
               onTap: () => Navigator.of(context).pop(),
             ),

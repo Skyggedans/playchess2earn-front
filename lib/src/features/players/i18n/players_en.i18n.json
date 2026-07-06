@@ -1,0 +1,57 @@
+{
+  "title": "Players",
+  "subtitle": "Browse the community and scout opponents by rating.",
+  "hero": {
+    "playersTotal": "Players total",
+    "onlineNow": "Online now"
+  },
+  "density": {
+    "comfortable": "Comfortable",
+    "compact": "Compact"
+  },
+  "categories": {
+    "all": "All",
+    "classic": "Classic",
+    "crazyhouse": "Crazyhouse",
+    "chess960": "Chess960",
+    "bullet": "Bullet",
+    "blitz": "Blitz",
+    "rapid": "Rapid"
+  },
+  "board": {
+    "loadError": "Couldn't load the players.",
+    "empty": "No players match these filters.",
+    "colRank": "#",
+    "colPlayer": "Player",
+    "colRating": "Rating",
+    "colForm": "Recent form",
+    "colPlay": "Play",
+    "challenge": "Challenge",
+    "games": "{count} games",
+    "statusOnline": "Online",
+    "statusPlaying": "In a game",
+    "statusOffline": "Offline",
+    "memberSince": "since {year}",
+    "showing": "Showing {from}–{to} of {total}",
+    "sortLabel": "Sort",
+    "sortRating": "Rating",
+    "sortNewest": "Newest",
+    "searchHint": "Find a player by name…",
+    "resultCount": "{count} players match your filters",
+    "filtersButton": "Filters"
+  },
+  "filters": {
+    "title": "Filters",
+    "reset": "Reset",
+    "status": "Status",
+    "statusAll": "All",
+    "statusOnline": "Online",
+    "statusPlaying": "In game",
+    "rating": "Rating",
+    "titleLabel": "Title",
+    "timeControl": "Time control",
+    "stake": "Stake level",
+    "country": "Country",
+    "countryHint": "All countries"
+  }
+}

@@ -59,3 +59,30 @@ StompClientChannel authorizedStompChannel(
 
   return channel;
 }
+
+/// Whether the authorized realtime (STOMP) session is up. The backend derives
+/// online presence from this session, so presence-reflecting data (e.g. the
+/// players leaderboard) should refetch when it flips.
+@riverpod
+Stream<bool> stompConnection(Ref ref) async* {
+  final client = ref.watch(authorizedChanneledStompClientProvider);
+
+  yield client.isConnected;
+
+  await for (final isConnected in client.connectionChanges) {
+    if (isConnected) {
+      // The backend registers presence from its own connect event, which can
+      // land moments after the client sees CONNECTED — give it a beat so
+      // consumers refetching on this signal observe the registered state.
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    }
+
+    yield isConnected;
+  }
+}
+
+/// [stompConnection] as a plain bool (false while still connecting), notifying
+/// dependents only when the state actually flips.
+@riverpod
+bool isStompConnected(Ref ref) =>
+    ref.watch(stompConnectionProvider).value ?? false;

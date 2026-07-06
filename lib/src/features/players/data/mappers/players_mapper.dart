@@ -1,0 +1,59 @@
+import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:playchess2earn/src/core/domain/entities/page.dart';
+import 'package:playchess2earn/src/core/network/pagination/pagination.dart';
+import 'package:playchess2earn/src/features/players/data/models/players.dart';
+import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
+import 'package:playchess2earn/src/features/players/domain/enums/player_presence.dart';
+import 'package:playchess2earn/src/features/players/domain/enums/players_sort.dart';
+
+import 'players_mapper.auto_mappr.dart';
+
+@AutoMappr([
+  MapType<PlayerModel, Player>(
+    fields: [
+      Field('joinedAt', custom: PlayersMapper.joinedAt),
+      Field('isFollowing', from: 'following'),
+    ],
+  ),
+  MapType<PlayersResponse, Players>(),
+], converters: _playersConverters)
+class PlayersMapper extends $PlayersMapper {
+  static DateTime? joinedAt(PlayerModel model) => model.joinedAt == null
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(model.joinedAt!);
+}
+
+const _playersConverters = [
+  TypeConverter<PlayerModelPresence, PlayerPresence>(
+    playerModelPresenceToPlayerPresence,
+  ),
+  TypeConverter<PageModel<PlayerModel>, Page<Player, PlayersSort>>(
+    pageModelWithPlayerModelToPage,
+  ),
+];
+
+PlayerPresence playerModelPresenceToPlayerPresence(PlayerModelPresence source) =>
+    switch (source) {
+      .ONLINE => .online,
+      .PLAYING => .playing,
+      .OFFLINE => .offline,
+    };
+
+Player playerModelToEntity(PlayerModel source) =>
+    PlayersMapper().convert<PlayerModel, Player>(source);
+
+Players playersResponseToPlayers(PlayersResponse source) =>
+    PlayersMapper().convert<PlayersResponse, Players>(source);
+
+Page<Player, PlayersSort> pageModelWithPlayerModelToPage(
+  PageModel<PlayerModel> source,
+) {
+  return Page(
+    totalPages: source.totalPages,
+    totalElements: source.totalElements,
+    content: source.content.map(playerModelToEntity).toIList(),
+    number: source.number,
+    sorting: null,
+  );
+}

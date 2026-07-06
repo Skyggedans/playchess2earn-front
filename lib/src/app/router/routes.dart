@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/app/router/pages/pages.dart';
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
+import 'package:playchess2earn/src/features/players/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
@@ -29,6 +30,8 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<MyProfileTabRoute>(path: '/@me/:tab'),
     TypedGoRoute<UserProfileRoute>(path: '/@:nickname'),
     TypedGoRoute<UserProfileTabRoute>(path: '/@:nickname/:tab'),
+    // Literal `/players` before the catch-all `/:id` so it wins the match.
+    TypedGoRoute<PlayersRoute>(path: '/players'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
@@ -109,6 +112,18 @@ class UserProfileTabRoute extends GoRouteData with $UserProfileTabRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ProfilePage(nickname: nickname, tab: tab);
+  }
+}
+
+class PlayersRoute extends GoRouteData with $PlayersRoute {
+  const PlayersRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const PlayersPage();
   }
 }
 

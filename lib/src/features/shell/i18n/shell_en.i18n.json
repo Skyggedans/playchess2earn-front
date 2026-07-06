@@ -2,6 +2,7 @@
   "mainMenu": {
     "play": "Play",
     "puzzles": "Puzzles",
+    "players": "Players",
     "tournaments": "Tournaments",
     "watch": "Watch"
   },

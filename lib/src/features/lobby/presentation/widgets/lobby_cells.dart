@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 
 const _modeDot = {
@@ -36,26 +36,6 @@ String _fmtWait(int s) {
   }
 
   return '${s ~/ 3600}h ${((s % 3600) ~/ 60).toString().padLeft(2, '0')}m';
-}
-
-/// The pulsing "live" dot next to the lobby title.
-class GreenDot extends StatelessWidget {
-  const GreenDot({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: const BoxDecoration(
-        color: Palette.green,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(color: Color(0x2E38CC5D), blurRadius: 0, spreadRadius: 4),
-        ],
-      ),
-    );
-  }
 }
 
 /// Fair-play score pill (`x/10`) with an optional flag count badge.
@@ -254,10 +234,7 @@ class PlayerAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final h = _name.codeUnits.fold(
-      0,
-      (acc, c) => (acc * 31 + c) & 0x7fffffff,
-    );
+    final h = _name.codeUnits.fold(0, (acc, c) => (acc * 31 + c) & 0x7fffffff);
 
     return SizedBox(
       width: _size,
