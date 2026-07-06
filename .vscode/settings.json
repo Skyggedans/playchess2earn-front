@@ -1,6 +1,6 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
-    "workbench.colorTheme": "Noctis Azureus",
+    "workbench.colorTheme": "Beloco",
     "cmake.ignoreCMakeListsMissing": true,
     "playchess2earn.lanHost": "localdev.playchess2earn.com",
     "files.watcherExclude": {

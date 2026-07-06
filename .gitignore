@@ -65,3 +65,9 @@ config.json
 # Dependency-graph scratch output from tool/deps_graph.sh (root-level only)
 /*.dot
 /*.svg
+
+# Local Ollama pre-commit review output (.git/hooks/pre-commit)
+.local_ai/
+
+# CodeGraph local index
+.codegraph/

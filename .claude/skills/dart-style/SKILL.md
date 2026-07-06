@@ -1,6 +1,6 @@
 ---
 name: dart-style
-description: Formatting and structure rules for generated Dart code in this project. Apply whenever writing or editing .dart files — vertical spacing (blank line before return, around final/const/var declarations, surrounding control-flow blocks), always using enum dot-shorthands where the type is inferable, keeping imports alphabetically sorted after any edit, and preferring widget classes over widget-returning helper methods.
+description: Formatting and structure rules for generated Dart code in this project. Apply whenever writing or editing .dart files — vertical spacing (blank line before return, around final/const/var declarations, surrounding control-flow blocks), always using enum dot-shorthands where the type is inferable, keeping imports alphabetically sorted after any edit, preferring widget classes over widget-returning helper methods, and using private-named initializing formals (this._field) for constructor params that back private fields rather than reassigning them in the initializer list.
 ---
 
 # Dart Style — Vertical Spacing
@@ -399,6 +399,112 @@ Past-state flags take `was`/`has` (`hasConnected`, `wasDismissed`). Don't prefix
 non-booleans, and don't force it onto names that already read as a predicate from
 a different verb where a prefix would be awkward (`mounted`, `visible` →
 `isVisible` is still preferred, but SDK-provided names like `mounted` stay).
+
+### 12. Private-named initializing formals for private fields — never reassign in the initializer list
+
+When a constructor parameter backs a private field, declare it as a
+**private-named initializing formal** (`this._field`) directly in the parameter
+list — **including optional and named params**. Do **not** introduce a separate
+public-named parameter and reassign it to the field in the initializer list
+(`: _field = field`).
+
+Dart strips the leading underscore for the call-site label, so callers still pass
+the clean public name (`cancelToken:`, `remoteDataSource:`) while the field stays
+private — and this is the form `prefer_initializing_formals` wants, so it stays
+lint-clean.
+
+```dart
+// BAD — public param reassigned to a private field in the initializer list
+class AnalysisRemoteDataSource {
+  AnalysisRemoteDataSource(this._api, {CancelToken? cancelToken})
+    : _cancelToken = cancelToken;
+
+  final AnalysisApi _api;
+  final CancelToken? _cancelToken;
+}
+
+// GOOD — private-named initializing formals throughout
+class AnalysisRemoteDataSource {
+  AnalysisRemoteDataSource(this._api, {this._cancelToken});
+
+  final AnalysisApi _api;
+  final CancelToken? _cancelToken;
+}
+```
+
+Required named params take the same form — `({required this._remoteDataSource})`,
+not `({required X remoteDataSource}) : _remoteDataSource = remoteDataSource`.
+
+### 13. Functional iteration; never C-style index loops; always `final`
+
+Build and transform **values** with the iterator / collection methods — `.map`,
+`.where`, `.fold`, `.reduce`, `.expand`, `.any`, `.every`, `.firstWhere`,
+`.takeWhile`, `.indexed`, `List.generate`, etc. — they state *what* is computed
+instead of *how* to step.
+
+**Never** write a C-style index loop, or a manual `while`/`do` cursor, when an
+iterator expresses it:
+
+```dart
+// BAD — C-style index loop (banned)
+for (var i = 0; i < xs.length; i++) {
+  use(i, xs[i]);
+}
+
+// BAD — accumulate / transform with a loop
+var total = 0;
+for (final o in orders) {
+  total += o.amount;
+}
+final names = <String>[];
+for (final u in users) {
+  names.add(u.name);
+}
+
+// GOOD
+final total = orders.fold(0, (sum, o) => sum + o.amount);
+final names = users.map((u) => u.name).toList();
+final cells = xs.indexed.map((e) => Cell(e.$1, e.$2)).toList();
+```
+
+**`for (final x in xs) { ... }` (for-in) is allowed** — and is the right choice for
+a multi-statement side-effect body: prefer it over `.forEach((x) { ...block... })`.
+Reserve `.forEach` for a short single-expression callback or a tear-off. Walk an
+index or range via `.indexed` or a generated iterable — never a manual counter:
+
+```dart
+// GOOD — for-in for a block of side effects
+for (final move in moves) {
+  applyMove(move);
+  log(move);
+}
+
+// GOOD — short callbacks: .forEach / tear-off
+moves.forEach(applyMove);
+points.skip(1).forEach((p) => path.lineTo(p.dx, p.dy));
+
+// GOOD — index / range WITHOUT a C-style counter
+for (final (i, move) in moves.indexed) {
+  paint(i, move);
+}
+for (final t in Iterable<int>.generate(steps, (k) => yMin + k * step)) {
+  gridLine(t);
+}
+```
+
+This project disables `avoid_function_literals_in_foreach_calls`, so a `.forEach`
+closure is lint-clean when you do reach for one.
+
+**Always `final`, never `var`.** Use `var` only for a local that is genuinely
+reassigned. This includes the loop variable: `for (final x in xs)`, not
+`for (var x in xs)`.
+
+**Keep an imperative loop only** when no iterator expresses it: stateful
+accumulation bound to the step (building a `Path` with `moveTo`/`lineTo`, a
+dashed-line cursor advancing by a variable amount), an `await` per element where
+order matters, or a genuine early `break` that `.any`/`.every`/`.firstWhere`/
+`.takeWhile` can't capture. Don't contort code to avoid a loop — clarity wins;
+state the reason.
 
 ## Combined example
 
