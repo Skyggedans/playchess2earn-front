@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dar
         GameModelTimeLimit,
         GameModelType,
         GameModelVariant;
+import 'package:playchess2earn/src/features/shared/data/mappers/game_enum_converters.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 
 import 'lobby_mapper.auto_mappr.dart';
@@ -70,19 +71,6 @@ GameModelType gameTypeToGameModelType(GameType source) => switch (source) {
   .challenge => .CHALLENGE,
   .public => .PUBLIC,
 };
-
-GameModelVariant gameVariantToGameModelMode(GameVariant source) =>
-    switch (source) {
-      .antiChess => .ANTICHESS,
-      .atomic => .ATOMIC,
-      .chess960 => .CHESS_960,
-      .classic => .CLASSIC,
-      .crazyHouse => .CRAZY_HOUSE,
-      .horde => .HORDE,
-      .kingOfTheHill => .KING_OF_HILL,
-      .racingKings => .RACING_KINGS,
-      .threeCheck => .THREE_CHECK,
-    };
 
 GameModelStatus gameStatusToGameModelStatus(LobbyStatus source) =>
     switch (source) {

@@ -36,6 +36,10 @@ class LobbyRemoteDataSource {
     return _lobbyApi.getGameById(id: id, cancelToken: _cancelToken);
   }
 
+  Future<List<GameModel>> getIncomingChallenges() {
+    return _lobbyApi.getIncomingChallenges(cancelToken: _cancelToken);
+  }
+
   Future<LobbyResponse> getGames({
     GameModelStatus? status,
     String? owner,

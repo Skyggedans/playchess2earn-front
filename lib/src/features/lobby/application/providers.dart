@@ -11,10 +11,12 @@ import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repo
 import 'package:playchess2earn/src/features/lobby/domain/usecases/accept_lobby_game_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/cancel_lobby_game_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/create_lobby_game_use_case.dart';
+import 'package:playchess2earn/src/features/lobby/domain/usecases/get_incoming_challenges_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/get_lobby_games_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/merge_lobby_update_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/watch_filtered_lobby_updates_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/watch_lobby_updates_use_case.dart';
+import 'package:playchess2earn/src/features/notifications/integration/actions_adapter.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -69,6 +71,10 @@ CreateLobbyGameUseCase createLobbyGameUseCase(Ref ref) =>
     CreateLobbyGameUseCase(repository: ref.read(lobbyRepositoryProvider));
 
 @riverpod
+GetIncomingChallengesUseCase getIncomingChallengesUseCase(Ref ref) =>
+    GetIncomingChallengesUseCase(repository: ref.read(lobbyRepositoryProvider));
+
+@riverpod
 GetLobbyGamesUseCase getLobbyGamesUseCase(Ref ref) =>
     GetLobbyGamesUseCase(repository: ref.read(lobbyRepositoryProvider));
 
@@ -92,6 +98,61 @@ Raw<Stream<Game>> lobbyFilteredUpdates(Ref ref, String topic) {
   return ref.watch(watchFilteredLobbyUpdatesUseCaseProvider).call(topic: topic);
 }
 
+/// The signed-in user's pending incoming challenges, driving the profile's
+/// "Upcoming challenges" panel. Kept fresh by the notifications feature, which
+/// refreshes it when challenge notifications arrive over STOMP.
+@riverpod
+class IncomingChallengesController extends _$IncomingChallengesController {
+  /// Accept [challenge]: the backend reserves the stake, seats the caller and
+  /// starts the game. Returns the accepted game so the caller can navigate to
+  /// it. On failure the list refetches — the usual cause is a challenge that
+  /// was cancelled while the panel showed it.
+  Future<Game> accept(Game challenge) async {
+    try {
+      final game = await ref
+          .read(acceptLobbyGameUseCaseProvider)
+          .call(id: challenge.id);
+
+      _remove(challenge.id);
+      dismissChallenge(ref, challenge.id);
+
+      return game;
+    } catch (_) {
+      ref.invalidateSelf();
+      rethrow;
+    }
+  }
+
+  /// Decline [challenge]: cancels the underlying lobby game, refunding the
+  /// challenger's stake; the backend notifies them of the decline.
+  Future<void> decline(Game challenge) async {
+    try {
+      await ref.read(cancelLobbyGameUseCaseProvider).call(id: challenge.id);
+
+      _remove(challenge.id);
+      dismissChallenge(ref, challenge.id);
+    } catch (_) {
+      ref.invalidateSelf();
+      rethrow;
+    }
+  }
+
+  void _remove(String id) {
+    final current = state.value;
+
+    if (current == null) return;
+
+    state = AsyncData(current.where((game) => game.id != id).toList());
+  }
+
+  @override
+  Future<List<Game>> build() async {
+    ref.watch(lobbyRepositoryProvider);
+
+    return await ref.read(getIncomingChallengesUseCaseProvider).call();
+  }
+}
+
 @riverpod
 class LobbyController extends _$LobbyController {
   Future<Game> acceptGame(String id) async {
@@ -112,12 +173,14 @@ class LobbyController extends _$LobbyController {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(
-      () => ref.read(getLobbyGamesUseCaseProvider).call(
-        status: .waiting,
-        pageNumber: 0,
-        pageSize: pageSize,
-        sorting: previousState.page.sorting,
-      ),
+      () => ref
+          .read(getLobbyGamesUseCaseProvider)
+          .call(
+            status: .waiting,
+            pageNumber: 0,
+            pageSize: pageSize,
+            sorting: previousState.page.sorting,
+          ),
     );
   }
 
@@ -130,12 +193,14 @@ class LobbyController extends _$LobbyController {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(getLobbyGamesUseCaseProvider).call(
-        status: .waiting,
-        pageNumber: previousState.page.totalPages - 1,
-        pageSize: pageSize,
-        sorting: previousState.page.sorting,
-      ),
+      () => ref
+          .read(getLobbyGamesUseCaseProvider)
+          .call(
+            status: .waiting,
+            pageNumber: previousState.page.totalPages - 1,
+            pageSize: pageSize,
+            sorting: previousState.page.sorting,
+          ),
     );
   }
 
@@ -148,12 +213,14 @@ class LobbyController extends _$LobbyController {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(getLobbyGamesUseCaseProvider).call(
-        status: .waiting,
-        pageNumber: previousState.page.number + 1,
-        pageSize: pageSize,
-        sorting: previousState.page.sorting,
-      ),
+      () => ref
+          .read(getLobbyGamesUseCaseProvider)
+          .call(
+            status: .waiting,
+            pageNumber: previousState.page.number + 1,
+            pageSize: pageSize,
+            sorting: previousState.page.sorting,
+          ),
     );
   }
 
@@ -166,12 +233,14 @@ class LobbyController extends _$LobbyController {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(getLobbyGamesUseCaseProvider).call(
-        status: .waiting,
-        pageNumber: previousState.page.number - 1,
-        pageSize: pageSize,
-        sorting: previousState.page.sorting,
-      ),
+      () => ref
+          .read(getLobbyGamesUseCaseProvider)
+          .call(
+            status: .waiting,
+            pageNumber: previousState.page.number - 1,
+            pageSize: pageSize,
+            sorting: previousState.page.sorting,
+          ),
     );
   }
 
@@ -182,12 +251,14 @@ class LobbyController extends _$LobbyController {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(getLobbyGamesUseCaseProvider).call(
-        status: .waiting,
-        pageNumber: previousState.page.number,
-        pageSize: pageSize,
-        sorting: sorting,
-      ),
+      () => ref
+          .read(getLobbyGamesUseCaseProvider)
+          .call(
+            status: .waiting,
+            pageNumber: previousState.page.number,
+            pageSize: pageSize,
+            sorting: sorting,
+          ),
     );
   }
 
@@ -196,12 +267,14 @@ class LobbyController extends _$LobbyController {
     ref.watch(lobbyRepositoryProvider);
     final sorting = ref.read(lobbySortingSelectionProvider);
 
-    return await ref.read(getLobbyGamesUseCaseProvider).call(
-      status: .waiting,
-      pageNumber: 0,
-      pageSize: pageSize,
-      sorting: sorting,
-    );
+    return await ref
+        .read(getLobbyGamesUseCaseProvider)
+        .call(
+          status: .waiting,
+          pageNumber: 0,
+          pageSize: pageSize,
+          sorting: sorting,
+        );
   }
 }
 

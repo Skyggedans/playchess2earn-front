@@ -14,6 +14,8 @@ abstract interface class LobbyRepository {
 
   Future<Game> getGameById(String id);
 
+  Future<List<Game>> getIncomingChallenges();
+
   Future<Lobby> getGames({
     LobbyStatus? status,
     String? owner,

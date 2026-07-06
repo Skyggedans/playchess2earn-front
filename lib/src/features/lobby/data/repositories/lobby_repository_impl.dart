@@ -57,6 +57,13 @@ class LobbyRepositoryImpl implements LobbyRepository {
   }
 
   @override
+  Future<List<Game>> getIncomingChallenges() async {
+    final response = await _remoteDataSource.getIncomingChallenges();
+
+    return response.map(decodeRestGame).toList();
+  }
+
+  @override
   Future<Lobby> getGames({
     LobbyStatus? status,
     String? owner,

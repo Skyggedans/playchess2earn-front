@@ -1,3 +1,4 @@
+import 'package:playchess2earn/src/features/create_game/domain/usecases/create_challenge_game_use_case.dart';
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_public_game_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/integration/lobby_adapter.dart';
@@ -15,7 +16,17 @@ CreatePublicGameUseCase createPublicGameUseCase(Ref ref) {
   );
 }
 
-/// Presentation-facing facade over [CreatePublicGameUseCase].
+/// Binds the challenge use case to the same lobby persistence port; the
+/// backend routes a challenge-typed game to the challenged player instead of
+/// the public lobby.
+@riverpod
+CreateChallengeGameUseCase createChallengeGameUseCase(Ref ref) {
+  return CreateChallengeGameUseCase(
+    createGame: (game) => createLobbyGame(ref, game),
+  );
+}
+
+/// Presentation-facing facade over the create-game use cases.
 @riverpod
 class CreateGameController extends _$CreateGameController {
   @override
@@ -24,6 +35,15 @@ class CreateGameController extends _$CreateGameController {
   /// Creates a public game from [game] and returns the created entity.
   Future<Game> create(Game game) {
     return ref.read(createPublicGameUseCaseProvider)(game);
+  }
+
+  /// Creates a challenge to [nickname] from [game] and returns the created
+  /// entity.
+  Future<Game> createChallenge(Game game, {required String nickname}) {
+    return ref.read(createChallengeGameUseCaseProvider)(
+      game,
+      nickname: nickname,
+    );
   }
 }
 

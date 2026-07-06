@@ -96,7 +96,12 @@
     "needSuffix": "more",
     "start": "Start the battle & win",
     "creating": "Creating…",
-    "createError": "Could not create the game"
+    "createError": "Could not create the game",
+    "challengeTitle": "Challenge {nickname}",
+    "challengeSend": "Send challenge",
+    "challengeSending": "Sending…",
+    "challengeSent": "Challenge sent to {nickname}",
+    "challengeError": "Couldn't send the challenge — you may already have one pending to this player"
   },
   "speed": {
     "classical": "Classical"
