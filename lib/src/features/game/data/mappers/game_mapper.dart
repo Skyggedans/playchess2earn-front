@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
+import 'package:playchess2earn/src/features/shared/data/mappers/game_enum_converters.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/user_adapter.dart';
@@ -97,19 +98,6 @@ GameType gameModelTypeToGameType(GameModelType source) => switch (source) {
   .CHALLENGE => .challenge,
   .PUBLIC => .public,
 };
-
-GameVariant gameModelModeToGameVariant(GameModelVariant source) =>
-    switch (source) {
-      .ANTICHESS => .antiChess,
-      .ATOMIC => .atomic,
-      .CLASSIC => .classic,
-      .CRAZY_HOUSE => .crazyHouse,
-      .CHESS_960 => .chess960,
-      .HORDE => .horde,
-      .KING_OF_HILL => .kingOfTheHill,
-      .RACING_KINGS => .racingKings,
-      .THREE_CHECK => .threeCheck,
-    };
 
 LobbyStatus gameModelStatusToGameStatus(GameModelStatus source) =>
     switch (source) {

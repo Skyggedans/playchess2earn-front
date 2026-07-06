@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 
 class GameVariantIcon extends StatelessWidget {
   const GameVariantIcon({

@@ -8,7 +8,7 @@ import 'package:playchess2earn/src/features/analysis/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_ending_text.dart';
 

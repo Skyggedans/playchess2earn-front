@@ -1,6 +1,6 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/running_games/domain/repositories/running_games_repository.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 

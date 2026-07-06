@@ -154,6 +154,8 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'ws') @Default(0) int whitePlayerScore,
     @JsonKey(name: 'ro') @Default(false) bool rematchOffered,
     @JsonKey(name: 'ev') StompPositionEvaluationModel? evaluation,
+    @JsonKey(name: 'wrd') int? whiteRatingDelta,
+    @JsonKey(name: 'brd') int? blackRatingDelta,
   }) = _StompGameStateModel;
 
   factory StompGameStateModel.fromJson(Map<String, dynamic> json) =>

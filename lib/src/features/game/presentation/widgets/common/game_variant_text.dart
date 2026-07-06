@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_variant.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 
 class GameVariantText extends StatelessWidget {
   const GameVariantText({super.key, required this._variant});

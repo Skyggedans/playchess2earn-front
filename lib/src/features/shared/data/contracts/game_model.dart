@@ -30,6 +30,8 @@ enum GameModelTimeLimit { LIMITED, UNLIMITED }
 
 enum GameModelRating { CASUAL, RATED }
 
+enum GameModelSpeed { BULLET, BLITZ, RAPID, CLASSICAL, CORRESPONDENCE }
+
 GameModel deserializeGameModel(Map<String, dynamic> json) =>
     GameModel.fromJson(json);
 

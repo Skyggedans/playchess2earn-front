@@ -6,7 +6,7 @@ import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/features/analysis/integration/application.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/evaluation_bar.dart';

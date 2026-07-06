@@ -21,10 +21,17 @@ abstract class UserModel with _$UserModel {
     String? fide,
     String? uscf,
     String? ecf,
+    String? twitch,
+    String? youtube,
+    String? x,
+    String? discord,
     bool? enabled,
     String? avatarUrl,
     int? rating,
     int? createdAt,
+    int? timePlayedMs,
+    int? gamesCompleted,
+    int? gamesStarted,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
@@ -45,6 +52,10 @@ abstract class StompUserModel with _$StompUserModel {
     @JsonKey(name: 'fi') String? fide,
     @JsonKey(name: 'us') String? uscf,
     @JsonKey(name: 'ec') String? ecf,
+    @JsonKey(name: 'tw') String? twitch,
+    @JsonKey(name: 'yt') String? youtube,
+    @JsonKey(name: 'xh') String? x,
+    @JsonKey(name: 'dc') String? discord,
     @JsonKey(name: 'en') bool? enabled,
     @JsonKey(name: 'a') String? avatarUrl,
     @JsonKey(name: 'ra') int? rating,

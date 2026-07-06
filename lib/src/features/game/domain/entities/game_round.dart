@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 
 part 'game_round.freezed.dart';

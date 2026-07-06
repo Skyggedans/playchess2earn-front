@@ -3,7 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_side.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 
 /// Wraps the info-bar score chip with the head-to-head round-history dropdown.
 /// Only interactive once the game is finished (the analysis is showing); picking

@@ -16,6 +16,10 @@ class MergeGameStateUpdateUseCase {
       status: incoming.status,
       currentRoundNumber: incoming.currentRoundNumber,
       winnerSide: incoming.winnerSide,
+      // Settled only on the finishing frame; keep the last known value so a
+      // later non-settling frame (e.g. a rematch offer) can't wipe it.
+      whiteRatingDelta: incoming.whiteRatingDelta ?? previous.whiteRatingDelta,
+      blackRatingDelta: incoming.blackRatingDelta ?? previous.blackRatingDelta,
     );
 
     if (previous.status == .waitingForOpponent &&

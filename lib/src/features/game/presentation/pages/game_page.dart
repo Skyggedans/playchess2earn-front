@@ -611,6 +611,14 @@ class _ResultPopup extends ConsumerWidget {
     final won = !spectator && winner != null && winner == _gameState.ownSide;
     final lost = !spectator && winner != null && winner != _gameState.ownSide;
 
+    final ratingDelta = spectator
+        ? null
+        : _gameState.ownSide == .white
+        ? _gameState.whiteRatingDelta
+        : _gameState.ownSide == .black
+        ? _gameState.blackRatingDelta
+        : null;
+
     final outcomeColor = won
         ? Palette.green
         : lost
@@ -680,6 +688,23 @@ class _ResultPopup extends ConsumerWidget {
                               style: AppText.display.copyWith(
                                 fontSize: 44,
                                 color: outcomeColor,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (!spectator &&
+                              !isAborted &&
+                              ratingDelta != null &&
+                              ratingDelta != 0) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              ratingDelta > 0 ? '+$ratingDelta' : '$ratingDelta',
+                              style: AppText.bodyStrong.copyWith(
+                                color: ratingDelta > 0
+                                    ? Palette.green
+                                    : Palette.red,
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
                                 ],
