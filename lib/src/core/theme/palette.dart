@@ -53,6 +53,11 @@ abstract final class Palette {
   static const redFill16 = Color(0x29FD6746);
   static const blueFill16 = Color(0x295B6CF0);
 
+  // ---- follow-heart pink (the leaderboard follow toggle, design `.ac-icon`) ----
+  static const heartPink = Color(0xFFFD6A8C);
+  static const heartPinkBorder = Color(0x66FD6A8C); // pink @ 40%
+  static const heartPinkFill = Color(0x1FFD6A8C); // pink @ 12%
+
   // ---- piece / side swatches ----
   static const pieceWhite = Color(0xFFF3ECDD); // warm cream, White pieces/side
   static const pieceBlack = Color(0xFF14183A); // deep navy, Black pieces/side

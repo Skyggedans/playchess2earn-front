@@ -11,9 +11,11 @@ import 'package:playchess2earn/src/features/notifications/domain/usecases/accept
 import 'package:playchess2earn/src/features/notifications/domain/usecases/clear_all_notifications_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/decline_notification_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/delete_notification_use_case.dart';
+import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/watch_notifications_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/user/integration/follows.dart';
 import 'package:playchess2earn/src/features/user/integration/friends.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -78,7 +80,10 @@ class NotificationsController extends _$NotificationsController {
     () => ref
         .read(acceptNotificationUseCaseProvider)
         .call(notification: notification),
-    onSuccess: () => _refreshFriendsFor(notification),
+    onSuccess: () {
+      _refreshFriendsFor(notification);
+      _refreshChallengesFor(notification);
+    },
   );
 
   Future<void> decline(Notification notification) => _optimistic(
@@ -86,7 +91,10 @@ class NotificationsController extends _$NotificationsController {
     () => ref
         .read(declineNotificationUseCaseProvider)
         .call(notification: notification),
-    onSuccess: () => _refreshFriendsFor(notification),
+    onSuccess: () {
+      _refreshFriendsFor(notification);
+      _refreshChallengesFor(notification);
+    },
   );
 
   Future<void> delete(Notification notification) => _optimistic(
@@ -116,6 +124,27 @@ class NotificationsController extends _$NotificationsController {
             (notification) =>
                 notification.type != .friendshipRequested ||
                 notification.fromUser?.id != requesterId,
+          )
+          .toList()
+          .lock,
+    );
+  }
+
+  /// Drop a still-open challenge-invite card for [lobbyGameId] once the
+  /// challenge is accepted/declined from another surface (the profile's
+  /// challenges panel). The backend already deletes the row server-side; this
+  /// clears it from the live bell without waiting for a reload.
+  void dismissChallenge(String lobbyGameId) {
+    final current = state.value;
+
+    if (current == null) return;
+
+    state = AsyncData(
+      current
+          .where(
+            (notification) =>
+                notification.type != .inviteToGame ||
+                notification.lobbyGame?.id != lobbyGameId,
           )
           .toList()
           .lock,
@@ -174,6 +203,15 @@ class NotificationsController extends _$NotificationsController {
     }
   }
 
+  /// After accepting/declining a challenge invite from the bell, refetch the
+  /// pending challenges so the profile's panel reflects the change without a
+  /// manual reload.
+  void _refreshChallengesFor(Notification notification) {
+    if (notification.type == .inviteToGame) {
+      refreshIncomingChallenges(ref);
+    }
+  }
+
   /// When a friendship notification first arrives over STOMP, refetch the
   /// affected list: an accepted reply means a new friend; an incoming request
   /// means a new pending request. Guarded by id so reconnect re-pushes (which
@@ -208,6 +246,14 @@ class NotificationsController extends _$NotificationsController {
       refreshFriendRequests(ref);
       refreshFriendStatus(ref);
     }
+
+    if (arrivals.any((notification) => notification.type == .followed)) {
+      refreshFollowCounts(ref);
+    }
+
+    if (arrivals.any((notification) => notification.type == .inviteToGame)) {
+      refreshIncomingChallenges(ref);
+    }
   }
 
   @override
@@ -227,24 +273,27 @@ class NotificationsController extends _$NotificationsController {
               .read(watchNotificationsUseCaseProvider)
               .call(userId: authUser.id)
               .asyncMap((newNotifications) async {
-            final previousNotifications = await future;
+                final previousNotifications = await future;
 
-            // Dedup by id: the backend re-pushes the full unread set on every
-            // STOMP (re)subscribe, so a blind concat would double tiles and
-            // inflate the unread badge after any reconnect. Later entries win,
-            // so a fresh push replaces the stale copy.
-            final byId = {
-              for (final notification in [
-                ...previousNotifications,
-                ...newNotifications,
-              ])
-                notification.id: notification,
-            };
+                // Dedup by id: the backend re-pushes the full unread set on every
+                // STOMP (re)subscribe, so a blind concat would double tiles and
+                // inflate the unread badge after any reconnect. Later entries win,
+                // so a fresh push replaces the stale copy.
+                final byId = {
+                  for (final notification in [
+                    ...previousNotifications,
+                    ...newNotifications,
+                  ])
+                    notification.id: notification,
+                };
 
-            _refreshFriendsForArrivals(previousNotifications, newNotifications);
+                _refreshFriendsForArrivals(
+                  previousNotifications,
+                  newNotifications,
+                );
 
-            return byId.values.toList().lock;
-          });
+                return byId.values.toList().lock;
+              });
         }
       default:
         yield List<Notification>.empty().lock;

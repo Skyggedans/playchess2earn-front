@@ -10,6 +10,8 @@
     "friendDeclined": "declined your friend request",
     "friendRemoved": "is no longer your friend",
     "friendRequested": "sent you a friend request",
+    "followed": "started following you",
+    "gameDeclined": "declined your challenge",
     "invited": "invited you to the game"
   }
 }

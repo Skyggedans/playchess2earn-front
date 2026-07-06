@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
@@ -372,9 +373,12 @@ class _MoreButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final id = userId;
 
-    if (relation != .friends || id == null) {
+    if (id == null) {
       return const _MoreBox();
     }
+
+    final t = context.t.user.profile.actions;
+    final isFollowing = ref.watch(followStatusProvider(id)).value ?? false;
 
     return PopupMenuButton<String>(
       tooltip: '',
@@ -386,26 +390,53 @@ class _MoreButton extends ConsumerWidget {
       ),
       itemBuilder: (context) => [
         PopupMenuItem(
-          value: 'remove',
+          value: 'follow',
           child: Row(
             mainAxisSize: .min,
             children: [
-              const Icon(
-                Icons.person_remove_outlined,
+              Icon(
+                isFollowing ? Icons.favorite : Icons.favorite_border,
                 size: 16,
-                color: Palette.red,
+                color: Palette.yellow,
               ),
               const SizedBox(width: 8),
               Text(
-                context.t.user.profile.actions.removeFriend,
-                style: AppText.bodyStrong.copyWith(color: Palette.red),
+                isFollowing ? t.unfollow : t.follow,
+                style: AppText.bodyStrong,
               ),
             ],
           ),
         ),
+        if (relation == .friends)
+          PopupMenuItem(
+            value: 'remove',
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                const Icon(
+                  Icons.person_remove_outlined,
+                  size: 16,
+                  color: Palette.red,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  t.removeFriend,
+                  style: AppText.bodyStrong.copyWith(color: Palette.red),
+                ),
+              ],
+            ),
+          ),
       ],
       onSelected: (value) {
-        if (value == 'remove') {
+        if (value == 'follow') {
+          final follow = ref.read(followActionsProvider.notifier);
+
+          if (isFollowing) {
+            follow.unfollow(id);
+          } else {
+            follow.follow(id);
+          }
+        } else if (value == 'remove') {
           ref.read(friendActionsProvider.notifier).remove(id);
         }
       },

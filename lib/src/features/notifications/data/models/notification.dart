@@ -14,10 +14,12 @@ StompNotificationModel deserializeStompNotificationModel(
 enum NotificationModelType {
   INVITE_TO_GAME,
   GAME_ACCEPTED,
+  GAME_DECLINED,
   FRIENDSHIP_REQUESTED,
   FRIENDSHIP_ACCEPTED,
   FRIENDSHIP_REMOVED,
   FRIENDSHIP_DECLINED,
+  FOLLOWED,
 }
 
 @Freezed(copyWith: false, equal: false)

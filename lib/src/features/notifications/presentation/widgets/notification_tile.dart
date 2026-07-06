@@ -27,6 +27,9 @@ abstract class NotificationTile extends ConsumerWidget {
       .gameAccepted => _GameAcceptedNotificationTile(
         notification: notification,
       ),
+      .gameDeclined => _GameDeclinedNotificationTile(
+        notification: notification,
+      ),
       .friendshipRequested => _FriendshipRequestedNotificationTile(
         notification: notification,
       ),
@@ -39,6 +42,7 @@ abstract class NotificationTile extends ConsumerWidget {
       .friendshipDeclined => _FriendshipDeclinedNotificationTile(
         notification: notification,
       ),
+      .followed => _FollowedNotificationTile(notification: notification),
     };
   }
 
@@ -214,6 +218,27 @@ class _GameAcceptedNotificationTile extends NotificationTile {
   }
 }
 
+class _GameDeclinedNotificationTile extends NotificationTile {
+  const _GameDeclinedNotificationTile({required super.notification})
+    : super(hasFooter: false);
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      spacing: 11,
+      children: [
+        _SenderRow(
+          notification: notification,
+          action: context.t.notifications.notificationTile.gameDeclined,
+        ),
+        if (notification.lobbyGame != null)
+          _GameRow(notification: notification),
+      ],
+    );
+  }
+}
+
 class _FriendshipRequestedNotificationTile extends NotificationTile {
   const _FriendshipRequestedNotificationTile({required super.notification});
 
@@ -266,6 +291,19 @@ class _FriendshipDeclinedNotificationTile extends NotificationTile {
     return _SenderRow(
       notification: notification,
       action: context.t.notifications.notificationTile.friendDeclined,
+    );
+  }
+}
+
+class _FollowedNotificationTile extends NotificationTile {
+  const _FollowedNotificationTile({required super.notification})
+    : super(hasFooter: false);
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return _SenderRow(
+      notification: notification,
+      action: context.t.notifications.notificationTile.followed,
     );
   }
 }
