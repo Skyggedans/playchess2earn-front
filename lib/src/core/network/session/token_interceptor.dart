@@ -60,7 +60,19 @@ class TokenInterceptor extends Interceptor {
       return;
     }
 
-    handler.resolve(await _retryWithToken(requestOptions, accessToken));
+    try {
+      handler.resolve(await _retryWithToken(requestOptions, accessToken));
+    } on DioException catch (retryError) {
+      // The refreshed token was still rejected (e.g. an upstream proxy that
+      // validates the JWT). The session is unrecoverable, so clear it and let
+      // the request fail — the app then returns to login instead of looping on
+      // repeated 401s (each one would otherwise trigger another refresh).
+      if (retryError.response?.statusCode == HttpStatus.unauthorized) {
+        await _clearSession();
+      }
+
+      handler.next(retryError);
+    }
   }
 
   @override
