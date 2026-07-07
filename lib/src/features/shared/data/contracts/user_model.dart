@@ -32,6 +32,7 @@ abstract class UserModel with _$UserModel {
     int? timePlayedMs,
     int? gamesCompleted,
     int? gamesStarted,
+    String? challengePolicy,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>

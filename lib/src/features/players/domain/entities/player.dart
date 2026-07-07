@@ -36,6 +36,10 @@ abstract class Player with _$Player {
     required List<String> streak,
     required PlayerPresence presence,
     required bool isFollowing,
+
+    /// Whether the signed-in viewer may challenge this player, per the player's
+    /// challenge-privacy setting; gates the Challenge button.
+    @Default(true) bool canChallenge,
   }) = _Player;
 }
 
@@ -49,8 +53,6 @@ abstract class Players with _$Players {
 /// connected right now (live STOMP presence).
 @Freezed(fromJson: false, toJson: false)
 abstract class PlayersStats with _$PlayersStats {
-  const factory PlayersStats({
-    required int total,
-    required int online,
-  }) = _PlayersStats;
+  const factory PlayersStats({required int total, required int online}) =
+      _PlayersStats;
 }

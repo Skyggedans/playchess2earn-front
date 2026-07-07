@@ -353,10 +353,17 @@ class _StreakChip extends StatelessWidget {
 /// The "Play" actions: the follow heart and the gold Challenge button (which
 /// opens the challenge dialog aimed at this player). The Challenge button is
 /// hidden on the viewer's own row — you can't challenge yourself.
+/// [isRowHovered] reveals the heart for not-yet-followed players (design
+/// `.pl-row:hover .ac-icon`); a followed player's heart is always visible.
 class PlayerActions extends ConsumerWidget {
-  const PlayerActions({super.key, required this.player});
+  const PlayerActions({
+    super.key,
+    required this.player,
+    this.isRowHovered = true,
+  });
 
   final Player player;
+  final bool isRowHovered;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -369,8 +376,10 @@ class PlayerActions extends ConsumerWidget {
         FollowHeartButton(
           userId: player.id,
           isInitiallyFollowing: player.isFollowing,
+          isRowHovered: isRowHovered,
         ),
-        if (!isSelf) ...[
+        // Challenge is gated by the player's challenge-privacy setting.
+        if (!isSelf && player.canChallenge) ...[
           const SizedBox(width: 6),
           GoldButton(
             onPressed: () =>

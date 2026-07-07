@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 
 part 'user.freezed.dart';
 
@@ -27,5 +28,6 @@ abstract class User with _$User {
     int? timePlayedMs,
     int? gamesCompleted,
     int? gamesStarted,
+    @Default(ChallengePolicy.everyone) ChallengePolicy challengePolicy,
   }) = _User;
 }

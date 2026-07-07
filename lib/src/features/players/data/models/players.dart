@@ -18,10 +18,8 @@ enum PlayerModelPresence { ONLINE, PLAYING, OFFLINE }
 /// Wire model for the leaderboard hero counts — mirrors the backend `PlayersStatsDto`.
 @Freezed(copyWith: false, equal: false)
 abstract class PlayersStatsModel with _$PlayersStatsModel {
-  const factory PlayersStatsModel({
-    required int total,
-    required int online,
-  }) = _PlayersStatsModel;
+  const factory PlayersStatsModel({required int total, required int online}) =
+      _PlayersStatsModel;
 
   factory PlayersStatsModel.fromJson(Map<String, dynamic> json) =>
       _$PlayersStatsModelFromJson(json);
@@ -47,6 +45,7 @@ abstract class PlayerModel with _$PlayerModel {
     @Default(<String>[]) List<String> streak,
     required PlayerModelPresence presence,
     required bool following,
+    @Default(true) bool canChallenge,
   }) = _PlayerModel;
 
   factory PlayerModel.fromJson(Map<String, dynamic> json) =>

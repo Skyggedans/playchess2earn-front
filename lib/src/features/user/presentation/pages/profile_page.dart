@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/user/application/friends_provider.da
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/friends_tab.dart';
@@ -224,6 +225,8 @@ class _ProfileScaffold extends ConsumerWidget {
                     userId: profileUserId,
                     isOwn: isOwn,
                     onReputationTap: () => goToTab('reputation'),
+                    challengePolicy:
+                        aboutUser?.challengePolicy ?? ChallengePolicy.everyone,
                   ),
                   ProfileTabs(
                     tabs: tabs,

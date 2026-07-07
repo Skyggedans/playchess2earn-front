@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -8,6 +9,7 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 
 /// The profile header: avatar (with presence dot), identity (name, title badge,
@@ -20,12 +22,16 @@ class ProfileHeader extends StatelessWidget {
     required this.userId,
     required this.isOwn,
     required this.onReputationTap,
+    this.challengePolicy = ChallengePolicy.everyone,
   });
 
   final ProfileUser user;
   final int? userId;
   final bool isOwn;
   final VoidCallback onReputationTap;
+
+  /// The visited user's challenge-privacy setting — gates the Challenge button.
+  final ChallengePolicy challengePolicy;
 
   @override
   Widget build(BuildContext context) {
@@ -34,18 +40,55 @@ class ProfileHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          Wrap(
-            spacing: 24,
-            runSpacing: 18,
-            crossAxisAlignment: WrapCrossAlignment.start,
-            children: [
-              _Avatar(isOnline: user.isOnline, name: user.name),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 240, maxWidth: 560),
-                child: _Identity(user: user, onReputationTap: onReputationTap),
-              ),
-              if (isOwn) _OwnActions() else _VisitorActions(userId: userId),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final avatar = _Avatar(isOnline: user.isOnline, name: user.name);
+
+              final identity = _Identity(
+                user: user,
+                onReputationTap: onReputationTap,
+              );
+
+              final Widget actions = isOwn
+                  ? _OwnActions()
+                  : _VisitorActions(
+                      userId: userId,
+                      challengePolicy: challengePolicy,
+                    );
+
+              // Mockup: `.pf-id { flex: 1 }` + `.pf-actions { margin-left:
+              // auto }` — the identity absorbs the free space so the actions
+              // sit at the right edge; narrow layouts wrap instead.
+              if (constraints.maxWidth > 860) {
+                return Row(
+                  crossAxisAlignment: .start,
+                  children: [
+                    avatar,
+                    const SizedBox(width: 24),
+                    Expanded(child: identity),
+                    const SizedBox(width: 24),
+                    actions,
+                  ],
+                );
+              }
+
+              return Wrap(
+                spacing: 24,
+                runSpacing: 18,
+                crossAxisAlignment: WrapCrossAlignment.start,
+                children: [
+                  avatar,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 240,
+                      maxWidth: 560,
+                    ),
+                    child: identity,
+                  ),
+                  actions,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 22),
           _StatsStrip(user: user),
@@ -227,7 +270,7 @@ class _OwnActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GhostButton(
-      onPressed: () {},
+      onPressed: () => context.go('/settings'),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
       child: Row(
         mainAxisSize: .min,
@@ -245,9 +288,10 @@ class _OwnActions extends StatelessWidget {
 }
 
 class _VisitorActions extends ConsumerWidget {
-  const _VisitorActions({required this.userId});
+  const _VisitorActions({required this.userId, required this.challengePolicy});
 
   final int? userId;
+  final ChallengePolicy challengePolicy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -264,21 +308,26 @@ class _VisitorActions extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _FriendButton(relation: relation, userId: id),
-        GoldButton(
-          onPressed: () {},
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              const Icon(Icons.grid_view_rounded, size: 16),
-              const SizedBox(width: 8),
-              Text(
-                context.t.user.profile.actions.challenge,
-                style: AppText.bodyStrong.copyWith(color: Palette.onPrimary),
-              ),
-            ],
+        // Challenge is gated by the target's challenge-privacy setting.
+        if (canChallenge(
+          challengePolicy,
+          isFriend: relation == FriendshipRelation.friends,
+        ))
+          GoldButton(
+            onPressed: () {},
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                const Icon(Icons.grid_view_rounded, size: 16),
+                const SizedBox(width: 8),
+                Text(
+                  context.t.user.profile.actions.challenge,
+                  style: AppText.bodyStrong.copyWith(color: Palette.onPrimary),
+                ),
+              ],
+            ),
           ),
-        ),
         GhostButton(
           onPressed: () {},
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
