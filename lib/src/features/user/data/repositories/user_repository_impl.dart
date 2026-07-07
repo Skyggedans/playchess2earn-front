@@ -47,12 +47,12 @@ class UserRepositoryImpl implements UserRepository {
   @override
   Future<void> update({
     required String nickname,
-    required String country,
-    required String bio,
-    required String firstName,
-    required String lastName,
+    String? country,
+    String? bio,
+    String? firstName,
+    String? lastName,
   }) async {
-    await _remoteDataSource.update(
+    await _authorizedRemoteDataSource.update(
       nickname: nickname,
       country: country,
       bio: bio,
@@ -63,7 +63,7 @@ class UserRepositoryImpl implements UserRepository {
 
   @override
   Future<void> delete() async {
-    await _remoteDataSource.delete();
+    await _authorizedRemoteDataSource.delete();
   }
 
   @override

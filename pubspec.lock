@@ -261,10 +261,10 @@ packages:
     dependency: "direct main"
     description:
       name: chessground
-      sha256: e2545b2475259c5665e7c6162affa6dbcb7dd3eb3050f603162833fbb7a8a260
+      sha256: "1599bfd0a75a0ed1bdb401ad4399c3b185d17a6eb79236b2a5c504a1d8a4e660"
       url: "https://pub.dev"
     source: hosted
-    version: "9.0.0"
+    version: "10.1.1"
   cli_completion:
     dependency: transitive
     description:

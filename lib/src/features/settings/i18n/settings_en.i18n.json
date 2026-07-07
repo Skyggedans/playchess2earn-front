@@ -1,0 +1,138 @@
+{
+  "title": "Settings",
+  "backToProfile": "← Back to profile",
+  "autosaveHint": "changes are saved automatically",
+  "savedToast": "Saved",
+  "loadFailed": "Can't load settings",
+  "nav": {
+    "profile": "Profile",
+    "game": "Game preferences",
+    "privacy": "Privacy",
+    "notifications": "Notifications",
+    "payments": "Payments",
+    "responsiblePlay": "Responsible play",
+    "security": "Security",
+    "closeAccount": "Close account"
+  },
+  "profile": {
+    "title": "Profile",
+    "hint": "shown to other players",
+    "changeAvatar": "Change avatar",
+    "removeAvatar": "Remove",
+    "username": "Username",
+    "usernameLocked": "Usernames can't be changed",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "country": "Country",
+    "countryHint": "Not set",
+    "aboutMe": "About me"
+  },
+  "game": {
+    "title": "Game preferences",
+    "premove": "Premove",
+    "premoveDesc": "Queue your next move during the opponent's turn.",
+    "autoQueen": "Auto-promote to queen",
+    "autoQueenDesc": "Skip the piece picker on promotion.",
+    "confirmResign": "Confirm resign & draw offers",
+    "confirmResignDesc": "Adds a second tap — protects your stake from missclicks.",
+    "moveSounds": "Move sounds",
+    "pieceSet": "Piece set",
+    "boardTheme": "Board theme",
+    "boardThemeDesc": "Used everywhere: games, puzzles, previews."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "challenge": "Who can challenge you",
+    "challengeDesc": "Friends can always challenge casual (no stake) games.",
+    "message": "Who can message you",
+    "online": "Show online status to",
+    "onlineDesc": "Others see you as offline.",
+    "showRatings": "Show my ratings on the public profile",
+    "showRatingsDesc": "Game history stays visible — hiding ratings only blurs the charts.",
+    "audience": {
+      "everyone": "Everyone",
+      "friends": "Friends",
+      "nobody": "Nobody"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "push": "Push",
+    "email": "Email",
+    "types": {
+      "yourMove": {
+        "label": "Your move",
+        "desc": "Opponent moved in a correspondence game, or your clock is running."
+      },
+      "friendChallenges": {
+        "label": "Friend challenges",
+        "desc": "Invites to play, with the stake shown. Accept from the notification."
+      },
+      "tournamentStarting": {
+        "label": "Tournament starting",
+        "desc": "Reminder 10 minutes before a tournament you joined."
+      },
+      "pairings": {
+        "label": "Pairings",
+        "desc": "Round pairings in tournaments you joined."
+      },
+      "stakeSettled": {
+        "label": "Stake settled",
+        "desc": "Win or loss, with the exact amount after rake."
+      },
+      "depositsWithdrawals": {
+        "label": "Deposits & withdrawals",
+        "desc": "Money in and out of your balance."
+      },
+      "tribunal": {
+        "label": "Tribunal",
+        "desc": "Verdicts on your reports, refunds and cases assigned to you."
+      }
+    },
+    "weeklyDigest": "Weekly digest",
+    "weeklyDigestDesc": "Email only — your results, rating moves and friends' highlights."
+  },
+  "payments": {
+    "title": "Payments",
+    "kycVerified": "✓ KYC verified",
+    "method": "Default withdrawal method",
+    "autoWithdraw": "Auto-withdraw",
+    "autoWithdrawDesc": "Automatically withdraw when balance exceeds ${threshold}.",
+    "threshold": "Threshold (USD)",
+    "limitsTitle": "Limits",
+    "limitsHint": "responsible play",
+    "limits": "Deposit, stake and loss limits",
+    "limitsDesc": "Together with timeouts, self-exclusion and reality checks — in Responsible play.",
+    "openResponsiblePlay": "Open Responsible play"
+  },
+  "responsiblePlay": {
+    "title": "Responsible play",
+    "comingSoon": "Deposit, stake and loss limits, timeouts, self-exclusion and reality checks are coming soon."
+  },
+  "security": {
+    "title": "Security",
+    "twoFa": "Two-factor authentication",
+    "twoFaDesc": "Required for withdrawals over $50.",
+    "password": "Password",
+    "passwordDesc": "Change it regularly to keep your account safe.",
+    "changePassword": "Change password",
+    "sessions": "Active sessions",
+    "thisDevice": "This device",
+    "revoke": "Revoke"
+  },
+  "danger": {
+    "title": "Close account",
+    "withdrawFirst": "Withdraw remaining balance first",
+    "withdrawFirstDesc": "Funds must be withdrawn before the account can be closed.",
+    "goToBalance": "Go to balance",
+    "close": "Close account permanently",
+    "closeDesc": "Games and Tribunal records stay public (rules require an audit trail); your profile and personal data are removed within 30 days.",
+    "closeButton": "Close account…",
+    "dialog": {
+      "title": "Close account?",
+      "body": "This disables your account and signs you out. Games and audit records stay public. This can't be undone from the app.",
+      "cancel": "Cancel",
+      "confirm": "Close account"
+    }
+  }
+}

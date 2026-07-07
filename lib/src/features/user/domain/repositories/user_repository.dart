@@ -15,10 +15,10 @@ abstract interface class UserRepository {
 
   Future<void> update({
     required String nickname,
-    required String country,
-    required String bio,
-    required String firstName,
-    required String lastName,
+    String? country,
+    String? bio,
+    String? firstName,
+    String? lastName,
   });
 
   Future<void> delete();

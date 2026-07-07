@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
+import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
+import 'package:playchess2earn/src/features/settings/domain/enums/settings_enums.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_segmented.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_status_cards.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
+
+/// Settings → Privacy: who can challenge/message the user, online-status
+/// visibility and public-profile ratings.
+class PrivacySection extends ConsumerWidget {
+  const PrivacySection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.settings.privacy;
+
+    final audiences = [
+      (AudiencePolicy.everyone, t.audience.everyone),
+      (AudiencePolicy.friends, t.audience.friends),
+      (AudiencePolicy.nobody, t.audience.nobody),
+    ];
+
+    void save(UserSettings next) =>
+        ref.read(userSettingsProvider.notifier).save(next);
+
+    return ref
+        .watch(userSettingsProvider)
+        .when(
+          data: (settings) => SettingsCard(
+            title: t.title,
+            children: [
+              SettingsRow(
+                label: t.challenge,
+                description: t.challengeDesc,
+                control: SettingsSegmented(
+                  options: audiences,
+                  selected: settings.challengePolicy,
+                  onSelect: (v) => save(settings.copyWith(challengePolicy: v)),
+                ),
+              ),
+              SettingsRow(
+                label: t.message,
+                control: SettingsSegmented(
+                  options: audiences,
+                  selected: settings.messagePolicy,
+                  onSelect: (v) => save(settings.copyWith(messagePolicy: v)),
+                ),
+              ),
+              SettingsRow(
+                label: t.online,
+                description: t.onlineDesc,
+                control: SettingsSegmented(
+                  options: audiences,
+                  selected: settings.onlineVisibility,
+                  onSelect: (v) => save(settings.copyWith(onlineVisibility: v)),
+                ),
+              ),
+              SettingsRow(
+                label: t.showRatings,
+                description: t.showRatingsDesc,
+                hasDivider: false,
+                control: SettingsToggle(
+                  isOn: settings.showRatings,
+                  onChanged: (v) => save(settings.copyWith(showRatings: v)),
+                ),
+              ),
+            ],
+          ),
+          loading: () => const SettingsLoadingCard(),
+          error: (_, _) => const SettingsErrorCard(),
+        );
+  }
+}

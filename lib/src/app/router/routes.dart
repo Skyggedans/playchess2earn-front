@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
+import 'package:playchess2earn/src/features/settings/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
@@ -32,6 +33,10 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<UserProfileTabRoute>(path: '/@:nickname/:tab'),
     // Literal `/players` before the catch-all `/:id` so it wins the match.
     TypedGoRoute<PlayersRoute>(path: '/players'),
+    // Literal `/settings` before the catch-all `/:id` so it wins the match.
+    // `/settings/:section` selects a section (bare `/settings` shows Profile).
+    TypedGoRoute<SettingsRoute>(path: '/settings'),
+    TypedGoRoute<SettingsSectionRoute>(path: '/settings/:section'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
@@ -124,6 +129,32 @@ class PlayersRoute extends GoRouteData with $PlayersRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const PlayersPage();
+  }
+}
+
+class SettingsRoute extends GoRouteData with $SettingsRoute {
+  const SettingsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const SettingsPage();
+  }
+}
+
+class SettingsSectionRoute extends GoRouteData with $SettingsSectionRoute {
+  const SettingsSectionRoute(this.section);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String section;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return SettingsPage(sectionSlug: section);
   }
 }
 

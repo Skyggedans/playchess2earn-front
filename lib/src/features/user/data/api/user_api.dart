@@ -36,13 +36,13 @@ abstract class UserApi {
   @GET('/user/@me')
   Future<UserModel> getCurrentUser({@CancelRequest() CancelToken? cancelToken});
 
-  @PUT('/user')
+  @PUT('/user/@me')
   Future<void> updateUser({
     @Body() required UpdateUserRequest request,
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  @DELETE('/user')
+  @DELETE('/user/@me')
   Future<void> deleteUser({@CancelRequest() CancelToken? cancelToken});
 
   @GET('/user/password/reset')
@@ -57,12 +57,12 @@ abstract class UserApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  @GET('/user/avatar')
+  @GET('/user/@me/avatar')
   Future<UserAvatar> getAvatar({@CancelRequest() CancelToken? cancelToken});
 
-  @POST('/user/avatar')
+  @POST('/user/@me/avatar')
   Future<UserAvatar> uploadAvatar({@CancelRequest() CancelToken? cancelToken});
 
-  @DELETE('/user/avatar')
+  @DELETE('/user/@me/avatar')
   Future<void> deleteAvatar({@CancelRequest() CancelToken? cancelToken});
 }

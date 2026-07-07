@@ -31,12 +31,14 @@ UserAvatar deserializeUserAvatar(Map<String, dynamic> json) =>
 
 @Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
 abstract class UpdateUserRequest with _$UpdateUserRequest {
+  // Nullable fields clear the stored value: the backend copies them onto the
+  // user as-is (only nickname is required there).
   const factory UpdateUserRequest({
     required String nickname,
-    required String country,
-    required String bio,
-    required String firstName,
-    required String lastName,
+    String? country,
+    String? bio,
+    String? firstName,
+    String? lastName,
   }) = _UpdateUserRequest;
 }
 

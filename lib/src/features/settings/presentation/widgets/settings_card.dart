@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+
+/// The danger card's red hairline (mockup `.st-danger`, red @ 40%).
+const Color _dangerBorder = Color(0x66FD6746);
+
+/// A settings surface card: header (title + optional trailing hint/chip) over
+/// a body column (mockup `.st-card`).
+class SettingsCard extends StatelessWidget {
+  const SettingsCard({
+    super.key,
+    required this.title,
+    this.trailing,
+    this.isDanger = false,
+    required this.children,
+  });
+
+  final String title;
+  final Widget? trailing;
+  final bool isDanger;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: .antiAlias,
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        borderRadius: AppRadii.brXl,
+        border: Border.all(color: isDanger ? _dangerBorder : Palette.line),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Palette.line)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppText.h2.copyWith(
+                      color: isDanger ? Palette.red : null,
+                    ),
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
+            child: Column(crossAxisAlignment: .stretch, children: children),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One setting row: label + optional description on the left, the control on
+/// the right (mockup `.st-row`). Rows draw a bottom hairline except the last.
+class SettingsRow extends StatelessWidget {
+  const SettingsRow({
+    super.key,
+    required this.label,
+    this.description,
+    required this.control,
+    this.hasDivider = true,
+  });
+
+  final String label;
+  final String? description;
+  final Widget control;
+  final bool hasDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: hasDivider
+          ? const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Palette.line)),
+            )
+          : null,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: .start,
+              mainAxisSize: .min,
+              children: [
+                Text(label, style: AppText.bodyStrong),
+                if (description != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    description!,
+                    style: AppText.caption.copyWith(color: Palette.inkDim),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 18),
+          control,
+        ],
+      ),
+    );
+  }
+}
+
+/// The small status chip in a card header (mockup `.st-chip.ok`).
+class SettingsChip extends StatelessWidget {
+  const SettingsChip({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Palette.greenFill16,
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+      ),
+      child: Text(
+        text,
+        style: AppText.captionStrong.copyWith(color: Palette.green),
+      ),
+    );
+  }
+}

@@ -1,0 +1,67 @@
+import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/features/settings/data/api/settings_api.dart';
+import 'package:playchess2earn/src/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
+import 'package:playchess2earn/src/features/settings/domain/repositories/settings_repository.dart';
+import 'package:playchess2earn/src/features/settings/domain/usecases/get_user_settings_use_case.dart';
+import 'package:playchess2earn/src/features/settings/domain/usecases/update_user_settings_use_case.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'settings_provider.g.dart';
+
+@riverpod
+SettingsRepository settingsRepository(Ref ref) => SettingsRepositoryImpl(
+  api: SettingsApi(ref.read(authorizedDioProvider), baseUrl: AppConfig.baseurl),
+);
+
+@riverpod
+GetUserSettingsUseCase getUserSettingsUseCase(Ref ref) =>
+    GetUserSettingsUseCase(repository: ref.read(settingsRepositoryProvider));
+
+@riverpod
+UpdateUserSettingsUseCase updateUserSettingsUseCase(Ref ref) =>
+    UpdateUserSettingsUseCase(repository: ref.read(settingsRepositoryProvider));
+
+/// Bumped after every successful settings save; the Settings page listens to
+/// it to flash the "Saved" toast. Shared by the settings autosave and the
+/// profile-section save so both surfaces confirm the same way.
+///
+/// keepAlive: bumps arrive from `ref.read(...notifier)` with no listener at
+/// the time of the write, so an autoDispose notifier could be recreated
+/// between the bump and the page's listen, losing the tick.
+@Riverpod(keepAlive: true)
+class SettingsSavedTick extends _$SettingsSavedTick {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+/// The signed-in user's settings with optimistic autosave: [save] applies the
+/// new value to the UI immediately, then persists the whole object. On
+/// failure the state reloads from the server so the controls never lie about
+/// what is stored.
+///
+/// keepAlive: saves are fired from `ref.read(...notifier)`; an autoDispose
+/// notifier would be torn down before the awaited PUT completes.
+@Riverpod(keepAlive: true)
+class UserSettingsNotifier extends _$UserSettingsNotifier {
+  @override
+  Future<UserSettings> build() =>
+      ref.read(getUserSettingsUseCaseProvider).call();
+
+  Future<void> save(UserSettings settings) async {
+    state = AsyncData(settings);
+
+    try {
+      await ref
+          .read(updateUserSettingsUseCaseProvider)
+          .call(settings: settings);
+
+      ref.read(settingsSavedTickProvider.notifier).bump();
+    } catch (_) {
+      ref.invalidateSelf();
+    }
+  }
+}

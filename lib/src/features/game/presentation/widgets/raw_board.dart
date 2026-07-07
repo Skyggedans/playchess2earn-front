@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -10,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/settings/integration/board_appearance.dart';
 
 /// Outer radius of the board frame. The board is inset by [boardBorderWidth]
 /// on every side so it still fits exactly within its allotted square.
@@ -78,20 +78,30 @@ class RawBoard extends HookConsumerWidget {
         )
       : null;
 
-  cg.ValidMoves _getValidMoves(GameState gameState) => gameState.legalMoves.map(
-    (from, tos) => MapEntry(
-      dc.Square.fromName(from),
-      tos.map(dc.Square.fromName).toISet(),
-    ),
-  );
+  cg.ValidMoves _getValidMoves(GameState gameState) => {
+    for (final entry in gameState.legalMoves.entries)
+      dc.Square.fromName(entry.key): entry.value
+          .map(dc.Square.fromName)
+          .toSet(),
+  };
 
-  bool _isPromotionMove(dc.NormalMove move, dc.Side sideToMove) =>
-      switch (sideToMove) {
-        .white =>
-          move.from.rank == dc.Rank.seventh && move.to.rank == dc.Rank.eighth,
-        .black =>
-          move.from.rank == dc.Rank.second && move.to.rank == dc.Rank.first,
-      };
+  /// The king's square when the side to move is in check — chessground draws the
+  /// check highlight there. Null when not in check (or the fen is missing).
+  dc.Square? _getKingInCheck(GameState gameState, dc.Side sideToMove) {
+    if (!gameState.inCheck) return null;
+
+    final fen = gameState.fen;
+
+    if (fen == null) return null;
+
+    // Guard against exotic variant fens the board parser might reject — a
+    // missing check highlight is preferable to crashing the board.
+    try {
+      return dc.Board.parseFen(fen.split(' ').first).kingOf(sideToMove);
+    } catch (_) {
+      return null;
+    }
+  }
 
   Piece? _getPromotionPiece(dc.Role role, GameState gameState) =>
       gameState.ownSide == .black
@@ -110,18 +120,43 @@ class RawBoard extends HookConsumerWidget {
           _ => null,
         };
 
+  /// A pure chessground position snapshot for [gameState]. Callbacks live on the
+  /// [cg.Chessboard] widget / controller, not here (chessground 10.x).
+  cg.GameData _buildGame(GameState gameState) {
+    final sideToMove = _getSideToMove(gameState);
+
+    return cg.GameData(
+      fen: gameState.fen!,
+      playerSide: _getPlayerSide(gameState),
+      sideToMove: sideToMove,
+      validMoves: _getValidMoves(gameState),
+      lastMove: _getLastMove(gameState),
+      kingSquareInCheck: _getKingInCheck(gameState, sideToMove),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final premove = useState<dc.NormalMove?>(null);
-    final promotionMove = useState<dc.NormalMove?>(null);
+    final appearance = ref.watch(boardAppearanceProvider);
+
+    // The caller owns the controller: create it once, keep its position in sync
+    // with [_gameState], and dispose it when this board leaves the tree.
+    final controller = useMemoized(
+      () => cg.ChessboardController(game: _buildGame(_gameState)),
+      const [],
+    );
+
+    useEffect(() => controller.dispose, const []);
+
+    useEffect(() {
+      controller.updatePosition(_buildGame(_gameState));
+
+      return null;
+    }, [_gameState]);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final playerSide = _getPlayerSide(_gameState);
         final orientation = _getOrientation(_gameState);
-        final sideToMove = _getSideToMove(_gameState);
-        final lastMove = _getLastMove(_gameState);
-        final validMoves = _getValidMoves(_gameState);
         final size = min(constraints.maxHeight, constraints.maxWidth);
 
         final innerRadius = BorderRadius.circular(
@@ -144,50 +179,29 @@ class RawBoard extends HookConsumerWidget {
                 borderRadius: innerRadius,
                 child: cg.Chessboard(
                   size: size - boardBorderWidth * 2,
+                  controller: controller,
+                  orientation: orientation,
                   settings: cg.ChessboardSettings(
                     enableCoordinates: !_isPreview,
                     borderRadius: innerRadius,
+                    pieceAssets: appearance.pieceAssets,
+                    colorScheme: appearance.colorScheme,
                   ),
-                  orientation: orientation,
-                  fen: _gameState.fen!,
-                  lastMove: lastMove,
-                  game: cg.GameData(
-                    playerSide: playerSide,
-                    sideToMove: sideToMove,
-                    validMoves: validMoves,
-                    promotionMove: promotionMove.value,
-                    isCheck: _gameState.inCheck ? true : null,
-                    premovable: (
-                      premove: premove.value,
-                      onSetPremove: (move) =>
-                          premove.value = move as dc.NormalMove?,
-                    ),
-                    onMove: (move, {viaDragAndDrop}) {
-                      if (move is! dc.NormalMove) return;
-                      if (_isPromotionMove(move, sideToMove)) {
-                        promotionMove.value = move;
-                      } else {
-                        _onMove?.call(
-                          move.from.name,
-                          move.to.name,
-                          move.uci,
-                          isDrop: viaDragAndDrop,
-                        );
-                      }
-                    },
-                    onPromotionSelection: (role) {
-                      final pending = promotionMove.value;
-                      promotionMove.value = null;
-                      if (pending == null || role == null) return;
-                      final fullMove = pending.withPromotion(role);
-                      _onMove?.call(
-                        pending.from.name,
-                        pending.to.name,
-                        fullMove.uci,
-                        promotion: _getPromotionPiece(role, _gameState),
-                      );
-                    },
-                  ),
+                  onMove: (move, {viaDragAndDrop}) {
+                    if (move is! dc.NormalMove) return;
+
+                    final role = move.promotion;
+
+                    _onMove?.call(
+                      move.from.name,
+                      move.to.name,
+                      move.uci,
+                      promotion: role == null
+                          ? null
+                          : _getPromotionPiece(role, _gameState),
+                      isDrop: viaDragAndDrop,
+                    );
+                  },
                 ),
               ),
             ),

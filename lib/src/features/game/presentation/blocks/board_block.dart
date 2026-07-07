@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/evaluation_bar.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/raw_board.dart';
+import 'package:playchess2earn/src/features/settings/integration/board_appearance.dart';
 
 /// Width reserved to the left of the board for the evaluation bar (bar + gap).
 const double _evalBarReserve = 30;
@@ -158,7 +159,7 @@ class _AnalysisBoard extends ConsumerWidget {
 
 /// The yellow-framed board square — a static chessground position, optionally
 /// overlaid with [child] (e.g. a loading spinner).
-class _BoardFrame extends StatelessWidget {
+class _BoardFrame extends ConsumerWidget {
   const _BoardFrame({
     required this.size,
     required this.fen,
@@ -174,7 +175,9 @@ class _BoardFrame extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appearance = ref.watch(boardAppearanceProvider);
+
     final innerRadius = BorderRadius.circular(
       boardCornerRadius - boardBorderWidth,
     );
@@ -196,12 +199,16 @@ class _BoardFrame extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: innerRadius,
-              child: cg.Chessboard.fixed(
+              child: cg.StaticChessboard(
                 size: size - boardBorderWidth * 2,
-                settings: cg.ChessboardSettings(borderRadius: innerRadius),
                 orientation: orientation,
                 fen: fen,
                 lastMove: lastMove,
+                settings: cg.StaticChessboardSettings(
+                  borderRadius: innerRadius,
+                  colorScheme: appearance.colorScheme,
+                  pieceAssets: appearance.pieceAssets,
+                ),
               ),
             ),
           ),
