@@ -118,7 +118,16 @@
     "changePassword": "Change password",
     "sessions": "Active sessions",
     "thisDevice": "This device",
-    "revoke": "Revoke"
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke this session?",
+    "revokeBody": "This device will be signed out on its next request.",
+    "cancel": "Cancel",
+    "unknownDevice": "Unknown device",
+    "sessionsEmpty": "No other active sessions.",
+    "justNow": "now",
+    "minutesAgo": "{minutes}m ago",
+    "hoursAgo": "{hours}h ago",
+    "daysAgo": "{days}d ago"
   },
   "danger": {
     "title": "Close account",

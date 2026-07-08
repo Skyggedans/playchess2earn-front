@@ -12,12 +12,14 @@ abstract class AuthApi {
   @POST('/auth/login')
   Future<SignInResponse> signIn({
     @Body() required SignInRequest request,
+    @Header('X-Device-Name') String? deviceName,
     @CancelRequest() CancelToken? cancelToken,
   });
 
   @POST('/auth/token')
   Future<RefreshTokenResponse> refreshToken({
     @Body() required RefreshTokenRequest request,
+    @Header('X-Device-Name') String? deviceName,
     @CancelRequest() CancelToken? cancelToken,
   });
 }
