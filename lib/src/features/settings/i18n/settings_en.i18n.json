@@ -68,6 +68,10 @@
         "label": "Friend challenges",
         "desc": "Invites to play, with the stake shown. Accept from the notification."
       },
+      "friendsSocial": {
+        "label": "Friends & social",
+        "desc": "Friend requests, accepted requests and new followers."
+      },
       "tournamentStarting": {
         "label": "Tournament starting",
         "desc": "Reminder 10 minutes before a tournament you joined."

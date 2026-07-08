@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
+import 'package:playchess2earn/firebase_options.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
@@ -15,6 +18,7 @@ import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
+import 'package:playchess2earn/src/features/notifications/application/push_messaging_provider.dart';
 import 'package:playchess2earn/src/features/running_games/integration/controllers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/application/providers.dart';
@@ -25,7 +29,9 @@ import 'package:playchess2earn/src/features/user/application/providers.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Logger.root.level = Level.ALL;
+
   await initPlatformSpecifics();
+  await _initFirebase();
 
   runApp(
     ProviderScope(
@@ -72,6 +78,27 @@ void main() async {
     ),
   );
 }
+
+/// Initialise Firebase and register the background push handler. Optional infra:
+/// a misconfiguration (or a desktop platform without FCM) must not block
+/// startup, so failures are logged and swallowed.
+Future<void> _initFirebase() async {
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  } catch (error, stack) {
+    Logger('main').warning('Firebase init skipped: $error', error, stack);
+  }
+}
+
+/// Background/terminated push entry point. The OS renders the `notification`
+/// block itself, so there is nothing to do here yet — but a registered handler
+/// is required for background delivery to work.
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {}
 
 class ChessApp extends ConsumerWidget {
   const ChessApp({super.key});
@@ -145,6 +172,7 @@ class _EagerInitialization extends ConsumerWidget {
     ref.watch(dioProvider);
     ref.watch(authorizedDioProvider);
     ref.watch(notificationsControllerProvider);
+    ref.watch(pushMessagingProvider);
     ref.watch(runningGamesProvider);
 
     return _child;

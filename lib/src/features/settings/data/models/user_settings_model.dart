@@ -29,6 +29,7 @@ abstract class NotificationPrefsModel with _$NotificationPrefsModel {
   const factory NotificationPrefsModel({
     required ChannelPrefsModel yourMove,
     required ChannelPrefsModel friendChallenges,
+    required ChannelPrefsModel friendsSocial,
     required ChannelPrefsModel tournamentStarting,
     required ChannelPrefsModel pairings,
     required ChannelPrefsModel stakeSettled,

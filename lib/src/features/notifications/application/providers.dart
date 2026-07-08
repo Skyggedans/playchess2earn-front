@@ -151,6 +151,15 @@ class NotificationsController extends _$NotificationsController {
     );
   }
 
+  /// Merge a notification delivered out-of-band (an FCM push received while the
+  /// app is foregrounded) into the live bell, deduped by id so it can't double a
+  /// copy the STOMP stream also delivers.
+  void mergeIncoming(Notification notification) {
+    final current = state.value ?? List<Notification>.empty().lock;
+
+    state = AsyncData(_mergeById(current, [notification].lock));
+  }
+
   /// Apply [update] to the current list immediately, then run [action], rolling
   /// the list back if it fails. Removing or clearing a card must never replace
   /// the whole feed with a spinner or an error state — we stay in AsyncData, so

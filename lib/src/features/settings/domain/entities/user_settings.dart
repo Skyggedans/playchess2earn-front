@@ -16,6 +16,7 @@ abstract class NotificationPrefs with _$NotificationPrefs {
   const factory NotificationPrefs({
     required ChannelPrefs yourMove,
     required ChannelPrefs friendChallenges,
+    required ChannelPrefs friendsSocial,
     required ChannelPrefs tournamentStarting,
     required ChannelPrefs pairings,
     required ChannelPrefs stakeSettled,

@@ -7,6 +7,9 @@ buildscript {
 
     dependencies {
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        // Required by the `com.google.gms.google-services` plugin applied in
+        // app/build.gradle (reads google-services.json for Firebase/FCM).
+        classpath "com.google.gms:google-services:4.4.2"
     }
 }
 

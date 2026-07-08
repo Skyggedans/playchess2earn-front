@@ -52,6 +52,12 @@ class NotificationsSection extends ConsumerWidget {
                     (c) => n.copyWith(friendChallenges: c),
                   ),
                   (
+                    t.types.friendsSocial.label,
+                    t.types.friendsSocial.desc,
+                    n.friendsSocial,
+                    (c) => n.copyWith(friendsSocial: c),
+                  ),
+                  (
                     t.types.tournamentStarting.label,
                     t.types.tournamentStarting.desc,
                     n.tournamentStarting,
