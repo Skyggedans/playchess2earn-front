@@ -21,12 +21,13 @@ const _friendConverters = [
   ),
 ];
 
-FriendPresence friendModelPresenceToFriendPresence(FriendModelPresence source) =>
-    switch (source) {
-      .ONLINE => .online,
-      .PLAYING => .playing,
-      .OFFLINE => .offline,
-    };
+FriendPresence friendModelPresenceToFriendPresence(
+  FriendModelPresence source,
+) => switch (source) {
+  .ONLINE => .online,
+  .PLAYING => .playing,
+  .OFFLINE => .offline,
+};
 
 Friend friendModelToEntity(FriendModel source) =>
     FriendMapper().convert<FriendModel, Friend>(source);

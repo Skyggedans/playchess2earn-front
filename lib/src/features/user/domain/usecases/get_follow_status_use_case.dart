@@ -5,5 +5,6 @@ class GetFollowStatusUseCase {
 
   final FollowRepository _repository;
 
-  Future<bool> call({required int userId}) => _repository.status(userId: userId);
+  Future<bool> call({required int userId}) =>
+      _repository.status(userId: userId);
 }

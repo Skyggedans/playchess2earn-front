@@ -5,5 +5,6 @@ class FollowUseCase {
 
   final FollowRepository _repository;
 
-  Future<void> call({required int userId}) => _repository.follow(userId: userId);
+  Future<void> call({required int userId}) =>
+      _repository.follow(userId: userId);
 }

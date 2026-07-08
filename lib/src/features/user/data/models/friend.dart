@@ -41,7 +41,12 @@ abstract class FriendRequestModel with _$FriendRequestModel {
 }
 
 /// Wire relation value — mirrors the backend `FriendRelation`.
-enum FriendStatusModelRelation { NONE, OUTGOING_PENDING, INCOMING_PENDING, FRIENDS }
+enum FriendStatusModelRelation {
+  NONE,
+  OUTGOING_PENDING,
+  INCOMING_PENDING,
+  FRIENDS,
+}
 
 /// Wire model for the viewer's relationship to a user — mirrors `FriendStatusDto`.
 @Freezed(copyWith: false, equal: false)

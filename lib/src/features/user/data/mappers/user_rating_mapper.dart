@@ -35,7 +35,6 @@ UserRating userRatingModelToEntity(UserRatingModel source) =>
 
 RatingHistoryPoint ratingHistoryPointModelToEntity(
   RatingHistoryPointModel source,
-) =>
-    UserRatingMapper().convert<RatingHistoryPointModel, RatingHistoryPoint>(
-      source,
-    );
+) => UserRatingMapper().convert<RatingHistoryPointModel, RatingHistoryPoint>(
+  source,
+);
