@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/settings/integration/board_appearance.dart';
+import 'package:playchess2earn/src/features/settings/integration/board_preferences.dart';
 
 /// Outer radius of the board frame. The board is inset by [boardBorderWidth]
 /// on every side so it still fits exactly within its allotted square.
@@ -135,9 +136,74 @@ class RawBoard extends HookConsumerWidget {
     );
   }
 
+  /// Whether [move] is a pawn reaching the last rank in the current position —
+  /// a promotion premove that still needs a piece chosen.
+  bool _isPromotionPremove(dc.NormalMove move) {
+    final fen = _gameState.fen;
+
+    if (fen == null) return false;
+
+    // Guard against a fen the parser rejects — better to send no premove than
+    // to crash the board.
+    try {
+      final board = dc.Board.parseFen(fen.split(' ').first);
+
+      final rank = move.to.rank;
+
+      return board.roleAt(move.from) == .pawn &&
+          (rank == dc.Rank.first || rank == dc.Rank.eighth);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Executes a pending premove once the opponent's move makes it our turn.
+  ///
+  /// chessground registers the premove on the controller but leaves execution
+  /// to the parent (chessground 10.x). We validate it against the fresh legal
+  /// moves, discard it if it is no longer playable, and otherwise route it
+  /// through [_onMove] — the same path a normal move takes. A promotion premove
+  /// left unresolved (auto-queen off) reopens the promotion picker instead.
+  void _tryPlayPremove(cg.ChessboardController controller) {
+    final onMove = _onMove;
+
+    if (onMove == null) return;
+
+    final premove = controller.premove;
+
+    if (premove is! dc.NormalMove) return;
+
+    // The premove fires only once it is our turn; an interim update (e.g. a
+    // spectator-count change) must leave it pending.
+    if (_gameState.currentSide != _gameState.ownSide) return;
+
+    controller.premove = null;
+
+    final legalTargets = _getValidMoves(_gameState)[premove.from];
+
+    if (legalTargets == null || !legalTargets.contains(premove.to)) return;
+
+    if (premove.promotion == null && _isPromotionPremove(premove)) {
+      controller.pendingPromotion = premove;
+
+      return;
+    }
+
+    final role = premove.promotion;
+
+    onMove(
+      premove.from.name,
+      premove.to.name,
+      premove.uci,
+      promotion: role == null ? null : _getPromotionPiece(role, _gameState),
+      isDrop: false,
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(boardAppearanceProvider);
+    final prefs = ref.watch(boardPreferencesProvider);
 
     // The caller owns the controller: create it once, keep its position in sync
     // with [_gameState], and dispose it when this board leaves the tree.
@@ -150,6 +216,7 @@ class RawBoard extends HookConsumerWidget {
 
     useEffect(() {
       controller.updatePosition(_buildGame(_gameState));
+      _tryPlayPremove(controller);
 
       return null;
     }, [_gameState]);
@@ -186,6 +253,9 @@ class RawBoard extends HookConsumerWidget {
                     borderRadius: innerRadius,
                     pieceAssets: appearance.pieceAssets,
                     colorScheme: appearance.colorScheme,
+                    enablePremoves: prefs.premove,
+                    autoQueenPromotion: prefs.autoQueen,
+                    autoQueenPromotionOnPremove: prefs.autoQueen,
                   ),
                   onMove: (move, {viaDragAndDrop}) {
                     if (move is! dc.NormalMove) return;
