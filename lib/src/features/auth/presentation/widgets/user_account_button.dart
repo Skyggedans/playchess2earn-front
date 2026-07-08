@@ -86,6 +86,11 @@ class _UserMenuCard extends ConsumerWidget {
             onTap: () async {
               close();
               await ref.read(authControllerProvider.notifier).signOut();
+
+              // Leave any private page for home on a deliberate sign-out — the
+              // router guard would bounce us anyway, but going home directly
+              // avoids the "please sign in" prompt meant for forced logouts.
+              router.go(const HomeRoute().location);
             },
           ),
         ],

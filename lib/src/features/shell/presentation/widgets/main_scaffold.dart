@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
+import 'package:playchess2earn/src/features/auth/integration/prompts.dart';
 import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/balance_pill.dart';
@@ -27,6 +29,19 @@ class MainScaffold extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A signed-out user bounced off a protected route: open the sign-in dialog
+    // over home. Watched (not listened) so it fires whether the flag was raised
+    // before or after this build; pushed in the post-frame so navigation runs
+    // after the frame settles, and consumed so it opens only once.
+    if (ref.watch(signInPromptProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted || !ref.read(signInPromptProvider)) return;
+
+        ref.read(signInPromptProvider.notifier).consume();
+        const SignInRoute().push<void>(context);
+      });
+    }
+
     final router = ref.watch(routerProvider);
     final currentLocation = router.routerDelegate.currentConfiguration.uri.path;
     final authUser = ref.watch(currentUserProvider);
