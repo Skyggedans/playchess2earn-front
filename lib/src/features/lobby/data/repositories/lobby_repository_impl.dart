@@ -1,8 +1,5 @@
-import 'dart:async';
-
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/integration/game_adapter.dart';
-import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
@@ -11,17 +8,9 @@ import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repo
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 
 class LobbyRepositoryImpl implements LobbyRepository {
-  LobbyRepositoryImpl({
-    required this._remoteDataSource,
-    required this._updatesDataSource,
-    required this._filteredUpdatesDataSource,
-  });
+  LobbyRepositoryImpl({required this._remoteDataSource});
 
   final LobbyRemoteDataSource _remoteDataSource;
-  final LobbyRealtimeDataSource _updatesDataSource;
-
-  final LobbyRealtimeDataSource Function(String topic)
-  _filteredUpdatesDataSource;
 
   @override
   Future<Game> acceptGame(String id) async {
@@ -91,17 +80,5 @@ class LobbyRepositoryImpl implements LobbyRepository {
       pageSize: -1,
       sorting: .awaiting,
     );
-  }
-
-  @override
-  Stream<Game> watchFilteredUpdates(String topic) {
-    return _filteredUpdatesDataSource(
-      topic,
-    ).watchUpdates().map(decodeRealtimeGame);
-  }
-
-  @override
-  Stream<Game> watchUpdates() {
-    return _updatesDataSource.watchUpdates().map(decodeRealtimeGame);
   }
 }

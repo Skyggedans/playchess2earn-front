@@ -5,9 +5,11 @@ import 'package:playchess2earn/src/features/lobby/data/api/lobby_api.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/repositories/lobby_repository_impl.dart';
+import 'package:playchess2earn/src/features/lobby/data/repositories/lobby_updates_repository_impl.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
+import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_updates_repository.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/accept_lobby_game_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/cancel_lobby_game_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/create_lobby_game_use_case.dart';
@@ -22,7 +24,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
 
-const _pageSize = 16;
+const pageSize = 16;
 
 @Riverpod(keepAlive: true)
 class LobbySortingSelection extends _$LobbySortingSelection {
@@ -34,25 +36,42 @@ class LobbySortingSelection extends _$LobbySortingSelection {
   }
 }
 
+/// Owns the REST [CancelToken] and depends only on the (stable) authorized Dio —
+/// deliberately NOT on the STOMP channel. A websocket reconnect must not tear
+/// this down, otherwise its `onDispose` would cancel the in-flight lobby GET
+/// (surfacing as a spurious "request cancelled" + retry). It is disposed — and
+/// so cancels pending reads — only when the lobby REST consumers are all gone,
+/// i.e. when the user actually leaves the lobby.
 @riverpod
-LobbyRepository lobbyRepository(Ref ref) {
+LobbyRemoteDataSource lobbyRemoteDataSource(Ref ref) {
   final cancelToken = CancelToken();
 
   ref.onDispose(cancelToken.cancel);
 
-  return LobbyRepositoryImpl(
-    remoteDataSource: LobbyRemoteDataSource(
-      LobbyApi(ref.read(authorizedDioProvider), baseUrl: AppConfig.baseurl),
-      cancelToken: cancelToken,
-    ),
-    updatesDataSource: LobbyRealtimeDataSource(
-      ref.watch(authorizedStompChannelProvider('/topic/lobby')),
-    ),
-    filteredUpdatesDataSource: (topic) => LobbyRealtimeDataSource(
-      ref.watch(authorizedStompChannelProvider(topic)),
-    ),
+  return LobbyRemoteDataSource(
+    LobbyApi(ref.read(authorizedDioProvider), baseUrl: AppConfig.baseurl),
+    cancelToken: cancelToken,
   );
 }
+
+@riverpod
+LobbyRepository lobbyRepository(Ref ref) => LobbyRepositoryImpl(
+  remoteDataSource: ref.watch(lobbyRemoteDataSourceProvider),
+);
+
+/// Realtime half: watches the STOMP channels, so it rebuilds on reconnect and
+/// its consumers re-subscribe to the fresh channel. Kept apart from
+/// [lobbyRepositoryProvider] so that churn stays on the realtime path only.
+@riverpod
+LobbyUpdatesRepository lobbyUpdatesRepository(Ref ref) =>
+    LobbyUpdatesRepositoryImpl(
+      updatesDataSource: LobbyRealtimeDataSource(
+        ref.watch(authorizedStompChannelProvider('/topic/lobby')),
+      ),
+      filteredUpdatesDataSource: (topic) => LobbyRealtimeDataSource(
+        ref.watch(authorizedStompChannelProvider(topic)),
+      ),
+    );
 
 @riverpod
 MergeLobbyUpdateUseCase mergeLobbyUpdateUseCase(Ref ref) =>
@@ -80,12 +99,14 @@ GetLobbyGamesUseCase getLobbyGamesUseCase(Ref ref) =>
 
 @riverpod
 WatchLobbyUpdatesUseCase watchLobbyUpdatesUseCase(Ref ref) =>
-    WatchLobbyUpdatesUseCase(repository: ref.watch(lobbyRepositoryProvider));
+    WatchLobbyUpdatesUseCase(
+      repository: ref.watch(lobbyUpdatesRepositoryProvider),
+    );
 
 @riverpod
 WatchFilteredLobbyUpdatesUseCase watchFilteredLobbyUpdatesUseCase(Ref ref) =>
     WatchFilteredLobbyUpdatesUseCase(
-      repository: ref.watch(lobbyRepositoryProvider),
+      repository: ref.watch(lobbyUpdatesRepositoryProvider),
     );
 
 @riverpod
@@ -178,7 +199,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: 0,
-            pageSize: _pageSize,
+            pageSize: pageSize,
             sorting: previousState.page.sorting,
           ),
     );
@@ -198,7 +219,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: previousState.page.totalPages - 1,
-            pageSize: _pageSize,
+            pageSize: pageSize,
             sorting: previousState.page.sorting,
           ),
     );
@@ -218,7 +239,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: previousState.page.number + 1,
-            pageSize: _pageSize,
+            pageSize: pageSize,
             sorting: previousState.page.sorting,
           ),
     );
@@ -238,7 +259,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: previousState.page.number - 1,
-            pageSize: _pageSize,
+            pageSize: pageSize,
             sorting: previousState.page.sorting,
           ),
     );
@@ -256,7 +277,7 @@ class LobbyController extends _$LobbyController {
           .call(
             status: .waiting,
             pageNumber: previousState.page.number,
-            pageSize: _pageSize,
+            pageSize: pageSize,
             sorting: sorting,
           ),
     );
@@ -272,7 +293,7 @@ class LobbyController extends _$LobbyController {
         .call(
           status: .waiting,
           pageNumber: 0,
-          pageSize: _pageSize,
+          pageSize: pageSize,
           sorting: sorting,
         );
   }
@@ -296,7 +317,7 @@ Stream<Lobby> lobby(Ref ref) async* {
     final merged = mergeUpdate(
       previous: previousState,
       update: update,
-      pageSize: _pageSize,
+      pageSize: pageSize,
     );
 
     if (merged == null) continue;

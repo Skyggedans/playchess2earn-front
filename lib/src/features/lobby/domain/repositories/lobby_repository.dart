@@ -25,8 +25,4 @@ abstract interface class LobbyRepository {
   });
 
   Future<Lobby> getMyGames({LobbyStatus? status});
-
-  Stream<Game> watchFilteredUpdates(String topic);
-
-  Stream<Game> watchUpdates();
 }

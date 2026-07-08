@@ -4,12 +4,13 @@ import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart'
     show GameModel, GameModelStatus;
 
-/// [_cancelToken] is bound only to reads. The lobby repository disposes its
-/// token when the provider is torn down, and the provider rebuilds whenever the
-/// shared STOMP channel it watches re-settles (e.g. after a game page churns the
-/// websocket). Binding a write to that token means a mid-flight create/accept/
-/// cancel gets aborted by an unrelated reconnect. Writes are intentional and
-/// must complete regardless of navigation/provider churn; only GETs cancel.
+/// [_cancelToken] is bound only to reads. Its owner,
+/// `lobbyRemoteDataSourceProvider`, is deliberately decoupled from the STOMP
+/// channel — it does not rebuild on a websocket reconnect — and cancels the
+/// token only when the lobby's REST consumers are all gone (the user leaves the
+/// lobby). Writes (create/accept/cancel) still skip the token on purpose: they
+/// are intentional and must complete regardless of navigation/provider churn;
+/// only GETs cancel.
 class LobbyRemoteDataSource {
   LobbyRemoteDataSource(this._lobbyApi, {this._cancelToken});
 
