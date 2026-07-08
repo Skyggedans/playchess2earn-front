@@ -16,11 +16,18 @@ class FollowHeartButton extends HookConsumerWidget {
     super.key,
     required this.userId,
     required this.isInitiallyFollowing,
+    this.isRowHovered = true,
     this.size = 16,
   });
 
   final int userId;
   final bool isInitiallyFollowing;
+
+  /// Whether the enclosing row is hovered. Mirrors the design's `.ac-icon`
+  /// reveal: while not following, the heart stays hidden until the row is
+  /// hovered; a followed player's heart is always visible. Defaults to true
+  /// (always visible) for hosts without row hover.
+  final bool isRowHovered;
   final double size;
 
   @override
@@ -54,29 +61,38 @@ class FollowHeartButton extends HookConsumerWidget {
         ? (Palette.navy4, Palette.lineStrong)
         : (Palette.navy1, Palette.line);
 
-    return Tooltip(
-      message: isFollowing ? actions.unfollow : actions.follow,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => isHovered.value = true,
-        onExit: (_) => isHovered.value = false,
-        child: GestureDetector(
-          onTap: toggle,
-          child: Container(
-            width: 34,
-            height: 34,
-            alignment: .center,
-            decoration: BoxDecoration(
-              color: background,
-              borderRadius: AppRadii.brSm,
-              border: Border.all(color: border),
-            ),
-            child: Icon(
-              isFollowing ? Icons.favorite : Icons.favorite_border,
-              size: size,
-              color: isFollowing || isHovered.value
-                  ? Palette.heartPink
-                  : Palette.inkDim,
+    final isShown = isFollowing || isRowHovered;
+
+    return IgnorePointer(
+      ignoring: !isShown,
+      child: AnimatedOpacity(
+        opacity: isShown ? 1 : 0,
+        duration: const Duration(milliseconds: 140),
+        child: Tooltip(
+          message: isFollowing ? actions.unfollow : actions.follow,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => isHovered.value = true,
+            onExit: (_) => isHovered.value = false,
+            child: GestureDetector(
+              onTap: toggle,
+              child: Container(
+                width: 34,
+                height: 34,
+                alignment: .center,
+                decoration: BoxDecoration(
+                  color: background,
+                  borderRadius: AppRadii.brSm,
+                  border: Border.all(color: border),
+                ),
+                child: Icon(
+                  isFollowing ? Icons.favorite : Icons.favorite_border,
+                  size: size,
+                  color: isFollowing || isHovered.value
+                      ? Palette.heartPink
+                      : Palette.inkDim,
+                ),
+              ),
             ),
           ),
         ),
