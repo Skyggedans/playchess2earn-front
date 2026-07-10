@@ -1,6 +1,5 @@
 {
   "title": "Settings",
-  "backToProfile": "← Back to profile",
   "autosaveHint": "changes are saved automatically",
   "savedToast": "Saved",
   "loadFailed": "Can't load settings",

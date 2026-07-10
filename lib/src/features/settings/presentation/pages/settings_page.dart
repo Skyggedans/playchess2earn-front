@@ -134,8 +134,9 @@ class SettingsPage extends HookConsumerWidget {
   }
 }
 
-/// The page hero: the title plus the back-link / autosave sub-line
-/// (mockup `.st-hero`).
+/// The page hero: the title plus the autosave sub-line (mockup `.st-hero`).
+/// No back-link — back navigation is the browser's Back button on web and the
+/// shell AppBar's arrow on mobile/desktop.
 class _Hero extends StatelessWidget {
   const _Hero();
 
@@ -151,26 +152,9 @@ class _Hero extends StatelessWidget {
         children: [
           Text(t.title, style: AppText.display.copyWith(fontSize: 34)),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              GestureDetector(
-                onTap: () => context.go('/@me'),
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: Text(
-                    t.backToProfile,
-                    style: AppText.bodyStrong.copyWith(color: Palette.yellow),
-                  ),
-                ),
-              ),
-              Text('·', style: AppText.body.copyWith(color: Palette.inkFaint)),
-              Text(
-                t.autosaveHint,
-                style: AppText.body.copyWith(color: Palette.inkDim),
-              ),
-            ],
+          Text(
+            t.autosaveHint,
+            style: AppText.body.copyWith(color: Palette.inkDim),
           ),
         ],
       ),

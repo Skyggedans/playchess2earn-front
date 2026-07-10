@@ -53,7 +53,7 @@ class NotFoundPage extends StatelessWidget {
                   spacing: 8,
                   children: [
                     const Icon(Icons.home_outlined, size: 18),
-                    Text(l10n.backHome),
+                    Text(l10n.home),
                   ],
                 ),
               ),
