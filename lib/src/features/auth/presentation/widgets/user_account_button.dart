@@ -1,5 +1,6 @@
 import 'package:flexible_dropdown/flexible_dropdown.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
@@ -21,27 +22,48 @@ class UserAccountButton extends ConsumerWidget {
               animationType: .scaleY,
               animationAlignment: Alignment.topRight,
               barrierShape: .headerTrans,
+              borderRadius: BorderRadius.circular(12),
               duration: const Duration(milliseconds: 200),
               overlayChild: const _UserMenuCard(),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
-                child: Row(
-                  mainAxisSize: .min,
-                  spacing: 8,
-                  children: [
-                    TileAvatar(name: authUser.nickname, size: 32),
-                    Text(authUser.nickname, style: AppText.bodyBold),
-                    const Icon(
-                      Icons.arrow_drop_down,
-                      size: 16,
-                      color: Palette.inkDim,
-                    ),
-                  ],
-                ),
-              ),
+              child: _AccountButton(nickname: authUser.nickname),
             )
           : _SignInButton(),
       orElse: () => _SignInButton(),
+    );
+  }
+}
+
+/// The signed-in trigger — avatar + nickname + caret. Matches the mockup's
+/// `.avatar-btn`: a rounded navy fill (`--bg-3`) fades in while hovered.
+class _AccountButton extends HookWidget {
+  const _AccountButton({required this._nickname});
+
+  final String _nickname;
+
+  @override
+  Widget build(BuildContext context) {
+    final isHovered = useState(false);
+
+    return MouseRegion(
+      onEnter: (_) => isHovered.value = true,
+      onExit: (_) => isHovered.value = false,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+        decoration: BoxDecoration(
+          color: isHovered.value ? Palette.navy3 : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: .min,
+          spacing: 8,
+          children: [
+            TileAvatar(name: _nickname, size: 32),
+            Text(_nickname, style: AppText.bodyBold),
+            const Icon(Icons.arrow_drop_down, size: 16, color: Palette.inkDim),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -55,6 +77,7 @@ class _UserMenuCard extends ConsumerWidget {
     final location = router.routerDelegate.currentConfiguration.uri.path;
     final menu = context.t.auth.userMenu;
     final profileLocation = const MyProfileRoute().location;
+    final settingsLocation = const SettingsRoute().location;
 
     void close() => Navigator.of(context).pop();
 
@@ -74,7 +97,15 @@ class _UserMenuCard extends ConsumerWidget {
             },
           ),
           _MenuRow(icon: Icons.mail, label: menu.inbox, onTap: close),
-          _MenuRow(icon: Icons.settings, label: menu.preferences, onTap: close),
+          _MenuRow(
+            icon: Icons.settings,
+            label: menu.settings,
+            active: location == settingsLocation,
+            onTap: () {
+              close();
+              router.go(settingsLocation);
+            },
+          ),
           Container(
             height: 1,
             margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),

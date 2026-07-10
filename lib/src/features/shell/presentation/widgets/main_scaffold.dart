@@ -82,7 +82,9 @@ class MainScaffold extends ConsumerWidget {
             ],
           ),
         ),
-        toolbarHeight: 40,
+        // Taller than the default toolbar for more breathing room around the
+        // nav / avatar, but short of the mockup's full 72px header.
+        toolbarHeight: 56,
         actions: [
           if (isLoggedIn) ...[
             const BalancePill(),
@@ -164,7 +166,7 @@ class _MainDrawer extends ConsumerWidget {
           crossAxisAlignment: .stretch,
           children: [
             const SizedBox(
-              height: 40,
+              height: 56,
               child: Row(
                 children: [
                   SizedBox(width: _logoLeadingInset),

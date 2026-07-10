@@ -31,8 +31,8 @@
   },
   "userMenu": {
     "inbox": "Inbox",
-    "preferences": "Preferences",
     "profile": "Profile",
+    "settings": "Settings",
     "signOut": "Sign out"
   }
 }
