@@ -47,10 +47,32 @@ class RootShellRouteData extends ShellRouteData {
 
   static final GlobalKey<NavigatorState> $navigatorKey = shellNavigatorKey;
 
+  /// The auth flow renders full-bleed (its own [AuthScaffold], no app bar), so
+  /// the shell hands these routes the bare navigator instead of wrapping them in
+  /// [MainScaffold]. They stay registered as shell children only to win the
+  /// match against the catch-all `/:id` game route.
+  static bool _isFullBleed(String location) =>
+      location == '/signin' ||
+      location == '/signup' ||
+      location == '/forgot-password' ||
+      location.startsWith('/reset-password/') ||
+      location.startsWith('/emailconfirm/');
+
+  /// Wraps the shell [navigator]. Full-bleed routes skip [MainScaffold], but
+  /// still get a transparent [Material] ancestor: during a home→auth transition
+  /// the outgoing page (with its create-game inputs) animates inside this bare
+  /// navigator, and a `TextField` with no ancestor `Material` throws "No Material
+  /// widget found". The transparent wrapper adds no visual — the auth pages
+  /// bring their own [Scaffold].
+  @visibleForTesting
+  static Widget wrapShellChild(String location, Widget navigator) =>
+      _isFullBleed(location)
+      ? Material(type: MaterialType.transparency, child: navigator)
+      : MainScaffold(child: navigator);
+
   @override
-  Widget builder(BuildContext context, GoRouterState state, Widget navigator) {
-    return MainScaffold(child: navigator);
-  }
+  Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
+      wrapShellChild(state.uri.path, navigator);
 }
 
 class HomeRoute extends GoRouteData with $HomeRoute {
