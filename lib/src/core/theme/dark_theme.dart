@@ -123,36 +123,42 @@ final darkTheme = ThemeData(
     ),
   ),
   iconTheme: IconThemeData(color: _primarySwatch, size: 18),
+  // Navy-filled inputs. fillColor stays navy in every state — transparent
+  // hover/focus overlays avoid the pale-cream flash the yellow primary swatch
+  // paints otherwise. Geometry (padding / min-height / border radius) is left at
+  // the prior values so compact and custom fields (e.g. the create-game stake
+  // input inside an IntrinsicHeight) keep their size.
   inputDecorationTheme: InputDecorationTheme(
     contentPadding: const EdgeInsets.all(10),
     constraints: const BoxConstraints(minHeight: 30),
+    filled: true,
+    isDense: true,
+    fillColor: Palette.navy0.withValues(alpha: .55),
+    hoverColor: Colors.transparent,
+    focusColor: Colors.transparent,
+    hintStyle: const TextStyle(
+      color: Palette.inkFaint,
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+    ),
+    prefixIconColor: Palette.inkFaint,
+    suffixIconColor: Palette.inkFaint,
+    enabledBorder: const OutlineInputBorder(
+      borderSide: BorderSide(color: Palette.line),
+    ),
+    focusedBorder: const OutlineInputBorder(
+      borderSide: BorderSide(color: Palette.lineStrong, width: 1.4),
+    ),
     errorBorder: const OutlineInputBorder(
       borderSide: BorderSide(color: _errorColor, width: 1),
     ),
     focusedErrorBorder: const OutlineInputBorder(
       borderSide: BorderSide(color: _errorColor, width: 1),
     ),
-    fillColor: _primarySwatch.shade700,
-    filled: true,
-    focusColor: _primarySwatch.shade900,
-    hintStyle: TextStyle(
-      color: _backgroundSwatch.shade500.withAlpha(50),
-      fontSize: 14,
-      fontWeight: FontWeight.w400,
-    ),
-    hoverColor: _primarySwatch.shade900,
-    isDense: true,
-    prefixIconColor: _backgroundColor,
-    suffixIconColor: _backgroundColor,
-    enabledBorder: const OutlineInputBorder(borderSide: BorderSide.none),
     errorStyle: const TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w400,
       height: 0.8,
-    ),
-    outlineBorder: BorderSide(color: _primarySwatch.shade100, width: 1),
-    focusedBorder: OutlineInputBorder(
-      borderSide: BorderSide(color: _primarySwatch.shade900, width: 1),
     ),
   ),
   listTileTheme: const ListTileThemeData(
@@ -224,8 +230,9 @@ final darkTheme = ThemeData(
     ),
   ),
   textSelectionTheme: TextSelectionThemeData(
-    cursorColor: _backgroundSwatch,
-    selectionColor: _primarySwatch.shade900,
+    cursorColor: Palette.yellow,
+    selectionHandleColor: Palette.yellow,
+    selectionColor: Palette.yellow.withValues(alpha: .28),
   ),
   textTheme: TextTheme(
     headlineLarge: TextStyle(

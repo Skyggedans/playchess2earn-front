@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/theme/rounded_input_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
@@ -107,20 +105,21 @@ class ChatInput extends HookConsumerWidget {
           spacing: 8,
           children: [
             Expanded(
-              child: RoundedInputTheme(
-                child: TextFormField(
-                  controller: controller,
-                  cursorColor: context.colorSchemePrimary,
-                  decoration: InputDecoration(
-                    hintText: context.t.chat.chatInput.startTyping,
-                  ),
-                  keyboardType: .multiline,
-                  maxLines: null,
-                  textInputAction: .send,
-                  onChanged: (text) =>
-                      mentionQuery.value = ChatMentions.trailingQuery(text),
-                  onFieldSubmitted: (_) => send(),
+              // Fill / border / hover / cursor come from the global
+              // inputDecorationTheme; only the light text color needs setting,
+              // since the global textTheme is dark.
+              child: TextFormField(
+                controller: controller,
+                style: AppText.body.copyWith(fontSize: 15, color: Palette.ink),
+                decoration: InputDecoration(
+                  hintText: context.t.chat.chatInput.startTyping,
                 ),
+                keyboardType: .multiline,
+                maxLines: null,
+                textInputAction: .send,
+                onChanged: (text) =>
+                    mentionQuery.value = ChatMentions.trailingQuery(text),
+                onFieldSubmitted: (_) => send(),
               ),
             ),
             _SendButton(onPressed: send),
