@@ -26,7 +26,6 @@ SignInWithPasswordUseCase signInWithPasswordUseCase(Ref ref) {
   return SignInWithPasswordUseCase(
     signInRepository: ref.read(signInRepositoryProvider),
     tokenRepository: ref.read(tokenRepositoryProvider),
-    userRepository: ref.read(userRepositoryProvider),
   );
 }
 
@@ -35,7 +34,6 @@ SignInWithGoogleUseCase signInWithGoogleUseCase(Ref ref) {
   return SignInWithGoogleUseCase(
     googleSignInRepository: ref.read(googleSignInRepositoryProvider),
     tokenRepository: ref.read(tokenRepositoryProvider),
-    userRepository: ref.read(userRepositoryProvider),
   );
 }
 
