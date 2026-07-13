@@ -72,7 +72,10 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
     if (frame.body != null && frame.body!.isNotEmpty) {
       final body = jsonDecode(frame.body!);
 
-      if (body case {'code': final String code, 'message': final String message}) {
+      if (body case {
+        'code': final String code,
+        'message': final String message,
+      }) {
         final stompErrorCode = StompErrorCode.fromCode(code);
 
         _rxController.sink.addError(StompException(stompErrorCode, message));
@@ -223,14 +226,28 @@ class ChanneledStompClient {
         )
         .forEach(_subscribeChannel);
 
-    _connectionController.add(true);
+    _emitConnectionState(true);
   }
 
   void _onDisconnect(StompFrame frame) {
     _log.info('STOMP disconnected: $frame');
     _subscribedChannels.clear();
-    _connectionController.add(false);
+
+    _emitConnectionState(false);
   }
+
+  // dispose() calls deactivate() then closes the controller, but the STOMP
+  // (dis)connect it triggers fires asynchronously (on a later receipt frame) —
+  // by then the controller is closed, so guard against "add after close".
+  void _emitConnectionState(bool connected) {
+    if (!_connectionController.isClosed) _connectionController.add(connected);
+  }
+
+  /// Test-only seam: emits a connection-state change exactly as the STOMP
+  /// (dis)connect callbacks do, to exercise the post-dispose guard above without
+  /// a live STOMP transport.
+  void debugEmitConnectionState(bool connected) =>
+      _emitConnectionState(connected);
 
   void _onStompError(StompFrame frame) {
     _log.info('STOMP error: $frame');
