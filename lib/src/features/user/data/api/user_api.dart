@@ -28,8 +28,14 @@ abstract class UserApi {
   });
 
   @GET('/user/confirm')
-  Future<UserModel> confirmEmail({
+  Future<void> confirmEmail({
     @Query('token') required String token,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/user/confirm/resend')
+  Future<void> resendConfirmation({
+    @Query('email') required String email,
     @CancelRequest() CancelToken? cancelToken,
   });
 
@@ -53,6 +59,7 @@ abstract class UserApi {
 
   @POST('/user/password/change')
   Future<void> changePassword({
+    @Query('token') required String token,
     @Body() required ChangePasswordRequest request,
     @CancelRequest() CancelToken? cancelToken,
   });

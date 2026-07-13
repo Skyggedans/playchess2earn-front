@@ -13,6 +13,8 @@ abstract interface class UserRepository {
 
   Future<void> confirmEmail({required String token});
 
+  Future<void> resendConfirmation(String email);
+
   Future<void> update({
     required String nickname,
     String? country,
@@ -25,5 +27,8 @@ abstract interface class UserRepository {
 
   Future<void> resetPassword(String email);
 
-  Future<void> changePassword(String password);
+  Future<void> changePassword({
+    required String token,
+    required String password,
+  });
 }

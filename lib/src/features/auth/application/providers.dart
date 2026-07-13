@@ -1,8 +1,11 @@
 import 'package:playchess2earn/src/features/auth/data/datasources/google_signin_datasource.dart';
 import 'package:playchess2earn/src/features/auth/data/repositories/google_signin_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/google_signin_repository.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/change_password_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/confirm_email_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/get_current_user_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/request_password_reset_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/resend_confirmation_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_password_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_up_with_password_use_case.dart';
@@ -56,6 +59,27 @@ ConfirmEmailUseCase confirmEmailUseCase(Ref ref) {
   return ConfirmEmailUseCase(userRepository: ref.read(userRepositoryProvider));
 }
 
+@riverpod
+RequestPasswordResetUseCase requestPasswordResetUseCase(Ref ref) {
+  return RequestPasswordResetUseCase(
+    userRepository: ref.read(userRepositoryProvider),
+  );
+}
+
+@riverpod
+ChangePasswordUseCase changePasswordUseCase(Ref ref) {
+  return ChangePasswordUseCase(
+    userRepository: ref.read(userRepositoryProvider),
+  );
+}
+
+@riverpod
+ResendConfirmationUseCase resendConfirmationUseCase(Ref ref) {
+  return ResendConfirmationUseCase(
+    userRepository: ref.read(userRepositoryProvider),
+  );
+}
+
 @Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
   Future<AsyncValue<void>> signUp(
@@ -67,6 +91,41 @@ class AuthController extends _$AuthController {
       () => ref
           .read(signUpWithPasswordUseCaseProvider)
           .call(userName, email, password),
+    );
+  }
+
+  /// Requests a password-reset email. Kept off the global [state] for the same
+  /// reason as [signInWithPassword]: this is a standalone operation, not a
+  /// session change.
+  Future<AsyncValue<void>> requestPasswordReset(String email) async {
+    return AsyncValue.guard(
+      () => ref.read(requestPasswordResetUseCaseProvider).call(email),
+    );
+  }
+
+  Future<AsyncValue<void>> changePassword(String token, String password) async {
+    return AsyncValue.guard(
+      () => ref
+          .read(changePasswordUseCaseProvider)
+          .call(token: token, password: password),
+    );
+  }
+
+  /// Confirms the account behind an e-mail verification [token]. Kept off the
+  /// global [state] (like the other standalone auth operations): the caller —
+  /// the `/emailconfirm/:token` landing — reads the returned [AsyncValue] to
+  /// drive its verifying/verified/expired states.
+  Future<AsyncValue<void>> confirmEmail(String token) async {
+    return AsyncValue.guard(
+      () => ref.read(confirmEmailUseCaseProvider).call(token: token),
+    );
+  }
+
+  /// Re-sends the account confirmation e-mail to [email] (the post-signup gate's
+  /// "Resend email" control).
+  Future<AsyncValue<void>> resendConfirmation(String email) async {
+    return AsyncValue.guard(
+      () => ref.read(resendConfirmationUseCaseProvider).call(email),
     );
   }
 

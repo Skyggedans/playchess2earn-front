@@ -45,6 +45,11 @@ class UserRepositoryImpl implements UserRepository {
   }
 
   @override
+  Future<void> resendConfirmation(String email) async {
+    await _remoteDataSource.resendConfirmation(email: email);
+  }
+
+  @override
   Future<void> update({
     required String nickname,
     String? country,
@@ -72,7 +77,10 @@ class UserRepositoryImpl implements UserRepository {
   }
 
   @override
-  Future<void> changePassword(String password) async {
-    await _remoteDataSource.changePassword(password: password);
+  Future<void> changePassword({
+    required String token,
+    required String password,
+  }) async {
+    await _remoteDataSource.changePassword(token: token, password: password);
   }
 }

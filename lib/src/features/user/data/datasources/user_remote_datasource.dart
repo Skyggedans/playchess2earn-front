@@ -35,6 +35,10 @@ class UserRemoteDataSource {
     return _userApi.confirmEmail(token: token, cancelToken: _cancelToken);
   }
 
+  Future<void> resendConfirmation({required String email}) {
+    return _userApi.resendConfirmation(email: email, cancelToken: _cancelToken);
+  }
+
   Future<void> update({
     required String nickname,
     String? country,
@@ -62,8 +66,12 @@ class UserRemoteDataSource {
     return _userApi.resetPassword(email: email, cancelToken: _cancelToken);
   }
 
-  Future<void> changePassword({required String password}) {
+  Future<void> changePassword({
+    required String token,
+    required String password,
+  }) {
     return _userApi.changePassword(
+      token: token,
       request: ChangePasswordRequest(password: password),
       cancelToken: _cancelToken,
     );
