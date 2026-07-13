@@ -18,8 +18,13 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
 @TypedShellRoute<RootShellRouteData>(
   routes: [
     TypedGoRoute<HomeRoute>(path: '/'),
+    // Auth pages live in the shell so they keep their match priority over the
+    // catch-all `/:id` game route below, but the shell builder renders them
+    // full-bleed (no app bar) — see [RootShellRouteData.builder].
     TypedGoRoute<SignInRoute>(path: '/signin'),
     TypedGoRoute<SignUpRoute>(path: '/signup'),
+    TypedGoRoute<ForgotPasswordRoute>(path: '/forgot-password'),
+    TypedGoRoute<ResetPasswordRoute>(path: '/reset-password/:token'),
     TypedGoRoute<AddFundsRoute>(path: '/add-funds'),
     // Declared before the catch-all `/:id` so the literal segment wins the
     // match and `/404` resolves to the not-found page rather than a game lookup.
@@ -193,14 +198,17 @@ class NotFoundRoute extends GoRouteData with $NotFoundRoute {
 }
 
 class SignInRoute extends GoRouteData with $SignInRoute {
-  const SignInRoute();
+  const SignInRoute({this.from});
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
+  /// The location a signed-out user was bounced from, returned to after login.
+  final String? from;
+
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return DialogPage(builder: (_) => SignInDialog());
+  Widget build(BuildContext context, GoRouterState state) {
+    return SignInPage(from: from);
   }
 }
 
@@ -211,8 +219,34 @@ class SignUpRoute extends GoRouteData with $SignUpRoute {
       shellNavigatorKey;
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return DialogPage(builder: (_) => SignUpDialog());
+  Widget build(BuildContext context, GoRouterState state) {
+    return const SignUpPage();
+  }
+}
+
+class ForgotPasswordRoute extends GoRouteData with $ForgotPasswordRoute {
+  const ForgotPasswordRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const ForgotPasswordPage();
+  }
+}
+
+class ResetPasswordRoute extends GoRouteData with $ResetPasswordRoute {
+  const ResetPasswordRoute(this.token);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String token;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ResetPasswordPage(token: token);
   }
 }
 

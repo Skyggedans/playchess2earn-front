@@ -1,218 +1,233 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart' hide NavigatorDtx;
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_banner.dart';
+import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_links.dart';
+import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_methods.dart';
+import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_resend_row.dart';
+import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_scaffold.dart';
+import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_state_icon.dart';
+import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:playchess2earn/src/features/auth/presentation/widgets/consent_checkbox.dart';
 
-class SignUpPage extends StatelessWidget {
+/// The full-bleed sign-up page (mockup `#signup`). Collects e-mail, username and
+/// password (with a live strength meter) behind two consent gates, then swaps to
+/// a "check your inbox" confirmation on success.
+class SignUpPage extends HookConsumerWidget {
   const SignUpPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return _SignUpInner();
-  }
-}
-
-class SignUpDialog extends ShakeableDialog {
-  SignUpDialog({super.key})
-    : super(
-        child: Dialog(
-          elevation: 0.0,
-          child: SizedBox(width: 350, child: _SignUpInner()),
-        ),
-      );
-}
-
-class _SignUpInner extends HookConsumerWidget {
-  // ignore: unused_element
-  _SignUpInner();
-
-  final _formKey = GlobalKey<FormState>();
-
-  @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.auth;
     final userNameController = useTextEditingController();
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
-    final confirmPasswordController = useTextEditingController();
+    final formKey = useMemoized(GlobalKey<FormState>.new);
+    final hasAgreedTerms = useState(false);
+    final hasConfirmedAdult = useState(false);
     final isSignUpComplete = useState(false);
+    final errorMessage = useState<String?>(null);
+    final isBusy = useState(false);
 
-    return Padding(
-      padding: const EdgeInsets.all(20.0),
-      child: !isSignUpComplete.value
-          ? Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: .min,
-                children: [
-                  Text(
-                    context.t.auth.signUp.title,
-                    style: context.titleMediumTextStyle,
-                  ),
-                  SizedBox(
-                    height: 150,
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: SvgPicture.asset('assets/svg/deco3.svg'),
-                    ),
-                  ),
-                  TextFormField(
-                    controller: userNameController,
-                    decoration: InputDecoration(
-                      hintText: context.t.auth.signUp.userName,
-                      prefixIcon: const Icon(Icons.person),
-                      prefixIconConstraints: BoxConstraints.tight(
-                        const Size.square(30),
-                      ),
-                    ),
-                    keyboardType: TextInputType.name,
-                    validator: (text) {
-                      if (text == null || text.length < 5 || text.length > 16) {
-                        return context.t.auth.signUp.invalidUserNameLength;
-                      }
+    Future<void> submit() async {
+      if (!formKey.currentState!.validate()) {
+        ShakeNotification().dispatch(context);
 
-                      return null;
-                    },
-                  ),
-                  const Spacer10(),
-                  TextFormField(
-                    controller: emailController,
-                    decoration: InputDecoration(
-                      hintText: context.t.auth.signUp.email,
-                      prefixIcon: const Icon(Icons.email),
-                      prefixIconConstraints: BoxConstraints.tight(
-                        const Size.square(30),
-                      ),
-                    ),
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (text) {
-                      if (text == null || text.isEmpty || !text.contains('@')) {
-                        return context.t.auth.signUp.invalidEmail;
-                      }
+        return;
+      }
 
-                      return null;
-                    },
-                  ),
-                  const Spacer10(),
-                  TextFormField(
-                    controller: passwordController,
-                    decoration: InputDecoration(
-                      hintText: context.t.auth.signUp.password,
-                      prefixIcon: const Icon(Icons.password),
-                      prefixIconConstraints: BoxConstraints.tight(
-                        const Size.square(30),
-                      ),
-                    ),
-                    obscureText: true,
-                    validator: (text) {
-                      if (text == null || text.length < 5) {
-                        return context.t.auth.signUp.passwordTooShort;
-                      }
+      errorMessage.value = null;
+      isBusy.value = true;
 
-                      return null;
-                    },
-                  ),
-                  const Spacer10(),
-                  TextFormField(
-                    controller: confirmPasswordController,
-                    decoration: InputDecoration(
-                      hintText: context.t.auth.signUp.confirmPassword,
-                      prefixIcon: const Icon(Icons.password),
-                      prefixIconConstraints: BoxConstraints.tight(
-                        const Size.square(30),
-                      ),
-                    ),
-                    obscureText: true,
-                    validator: (text) {
-                      if (text != passwordController.text) {
-                        return context.t.auth.signUp.passwordsDontMatch;
-                      }
+      final result = await ref
+          .read(authControllerProvider.notifier)
+          .signUp(
+            userNameController.text.trim(),
+            emailController.text.trim(),
+            passwordController.text.trim(),
+          );
 
-                      return null;
-                    },
-                  ),
-                  const Spacer10(),
-                  FilledButton(
-                    onPressed: () async {
-                      final userName = userNameController.text.trim();
-                      final email = emailController.text.trim();
-                      final password = passwordController.text.trim();
+      if (!context.mounted) return;
 
-                      if (_formKey.currentState!.validate()) {
-                        final authController = ref.read(
-                          authControllerProvider.notifier,
-                        );
+      isBusy.value = false;
 
-                        final result = await authController.signUp(
-                          userName,
-                          email,
-                          password,
-                        );
+      if (result.hasError) {
+        errorMessage.value = t.signUp.errorUnknown;
 
-                        isSignUpComplete.value = !result.hasError;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) ShakeNotification().dispatch(context);
+        });
 
-                        if (result.hasError) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            ShakeNotification().dispatch(context);
-                          });
-                        }
-                      } else {
-                        ShakeNotification().dispatch(context);
-                      }
-                    },
-                    child: Text(context.t.auth.signUp.signUp),
-                  ),
-                  const Spacer10(),
-                  TextButton(
-                    onPressed: () {
-                      context.go('/terms');
-                    },
-                    child: Text(
-                      context.t.auth.signUp.terms,
-                      style: const TextStyle(color: Colors.blue),
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : SizedBox(
-              height: 300,
-              child: Column(
-                crossAxisAlignment: .center,
-                children: [
-                  Text(
-                    context.t.auth.signUp.congrats,
-                    style: context.titleMediumTextStyle,
-                  ),
-                  SizedBox(
-                    height: 150,
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: SvgPicture.asset('assets/svg/deco3.svg'),
-                    ),
-                  ),
-                  Text(
-                    context.t.auth.signUp.emailSent(
-                      email: emailController.text.trim(),
-                    ),
-                    textAlign: .center,
-                  ),
-                  const Spacer(),
-                  FilledButton(
-                    onPressed: () async {
-                      if (context.mounted) {
-                        context.pushReplacement('/signin');
-                      }
-                    },
-                    child: Text(context.t.common.ok),
-                  ),
-                ],
-              ),
+        return;
+      }
+
+      isSignUpComplete.value = true;
+    }
+
+    void showStub() {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(t.methods.notAvailable)));
+    }
+
+    if (isSignUpComplete.value) {
+      Future<void> resend() {
+        return ref
+            .read(authControllerProvider.notifier)
+            .resendConfirmation(emailController.text.trim());
+      }
+
+      return AuthScaffold(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            const Align(
+              alignment: .centerLeft,
+              child: AuthStateIcon(icon: Icons.mail_outline),
             ),
+            Text(
+              t.signUp.verifyTitle,
+              style: AppText.display.copyWith(fontSize: 31),
+            ),
+            const SizedBox(height: 9),
+            Text(
+              t.signUp.emailSent(email: emailController.text.trim()),
+              style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
+            ),
+            const SizedBox(height: 24),
+            AuthResendRow(
+              onResend: resend,
+              label: t.signUp.resend,
+              hint: t.signUp.resendHint,
+              countdownLabel: (time) => t.signUp.resendIn(time: time),
+            ),
+            AuthFooter(
+              text: t.signUp.wrongEmail,
+              linkLabel: t.signUp.changeIt,
+              onTap: () => isSignUpComplete.value = false,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final canSubmit =
+        hasAgreedTerms.value && hasConfirmedAdult.value && !isBusy.value;
+
+    return AuthScaffold(
+      child: ShakeableDialog(
+        child: Form(
+          key: formKey,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Text(
+                t.signUp.title,
+                style: AppText.display.copyWith(fontSize: 31),
+              ),
+              const SizedBox(height: 9),
+              Text(
+                t.signUp.subtitle,
+                style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
+              ),
+              const SizedBox(height: 24),
+              SocialRow(onGoogle: showStub, onStub: showStub),
+              WalletButton(label: t.signUp.walletLabel, onPressed: showStub),
+              const OrDivider(),
+              if (errorMessage.value != null)
+                AuthBanner(message: errorMessage.value!),
+              AuthTextField(
+                label: t.signUp.email,
+                controller: emailController,
+                hint: 'you@example.com',
+                keyboardType: .emailAddress,
+                autofillHints: const [AutofillHints.email],
+                validator: (text) {
+                  if (text == null || text.isEmpty || !text.contains('@')) {
+                    return t.signUp.invalidEmail;
+                  }
+
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              AuthTextField(
+                label: t.signUp.userName,
+                controller: userNameController,
+                keyboardType: .name,
+                autofillHints: const [AutofillHints.newUsername],
+                validator: (text) {
+                  if (text == null || text.length < 5 || text.length > 16) {
+                    return t.signUp.invalidUserNameLength;
+                  }
+
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              AuthPasswordField(
+                label: t.signUp.password,
+                controller: passwordController,
+                hint: '8+ characters',
+                showMeter: true,
+                autofillHints: const [AutofillHints.newPassword],
+                validator: (text) {
+                  if (text == null || text.length < 5) {
+                    return t.signUp.passwordTooShort;
+                  }
+
+                  return null;
+                },
+              ),
+              const SizedBox(height: 19),
+              ConsentCheckbox(
+                label: t.signUp.agreeTerms,
+                isChecked: hasAgreedTerms.value,
+                onChanged: (v) => hasAgreedTerms.value = v,
+              ),
+              const SizedBox(height: 11),
+              ConsentCheckbox(
+                label: t.signUp.confirmAdult,
+                isChecked: hasConfirmedAdult.value,
+                onChanged: (v) => hasConfirmedAdult.value = v,
+              ),
+              const SizedBox(height: 20),
+              GoldButton(
+                expand: true,
+                onPressed: canSubmit ? submit : null,
+                child: isBusy.value
+                    ? const _ButtonSpinner()
+                    : Text(t.signUp.signUp),
+              ),
+              AuthFooter(
+                text: t.signUp.haveAccount,
+                linkLabel: t.signUp.signIn,
+                onTap: () => context.go('/signin'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ButtonSpinner extends StatelessWidget {
+  const _ButtonSpinner();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.square(
+      dimension: 16,
+      child: CircularProgressIndicator(
+        strokeWidth: 2,
+        color: Palette.onPrimary,
+      ),
     );
   }
 }

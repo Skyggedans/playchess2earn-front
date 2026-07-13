@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
-import 'package:playchess2earn/src/features/auth/integration/prompts.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_flutter/talker_flutter.dart';
@@ -46,12 +45,9 @@ GoRouter router(Ref ref) {
 
       if (auth.value != null) return null;
 
-      // Signed out on a protected route → send home and ask the shell to open
-      // the sign-in dialog. Deferred so we don't mutate provider state during
-      // the router's synchronous redirect pass.
-      Future.microtask(() => ref.read(signInPromptProvider.notifier).request());
-
-      return const HomeRoute().location;
+      // Signed out on a protected route → the full-bleed sign-in page, carrying
+      // the requested location so we can return there after login.
+      return SignInRoute(from: state.matchedLocation).location;
     },
     // Any URL that matches no route (e.g. an unknown multi-segment path) lands
     // on the global not-found page. Single-segment unknowns instead match the

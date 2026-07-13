@@ -182,7 +182,7 @@ class _SignInButton extends StatelessWidget {
       icon: const Icon(Icons.login),
       label: Text(context.t.auth.signIn.signIn),
       onPressed: () {
-        const SignInRoute().push<void>(context);
+        const SignInRoute().go(context);
       },
     );
   }
