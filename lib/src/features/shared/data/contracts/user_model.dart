@@ -28,6 +28,7 @@ abstract class UserModel with _$UserModel {
     bool? enabled,
     String? avatarUrl,
     int? rating,
+    int? reputation,
     int? createdAt,
     int? timePlayedMs,
     int? gamesCompleted,

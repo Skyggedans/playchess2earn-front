@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 
 // Demo content for the Profile page, ported from design/profile-data.jsx.
 //
@@ -61,6 +62,195 @@ const List<RepBand> repBands = [
 ];
 
 RepBand repBandFor(int score) => repBands.firstWhere((b) => score >= b.min);
+
+/// One row in the "What moves the score" reference table. [kind] drives the
+/// delta's colour; the rest is reference copy shared by every profile.
+typedef RepRule = ({
+  RepRuleKind kind,
+  String label,
+  String delta,
+  String who,
+  String note,
+});
+
+enum RepRuleKind { penalty, recovery }
+
+const List<RepRule> repRules = [
+  (
+    kind: .penalty,
+    label: 'Leaving a game / rage-quit',
+    delta: '−3',
+    who: 'Automatic',
+    note: 'Detected on disconnect without resignation; 5-min grace for '
+        'connection loss.',
+  ),
+  (
+    kind: .penalty,
+    label: 'Clock stalling',
+    delta: '−2',
+    who: 'Automatic',
+    note: 'Letting a lost clock run out repeatedly (3+ flagged games / week).',
+  ),
+  (
+    kind: .penalty,
+    label: 'Chat abuse / harassment',
+    delta: '−5',
+    who: 'Tribunal',
+    note: 'Reported by opponent, confirmed by a 5-reviewer panel.',
+  ),
+  (
+    kind: .penalty,
+    label: 'Sandbagging',
+    delta: '−15',
+    who: 'Tribunal',
+    note: 'Deliberately losing rated games to enter lower-stake pools.',
+  ),
+  (
+    kind: .penalty,
+    label: 'Win-trading / collusion',
+    delta: '−25',
+    who: 'Tribunal',
+    note: 'Pre-arranged results between accounts; both sides penalized.',
+  ),
+  (
+    kind: .penalty,
+    label: 'Multi-accounting',
+    delta: '−30',
+    who: 'Staff + Tribunal',
+    note: 'Device & payment fingerprinting; all linked accounts share the '
+        'penalty.',
+  ),
+  (
+    kind: .penalty,
+    label: 'Engine assistance',
+    delta: '−40',
+    who: 'Auto + Tribunal',
+    note: 'Engine-match analysis triggers a case; winnings frozen until '
+        'verdict.',
+  ),
+  (
+    kind: .recovery,
+    label: 'Clean rated games',
+    delta: '+1 / 10 games',
+    who: 'Automatic',
+    note: 'No reports, no disconnects. Caps at your band ceiling.',
+  ),
+  (
+    kind: .recovery,
+    label: 'Penalty decay',
+    delta: 'expires',
+    who: 'Automatic',
+    note: 'Minor penalties (−5 and below) expire after 90 clean days.',
+  ),
+  (
+    kind: .recovery,
+    label: 'Successful appeal',
+    delta: 'full refund',
+    who: 'Tribunal',
+    note: 'Overturned verdict restores score and unfreezes funds.',
+  ),
+];
+
+/// 12-month score histories for the two demo profiles (oldest → newest).
+const List<int> repHistoryMe = [86, 87, 87, 88, 84, 85, 86, 88, 89, 90, 91, 92];
+const List<int> repHistoryThem = [80, 81, 78, 79, 74, 59, 61, 63, 66, 68, 70, 71];
+
+/// Builds a demo [Reputation] whose trend ends at [history].last, one point per
+/// month up to the current month. Used when no real user id is available.
+Reputation demoReputation(List<int> history) {
+  final now = DateTime.now();
+
+  final points = history.indexed
+      .map(
+        (e) => ReputationTrendPoint(
+          at: DateTime(now.year, now.month - (history.length - 1 - e.$1)),
+          score: e.$2,
+        ),
+      )
+      .toList();
+
+  return Reputation(score: history.last, trend: points);
+}
+
+/// Demo reputation history for the own-profile view (auto / system events).
+final List<ReputationEvent> repEventsMe = [
+  ReputationEvent(
+    id: 1,
+    delta: 2,
+    reason: 'Clean play bonus — 120 rated games without a report',
+    source: .system,
+    createdAt: DateTime(2026, 6, 2),
+  ),
+  ReputationEvent(
+    id: 2,
+    delta: 1,
+    reason: 'Clean play bonus',
+    source: .system,
+    createdAt: DateTime(2026, 4, 18),
+  ),
+  ReputationEvent(
+    id: 3,
+    delta: 3,
+    reason: 'Penalty expired — “Leaving a game” decayed after 90 clean days',
+    source: .system,
+    createdAt: DateTime(2026, 2, 7),
+  ),
+  ReputationEvent(
+    id: 4,
+    delta: -3,
+    reason: 'Left a game without resigning vs frosted_bishop',
+    source: .auto,
+    createdAt: DateTime(2025, 11, 4),
+  ),
+  ReputationEvent(
+    id: 5,
+    delta: 1,
+    reason: 'Clean play bonus',
+    source: .system,
+    createdAt: DateTime(2025, 9, 30),
+  ),
+];
+
+/// Demo reputation history for a visited profile (includes Tribunal cases).
+final List<ReputationEvent> repEventsThem = [
+  ReputationEvent(
+    id: 6,
+    delta: 2,
+    reason: 'Clean play bonus — 90 days without incidents',
+    source: .system,
+    createdAt: DateTime(2026, 5, 21),
+  ),
+  ReputationEvent(
+    id: 7,
+    delta: 2,
+    reason: 'Clean play bonus',
+    source: .system,
+    createdAt: DateTime(2026, 3, 2),
+  ),
+  ReputationEvent(
+    id: 8,
+    delta: -5,
+    reason: 'Chat abuse confirmed by Tribunal',
+    source: .tribunal,
+    caseId: 1482,
+    createdAt: DateTime(2025, 10, 12),
+  ),
+  ReputationEvent(
+    id: 9,
+    delta: -15,
+    reason: 'Sandbagging confirmed by Tribunal',
+    source: .tribunal,
+    caseId: 1417,
+    createdAt: DateTime(2025, 10, 3),
+  ),
+  ReputationEvent(
+    id: 10,
+    delta: -2,
+    reason: 'Clock stalling (3 flagged games)',
+    source: .auto,
+    createdAt: DateTime(2025, 7, 20),
+  ),
+];
 
 /// A single game-type's rating history and metadata.
 typedef RatingMode = ({

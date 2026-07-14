@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/ga
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/overview_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_header.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_tabs.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_tab.dart';
 
 /// The user Profile page. `/@me` renders the signed-in user's own profile;
 /// `/@<userId>` renders another player's, fetched by id. Demo data still fills
@@ -181,6 +182,7 @@ class _ProfileScaffold extends ConsumerWidget {
       games: realGamesCount,
       friendsCount: realFriendsCount,
       followers: realFollowersCount,
+      reputation: aboutUser?.reputation ?? user.reputation,
     );
 
     final tabs = _buildTabs(
@@ -329,6 +331,15 @@ class _TabBody extends StatelessWidget {
 
     if (tab == 'friends') {
       return FriendsTab(user: user, userId: userId, isOwn: isOwn);
+    }
+
+    if (tab == 'reputation') {
+      return ReputationTab(
+        user: user,
+        userId: userId,
+        isOwn: isOwn,
+        onSelectTab: onSelectTab,
+      );
     }
 
     return _ComingSoon(tab: tab);

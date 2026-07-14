@@ -24,6 +24,7 @@ abstract class User with _$User {
     bool? enabled,
     String? avatarUrl,
     int? rating,
+    int? reputation,
     int? createdAt,
     int? timePlayedMs,
     int? gamesCompleted,
