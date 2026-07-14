@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/user/application/follow_provider.dar
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_user_provider.dart';
+import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
@@ -19,6 +20,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/ov
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_header.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_tabs.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_tab.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/tribunal_tab.dart';
 
 /// The user Profile page. `/@me` renders the signed-in user's own profile;
 /// `/@<userId>` renders another player's, fetched by id. Demo data still fills
@@ -178,6 +180,9 @@ class _ProfileScaffold extends ConsumerWidget {
         ? null
         : ref.watch(followCountsProvider(profileUserId!)).value?.followers;
 
+    // Open-case count is platform-wide (not per-profile).
+    final openCasesCount = ref.watch(openCaseCountProvider).value;
+
     final shownUser = user.copyWith(
       games: realGamesCount,
       friendsCount: realFriendsCount,
@@ -191,6 +196,7 @@ class _ProfileScaffold extends ConsumerWidget {
       isOwn,
       realGamesCount,
       realFriendsCount,
+      openCasesCount,
     );
 
     // Clamp an unknown URL segment (e.g. /@me/garbage) to Overview.
@@ -258,6 +264,7 @@ class _ProfileScaffold extends ConsumerWidget {
     bool isOwn,
     int? gamesCount,
     int? friendsCount,
+    int? openCasesCount,
   ) {
     final tabs = context.t.user.profile.tabs;
 
@@ -277,7 +284,7 @@ class _ProfileScaffold extends ConsumerWidget {
         (key: 'balance', label: tabs.balance, count: null),
         (key: 'wallet', label: tabs.wallet, count: null),
       ],
-      (key: 'tribunal', label: tabs.tribunal, count: '3'),
+      (key: 'tribunal', label: tabs.tribunal, count: openCasesCount?.toString()),
     ];
   }
 
@@ -340,6 +347,10 @@ class _TabBody extends StatelessWidget {
         isOwn: isOwn,
         onSelectTab: onSelectTab,
       );
+    }
+
+    if (tab == 'tribunal') {
+      return const TribunalTab();
     }
 
     return _ComingSoon(tab: tab);

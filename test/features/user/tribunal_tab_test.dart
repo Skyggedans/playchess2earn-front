@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/tribunal_tab.dart';
+
+const _user = User(id: 1, email: 'me@example.com', nickname: 'me');
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required User? currentUser,
+  required List<TribunalCase> openCases,
+  required TribunalModeratorStatus moderatorStatus,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        currentUserProvider.overrideWith((ref) async => currentUser),
+        openCasesProvider.overrideWith((ref) async => openCases),
+        verdictArchiveProvider.overrideWith((ref) async => demoVerdictArchive),
+        moderatorStatusProvider.overrideWith((ref) async => moderatorStatus),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              // Narrow -> single-column so the rail stacks and scrolls into view.
+              child: SizedBox(width: 420, child: TribunalTab()),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('renders steps, open cases, archive, and the become-moderator rail', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      currentUser: _user,
+      openCases: demoOpenCases(),
+      moderatorStatus: demoEligibleNonModerator,
+    );
+
+    expect(find.text('How community moderation works'), findsOneWidget);
+    expect(find.text('Verdict archive — public consensus'), findsOneWidget);
+    expect(find.text('Sandbagging'), findsOneWidget); // an open case
+    // Non-moderator sees the locked message and can apply to become one.
+    expect(find.text('Moderators only — evidence opens after verdict'), findsWidgets);
+    expect(find.text('Become a moderator'), findsOneWidget);
+    expect(find.text('Take the calibration test →'), findsOneWidget);
+  });
+
+  testWidgets('a moderator sees the status card and can open a case vote box', (
+    tester,
+  ) async {
+    final reviewable = TribunalCase(
+      id: 99,
+      type: .chatAbuse,
+      title: 'Chat abuse',
+      accusedMasked: 'x*****z',
+      evidence: 'Chat transcript attached',
+      votesIn: 2,
+      votesNeeded: 5,
+      closesAt: DateTime.now().add(const Duration(hours: 5)),
+      canReview: true,
+      hasVoted: false,
+    );
+
+    await _pump(
+      tester,
+      currentUser: _user,
+      openCases: [reviewable],
+      moderatorStatus: demoModeratorStatus,
+    );
+
+    expect(find.text('You are an active moderator'), findsOneWidget);
+    expect(find.text('94%'), findsOneWidget); // the accuracy ring
+
+    await tester.ensureVisible(find.text('Review case'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review case'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Seal my vote'), findsOneWidget);
+    expect(find.textContaining('Does the evidence prove'), findsOneWidget);
+  });
+
+  testWidgets('a signed-out viewer is prompted to sign in to moderate', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      currentUser: null,
+      openCases: demoOpenCases(),
+      moderatorStatus: demoEligibleNonModerator,
+    );
+
+    expect(find.text('Sign in to become a moderator.'), findsOneWidget);
+  });
+}

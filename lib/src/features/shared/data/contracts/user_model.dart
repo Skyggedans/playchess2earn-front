@@ -5,7 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'user_model.freezed.dart';
 part 'user_model.g.dart';
 
-enum Role { ANONYMOUS, USER }
+enum Role { ANONYMOUS, USER, MODERATOR, ADMIN }
 
 @Freezed(copyWith: false, equal: false)
 abstract class UserModel with _$UserModel {
