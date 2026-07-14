@@ -1,12 +1,12 @@
 {
-    "name": "playchess2earn",
-    "short_name": "playchess2earn",
+    "name": "PlayChess2Earn",
+    "short_name": "PlayChess2Earn",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#080C22",
+    "theme_color": "#0A0F29",
+    "description": "Play-to-earn chess: live video matches for real stakes, Glicko-2 ratings and a global leaderboard.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

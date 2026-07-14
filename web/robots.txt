@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+# Private / auth-only routes — no crawl value
+Disallow: /settings
+Disallow: /@me
+Disallow: /signin
+Disallow: /signup
+Disallow: /add-funds
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /emailconfirm
+
+Sitemap: https://playchess2earn.com/sitemap.xml

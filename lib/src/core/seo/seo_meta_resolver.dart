@@ -1,0 +1,114 @@
+import 'package:playchess2earn/src/core/seo/seo_meta.dart';
+
+const _siteName = 'PlayChess2Earn';
+const _defaultOgImage = 'https://playchess2earn.com/og-default.png';
+
+const _homeTitle = 'PlayChess2Earn — Play Live Chess for Stakes';
+const _homeDescription =
+    'PlayChess2Earn is a play-to-earn chess platform: play live video chess '
+    'matches for real stakes, climb Glicko-2 ratings, follow players and '
+    'compete on the global leaderboard.';
+
+/// Single-segment paths that are app screens, not game ids — so `/settings`
+/// never resolves as a game while `/abc123` does.
+const _reservedTopLevel = {
+  'players',
+  'signin',
+  'signup',
+  'forgot-password',
+  'reset-password',
+  'add-funds',
+  'emailconfirm',
+  'settings',
+  'tournament',
+  '404',
+};
+
+/// Maps a routed [uri] to the SEO metadata for that screen. Pure — the web head
+/// writer (`applySeoMeta`) consumes the result. [origin]
+/// (e.g. `https://playchess2earn.com`) builds the canonical URL when known;
+/// without it the canonical is left null.
+SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
+  final path = uri.path.isEmpty ? '/' : uri.path;
+  final segments = uri.pathSegments;
+  final canonical = origin == null ? null : '$origin$path';
+
+  if (path == '/') {
+    return SeoMeta(
+      title: _homeTitle,
+      description: _homeDescription,
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/players') {
+    return SeoMeta(
+      title: 'Players & Leaderboard — $_siteName',
+      description:
+          'Browse the $_siteName leaderboard: top-rated players by variant and '
+          'speed, live presence and follower counts.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  final nickname = _profileNickname(segments);
+
+  if (nickname != null) {
+    return SeoMeta(
+      title: '@$nickname — $_siteName',
+      description:
+          "View @$nickname's chess profile on $_siteName — rating, recent "
+          'games and stats.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+      ogType: 'profile',
+    );
+  }
+
+  if (_isGamePath(segments)) {
+    return SeoMeta(
+      title: 'Live chess game — $_siteName',
+      description:
+          'Watch this live chess game on $_siteName, with video, move list and '
+          'evaluation.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+      ogType: 'article',
+    );
+  }
+
+  return SeoMeta(
+    title: _siteName,
+    description: _homeDescription,
+    canonicalUrl: canonical,
+    ogImageUrl: _defaultOgImage,
+  );
+}
+
+/// The public nickname for a `/@nickname` route, or null when the path is not a
+/// public profile (the own-profile alias `/@me` is private).
+String? _profileNickname(List<String> segments) {
+  if (segments.isEmpty) return null;
+
+  final first = segments.first;
+
+  if (!first.startsWith('@')) return null;
+
+  final nickname = first.substring(1);
+
+  if (nickname.isEmpty || nickname == 'me') return null;
+
+  return nickname;
+}
+
+bool _isGamePath(List<String> segments) {
+  if (segments.length != 1) return false;
+
+  final segment = segments.first;
+
+  if (segment.startsWith('@')) return false;
+
+  return !_reservedTopLevel.contains(segment);
+}

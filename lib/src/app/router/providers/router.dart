@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
+import 'package:playchess2earn/src/app/router/seo_route_observer.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -56,6 +57,12 @@ GoRouter router(Ref ref) {
         router.go(const NotFoundRoute().location),
   );
 
+  // Keep the document head (title/meta/canonical) in sync with the active
+  // route on web, for JS-executing crawlers and correct browser titles during
+  // client-side navigation. Inert off the web.
+  final detachSeoMeta = attachSeoMetaUpdates(router);
+
+  ref.onDispose(detachSeoMeta);
   ref.onDispose(router.dispose);
 
   return router;

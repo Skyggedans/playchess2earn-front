@@ -6,3 +6,14 @@ services:
     ports:
       - "8000:8000"
     restart: unless-stopped
+    networks:
+      # Default network keeps `app` self-contained; pc2e_edge joins the backend
+      # so nginx SSI can reach the Spring `seo` module at pc2e:8080.
+      - default
+      - pc2e_edge
+
+networks:
+  # Shared with the backend compose project. Create once before `up`:
+  #   docker network create pc2e_edge
+  pc2e_edge:
+    external: true
