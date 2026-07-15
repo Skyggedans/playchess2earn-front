@@ -6,9 +6,10 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_ring.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/ring.dart';
 
 /// The Reputation tab: a score dial with the trust-score explainer and trend,
 /// the reputation event history, a "what moves the score" rules table, a bands
@@ -53,7 +54,7 @@ class ReputationTab extends ConsumerWidget {
             isOwn: isOwn,
             onSelectTab: onSelectTab,
           ),
-          loading: () => const _Status(child: _Spinner()),
+          loading: () => const _Status(child: PfSpinner()),
           error: (_, _) => _Status(
             child: Text(
               context.t.user.profile.reputation.cantLoad,
@@ -247,7 +248,12 @@ class _TrendChart extends StatelessWidget {
 
     final dates = trend.map((p) => DateFormat('MMM').format(p.at)).toList();
 
-    return RatingChart(series: series, dates: dates, height: 140, hasArea: true);
+    return RatingChart(
+      series: series,
+      dates: dates,
+      height: 140,
+      hasArea: true,
+    );
   }
 }
 
@@ -259,9 +265,9 @@ class _ReportPlayerLink extends StatelessWidget {
     final rep = context.t.user.profile.reputation;
 
     return GestureDetector(
-      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(rep.reportedSnack)),
-      ),
+      onTap: () => ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(rep.reportedSnack))),
       child: Row(
         mainAxisSize: .min,
         children: [
@@ -305,17 +311,9 @@ class _HistoryCard extends ConsumerWidget {
         .watch(reputationEventsProvider(userId!))
         .when(
           data: (list) => _HistoryList(title: title, events: list),
-          loading: () => PfCard(
-            title: title,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: _Spinner()),
-            ),
-          ),
-          error: (_, _) => PfCard(
-            title: title,
-            child: _Muted(rep.historyCantLoad),
-          ),
+          loading: () => PfCard(title: title, child: const PfCardSpinner()),
+          error: (_, _) =>
+              PfCard(title: title, child: PfMuted(rep.historyCantLoad)),
         );
   }
 }
@@ -331,7 +329,7 @@ class _HistoryList extends StatelessWidget {
     if (events.isEmpty) {
       return PfCard(
         title: title,
-        child: _Muted(context.t.user.profile.reputation.historyEmpty),
+        child: PfMuted(context.t.user.profile.reputation.historyEmpty),
       );
     }
 
@@ -384,7 +382,13 @@ class _EventRow extends StatelessWidget {
               runSpacing: 4,
               crossAxisAlignment: .center,
               children: [
-                Text(event.reason, style: AppText.caption.copyWith(fontSize: 13.5, color: Palette.ink)),
+                Text(
+                  event.reason,
+                  style: AppText.caption.copyWith(
+                    fontSize: 13.5,
+                    color: Palette.ink,
+                  ),
+                ),
                 if (event.caseId != null)
                   _Tag(
                     text: rep.caseRef(id: event.caseId!),
@@ -583,9 +587,15 @@ class _BandRow extends StatelessWidget {
                 decoration: BoxDecoration(color: band.color, shape: .circle),
               ),
               const SizedBox(width: 8),
-              Text(band.label, style: AppText.bodyStrong.copyWith(fontSize: 13.5)),
+              Text(
+                band.label,
+                style: AppText.bodyStrong.copyWith(fontSize: 13.5),
+              ),
               const Spacer(),
-              Text(range, style: AppText.captionMedium.copyWith(fontSize: 12.5)),
+              Text(
+                range,
+                style: AppText.captionMedium.copyWith(fontSize: 12.5),
+              ),
             ],
           ),
           const SizedBox(height: 5),
@@ -689,35 +699,6 @@ class _Tag extends StatelessWidget {
     return Text(
       text,
       style: AppText.statusLabel.copyWith(fontSize: 11, color: color),
-    );
-  }
-}
-
-class _Muted extends StatelessWidget {
-  const _Muted(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Center(
-        child: Text(text, style: AppText.bodyBold.copyWith(color: Palette.inkDim)),
-      ),
-    );
-  }
-}
-
-class _Spinner extends StatelessWidget {
-  const _Spinner();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      width: 26,
-      height: 26,
-      child: CircularProgressIndicator(strokeWidth: 2.4, color: Palette.yellow),
     );
   }
 }

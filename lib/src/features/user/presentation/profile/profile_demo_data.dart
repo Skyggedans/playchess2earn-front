@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
-import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 
 // Demo content for the Profile page, ported from design/profile-data.jsx.
 //
@@ -82,7 +81,8 @@ const List<RepRule> repRules = [
     label: 'Leaving a game / rage-quit',
     delta: '−3',
     who: 'Automatic',
-    note: 'Detected on disconnect without resignation; 5-min grace for '
+    note:
+        'Detected on disconnect without resignation; 5-min grace for '
         'connection loss.',
   ),
   (
@@ -118,7 +118,8 @@ const List<RepRule> repRules = [
     label: 'Multi-accounting',
     delta: '−30',
     who: 'Staff + Tribunal',
-    note: 'Device & payment fingerprinting; all linked accounts share the '
+    note:
+        'Device & payment fingerprinting; all linked accounts share the '
         'penalty.',
   ),
   (
@@ -126,7 +127,8 @@ const List<RepRule> repRules = [
     label: 'Engine assistance',
     delta: '−40',
     who: 'Auto + Tribunal',
-    note: 'Engine-match analysis triggers a case; winnings frozen until '
+    note:
+        'Engine-match analysis triggers a case; winnings frozen until '
         'verdict.',
   ),
   (
@@ -154,7 +156,20 @@ const List<RepRule> repRules = [
 
 /// 12-month score histories for the two demo profiles (oldest → newest).
 const List<int> repHistoryMe = [86, 87, 87, 88, 84, 85, 86, 88, 89, 90, 91, 92];
-const List<int> repHistoryThem = [80, 81, 78, 79, 74, 59, 61, 63, 66, 68, 70, 71];
+const List<int> repHistoryThem = [
+  80,
+  81,
+  78,
+  79,
+  74,
+  59,
+  61,
+  63,
+  66,
+  68,
+  70,
+  71,
+];
 
 /// Builds a demo [Reputation] whose trend ends at [history].last, one point per
 /// month up to the current month. Used when no real user id is available.
@@ -891,143 +906,3 @@ const List<ActivityItem> activityItems = [
   ),
   (date: 'Jun 2', text: 'Reputation bonus for clean play', delta: '+2 rep'),
 ];
-
-// ---- tribunal demo (used by widget tests via provider overrides) -----------
-
-/// Three open cases mirroring `design/profile-data.jsx` TRIBUNAL_OPEN.
-List<TribunalCase> demoOpenCases() => [
-  TribunalCase(
-    id: 1521,
-    type: .engineAssistance,
-    title: 'Engine assistance',
-    stake: 50,
-    accusedMasked: 'k*****r99',
-    evidence: '94% engine match across 4 games · avg move time 4.1 s flat',
-    votesIn: 3,
-    votesNeeded: 5,
-    closesAt: DateTime.now().add(const Duration(hours: 14)),
-    canReview: false,
-    hasVoted: false,
-  ),
-  TribunalCase(
-    id: 1524,
-    type: .chatAbuse,
-    title: 'Chat abuse',
-    stake: 5,
-    accusedMasked: 'd*****t12',
-    evidence: 'Chat transcript attached · 2 prior warnings',
-    votesIn: 1,
-    votesNeeded: 5,
-    closesAt: DateTime.now().add(const Duration(days: 2)),
-    canReview: false,
-    hasVoted: false,
-  ),
-  TribunalCase(
-    id: 1526,
-    type: .sandbagging,
-    title: 'Sandbagging',
-    stake: 10,
-    accusedMasked: 'm*****o45',
-    evidence: 'Rating −410 in 30 games, then entered \$2 pool and won 18 straight',
-    votesIn: 4,
-    votesNeeded: 5,
-    closesAt: DateTime.now().add(const Duration(hours: 6)),
-    canReview: false,
-    hasVoted: false,
-  ),
-];
-
-/// Resolved cases with full public panels (TRIBUNAL_RESOLVED).
-final List<TribunalResolvedCase> demoVerdictArchive = [
-  TribunalResolvedCase(
-    id: 1482,
-    type: .chatAbuse,
-    title: 'Chat abuse',
-    accused: 'vasilisa_andrevna',
-    resolvedAt: DateTime(2025, 10, 12),
-    verdict: .guilty,
-    penaltySummary: '−5 reputation · 7-day chat mute',
-    agree: 5,
-    total: 5,
-    panel: [
-      (
-        nickname: 'silentrook88',
-        accuracyPct: 96,
-        vote: VoteChoice.guilty,
-        rationale:
-            'Transcript is unambiguous; second offense in 6 months. Standard −5 applies.',
-      ),
-      (
-        nickname: 'queens_gambit_irl',
-        accuracyPct: 93,
-        vote: VoteChoice.guilty,
-        rationale: 'Clear violation of chat rules §3.2. No provocation in the log.',
-      ),
-      (
-        nickname: 'mate_in_won',
-        accuracyPct: 91,
-        vote: VoteChoice.guilty,
-        rationale: 'Matches prior warning pattern. Mute is proportionate.',
-      ),
-    ].map(_panelist).toList(),
-  ),
-  TribunalResolvedCase(
-    id: 1455,
-    type: .engineAssistance,
-    title: 'Engine assistance',
-    accused: 'h*****k77',
-    resolvedAt: DateTime(2025, 11, 1),
-    verdict: .notGuilty,
-    penaltySummary: 'Case dismissed · reporter notified',
-    agree: 5,
-    total: 5,
-    panel: [
-      (
-        nickname: 'kingslayer_x',
-        accuracyPct: 97,
-        vote: VoteChoice.notGuilty,
-        rationale:
-            'The whole game is Najdorf theory + a forced endgame. Accuracy alone proves nothing.',
-      ),
-      (
-        nickname: 'frosted_bishop',
-        accuracyPct: 89,
-        vote: VoteChoice.notGuilty,
-        rationale: 'Move times vary naturally; no flat-timing signature.',
-      ),
-    ].map(_panelist).toList(),
-  ),
-];
-
-TribunalPanelist _panelist(
-  ({String nickname, int accuracyPct, VoteChoice vote, String rationale}) p,
-) => TribunalPanelist(
-  nickname: p.nickname,
-  accuracyPct: p.accuracyPct,
-  vote: p.vote,
-  rationale: p.rationale,
-);
-
-const TribunalEligibility _demoEligibility = TribunalEligibility(
-  reputationHave: 92,
-  reputationNeed: 90,
-  gamesHave: 4101,
-  gamesNeed: 500,
-  accountAgeMonthsHave: 60,
-  accountAgeMonthsNeed: 6,
-  meetsAll: true,
-);
-
-/// An active moderator (status card with accuracy + reviewed count).
-const TribunalModeratorStatus demoModeratorStatus = TribunalModeratorStatus(
-  isModerator: true,
-  accuracyPct: 94,
-  reviewedCount: 117,
-  eligibility: _demoEligibility,
-);
-
-/// An eligible player who is not yet a moderator (checklist all ticked).
-const TribunalModeratorStatus demoEligibleNonModerator = TribunalModeratorStatus(
-  isModerator: false,
-  eligibility: _demoEligibility,
-);

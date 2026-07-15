@@ -8,8 +8,9 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/tribunal_tab.dart';
+
+import 'tribunal_fixtures.dart';
 
 const _user = User(id: 1, email: 'me@example.com', nickname: 'me');
 
@@ -47,24 +48,28 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('renders steps, open cases, archive, and the become-moderator rail', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      currentUser: _user,
-      openCases: demoOpenCases(),
-      moderatorStatus: demoEligibleNonModerator,
-    );
+  testWidgets(
+    'renders steps, open cases, archive, and the become-moderator rail',
+    (tester) async {
+      await _pump(
+        tester,
+        currentUser: _user,
+        openCases: demoOpenCases(),
+        moderatorStatus: demoEligibleNonModerator,
+      );
 
-    expect(find.text('How community moderation works'), findsOneWidget);
-    expect(find.text('Verdict archive — public consensus'), findsOneWidget);
-    expect(find.text('Sandbagging'), findsOneWidget); // an open case
-    // Non-moderator sees the locked message and can apply to become one.
-    expect(find.text('Moderators only — evidence opens after verdict'), findsWidgets);
-    expect(find.text('Become a moderator'), findsOneWidget);
-    expect(find.text('Take the calibration test →'), findsOneWidget);
-  });
+      expect(find.text('How community moderation works'), findsOneWidget);
+      expect(find.text('Verdict archive — public consensus'), findsOneWidget);
+      expect(find.text('Sandbagging'), findsOneWidget); // an open case
+      // Non-moderator sees the locked message and can apply to become one.
+      expect(
+        find.text('Moderators only — evidence opens after verdict'),
+        findsWidgets,
+      );
+      expect(find.text('Become a moderator'), findsOneWidget);
+      expect(find.text('Take the calibration test →'), findsOneWidget);
+    },
+  );
 
   testWidgets('a moderator sees the status card and can open a case vote box', (
     tester,

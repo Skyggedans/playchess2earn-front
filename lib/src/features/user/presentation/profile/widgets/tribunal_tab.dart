@@ -8,8 +8,9 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_ring.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/ring.dart';
 
 /// The Tribunal tab: how community moderation works, open cases with the blind
 /// moderator vote box, the public verdict archive, and the become-a-moderator
@@ -102,11 +103,17 @@ class _HowItWorksCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: .start,
                       children: [
-                        Text(step.$1, style: AppText.bodyStrong.copyWith(fontSize: 14)),
+                        Text(
+                          step.$1,
+                          style: AppText.bodyStrong.copyWith(fontSize: 14),
+                        ),
                         const SizedBox(height: 3),
                         Text(
                           step.$2,
-                          style: AppText.caption.copyWith(fontSize: 13, height: 1.5),
+                          style: AppText.caption.copyWith(
+                            fontSize: 13,
+                            height: 1.5,
+                          ),
                         ),
                       ],
                     ),
@@ -132,11 +139,13 @@ class _OpenCasesCard extends ConsumerWidget {
     return ref
         .watch(openCasesProvider)
         .when(
-          loading: () => PfCard(title: t.openTitle, child: const _Spinner()),
-          error: (_, _) => PfCard(title: t.openTitle, child: _Muted(t.cantLoad)),
+          loading: () =>
+              PfCard(title: t.openTitle, child: const PfCardSpinner()),
+          error: (_, _) =>
+              PfCard(title: t.openTitle, child: PfMuted(t.cantLoad)),
           data: (cases) {
             if (cases.isEmpty) {
-              return PfCard(title: t.openTitle, child: _Muted(t.noOpenCases));
+              return PfCard(title: t.openTitle, child: PfMuted(t.noOpenCases));
             }
 
             return PfCard(
@@ -148,7 +157,9 @@ class _OpenCasesCard extends ConsumerWidget {
               ),
               child: Column(
                 crossAxisAlignment: .stretch,
-                children: [for (final c in cases) _OpenCaseCard(tribunalCase: c)],
+                children: [
+                  for (final c in cases) _OpenCaseCard(tribunalCase: c),
+                ],
               ),
             );
           },
@@ -182,10 +193,16 @@ class _OpenCaseCard extends HookConsumerWidget {
         children: [
           Row(
             children: [
-              Text('#${c.id}', style: AppText.statusLabel.copyWith(fontSize: 12.5)),
+              Text(
+                '#${c.id}',
+                style: AppText.statusLabel.copyWith(fontSize: 12.5),
+              ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(c.title, style: AppText.bodyStrong.copyWith(fontSize: 14.5)),
+                child: Text(
+                  c.title,
+                  style: AppText.bodyStrong.copyWith(fontSize: 14.5),
+                ),
               ),
               if (c.stake != null) _StakePill(stake: c.stake!),
               const SizedBox(width: 10),
@@ -204,7 +221,9 @@ class _OpenCaseCard extends HookConsumerWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _VoteBar(votesIn: c.votesIn, needed: c.votesNeeded)),
+              Expanded(
+                child: _VoteBar(votesIn: c.votesIn, needed: c.votesNeeded),
+              ),
               const SizedBox(width: 12),
               Text(
                 t.votesIn(votes: c.votesIn, needed: c.votesNeeded),
@@ -264,7 +283,10 @@ class _CaseAction extends StatelessWidget {
     if (tribunalCase.hasVoted) {
       return Text(
         t.voteSealed,
-        style: AppText.captionStrong.copyWith(fontSize: 12, color: Palette.green),
+        style: AppText.captionStrong.copyWith(
+          fontSize: 12,
+          color: Palette.green,
+        ),
       );
     }
 
@@ -331,9 +353,21 @@ class _VoteBox extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _ChoiceChip(label: t.guilty, isSelected: choice == .guilty, onTap: () => onChoice(.guilty)),
-              _ChoiceChip(label: t.notGuilty, isSelected: choice == .notGuilty, onTap: () => onChoice(.notGuilty)),
-              _ChoiceChip(label: t.abstain, isSelected: choice == .abstain, onTap: () => onChoice(.abstain)),
+              _ChoiceChip(
+                label: t.guilty,
+                isSelected: choice == .guilty,
+                onTap: () => onChoice(.guilty),
+              ),
+              _ChoiceChip(
+                label: t.notGuilty,
+                isSelected: choice == .notGuilty,
+                onTap: () => onChoice(.notGuilty),
+              ),
+              _ChoiceChip(
+                label: t.abstain,
+                isSelected: choice == .abstain,
+                onTap: () => onChoice(.abstain),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -346,7 +380,10 @@ class _VoteBox extends StatelessWidget {
               filled: true,
               fillColor: Palette.navy2,
               hintText: t.rationaleHint,
-              hintStyle: AppText.caption.copyWith(fontSize: 12, color: Palette.inkFaint),
+              hintStyle: AppText.caption.copyWith(
+                fontSize: 12,
+                color: Palette.inkFaint,
+              ),
               contentPadding: const EdgeInsets.all(12),
               border: OutlineInputBorder(
                 borderRadius: AppRadii.brMd,
@@ -359,17 +396,28 @@ class _VoteBox extends StatelessWidget {
             children: [
               GoldButton(
                 onPressed: canSeal ? onSeal : null,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 9,
+                ),
                 child: Text(
                   t.sealMyVote,
-                  style: AppText.captionStrong.copyWith(color: Palette.onPrimary),
+                  style: AppText.captionStrong.copyWith(
+                    color: Palette.onPrimary,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               GhostButton(
                 onPressed: onCancel,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                child: Text(context.t.user.profile.actions.cancel, style: AppText.captionStrong),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
+                child: Text(
+                  context.t.user.profile.actions.cancel,
+                  style: AppText.captionStrong,
+                ),
               ),
             ],
           ),
@@ -396,11 +444,13 @@ class _VerdictArchiveCard extends ConsumerWidget {
     return ref
         .watch(verdictArchiveProvider)
         .when(
-          loading: () => PfCard(title: t.archiveTitle, child: const _Spinner()),
-          error: (_, _) => PfCard(title: t.archiveTitle, child: _Muted(t.cantLoad)),
+          loading: () =>
+              PfCard(title: t.archiveTitle, child: const PfCardSpinner()),
+          error: (_, _) =>
+              PfCard(title: t.archiveTitle, child: PfMuted(t.cantLoad)),
           data: (cases) {
             if (cases.isEmpty) {
-              return PfCard(title: t.archiveTitle, child: _Muted(t.noArchive));
+              return PfCard(title: t.archiveTitle, child: PfMuted(t.noArchive));
             }
 
             return PfCard(
@@ -433,7 +483,8 @@ class _Archive extends HookWidget {
           _ResolvedCaseTile(
             resolved: c,
             isExpanded: expanded.value == c.id,
-            onToggle: () => expanded.value = expanded.value == c.id ? null : c.id,
+            onToggle: () =>
+                expanded.value = expanded.value == c.id ? null : c.id,
           ),
       ],
     );
@@ -470,12 +521,21 @@ class _ResolvedCaseTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
               child: Row(
                 children: [
-                  Text('#${c.id}', style: AppText.statusLabel.copyWith(fontSize: 12.5)),
+                  Text(
+                    '#${c.id}',
+                    style: AppText.statusLabel.copyWith(fontSize: 12.5),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(c.title, style: AppText.bodyStrong.copyWith(fontSize: 14)),
+                    child: Text(
+                      c.title,
+                      style: AppText.bodyStrong.copyWith(fontSize: 14),
+                    ),
                   ),
-                  _VerdictBadge(isGuilty: isGuilty, label: isGuilty ? t.guilty : t.notGuilty),
+                  _VerdictBadge(
+                    isGuilty: isGuilty,
+                    label: isGuilty ? t.guilty : t.notGuilty,
+                  ),
                   const SizedBox(width: 10),
                   Text(
                     t.agreed(agree: c.agree, total: c.total),
@@ -498,7 +558,10 @@ class _ResolvedCaseTile extends StatelessWidget {
                 crossAxisAlignment: .stretch,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 9,
+                    ),
                     decoration: BoxDecoration(
                       color: isGuilty ? Palette.redFill16 : Palette.greenFill16,
                       borderRadius: AppRadii.brMd,
@@ -592,14 +655,16 @@ class _ModeratorRail extends ConsumerWidget {
     final currentUser = ref.watch(currentUserProvider).value;
 
     if (currentUser == null) {
-      return PfCard(title: t.becomeTitle, child: _Muted(t.signInToModerate));
+      return PfCard(title: t.becomeTitle, child: PfMuted(t.signInToModerate));
     }
 
     return ref
         .watch(moderatorStatusProvider)
         .when(
-          loading: () => PfCard(title: t.becomeTitle, child: const _Spinner()),
-          error: (_, _) => PfCard(title: t.becomeTitle, child: _Muted(t.cantLoad)),
+          loading: () =>
+              PfCard(title: t.becomeTitle, child: const PfCardSpinner()),
+          error: (_, _) =>
+              PfCard(title: t.becomeTitle, child: PfMuted(t.cantLoad)),
           data: (status) => status.isModerator
               ? _ModeratorStatusCard(status: status)
               : _BecomeModeratorCard(status: status),
@@ -636,14 +701,20 @@ class _ModeratorStatusCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: .start,
                   children: [
-                    Text(t.activeModerator, style: AppText.bodyStrong.copyWith(fontSize: 14)),
+                    Text(
+                      t.activeModerator,
+                      style: AppText.bodyStrong.copyWith(fontSize: 14),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       t.moderatorStats(
                         accuracy: accuracy,
                         count: status.reviewedCount ?? 0,
                       ),
-                      style: AppText.caption.copyWith(fontSize: 12.5, height: 1.5),
+                      style: AppText.caption.copyWith(
+                        fontSize: 12.5,
+                        height: 1.5,
+                      ),
                     ),
                   ],
                 ),
@@ -710,7 +781,9 @@ class _BecomeModeratorCard extends ConsumerWidget {
           const SizedBox(height: 6),
           GoldButton(
             onPressed: e.meetsAll
-                ? () => ref.read(tribunalActionsProvider.notifier).becomeModerator()
+                ? () => ref
+                      .read(tribunalActionsProvider.notifier)
+                      .becomeModerator()
                 : null,
             child: Text(
               t.takeCalibration,
@@ -748,12 +821,19 @@ class _PanelIntegrityCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: .start,
                 children: [
-                  const Icon(Icons.check_circle, size: 16, color: Palette.green),
+                  const Icon(
+                    Icons.check_circle,
+                    size: 16,
+                    color: Palette.green,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       p,
-                      style: AppText.caption.copyWith(fontSize: 12.5, height: 1.45),
+                      style: AppText.caption.copyWith(
+                        fontSize: 12.5,
+                        height: 1.45,
+                      ),
                     ),
                   ),
                 ],
@@ -790,7 +870,10 @@ class _StepBadge extends StatelessWidget {
       width: 22,
       height: 22,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(color: Palette.yellowFill16, shape: .circle),
+      decoration: const BoxDecoration(
+        color: Palette.yellowFill16,
+        shape: .circle,
+      ),
       child: Text(
         '$number',
         style: AppText.badge.copyWith(color: Palette.yellow, fontSize: 11.5),
@@ -817,7 +900,13 @@ class _ReqTick extends StatelessWidget {
       ),
       child: isDone
           ? const Icon(Icons.check, size: 12, color: Palette.green)
-          : Text('$number', style: AppText.badge.copyWith(color: Palette.yellow, fontSize: 10.5)),
+          : Text(
+              '$number',
+              style: AppText.badge.copyWith(
+                color: Palette.yellow,
+                fontSize: 10.5,
+              ),
+            ),
     );
   }
 }
@@ -943,40 +1032,6 @@ class _VoteChip extends StatelessWidget {
       style: AppText.statusLabel.copyWith(
         fontSize: 10.5,
         color: isGuilty ? Palette.red : Palette.green,
-      ),
-    );
-  }
-}
-
-class _Muted extends StatelessWidget {
-  const _Muted(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Center(
-        child: Text(text, style: AppText.bodyBold.copyWith(color: Palette.inkDim)),
-      ),
-    );
-  }
-}
-
-class _Spinner extends StatelessWidget {
-  const _Spinner();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 32),
-      child: Center(
-        child: SizedBox(
-          width: 26,
-          height: 26,
-          child: CircularProgressIndicator(strokeWidth: 2.4, color: Palette.yellow),
-        ),
       ),
     );
   }
