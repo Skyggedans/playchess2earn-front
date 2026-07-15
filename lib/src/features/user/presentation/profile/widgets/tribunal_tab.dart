@@ -88,39 +88,75 @@ class _HowItWorksCard extends StatelessWidget {
 
     return PfCard(
       title: t.howTitle,
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          for (final (i, step) in steps.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                crossAxisAlignment: .start,
-                children: [
-                  _StepBadge(number: i + 1),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        Text(
-                          step.$1,
-                          style: AppText.bodyStrong.copyWith(fontSize: 14),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          step.$2,
-                          style: AppText.caption.copyWith(
-                            fontSize: 13,
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final cards = [
+            for (final (i, step) in steps.indexed)
+              _Step(number: i + 1, title: step.$1, body: step.$2),
+          ];
+
+          // `.pf-steps`: three equal columns, collapsing to one when they no
+          // longer fit. The mockup's 760px media query is on the viewport; this
+          // measures the column itself (already narrower by the rail), so the
+          // threshold is the width three cards actually need.
+          if (constraints.maxWidth < 600) {
+            return Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                for (final (i, card) in cards.indexed) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  card,
                 ],
-              ),
+              ],
+            );
+          }
+
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: .stretch,
+              children: [
+                for (final (i, card) in cards.indexed) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(child: card),
+                ],
+              ],
             ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// One `.pf-step` card: a big gold display-font number over the step's title
+/// and description.
+class _Step extends StatelessWidget {
+  const _Step({required this.number, required this.title, required this.body});
+
+  final int number;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Palette.navy1,
+        borderRadius: AppRadii.brLg,
+        border: Border.all(color: Palette.line),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Text('$number', style: AppText.h3.copyWith(color: Palette.yellow)),
+          const SizedBox(height: 8),
+          Text(title, style: AppText.bodyStrong),
+          const SizedBox(height: 6),
+          Text(
+            body,
+            style: AppText.caption.copyWith(fontSize: 12.5, height: 1.5),
+          ),
         ],
       ),
     );
@@ -857,29 +893,6 @@ String _closesIn(DateTime closesAt) {
   if (left.inHours >= 1) return '${left.inHours} h';
 
   return '${left.inMinutes} m';
-}
-
-class _StepBadge extends StatelessWidget {
-  const _StepBadge({required this.number});
-
-  final int number;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: Palette.yellowFill16,
-        shape: .circle,
-      ),
-      child: Text(
-        '$number',
-        style: AppText.badge.copyWith(color: Palette.yellow, fontSize: 11.5),
-      ),
-    );
-  }
 }
 
 class _ReqTick extends StatelessWidget {

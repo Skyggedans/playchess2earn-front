@@ -663,6 +663,7 @@ class _DueProcessCard extends StatelessWidget {
   }
 }
 
+/// A due-process step tick (`.pf-modreq .ck.y`) — a green numbered badge.
 class _StepBadge extends StatelessWidget {
   const _StepBadge({required this.number});
 
@@ -675,12 +676,12 @@ class _StepBadge extends StatelessWidget {
       height: 20,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-        color: Palette.yellowFill16,
+        color: Palette.greenFill16,
         shape: .circle,
       ),
       child: Text(
         '$number',
-        style: AppText.badge.copyWith(color: Palette.yellow, fontSize: 11),
+        style: AppText.badge.copyWith(color: Palette.green, fontSize: 11),
       ),
     );
   }
