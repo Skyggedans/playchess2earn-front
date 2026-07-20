@@ -22,6 +22,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pr
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/referrals_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/tribunal_tab.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/trophies_tab.dart';
 
 /// The user Profile page. `/@me` renders the signed-in user's own profile;
 /// `/@<userId>` renders another player's, fetched by id. Demo data still fills
@@ -287,7 +288,11 @@ class _ProfileScaffold extends ConsumerWidget {
         // Own-profile only: the invite list is private ("only you see this").
         (key: 'referrals', label: tabs.referrals, count: null),
       ],
-      (key: 'tribunal', label: tabs.tribunal, count: openCasesCount?.toString()),
+      (
+        key: 'tribunal',
+        label: tabs.tribunal,
+        count: openCasesCount?.toString(),
+      ),
     ];
   }
 
@@ -338,6 +343,10 @@ class _TabBody extends StatelessWidget {
 
     if (tab == 'games') {
       return GamesTab(user: user, userId: userId);
+    }
+
+    if (tab == 'trophies') {
+      return TrophiesTab(userId: userId, isOwn: isOwn);
     }
 
     if (tab == 'friends') {
