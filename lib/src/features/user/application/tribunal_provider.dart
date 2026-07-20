@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_repository.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/become_moderator_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/cast_vote_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/get_archived_case_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_moderator_status_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_open_case_count_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_open_cases_use_case.dart';
@@ -29,6 +30,10 @@ GetOpenCasesUseCase getOpenCasesUseCase(Ref ref) =>
 @riverpod
 GetVerdictArchiveUseCase getVerdictArchiveUseCase(Ref ref) =>
     GetVerdictArchiveUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+@riverpod
+GetArchivedCaseUseCase getArchivedCaseUseCase(Ref ref) =>
+    GetArchivedCaseUseCase(repository: ref.read(tribunalRepositoryProvider));
 
 @riverpod
 GetOpenCaseCountUseCase getOpenCaseCountUseCase(Ref ref) =>
@@ -55,6 +60,11 @@ Future<List<TribunalCase>> openCases(Ref ref) =>
 @riverpod
 Future<List<TribunalResolvedCase>> verdictArchive(Ref ref) =>
     ref.read(getVerdictArchiveUseCaseProvider).call();
+
+/// One resolved case — the lockout screen reads the case its lock points at.
+@riverpod
+Future<TribunalResolvedCase> archivedCase(Ref ref, int caseId) =>
+    ref.read(getArchivedCaseUseCaseProvider).call(caseId: caseId);
 
 /// Open-case count — the profile tab badge.
 @riverpod

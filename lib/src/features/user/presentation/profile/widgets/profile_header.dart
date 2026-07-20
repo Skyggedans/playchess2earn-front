@@ -9,8 +9,10 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 
 /// The profile header: avatar (with presence dot), identity (name, title badge,
 /// reputation chip, activity line), the own/visitor action row, and the
@@ -224,6 +226,15 @@ class TitleBadge extends StatelessWidget {
 }
 
 /// The reputation pill: a band-coloured dot plus `score · band` (`.pf-rep-chip`).
+///
+/// Takes a bare [score] and mirrors the backend's thresholds via
+/// [ReputationBand.of] rather than consuming the server-sent band: its caller
+/// holds a [ProfileUser], a presentation view-model with an `int` reputation and
+/// no band, and `UserDto` has never carried one. Threading one through would
+/// mean a new DTO field, moving `ReputationBand` into the backend's `user`
+/// module, and changing `ProfileUser` and `ProfilePage` — a cross-module
+/// boundary change riding a 20-line widget. Deferred deliberately;
+/// `reputation_band_test.dart` pins the mirrored thresholds against drift.
 class ReputationChip extends StatelessWidget {
   const ReputationChip({super.key, required this.score, required this.onTap});
 
@@ -232,7 +243,7 @@ class ReputationChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final band = repBandFor(score);
+    final band = ReputationBand.of(score);
 
     return GestureDetector(
       onTap: onTap,
@@ -255,7 +266,7 @@ class ReputationChip extends StatelessWidget {
             Text(
               context.t.user.profile.status.reputationChip(
                 score: score,
-                band: band.label,
+                band: band.label(context),
               ),
               style: AppText.captionStrong,
             ),

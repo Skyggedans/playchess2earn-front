@@ -24,6 +24,56 @@ void main() {
     expect(entity.canReview, isTrue);
   });
 
+  test(
+    'resolved case decodes the evidence and game the lockout screen reads',
+    () {
+      const model = TribunalResolvedCaseModel(
+        id: 1531,
+        type: .ENGINE_ASSISTANCE,
+        title: 'Engine assistance',
+        accused: 'winged004',
+        resolvedAt: 1700000000000,
+        verdict: .GUILTY,
+        penaltySummary: '−40 reputation',
+        evidence: 'Average engine match 96% across 4 recent rated games',
+        gameId: 'g-4087',
+        agree: 4,
+        total: 5,
+        panel: [],
+      );
+
+      final entity = tribunalResolvedCaseModelToEntity(model);
+
+      expect(
+        entity.evidence,
+        'Average engine match 96% across 4 recent rated games',
+      );
+      expect(entity.gameId, 'g-4087');
+    },
+  );
+
+  // An auto-detected engine case links no game and may record no evidence —
+  // both must decode cleanly rather than blow up the lockout screen.
+  test('resolved case decodes a null evidence and gameId', () {
+    const model = TribunalResolvedCaseModel(
+      id: 1531,
+      type: .ENGINE_ASSISTANCE,
+      title: 'Engine assistance',
+      accused: 'winged004',
+      resolvedAt: 1700000000000,
+      verdict: .GUILTY,
+      penaltySummary: '−40 reputation',
+      agree: 4,
+      total: 5,
+      panel: [],
+    );
+
+    final entity = tribunalResolvedCaseModelToEntity(model);
+
+    expect(entity.evidence, isNull);
+    expect(entity.gameId, isNull);
+  });
+
   test('resolved case decodes verdict, panel votes and resolvedAt', () {
     const model = TribunalResolvedCaseModel(
       id: 2,
@@ -48,7 +98,10 @@ void main() {
     final entity = tribunalResolvedCaseModelToEntity(model);
 
     expect(entity.verdict, Verdict.guilty);
-    expect(entity.resolvedAt, DateTime.fromMillisecondsSinceEpoch(1700000000000));
+    expect(
+      entity.resolvedAt,
+      DateTime.fromMillisecondsSinceEpoch(1700000000000),
+    );
     expect(entity.panel.single.vote, VoteChoice.guilty);
     expect(entity.panel.single.accuracyPct, 96);
   });

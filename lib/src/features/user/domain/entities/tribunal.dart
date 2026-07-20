@@ -58,6 +58,15 @@ abstract class TribunalResolvedCase with _$TribunalResolvedCase {
     required DateTime resolvedAt,
     required Verdict verdict,
     required String penaltySummary,
+
+    /// Verbatim, the evidence the panel reviewed. For auto-detected engine
+    /// cases it reads "Average engine match N% across M recent rated games" —
+    /// the only truthful source for the lockout screen's match figure.
+    String? evidence,
+
+    /// The single game the case links to, when it has one. Often null:
+    /// auto-detected engine cases link no game at all.
+    String? gameId,
     required int agree,
     required int total,
     required List<TribunalPanelist> panel,

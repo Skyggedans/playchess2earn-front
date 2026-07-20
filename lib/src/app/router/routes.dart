@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/pages/pages.dart';
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
 import 'package:playchess2earn/src/features/settings/integration/pages.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
@@ -80,7 +82,54 @@ class RootShellRouteData extends ShellRouteData {
 
   @override
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
-      wrapShellChild(state.uri.path, navigator);
+      LockGate(location: state.uri.path, navigator: navigator);
+}
+
+/// Replaces the whole app shell with [LockoutPage] while the signed-in account
+/// is under a Tribunal lock. Sits above [MainScaffold], so a locked player gets
+/// no app bar, no nav, and — crucially — no page body mounted underneath
+/// fetching data they may not see.
+///
+/// Lives in this file, not the user feature, because it must consult the
+/// library-private [RootShellRouteData._isFullBleed]: the auth flow keeps its
+/// own chrome, so a locked player can still sign out, confirm an e-mail and
+/// reset a password. A gate outside this library cannot see that and would
+/// swallow `/emailconfirm/<token>` links.
+///
+/// The URL is left alone: this is not a redirect, so browser Back still works
+/// and there is no second "which routes are lock-covered" allowlist to keep in
+/// sync with the auth guard's `_requiresAuth`.
+///
+/// Reads the VIEWER's session, never the profile being viewed: a visitor looking
+/// at a locked player's profile is unaffected and sees the ordinary page.
+///
+/// Cosmetic only. The authority is the backend, which 423s gameplay regardless.
+@visibleForTesting
+class LockGate extends ConsumerWidget {
+  const LockGate({
+    super.key,
+    required this._location,
+    required this._navigator,
+  });
+
+  final String _location;
+  final Widget _navigator;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // `.value` is null while the session resolves on cold start, so the shell
+    // renders first and this rebuilds once it settles — the same trade the auth
+    // redirect makes (`if (auth.isLoading) return null`). Gating on isLoading
+    // instead would spinner-block every route on every cold start for every
+    // user, including anonymous visitors and SEO crawls.
+    final isLocked = ref.watch(currentUserProvider).value?.lock != null;
+
+    if (isLocked && !RootShellRouteData._isFullBleed(_location)) {
+      return const LockoutPage();
+    }
+
+    return RootShellRouteData.wrapShellChild(_location, _navigator);
+  }
 }
 
 class HomeRoute extends GoRouteData with $HomeRoute {

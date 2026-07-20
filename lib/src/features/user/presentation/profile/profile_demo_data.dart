@@ -18,51 +18,6 @@ typedef ProfileSocial = ({ProfileSocialKind kind, String label, String handle});
 
 enum ProfileSocialKind { twitch, youtube, x, discord }
 
-/// One reputation band — score floor, label, colour and the perks/limits it
-/// carries. Bands drive consequences across the product.
-typedef RepBand = ({int min, String label, Color color, String perks});
-
-const List<RepBand> repBands = [
-  (
-    min: 90,
-    label: 'Excellent',
-    color: Palette.green,
-    perks:
-        'Priority matchmaking · −20% service fee · instant withdrawals · '
-        'tribunal eligibility',
-  ),
-  (
-    min: 70,
-    label: 'Good',
-    color: Palette.yellow,
-    perks: 'Standard access to all stakes and tournaments',
-  ),
-  (
-    min: 50,
-    label: 'Warning',
-    color: Color(0xFFF0A13B),
-    perks:
-        'Stake capped at \$10 · withdrawals held 48 h · warning shown to '
-        'opponents',
-  ),
-  (
-    min: 30,
-    label: 'Restricted',
-    color: Palette.red,
-    perks:
-        'No tournaments · escrow-only payouts · profile flagged · '
-        're-verification required',
-  ),
-  (
-    min: 0,
-    label: 'Suspended',
-    color: Palette.red,
-    perks: 'Account locked · funds frozen pending review · appeal via Tribunal',
-  ),
-];
-
-RepBand repBandFor(int score) => repBands.firstWhere((b) => score >= b.min);
-
 /// One row in the "What moves the score" reference table. [kind] drives the
 /// delta's colour; the rest is reference copy shared by every profile.
 typedef RepRule = ({
@@ -185,7 +140,11 @@ Reputation demoReputation(List<int> history) {
       )
       .toList();
 
-  return Reputation(score: history.last, trend: points);
+  return Reputation(
+    score: history.last,
+    band: ReputationBand.of(history.last),
+    trend: points,
+  );
 }
 
 /// Demo reputation history for the own-profile view (auto / system events).

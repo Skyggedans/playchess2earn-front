@@ -24,7 +24,9 @@ class TribunalMapper extends $TribunalMapper {
 }
 
 const _tribunalConverters = [
-  TypeConverter<TribunalCaseTypeModel, TribunalCaseType>(decodeTribunalCaseType),
+  TypeConverter<TribunalCaseTypeModel, TribunalCaseType>(
+    decodeTribunalCaseType,
+  ),
   TypeConverter<VerdictModel, Verdict>(decodeVerdict),
   TypeConverter<VoteChoiceModel, VoteChoice>(decodeVoteChoice),
 ];

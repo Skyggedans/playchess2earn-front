@@ -6,6 +6,8 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
@@ -102,9 +104,21 @@ class _ReputationView extends StatelessWidget {
         final rail = Column(
           crossAxisAlignment: .stretch,
           children: [
-            _BandsCard(score: reputation.score),
+            _BandsCard(band: reputation.band),
             const SizedBox(height: 18),
-            _DueProcessCard(onOpenTribunal: () => onSelectTab('tribunal')),
+            DueProcessCard(
+              action: OutlinedButton(
+                onPressed: () => onSelectTab('tribunal'),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Palette.lineStrong),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                child: Text(
+                  context.t.user.profile.reputation.openTribunal,
+                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
+                ),
+              ),
+            ),
           ],
         );
 
@@ -145,7 +159,7 @@ class _ReputationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rep = context.t.user.profile.reputation;
-    final band = repBandFor(reputation.score);
+    final band = reputation.band;
 
     return PfCard(
       isPadded: false,
@@ -196,7 +210,7 @@ class _ReputationCard extends StatelessWidget {
 class _Explainer extends StatelessWidget {
   const _Explainer({required this.band});
 
-  final RepBand band;
+  final ReputationBand band;
 
   @override
   Widget build(BuildContext context) {
@@ -217,10 +231,10 @@ class _Explainer extends StatelessWidget {
             children: [
               TextSpan(text: '${rep.currentBandLabel} '),
               TextSpan(
-                text: band.label,
+                text: band.label(context),
                 style: AppText.bodyStrong.copyWith(color: band.color),
               ),
-              TextSpan(text: ' — ${band.perks.toLowerCase()}.'),
+              TextSpan(text: ' — ${band.perks(context).toLowerCase()}.'),
             ],
           ),
         ),
@@ -517,27 +531,22 @@ class _RuleRow extends StatelessWidget {
 // ---- rail: bands ladder + due process ---------------------------------------
 
 class _BandsCard extends StatelessWidget {
-  const _BandsCard({required this.score});
+  const _BandsCard({required this.band});
 
-  final int score;
+  /// The band the backend derived — the same value [_ReputationCard] renders.
+  final ReputationBand band;
 
   @override
   Widget build(BuildContext context) {
-    final current = repBandFor(score);
-
     return PfCard(
       title: context.t.user.profile.reputation.bandsTitle,
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          for (final (i, b) in repBands.indexed)
+          for (final (i, b) in ReputationBand.values.indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: _BandRow(
-                band: b,
-                range: _range(i),
-                isCurrent: b.label == current.label,
-              ),
+              child: _BandRow(band: b, range: _range(i), isCurrent: b == band),
             ),
         ],
       ),
@@ -545,11 +554,11 @@ class _BandsCard extends StatelessWidget {
   }
 
   String _range(int i) {
-    final min = repBands[i].min;
+    final min = ReputationBand.values[i].min;
 
     if (i == 0) return '$min–100';
 
-    return '$min–${repBands[i - 1].min - 1}';
+    return '$min–${ReputationBand.values[i - 1].min - 1}';
   }
 }
 
@@ -560,7 +569,7 @@ class _BandRow extends StatelessWidget {
     required this.isCurrent,
   });
 
-  final RepBand band;
+  final ReputationBand band;
   final String range;
   final bool isCurrent;
 
@@ -588,7 +597,7 @@ class _BandRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                band.label,
+                band.label(context),
                 style: AppText.bodyStrong.copyWith(fontSize: 13.5),
               ),
               const Spacer(),
@@ -600,88 +609,10 @@ class _BandRow extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            band.perks,
+            band.perks(context),
             style: AppText.caption.copyWith(fontSize: 12.5, height: 1.45),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _DueProcessCard extends StatelessWidget {
-  const _DueProcessCard({required this.onOpenTribunal});
-
-  final VoidCallback onOpenTribunal;
-
-  @override
-  Widget build(BuildContext context) {
-    final rep = context.t.user.profile.reputation;
-
-    final steps = [rep.due1, rep.due2, rep.due3, rep.due4];
-
-    return PfCard(
-      title: rep.dueTitle,
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          for (final (i, s) in steps.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                crossAxisAlignment: .start,
-                children: [
-                  _StepBadge(number: i + 1),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Text(
-                      s,
-                      style: AppText.caption.copyWith(
-                        fontSize: 13,
-                        height: 1.45,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 4),
-          OutlinedButton(
-            onPressed: onOpenTribunal,
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Palette.lineStrong),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-            child: Text(
-              rep.openTribunal,
-              style: AppText.captionStrong.copyWith(color: Palette.yellow),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A due-process step tick (`.pf-modreq .ck.y`) — a green numbered badge.
-class _StepBadge extends StatelessWidget {
-  const _StepBadge({required this.number});
-
-  final int number;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 20,
-      height: 20,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: Palette.greenFill16,
-        shape: .circle,
-      ),
-      child: Text(
-        '$number',
-        style: AppText.badge.copyWith(color: Palette.green, fontSize: 11),
       ),
     );
   }

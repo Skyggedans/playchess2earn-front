@@ -67,6 +67,8 @@ abstract class TribunalResolvedCaseModel with _$TribunalResolvedCaseModel {
     required int resolvedAt,
     required VerdictModel verdict,
     required String penaltySummary,
+    String? evidence,
+    String? gameId,
     required int agree,
     required int total,
     required List<TribunalPanelistModel> panel,
@@ -95,7 +97,8 @@ abstract class EligibilityModel with _$EligibilityModel {
 
 /// Wire model for the current user's moderator status.
 @Freezed(copyWith: false, equal: false)
-abstract class TribunalModeratorStatusModel with _$TribunalModeratorStatusModel {
+abstract class TribunalModeratorStatusModel
+    with _$TribunalModeratorStatusModel {
   const factory TribunalModeratorStatusModel({
     required bool isModerator,
     int? accuracyPct,

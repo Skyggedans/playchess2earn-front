@@ -7,6 +7,23 @@ part 'user_model.g.dart';
 
 enum Role { ANONYMOUS, USER, MODERATOR, ADMIN }
 
+/// The signed-in user's standing account lock — mirrors the backend
+/// `AccountLockDto`. Present only on `GET /user/@me`; the backend never sends it
+/// for another player's profile, so a visitor's client cannot render a lockout
+/// even in error. Timestamps are epoch ms; `lockedUntil` null means permanent.
+@Freezed(copyWith: false, equal: false)
+abstract class AccountLockModel with _$AccountLockModel {
+  const factory AccountLockModel({
+    required String reason,
+    required int lockedAt,
+    int? lockedUntil,
+    int? caseId,
+  }) = _AccountLockModel;
+
+  factory AccountLockModel.fromJson(Map<String, dynamic> json) =>
+      _$AccountLockModelFromJson(json);
+}
+
 @Freezed(copyWith: false, equal: false)
 abstract class UserModel with _$UserModel {
   const factory UserModel({
@@ -34,6 +51,7 @@ abstract class UserModel with _$UserModel {
     int? gamesCompleted,
     int? gamesStarted,
     String? challengePolicy,
+    AccountLockModel? lock,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>

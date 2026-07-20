@@ -8,14 +8,16 @@ part 'reputation.g.dart';
 /// Who decided a reputation change — mirrors the backend `ReputationSource`.
 enum ReputationSourceModel { AUTO, TRIBUNAL, SYSTEM }
 
+/// The consequence band the backend derived — mirrors `ReputationBand`.
+enum ReputationBandModel { EXCELLENT, GOOD, WARNING, RESTRICTED, SUSPENDED }
+
 /// Wire model for the profile Reputation tab — mirrors the backend
-/// `ReputationDto`. `band` is the backend's derived enum name; the client
-/// re-derives its richer band (colour/perks) from [score], so it is unmapped.
+/// `ReputationDto`.
 @Freezed(copyWith: false, equal: false)
 abstract class ReputationModel with _$ReputationModel {
   const factory ReputationModel({
     required int score,
-    required String band,
+    required ReputationBandModel band,
     required List<ReputationTrendPointModel> trend,
   }) = _ReputationModel;
 

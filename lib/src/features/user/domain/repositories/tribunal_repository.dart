@@ -5,6 +5,8 @@ abstract interface class TribunalRepository {
 
   Future<List<TribunalResolvedCase>> getArchive();
 
+  Future<TribunalResolvedCase> getArchivedCase({required int caseId});
+
   Future<int> getOpenCaseCount();
 
   Future<TribunalModeratorStatus> getModeratorStatus();

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 
 part 'user.freezed.dart';
@@ -30,5 +31,10 @@ abstract class User with _$User {
     int? gamesCompleted,
     int? gamesStarted,
     @Default(ChallengePolicy.everyone) ChallengePolicy challengePolicy,
+
+    /// The lock in force on this account, when it is the signed-in user's own.
+    /// Always null for another player's profile — the backend only sends it on
+    /// `/user/@me`. Non-null is what puts the app into the lockout view.
+    AccountLock? lock,
   }) = _User;
 }

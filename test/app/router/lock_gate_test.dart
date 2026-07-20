@@ -1,0 +1,155 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/integration/pages.dart';
+
+// caseId null on purpose: the lockout's verdict card is then omitted, so no
+// data provider is touched and the gate is tested in isolation.
+final _lockedUser = User(
+  id: 7,
+  email: 'a@example.com',
+  nickname: 'winged004',
+  lock: AccountLock(
+    reason: 'Engine assistance confirmed by Tribunal',
+    lockedAt: DateTime(2026, 6, 12),
+  ),
+);
+
+const _unlockedUser = User(id: 8, email: 'b@example.com', nickname: 'alex');
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required String location,
+  required AsyncValue<User?> auth,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        currentUserProvider.overrideWith(
+          (ref) => switch (auth) {
+            AsyncData(:final value) => Future.value(value),
+            AsyncError(:final error) => Future<User?>.error(error),
+            // Never completes -> the provider stays in AsyncLoading.
+            _ => Completer<User?>().future,
+          },
+        ),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: LockGate(
+            location: location,
+            navigator: const Text('page body'),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pump();
+}
+
+void main() {
+  testWidgets('a locked account gets the lockout instead of the app shell', (
+    tester,
+  ) async {
+    await _pump(tester, location: '/@me', auth: AsyncData<User?>(_lockedUser));
+
+    expect(find.byType(LockoutPage), findsOneWidget);
+    // The app bar is GONE, not merely covered: no nav, and no page body
+    // mounted underneath fetching data they may not see.
+    expect(find.byType(MainScaffold), findsNothing);
+    expect(find.text('page body'), findsNothing);
+  });
+
+  testWidgets('every route is covered, including the catch-all game route', (
+    tester,
+  ) async {
+    for (final location in ['/players', '/settings', '/some-game-id', '/']) {
+      await _pump(
+        tester,
+        location: location,
+        auth: AsyncData<User?>(_lockedUser),
+      );
+
+      expect(
+        find.byType(LockoutPage),
+        findsOneWidget,
+        reason: 'locked at $location',
+      );
+    }
+  });
+
+  // The sign-out escape hatch: without this a locked player could never leave
+  // the screen, because Log out routes through /signin.
+  testWidgets('the auth flow stays reachable while locked', (tester) async {
+    await _pump(
+      tester,
+      location: '/signin',
+      auth: AsyncData<User?>(_lockedUser),
+    );
+
+    expect(find.byType(LockoutPage), findsNothing);
+    expect(find.text('page body'), findsOneWidget);
+  });
+
+  // Emailed links must keep working: the gate must not swallow a token route.
+  testWidgets('a full-bleed token route is not swallowed while locked', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      location: '/emailconfirm/abc',
+      auth: AsyncData<User?>(_lockedUser),
+    );
+
+    expect(find.byType(LockoutPage), findsNothing);
+    expect(find.text('page body'), findsOneWidget);
+  });
+
+  // The cold-start flash is DELIBERATE. Gating on isLoading instead would
+  // spinner-block every route on every cold start for every user, including
+  // anonymous visitors and SEO crawls. Pinned so nobody "fixes" it.
+  testWidgets('a still-resolving session renders the app, not the lockout', (
+    tester,
+  ) async {
+    await _pump(tester, location: '/@me', auth: const AsyncLoading<User?>());
+
+    expect(find.byType(LockoutPage), findsNothing);
+    expect(find.byType(MainScaffold), findsOneWidget);
+  });
+
+  testWidgets('a signed-out visitor renders the app', (tester) async {
+    await _pump(tester, location: '/', auth: const AsyncData<User?>(null));
+
+    expect(find.byType(LockoutPage), findsNothing);
+    expect(find.byType(MainScaffold), findsOneWidget);
+  });
+
+  // The visitor guarantee, as a test: the gate reads the VIEWER's session, so
+  // an unlocked viewer browsing a locked player's profile is unaffected.
+  testWidgets('an unlocked viewer sees the ordinary profile page', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      location: '/@winged004',
+      auth: const AsyncData<User?>(_unlockedUser),
+    );
+
+    expect(find.byType(LockoutPage), findsNothing);
+    expect(find.byType(MainScaffold), findsOneWidget);
+  });
+}

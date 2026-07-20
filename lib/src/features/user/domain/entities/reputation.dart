@@ -6,13 +6,42 @@ part 'reputation.freezed.dart';
 /// or a platform (system) action.
 enum ReputationSource { auto, tribunal, system }
 
-/// A user's current reputation standing: the 0–100 [score] and its derived
-/// 12-month [trend]. The consequence band (colour/perks) is derived from the
-/// score at the presentation layer (`repBandFor`).
+/// The consequence band a reputation score falls into — mirrors the backend
+/// `ReputationBand`, which derives it and sends it on the wire. Each band is
+/// inclusive of its floor ([min]).
+///
+/// A band is a label on the SCORE, and nothing more: it is not an account lock.
+/// A lock is a separate, explicit sanction (see [AccountLock]) — reputation
+/// starts at 80 and the harshest single penalty is −40, so no verdict can reach
+/// the [suspended] floor of 30.
+enum ReputationBand {
+  excellent(90),
+  good(70),
+  warning(50),
+  restricted(30),
+  suspended(0);
+
+  const ReputationBand(this.min);
+
+  /// The band's inclusive score floor. Mirrors the backend enum's `min` and
+  /// drives the bands-ladder ranges.
+  final int min;
+
+  /// The band for [score]. Mirrors the backend `ReputationBand.of`, and is used
+  /// ONLY where the client holds a bare score and no [Reputation] payload —
+  /// today that is `ReputationChip`. Wherever the payload exists, read its
+  /// [Reputation.band] instead of re-deriving it.
+  static ReputationBand of(int score) =>
+      values.firstWhere((band) => score >= band.min);
+}
+
+/// A user's current reputation standing: the 0–100 [score], the [band] the
+/// backend derived from it, and the 12-month [trend].
 @Freezed(fromJson: false, toJson: false)
 abstract class Reputation with _$Reputation {
   const factory Reputation({
     required int score,
+    required ReputationBand band,
     required List<ReputationTrendPoint> trend,
   }) = _Reputation;
 }

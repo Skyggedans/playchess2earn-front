@@ -13,6 +13,12 @@ abstract class TribunalApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/tribunal/archive/{caseId}')
+  Future<TribunalResolvedCaseModel> getArchivedCase({
+    @Path() required int caseId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/tribunal/archive')
   Future<List<TribunalResolvedCaseModel>> getArchive({
     @CancelRequest() CancelToken? cancelToken,

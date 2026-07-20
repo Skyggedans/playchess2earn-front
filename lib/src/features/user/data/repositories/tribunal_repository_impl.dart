@@ -24,6 +24,13 @@ class TribunalRepositoryImpl implements TribunalRepository {
   }
 
   @override
+  Future<TribunalResolvedCase> getArchivedCase({required int caseId}) async {
+    final model = await _api.getArchivedCase(caseId: caseId);
+
+    return tribunalResolvedCaseModelToEntity(model);
+  }
+
+  @override
   Future<int> getOpenCaseCount() => _api.getOpenCaseCount();
 
   @override

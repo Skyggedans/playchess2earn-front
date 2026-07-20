@@ -22,7 +22,10 @@ class ReputationMapper extends $ReputationMapper {
 }
 
 const _reputationConverters = [
-  TypeConverter<ReputationSourceModel, ReputationSource>(decodeReputationSource),
+  TypeConverter<ReputationSourceModel, ReputationSource>(
+    decodeReputationSource,
+  ),
+  TypeConverter<ReputationBandModel, ReputationBand>(decodeReputationBand),
 ];
 
 ReputationSource decodeReputationSource(ReputationSourceModel wire) =>
@@ -31,6 +34,14 @@ ReputationSource decodeReputationSource(ReputationSourceModel wire) =>
       .TRIBUNAL => .tribunal,
       .SYSTEM => .system,
     };
+
+ReputationBand decodeReputationBand(ReputationBandModel wire) => switch (wire) {
+  .EXCELLENT => .excellent,
+  .GOOD => .good,
+  .WARNING => .warning,
+  .RESTRICTED => .restricted,
+  .SUSPENDED => .suspended,
+};
 
 Reputation reputationModelToEntity(ReputationModel source) =>
     ReputationMapper().convert<ReputationModel, Reputation>(source);

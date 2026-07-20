@@ -138,6 +138,16 @@
       "ruleColWho": "Decided by",
       "ruleColDetails": "Details",
       "bandsTitle": "Bands & consequences",
+      "bandExcellent": "Excellent",
+      "bandGood": "Good",
+      "bandWarning": "Warning",
+      "bandRestricted": "Restricted",
+      "bandSuspended": "Suspended",
+      "perksExcellent": "Priority matchmaking · −20% service fee · instant withdrawals · tribunal eligibility",
+      "perksGood": "Standard access to all stakes and tournaments",
+      "perksWarning": "Stake capped at $10 · withdrawals held 48 h · warning shown to opponents",
+      "perksRestricted": "No tournaments · escrow-only payouts · profile flagged · re-verification required",
+      "perksSuspended": "Lowest trust tier · a confirmed serious case at this level locks the account · appeal via Tribunal",
       "dueTitle": "Due process",
       "due1": "Automated flags and player reports open a case — nothing is a hidden penalty.",
       "due2": "Serious penalties require a 4-of-5 verdict from a randomized Tribunal panel.",
@@ -427,6 +437,65 @@
       "agoMinutes": "{minutes}m ago",
       "agoHours": "{hours}h ago",
       "agoDays": "{days}d ago"
+    }
+  },
+  "lockout": {
+    "title": "Your account is locked",
+    "logOut": "Log out",
+    "sub": "An independent panel of players reviewed the evidence and confirmed the case below. Panels are careful, but not infallible — if this wasn’t you, appeal and a fresh panel will re-check everything.",
+    "lockedUntil": "Locked until {date}",
+    "lockedPermanently": "Locked permanently",
+    "termCaptionTimed": "{days} days from the verdict — unlocks automatically.",
+    "termCaptionPermanent": "Can only be lifted by a successful appeal.",
+    "happened": {
+      "title": "What happened",
+      "caseRef": "case #{id}",
+      "confirmed": "Confirmed {agree} of {total}",
+      "decided": "Decided {date}",
+      "human(map)": {
+        "chatAbuse": "Abusive chat",
+        "sandbagging": "Deliberately losing rated games",
+        "winTrading": "Trading wins with another account",
+        "multiAccounting": "Playing on more than one account",
+        "engineAssistance": "Computer help in rated games"
+      },
+      "plain(map)": {
+        "chatAbuse": "A panel of players reviewed your chat messages and concluded they crossed the line on abuse. The evidence they saw is below.",
+        "sandbagging": "A panel of players reviewed your recent rated games and concluded that some were lost on purpose to lower your rating. The evidence they saw is below.",
+        "winTrading": "A panel of players reviewed your recent rated games and concluded that results were arranged with another account rather than played out. The evidence they saw is below.",
+        "multiAccounting": "A panel of players reviewed the accounts linked to yours and concluded that you played on more than one. The evidence they saw is below.",
+        "engineAssistance": "A panel of players reviewed your recent rated games and concluded that a chess engine helped with the moves — your play matched an engine far more closely than the rest of your history. The evidence they saw is below."
+      },
+      "evidenceTitle": "The evidence the panel reviewed",
+      "evidenceNone": "The panel’s evidence isn’t recorded on this case.",
+      "flaggedGame": "game #{id}",
+      "replay": "Replay →",
+      "expandShow": "See the full verdict — every vote and the reasoning behind it",
+      "expandHide": "Hide the full verdict",
+      "archiveNote": "Like every case, this verdict is public in the Tribunal archive — reviewer names, votes and written reasoning. Nothing about your case is hidden from you or anyone else.",
+      "cantLoad": "Couldn’t load the case."
+    },
+    "money": {
+      "title": "Where your money is",
+      "free": "Withdraw any time",
+      "frozen": "Frozen",
+      "depositsLabel": "Your deposits",
+      "depositsNote": "Money you put in is always yours. Withdraw it any time — lock or no lock.",
+      "cleanLabel": "Winnings from games outside the case",
+      "cleanNote": "Games that were never in question. These winnings stay yours.",
+      "flaggedLabel": "Winnings from the games in the case",
+      "flaggedNote": "On hold while the case can still be appealed. If the verdict is overturned this unfreezes; if it stands, it goes back to your opponents.",
+      "closingNote": "Frozen money is never the platform’s to keep: it either returns to you (successful appeal) or goes to the opponents of the games in the case (verdict stands)."
+    },
+    "actions": {
+      "title": "What you can do now",
+      "appealTitle": "Appeal the verdict",
+      "appealBody": "A fresh panel — nobody from the original one — re-checks the evidence with your statement and files attached. One appeal per case.",
+      "appealCta": "Submit an appeal →",
+      "appealSoon": "Appeals are coming soon.",
+      "rulesTitle": "Read the fair-play rules",
+      "rulesBody": "How reputation works, what a Tribunal case is, and how panels vote.",
+      "rulesCta": "Open the rules →"
     }
   }
 }

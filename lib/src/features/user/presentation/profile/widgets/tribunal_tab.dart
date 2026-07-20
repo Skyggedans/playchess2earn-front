@@ -5,9 +5,9 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/ring.dart';
@@ -611,69 +611,16 @@ class _ResolvedCaseTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  for (final p in c.panel) _Panelist(panelist: p),
+                  for (final p in c.panel)
+                    PanelistRow(
+                      nickname: p.nickname,
+                      accuracyPct: p.accuracyPct,
+                      isGuilty: p.vote == .guilty,
+                      rationale: p.rationale,
+                    ),
                 ],
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Panelist extends StatelessWidget {
-  const _Panelist({required this.panelist});
-
-  final TribunalPanelist panelist;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.user.profile.tribunal;
-    final p = panelist;
-    final isGuilty = p.vote == .guilty;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          TileAvatar(name: p.nickname, size: 32),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        p.nickname,
-                        overflow: .ellipsis,
-                        style: AppText.bodyStrong.copyWith(fontSize: 13),
-                      ),
-                    ),
-                    if (p.accuracyPct != null) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        t.accuracy(pct: p.accuracyPct!),
-                        style: AppText.captionFaint.copyWith(fontSize: 11.5),
-                      ),
-                    ],
-                    const SizedBox(width: 8),
-                    _VoteChip(
-                      isGuilty: isGuilty,
-                      label: isGuilty ? t.guilty : t.notGuilty,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  '"${p.rationale}"',
-                  style: AppText.caption.copyWith(fontSize: 12.5, height: 1.45),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -1027,24 +974,6 @@ class _VerdictBadge extends StatelessWidget {
           fontSize: 11,
           color: isGuilty ? Palette.red : Palette.green,
         ),
-      ),
-    );
-  }
-}
-
-class _VoteChip extends StatelessWidget {
-  const _VoteChip({required this.isGuilty, required this.label});
-
-  final bool isGuilty;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      label.toUpperCase(),
-      style: AppText.statusLabel.copyWith(
-        fontSize: 10.5,
-        color: isGuilty ? Palette.red : Palette.green,
       ),
     );
   }
