@@ -16,6 +16,7 @@ class OverviewTab extends StatelessWidget {
     required this.isOwn,
     required this.onGoToGames,
     required this.onGoToFriends,
+    required this.onGoToReferrals,
   });
 
   final ProfileUser user;
@@ -24,6 +25,7 @@ class OverviewTab extends StatelessWidget {
   final bool isOwn;
   final VoidCallback onGoToGames;
   final VoidCallback onGoToFriends;
+  final VoidCallback onGoToReferrals;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,10 @@ class OverviewTab extends StatelessWidget {
     ];
 
     final rail = [
-      if (isOwn) ...[const ChallengesCard(), const ReferralCard()],
+      if (isOwn) ...[
+        const ChallengesCard(),
+        ReferralCard(onOpen: onGoToReferrals),
+      ],
       AboutCard(user: user, aboutUser: aboutUser, isOwn: isOwn),
       FriendsPreviewCard(userId: userId, isOwn: isOwn, onSeeAll: onGoToFriends),
       const ActivityCard(),

@@ -8,13 +8,21 @@ class PfCard extends StatelessWidget {
   const PfCard({
     super.key,
     this.title,
+    this.titleWidget,
     this.action,
     this.isPadded = true,
     required this.child,
-  });
+  }) : assert(
+         title == null || titleWidget == null,
+         'Pass title or titleWidget, not both',
+       );
 
   /// Plain-text title; for richer titles pass [titleWidget] instead.
   final String? title;
+
+  /// A title that is more than text — e.g. a label with a trailing count.
+  /// Mutually exclusive with [title].
+  final Widget? titleWidget;
   final Widget? action;
   final bool isPadded;
   final Widget child;
@@ -28,6 +36,12 @@ class PfCard extends StatelessWidget {
           )
         : child;
 
+    final header =
+        titleWidget ??
+        (title == null
+            ? null
+            : Text(title!, style: AppText.h3.copyWith(fontSize: 17)));
+
     return Container(
       clipBehavior: .antiAlias,
       decoration: BoxDecoration(
@@ -39,7 +53,7 @@ class PfCard extends StatelessWidget {
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
-          if (title != null) _PfCardHeader(title: title!, action: action),
+          if (header != null) _PfCardHeader(title: header, action: action),
           body,
         ],
       ),
@@ -50,7 +64,7 @@ class PfCard extends StatelessWidget {
 class _PfCardHeader extends StatelessWidget {
   const _PfCardHeader({required this.title, this.action});
 
-  final String title;
+  final Widget title;
   final Widget? action;
 
   @override
@@ -60,11 +74,14 @@ class _PfCardHeader extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
+      // Note that [action] is laid out with an unbounded main axis and so takes
+      // its full natural width, leaving the title whatever remains. That suits
+      // the short links and counts an action normally holds; a wordy one must
+      // bound itself (see the Referrals invites card) rather than have a cap
+      // imposed here, which would squeeze the legitimately-short ones.
       child: Row(
         children: [
-          Expanded(
-            child: Text(title, style: AppText.h3.copyWith(fontSize: 17)),
-          ),
+          Expanded(child: title),
           ?action,
         ],
       ),

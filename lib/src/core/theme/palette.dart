@@ -78,6 +78,15 @@ const LinearGradient primaryGradient = LinearGradient(
   colors: [Palette.yellowSoft, Palette.yellowBright],
 );
 
+/// The amber panel gradient, running corner to corner (the design's 135°) —
+/// for surfaces rather than buttons, where the diagonal keeps a wide panel from
+/// banding. [primaryGradient] stays vertical for controls.
+const LinearGradient amberDiagonalGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Palette.yellowSoft, Palette.yellowBright],
+);
+
 /// Blue gradient for the secondary ("place bet" / "add funds") action.
 const LinearGradient secondaryGradient = LinearGradient(
   begin: Alignment.topLeft,

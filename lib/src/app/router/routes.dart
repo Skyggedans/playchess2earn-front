@@ -36,6 +36,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<MyProfileTabRoute>(path: '/@me/:tab'),
     TypedGoRoute<UserProfileRoute>(path: '/@:nickname'),
     TypedGoRoute<UserProfileTabRoute>(path: '/@:nickname/:tab'),
+    // Invite landing. Two segments, so it never reaches the catch-all `/:id`;
+    // grouped with the other literals for readability rather than necessity.
+    TypedGoRoute<JoinRoute>(path: '/join/:code'),
     // Literal `/players` before the catch-all `/:id` so it wins the match.
     TypedGoRoute<PlayersRoute>(path: '/players'),
     // Literal `/settings` before the catch-all `/:id` so it wins the match.
@@ -115,6 +118,20 @@ class MyProfileTabRoute extends GoRouteData with $MyProfileTabRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ProfilePage(nickname: null, tab: tab);
+  }
+}
+
+class JoinRoute extends GoRouteData with $JoinRoute {
+  const JoinRoute(this.code);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return JoinPage(code: code);
   }
 }
 

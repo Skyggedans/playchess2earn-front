@@ -19,6 +19,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/ga
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/overview_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_header.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_tabs.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/referrals_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/tribunal_tab.dart';
 
@@ -283,6 +284,8 @@ class _ProfileScaffold extends ConsumerWidget {
       if (isOwn) ...[
         (key: 'balance', label: tabs.balance, count: null),
         (key: 'wallet', label: tabs.wallet, count: null),
+        // Own-profile only: the invite list is private ("only you see this").
+        (key: 'referrals', label: tabs.referrals, count: null),
       ],
       (key: 'tribunal', label: tabs.tribunal, count: openCasesCount?.toString()),
     ];
@@ -329,6 +332,7 @@ class _TabBody extends StatelessWidget {
         isOwn: isOwn,
         onGoToGames: () => onSelectTab('games'),
         onGoToFriends: () => onSelectTab('friends'),
+        onGoToReferrals: () => onSelectTab('referrals'),
       );
     }
 
@@ -347,6 +351,10 @@ class _TabBody extends StatelessWidget {
         isOwn: isOwn,
         onSelectTab: onSelectTab,
       );
+    }
+
+    if (tab == 'referrals') {
+      return ReferralsTab(userId: userId);
     }
 
     if (tab == 'tribunal') {
@@ -374,6 +382,7 @@ class _ComingSoon extends StatelessWidget {
       'reputation' => tabs.reputation,
       'balance' => tabs.balance,
       'wallet' => tabs.wallet,
+      'referrals' => tabs.referrals,
       'tribunal' => tabs.tribunal,
       _ => tab[0].toUpperCase() + tab.substring(1),
     };

@@ -1,0 +1,263 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/user/application/referral_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/referral.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/referral_format.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/referrals_tab.dart';
+
+/// `userId: null` takes the demo path, so nothing here touches a provider or
+/// the network. Width 420 forces the stacked layout, which keeps the rail
+/// inside the 800px test viewport instead of overflowing it horizontally.
+Future<void> _pump(WidgetTester tester) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              child: SizedBox(width: 420, child: ReferralsTab(userId: null)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pump();
+}
+
+/// The real provider path, with the reads stubbed — for the states the demo
+/// summary can't express (a first-run account, a privacy mode).
+Future<void> _pumpWithSummary(
+  WidgetTester tester,
+  ReferralSummary summary, {
+  List<ReferralInvite>? invites,
+  List<ReferralHistoryEntry>? history,
+  ReferralLeaderboard? leaderboard,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        referralSummaryProvider.overrideWith((ref) async => summary),
+        referralInvitesProvider.overrideWith(
+          (ref) async => invites ?? demoReferralInvites,
+        ),
+        referralHistoryProvider.overrideWith(
+          (ref) async => history ?? demoReferralHistory,
+        ),
+        referralLeaderboardProvider.overrideWith(
+          (ref) async => leaderboard ?? demoReferralLeaderboard,
+        ),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              child: SizedBox(width: 420, child: ReferralsTab(userId: 1)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('renders the invite hero with the code and link', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('WINGED004'), findsOneWidget);
+    expect(find.text('Bring people you enjoy playing with.'), findsOneWidget);
+    // The link is split into a dimmed scheme + the rest, so match the row.
+    expect(
+      find.textContaining('playchess2earn.com/join/WINGED004'),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('renders the three how-it-works steps', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('Share your link'), findsOneWidget);
+    expect(find.text('They play their first paid game'), findsOneWidget);
+    expect(find.text('You both get a bonus'), findsOneWidget);
+  });
+
+  testWidgets('renders the funnel with all three stages and counts', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text('Invited'), findsOneWidget);
+    // "Joined" and "Active" are also the invite-list status pills.
+    expect(find.text('Joined'), findsWidgets);
+    expect(find.text('Active'), findsWidgets);
+
+    expect(find.text('24'), findsOneWidget);
+    expect(find.text('11'), findsOneWidget);
+    // 7 active — also the demo user's leaderboard count, hence findsWidgets.
+    expect(find.text('7'), findsWidgets);
+  });
+
+  testWidgets('funnel shows the conversion to paid play', (tester) async {
+    await _pump(tester);
+
+    // 7 of 24 invited reach paid play.
+    expect(find.text('29% reach paid play'), findsOneWidget);
+  });
+
+  testWidgets('renders the invites list with statuses', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('pawn_stars99'), findsWidgets);
+    expect(find.text('deepfork'), findsOneWidget);
+    expect(find.text("Hasn't staked a game yet"), findsWidgets);
+    expect(find.text('Played their first paid game'), findsWidgets);
+  });
+
+  testWidgets('invites card is marked private', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('Private · only you see this'), findsOneWidget);
+  });
+
+  testWidgets('renders the reward split', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('25.00'), findsOneWidget);
+    expect(find.text('10.00'), findsOneWidget);
+    expect(find.text('35.00'), findsOneWidget);
+  });
+
+  testWidgets('"Move to wallet" is disabled — there is no wallet yet', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    final button = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Nothing to withdraw yet'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+
+    expect(button.onPressed, isNull);
+    expect(button.enabled, isFalse);
+  });
+
+  testWidgets('renders the reward history with a clearing row', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('Reward history'), findsOneWidget);
+    expect(find.text(r'+$5.00'), findsWidgets);
+    // Twice: the rewards-card split label, and the held row's own marker.
+    expect(find.text('CLEARING'), findsNWidgets(2));
+  });
+
+  testWidgets('renders the leaderboard with the own row badged', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text('Referrer leaderboard'), findsOneWidget);
+    expect(find.text('opening_theory'), findsOneWidget);
+    expect(find.text('winged004'), findsOneWidget);
+    expect(find.text('YOU'), findsOneWidget);
+    expect(find.text('14'), findsOneWidget);
+  });
+
+  testWidgets('opted-in leaderboard offers going anonymous', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('Your name is visible to others.'), findsOneWidget);
+    expect(find.text('Go anonymous'), findsOneWidget);
+  });
+
+  testWidgets('renders the trust note', (tester) async {
+    await _pump(tester);
+
+    expect(find.textContaining('Skill, not luck.'), findsOneWidget);
+  });
+
+  group('empty state', () {
+    testWidgets('replaces the funnel and invites when nobody has joined', (
+      tester,
+    ) async {
+      await _pumpWithSummary(
+        tester,
+        const ReferralSummary(
+          code: 'WINGED004',
+          link: 'https://playchess2earn.com/join/WINGED004',
+          referrerReward: 5,
+          friendBonus: 3,
+          invitedCount: 0,
+          joinedCount: 0,
+          activeCount: 0,
+          available: 0,
+          clearing: 0,
+          earnedTotal: 0,
+          leaderboardPrivacy: .opted,
+        ),
+      );
+
+      expect(find.text("You haven't invited anyone yet"), findsOneWidget);
+      expect(find.text('STEP 1 OF 3 · SHARE YOUR LINK'), findsOneWidget);
+      // The funnel and invites list give way to the empty state.
+      expect(find.text('Your funnel'), findsNothing);
+      expect(find.text('Your invites'), findsNothing);
+      // With nothing accrued there is no history to show either.
+      expect(find.text('Reward history'), findsNothing);
+    });
+  });
+
+  group('leaderboard privacy', () {
+    testWidgets('hidden shows the opt-in prompt instead of a ranking', (
+      tester,
+    ) async {
+      await _pumpWithSummary(
+        tester,
+        demoReferralSummary.copyWith(leaderboardPrivacy: .hidden),
+      );
+
+      expect(find.text('Join the leaderboard'), findsOneWidget);
+      expect(find.text('opening_theory'), findsNothing);
+    });
+
+    testWidgets('anonymous offers showing the name', (tester) async {
+      await _pumpWithSummary(
+        tester,
+        demoReferralSummary.copyWith(leaderboardPrivacy: .anon),
+        leaderboard: const ReferralLeaderboard(
+          privacy: .anon,
+          entries: [
+            ReferralLeaderboardEntry(
+              rank: 1,
+              region: 'PH',
+              activeCount: 29,
+              earned: 145,
+              isMe: false,
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('You appear anonymously.'), findsOneWidget);
+      expect(find.text('Show my name'), findsOneWidget);
+      // An anonymised row is nameless and wears the placeholder avatar.
+      expect(find.text('Anonymous player'), findsOneWidget);
+      expect(find.text('?'), findsOneWidget);
+    });
+  });
+}

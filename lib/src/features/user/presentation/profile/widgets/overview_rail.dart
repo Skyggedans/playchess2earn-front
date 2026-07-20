@@ -13,11 +13,13 @@ import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
+import 'package:playchess2earn/src/features/user/application/referral_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/identity_links.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/referral_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 
 /// The "About me" rail card: real name, member metadata, bio and identity
@@ -591,17 +593,24 @@ class _ChallengeButton extends StatelessWidget {
 }
 
 /// The own-profile "Referrals" rail card: invite/active/earned stats and a CTA.
-class ReferralCard extends StatelessWidget {
-  const ReferralCard({super.key});
+/// Both routes lead to the Referrals tab, which is where the link actually
+/// lives — this card is a summary, not a second place to copy it from.
+class ReferralCard extends ConsumerWidget {
+  const ReferralCard({super.key, required this.onOpen});
+
+  final VoidCallback onOpen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final overview = context.t.user.profile.overview;
+    final summary = ref.watch(referralSummaryProvider).value;
+
     return PfCard(
       isPadded: false,
-      title: context.t.user.profile.overview.referrals,
+      title: overview.referrals,
       action: PfCardLink(
         label: context.t.user.profile.actions.open,
-        onTap: () {},
+        onTap: onOpen,
       ),
       child: Column(
         crossAxisAlignment: .stretch,
@@ -612,21 +621,25 @@ class ReferralCard extends StatelessWidget {
             ),
             child: Row(
               children: [
+                // Dashes until the summary lands — a placeholder number here
+                // would read as a real one.
                 _RefStat(
-                  value: '24',
-                  label: context.t.user.profile.overview.refInvited,
+                  value: summary?.invitedCount.toString() ?? '—',
+                  label: overview.refInvited,
                   color: Palette.ink,
                 ),
                 const _Divider(),
                 _RefStat(
-                  value: '7',
-                  label: context.t.user.profile.overview.refActive,
+                  value: summary?.activeCount.toString() ?? '—',
+                  label: overview.refActive,
                   color: Palette.green,
                 ),
                 const _Divider(),
                 _RefStat(
-                  value: '\$35',
-                  label: context.t.user.profile.overview.refEarned,
+                  value: summary == null
+                      ? '—'
+                      : '\$${formatReferralMoney(summary.earnedTotal)}',
+                  label: overview.refEarned,
                   color: Palette.yellow,
                 ),
               ],
@@ -638,12 +651,12 @@ class ReferralCard extends StatelessWidget {
               crossAxisAlignment: .stretch,
               children: [
                 Text(
-                  context.t.user.profile.overview.refBlurb,
+                  overview.refBlurb,
                   style: AppText.bodyDim.copyWith(fontSize: 13.5),
                 ),
                 const SizedBox(height: 12),
                 GoldButton(
-                  onPressed: () {},
+                  onPressed: onOpen,
                   expand: true,
                   child: Text(context.t.user.profile.actions.inviteAFriend),
                 ),

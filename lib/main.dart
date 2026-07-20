@@ -25,6 +25,7 @@ import 'package:playchess2earn/src/features/shared/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/user/application/providers.dart';
+import 'package:playchess2earn/src/features/user/application/referral_claim_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -174,6 +175,7 @@ class _EagerInitialization extends ConsumerWidget {
     ref.watch(notificationsControllerProvider);
     ref.watch(pushMessagingProvider);
     ref.watch(runningGamesProvider);
+    ref.watch(referralClaimProvider);
 
     return _child;
   }
