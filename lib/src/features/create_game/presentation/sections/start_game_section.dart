@@ -130,9 +130,12 @@ class _InsufficientNotice extends StatelessWidget {
                   style: AppText.captionMedium.copyWith(color: accent),
                 ),
                 Coin(size: 12, color: accent),
-                Text(
-                  ' $_shortfall ${context.t.home.cg.needSuffix}',
-                  style: AppText.captionMedium.copyWith(color: accent),
+                Flexible(
+                  child: Text(
+                    ' $_shortfall ${context.t.home.cg.needSuffix}',
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.captionMedium.copyWith(color: accent),
+                  ),
                 ),
               ],
             ),

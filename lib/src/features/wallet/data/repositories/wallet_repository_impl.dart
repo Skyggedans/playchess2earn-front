@@ -1,0 +1,67 @@
+import 'package:playchess2earn/src/features/wallet/data/api/wallet_api.dart';
+import 'package:playchess2earn/src/features/wallet/data/mappers/wallet_mapper.dart';
+import 'package:playchess2earn/src/features/wallet/data/models/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/domain/repositories/wallet_repository.dart';
+
+class WalletRepositoryImpl implements WalletRepository {
+  WalletRepositoryImpl({required this._api});
+
+  final WalletApi _api;
+
+  @override
+  Future<WalletBalance> getBalance() async {
+    final model = await _api.getBalance();
+
+    return walletBalanceModelToEntity(model);
+  }
+
+  @override
+  Future<List<WalletTransaction>> getTransactions() async {
+    final models = await _api.getTransactions();
+
+    return models.map(walletTransactionModelToEntity).toList();
+  }
+
+  @override
+  Future<WalletDepositAddress> getDepositAddress(WalletNetwork network) async {
+    final model = await _api.getDepositAddress(
+      network: encodeWalletNetwork(network).name,
+    );
+
+    return walletDepositAddressModelToEntity(model);
+  }
+
+  @override
+  Future<List<WalletDeposit>> getDeposits() async {
+    final models = await _api.getDeposits();
+
+    return models.map(walletDepositModelToEntity).toList();
+  }
+
+  @override
+  Future<List<WalletWithdrawal>> getWithdrawals() async {
+    final models = await _api.getWithdrawals();
+
+    return models.map(walletWithdrawalModelToEntity).toList();
+  }
+
+  @override
+  Future<WalletWithdrawal> withdraw({
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+    required double amount,
+  }) async {
+    final model = await _api.withdraw(
+      request: WalletWithdrawRequestModel(
+        network: encodeWalletNetwork(network),
+        token: encodeWalletToken(token),
+        toAddress: toAddress,
+        amount: amount,
+      ),
+    );
+
+    return walletWithdrawalModelToEntity(model);
+  }
+}

@@ -5,10 +5,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-
-// TODO(balance): no wallet/balance backend exists yet — this is a local stub.
-// Wire to a real balance provider once the wallet API lands.
-const double _balance = 10;
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// The Home/Lobby page: hero, create-game rail + lobby, why-play, live games,
 /// stats, then the full-width mission band and footer.
@@ -19,6 +16,9 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final nickname =
         ref.watch(currentUserProvider).value?.nickname ?? 'winged004';
+
+    final balance =
+        ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
 
     void addFunds() => const AddFundsRoute().push<void>(context);
 
@@ -48,13 +48,13 @@ class HomePage extends ConsumerWidget {
                     compact: (_) => _HomeContent(
                       nickname: nickname,
                       stacked: true,
-                      balance: _balance,
+                      balance: balance,
                       onAddFunds: addFunds,
                     ),
                     expanded: (_) => _HomeContent(
                       nickname: nickname,
                       stacked: false,
-                      balance: _balance,
+                      balance: balance,
                       onAddFunds: addFunds,
                     ),
                   ),

@@ -23,6 +23,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/re
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/tribunal_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/trophies_tab.dart';
+import 'package:playchess2earn/src/features/wallet/integration/widgets.dart';
 
 /// The user Profile page. `/@me` renders the signed-in user's own profile;
 /// `/@<userId>` renders another player's, fetched by id. Demo data still fills
@@ -368,6 +369,14 @@ class _TabBody extends StatelessWidget {
 
     if (tab == 'tribunal') {
       return const TribunalTab();
+    }
+
+    if (tab == 'balance') {
+      return BalanceTab(userId: userId);
+    }
+
+    if (tab == 'wallet') {
+      return WalletTab(userId: userId);
     }
 
     return _ComingSoon(tab: tab);

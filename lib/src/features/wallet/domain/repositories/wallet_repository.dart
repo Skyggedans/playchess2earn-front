@@ -1,0 +1,20 @@
+import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+
+abstract interface class WalletRepository {
+  Future<WalletBalance> getBalance();
+
+  Future<List<WalletTransaction>> getTransactions();
+
+  Future<WalletDepositAddress> getDepositAddress(WalletNetwork network);
+
+  Future<List<WalletDeposit>> getDeposits();
+
+  Future<List<WalletWithdrawal>> getWithdrawals();
+
+  Future<WalletWithdrawal> withdraw({
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+    required double amount,
+  });
+}

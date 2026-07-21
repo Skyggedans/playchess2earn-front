@@ -1,0 +1,107 @@
+{
+  "balanceTab": {
+    "eyebrow": "Your balance",
+    "frozen": "Frozen {amount} — active stake, released when the game ends",
+    "withdraw": "Withdraw funds",
+    "addFunds": "Add funds",
+    "winnings": "Your winnings",
+    "losses": "Your losses",
+    "refunded": "Refunded to you",
+    "deposited": "Deposited",
+    "chartTitle": "Balance — last 30 days",
+    "transactionsTitle": "Transactions",
+    "filterAll": "All",
+    "filterGames": "Games",
+    "filterMovements": "Deposits & withdrawals",
+    "filterBonuses": "Bonuses",
+    "empty": "No transactions yet",
+    "cantLoad": "Couldn't load your balance",
+    "disclaimer": "Every game stake is frozen in escrow when the game starts and settled the moment it ends. Balance history is private — visitors never see this tab.",
+    "signIn": "Sign in to see your balance"
+  },
+  "walletTab": {
+    "addFunds": "Add funds",
+    "withdraw": "Withdraw",
+    "historyTitle": "Deposits & withdrawals",
+    "filterAll": "All",
+    "filterDeposits": "Deposits",
+    "filterWithdrawals": "Withdrawals",
+    "colDate": "Date",
+    "colType": "Type",
+    "colNetwork": "Network",
+    "colAmount": "Amount",
+    "colStatus": "Status",
+    "colTx": "Tx",
+    "deposit": "Deposit",
+    "withdrawal": "Withdrawal",
+    "empty": "No deposits or withdrawals yet",
+    "cantLoad": "Couldn't load your wallet",
+    "disclaimer": "Game wins, losses and escrow movements live in the Balance tab.",
+    "signIn": "Sign in to see your wallet"
+  },
+  "deposit": {
+    "title": "Add funds",
+    "subtitle": "Deposits credit to your balance as soon as the network confirms them.",
+    "network": "Network",
+    "sendNote": "Send USDT or USDC on {network} to this address. Only send those tokens — anything else is lost.",
+    "copy": "Copy address",
+    "copied": "Copied",
+    "confirmations": "Credited after {count} network confirmations.",
+    "notEnabled": "{network} deposits are not available right now.",
+    "cantLoad": "Couldn't load a deposit address.",
+    "close": "Close"
+  },
+  "withdraw": {
+    "title": "Withdraw funds",
+    "available": "Available {amount}",
+    "network": "Network",
+    "token": "Token",
+    "address": "Destination address",
+    "addressHint": "Paste the {network} address of a wallet you control.",
+    "amount": "Amount",
+    "fee": "Network fee",
+    "receive": "You'll receive",
+    "submit": "Withdraw",
+    "cancel": "Cancel",
+    "queued": "Withdrawal requested — track it in your history.",
+    "invalidAddress": "This doesn't look like a valid {network} address.",
+    "amountRequired": "Enter a valid amount.",
+    "failed": "Withdrawal failed: {error}"
+  },
+  "network": {
+    "eth": "Ethereum · ERC-20",
+    "trx": "Tron · TRC-20"
+  },
+  "token": {
+    "usdt": "USDT",
+    "usdc": "USDC"
+  },
+  "depositStatus": {
+    "detected": "Detected",
+    "confirmed": "Confirmed",
+    "credited": "Credited",
+    "sweeping": "Sweeping",
+    "swept": "Swept",
+    "failed": "Failed"
+  },
+  "withdrawalStatus": {
+    "requested": "Requested",
+    "approved": "Approved",
+    "processing": "Processing",
+    "completed": "Completed",
+    "rejected": "Rejected",
+    "failed": "Failed"
+  },
+  "txLabel": {
+    "gameWin": "Game win",
+    "gameLoss": "Game loss",
+    "gameReserve": "Stake frozen",
+    "gameReserveRelease": "Stake released",
+    "commission": "Fee",
+    "cryptoDeposit": "Deposit",
+    "cryptoWithdrawal": "Withdrawal",
+    "fiatDeposit": "Card deposit",
+    "fiatWithdrawal": "Card withdrawal",
+    "adjustment": "Adjustment"
+  }
+}
