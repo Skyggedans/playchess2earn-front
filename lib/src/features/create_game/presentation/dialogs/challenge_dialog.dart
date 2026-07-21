@@ -9,10 +9,7 @@ import 'package:playchess2earn/src/features/create_game/application/providers.da
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
-
-// TODO(balance): same local stub as the home page — wire to a real balance
-// provider once the wallet API lands.
-const double _balance = 10;
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// Opens the challenge dialog aimed at [nickname]. Resolves when it closes.
 Future<void> showChallengeDialog(
@@ -37,7 +34,10 @@ class ChallengeDialog extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = useState(Game.smartDefaults());
     final isSending = useState(false);
-    final isInsufficient = draft.value.betAmount > _balance;
+    final balance =
+        ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
+
+    final isInsufficient = draft.value.betAmount > balance;
 
     void addFunds() => const AddFundsRoute().push<void>(context);
 
@@ -91,7 +91,7 @@ class ChallengeDialog extends HookConsumerWidget {
               BalanceAndStakeSection(
                 game: draft.value,
                 onGameUpdated: (game) => draft.value = game,
-                balance: _balance,
+                balance: balance,
                 onAddFunds: addFunds,
               ),
               ModeAndSideSection(
