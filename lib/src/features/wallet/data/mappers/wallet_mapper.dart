@@ -63,6 +63,7 @@ WalletTxType decodeWalletTxType(WalletTxTypeModel wire) => switch (wire) {
   .GAME_WIN => .gameWin,
   .GAME_LOSS => .gameLoss,
   .COMMISSION => .commission,
+  .REFERRAL_BONUS => .referralBonus,
   .ADJUSTMENT => .adjustment,
 };
 

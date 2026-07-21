@@ -22,6 +22,7 @@ enum WalletTxTypeModel {
   GAME_WIN,
   GAME_LOSS,
   COMMISSION,
+  REFERRAL_BONUS,
   ADJUSTMENT,
 }
 

@@ -29,6 +29,21 @@ void main() {
     },
   );
 
+  test('transaction model maps a referral bonus type', () {
+    const model = WalletTransactionModel(
+      type: .REFERRAL_BONUS,
+      amount: 5,
+      balanceAfter: 5,
+      referenceType: 'Referral',
+      referenceId: '42',
+      createdAt: 1735689600000,
+    );
+
+    final entity = walletTransactionModelToEntity(model);
+
+    expect(entity.type, WalletTxType.referralBonus);
+  });
+
   test('deposit model maps network, token and status', () {
     const model = WalletDepositModel(
       network: .TRX,

@@ -19,6 +19,7 @@ enum WalletTxType {
   gameWin,
   gameLoss,
   commission,
+  referralBonus,
   adjustment,
 }
 
