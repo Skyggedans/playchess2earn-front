@@ -24,6 +24,33 @@
             ]
         },
         {
+            // Same as "Dev Web" but served over HTTP/2 to avoid the debug-build
+            // net::ERR_INSUFFICIENT_RESOURCES (browser drowning in ~2000+ DDC
+            // module requests over HTTP/1.1). Flutter serves plain HTTP on
+            // loopback:8091; an nginx HTTP/2 proxy (trusted mkcert cert) fronts
+            // it on :8090, so the browser URL/origin/cert stay identical.
+            "name": "PlayChess2Earn Dev Web (HTTP/2)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "preLaunchTask": "Prepare web HTTP/2 debug",
+            "postDebugTask": "Stop web HTTP/2 proxy",
+            "toolArgs": [
+                "--dart-define-from-file=config.json",
+                "--web-hostname=127.0.0.1",
+                "--web-port=8091"
+            ],
+            "args": [
+                "-d",
+                "web-server"
+            ],
+            "serverReadyAction": {
+                "pattern": "is being served at http://[^:]+:([0-9]+)",
+                "uriFormat": "https://localdev.playchess2earn.com:8090/",
+                "action": "openExternally"
+            }
+        },
+        {
             "name": "PlayChess2Earn Dev Web (LAN)",
             "request": "launch",
             "type": "dart",

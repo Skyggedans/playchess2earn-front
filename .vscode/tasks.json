@@ -92,6 +92,46 @@
                 "reveal": "silent",
                 "panel": "dedicated"
             }
+        },
+        {
+            "label": "Serve web HTTP/2 proxy",
+            "type": "shell",
+            "command": "nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/web_http2_proxy_error.log\" -c tool/web_http2_proxy.conf -t && printf 'web HTTP/2 proxy ready\\n' && exec nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/web_http2_proxy_error.log\" -c tool/web_http2_proxy.conf -g 'daemon off;'",
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "nginx: the configuration file",
+                    "endsPattern": "web HTTP/2 proxy ready"
+                }
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "Stop web HTTP/2 proxy",
+            "type": "shell",
+            "command": "nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/web_http2_proxy_error.log\" -c tool/web_http2_proxy.conf -s stop || true",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "Prepare web HTTP/2 debug",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Generate config (dev)",
+                "Generate LAN HTTPS certificate",
+                "Serve web HTTP/2 proxy"
+            ],
+            "problemMatcher": []
         }
     ]
 }
