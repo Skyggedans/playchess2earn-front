@@ -12,6 +12,8 @@ const _homeDescription =
 /// Single-segment paths that are app screens, not game ids — so `/settings`
 /// never resolves as a game while `/abc123` does.
 const _reservedTopLevel = {
+  'welcome',
+  'watch',
   'players',
   'signin',
   'signup',
@@ -37,6 +39,29 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
     return SeoMeta(
       title: _homeTitle,
       description: _homeDescription,
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/welcome') {
+    return SeoMeta(
+      title: 'PlayChess2Earn — Chess played for real stakes',
+      description:
+          'Get matched by rating, play head-to-head for a stake you choose, and '
+          'the winner takes the pot — settled in USDT or USDC. No house edge, '
+          'fair-play monitored.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/watch') {
+    return SeoMeta(
+      title: 'Watch live chess games — $_siteName',
+      description:
+          'Spectate live money games on $_siteName board-first: real-stakes '
+          'matches, ratings, clocks and prize pools, updated move by move.',
       canonicalUrl: canonical,
       ogImageUrl: _defaultOgImage,
     );

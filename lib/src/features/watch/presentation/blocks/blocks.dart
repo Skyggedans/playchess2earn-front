@@ -1,0 +1,4 @@
+export 'package:playchess2earn/src/features/watch/presentation/blocks/featured_game.dart';
+export 'package:playchess2earn/src/features/watch/presentation/blocks/watch_filters.dart';
+export 'package:playchess2earn/src/features/watch/presentation/blocks/watch_header.dart';
+export 'package:playchess2earn/src/features/watch/presentation/blocks/watch_rail.dart';

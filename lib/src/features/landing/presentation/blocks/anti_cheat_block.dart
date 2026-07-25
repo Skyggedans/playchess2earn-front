@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/adaptive.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
+
+/// "Three layers keep every game honest" — a teaser for the fair-play section,
+/// with three accent-barred cards and a jump link down to the full breakdown.
+class AntiCheatBlock extends StatelessWidget {
+  const AntiCheatBlock({super.key, required this._onSeeFairPlay});
+
+  final VoidCallback _onSeeFairPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.landing.antiCheat;
+
+    final cards = <Widget>[
+      LandingInfoCard(
+        icon: Icons.auto_awesome_outlined,
+        title: t.aiTitle,
+        body: t.aiBody,
+        accentBar: true,
+      ),
+      LandingInfoCard(
+        icon: Icons.groups_outlined,
+        title: t.communityTitle,
+        body: t.communityBody,
+        accentBar: true,
+      ),
+      LandingInfoCard(
+        icon: Icons.gavel_outlined,
+        title: t.reviewTitle,
+        body: t.reviewBody,
+        accentBar: true,
+      ),
+    ];
+
+    return LandingSection(
+      child: Column(
+        children: [
+          SectionHead(
+            eyebrow: t.eyebrow,
+            title: [TextSpan(text: t.title)],
+            lede: t.lede,
+            centered: true,
+          ),
+          const SizedBox(height: 40),
+          AdaptiveColumns(minItemWidth: 280, maxColumns: 3, children: cards),
+          const SizedBox(height: 34),
+          Center(
+            child: GestureDetector(
+              onTap: _onSeeFairPlay,
+              behavior: .opaque,
+              child: Text(
+                '${t.more} →',
+                style: AppText.captionStrong.copyWith(color: Palette.yellow),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

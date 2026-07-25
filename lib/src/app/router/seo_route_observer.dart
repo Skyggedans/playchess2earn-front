@@ -1,13 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/src/core/seo/seo_head.dart'
-    if (dart.library.js_interop)
-    'package:playchess2earn/src/core/seo/seo_head_web.dart';
+    if (dart.library.js_interop) 'package:playchess2earn/src/core/seo/seo_head_web.dart';
 import 'package:playchess2earn/src/core/seo/seo_meta.dart';
 import 'package:playchess2earn/src/core/seo/seo_meta_resolver.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
-    if (dart.library.js_interop)
-    'package:playchess2earn/src/core/utils/platform_web.dart';
+    if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 
 /// Keeps the document head in sync with the active route on the web. Listens to
 /// [router]'s delegate and, on every client-side navigation, resolves the

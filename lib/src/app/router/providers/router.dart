@@ -9,13 +9,77 @@ import 'package:talker_flutter/talker_flutter.dart';
 
 part 'router.g.dart';
 
-/// Routes that require a signed-in user. Own profile (`/@me`) and settings are
-/// private; other users' public profiles (`/@nickname`) stay open.
+/// Routes that require a signed-in user. Own profile (`/@me`), onboarding and
+/// settings are private; other users' public profiles (`/@nickname`) stay open.
 bool _requiresAuth(String location) =>
     location == '/@me' ||
     location.startsWith('/@me/') ||
+    location == const OnboardingRoute().location ||
     location == '/settings' ||
     location.startsWith('/settings/');
+
+/// Auth / full-bleed flow pages the onboarding gate must never interrupt, so a
+/// mid-onboarding user can still confirm an e-mail, reset a password or sign out.
+/// Mirrors `RootShellRouteData._isFullBleed` in routes.dart.
+bool _isAuthFlowLocation(String location) =>
+    location == const WelcomeRoute().location ||
+    location == const SignInRoute().location ||
+    location == const SignUpRoute().location ||
+    location == const ForgotPasswordRoute().location ||
+    location.startsWith('/reset-password/') ||
+    location.startsWith('/emailconfirm/');
+
+/// The pure redirect decision, factored out of [router] so it can be unit
+/// tested without building a [GoRouter]. Returns the location to redirect to,
+/// or null to stay put.
+///
+/// [isLoading] is the session still resolving on cold start — we never redirect
+/// then (the page renders and the redirect re-runs once auth settles), which is
+/// what keeps cold starts and SEO crawls from spinner-blocking.
+@visibleForTesting
+String? resolveRedirect({
+  required String location,
+  required bool isLoading,
+  required bool isSignedIn,
+  required bool needsOnboarding,
+}) {
+  if (isLoading) return null;
+
+  // Onboarding gate. A signed-in user who hasn't finished the wizard is funneled
+  // to it from any ordinary page (so it can't be deep-linked past); one who has
+  // finished never sits on it. The auth/full-bleed pages are exempt so e-mail
+  // confirmation, password reset and sign-out still work mid-onboarding.
+  final onboarding = const OnboardingRoute().location;
+
+  if (isSignedIn && !_isAuthFlowLocation(location)) {
+    if (needsOnboarding && location != onboarding) {
+      return onboarding;
+    }
+
+    if (!needsOnboarding && location == onboarding) {
+      return const HomeRoute().location;
+    }
+  }
+
+  // The promo landing is the guests' front door. A signed-in visitor never sees
+  // it — bounce them to the home lobby; a guest who lands on the lobby is sent
+  // to the landing.
+  if (location == const WelcomeRoute().location) {
+    return isSignedIn ? const HomeRoute().location : null;
+  }
+
+  if (location == const HomeRoute().location) {
+    return isSignedIn ? null : const WelcomeRoute().location;
+  }
+
+  if (!_requiresAuth(location)) return null;
+
+  if (isSignedIn) return null;
+
+  // Signed out on a protected route → the full-bleed sign-in page, carrying the
+  // requested location so we can return there after login.
+  return SignInRoute(from: location).location;
+}
 
 @riverpod
 GoRouter router(Ref ref) {
@@ -36,19 +100,15 @@ GoRouter router(Ref ref) {
     observers: [TalkerRouteObserver(talker)],
     refreshListenable: authRefresh,
     redirect: (context, state) {
-      if (!_requiresAuth(state.matchedLocation)) return null;
-
       final auth = ref.read(currentUserProvider);
+      final user = auth.value;
 
-      // Auth still resolving on startup — let the page render; this redirect
-      // re-runs via [authRefresh] once the session state settles.
-      if (auth.isLoading) return null;
-
-      if (auth.value != null) return null;
-
-      // Signed out on a protected route → the full-bleed sign-in page, carrying
-      // the requested location so we can return there after login.
-      return SignInRoute(from: state.matchedLocation).location;
+      return resolveRedirect(
+        location: state.matchedLocation,
+        isLoading: auth.isLoading,
+        isSignedIn: user != null,
+        needsOnboarding: user != null && user.onboardingCompletedAt == null,
+      );
     },
     // Any URL that matches no route (e.g. an unknown multi-segment path) lands
     // on the global not-found page. Single-segment unknowns instead match the

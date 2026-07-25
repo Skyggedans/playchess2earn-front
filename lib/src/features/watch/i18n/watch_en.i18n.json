@@ -1,0 +1,40 @@
+{
+  "titleLead": "Watch",
+  "titleAccent": "live",
+  "subtitle": "Live money games, streamed board-first. Follow the rated boards that matter — every game is a real-stakes battle for the pot.",
+  "liveCount": "{count} live boards",
+  "filters": {
+    "all": "All",
+    "poolLabel": "Pool",
+    "poolAny": "Any",
+    "poolSmall": "< 50",
+    "poolMedium": "50–200",
+    "poolLarge": "200+",
+    "ratingLabel": "Rating",
+    "ratingAny": "Any",
+    "rating1300": "1300+",
+    "rating1450": "1450+",
+    "showing": "Showing {shown} of {total} boards"
+  },
+  "featured": {
+    "flag": "Featured board · live",
+    "move": "move {count}",
+    "stake": "{amount} stake",
+    "prizeLabel": "Prize pool",
+    "prizeNote": "Winner takes all · rated money game",
+    "watch": "Watch live"
+  },
+  "grid": {
+    "empty": "No live boards match these filters right now.",
+    "reset": "Reset filters"
+  },
+  "quiet": {
+    "title": "Quiet hours — no live money boards right now",
+    "body": "Most of the action runs 12:00–02:00 UTC, and boards fill back up as players come online. Check back soon."
+  },
+  "rail": {
+    "poolsTitle": "Top pools live",
+    "poolsSub": "The biggest prize pools on the board right now",
+    "live": "LIVE"
+  }
+}

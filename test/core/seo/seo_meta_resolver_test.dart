@@ -13,6 +13,22 @@ void main() {
       expect(meta.canonicalUrl, 'https://playchess2earn.com/');
     });
 
+    test('the promo landing carries the stakes marketing meta', () {
+      final meta = resolveSeoMeta(Uri.parse('/welcome'), origin: origin);
+
+      expect(meta.title, contains('real stakes'));
+      expect(meta.description, isNotEmpty);
+      expect(meta.canonicalUrl, 'https://playchess2earn.com/welcome');
+    });
+
+    test('the Watch hub resolves to a spectating title, not a game', () {
+      final meta = resolveSeoMeta(Uri.parse('/watch'), origin: origin);
+
+      expect(meta.title.toLowerCase(), contains('watch'));
+      expect(meta.title.toLowerCase(), isNot(contains('this live chess game')));
+      expect(meta.canonicalUrl, 'https://playchess2earn.com/watch');
+    });
+
     test('players resolves to the leaderboard', () {
       final meta = resolveSeoMeta(Uri.parse('/players'), origin: origin);
 

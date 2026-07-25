@@ -1,0 +1,12 @@
+export 'package:playchess2earn/src/features/landing/presentation/blocks/advantages_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/anti_cheat_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/demos_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/fair_play_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/faq_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/final_cta_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/footer_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/hero_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/how_it_works_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/mission_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/modes_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/public_nav_block.dart';

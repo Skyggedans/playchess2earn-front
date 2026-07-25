@@ -5,12 +5,15 @@ import 'package:playchess2earn/src/app/router/pages/pages.dart';
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
+import 'package:playchess2earn/src/features/landing/integration/pages.dart';
+import 'package:playchess2earn/src/features/onboarding/integration/pages.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
 import 'package:playchess2earn/src/features/settings/integration/pages.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
+import 'package:playchess2earn/src/features/watch/integration/pages.dart';
 
 part 'routes.g.dart';
 
@@ -28,6 +31,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<ForgotPasswordRoute>(path: '/forgot-password'),
     TypedGoRoute<ResetPasswordRoute>(path: '/reset-password/:token'),
     TypedGoRoute<AddFundsRoute>(path: '/add-funds'),
+    // Post-signup onboarding wizard. Full-bleed (its own chrome) and gated by the
+    // router so a signed-in user who hasn't completed it lands here once.
+    TypedGoRoute<OnboardingRoute>(path: '/onboarding'),
     // Declared before the catch-all `/:id` so the literal segment wins the
     // match and `/404` resolves to the not-found page rather than a game lookup.
     TypedGoRoute<NotFoundRoute>(path: '/404'),
@@ -41,6 +47,11 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // Invite landing. Two segments, so it never reaches the catch-all `/:id`;
     // grouped with the other literals for readability rather than necessity.
     TypedGoRoute<JoinRoute>(path: '/join/:code'),
+    // Promo landing (guests-only front door) and the public Watch hub. Both are
+    // literal single segments, declared before the catch-all `/:id` so they win
+    // the match rather than resolving as game ids.
+    TypedGoRoute<WelcomeRoute>(path: '/welcome'),
+    TypedGoRoute<WatchRoute>(path: '/watch'),
     // Literal `/players` before the catch-all `/:id` so it wins the match.
     TypedGoRoute<PlayersRoute>(path: '/players'),
     // Literal `/settings` before the catch-all `/:id` so it wins the match.
@@ -62,9 +73,11 @@ class RootShellRouteData extends ShellRouteData {
   /// [MainScaffold]. They stay registered as shell children only to win the
   /// match against the catch-all `/:id` game route.
   static bool _isFullBleed(String location) =>
+      location == '/welcome' ||
       location == '/signin' ||
       location == '/signup' ||
       location == '/forgot-password' ||
+      location == '/onboarding' ||
       location.startsWith('/reset-password/') ||
       location.startsWith('/emailconfirm/');
 
@@ -141,6 +154,42 @@ class HomeRoute extends GoRouteData with $HomeRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const HomePage();
+  }
+}
+
+class WelcomeRoute extends GoRouteData with $WelcomeRoute {
+  const WelcomeRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const LandingPage();
+  }
+}
+
+class OnboardingRoute extends GoRouteData with $OnboardingRoute {
+  const OnboardingRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const OnboardingPage();
+  }
+}
+
+class WatchRoute extends GoRouteData with $WatchRoute {
+  const WatchRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const WatchPage();
   }
 }
 
