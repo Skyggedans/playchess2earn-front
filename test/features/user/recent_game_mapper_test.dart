@@ -31,11 +31,20 @@ void main() {
   });
 
   test('classic mode key uses the server speed bucket (not re-derived)', () {
-    expect(recentGameFromProfile(game(speed: GameSpeedClass.bullet)).mode, 'Bullet');
-    expect(recentGameFromProfile(game(speed: GameSpeedClass.rapid)).mode, 'Rapid');
+    expect(
+      recentGameFromProfile(game(speed: GameSpeedClass.bullet)).mode,
+      'Bullet',
+    );
+    expect(
+      recentGameFromProfile(game(speed: GameSpeedClass.rapid)).mode,
+      'Rapid',
+    );
   });
 
   test('non-classic variant maps to the variant key', () {
-    expect(recentGameFromProfile(game(variant: GameVariant.atomic)).mode, 'Atomic');
+    expect(
+      recentGameFromProfile(game(variant: GameVariant.atomic)).mode,
+      'Atomic',
+    );
   });
 }

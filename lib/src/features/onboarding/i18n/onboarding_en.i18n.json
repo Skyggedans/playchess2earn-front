@@ -1,0 +1,78 @@
+{
+  "shell": {
+    "brandLead": "PlayChess",
+    "brandAccent": "2",
+    "brandTail": "Earn",
+    "stepOf": "Step {n} of {total}",
+    "skip": "Skip setup",
+    "back": "Back",
+    "continue": "Continue"
+  },
+  "strength": {
+    "title": "How strong is your game?",
+    "subtitle": "This sets your starting rating. It calibrates quickly — after a few games it reflects you, not this guess.",
+    "levels": {
+      "newcomer": { "name": "Newcomer", "band": "new to chess", "desc": "Learning how the pieces move, or close to it." },
+      "casual": { "name": "Casual", "band": "< 1200 online", "desc": "You play sometimes — with friends or on apps." },
+      "club": { "name": "Club player", "band": "1200–1900 online", "desc": "You study openings and play regularly." },
+      "titled": { "name": "Titled / expert", "band": "1900+ or titled", "desc": "Tournament experience, FIDE or national rating." }
+    },
+    "startAt": "Start at ~{rating}",
+    "importTitle": "Already rated elsewhere?",
+    "importSub": "Link it and skip the guesswork — a verified rating overrides the choice above.",
+    "lichess": "Lichess",
+    "chesscom": "Chess.com",
+    "connectLichess": "Connect Lichess",
+    "connecting": "Connecting…",
+    "usernameHint": "Your chess.com username",
+    "getCode": "Get code",
+    "codeStep": "Add this code to your chess.com profile Name or Location, then verify:",
+    "verify": "I've added it — verify",
+    "verifying": "Checking…",
+    "notYet": "We couldn't find the code yet. Add it to your profile and try again.",
+    "verifiedChip": "{username} on {platform} · {speed} {rating} → you'll start at {seed}",
+    "linkFailed": "Couldn't link that account. Please try again."
+  },
+  "money": {
+    "title": "Where the money goes",
+    "subtitle": "Every staked game works the same way. No house bets against you — the platform only takes a small fee from decided games.",
+    "stakeTag": "Stake",
+    "stakeAmount": "$10 + $10",
+    "stakeSub": "You and your opponent each put up the same stake.",
+    "escrowTag": "Escrow",
+    "escrowAmount": "$20",
+    "escrowSub": "Locked until the game ends. Neither side can touch it.",
+    "payoutTag": "Payout",
+    "payoutAmount": "$19",
+    "payoutSub": "Goes to the winner, instantly.",
+    "payoutFee": "− $1 platform fee (5%)",
+    "pointDraw": "Draw? Both stakes come back in full — no fee.",
+    "pointWithdraw": "Withdraw any time. Winnings are yours the moment the game ends.",
+    "pointEscrow": "Never peer-to-peer. Money moves through escrow, not through your opponent."
+  },
+  "fairPlay": {
+    "title": "Fair play, enforced",
+    "subtitle": "Real money only works if the game is honest. Here's how we keep it that way — and what's in it for you.",
+    "recordingTitle": "Recording — you decide",
+    "recordingDesc": "Camera and screen capture are optional and off by default. Both players see and accept the recording setup before a game starts. Set your defaults here — change them any time.",
+    "camera": "Camera",
+    "screen": "Screen",
+    "catchTitle": "How cheaters get caught",
+    "catchDesc": "Every staked game is screened for engine-matching patterns. Anything suspicious goes to a human review — nobody is banned by an algorithm alone, and every decision can be appealed.",
+    "guaranteeTitle": "Money-back guarantee",
+    "guaranteeDesc": "If a review confirms your opponent cheated, your stake comes back in full — fee included. Confirmed cheaters forfeit their balance and their account."
+  },
+  "start": {
+    "title": "Pick your first move",
+    "subtitle": "No pressure — two of these are completely free, and all three stay available in the lobby.",
+    "puzzleTitle": "Solve a free puzzle",
+    "puzzleDesc": "Rated — helps calibrate your starting number.",
+    "freeGameTitle": "Play a free game",
+    "freeGameDesc": "Unranked, no stakes. Just chess.",
+    "depositTitle": "Make a deposit",
+    "depositDesc": "Stake from $1 · withdraw instantly, any time.",
+    "note": "You can do all of these later — nothing here is a one-time offer.",
+    "explore": "I'll explore on my own →",
+    "puzzleComingSoon": "Puzzles are coming soon."
+  }
+}

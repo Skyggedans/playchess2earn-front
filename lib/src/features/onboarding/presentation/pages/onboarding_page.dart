@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/onboarding/application/onboarding_providers.dart';
+import 'package:playchess2earn/src/features/onboarding/domain/entities/onboarding.dart';
+import 'package:playchess2earn/src/features/onboarding/domain/enums/strength_level.dart';
+import 'package:playchess2earn/src/features/onboarding/presentation/steps/step_fair_play.dart';
+import 'package:playchess2earn/src/features/onboarding/presentation/steps/step_money.dart';
+import 'package:playchess2earn/src/features/onboarding/presentation/steps/step_start.dart';
+import 'package:playchess2earn/src/features/onboarding/presentation/steps/step_strength.dart';
+import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_head.dart';
+import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_nav.dart';
+
+/// The post-signup onboarding wizard (`/onboarding`). Four steps — Strength,
+/// Money, Fair play, First action — mirroring `design/Onboarding.html`. UI state
+/// lives here via hooks; the backend calls run through [OnboardingController].
+class OnboardingPage extends HookConsumerWidget {
+  const OnboardingPage({super.key});
+
+  static const int _stepCount = 4;
+  static const int _lastStep = _stepCount - 1;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final step = useState(0);
+    final pickedLevel = useState<StrengthLevel?>(null);
+    final linkedAccount = useState<LinkedAccount?>(null);
+    final recordCamera = useState(false);
+    final recordScreen = useState(false);
+    final isBusy = useState(false);
+
+    final isStrengthReady =
+        pickedLevel.value != null || linkedAccount.value != null;
+
+    Future<void> finish(void Function() navigate) async {
+      if (isBusy.value) return;
+
+      isBusy.value = true;
+
+      final result = await ref
+          .read(onboardingControllerProvider.notifier)
+          .complete(
+            level: pickedLevel.value,
+            recordCamera: recordCamera.value,
+            recordScreen: recordScreen.value,
+          );
+
+      isBusy.value = false;
+
+      if (!context.mounted) return;
+
+      if (result.hasError) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Something went wrong. Please retry.')),
+        );
+
+        return;
+      }
+
+      navigate();
+    }
+
+    final body = switch (step.value) {
+      0 => StepStrength(
+        pickedLevel: pickedLevel.value,
+        onPick: (value) => pickedLevel.value = value,
+        linkedAccount: linkedAccount.value,
+        onLinked: (value) => linkedAccount.value = value,
+      ),
+      1 => const StepMoney(),
+      2 => StepFairPlay(
+        recordCamera: recordCamera.value,
+        recordScreen: recordScreen.value,
+        onCameraChanged: (value) => recordCamera.value = value,
+        onScreenChanged: (value) => recordScreen.value = value,
+      ),
+      _ => StepStart(
+        isBusy: isBusy.value,
+        onPuzzle: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(context.t.onboarding.start.puzzleComingSoon),
+            ),
+          );
+
+          finish(() => const HomeRoute().go(context));
+        },
+        onFreeGame: () => finish(() => const HomeRoute().go(context)),
+        onDeposit: () => finish(() => const AddFundsRoute().go(context)),
+        onExplore: () => finish(() => const HomeRoute().go(context)),
+      ),
+    };
+
+    return Scaffold(
+      backgroundColor: Palette.navy1,
+      body: SafeArea(
+        child: Column(
+          children: [
+            OnbHead(
+              step: step.value,
+              total: _stepCount,
+              showSkip: step.value != _lastStep,
+              onSkip: () => step.value = _lastStep,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: body,
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: OnbNav(
+                    onBack: step.value > 0
+                        ? () => step.value = step.value - 1
+                        : null,
+                    onNext: step.value < _lastStep
+                        ? () => step.value = step.value + 1
+                        : null,
+                    isNextEnabled: step.value != 0 || isStrengthReady,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

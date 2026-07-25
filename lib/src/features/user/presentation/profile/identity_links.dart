@@ -7,8 +7,19 @@ import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 typedef IdentityLink = ({IdentityLinkKind kind, String value});
 
 /// The kinds of identity link the About card can show, in display order:
-/// chess federations first (this is a chess app), then social handles.
-enum IdentityLinkKind { fide, uscf, ecf, twitch, youtube, x, discord }
+/// chess federations first (this is a chess app), then the online chess sites,
+/// then social handles.
+enum IdentityLinkKind {
+  fide,
+  uscf,
+  ecf,
+  lichess,
+  chessdotcom,
+  twitch,
+  youtube,
+  x,
+  discord,
+}
 
 extension IdentityLinkKindX on IdentityLinkKind {
   /// The leading label. Federations prefix their id — a bare membership number
@@ -18,6 +29,8 @@ extension IdentityLinkKindX on IdentityLinkKind {
     .fide => 'FIDE',
     .uscf => 'USCF',
     .ecf => 'ECF',
+    .lichess => 'Lichess',
+    .chessdotcom => 'Chess.com',
     .twitch || .youtube || .x || .discord => '',
   };
 
@@ -25,6 +38,8 @@ extension IdentityLinkKindX on IdentityLinkKind {
     .fide => Icons.public,
     .uscf => Icons.flag_outlined,
     .ecf => Icons.flag_outlined,
+    .lichess => Icons.grid_view_outlined,
+    .chessdotcom => Icons.grid_view_outlined,
     .twitch => Icons.videogame_asset_outlined,
     .youtube => Icons.play_circle_outline,
     .x => Icons.alternate_email,
@@ -39,6 +54,8 @@ List<IdentityLink> identityLinksOf(User user) {
     (kind: .fide, value: user.fide ?? ''),
     (kind: .uscf, value: user.uscf ?? ''),
     (kind: .ecf, value: user.ecf ?? ''),
+    (kind: .lichess, value: user.lichess ?? ''),
+    (kind: .chessdotcom, value: user.chessdotcom ?? ''),
     (kind: .twitch, value: user.twitch ?? ''),
     (kind: .youtube, value: user.youtube ?? ''),
     (kind: .x, value: user.x ?? ''),

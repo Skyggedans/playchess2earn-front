@@ -22,11 +22,16 @@ abstract class User with _$User {
     String? youtube,
     String? x,
     String? discord,
+    String? lichess,
+    String? chessdotcom,
     bool? enabled,
     String? avatarUrl,
     int? rating,
     int? reputation,
     int? createdAt,
+
+    /// Epoch-ms when the user finished/skipped onboarding; null gates the wizard.
+    int? onboardingCompletedAt,
     int? timePlayedMs,
     int? gamesCompleted,
     int? gamesStarted,

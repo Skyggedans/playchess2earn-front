@@ -6,6 +6,8 @@ User _user({
   String? fide,
   String? uscf,
   String? ecf,
+  String? lichess,
+  String? chessdotcom,
   String? twitch,
   String? youtube,
   String? x,
@@ -17,6 +19,8 @@ User _user({
   fide: fide,
   uscf: uscf,
   ecf: ecf,
+  lichess: lichess,
+  chessdotcom: chessdotcom,
   twitch: twitch,
   youtube: youtube,
   x: x,
@@ -76,5 +80,19 @@ void main() {
     expect(IdentityLinkKind.ecf.label, 'ECF');
     expect(IdentityLinkKind.twitch.label, isEmpty);
     expect(IdentityLinkKind.discord.label, isEmpty);
+  });
+
+  test('lichess/chess.com render after the federations with their labels', () {
+    final links = identityLinksOf(
+      _user(fide: '12803084', lichess: 'magnus', chessdotcom: 'hikaru'),
+    );
+
+    expect(links.map((link) => link.kind).toList(), [
+      IdentityLinkKind.fide,
+      IdentityLinkKind.lichess,
+      IdentityLinkKind.chessdotcom,
+    ]);
+    expect(IdentityLinkKind.lichess.label, 'Lichess');
+    expect(IdentityLinkKind.chessdotcom.label, 'Chess.com');
   });
 }

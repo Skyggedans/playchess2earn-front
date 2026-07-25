@@ -76,9 +76,6 @@ void main() {
     expect(find.text('Lucas Anderson'), findsNothing);
     expect(find.text('FIDE'), findsNothing);
     // Meta line still renders.
-    expect(
-      find.textContaining('member since May 27, 2026'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('member since May 27, 2026'), findsOneWidget);
   });
 }

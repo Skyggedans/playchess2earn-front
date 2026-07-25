@@ -23,7 +23,10 @@ void main() {
     expect(entity.variant, GameVariant.classic);
     expect(entity.speed, GameSpeedClass.classical);
     expect(entity.peak, 1520);
-    expect(entity.lastPlayedAt, DateTime.fromMillisecondsSinceEpoch(1700000000000));
+    expect(
+      entity.lastPlayedAt,
+      DateTime.fromMillisecondsSinceEpoch(1700000000000),
+    );
   });
 
   test('null lastPlayedAt stays null', () {
