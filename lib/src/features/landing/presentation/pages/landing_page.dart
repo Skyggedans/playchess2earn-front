@@ -18,8 +18,6 @@ class LandingPage extends HookWidget {
 
     void onStart() => const SignUpRoute().go(context);
 
-    void onSignIn() => const SignInRoute().go(context);
-
     void onWatch() => const WatchRoute().go(context);
 
     void onSeeFairPlay() {
@@ -40,7 +38,7 @@ class LandingPage extends HookWidget {
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            PublicNav(onStart: onStart, onSignIn: onSignIn, onWatch: onWatch),
+            const PublicNav(),
             HeroBlock(onStart: onStart, onWatch: onWatch),
             AntiCheatBlock(onSeeFairPlay: onSeeFairPlay),
             const HowItWorksBlock(),

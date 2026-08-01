@@ -68,8 +68,9 @@ class MainScaffold extends ConsumerWidget {
           ),
         ),
         // Taller than the default toolbar for more breathing room around the
-        // nav / avatar, but short of the mockup's full 72px header.
-        toolbarHeight: 56,
+        // nav / avatar, but short of the mockup's full 72px header. Shared with
+        // the landing's public top bar via the token so the two stay in lockstep.
+        toolbarHeight: AppLayout.appBarHeight,
         actions: [
           if (isLoggedIn) ...[
             const BalancePill(),
@@ -180,7 +181,8 @@ class _MainDrawer extends ConsumerWidget {
             ),
             _DrawerLink(
               label: menu.watch,
-              onTap: () => Navigator.of(context).pop(),
+              isActive: currentLocation == '/watch',
+              onTap: () => go('/watch'),
             ),
           ],
         ),

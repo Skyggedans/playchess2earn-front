@@ -32,7 +32,11 @@ class MainMenu extends ConsumerWidget {
             onPressed: () => router.go('/players'),
           ),
           _NavLink(label: menu.tournaments, onPressed: () {}),
-          _NavLink(label: menu.watch, onPressed: () {}),
+          _NavLink(
+            label: menu.watch,
+            active: currentLocation == '/watch',
+            onPressed: () => router.go('/watch'),
+          ),
         ],
       ),
     );

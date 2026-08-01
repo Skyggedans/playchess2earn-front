@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/faq_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/public_nav_block.dart';
+import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
-Future<void> _pump(WidgetTester tester, Widget child) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  GoRouter? router,
+}) async {
   tester.view.physicalSize = const Size(1400, 900);
   tester.view.devicePixelRatio = 1;
 
@@ -16,6 +25,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [if (router != null) routerProvider.overrideWithValue(router)],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
@@ -48,27 +58,35 @@ void main() {
     expect(firstAnswer, findsNothing);
   });
 
-  testWidgets('the public nav wires its three actions', (tester) async {
-    var started = 0;
-    var signedIn = 0;
-    var watched = 0;
+  testWidgets(
+    'the public nav mirrors the app bar: brand logo + minimal Sign in',
+    (tester) async {
+      final router = GoRouter(
+        routes: [GoRoute(path: '/', builder: (_, _) => const PublicNav())],
+      );
 
-    await _pump(
-      tester,
-      PublicNav(
-        onStart: () => started++,
-        onSignIn: () => signedIn++,
-        onWatch: () => watched++,
-      ),
-    );
+      await _pump(tester, const PublicNav(), router: router);
 
-    await tester.tap(find.text('Start playing'));
-    await tester.tap(find.text('Sign in'));
-    await tester.tap(find.text('Watch a live game'));
-    await tester.pump();
+      // Reuses the shell's brand mark and the auth feature's account action rather
+      // than landing-local copies, so it can't drift from the standard app bar.
+      expect(find.byType(MainLogo), findsOneWidget);
+      expect(find.byType(UserAccountButton), findsOneWidget);
 
-    expect(started, 1);
-    expect(signedIn, 1);
-    expect(watched, 1);
-  });
+      // The old landing-only CTAs are gone — the hero carries those now.
+      expect(find.text('Start playing'), findsNothing);
+      expect(find.text('Watch a live game'), findsNothing);
+
+      // Same height as the shell's AppBar, via the shared token.
+      final bar = tester.widget<SizedBox>(
+        find
+            .descendant(
+              of: find.byType(PublicNav),
+              matching: find.byType(SizedBox),
+            )
+            .first,
+      );
+
+      expect(bar.height, AppLayout.appBarHeight);
+    },
+  );
 }

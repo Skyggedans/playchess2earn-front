@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
+
+GoRouter _buildRouter() => GoRouter(
+  routes: [
+    GoRoute(
+      path: '/',
+      builder: (_, _) => const Scaffold(body: MainMenu()),
+    ),
+    GoRoute(
+      path: '/watch',
+      builder: (_, _) => const Scaffold(body: Text('watch-hub')),
+    ),
+  ],
+);
+
+Future<void> _pump(WidgetTester tester, GoRouter router) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [routerProvider.overrideWithValue(router)],
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('the Watch menu link opens the Watch hub', (tester) async {
+    final router = _buildRouter();
+
+    await _pump(tester, router);
+
+    await tester.tap(find.text('Watch'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('watch-hub'), findsOneWidget);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/watch');
+  });
+}
