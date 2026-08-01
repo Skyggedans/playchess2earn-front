@@ -12,7 +12,11 @@ import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_result_card.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_foot.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_head.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_countdown_veil.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_matching_card.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/duel_rail.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/rush_rail.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/standings_rail.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// The solving screen for one session.
@@ -111,7 +115,28 @@ class _SolveBody extends ConsumerWidget {
       }
     }
 
-    if (session.status.isOver || serve == null) {
+    if (session.status.isOver || session.status == PuzzleSessionStatus.canceled) {
+      return PuzzleResultCard(
+        session: session,
+        onBackToLobby: backToLobby,
+        onPlayAgain: playAgain,
+      );
+    }
+
+    // Waiting for a field. The stake is already escrowed against this session,
+    // so leaving is a real cancel that refunds — not just closing a dialog.
+    if (session.status == PuzzleSessionStatus.matching) {
+      return PuzzleMatchingCard(
+        session: session,
+        onLeave: () async {
+          await controller.leave();
+
+          if (context.mounted) backToLobby();
+        },
+      );
+    }
+
+    if (serve == null) {
       return PuzzleResultCard(
         session: session,
         onBackToLobby: backToLobby,
@@ -154,11 +179,23 @@ class _SolveBody extends ConsumerWidget {
         ShakeableDialog(
           child: AspectRatio(
             aspectRatio: 1,
-            child: PuzzleBoard(
-              fen: serve.fen,
-              hintSquare: state.hintSquare,
-              isLocked: state.isSubmitting,
-              onMove: controller.submitMove,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: PuzzleBoard(
+                    fen: serve.fen,
+                    hintSquare: state.hintSquare,
+                    // Locked through the countdown too: the server refuses an
+                    // early move, so offering one would only invite a 425.
+                    isLocked: state.isSubmitting || session.isCountingDown,
+                    onMove: controller.submitMove,
+                  ),
+                ),
+                if (session.isCountingDown)
+                  Positioned.fill(
+                    child: PuzzleCountdownVeil(session: session),
+                  ),
+              ],
             ),
           ),
         ),
@@ -174,7 +211,19 @@ class _SolveBody extends ConsumerWidget {
       ],
     );
 
-    if (session.mode != PuzzleMode.rush) {
+    final rail = switch (session.mode) {
+      PuzzleMode.rush => RushRail(
+        session: session,
+        isBusy: state.isSubmitting,
+        onCashOut: cashOut,
+      ),
+      PuzzleMode.duel => DuelRail(session: session),
+      PuzzleMode.race ||
+      PuzzleMode.tournament => StandingsRail(session: session),
+      _ => null,
+    };
+
+    if (rail == null) {
       return Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
@@ -182,12 +231,6 @@ class _SolveBody extends ConsumerWidget {
         ),
       );
     }
-
-    final rail = RushRail(
-      session: session,
-      isBusy: state.isSubmitting,
-      onCashOut: cashOut,
-    );
 
     return Adaptive(
       compact: (_) => Column(

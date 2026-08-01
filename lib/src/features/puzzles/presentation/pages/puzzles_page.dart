@@ -155,6 +155,17 @@ class _HubBody extends StatelessWidget {
               ),
           ],
         ),
+        if (hub.openSeats.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          LiveSeatsBlock(
+            seats: hub.openSeats,
+            onJoin: (seat) {
+              final mode = hub.modes.firstWhere((m) => m.key == seat.mode);
+
+              showPuzzleEntryDialog(context, mode);
+            },
+          ),
+        ],
         const SizedBox(height: 22),
         Adaptive(
           compact: (_) => Column(

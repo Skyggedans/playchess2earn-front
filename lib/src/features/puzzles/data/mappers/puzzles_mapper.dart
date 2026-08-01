@@ -16,8 +16,10 @@ import 'puzzles_mapper.auto_mappr.dart';
     fields: [
       Field('serverNow', custom: PuzzlesMapper.serverNow),
       Field('deadlineAt', custom: PuzzlesMapper.deadlineAt),
+      Field('startsAt', custom: PuzzlesMapper.startsAt),
     ],
   ),
+  MapType<PuzzleOpenSeatModel, PuzzleOpenSeat>(),
   MapType<PuzzleMoveResultModel, PuzzleMoveResult>(
     fields: [
       Field('isCorrect', from: 'correct'),
@@ -37,6 +39,9 @@ class PuzzlesMapper extends $PuzzlesMapper {
   static DateTime serverNow(PuzzleSessionModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.serverNow);
 
+  static DateTime? startsAt(PuzzleSessionModel model) =>
+      _millis(model.startsAt);
+
   static DateTime? deadlineAt(PuzzleSessionModel model) {
     final deadline = model.deadlineAt;
 
@@ -44,6 +49,9 @@ class PuzzlesMapper extends $PuzzlesMapper {
         ? null
         : DateTime.fromMillisecondsSinceEpoch(deadline);
   }
+
+  static DateTime? _millis(int? value) =>
+      value == null ? null : DateTime.fromMillisecondsSinceEpoch(value);
 }
 
 const _puzzleConverters = [
@@ -138,3 +146,46 @@ PuzzleLeaderboard puzzleLeaderboardModelToEntity(
 
 PuzzleHub puzzleHubModelToEntity(PuzzleHubModel source) =>
     PuzzlesMapper().convert<PuzzleHubModel, PuzzleHub>(source);
+
+/// Folds a broadcast scoreboard into the session already on screen.
+///
+/// Written by hand rather than mapped: the broadcast is deliberately a *partial*
+/// view — it carries no position and no per-viewer payout — so a field-by-field
+/// mapper would blank exactly the parts only the REST response knows.
+///
+/// The viewer is matched by nickname, which is what the broadcast identifies
+/// players by; everything the viewer alone knows (their current puzzle, their
+/// combo, their outcome) is carried over untouched.
+PuzzleSession puzzleStompModelToSession(
+  PuzzleSessionStompModel update,
+  PuzzleSession current,
+) {
+  final you = current.you;
+
+  return current.copyWith(
+    status: decodePuzzleSessionStatus(update.status),
+    serverNow: DateTime.fromMillisecondsSinceEpoch(update.serverNow),
+    startsAt: update.startsAt == null
+        ? current.startsAt
+        : DateTime.fromMillisecondsSinceEpoch(update.startsAt!),
+    deadlineAt: update.deadlineAt == null
+        ? current.deadlineAt
+        : DateTime.fromMillisecondsSinceEpoch(update.deadlineAt!),
+    players: update.players.map((player) {
+      final isYou = you != null && player.nickname == you.nickname;
+
+      return PuzzlePlayer(
+        nickname: player.nickname,
+        avatarUrl: player.avatarUrl,
+        score: player.score,
+        solved: player.solved,
+        misses: player.misses,
+        combo: isYou ? you.combo : 0,
+        outcome: isYou ? you.outcome : PuzzlePlayerOutcome.pending,
+        payout: isYou ? you.payout : 0,
+        isYou: isYou,
+        place: isYou ? you.place : null,
+      );
+    }).toList(),
+  );
+}

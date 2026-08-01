@@ -1,6 +1,7 @@
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/puzzles/data/api/puzzles_api.dart';
+import 'package:playchess2earn/src/features/puzzles/data/datasources/puzzle_session_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/puzzles/data/repositories/puzzles_repository_impl.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/repositories/puzzles_repository.dart';
@@ -74,6 +75,18 @@ RequestPuzzleHintUseCase requestPuzzleHintUseCase(Ref ref) =>
 @riverpod
 LeavePuzzleSessionUseCase leavePuzzleSessionUseCase(Ref ref) =>
     LeavePuzzleSessionUseCase(repository: ref.read(puzzlesRepositoryProvider));
+
+/// The shared scoreboard for one session.
+///
+/// Authorized because the backend derives participation from the subscribing
+/// session, and a puzzle topic is only meaningful to the people in it.
+@riverpod
+PuzzleSessionRealtimeDataSource puzzleSessionRealtime(
+  Ref ref,
+  String sessionId,
+) => PuzzleSessionRealtimeDataSource(
+  ref.watch(authorizedStompChannelProvider('/topic/puzzle/session/$sessionId')),
+);
 
 /// The hub screen's single round trip.
 @riverpod

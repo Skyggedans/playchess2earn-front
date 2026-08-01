@@ -14,6 +14,10 @@ enum PuzzleMode {
   unknown;
 
   bool get isPaid => this != free && this != unknown;
+
+  /// Whether the mode fills seats before it starts — and so has a shared
+  /// scoreboard to subscribe to.
+  bool get isMatched => this == duel || this == race || this == tournament;
 }
 
 /// Lifecycle of a session.
@@ -107,6 +111,9 @@ abstract class PuzzleSession with _$PuzzleSession {
     required int seats,
     required DateTime serverNow,
     required List<PuzzlePlayer> players,
+    /// When play actually begins. A matched session opens a few seconds ahead so
+    /// both clients run the same countdown off the same server stamp.
+    DateTime? startsAt,
     int? targetSolves,
     int? maxMisses,
     DateTime? deadlineAt,
@@ -117,6 +124,34 @@ abstract class PuzzleSession with _$PuzzleSession {
   const PuzzleSession._();
 
   PuzzlePlayer? get you => players.where((p) => p.isYou).firstOrNull;
+
+  /// Whether the countdown is still running, measured against the server's own
+  /// clock rather than the device's.
+  bool get isCountingDown {
+    final starts = startsAt;
+
+    return starts != null && starts.isAfter(serverNow);
+  }
+
+  /// How long until play begins.
+  Duration get untilStart {
+    final starts = startsAt;
+
+    if (starts == null) return Duration.zero;
+
+    final left = starts.difference(serverNow);
+
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// Players ranked the way the server settles: score, then solves, then who
+  /// got there first.
+  List<PuzzlePlayer> get standings =>
+      [...players]..sort((a, b) {
+        final byScore = b.score.compareTo(a.score);
+
+        return byScore != 0 ? byScore : b.solved.compareTo(a.solved);
+      });
 
   /// How long is left on the clock, measured from the server's own `serverNow`
   /// rather than the device's — a wrong device clock must not change the game.
@@ -190,6 +225,19 @@ abstract class PuzzleLeaderboard with _$PuzzleLeaderboard {
   }) = _PuzzleLeaderboard;
 }
 
+/// One open table in the live-now strip.
+@Freezed(fromJson: false, toJson: false)
+abstract class PuzzleOpenSeat with _$PuzzleOpenSeat {
+  const factory PuzzleOpenSeat({
+    required PuzzleMode mode,
+    required double stake,
+    required double pot,
+    required int seats,
+    required int seatsTaken,
+    required int openTables,
+  }) = _PuzzleOpenSeat;
+}
+
 /// Everything the hub screen needs, in one round trip.
 @Freezed(fromJson: false, toJson: false)
 abstract class PuzzleHub with _$PuzzleHub {
@@ -201,6 +249,7 @@ abstract class PuzzleHub with _$PuzzleHub {
     required List<PuzzleModeInfo> modes,
     required PuzzleStats stats,
     required PuzzleLeaderboard leaderboard,
+    @Default([]) List<PuzzleOpenSeat> openSeats,
     String? resumableSessionId,
   }) = _PuzzleHub;
 }

@@ -91,7 +91,13 @@
     "oneMove": "1 move to find",
     "tactics": "Tactics",
     "resume": "Resume session",
-    "timeLeft": "Time left"
+    "timeLeft": "Time left",
+    "go": "GO",
+    "matching": "Finding a fair opponent…",
+    "matchingRace": "Filling the field…",
+    "matchingHint": "matched by rating · stake escrowed",
+    "leaveQueue": "Leave the queue",
+    "seatsTaken": "{taken} of {seats} seats"
   },
   "result": {
     "freeWin": "Nice solve!",
@@ -134,6 +140,32 @@
       "targetPending": "Hit the target to win",
       "cashOut": "Cash out",
       "cashOutFailed": "Could not cash out. Try again."
+    },
+    "duel": {
+      "vs": "VS",
+      "you": "You",
+      "solving": "Solving…",
+      "solved": "Solved",
+      "out": "Out",
+      "title": "First correct wins",
+      "body": "You and your opponent race the same puzzle. Submit the right move first and the pot is yours.",
+      "winnerTakes": "Winner takes"
+    },
+    "race": {
+      "title": "Live race",
+      "splits": "Podium splits the pot — 50% / 30% / 20%",
+      "points": "{count} pts"
+    },
+    "tournament": {
+      "title": "Standings",
+      "prize": "prize",
+      "place": "#{place} of {field}"
     }
+  },
+  "live": {
+    "title": "Live now",
+    "subtitle": "{count} open seats",
+    "join": "Join",
+    "seats": "{taken}/{seats} seated"
   }
 }

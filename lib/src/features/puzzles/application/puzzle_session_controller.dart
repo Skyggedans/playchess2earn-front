@@ -1,4 +1,6 @@
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
+import 'package:playchess2earn/src/features/puzzles/data/mappers/puzzles_mapper.dart';
+import 'package:playchess2earn/src/features/puzzles/data/models/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -62,7 +64,38 @@ class PuzzleSessionController extends _$PuzzleSessionController {
         .read(getPuzzleSessionUseCaseProvider)
         .call(sessionId);
 
+    // A matched field also has a shared scoreboard: opponents' scores, seats
+    // filling, the start stamp. It never carries a position, so folding it in
+    // cannot leak the puzzle being raced.
+    if (session.mode.isMatched) {
+      _listenToScoreboard(sessionId);
+    }
+
     return PuzzleSolveState(session: session);
+  }
+
+  void _listenToScoreboard(String sessionId) {
+    final subscription = ref
+        .read(puzzleSessionRealtimeProvider(sessionId))
+        .watchSession()
+        .listen(_applyScoreboard);
+
+    ref.onDispose(subscription.cancel);
+  }
+
+  /// Folds a broadcast into the session on screen.
+  ///
+  /// Only the shared parts are taken — status, clock, and the other players'
+  /// numbers. The viewer's own current puzzle stays whatever their last REST
+  /// response said, because the broadcast has no position in it.
+  void _applyScoreboard(PuzzleSessionStompModel update) {
+    final current = state.value;
+
+    if (current == null) return;
+
+    final live = puzzleStompModelToSession(update, current.session);
+
+    state = AsyncData(current.copyWith(session: live));
   }
 
   /// Submits a move and folds the server's verdict back into the state.

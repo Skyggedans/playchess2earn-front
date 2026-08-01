@@ -115,6 +115,7 @@ abstract class PuzzleSessionModel with _$PuzzleSessionModel {
     required int seats,
     required int serverNow,
     required List<PuzzlePlayerModel> players,
+    int? startsAt,
     int? targetSolves,
     int? maxMisses,
     int? deadlineAt,
@@ -235,6 +236,59 @@ abstract class PuzzleLeaderboardModel with _$PuzzleLeaderboardModel {
       _$PuzzleLeaderboardModelFromJson(json);
 }
 
+/// One open table in the live-now strip.
+@Freezed(copyWith: false, equal: false)
+abstract class PuzzleOpenSeatModel with _$PuzzleOpenSeatModel {
+  const factory PuzzleOpenSeatModel({
+    @JsonKey(unknownEnumValue: PuzzleModeModel.UNKNOWN)
+    required PuzzleModeModel mode,
+    required double stake,
+    required double pot,
+    required int seats,
+    required int seatsTaken,
+    required int openTables,
+  }) = _PuzzleOpenSeatModel;
+
+  factory PuzzleOpenSeatModel.fromJson(Map<String, dynamic> json) =>
+      _$PuzzleOpenSeatModelFromJson(json);
+}
+
+/// The shared scoreboard pushed over STOMP. Carries no position by design.
+@Freezed(copyWith: false, equal: false)
+abstract class PuzzleSessionStompModel with _$PuzzleSessionStompModel {
+  const factory PuzzleSessionStompModel({
+    required String id,
+    @JsonKey(unknownEnumValue: PuzzleModeModel.UNKNOWN)
+    required PuzzleModeModel mode,
+    @JsonKey(unknownEnumValue: PuzzleSessionStatusModel.UNKNOWN)
+    required PuzzleSessionStatusModel status,
+    required int seats,
+    required int seatsTaken,
+    required int serverNow,
+    required List<PuzzleStompPlayerModel> players,
+    int? startsAt,
+    int? deadlineAt,
+  }) = _PuzzleSessionStompModel;
+
+  factory PuzzleSessionStompModel.fromJson(Map<String, dynamic> json) =>
+      _$PuzzleSessionStompModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class PuzzleStompPlayerModel with _$PuzzleStompPlayerModel {
+  const factory PuzzleStompPlayerModel({
+    required String nickname,
+    required int score,
+    required int solved,
+    required int misses,
+    required bool isDone,
+    String? avatarUrl,
+  }) = _PuzzleStompPlayerModel;
+
+  factory PuzzleStompPlayerModel.fromJson(Map<String, dynamic> json) =>
+      _$PuzzleStompPlayerModelFromJson(json);
+}
+
 /// Wire model for `GET /puzzles/hub` — everything the lobby screen needs.
 @Freezed(copyWith: false, equal: false)
 abstract class PuzzleHubModel with _$PuzzleHubModel {
@@ -246,6 +300,7 @@ abstract class PuzzleHubModel with _$PuzzleHubModel {
     required List<PuzzleModeInfoModel> modes,
     required PuzzleStatsModel stats,
     required PuzzleLeaderboardModel leaderboard,
+    @Default([]) List<PuzzleOpenSeatModel> openSeats,
     String? resumableSessionId,
   }) = _PuzzleHubModel;
 
