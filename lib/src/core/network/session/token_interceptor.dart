@@ -12,14 +12,18 @@ class TokenInterceptor extends Interceptor {
     required this._readAccessToken,
     required this._refreshAccessToken,
     required this._clearSession,
-  });
+    Dio? retryDio,
+  }) : _dio = retryDio ?? Dio(BaseOptions(baseUrl: AppConfig.baseurl));
 
   static const _retryHeader = 'Retry-Count';
 
   final ReadAccessToken _readAccessToken;
   final RefreshAccessToken _refreshAccessToken;
   final ClearSession _clearSession;
-  final _dio = Dio(BaseOptions(baseUrl: AppConfig.baseurl));
+
+  /// Replays the request with the refreshed token. Injectable so tests can drive
+  /// the retry without a live backend.
+  final Dio _dio;
 
   /// Holds the in-flight refresh so concurrent 401s share a single token
   /// refresh instead of each firing its own (which would race and invalidate
@@ -63,14 +67,14 @@ class TokenInterceptor extends Interceptor {
     try {
       handler.resolve(await _retryWithToken(requestOptions, accessToken));
     } on DioException catch (retryError) {
-      // The refreshed token was still rejected (e.g. an upstream proxy that
-      // validates the JWT). The session is unrecoverable, so clear it and let
-      // the request fail — the app then returns to login instead of looping on
-      // repeated 401s (each one would otherwise trigger another refresh).
-      if (retryError.response?.statusCode == HttpStatus.unauthorized) {
-        await _clearSession();
-      }
-
+      // Deliberately NOT clearing the session here. A 401 on the retry does not
+      // prove the session is dead: a server-side failure that escapes its
+      // handler re-dispatches to the error page, which a catch-all "requires
+      // auth" rule answers with 401 — a bad request coming back as "signed
+      // out". Signing the user out on that is destructive and wrong. The refresh
+      // above succeeded, so the session is live; let the request fail like any
+      // other error. Only a refresh that itself fails clears the session, and
+      // the retry header keeps a single request from looping.
       handler.next(retryError);
     }
   }
