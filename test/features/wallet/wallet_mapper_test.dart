@@ -82,6 +82,20 @@ void main() {
     expect(entity.createdAt, isNull);
   });
 
+  test('a movement type this build does not know decodes as unknown', () {
+    final model = WalletTransactionModel.fromJson(const {
+      'type': 'PUZZLE_WIN',
+      'amount': 19.0,
+      'balanceAfter': 144.0,
+      'referenceType': 'PuzzleSession',
+      'referenceId': 'pz-1',
+      'createdAt': 1735689600000,
+    });
+
+    expect(model.type, WalletTxTypeModel.UNKNOWN);
+    expect(walletTransactionModelToEntity(model).type, WalletTxType.unknown);
+  });
+
   test('encode reverses the wire enums for the request body', () {
     expect(encodeWalletNetwork(WalletNetwork.trx), WalletNetworkModel.TRX);
     expect(encodeWalletToken(WalletToken.usdc), WalletTokenModel.USDC);

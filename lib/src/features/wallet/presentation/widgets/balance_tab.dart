@@ -517,6 +517,7 @@ String _txLabel(BuildContext context, WalletTxType type) {
     .fiatWithdrawal => t.txLabel.fiatWithdrawal,
     .referralBonus => t.txLabel.referralBonus,
     .adjustment => t.txLabel.adjustment,
+    .unknown => t.txLabel.unknown,
   };
 }
 
@@ -532,4 +533,5 @@ IconData _txIcon(WalletTxType type) => switch (type) {
   .fiatWithdrawal => Icons.credit_card,
   .referralBonus => Icons.card_giftcard,
   .adjustment => Icons.tune,
+  .unknown => Icons.receipt_long_outlined,
 };

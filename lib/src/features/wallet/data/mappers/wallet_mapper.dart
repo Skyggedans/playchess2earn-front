@@ -66,6 +66,7 @@ WalletTxType decodeWalletTxType(WalletTxTypeModel wire) => switch (wire) {
   .COMMISSION => .commission,
   .REFERRAL_BONUS => .referralBonus,
   .ADJUSTMENT => .adjustment,
+  .UNKNOWN => .unknown,
 };
 
 WalletDepositStatus decodeWalletDepositStatus(WalletDepositStatusModel wire) =>

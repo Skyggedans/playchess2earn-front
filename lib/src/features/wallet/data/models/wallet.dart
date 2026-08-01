@@ -12,6 +12,10 @@ enum WalletNetworkModel { ETH, TRX }
 enum WalletTokenModel { USDT, USDC }
 
 /// Mirrors the backend `BalanceTxType`.
+///
+/// [UNKNOWN] is client-only: the backend enum grows independently of app
+/// releases, so an unrecognised wire value decodes here instead of throwing and
+/// taking the whole transactions list down on an already-shipped client.
 enum WalletTxTypeModel {
   CRYPTO_DEPOSIT,
   CRYPTO_WITHDRAWAL,
@@ -24,6 +28,7 @@ enum WalletTxTypeModel {
   COMMISSION,
   REFERRAL_BONUS,
   ADJUSTMENT,
+  UNKNOWN,
 }
 
 /// Mirrors the backend `CryptoDepositStatus`.
@@ -63,6 +68,7 @@ abstract class WalletBalanceModel with _$WalletBalanceModel {
 @Freezed(copyWith: false, equal: false)
 abstract class WalletTransactionModel with _$WalletTransactionModel {
   const factory WalletTransactionModel({
+    @JsonKey(unknownEnumValue: WalletTxTypeModel.UNKNOWN)
     required WalletTxTypeModel type,
     required double amount,
     required double balanceAfter,

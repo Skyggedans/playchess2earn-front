@@ -21,6 +21,9 @@ enum WalletTxType {
   commission,
   referralBonus,
   adjustment,
+
+  /// A movement type this client build does not know about yet.
+  unknown,
 }
 
 /// Lifecycle of an inbound deposit.
