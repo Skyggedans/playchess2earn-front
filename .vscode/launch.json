@@ -35,20 +35,41 @@
             "program": "lib/main.dart",
             "preLaunchTask": "Prepare web HTTP/2 debug",
             "postDebugTask": "Stop web HTTP/2 proxy",
+            // Stop the Dart extension from auto-opening the raw loopback dev
+            // server (http://127.0.0.1:8091) on the app.webLaunchUrl event; the
+            // serverReadyAction below opens the nginx HTTP/2 front (:8090) instead.
+            "suppressWebServerDeviceBrowserLaunch": true,
             "toolArgs": [
                 "--dart-define-from-file=config.json",
                 "--web-hostname=127.0.0.1",
-                "--web-port=8091"
+                "--web-port=8091",
+                // DWDS's injected debug client defaults to a WebSocket (wss://…:8090/
+                // $dwdsSseHandler) which Flutter's own docs warn "may fail when
+                // connecting through some proxy servers" — through the nginx HTTP/2
+                // front it connects but garbles the debug event stream
+                // (_JsonMap is not a subtype of List<Object?> in _deserializeEvent),
+                // so the debug build never starts. SSE (plain HTTP stream + POST)
+                // proxies cleanly via proxy_buffering off. This flag is independent
+                // of useDwdsWebSocketConnection (the DevTools debug channel).
+                "--web-server-debug-injected-client-protocol=sse",
+                // Use the stable AMD module format instead of the new "ddc" format.
+                // The ddc format (default, via --web-experimental-hot-reload=true)
+                // is the ~2186-tiny-module loader whose reload/hot-restart path is
+                // buggy — after a silent module retry it skips main() and the page
+                // goes blank on every reload (known: flutter/flutter#153927,
+                // dart-lang/sdk#60289; reproduced via Chrome DevTools — nginx serves
+                // every request 200, so it is NOT the proxy). AMD reloads reliably;
+                // hot RESTART still works, only experimental hot reload is dropped.
+                "--no-web-experimental-hot-reload"
             ],
             "args": [
                 "-d",
                 "web-server"
-            ],
-            "serverReadyAction": {
-                "pattern": "is being served at http://[^:]+:([0-9]+)",
-                "uriFormat": "https://localdev.playchess2earn.com:8090/",
-                "action": "openExternally"
-            }
+            ]
+            // The browser is opened by the "Open web HTTP/2 on ready" task (see
+            // preLaunchTask), which reliably opens the :8090 front once the dev
+            // server is serving. serverReadyAction proved unreliable here, and the
+            // Dart extension's raw :8091 auto-open is disabled above.
         },
         {
             "name": "PlayChess2Earn Dev Web (LAN)",

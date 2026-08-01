@@ -94,9 +94,18 @@
             }
         },
         {
+            // Bring up the nginx HTTP/2 front on :8090 in the FOREGROUND (VS Code
+            // owns the process, so it dies with the debug session — the correct
+            // lifecycle). The only hardening over a bare start is the leading
+            // `-s stop`: it clears any stale instance from a previous session so a
+            // leftover nginx can't cause `bind() to 0.0.0.0:8090 failed (Address
+            // already in use)` — the failure that used to drop the front on
+            // startup and leave OAuth popup callbacks to :8090/auth.html
+            // connection-refusing while the loaded SPA kept working off its
+            // keepalive connection. (`|| true` so a missing pid file is fine.)
             "label": "Serve web HTTP/2 proxy",
             "type": "shell",
-            "command": "nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/web_http2_proxy_error.log\" -c tool/web_http2_proxy.conf -t && printf 'web HTTP/2 proxy ready\\n' && exec nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/web_http2_proxy_error.log\" -c tool/web_http2_proxy.conf -g 'daemon off;'",
+            "command": "nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/web_http2_proxy_error.log\" -c tool/web_http2_proxy.conf -s stop 2>/dev/null || true; sleep 0.3; nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/web_http2_proxy_error.log\" -c tool/web_http2_proxy.conf -t && printf 'web HTTP/2 proxy ready\\n' && exec nginx -p \"${workspaceFolder}/\" -e \"${workspaceFolder}/.certs/web_http2_proxy_error.log\" -c tool/web_http2_proxy.conf -g 'daemon off;'",
             "isBackground": true,
             "problemMatcher": {
                 "pattern": {
@@ -124,12 +133,43 @@
             }
         },
         {
+            // Open the app on the nginx HTTP/2 front (:8090) once the Flutter dev
+            // server (loopback :8091) is serving. Runs as a BACKGROUND task (same
+            // shape as "Serve web HTTP/2 proxy"): the problemMatcher's endsPattern
+            // fires immediately so the launch sequence proceeds and Flutter starts,
+            // while VS Code keeps this task's shell alive to run the poll loop. The
+            // browser is launched via setsid so it detaches into its own session
+            // and SURVIVES VS Code reaping the task's process tree (a plain
+            // xdg-open child gets killed and no window ever appears). Replaces the
+            // unreliable serverReadyAction; the Dart extension's raw :8091 auto-open
+            // is off via suppressWebServerDeviceBrowserLaunch in launch.json.
+            "label": "Open web HTTP/2 on ready",
+            "type": "shell",
+            "command": "echo opener-starting; echo opener-ready; for i in $(seq 1 600); do ct=$(curl -s -o /dev/null -w '%{content_type}' http://127.0.0.1:8091/web_entrypoint.dart.js 2>/dev/null); case \"$ct\" in *javascript*) setsid xdg-open \"https://localdev.playchess2earn.com:8090/\" </dev/null >>/tmp/pc2e_opener.log 2>&1; echo \"[$(date +%T)] build ready ct=$ct, opened\" >>/tmp/pc2e_opener.log; sleep 2; break;; *) sleep 1;; esac; done; echo \"[$(date +%T)] loop end\" >>/tmp/pc2e_opener.log",
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "opener-starting",
+                    "endsPattern": "opener-ready"
+                }
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated"
+            }
+        },
+        {
             "label": "Prepare web HTTP/2 debug",
             "dependsOrder": "sequence",
             "dependsOn": [
                 "Generate config (dev)",
                 "Generate LAN HTTPS certificate",
-                "Serve web HTTP/2 proxy"
+                "Serve web HTTP/2 proxy",
+                "Open web HTTP/2 on ready"
             ],
             "problemMatcher": []
         }
