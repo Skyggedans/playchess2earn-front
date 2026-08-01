@@ -24,6 +24,13 @@ class PuzzlesRepositoryImpl implements PuzzlesRepository {
   }
 
   @override
+  Future<PuzzleDemo> getDemo() async {
+    final model = await _api.getDemo();
+
+    return puzzleDemoModelToEntity(model);
+  }
+
+  @override
   Future<PuzzleHub> getHub() async {
     final model = await _api.getHub();
 

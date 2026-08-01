@@ -20,6 +20,7 @@ import 'puzzles_mapper.auto_mappr.dart';
     ],
   ),
   MapType<PuzzleOpenSeatModel, PuzzleOpenSeat>(),
+  MapType<PuzzleDemoModel, PuzzleDemo>(),
   MapType<PuzzleMoveResultModel, PuzzleMoveResult>(
     fields: [
       Field('isCorrect', from: 'correct'),
@@ -143,6 +144,9 @@ PuzzleStats puzzleStatsModelToEntity(PuzzleStatsModel source) =>
 PuzzleLeaderboard puzzleLeaderboardModelToEntity(
   PuzzleLeaderboardModel source,
 ) => PuzzlesMapper().convert<PuzzleLeaderboardModel, PuzzleLeaderboard>(source);
+
+PuzzleDemo puzzleDemoModelToEntity(PuzzleDemoModel source) =>
+    PuzzlesMapper().convert<PuzzleDemoModel, PuzzleDemo>(source);
 
 PuzzleHub puzzleHubModelToEntity(PuzzleHubModel source) =>
     PuzzlesMapper().convert<PuzzleHubModel, PuzzleHub>(source);

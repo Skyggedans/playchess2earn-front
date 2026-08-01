@@ -7,8 +7,10 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/integration/board_position_adapter.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/landing/domain/puzzle_position.dart';
+import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
@@ -273,24 +275,49 @@ class _FindGameDemo extends HookConsumerWidget {
   }
 }
 
-/// A bundled mate-in-one — reveal the solution, then cycle to the next.
-class _SolvePuzzleDemo extends HookWidget {
+/// The landing's solve-a-puzzle demo.
+///
+/// Really solvable: the board offers legal moves and the visitor has to find
+/// the key one. It runs on a puzzle fetched from the public demo endpoint,
+/// which is the one place a solution is allowed to reach a client — nothing
+/// here is rated, scored or paid, so there is nothing to protect.
+///
+/// The two bundled positions stay as the fallback. A marketing page must render
+/// something even when the backend is unreachable, and a visitor should never
+/// meet a broken widget as their first impression.
+class _SolvePuzzleDemo extends HookConsumerWidget {
   const _SolvePuzzleDemo();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.landing.demos;
+    final fetched = ref.watch(puzzleDemoProvider).asData?.value;
     final index = useState<int>(0);
     final isSolved = useState<bool>(false);
+    final isWrong = useState<bool>(false);
 
-    final puzzle = demoPuzzles[index.value % demoPuzzles.length];
-    final fen = isSolved.value ? puzzle.solvedFen : puzzle.fen;
+    final bundled = demoPuzzles[index.value % demoPuzzles.length];
+    final fen = fetched?.fen ?? bundled.fen;
+    final solution = fetched?.solutionUci.firstOrNull;
 
-    final boardState = GameState(
-      receivedAt: DateTime.fromMillisecondsSinceEpoch(0),
-      fen: fen,
-      isSpectator: true,
-    );
+    // Without a fetched solution there is nothing to check a move against, so
+    // the bundled fallback keeps the original reveal-the-answer behaviour.
+    final isInteractive = solution != null && !isSolved.value;
+
+    final boardState = isInteractive
+        ? positionStateFromFen(fen)
+        : GameState(
+            receivedAt: DateTime.fromMillisecondsSinceEpoch(0),
+            fen: isSolved.value && fetched == null ? bundled.solvedFen : fen,
+            isSpectator: true,
+          );
+
+    void reset() {
+      index.value = index.value + 1;
+      isSolved.value = false;
+      isWrong.value = false;
+      ref.invalidate(puzzleDemoProvider);
+    }
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -301,9 +328,19 @@ class _SolvePuzzleDemo extends HookWidget {
             child: AspectRatio(
               aspectRatio: 1,
               child: RawBoard(
-                key: ValueKey('${index.value}-${isSolved.value}'),
+                key: ValueKey('${index.value}-${isSolved.value}-$fen'),
                 gameState: boardState,
-                isPreview: true,
+                isPreview: !isInteractive,
+                onMove: isInteractive
+                    ? (from, to, uci, {promotion, isDrop}) {
+                        if (uci.startsWith(solution.substring(0, 4))) {
+                          isSolved.value = true;
+                          isWrong.value = false;
+                        } else {
+                          isWrong.value = true;
+                        }
+                      }
+                    : null,
               ),
             ),
           ),
@@ -312,16 +349,24 @@ class _SolvePuzzleDemo extends HookWidget {
         Row(
           children: [
             Icon(
-              isSolved.value ? Icons.check_circle : Icons.bolt,
+              isSolved.value
+                  ? Icons.check_circle
+                  : (isWrong.value ? Icons.close : Icons.bolt),
               size: 16,
-              color: isSolved.value ? Palette.green : Palette.yellow,
+              color: isSolved.value
+                  ? Palette.green
+                  : (isWrong.value ? Palette.red : Palette.yellow),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                isSolved.value ? t.puzzleSolved : t.puzzlePrompt,
+                isSolved.value
+                    ? t.puzzleSolved
+                    : (isWrong.value ? t.puzzleWrong : t.puzzlePrompt),
                 style: AppText.caption.copyWith(
-                  color: isSolved.value ? Palette.green : Palette.inkDim,
+                  color: isSolved.value
+                      ? Palette.green
+                      : (isWrong.value ? Palette.red : Palette.inkDim),
                 ),
               ),
             ),
@@ -329,25 +374,20 @@ class _SolvePuzzleDemo extends HookWidget {
           ],
         ),
         const SizedBox(height: 16),
-        if (!isSolved.value)
+        if (!isSolved.value && solution == null)
           GoldButton(
             expand: true,
             onPressed: () => isSolved.value = true,
             child: Text(t.puzzleShowSolution),
           )
-        else ...[
+        else if (isSolved.value) ...[
           GhostButton(
             expand: true,
-            onPressed: () {
-              index.value = index.value + 1;
-              isSolved.value = false;
-            },
+            onPressed: reset,
             child: Text(t.puzzleAnother),
           ),
           const SizedBox(height: 10),
-          // The demo positions ship with the app on purpose — a marketing page
-          // for guests should not call an authenticated backend — so this is
-          // where a convinced visitor is handed over to the real thing.
+          // Where a convinced visitor is handed over to the real thing.
           GoldButton(
             expand: true,
             onPressed: () => const PuzzlesRoute().go(context),

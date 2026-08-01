@@ -93,6 +93,15 @@ PuzzleSessionRealtimeDataSource puzzleSessionRealtime(
 Future<PuzzleHub> puzzleHub(Ref ref) =>
     ref.read(getPuzzleHubUseCaseProvider).call();
 
+/// The landing page's demo puzzle.
+///
+/// Public, and served by its own endpoint rather than the solving path — which
+/// is what lets it carry a solution without weakening the rule that a real
+/// puzzle's answer never leaves the server.
+@riverpod
+Future<PuzzleDemo> puzzleDemo(Ref ref) =>
+    ref.read(publicPuzzlesRepositoryProvider).getDemo();
+
 /// The mode catalog on its own, for surfaces that have no signed-in user.
 @riverpod
 Future<List<PuzzleModeInfo>> puzzleModes(Ref ref) =>

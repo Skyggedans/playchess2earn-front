@@ -13,6 +13,9 @@ abstract class PuzzlesApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/puzzles/demo')
+  Future<PuzzleDemoModel> getDemo({@CancelRequest() CancelToken? cancelToken});
+
   @GET('/puzzles/leaderboard')
   Future<PuzzleLeaderboardModel> getLeaderboard({
     @CancelRequest() CancelToken? cancelToken,

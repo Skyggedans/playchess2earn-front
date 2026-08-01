@@ -225,6 +225,18 @@ abstract class PuzzleLeaderboard with _$PuzzleLeaderboard {
   }) = _PuzzleLeaderboard;
 }
 
+/// One easy puzzle for the marketing page, solution included.
+@Freezed(fromJson: false, toJson: false)
+abstract class PuzzleDemo with _$PuzzleDemo {
+  const factory PuzzleDemo({
+    required String fen,
+    required String sideToMove,
+    required List<String> solutionUci,
+    required int rating,
+    String? theme,
+  }) = _PuzzleDemo;
+}
+
 /// One open table in the live-now strip.
 @Freezed(fromJson: false, toJson: false)
 abstract class PuzzleOpenSeat with _$PuzzleOpenSeat {

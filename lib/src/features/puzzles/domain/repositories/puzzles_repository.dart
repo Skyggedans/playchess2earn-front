@@ -6,6 +6,9 @@ abstract interface class PuzzlesRepository {
 
   Future<PuzzleLeaderboard> getLeaderboard();
 
+  /// One easy puzzle with its solution, for the marketing page.
+  Future<PuzzleDemo> getDemo();
+
   Future<PuzzleHub> getHub();
 
   Future<PuzzleStats> getStats();

@@ -236,6 +236,22 @@ abstract class PuzzleLeaderboardModel with _$PuzzleLeaderboardModel {
       _$PuzzleLeaderboardModelFromJson(json);
 }
 
+/// One easy puzzle for the marketing page — the only wire model that carries a
+/// solution, and only because nothing about it is rated, scored or paid.
+@Freezed(copyWith: false, equal: false)
+abstract class PuzzleDemoModel with _$PuzzleDemoModel {
+  const factory PuzzleDemoModel({
+    required String fen,
+    required String sideToMove,
+    required List<String> solutionUci,
+    required int rating,
+    String? theme,
+  }) = _PuzzleDemoModel;
+
+  factory PuzzleDemoModel.fromJson(Map<String, dynamic> json) =>
+      _$PuzzleDemoModelFromJson(json);
+}
+
 /// One open table in the live-now strip.
 @Freezed(copyWith: false, equal: false)
 abstract class PuzzleOpenSeatModel with _$PuzzleOpenSeatModel {

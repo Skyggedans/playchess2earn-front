@@ -148,12 +148,13 @@
     "watchNoLive": "No live boards right now — check back soon.",
     "puzzleTitle": "Solve a puzzle",
     "puzzleSubtitle": "White to move — mate in one.",
-    "puzzlePrompt": "White to move — mate in one. Reveal the key move.",
+    "puzzlePrompt": "Find the winning move — play it on the board.",
     "puzzleSolved": "Solved — checkmate.",
     "puzzleLabel": "Mate in 1",
     "puzzleShowSolution": "Show solution",
     "puzzleAnother": "Another position",
-    "puzzlePlayForMoney": "Play puzzles for money"
+    "puzzlePlayForMoney": "Play puzzles for money",
+    "puzzleWrong": "Not it — try another move."
   },
   "faq": {
     "eyebrow": "Questions",
