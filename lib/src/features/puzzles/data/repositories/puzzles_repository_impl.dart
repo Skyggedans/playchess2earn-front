@@ -45,6 +45,25 @@ class PuzzlesRepositoryImpl implements PuzzlesRepository {
   }
 
   @override
+  Future<PuzzleSession> startSession({
+    required PuzzleMode mode,
+    required double stake,
+  }) async {
+    final model = await _api.startSession(
+      PuzzleSessionCreateModel(mode: encodePuzzleMode(mode), stake: stake),
+    );
+
+    return puzzleSessionModelToEntity(model);
+  }
+
+  @override
+  Future<PuzzleSession> cashOut(String sessionId) async {
+    final model = await _api.cashOut(sessionId);
+
+    return puzzleSessionModelToEntity(model);
+  }
+
+  @override
   Future<PuzzleSession> getSession(String sessionId) async {
     final model = await _api.getSession(sessionId);
 

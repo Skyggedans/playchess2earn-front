@@ -90,7 +90,8 @@
     "moveCount": "{count} moves to find",
     "oneMove": "1 move to find",
     "tactics": "Tactics",
-    "resume": "Resume session"
+    "resume": "Resume session",
+    "timeLeft": "Time left"
   },
   "result": {
     "freeWin": "Nice solve!",
@@ -107,5 +108,32 @@
     "noPuzzles": "No puzzles are available right now. Try again in a moment.",
     "sessionGone": "That session is no longer available.",
     "generic": "Something went wrong. Try again."
+  },
+  "entry": {
+    "stakeLabel": "Choose your stake",
+    "entry": "Entry",
+    "targetPayout": "Target payout",
+    "winnerTakes": "Winner takes",
+    "prizePot": "Prize pot ({count} players)",
+    "balance": "Your balance",
+    "notEnough": "Not enough balance — add funds first.",
+    "addFunds": "Add funds",
+    "escrow": "will be held in escrow until the session settles.",
+    "start": "Start run",
+    "cancel": "Cancel",
+    "fairPlay": "Fair-play protected · escrowed stake · instant payout",
+    "failed": "Could not start the session. Try again."
+  },
+  "rails": {
+    "rush": {
+      "points": "points",
+      "solvedCount": "{count} solved",
+      "combo": "×{count} combo",
+      "target": "Target {count} solves",
+      "targetHit": "Target hit — cash out anytime",
+      "targetPending": "Hit the target to win",
+      "cashOut": "Cash out",
+      "cashOutFailed": "Could not cash out. Try again."
+    }
   }
 }

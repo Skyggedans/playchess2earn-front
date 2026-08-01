@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
+
+/// Picks a stake and opens a staked session.
+///
+/// Only the stakes the server published are offered — the amount is never free
+/// text, and the server refuses anything it did not publish anyway.
+class PuzzleEntryDialog extends HookConsumerWidget {
+  const PuzzleEntryDialog({super.key, required this._mode});
+
+  final PuzzleModeInfo _mode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.puzzles;
+    final stakes = _mode.stakes;
+    final stake = useState<double>(
+      stakes.length > 1 ? stakes[1] : (stakes.firstOrNull ?? 0),
+    );
+
+    final isBusy = useState(false);
+    final balance =
+        ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
+
+    final hasFunds = balance >= stake.value;
+
+    Future<void> start() async {
+      if (isBusy.value || !hasFunds) return;
+
+      isBusy.value = true;
+
+      try {
+        final session = await ref
+            .read(startPuzzleSessionUseCaseProvider)
+            .call(mode: _mode.key, stake: stake.value);
+
+        if (context.mounted) {
+          // The stake has left the balance, so the pill in the app bar is stale
+          // the moment the session opens.
+          ref.invalidate(walletBalanceProvider);
+          Navigator.of(context).pop();
+          PuzzleSessionRoute(session.id).go(context);
+        }
+      } catch (_) {
+        if (context.mounted) {
+          isBusy.value = false;
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(t.entry.failed)));
+        }
+      }
+    }
+
+    return ShakeableDialog(
+      child: Dialog(
+        backgroundColor: Palette.navy2,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brXl),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [
+                Text(
+                  _modeName(context, _mode.key),
+                  style: AppText.h2,
+                  textAlign: .center,
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  t.entry.stakeLabel.toUpperCase(),
+                  style: AppText.captionFaint,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final option in stakes)
+                      AppFilterChip(
+                        label: puzzleAmount(option),
+                        selected: option == stake.value,
+                        onTap: () => stake.value = option,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                _SummaryRow(label: t.entry.entry, amount: stake.value),
+                _SummaryRow(
+                  label: _payoutLabel(context, _mode),
+                  amount: _payout(_mode, stake.value),
+                  isAccented: true,
+                ),
+                _SummaryRow(label: t.entry.balance, amount: balance),
+                const SizedBox(height: 14),
+                if (!hasFunds)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      t.entry.notEnough,
+                      style: AppText.caption.copyWith(color: Palette.red),
+                    ),
+                  ),
+                // Say plainly what happens to the money. This copy is only
+                // reachable because the server enabled the mode, which requires
+                // enforcement to be on — so the escrow is real.
+                Text(
+                  '${puzzleAmount(stake.value)} ${t.entry.escrow}',
+                  style: AppText.caption.copyWith(color: Palette.inkFaint),
+                ),
+                const SizedBox(height: 16),
+                if (hasFunds)
+                  GoldButton(
+                    expand: true,
+                    onPressed: isBusy.value ? null : start,
+                    child: Text(
+                      '${t.entry.start} · ${puzzleAmount(stake.value)}',
+                    ),
+                  )
+                else
+                  GoldButton(
+                    expand: true,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      const AddFundsRoute().push<void>(context);
+                    },
+                    child: Text(t.entry.addFunds),
+                  ),
+                const SizedBox(height: 10),
+                GhostButton(
+                  expand: true,
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(t.entry.cancel),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _modeName(BuildContext context, PuzzleMode mode) {
+    final t = context.t.puzzles.modes;
+
+    return switch (mode) {
+      .free => t.free.name,
+      .rush => t.rush.name,
+      .duel => t.duel.name,
+      .race => t.race.name,
+      .tournament => t.tournament.name,
+      .unknown => '',
+    };
+  }
+
+  String _payoutLabel(BuildContext context, PuzzleModeInfo mode) {
+    final t = context.t.puzzles.entry;
+
+    return switch (mode.key) {
+      .rush => t.targetPayout,
+      .duel => t.winnerTakes,
+      _ => t.prizePot(count: mode.seats),
+    };
+  }
+
+  /// What the mode pays a winner at this stake, net of rake — the same maths the
+  /// server settles by, shown before the player commits.
+  double _payout(PuzzleModeInfo mode, double stake) {
+    final gross = switch (mode.key) {
+      .rush => stake * (mode.multiplierBps ?? 0) / 10000,
+      _ => stake * mode.seats,
+    };
+
+    return gross * (10000 - mode.rakeBps) / 10000;
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.amount,
+    this.isAccented = false,
+  });
+
+  final String label;
+  final double amount;
+  final bool isAccented;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: AppText.bodyDim)),
+          CoinAmount(
+            amount: puzzleAmount(amount),
+            size: 14,
+            color: isAccented ? Palette.yellow : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Opens the entry dialog for [mode].
+Future<void> showPuzzleEntryDialog(BuildContext context, PuzzleModeInfo mode) =>
+    showDialog<void>(
+      context: context,
+      builder: (_) => PuzzleEntryDialog(mode: mode),
+    );

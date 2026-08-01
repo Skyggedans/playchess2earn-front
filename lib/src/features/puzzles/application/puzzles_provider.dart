@@ -7,10 +7,12 @@ import 'package:playchess2earn/src/features/puzzles/domain/repositories/puzzles_
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/get_puzzle_hub_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/get_puzzle_leaderboard_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/get_puzzle_modes_use_case.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/usecases/cash_out_puzzle_session_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/get_puzzle_session_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/leave_puzzle_session_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/request_puzzle_hint_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/start_free_puzzle_use_case.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/usecases/start_puzzle_session_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/submit_puzzle_move_use_case.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -48,6 +50,14 @@ GetPuzzleLeaderboardUseCase getPuzzleLeaderboardUseCase(Ref ref) =>
 @riverpod
 StartFreePuzzleUseCase startFreePuzzleUseCase(Ref ref) =>
     StartFreePuzzleUseCase(repository: ref.read(puzzlesRepositoryProvider));
+
+@riverpod
+StartPuzzleSessionUseCase startPuzzleSessionUseCase(Ref ref) =>
+    StartPuzzleSessionUseCase(repository: ref.read(puzzlesRepositoryProvider));
+
+@riverpod
+CashOutPuzzleSessionUseCase cashOutPuzzleSessionUseCase(Ref ref) =>
+    CashOutPuzzleSessionUseCase(repository: ref.read(puzzlesRepositoryProvider));
 
 @riverpod
 GetPuzzleSessionUseCase getPuzzleSessionUseCase(Ref ref) =>

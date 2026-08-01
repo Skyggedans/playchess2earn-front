@@ -31,6 +31,18 @@ abstract class PuzzlesApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @POST('/puzzles/sessions')
+  Future<PuzzleSessionModel> startSession(
+    @Body() PuzzleSessionCreateModel body, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/puzzles/sessions/{sessionId}/cashout')
+  Future<PuzzleSessionModel> cashOut(
+    @Path('sessionId') String sessionId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/puzzles/sessions/{sessionId}')
   Future<PuzzleSessionModel> getSession(
     @Path('sessionId') String sessionId, {

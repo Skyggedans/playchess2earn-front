@@ -126,6 +126,18 @@ abstract class PuzzleSessionModel with _$PuzzleSessionModel {
       _$PuzzleSessionModelFromJson(json);
 }
 
+/// Request body for `POST /puzzles/sessions`.
+@Freezed(copyWith: false, equal: false)
+abstract class PuzzleSessionCreateModel with _$PuzzleSessionCreateModel {
+  const factory PuzzleSessionCreateModel({
+    required PuzzleModeModel mode,
+    required double stake,
+  }) = _PuzzleSessionCreateModel;
+
+  factory PuzzleSessionCreateModel.fromJson(Map<String, dynamic> json) =>
+      _$PuzzleSessionCreateModelFromJson(json);
+}
+
 @Freezed(copyWith: false, equal: false)
 abstract class PuzzleMoveRequestModel with _$PuzzleMoveRequestModel {
   const factory PuzzleMoveRequestModel({

@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/blocks/blocks.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/dialogs/puzzle_entry_dialog.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
 
 /// The puzzles lobby: who you are at puzzles, the free daily warm-up, the four
@@ -148,7 +149,9 @@ class _HubBody extends StatelessWidget {
               PuzzleModeCard(
                 key: ValueKey(mode.key),
                 mode: mode,
-                onPlay: (_) => onSolveFree(),
+                onPlay: (_) => mode.key == PuzzleMode.free
+                    ? onSolveFree()
+                    : showPuzzleEntryDialog(context, mode),
               ),
           ],
         ),

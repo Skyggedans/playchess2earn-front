@@ -102,6 +102,16 @@ PuzzleAttemptResult decodePuzzleAttemptResult(PuzzleAttemptResultModel wire) =>
       .UNKNOWN => .unknown,
     };
 
+/// The one mapping that travels outward — the mode the player picked.
+PuzzleModeModel encodePuzzleMode(PuzzleMode mode) => switch (mode) {
+  .free => .FREE,
+  .rush => .RUSH,
+  .duel => .DUEL,
+  .race => .RACE,
+  .tournament => .TOURNAMENT,
+  .unknown => .UNKNOWN,
+};
+
 PuzzleServe puzzleServeModelToEntity(PuzzleServeModel source) =>
     PuzzlesMapper().convert<PuzzleServeModel, PuzzleServe>(source);
 

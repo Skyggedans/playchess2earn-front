@@ -13,6 +13,16 @@ abstract interface class PuzzlesRepository {
   /// Opens today's free puzzle.
   Future<PuzzleSession> startFree();
 
+  /// Opens a staked session. The server refuses an unpublished stake, a mode it
+  /// has not enabled, and a second live session.
+  Future<PuzzleSession> startSession({
+    required PuzzleMode mode,
+    required double stake,
+  });
+
+  /// Takes the money and stops, once the target is reached.
+  Future<PuzzleSession> cashOut(String sessionId);
+
   /// Re-reads a session — the reconnect path.
   Future<PuzzleSession> getSession(String sessionId);
 
