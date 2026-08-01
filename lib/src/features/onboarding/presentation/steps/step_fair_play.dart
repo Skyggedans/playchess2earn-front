@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_step_header.dart';
 import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_toggle.dart';
 
 /// Step 3 — fair-play explainer plus the two recording defaults (camera/screen),
@@ -24,21 +25,17 @@ class StepFairPlay extends StatelessWidget {
     final t = context.t.onboarding.fairPlay;
 
     return Column(
-      crossAxisAlignment: .start,
       children: [
-        Text(t.title, style: AppText.h3),
-        const SizedBox(height: 8),
-        Text(t.subtitle, style: AppText.bodyDim),
-        const SizedBox(height: 24),
+        OnbStepHeader(title: t.title, subtitle: t.subtitle),
         _FpRow(
           icon: Icons.videocam_outlined,
           title: t.recordingTitle,
           desc: t.recordingDesc,
           extra: Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: 13),
             child: Wrap(
-              spacing: 16,
-              runSpacing: 8,
+              spacing: 22,
+              runSpacing: 10,
               children: [
                 OnbToggle(
                   isOn: recordCamera,
@@ -54,9 +51,11 @@ class StepFairPlay extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 12),
         _FpRow(icon: Icons.search, title: t.catchTitle, desc: t.catchDesc),
+        const SizedBox(height: 12),
         _FpRow(
-          icon: Icons.verified_outlined,
+          icon: Icons.paid_outlined,
           title: t.guaranteeTitle,
           desc: t.guaranteeDesc,
         ),
@@ -80,29 +79,34 @@ class _FpRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        borderRadius: AppRadii.brLg,
+        border: Border.all(color: Palette.line),
+      ),
       child: Row(
         crossAxisAlignment: .start,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
-              color: Palette.navy2,
-              borderRadius: AppRadii.brSm,
-              border: Border.all(color: Palette.line),
+              color: Palette.yellowFill08,
+              borderRadius: AppRadii.brMd,
+              border: Border.all(color: Palette.lineStrong),
             ),
             child: Icon(icon, size: 20, color: Palette.yellow),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: .start,
               children: [
-                Text(title, style: AppText.bodyStrong),
-                const SizedBox(height: 4),
-                Text(desc, style: AppText.caption),
+                Text(title, style: AppText.bodyStrong.copyWith(fontSize: 15)),
+                const SizedBox(height: 5),
+                Text(desc, style: AppText.caption.copyWith(height: 1.55)),
                 ?extra,
               ],
             ),

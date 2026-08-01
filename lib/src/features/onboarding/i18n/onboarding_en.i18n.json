@@ -31,6 +31,7 @@
     "verifying": "Checking…",
     "notYet": "We couldn't find the code yet. Add it to your profile and try again.",
     "verifiedChip": "{username} on {platform} · {speed} {rating} → you'll start at {seed}",
+    "emptyImport": "{username} on {platform} is linked, but it has too few rated games to import a rating — pick your level above instead.",
     "linkFailed": "Couldn't link that account. Please try again."
   },
   "money": {

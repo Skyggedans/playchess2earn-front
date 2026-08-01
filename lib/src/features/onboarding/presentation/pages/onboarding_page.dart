@@ -23,6 +23,9 @@ class OnboardingPage extends HookConsumerWidget {
   static const int _stepCount = 4;
   static const int _lastStep = _stepCount - 1;
 
+  /// Max width of the centered stage column (mockup `.onb-stage`).
+  static const double _stageWidth = 860;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final step = useState(0);
@@ -32,21 +35,33 @@ class OnboardingPage extends HookConsumerWidget {
     final recordScreen = useState(false);
     final isBusy = useState(false);
 
+    // A verified link only unlocks Continue when it produced an importable
+    // rating (seed preview). An empty import still needs a self-assessed level.
     final isStrengthReady =
-        pickedLevel.value != null || linkedAccount.value != null;
+        pickedLevel.value != null || linkedAccount.value?.seedPreview != null;
 
     Future<void> finish(void Function() navigate) async {
       if (isBusy.value) return;
 
       isBusy.value = true;
 
-      final result = await ref
-          .read(onboardingControllerProvider.notifier)
-          .complete(
-            level: pickedLevel.value,
-            recordCamera: recordCamera.value,
-            recordScreen: recordScreen.value,
-          );
+      // Catch, don't just inspect the AsyncValue: anything thrown outside the
+      // controller's own guard (it refreshes the signed-in user after the call)
+      // would otherwise escape unhandled and leave the button doing nothing at
+      // all — no navigation, no error, no clue.
+      AsyncValue<void> result;
+
+      try {
+        result = await ref
+            .read(onboardingControllerProvider.notifier)
+            .complete(
+              level: pickedLevel.value,
+              recordCamera: recordCamera.value,
+              recordScreen: recordScreen.value,
+            );
+      } catch (error, stackTrace) {
+        result = AsyncValue.error(error, stackTrace);
+      }
 
       isBusy.value = false;
 
@@ -89,7 +104,11 @@ class OnboardingPage extends HookConsumerWidget {
           finish(() => const HomeRoute().go(context));
         },
         onFreeGame: () => finish(() => const HomeRoute().go(context)),
-        onDeposit: () => finish(() => const AddFundsRoute().go(context)),
+        // The real deposit lives in the wallet: hand the fresh player over to
+        // their Wallet tab (balance, Add funds / Withdraw, history) rather than
+        // to a bare `/add-funds` dialog with no page under it.
+        onDeposit: () =>
+            finish(() => const MyProfileTabRoute('wallet').go(context)),
         onExplore: () => finish(() => const HomeRoute().go(context)),
       ),
     };
@@ -106,21 +125,32 @@ class OnboardingPage extends HookConsumerWidget {
               onSkip: () => step.value = _lastStep,
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                child: Center(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 760),
-                    child: body,
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: _stageWidth,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(28, 6, 28, 6),
+                          child: body,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _stageWidth),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 12, 28, 20),
                   child: OnbNav(
                     onBack: step.value > 0
                         ? () => step.value = step.value - 1

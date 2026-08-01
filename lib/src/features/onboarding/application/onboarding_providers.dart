@@ -60,7 +60,13 @@ Future<OnboardingState> onboardingState(Ref ref) =>
 
 /// Drives the wizard's backend calls. UI state (step, picks, toggles) lives in
 /// the page via hooks; this only performs the async operations.
-@riverpod
+///
+/// keepAlive because the page only ever `ref.read`s this notifier — that creates
+/// no subscription, so an auto-disposed element is gone by the time a network
+/// call returns, and touching [ref] afterwards (the current-user refresh in
+/// [complete]) throws "cannot use Ref after dispose". That exception escaped
+/// into the void and left the last wizard step doing nothing at all.
+@Riverpod(keepAlive: true)
 class OnboardingController extends _$OnboardingController {
   @override
   void build() {}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_step_header.dart';
 
 /// Step 2 — a plain explainer of the stake → escrow → payout flow (mockup
 /// `StepMoney`). Informational only; nothing is persisted here.
@@ -12,32 +13,76 @@ class StepMoney extends StatelessWidget {
     final t = context.t.onboarding.money;
 
     return Column(
-      crossAxisAlignment: .start,
       children: [
-        Text(t.title, style: AppText.h3),
-        const SizedBox(height: 8),
-        Text(t.subtitle, style: AppText.bodyDim),
-        const SizedBox(height: 24),
-        _MoneyNode(tag: t.stakeTag, amount: t.stakeAmount, sub: t.stakeSub),
-        const _FlowArrow(),
-        _MoneyNode(
-          tag: t.escrowTag,
-          amount: t.escrowAmount,
-          sub: t.escrowSub,
-          isEscrow: true,
+        OnbStepHeader(title: t.title, subtitle: t.subtitle),
+        const _MoneyFlow(),
+        const SizedBox(height: 22),
+        _MoneyPoints(
+          draw: t.pointDraw,
+          withdraw: t.pointWithdraw,
+          escrow: t.pointEscrow,
         ),
-        const _FlowArrow(),
-        _MoneyNode(
-          tag: t.payoutTag,
-          amount: t.payoutAmount,
-          sub: t.payoutSub,
-          fee: t.payoutFee,
-        ),
-        const SizedBox(height: 24),
-        _Point(icon: Icons.autorenew, text: t.pointDraw),
-        _Point(icon: Icons.bolt, text: t.pointWithdraw),
-        _Point(icon: Icons.shield_outlined, text: t.pointEscrow),
       ],
+    );
+  }
+}
+
+class _MoneyFlow extends StatelessWidget {
+  const _MoneyFlow();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.onboarding.money;
+
+    final stake = _MoneyNode(
+      tag: t.stakeTag,
+      amount: t.stakeAmount,
+      sub: t.stakeSub,
+    );
+
+    final escrow = _MoneyNode(
+      tag: t.escrowTag,
+      amount: t.escrowAmount,
+      sub: t.escrowSub,
+      isEscrow: true,
+    );
+
+    final payout = _MoneyNode(
+      tag: t.payoutTag,
+      amount: t.payoutAmount,
+      sub: t.payoutSub,
+      fee: t.payoutFee,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 640;
+
+        if (!isWide) {
+          return Column(
+            children: [
+              stake,
+              const _FlowArrow(isVertical: true),
+              escrow,
+              const _FlowArrow(isVertical: true),
+              payout,
+            ],
+          );
+        }
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: .stretch,
+            children: [
+              Expanded(child: stake),
+              const _FlowArrow(isVertical: false),
+              Expanded(child: escrow),
+              const _FlowArrow(isVertical: false),
+              Expanded(child: payout),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -59,35 +104,70 @@ class _MoneyNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onAmber = Palette.onPrimary;
+
+    final tagColor = isEscrow
+        ? onAmber.withValues(alpha: 0.65)
+        : Palette.inkFaint;
+    final amountColor = isEscrow ? onAmber : Palette.ink;
+    final subColor = isEscrow ? onAmber.withValues(alpha: 0.8) : Palette.inkDim;
+
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       decoration: BoxDecoration(
-        color: isEscrow ? Palette.yellowFill08 : Palette.navy2,
-        borderRadius: AppRadii.brMd,
-        border: Border.all(color: isEscrow ? Palette.lineStrong : Palette.line),
+        color: isEscrow ? null : Palette.navy2,
+        gradient: isEscrow ? amberDiagonalGradient : null,
+        borderRadius: AppRadii.brLg,
+        border: isEscrow ? null : Border.all(color: Palette.line),
+        boxShadow: isEscrow ? primaryShadow : null,
       ),
       child: Column(
-        crossAxisAlignment: .start,
+        crossAxisAlignment: .center,
         children: [
-          Row(
-            children: [
-              if (isEscrow) ...[
-                const Icon(Icons.lock_outline, size: 16, color: Palette.yellow),
-                const SizedBox(width: 6),
-              ],
-              Text(tag, style: AppText.label),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(amount, style: AppText.h3),
-          const SizedBox(height: 4),
-          Text(sub, style: AppText.caption),
-          if (fee != null) ...[
+          if (isEscrow) ...[
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: onAmber.withValues(alpha: 0.12),
+                borderRadius: AppRadii.brSm,
+              ),
+              child: Icon(Icons.lock_outline, size: 16, color: onAmber),
+            ),
             const SizedBox(height: 6),
+          ],
+          Text(
+            tag.toUpperCase(),
+            textAlign: .center,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.2,
+              color: tagColor,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            amount,
+            textAlign: .center,
+            style: AppText.display.copyWith(fontSize: 30, color: amountColor),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            sub,
+            textAlign: .center,
+            style: AppText.caption.copyWith(
+              fontSize: 12,
+              height: 1.45,
+              color: subColor,
+            ),
+          ),
+          if (fee case final fee?) ...[
+            const SizedBox(height: 7),
             Text(
-              fee!,
-              style: AppText.caption.copyWith(color: Palette.inkFaint),
+              fee,
+              textAlign: .center,
+              style: AppText.captionFaint.copyWith(fontSize: 11.5),
             ),
           ],
         ],
@@ -97,13 +177,74 @@ class _MoneyNode extends StatelessWidget {
 }
 
 class _FlowArrow extends StatelessWidget {
-  const _FlowArrow();
+  const _FlowArrow({required this.isVertical});
+
+  final bool isVertical;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 8),
-      child: Icon(Icons.arrow_downward, size: 18, color: Palette.inkFaint),
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: isVertical ? 0 : 6,
+        vertical: isVertical ? 8 : 0,
+      ),
+      child: Icon(
+        isVertical ? Icons.arrow_downward : Icons.arrow_forward,
+        size: 22,
+        color: Palette.yellow,
+      ),
+    );
+  }
+}
+
+class _MoneyPoints extends StatelessWidget {
+  const _MoneyPoints({
+    required this.draw,
+    required this.withdraw,
+    required this.escrow,
+  });
+
+  final String draw;
+  final String withdraw;
+  final String escrow;
+
+  @override
+  Widget build(BuildContext context) {
+    final points = [
+      (icon: Icons.autorenew, text: draw),
+      (icon: Icons.bolt, text: withdraw),
+      (icon: Icons.shield_outlined, text: escrow),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 640;
+
+        if (!isWide) {
+          return Column(
+            children: [
+              for (final (i, point) in points.indexed)
+                Padding(
+                  padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
+                  child: _Point(icon: point.icon, text: point.text),
+                ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: .start,
+          children: [
+            for (final (i, point) in points.indexed)
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(left: i == 0 ? 0 : 12),
+                  child: _Point(icon: point.icon, text: point.text),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -116,16 +257,18 @@ class _Point extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          Icon(icon, size: 18, color: Palette.yellow),
-          const SizedBox(width: 10),
-          Expanded(child: Text(text, style: AppText.caption)),
-        ],
-      ),
+    return Row(
+      crossAxisAlignment: .start,
+      children: [
+        Icon(icon, size: 16, color: Palette.yellow),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: AppText.caption.copyWith(fontSize: 12.5, height: 1.5),
+          ),
+        ),
+      ],
     );
   }
 }
