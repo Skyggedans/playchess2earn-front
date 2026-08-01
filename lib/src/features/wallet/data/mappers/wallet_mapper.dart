@@ -9,6 +9,7 @@ import 'wallet_mapper.auto_mappr.dart';
   MapType<WalletTransactionModel, WalletTransaction>(
     fields: [Field('createdAt', custom: WalletMapper.txCreatedAt)],
   ),
+  MapType<WalletNetworkInfoModel, WalletNetworkInfo>(),
   MapType<WalletDepositAddressModel, WalletDepositAddress>(),
   MapType<WalletDepositModel, WalletDeposit>(
     fields: [Field('createdAt', custom: WalletMapper.depositCreatedAt)],
@@ -107,6 +108,10 @@ WalletBalance walletBalanceModelToEntity(WalletBalanceModel source) =>
 WalletTransaction walletTransactionModelToEntity(
   WalletTransactionModel source,
 ) => WalletMapper().convert<WalletTransactionModel, WalletTransaction>(source);
+
+WalletNetworkInfo walletNetworkInfoModelToEntity(
+  WalletNetworkInfoModel source,
+) => WalletMapper().convert<WalletNetworkInfoModel, WalletNetworkInfo>(source);
 
 WalletDepositAddress walletDepositAddressModelToEntity(
   WalletDepositAddressModel source,

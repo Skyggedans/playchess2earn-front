@@ -18,6 +18,11 @@ abstract class WalletApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/wallet/networks')
+  Future<List<WalletNetworkInfoModel>> getNetworks({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/wallet/deposit-address')
   Future<WalletDepositAddressModel> getDepositAddress({
     @Query('network') required String network,

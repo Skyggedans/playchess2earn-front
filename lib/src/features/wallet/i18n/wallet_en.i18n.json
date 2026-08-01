@@ -48,6 +48,7 @@
     "copied": "Copied",
     "confirmations": "Credited after {count} network confirmations.",
     "notEnabled": "{network} deposits are not available right now.",
+    "noNetworks": "Deposits are temporarily unavailable.",
     "cantLoad": "Couldn't load a deposit address.",
     "close": "Close"
   },
@@ -66,6 +67,7 @@
     "queued": "Withdrawal requested — track it in your history.",
     "invalidAddress": "This doesn't look like a valid {network} address.",
     "amountRequired": "Enter a valid amount.",
+    "noNetworks": "Withdrawals are temporarily unavailable.",
     "failed": "Withdrawal failed: {error}"
   },
   "network": {

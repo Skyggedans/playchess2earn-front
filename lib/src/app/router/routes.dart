@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
+import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 import 'package:playchess2earn/src/features/watch/integration/pages.dart';
 
 part 'routes.g.dart';
@@ -365,6 +366,10 @@ class ResetPasswordRoute extends GoRouteData with $ResetPasswordRoute {
   }
 }
 
+/// The shared "add funds" entry point (`/add-funds`), reached from the header
+/// balance pill, the home page and the challenge dialog's insufficient-balance
+/// notice. Renders the wallet feature's real deposit dialog — pick a network,
+/// then send USDT/USDC to the shown address.
 class AddFundsRoute extends GoRouteData with $AddFundsRoute {
   const AddFundsRoute();
 
@@ -375,7 +380,7 @@ class AddFundsRoute extends GoRouteData with $AddFundsRoute {
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return DialogPage(
       barrierColor: const Color(0xB3050816),
-      builder: (_) => const AddFundsDialog(),
+      builder: (_) => const WalletDepositDialog(),
     );
   }
 }

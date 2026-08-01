@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// Opens the deposit dialog — pick a network, then send USDT/USDC to the shown
@@ -17,15 +18,14 @@ Future<void> showWalletDepositDialog(BuildContext context) => showDialog<void>(
   builder: (_) => const WalletDepositDialog(),
 );
 
-class WalletDepositDialog extends HookConsumerWidget {
+class WalletDepositDialog extends ConsumerWidget {
   const WalletDepositDialog({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.wallet;
-    final network = useState(WalletNetwork.trx);
 
-    final addressAsync = ref.watch(walletDepositAddressProvider(network.value));
+    final networksAsync = ref.watch(walletNetworksProvider);
 
     return Dialog(
       backgroundColor: Palette.navy2,
@@ -57,18 +57,15 @@ class WalletDepositDialog extends HookConsumerWidget {
                 style: AppText.bodyDim.copyWith(fontSize: 13),
               ),
               const SizedBox(height: 18),
-              _NetworkSegment(
-                selected: network.value,
-                onSelect: (n) => network.value = n,
-              ),
-              const SizedBox(height: 18),
-              addressAsync.when(
-                data: (address) => _DepositAddressBlock(address: address),
+              networksAsync.when(
+                data: (networks) => networks.isEmpty
+                    ? PfMuted(t.deposit.noNetworks)
+                    : _NetworkPicker(networks: networks),
                 loading: () => const Padding(
                   padding: EdgeInsets.symmetric(vertical: 32),
                   child: Center(child: PfSpinner()),
                 ),
-                error: (_, _) => _NotAvailable(network: network.value),
+                error: (_, _) => PfMuted(t.deposit.cantLoad),
               ),
             ],
           ),
@@ -78,9 +75,52 @@ class WalletDepositDialog extends HookConsumerWidget {
   }
 }
 
-class _NetworkSegment extends StatelessWidget {
-  const _NetworkSegment({required this.selected, required this.onSelect});
+/// The chain picker plus the address for whatever is selected. Only the networks
+/// the backend advertises are offered — asking for a disabled one is a rejected
+/// request, so it must not be reachable from the UI.
+class _NetworkPicker extends HookConsumerWidget {
+  const _NetworkPicker({required this.networks});
 
+  final List<WalletNetworkInfo> networks;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = useState(networks.preferredNetwork);
+
+    final addressAsync = ref.watch(
+      walletDepositAddressProvider(selected.value),
+    );
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        _NetworkSegment(
+          networks: networks,
+          selected: selected.value,
+          onSelect: (network) => selected.value = network,
+        ),
+        const SizedBox(height: 18),
+        addressAsync.when(
+          data: (address) => _DepositAddressBlock(address: address),
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 32),
+            child: Center(child: PfSpinner()),
+          ),
+          error: (_, _) => PfMuted(context.t.wallet.deposit.cantLoad),
+        ),
+      ],
+    );
+  }
+}
+
+class _NetworkSegment extends StatelessWidget {
+  const _NetworkSegment({
+    required this.networks,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<WalletNetworkInfo> networks;
   final WalletNetwork selected;
   final ValueChanged<WalletNetwork> onSelect;
 
@@ -91,15 +131,15 @@ class _NetworkSegment extends StatelessWidget {
     return Row(
       spacing: 8,
       children: [
-        for (final network in WalletNetwork.values)
+        for (final info in networks)
           Expanded(
             child: _SegmentChip(
-              label: switch (network) {
+              label: switch (info.network) {
                 .eth => t.network.eth,
                 .trx => t.network.trx,
               },
-              isSelected: network == selected,
-              onTap: () => onSelect(network),
+              isSelected: info.network == selected,
+              onTap: () => onSelect(info.network),
             ),
           ),
       ],
@@ -222,23 +262,5 @@ class _DepositAddressBlock extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _NotAvailable extends StatelessWidget {
-  const _NotAvailable({required this.network});
-
-  final WalletNetwork network;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.wallet;
-
-    final networkLabel = switch (network) {
-      .eth => t.network.eth,
-      .trx => t.network.trx,
-    };
-
-    return PfMuted(t.deposit.notEnabled(network: networkLabel));
   }
 }

@@ -1,5 +1,15 @@
 // Small formatting helpers shared by the wallet tabs and dialogs.
 
+import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+
+extension WalletNetworkChoice on List<WalletNetworkInfo> {
+  /// The chain to preselect in the deposit / withdraw pickers: TRC-20 when the
+  /// deployment offers it — the cheap USDT rail most players use, and the
+  /// design's default — otherwise whatever the backend lists first.
+  WalletNetwork get preferredNetwork =>
+      firstWhere((info) => info.network == .trx, orElse: () => first).network;
+}
+
 const _months = [
   'Jan',
   'Feb',

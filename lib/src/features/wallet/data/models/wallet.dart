@@ -75,6 +75,19 @@ abstract class WalletTransactionModel with _$WalletTransactionModel {
       _$WalletTransactionModelFromJson(json);
 }
 
+/// Wire model for `GET /wallet/networks` — one enabled chain.
+@Freezed(copyWith: false, equal: false)
+abstract class WalletNetworkInfoModel with _$WalletNetworkInfoModel {
+  const factory WalletNetworkInfoModel({
+    required WalletNetworkModel network,
+    required List<WalletTokenModel> supportedTokens,
+    required int confirmationsRequired,
+  }) = _WalletNetworkInfoModel;
+
+  factory WalletNetworkInfoModel.fromJson(Map<String, dynamic> json) =>
+      _$WalletNetworkInfoModelFromJson(json);
+}
+
 /// Wire model for `GET /wallet/deposit-address`.
 @Freezed(copyWith: false, equal: false)
 abstract class WalletDepositAddressModel with _$WalletDepositAddressModel {

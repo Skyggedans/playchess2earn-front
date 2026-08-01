@@ -68,6 +68,18 @@ abstract class WalletTransaction with _$WalletTransaction {
   }) = _WalletTransaction;
 }
 
+/// A network this deployment currently accepts. Chains are enabled per
+/// environment, so the UI offers what the backend advertises instead of the full
+/// [WalletNetwork] enum — asking for a disabled chain is a rejected request.
+@Freezed(fromJson: false, toJson: false)
+abstract class WalletNetworkInfo with _$WalletNetworkInfo {
+  const factory WalletNetworkInfo({
+    required WalletNetwork network,
+    required List<WalletToken> supportedTokens,
+    required int confirmationsRequired,
+  }) = _WalletNetworkInfo;
+}
+
 /// A deposit address plus the tokens it accepts and how many confirmations a
 /// deposit waits for.
 @Freezed(fromJson: false, toJson: false)

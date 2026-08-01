@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
@@ -20,9 +21,75 @@ Future<void> showWalletWithdrawDialog(
   builder: (_) => WalletWithdrawDialog(availableUsd: availableUsd),
 );
 
-class WalletWithdrawDialog extends HookConsumerWidget {
+class WalletWithdrawDialog extends ConsumerWidget {
   const WalletWithdrawDialog({super.key, required this.availableUsd});
 
+  final double availableUsd;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.wallet;
+
+    final networksAsync = ref.watch(walletNetworksProvider);
+
+    return Dialog(
+      backgroundColor: Palette.navy2,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brXl),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(t.withdraw.title, style: AppText.h2)),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(
+                      Icons.close,
+                      color: Palette.inkDim,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                t.withdraw.available(amount: walletAmount(availableUsd)),
+                style: AppText.bodyDim.copyWith(fontSize: 13),
+              ),
+              const SizedBox(height: 18),
+              // Only the chains the backend advertises can be withdrawn to; with
+              // none of them enabled the form would submit a request the server
+              // rejects, so it isn't offered at all.
+              networksAsync.when(
+                data: (networks) => networks.isEmpty
+                    ? PfMuted(t.withdraw.noNetworks)
+                    : _WithdrawForm(
+                        networks: networks,
+                        availableUsd: availableUsd,
+                      ),
+                loading: () => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 32),
+                  child: Center(child: PfSpinner()),
+                ),
+                error: (_, _) => PfMuted(t.withdraw.noNetworks),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WithdrawForm extends HookConsumerWidget {
+  const _WithdrawForm({required this.networks, required this.availableUsd});
+
+  final List<WalletNetworkInfo> networks;
   final double availableUsd;
 
   @override
@@ -34,7 +101,7 @@ class WalletWithdrawDialog extends HookConsumerWidget {
       .trx => t.network.trx,
     };
 
-    final network = useState(WalletNetwork.trx);
+    final network = useState(networks.preferredNetwork);
     final token = useState(WalletToken.usdt);
     final addressController = useTextEditingController();
     final amountController = useTextEditingController();
@@ -90,125 +157,94 @@ class WalletWithdrawDialog extends HookConsumerWidget {
       }
     }
 
-    return Dialog(
-      backgroundColor: Palette.navy2,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brXl),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: Text(t.withdraw.title, style: AppText.h2)),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(
-                      Icons.close,
-                      color: Palette.inkDim,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                t.withdraw.available(amount: walletAmount(availableUsd)),
-                style: AppText.bodyDim.copyWith(fontSize: 13),
-              ),
-              const SizedBox(height: 18),
-              _ChoiceRow<WalletNetwork>(
-                label: t.withdraw.network,
-                values: WalletNetwork.values,
-                selected: network.value,
-                labelOf: networkLabel,
-                onSelect: (n) => network.value = n,
-              ),
-              const SizedBox(height: 14),
-              _ChoiceRow<WalletToken>(
-                label: t.withdraw.token,
-                values: WalletToken.values,
-                selected: token.value,
-                labelOf: (tk) => tk == .usdt ? t.token.usdt : t.token.usdc,
-                onSelect: (tk) => token.value = tk,
-              ),
-              const SizedBox(height: 14),
-              _FieldLabel(t.withdraw.address),
-              const SizedBox(height: 6),
-              TextField(
-                controller: addressController,
-                style: AppText.body.copyWith(fontSize: 13),
-                decoration: InputDecoration(
-                  hintText: t.withdraw.addressHint(
-                    network: networkLabel(network.value),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              _FieldLabel(t.withdraw.amount),
-              const SizedBox(height: 6),
-              TextField(
-                controller: amountController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                style: AppText.body,
-                decoration: const InputDecoration(prefixText: r'$ '),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: .spaceBetween,
-                children: [
-                  Text(
-                    t.withdraw.receive,
-                    style: AppText.bodyDim.copyWith(fontSize: 13),
-                  ),
-                  Text(walletAmount(amount), style: AppText.bodyStrong),
-                ],
-              ),
-              if (error.value != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  error.value!,
-                  style: AppText.caption.copyWith(color: Palette.red),
-                ),
-              ],
-              const SizedBox(height: 18),
-              Row(
-                spacing: 10,
-                children: [
-                  Expanded(
-                    child: GhostButton(
-                      expand: true,
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(t.withdraw.cancel),
-                    ),
-                  ),
-                  Expanded(
-                    child: GoldButton(
-                      expand: true,
-                      onPressed: canSubmit ? submit : null,
-                      child: isSubmitting.value
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Palette.onPrimary,
-                              ),
-                            )
-                          : Text(t.withdraw.submit),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        _ChoiceRow<WalletNetwork>(
+          label: t.withdraw.network,
+          values: networks.map((info) => info.network).toList(),
+          selected: network.value,
+          labelOf: networkLabel,
+          onSelect: (n) => network.value = n,
+        ),
+        const SizedBox(height: 14),
+        _ChoiceRow<WalletToken>(
+          label: t.withdraw.token,
+          values: WalletToken.values,
+          selected: token.value,
+          labelOf: (tk) => tk == .usdt ? t.token.usdt : t.token.usdc,
+          onSelect: (tk) => token.value = tk,
+        ),
+        const SizedBox(height: 14),
+        _FieldLabel(t.withdraw.address),
+        const SizedBox(height: 6),
+        TextField(
+          controller: addressController,
+          style: AppText.body.copyWith(fontSize: 13),
+          decoration: InputDecoration(
+            hintText: t.withdraw.addressHint(
+              network: networkLabel(network.value),
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: 14),
+        _FieldLabel(t.withdraw.amount),
+        const SizedBox(height: 6),
+        TextField(
+          controller: amountController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          style: AppText.body,
+          decoration: const InputDecoration(prefixText: r'$ '),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: .spaceBetween,
+          children: [
+            Text(
+              t.withdraw.receive,
+              style: AppText.bodyDim.copyWith(fontSize: 13),
+            ),
+            Text(walletAmount(amount), style: AppText.bodyStrong),
+          ],
+        ),
+        if (error.value != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            error.value!,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+        ],
+        const SizedBox(height: 18),
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: GhostButton(
+                expand: true,
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(t.withdraw.cancel),
+              ),
+            ),
+            Expanded(
+              child: GoldButton(
+                expand: true,
+                onPressed: canSubmit ? submit : null,
+                child: isSubmitting.value
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: Palette.onPrimary,
+                        ),
+                      )
+                    : Text(t.withdraw.submit),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

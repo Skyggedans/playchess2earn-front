@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_balance_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_deposit_address_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_deposits_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_networks_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_transactions_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawals_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -35,6 +36,10 @@ GetWalletDepositAddressUseCase getWalletDepositAddressUseCase(Ref ref) =>
     GetWalletDepositAddressUseCase(
       repository: ref.read(walletRepositoryProvider),
     );
+
+@riverpod
+GetWalletNetworksUseCase getWalletNetworksUseCase(Ref ref) =>
+    GetWalletNetworksUseCase(repository: ref.read(walletRepositoryProvider));
 
 @riverpod
 GetWalletDepositsUseCase getWalletDepositsUseCase(Ref ref) =>
@@ -69,6 +74,12 @@ Future<List<WalletDeposit>> walletDeposits(Ref ref) =>
 @riverpod
 Future<List<WalletWithdrawal>> walletWithdrawals(Ref ref) =>
     ref.read(getWalletWithdrawalsUseCaseProvider).call();
+
+/// The chains this deployment accepts. A network the backend hasn't enabled is
+/// never offered, so the client can't ask for one (which is a rejected request).
+@riverpod
+Future<List<WalletNetworkInfo>> walletNetworks(Ref ref) =>
+    ref.read(getWalletNetworksUseCaseProvider).call();
 
 /// The deposit address for [network], derived on first request.
 @riverpod

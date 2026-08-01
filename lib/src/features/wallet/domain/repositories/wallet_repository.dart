@@ -5,6 +5,8 @@ abstract interface class WalletRepository {
 
   Future<List<WalletTransaction>> getTransactions();
 
+  Future<List<WalletNetworkInfo>> getNetworks();
+
   Future<WalletDepositAddress> getDepositAddress(WalletNetwork network);
 
   Future<List<WalletDeposit>> getDeposits();

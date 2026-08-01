@@ -24,6 +24,13 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
+  Future<List<WalletNetworkInfo>> getNetworks() async {
+    final models = await _api.getNetworks();
+
+    return models.map(walletNetworkInfoModelToEntity).toList();
+  }
+
+  @override
   Future<WalletDepositAddress> getDepositAddress(WalletNetwork network) async {
     final model = await _api.getDepositAddress(
       network: encodeWalletNetwork(network).name,

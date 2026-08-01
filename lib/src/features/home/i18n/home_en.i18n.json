@@ -116,9 +116,5 @@
     "anti": "Lose all your pieces to win",
     "horde": "A wall of pawns vs full set",
     "racing": "Race your king to rank 8"
-  },
-  "addFunds": {
-    "title": "Add funds",
-    "description": "Top up effortlessly with USDT or USDC. Copy your wallet address and include your nickname in the memo."
   }
 }
