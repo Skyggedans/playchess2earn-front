@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+
+/// One arena in the mode grid.
+///
+/// A mode the server has not enabled renders in the same shape, dimmed, with a
+/// "Soon" pill where the call to action sits and no tap target. Availability is
+/// never decided here — a staked mode needs both the product switch and money
+/// enforcement, and only the server knows.
+class PuzzleModeCard extends StatelessWidget {
+  const PuzzleModeCard({super.key, required this._mode, required this._onPlay});
+
+  final PuzzleModeInfo _mode;
+  final ValueChanged<PuzzleMode> _onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.puzzles.modes;
+    final copy = _copy(context, _mode.key);
+    final accent = _accent(_mode.key);
+    final isEnabled = _mode.isAvailable;
+
+    final card = Opacity(
+      opacity: isEnabled ? 1 : 0.55,
+      child: SurfaceCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: .start,
+          mainAxisSize: .min,
+          children: [
+            Row(
+              crossAxisAlignment: .start,
+              children: [
+                GlyphBadge(icon: _icon(_mode.key), background: accent),
+                const Spacer(),
+                if (_mode.stakes.isNotEmpty)
+                  Column(
+                    crossAxisAlignment: .end,
+                    mainAxisSize: .min,
+                    children: [
+                      Text(t.stakes.toUpperCase(), style: AppText.captionFaint),
+                      const SizedBox(height: 2),
+                      Row(
+                        mainAxisSize: .min,
+                        children: [
+                          CoinAmount(
+                            amount: puzzleAmount(_mode.stakes.first),
+                            size: 12,
+                          ),
+                          Text('–', style: AppText.caption),
+                          CoinAmount(
+                            amount: puzzleAmount(_mode.stakes.last),
+                            size: 12,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(copy.name, style: AppText.h3),
+            const SizedBox(height: 4),
+            Text(copy.tagline, style: AppText.caption.copyWith(color: accent)),
+            const SizedBox(height: 10),
+            Text(copy.blurb, style: AppText.bodyDim.copyWith(height: 1.5)),
+            const SizedBox(height: 16),
+            if (isEnabled)
+              Row(
+                mainAxisSize: .min,
+                children: [
+                  Text(
+                    t.play,
+                    style: AppText.actionStrong.copyWith(color: accent),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(Icons.arrow_forward, size: 16, color: accent),
+                ],
+              )
+            else
+              Pill(
+                background: Palette.navy3,
+                foreground: Palette.inkDim,
+                child: Text(t.soon.toUpperCase()),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    if (!isEnabled) return card;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(onTap: () => _onPlay(_mode.key), child: card),
+    );
+  }
+
+  ({String name, String tagline, String blurb}) _copy(
+    BuildContext context,
+    PuzzleMode mode,
+  ) {
+    final t = context.t.puzzles.modes;
+
+    return switch (mode) {
+      .free => (
+        name: t.free.name,
+        tagline: t.free.tagline,
+        blurb: t.free.blurb,
+      ),
+      .rush => (
+        name: t.rush.name,
+        tagline: t.rush.tagline,
+        blurb: t.rush.blurb,
+      ),
+      .duel => (
+        name: t.duel.name,
+        tagline: t.duel.tagline,
+        blurb: t.duel.blurb,
+      ),
+      .race => (
+        name: t.race.name,
+        tagline: t.race.tagline,
+        blurb: t.race.blurb,
+      ),
+      .tournament => (
+        name: t.tournament.name,
+        tagline: t.tournament.tagline,
+        blurb: t.tournament.blurb,
+      ),
+      .unknown => (name: '', tagline: '', blurb: ''),
+    };
+  }
+
+  IconData _icon(PuzzleMode mode) => switch (mode) {
+    .free => Icons.extension_outlined,
+    .rush => Icons.local_fire_department_outlined,
+    .duel => Icons.bolt_outlined,
+    .race => Icons.flag_outlined,
+    .tournament => Icons.emoji_events_outlined,
+    .unknown => Icons.help_outline,
+  };
+
+  Color _accent(PuzzleMode mode) => switch (mode) {
+    .free => Palette.blueBright,
+    .rush => Palette.red,
+    .duel => Palette.yellow,
+    .race => Palette.green,
+    .tournament => Palette.yellowBright,
+    .unknown => Palette.inkDim,
+  };
+}

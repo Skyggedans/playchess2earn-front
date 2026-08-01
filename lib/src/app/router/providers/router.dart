@@ -16,7 +16,11 @@ bool _requiresAuth(String location) =>
     location.startsWith('/@me/') ||
     location == const OnboardingRoute().location ||
     location == '/settings' ||
-    location.startsWith('/settings/');
+    location.startsWith('/settings/') ||
+    // Puzzles is a money screen: a session is owned by a user, and the hub is
+    // entirely about their rating, streak and earnings.
+    location == '/puzzles' ||
+    location.startsWith('/puzzles/');
 
 /// Auth / full-bleed flow pages the onboarding gate must never interrupt, so a
 /// mid-onboarding user can still confirm an e-mail, reset a password or sign out.

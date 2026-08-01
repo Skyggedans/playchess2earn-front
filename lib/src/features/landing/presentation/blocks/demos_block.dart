@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
@@ -334,7 +335,7 @@ class _SolvePuzzleDemo extends HookWidget {
             onPressed: () => isSolved.value = true,
             child: Text(t.puzzleShowSolution),
           )
-        else
+        else ...[
           GhostButton(
             expand: true,
             onPressed: () {
@@ -343,6 +344,16 @@ class _SolvePuzzleDemo extends HookWidget {
             },
             child: Text(t.puzzleAnother),
           ),
+          const SizedBox(height: 10),
+          // The demo positions ship with the app on purpose — a marketing page
+          // for guests should not call an authenticated backend — so this is
+          // where a convinced visitor is handed over to the real thing.
+          GoldButton(
+            expand: true,
+            onPressed: () => const PuzzlesRoute().go(context),
+            child: Text(t.puzzlePlayForMoney),
+          ),
+        ],
       ],
     );
   }

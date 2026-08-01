@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
-typedef _FooterCol = ({String title, List<String> links});
+/// A footer entry. [location] is null for the ones that have nowhere to go yet,
+/// which keeps the record a pure data shape rather than a bag of closures.
+typedef _FooterLink = ({String label, String? location});
+
+typedef _FooterCol = ({String title, List<_FooterLink> links});
 
 /// `.site-footer` — brand blurb + link columns + bottom bar.
 class FooterBlock extends StatelessWidget {
@@ -17,41 +22,41 @@ class FooterBlock extends StatelessWidget {
       (
         title: l10n.home.footer.colPlay,
         links: [
-          l10n.home.footer.lobby,
-          l10n.home.footer.createGame,
-          l10n.home.footer.tournaments,
-          l10n.home.footer.overTheBoard,
-          l10n.home.footer.watchLive,
+          (label: l10n.home.footer.lobby, location: null),
+          (label: l10n.home.footer.createGame, location: null),
+          (label: l10n.home.footer.tournaments, location: null),
+          (label: l10n.home.footer.overTheBoard, location: null),
+          (label: l10n.home.footer.watchLive, location: null),
         ],
       ),
       (
         title: l10n.home.footer.colLearn,
         links: [
-          l10n.home.footer.howItWorks,
-          l10n.home.footer.fairPlay,
-          l10n.home.footer.variantsGuide,
-          l10n.home.footer.puzzles,
-          l10n.home.footer.faq,
+          (label: l10n.home.footer.howItWorks, location: null),
+          (label: l10n.home.footer.fairPlay, location: null),
+          (label: l10n.home.footer.variantsGuide, location: null),
+          (label: l10n.home.footer.puzzles, location: '/puzzles'),
+          (label: l10n.home.footer.faq, location: null),
         ],
       ),
       (
         title: l10n.home.footer.colCompany,
         links: [
-          l10n.home.footer.aboutMission,
-          l10n.home.footer.careers,
-          l10n.home.footer.blog,
-          l10n.home.footer.pressKit,
-          l10n.home.footer.contact,
+          (label: l10n.home.footer.aboutMission, location: null),
+          (label: l10n.home.footer.careers, location: null),
+          (label: l10n.home.footer.blog, location: null),
+          (label: l10n.home.footer.pressKit, location: null),
+          (label: l10n.home.footer.contact, location: null),
         ],
       ),
       (
         title: l10n.home.footer.colLegal,
         links: [
-          l10n.home.footer.terms,
-          l10n.home.footer.privacy,
-          l10n.home.footer.responsiblePlay,
-          l10n.home.footer.amlKyc,
-          l10n.home.footer.licensing,
+          (label: l10n.home.footer.terms, location: null),
+          (label: l10n.home.footer.privacy, location: null),
+          (label: l10n.home.footer.responsiblePlay, location: null),
+          (label: l10n.home.footer.amlKyc, location: null),
+          (label: l10n.home.footer.licensing, location: null),
         ],
       ),
     ];
@@ -220,7 +225,7 @@ class _LinkColumn extends StatelessWidget {
   const _LinkColumn({required this._title, required this._links});
 
   final String _title;
-  final List<String> _links;
+  final List<_FooterLink> _links;
 
   @override
   Widget build(BuildContext context) {
@@ -238,14 +243,7 @@ class _LinkColumn extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        for (final link in _links)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Text(
-              link,
-              style: const TextStyle(fontSize: 13.5, color: Palette.inkDim),
-            ),
-          ),
+        for (final link in _links) _FooterLinkText(link: link),
       ],
     );
   }
@@ -321,6 +319,45 @@ class _PayBadge extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w800,
           color: Palette.inkDim,
+        ),
+      ),
+    );
+  }
+}
+
+/// One footer entry. Only the ones with a destination are interactive — the
+/// rest are still copy, so they must not offer a pointer or a tap target.
+class _FooterLinkText extends StatelessWidget {
+  const _FooterLinkText({required this._link});
+
+  final _FooterLink _link;
+
+  @override
+  Widget build(BuildContext context) {
+    final location = _link.location;
+
+    final label = Text(
+      _link.label,
+      style: TextStyle(
+        fontSize: 13.5,
+        color: location == null ? Palette.inkDim : Palette.ink,
+      ),
+    );
+
+    if (location == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: label,
+      );
+    }
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => GoRouter.of(context).go(location),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: label,
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:pc2e_responsive/adaptive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
 
 /// "One platform, every way to compete." Eight ways to play, two of them
@@ -38,6 +39,7 @@ class ModesBlock extends StatelessWidget {
         icon: Icons.extension_outlined,
         name: t.puzzlesName,
         desc: t.puzzlesDesc,
+        onTap: () => const PuzzlesRoute().go(context),
       ),
       _ModeCard(
         icon: Icons.videocam_outlined,
@@ -75,6 +77,7 @@ class _ModeCard extends StatelessWidget {
     required this._desc,
     this._tags = const [],
     this._featured = false,
+    this._onTap,
   });
 
   final IconData _icon;
@@ -83,9 +86,13 @@ class _ModeCard extends StatelessWidget {
   final List<String> _tags;
   final bool _featured;
 
+  /// Only the modes that have somewhere to go are interactive. The rest are
+  /// still marketing copy, so they must not offer a pointer or a tap target.
+  final VoidCallback? _onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Palette.navy2,
@@ -129,6 +136,15 @@ class _ModeCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+
+    final onTap = _onTap;
+
+    if (onTap == null) return card;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(onTap: onTap, child: card),
     );
   }
 }

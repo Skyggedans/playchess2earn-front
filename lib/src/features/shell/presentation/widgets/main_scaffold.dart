@@ -168,7 +168,8 @@ class _MainDrawer extends ConsumerWidget {
             ),
             _DrawerLink(
               label: menu.puzzles,
-              onTap: () => Navigator.of(context).pop(),
+              isActive: currentLocation.startsWith('/puzzles'),
+              onTap: () => go('/puzzles'),
             ),
             _DrawerLink(
               label: menu.players,
