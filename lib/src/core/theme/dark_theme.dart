@@ -268,10 +268,12 @@ final darkTheme = ThemeData(
       fontWeight: FontWeight.bold,
       color: _primarySwatch.shade700,
     ),
-    bodyLarge: GoogleFonts.lato(
-      fontSize: 15,
-      color: _backgroundSwatch.shade700,
-    ),
+    // Material resolves a text field's ENTERED text to bodyLarge, so this is
+    // the app's input text style whether or not a call site says so. It read
+    // from the background swatch — dark ink on the navy fill — which is why
+    // every field that did not override `style:` came out unreadable, and why
+    // AuthTextField has always had to set one by hand.
+    bodyLarge: GoogleFonts.lato(fontSize: 15, color: Palette.ink),
     bodyMedium: GoogleFonts.lato(fontSize: 14, color: _primarySwatch.shade700),
     bodySmall: GoogleFonts.lato(fontSize: 13, color: _primarySwatch.shade700),
     labelLarge: GoogleFonts.lato(fontSize: 13, color: _primarySwatch.shade700),

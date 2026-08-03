@@ -94,6 +94,26 @@
             }
         },
         {
+            // Free the Flutter dev-server port before launching. A debug session
+            // that VS Code never reaped (session still "running", or the flutter
+            // run process leaked) keeps :8091 bound, and the next launch dies
+            // instantly with `Failed to bind web development server: SocketException
+            // (Address already in use, errno = 98), port = 8091` — while the
+            // preLaunchTasks all succeed, so nginx comes up and the opener happily
+            // opens the browser onto the STALE server. Looks like "nothing starts".
+            // Same hardening as the `-s stop` in "Serve web HTTP/2 proxy" below.
+            // Only kills a dart*/flutter* process; anything else on :8091 is left
+            // alone with a warning rather than shot blindly.
+            "label": "Free web dev server port",
+            "type": "shell",
+            "command": "pid=$(ss -ltnpH 'sport = :8091' 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2); if [ -n \"$pid\" ]; then case \"$(cat /proc/$pid/comm 2>/dev/null)\" in dart*|flutter*) echo \"freeing :8091 (stale Flutter dev server, pid $pid)\"; kill \"$pid\" 2>/dev/null; i=0; while [ $i -lt 20 ] && ss -ltnH 'sport = :8091' 2>/dev/null | grep -q .; do sleep 0.25; i=$((i+1)); done; ss -ltnH 'sport = :8091' 2>/dev/null | grep -q . && kill -9 \"$pid\" 2>/dev/null;; *) echo \"WARNING: :8091 is held by pid $pid ($(cat /proc/$pid/comm 2>/dev/null)); not a Flutter dev server, leaving it\";; esac; fi; printf 'web dev port free\\n'",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated"
+            }
+        },
+        {
             // Bring up the nginx HTTP/2 front on :8090 in the FOREGROUND (VS Code
             // owns the process, so it dies with the debug session — the correct
             // lifecycle). The only hardening over a bare start is the leading
@@ -168,6 +188,7 @@
             "dependsOn": [
                 "Generate config (dev)",
                 "Generate LAN HTTPS certificate",
+                "Free web dev server port",
                 "Serve web HTTP/2 proxy",
                 "Open web HTTP/2 on ready"
             ],
