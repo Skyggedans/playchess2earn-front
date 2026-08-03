@@ -24,14 +24,14 @@ class TribunalMapper extends $TribunalMapper {
 }
 
 const _tribunalConverters = [
-  TypeConverter<TribunalCaseTypeModel, TribunalCaseType>(
+  TypeConverter<TribunalCaseModelType, TribunalCaseType>(
     decodeTribunalCaseType,
   ),
-  TypeConverter<VerdictModel, Verdict>(decodeVerdict),
-  TypeConverter<VoteChoiceModel, VoteChoice>(decodeVoteChoice),
+  TypeConverter<TribunalResolvedCaseModelVerdict, Verdict>(decodeVerdict),
+  TypeConverter<TribunalModelVoteChoice, VoteChoice>(decodeVoteChoice),
 ];
 
-TribunalCaseType decodeTribunalCaseType(TribunalCaseTypeModel wire) =>
+TribunalCaseType decodeTribunalCaseType(TribunalCaseModelType wire) =>
     switch (wire) {
       .CHAT_ABUSE => .chatAbuse,
       .SANDBAGGING => .sandbagging,
@@ -40,23 +40,24 @@ TribunalCaseType decodeTribunalCaseType(TribunalCaseTypeModel wire) =>
       .ENGINE_ASSISTANCE => .engineAssistance,
     };
 
-Verdict decodeVerdict(VerdictModel wire) => switch (wire) {
+Verdict decodeVerdict(TribunalResolvedCaseModelVerdict wire) => switch (wire) {
   .GUILTY => .guilty,
   .NOT_GUILTY => .notGuilty,
 };
 
-VoteChoice decodeVoteChoice(VoteChoiceModel wire) => switch (wire) {
+VoteChoice decodeVoteChoice(TribunalModelVoteChoice wire) => switch (wire) {
   .GUILTY => .guilty,
   .NOT_GUILTY => .notGuilty,
   .ABSTAIN => .abstain,
 };
 
 /// Encode a domain vote for the cast-vote request body.
-VoteChoiceModel voteChoiceToModel(VoteChoice choice) => switch (choice) {
-  .guilty => .GUILTY,
-  .notGuilty => .NOT_GUILTY,
-  .abstain => .ABSTAIN,
-};
+TribunalModelVoteChoice voteChoiceToModel(VoteChoice choice) =>
+    switch (choice) {
+      .guilty => .GUILTY,
+      .notGuilty => .NOT_GUILTY,
+      .abstain => .ABSTAIN,
+    };
 
 TribunalCase tribunalCaseModelToEntity(TribunalCaseModel source) =>
     TribunalMapper().convert<TribunalCaseModel, TribunalCase>(source);

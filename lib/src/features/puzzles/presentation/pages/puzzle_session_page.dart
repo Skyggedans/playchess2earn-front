@@ -115,7 +115,8 @@ class _SolveBody extends ConsumerWidget {
       }
     }
 
-    if (session.status.isOver || session.status == PuzzleSessionStatus.canceled) {
+    if (session.status.isOver ||
+        session.status == PuzzleSessionStatus.canceled) {
       return PuzzleResultCard(
         session: session,
         onBackToLobby: backToLobby,
@@ -192,9 +193,7 @@ class _SolveBody extends ConsumerWidget {
                   ),
                 ),
                 if (session.isCountingDown)
-                  Positioned.fill(
-                    child: PuzzleCountdownVeil(session: session),
-                  ),
+                  Positioned.fill(child: PuzzleCountdownVeil(session: session)),
               ],
             ),
           ),

@@ -20,9 +20,15 @@ void main() {
 
     test('maps every privacy arm, both directions', () {
       for (final (wire, entity) in [
-        (LeaderboardPrivacyModel.OPTED, ReferralLeaderboardPrivacy.opted),
-        (LeaderboardPrivacyModel.ANON, ReferralLeaderboardPrivacy.anon),
-        (LeaderboardPrivacyModel.HIDDEN, ReferralLeaderboardPrivacy.hidden),
+        (
+          ReferralModelLeaderboardPrivacy.OPTED,
+          ReferralLeaderboardPrivacy.opted,
+        ),
+        (ReferralModelLeaderboardPrivacy.ANON, ReferralLeaderboardPrivacy.anon),
+        (
+          ReferralModelLeaderboardPrivacy.HIDDEN,
+          ReferralLeaderboardPrivacy.hidden,
+        ),
       ]) {
         expect(decodeReferralLeaderboardPrivacy(wire), entity);
         expect(encodeReferralLeaderboardPrivacy(entity), wire);
@@ -192,7 +198,7 @@ void main() {
       });
 
       expect(model.code, 'WINGED004');
-      expect(model.leaderboardPrivacy, LeaderboardPrivacyModel.HIDDEN);
+      expect(model.leaderboardPrivacy, ReferralModelLeaderboardPrivacy.HIDDEN);
     });
   });
 }

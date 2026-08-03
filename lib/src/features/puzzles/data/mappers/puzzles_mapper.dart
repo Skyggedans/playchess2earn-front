@@ -56,19 +56,19 @@ class PuzzlesMapper extends $PuzzlesMapper {
 }
 
 const _puzzleConverters = [
-  TypeConverter<PuzzleModeModel, PuzzleMode>(decodePuzzleMode),
-  TypeConverter<PuzzleSessionStatusModel, PuzzleSessionStatus>(
+  TypeConverter<PuzzleModelMode, PuzzleMode>(decodePuzzleMode),
+  TypeConverter<PuzzleSessionModelStatus, PuzzleSessionStatus>(
     decodePuzzleSessionStatus,
   ),
-  TypeConverter<PuzzlePlayerOutcomeModel, PuzzlePlayerOutcome>(
+  TypeConverter<PuzzlePlayerModelOutcome, PuzzlePlayerOutcome>(
     decodePuzzlePlayerOutcome,
   ),
-  TypeConverter<PuzzleAttemptResultModel, PuzzleAttemptResult>(
+  TypeConverter<PuzzleAttemptModelResult, PuzzleAttemptResult>(
     decodePuzzleAttemptResult,
   ),
 ];
 
-PuzzleMode decodePuzzleMode(PuzzleModeModel wire) => switch (wire) {
+PuzzleMode decodePuzzleMode(PuzzleModelMode wire) => switch (wire) {
   .FREE => .free,
   .RUSH => .rush,
   .DUEL => .duel,
@@ -77,7 +77,7 @@ PuzzleMode decodePuzzleMode(PuzzleModeModel wire) => switch (wire) {
   .UNKNOWN => .unknown,
 };
 
-PuzzleSessionStatus decodePuzzleSessionStatus(PuzzleSessionStatusModel wire) =>
+PuzzleSessionStatus decodePuzzleSessionStatus(PuzzleSessionModelStatus wire) =>
     switch (wire) {
       .MATCHING => .matching,
       .COUNTDOWN => .countdown,
@@ -89,7 +89,7 @@ PuzzleSessionStatus decodePuzzleSessionStatus(PuzzleSessionStatusModel wire) =>
       .UNKNOWN => .unknown,
     };
 
-PuzzlePlayerOutcome decodePuzzlePlayerOutcome(PuzzlePlayerOutcomeModel wire) =>
+PuzzlePlayerOutcome decodePuzzlePlayerOutcome(PuzzlePlayerModelOutcome wire) =>
     switch (wire) {
       .PENDING => .pending,
       .WON => .won,
@@ -101,7 +101,7 @@ PuzzlePlayerOutcome decodePuzzlePlayerOutcome(PuzzlePlayerOutcomeModel wire) =>
       .UNKNOWN => .unknown,
     };
 
-PuzzleAttemptResult decodePuzzleAttemptResult(PuzzleAttemptResultModel wire) =>
+PuzzleAttemptResult decodePuzzleAttemptResult(PuzzleAttemptModelResult wire) =>
     switch (wire) {
       .PENDING => .pending,
       .SOLVED => .solved,
@@ -112,7 +112,7 @@ PuzzleAttemptResult decodePuzzleAttemptResult(PuzzleAttemptResultModel wire) =>
     };
 
 /// The one mapping that travels outward — the mode the player picked.
-PuzzleModeModel encodePuzzleMode(PuzzleMode mode) => switch (mode) {
+PuzzleModelMode encodePuzzleMode(PuzzleMode mode) => switch (mode) {
   .free => .FREE,
   .rush => .RUSH,
   .duel => .DUEL,

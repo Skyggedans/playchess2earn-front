@@ -6,17 +6,17 @@ part 'wallet.freezed.dart';
 part 'wallet.g.dart';
 
 /// Mirrors the backend `CryptoNetwork`.
-enum WalletNetworkModel { ETH, TRX }
+enum WalletModelNetwork { ETH, TRX }
 
 /// Mirrors the backend `CryptoToken`.
-enum WalletTokenModel { USDT, USDC }
+enum WalletModelToken { USDT, USDC }
 
 /// Mirrors the backend `BalanceTxType`.
 ///
 /// [UNKNOWN] is client-only: the backend enum grows independently of app
 /// releases, so an unrecognised wire value decodes here instead of throwing and
 /// taking the whole transactions list down on an already-shipped client.
-enum WalletTxTypeModel {
+enum WalletTransactionModelType {
   CRYPTO_DEPOSIT,
   CRYPTO_WITHDRAWAL,
   FIAT_DEPOSIT,
@@ -32,7 +32,7 @@ enum WalletTxTypeModel {
 }
 
 /// Mirrors the backend `CryptoDepositStatus`.
-enum WalletDepositStatusModel {
+enum WalletDepositModelStatus {
   DETECTED,
   CONFIRMED,
   CREDITED,
@@ -42,7 +42,7 @@ enum WalletDepositStatusModel {
 }
 
 /// Mirrors the backend `CryptoWithdrawalStatus`.
-enum WalletWithdrawalStatusModel {
+enum WalletWithdrawalModelStatus {
   REQUESTED,
   APPROVED,
   PROCESSING,
@@ -68,8 +68,8 @@ abstract class WalletBalanceModel with _$WalletBalanceModel {
 @Freezed(copyWith: false, equal: false)
 abstract class WalletTransactionModel with _$WalletTransactionModel {
   const factory WalletTransactionModel({
-    @JsonKey(unknownEnumValue: WalletTxTypeModel.UNKNOWN)
-    required WalletTxTypeModel type,
+    @JsonKey(unknownEnumValue: WalletTransactionModelType.UNKNOWN)
+    required WalletTransactionModelType type,
     required double amount,
     required double balanceAfter,
     String? referenceType,
@@ -85,8 +85,8 @@ abstract class WalletTransactionModel with _$WalletTransactionModel {
 @Freezed(copyWith: false, equal: false)
 abstract class WalletNetworkInfoModel with _$WalletNetworkInfoModel {
   const factory WalletNetworkInfoModel({
-    required WalletNetworkModel network,
-    required List<WalletTokenModel> supportedTokens,
+    required WalletModelNetwork network,
+    required List<WalletModelToken> supportedTokens,
     required int confirmationsRequired,
   }) = _WalletNetworkInfoModel;
 
@@ -98,9 +98,9 @@ abstract class WalletNetworkInfoModel with _$WalletNetworkInfoModel {
 @Freezed(copyWith: false, equal: false)
 abstract class WalletDepositAddressModel with _$WalletDepositAddressModel {
   const factory WalletDepositAddressModel({
-    required WalletNetworkModel network,
+    required WalletModelNetwork network,
     required String address,
-    required List<WalletTokenModel> supportedTokens,
+    required List<WalletModelToken> supportedTokens,
     required int confirmationsRequired,
   }) = _WalletDepositAddressModel;
 
@@ -112,11 +112,11 @@ abstract class WalletDepositAddressModel with _$WalletDepositAddressModel {
 @Freezed(copyWith: false, equal: false)
 abstract class WalletDepositModel with _$WalletDepositModel {
   const factory WalletDepositModel({
-    required WalletNetworkModel network,
-    required WalletTokenModel token,
+    required WalletModelNetwork network,
+    required WalletModelToken token,
     required double amount,
     required double amountUsd,
-    required WalletDepositStatusModel status,
+    required WalletDepositModelStatus status,
     required String txHash,
     required int confirmations,
     int? createdAt,
@@ -131,13 +131,13 @@ abstract class WalletDepositModel with _$WalletDepositModel {
 abstract class WalletWithdrawalModel with _$WalletWithdrawalModel {
   const factory WalletWithdrawalModel({
     required int id,
-    required WalletNetworkModel network,
-    required WalletTokenModel token,
+    required WalletModelNetwork network,
+    required WalletModelToken token,
     required String toAddress,
     required double amount,
     required double feeUsd,
     required double totalChargeUsd,
-    required WalletWithdrawalStatusModel status,
+    required WalletWithdrawalModelStatus status,
     String? txHash,
     String? rejectionReason,
     int? createdAt,
@@ -151,8 +151,8 @@ abstract class WalletWithdrawalModel with _$WalletWithdrawalModel {
 @Freezed(copyWith: false, equal: false)
 abstract class WalletWithdrawRequestModel with _$WalletWithdrawRequestModel {
   const factory WalletWithdrawRequestModel({
-    required WalletNetworkModel network,
-    required WalletTokenModel token,
+    required WalletModelNetwork network,
+    required WalletModelToken token,
     required String toAddress,
     required double amount,
   }) = _WalletWithdrawRequestModel;

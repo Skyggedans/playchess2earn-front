@@ -9,10 +9,10 @@ part 'puzzles.g.dart';
 ///
 /// [UNKNOWN] is client-only: the server may offer a mode this build predates,
 /// and a hub that throws on decode is worse than one that hides a card.
-enum PuzzleModeModel { FREE, RUSH, DUEL, RACE, TOURNAMENT, UNKNOWN }
+enum PuzzleModelMode { FREE, RUSH, DUEL, RACE, TOURNAMENT, UNKNOWN }
 
 /// Mirrors the backend `PuzzleSessionStatus`.
-enum PuzzleSessionStatusModel {
+enum PuzzleSessionModelStatus {
   MATCHING,
   COUNTDOWN,
   RUNNING,
@@ -24,7 +24,7 @@ enum PuzzleSessionStatusModel {
 }
 
 /// Mirrors the backend `PuzzlePlayerOutcome`.
-enum PuzzlePlayerOutcomeModel {
+enum PuzzlePlayerModelOutcome {
   PENDING,
   WON,
   LOST,
@@ -36,7 +36,7 @@ enum PuzzlePlayerOutcomeModel {
 }
 
 /// Mirrors the backend `PuzzleAttemptResult`.
-enum PuzzleAttemptResultModel {
+enum PuzzleAttemptModelResult {
   PENDING,
   SOLVED,
   FAILED,
@@ -67,8 +67,8 @@ abstract class PuzzleServeModel with _$PuzzleServeModel {
 @Freezed(copyWith: false, equal: false)
 abstract class PuzzleModeInfoModel with _$PuzzleModeInfoModel {
   const factory PuzzleModeInfoModel({
-    @JsonKey(unknownEnumValue: PuzzleModeModel.UNKNOWN)
-    required PuzzleModeModel key,
+    @JsonKey(unknownEnumValue: PuzzleModelMode.UNKNOWN)
+    required PuzzleModelMode key,
     required int seats,
     required List<double> stakes,
     required int rakeBps,
@@ -90,8 +90,8 @@ abstract class PuzzlePlayerModel with _$PuzzlePlayerModel {
     required int solved,
     required int misses,
     required int combo,
-    @JsonKey(unknownEnumValue: PuzzlePlayerOutcomeModel.UNKNOWN)
-    required PuzzlePlayerOutcomeModel outcome,
+    @JsonKey(unknownEnumValue: PuzzlePlayerModelOutcome.UNKNOWN)
+    required PuzzlePlayerModelOutcome outcome,
     required double payout,
     required bool isYou,
     String? avatarUrl,
@@ -106,10 +106,10 @@ abstract class PuzzlePlayerModel with _$PuzzlePlayerModel {
 abstract class PuzzleSessionModel with _$PuzzleSessionModel {
   const factory PuzzleSessionModel({
     required String id,
-    @JsonKey(unknownEnumValue: PuzzleModeModel.UNKNOWN)
-    required PuzzleModeModel mode,
-    @JsonKey(unknownEnumValue: PuzzleSessionStatusModel.UNKNOWN)
-    required PuzzleSessionStatusModel status,
+    @JsonKey(unknownEnumValue: PuzzleModelMode.UNKNOWN)
+    required PuzzleModelMode mode,
+    @JsonKey(unknownEnumValue: PuzzleSessionModelStatus.UNKNOWN)
+    required PuzzleSessionModelStatus status,
     required double stake,
     required double pot,
     required int seats,
@@ -131,7 +131,7 @@ abstract class PuzzleSessionModel with _$PuzzleSessionModel {
 @Freezed(copyWith: false, equal: false)
 abstract class PuzzleSessionCreateModel with _$PuzzleSessionCreateModel {
   const factory PuzzleSessionCreateModel({
-    required PuzzleModeModel mode,
+    required PuzzleModelMode mode,
     required double stake,
   }) = _PuzzleSessionCreateModel;
 
@@ -157,8 +157,8 @@ abstract class PuzzleMoveResultModel with _$PuzzleMoveResultModel {
   const factory PuzzleMoveResultModel({
     required bool correct,
     required bool solved,
-    @JsonKey(unknownEnumValue: PuzzleAttemptResultModel.UNKNOWN)
-    required PuzzleAttemptResultModel result,
+    @JsonKey(unknownEnumValue: PuzzleAttemptModelResult.UNKNOWN)
+    required PuzzleAttemptModelResult result,
     required int points,
     required int score,
     required int solvedCount,
@@ -256,8 +256,8 @@ abstract class PuzzleDemoModel with _$PuzzleDemoModel {
 @Freezed(copyWith: false, equal: false)
 abstract class PuzzleOpenSeatModel with _$PuzzleOpenSeatModel {
   const factory PuzzleOpenSeatModel({
-    @JsonKey(unknownEnumValue: PuzzleModeModel.UNKNOWN)
-    required PuzzleModeModel mode,
+    @JsonKey(unknownEnumValue: PuzzleModelMode.UNKNOWN)
+    required PuzzleModelMode mode,
     required double stake,
     required double pot,
     required int seats,
@@ -274,10 +274,10 @@ abstract class PuzzleOpenSeatModel with _$PuzzleOpenSeatModel {
 abstract class PuzzleSessionStompModel with _$PuzzleSessionStompModel {
   const factory PuzzleSessionStompModel({
     required String id,
-    @JsonKey(unknownEnumValue: PuzzleModeModel.UNKNOWN)
-    required PuzzleModeModel mode,
-    @JsonKey(unknownEnumValue: PuzzleSessionStatusModel.UNKNOWN)
-    required PuzzleSessionStatusModel status,
+    @JsonKey(unknownEnumValue: PuzzleModelMode.UNKNOWN)
+    required PuzzleModelMode mode,
+    @JsonKey(unknownEnumValue: PuzzleSessionModelStatus.UNKNOWN)
+    required PuzzleSessionModelStatus status,
     required int seats,
     required int seatsTaken,
     required int serverNow,

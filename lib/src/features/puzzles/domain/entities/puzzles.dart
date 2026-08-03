@@ -111,6 +111,7 @@ abstract class PuzzleSession with _$PuzzleSession {
     required int seats,
     required DateTime serverNow,
     required List<PuzzlePlayer> players,
+
     /// When play actually begins. A matched session opens a few seconds ahead so
     /// both clients run the same countdown off the same server stamp.
     DateTime? startsAt,
@@ -146,12 +147,12 @@ abstract class PuzzleSession with _$PuzzleSession {
 
   /// Players ranked the way the server settles: score, then solves, then who
   /// got there first.
-  List<PuzzlePlayer> get standings =>
-      [...players]..sort((a, b) {
-        final byScore = b.score.compareTo(a.score);
+  List<PuzzlePlayer> get standings => [...players]
+    ..sort((a, b) {
+      final byScore = b.score.compareTo(a.score);
 
-        return byScore != 0 ? byScore : b.solved.compareTo(a.solved);
-      });
+      return byScore != 0 ? byScore : b.solved.compareTo(a.solved);
+    });
 
   /// How long is left on the clock, measured from the server's own `serverNow`
   /// rather than the device's — a wrong device clock must not change the game.

@@ -6,10 +6,10 @@ part 'reputation.freezed.dart';
 part 'reputation.g.dart';
 
 /// Who decided a reputation change — mirrors the backend `ReputationSource`.
-enum ReputationSourceModel { AUTO, TRIBUNAL, SYSTEM }
+enum ReputationEventModelSource { AUTO, TRIBUNAL, SYSTEM }
 
 /// The consequence band the backend derived — mirrors `ReputationBand`.
-enum ReputationBandModel { EXCELLENT, GOOD, WARNING, RESTRICTED, SUSPENDED }
+enum ReputationModelBand { EXCELLENT, GOOD, WARNING, RESTRICTED, SUSPENDED }
 
 /// Wire model for the profile Reputation tab — mirrors the backend
 /// `ReputationDto`.
@@ -17,7 +17,7 @@ enum ReputationBandModel { EXCELLENT, GOOD, WARNING, RESTRICTED, SUSPENDED }
 abstract class ReputationModel with _$ReputationModel {
   const factory ReputationModel({
     required int score,
-    required ReputationBandModel band,
+    required ReputationModelBand band,
     required List<ReputationTrendPointModel> trend,
   }) = _ReputationModel;
 
@@ -45,7 +45,7 @@ abstract class ReputationEventModel with _$ReputationEventModel {
     required int id,
     required int delta,
     required String reason,
-    required ReputationSourceModel source,
+    required ReputationEventModelSource source,
     int? caseId,
     String? gameId,
     required int createdAt,

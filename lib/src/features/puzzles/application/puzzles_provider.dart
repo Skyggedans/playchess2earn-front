@@ -58,7 +58,9 @@ StartPuzzleSessionUseCase startPuzzleSessionUseCase(Ref ref) =>
 
 @riverpod
 CashOutPuzzleSessionUseCase cashOutPuzzleSessionUseCase(Ref ref) =>
-    CashOutPuzzleSessionUseCase(repository: ref.read(puzzlesRepositoryProvider));
+    CashOutPuzzleSessionUseCase(
+      repository: ref.read(puzzlesRepositoryProvider),
+    );
 
 @riverpod
 GetPuzzleSessionUseCase getPuzzleSessionUseCase(Ref ref) =>

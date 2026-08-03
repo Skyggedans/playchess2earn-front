@@ -4,13 +4,13 @@ import 'package:playchess2earn/src/features/user/data/models/trophy.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/trophy.dart';
 
 TrophyModel _model({
-  TrophyKeyModel key = TrophyKeyModel.CLIMBER,
+  TrophyModelKey key = TrophyModelKey.CLIMBER,
   String? rival,
-  TrophyLockModel? lock,
+  TrophyModelLock? lock,
 }) => TrophyModel(
   key: key,
-  category: TrophyCategoryModel.MASTERY,
-  rarity: TrophyRarityModel.RARE,
+  category: TrophyModelCategory.MASTERY,
+  rarity: TrophyModelRarity.RARE,
   tiers: const [1500, 1700, 2000],
   xp: const [50, 120, 300],
   single: false,
@@ -22,8 +22,8 @@ TrophyModel _model({
 void main() {
   group('decodeTrophyKey', () {
     test('maps every backend key to an entity key', () {
-      final wire = TrophyKeyModel.values.where(
-        (k) => k != TrophyKeyModel.UNKNOWN,
+      final wire = TrophyModelKey.values.where(
+        (k) => k != TrophyModelKey.UNKNOWN,
       );
 
       // Every key the backend can send must decode — a missing arm would throw
@@ -34,8 +34,8 @@ void main() {
     });
 
     test('covers the whole entity enum, so no trophy is unreachable', () {
-      final decoded = TrophyKeyModel.values
-          .where((k) => k != TrophyKeyModel.UNKNOWN)
+      final decoded = TrophyModelKey.values
+          .where((k) => k != TrophyModelKey.UNKNOWN)
           .map(decodeTrophyKey)
           .toSet();
 
@@ -46,21 +46,21 @@ void main() {
   group('decode — other enums', () {
     test('maps every category', () {
       expect(
-        TrophyCategoryModel.values.map(decodeTrophyCategory).toSet(),
+        TrophyModelCategory.values.map(decodeTrophyCategory).toSet(),
         TrophyCategory.values.toSet(),
       );
     });
 
     test('maps every rarity', () {
       expect(
-        TrophyRarityModel.values.map(decodeTrophyRarity).toSet(),
+        TrophyModelRarity.values.map(decodeTrophyRarity).toSet(),
         TrophyRarity.values.toSet(),
       );
     });
 
     test('maps every lock', () {
       expect(
-        TrophyLockModel.values.map(decodeTrophyLock).toSet(),
+        TrophyModelLock.values.map(decodeTrophyLock).toSet(),
         TrophyLock.values.toSet(),
       );
     });
@@ -75,7 +75,7 @@ void main() {
       // An unknown key has no name or description in our i18n. Dropping the one
       // row beats rendering it blank — and beats throwing, which would take the
       // whole tab down over a trophy the user has never heard of.
-      expect(isKnownTrophy(_model(key: TrophyKeyModel.UNKNOWN)), isFalse);
+      expect(isKnownTrophy(_model(key: TrophyModelKey.UNKNOWN)), isFalse);
     });
   });
 
@@ -98,7 +98,7 @@ void main() {
 
     test('carries the lock when the backend sets one', () {
       final entity = trophyModelToEntity(
-        _model(lock: TrophyLockModel.COMING_SOON),
+        _model(lock: TrophyModelLock.COMING_SOON),
       );
 
       expect(entity.lock, TrophyLock.comingSoon);
@@ -123,7 +123,7 @@ void main() {
         'lock': null,
       });
 
-      expect(model.key, TrophyKeyModel.RIVALRY);
+      expect(model.key, TrophyModelKey.RIVALRY);
       expect(model.rival, 'qwerty56');
       expect(model.lock, isNull);
     });
@@ -141,7 +141,7 @@ void main() {
         'have': 0,
       });
 
-      expect(model.key, TrophyKeyModel.UNKNOWN);
+      expect(model.key, TrophyModelKey.UNKNOWN);
       expect(isKnownTrophy(model), isFalse);
     });
   });

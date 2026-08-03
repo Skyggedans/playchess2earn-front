@@ -7,7 +7,7 @@ void main() {
   test('reputation model maps score, band and trend, decoding timestamps', () {
     const model = ReputationModel(
       score: 85,
-      band: ReputationBandModel.GOOD,
+      band: ReputationModelBand.GOOD,
       trend: [
         ReputationTrendPointModel(at: 1700000000000, score: 84),
         ReputationTrendPointModel(at: 1700100000000, score: 85),
@@ -30,11 +30,11 @@ void main() {
   // its own. This is the test that proves it is consumed off the wire.
   test('every wire band decodes to its entity band', () {
     const pairs = {
-      ReputationBandModel.EXCELLENT: ReputationBand.excellent,
-      ReputationBandModel.GOOD: ReputationBand.good,
-      ReputationBandModel.WARNING: ReputationBand.warning,
-      ReputationBandModel.RESTRICTED: ReputationBand.restricted,
-      ReputationBandModel.SUSPENDED: ReputationBand.suspended,
+      ReputationModelBand.EXCELLENT: ReputationBand.excellent,
+      ReputationModelBand.GOOD: ReputationBand.good,
+      ReputationModelBand.WARNING: ReputationBand.warning,
+      ReputationModelBand.RESTRICTED: ReputationBand.restricted,
+      ReputationModelBand.SUSPENDED: ReputationBand.suspended,
     };
 
     for (final MapEntry(key: wire, value: expected) in pairs.entries) {
@@ -51,7 +51,7 @@ void main() {
       id: 4,
       delta: -3,
       reason: 'Left a game without resigning',
-      source: ReputationSourceModel.AUTO,
+      source: ReputationEventModelSource.AUTO,
       createdAt: 1700000000000,
     );
 
@@ -72,7 +72,7 @@ void main() {
       id: 8,
       delta: -5,
       reason: 'Chat abuse confirmed by Tribunal',
-      source: ReputationSourceModel.TRIBUNAL,
+      source: ReputationEventModelSource.TRIBUNAL,
       caseId: 1482,
       createdAt: 1700000000000,
     );

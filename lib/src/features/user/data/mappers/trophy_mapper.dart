@@ -8,15 +8,15 @@ import 'trophy_mapper.auto_mappr.dart';
 class TrophyMapper extends $TrophyMapper {}
 
 const _trophyConverters = [
-  TypeConverter<TrophyKeyModel, TrophyKey>(decodeTrophyKey),
-  TypeConverter<TrophyCategoryModel, TrophyCategory>(decodeTrophyCategory),
-  TypeConverter<TrophyRarityModel, TrophyRarity>(decodeTrophyRarity),
-  TypeConverter<TrophyLockModel, TrophyLock>(decodeTrophyLock),
+  TypeConverter<TrophyModelKey, TrophyKey>(decodeTrophyKey),
+  TypeConverter<TrophyModelCategory, TrophyCategory>(decodeTrophyCategory),
+  TypeConverter<TrophyModelRarity, TrophyRarity>(decodeTrophyRarity),
+  TypeConverter<TrophyModelLock, TrophyLock>(decodeTrophyLock),
 ];
 
-/// Maps a wire key onto its entity twin. [TrophyKeyModel.UNKNOWN] has no twin —
+/// Maps a wire key onto its entity twin. [TrophyModelKey.UNKNOWN] has no twin —
 /// callers must drop those rows before converting; see [isKnownTrophy].
-TrophyKey decodeTrophyKey(TrophyKeyModel wire) => switch (wire) {
+TrophyKey decodeTrophyKey(TrophyModelKey wire) => switch (wire) {
   .CLIMBER => .climber,
   .STREAK => .streak,
   .GIANT_KILLER => .giantKiller,
@@ -41,7 +41,7 @@ TrophyKey decodeTrophyKey(TrophyKeyModel wire) => switch (wire) {
   ),
 };
 
-TrophyCategory decodeTrophyCategory(TrophyCategoryModel wire) => switch (wire) {
+TrophyCategory decodeTrophyCategory(TrophyModelCategory wire) => switch (wire) {
   .MASTERY => .mastery,
   .GRIND => .grind,
   .EARNINGS => .earnings,
@@ -50,14 +50,14 @@ TrophyCategory decodeTrophyCategory(TrophyCategoryModel wire) => switch (wire) {
   .FAIRPLAY => .fairplay,
 };
 
-TrophyRarity decodeTrophyRarity(TrophyRarityModel wire) => switch (wire) {
+TrophyRarity decodeTrophyRarity(TrophyModelRarity wire) => switch (wire) {
   .COMMON => .common,
   .RARE => .rare,
   .EPIC => .epic,
   .LEGENDARY => .legendary,
 };
 
-TrophyLock decodeTrophyLock(TrophyLockModel wire) => switch (wire) {
+TrophyLock decodeTrophyLock(TrophyModelLock wire) => switch (wire) {
   .COMING_SOON => .comingSoon,
   .MODERATOR_ONLY => .moderatorOnly,
 };
@@ -65,10 +65,10 @@ TrophyLock decodeTrophyLock(TrophyLockModel wire) => switch (wire) {
 /// Whether this build knows [model]'s key.
 ///
 /// A trophy added to the backend after this app shipped arrives as
-/// [TrophyKeyModel.UNKNOWN]: it has no name or description in our i18n, so it is
+/// [TrophyModelKey.UNKNOWN]: it has no name or description in our i18n, so it is
 /// skipped rather than rendered blank — and skipping one is a far better failure
 /// than throwing away the whole tab.
-bool isKnownTrophy(TrophyModel model) => model.key != TrophyKeyModel.UNKNOWN;
+bool isKnownTrophy(TrophyModel model) => model.key != TrophyModelKey.UNKNOWN;
 
 Trophy trophyModelToEntity(TrophyModel source) =>
     TrophyMapper().convert<TrophyModel, Trophy>(source);

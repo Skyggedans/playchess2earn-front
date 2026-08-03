@@ -50,7 +50,7 @@ void main() {
       'available': true,
     });
 
-    expect(model.key, PuzzleModeModel.UNKNOWN);
+    expect(model.key, PuzzleModelMode.UNKNOWN);
     expect(puzzleModesToEntities([model]).single.key, PuzzleMode.unknown);
   });
 

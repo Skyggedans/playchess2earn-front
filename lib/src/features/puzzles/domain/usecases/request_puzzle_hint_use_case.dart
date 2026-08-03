@@ -6,8 +6,6 @@ class RequestPuzzleHintUseCase {
 
   final PuzzlesRepository _repository;
 
-  Future<PuzzleHint> call({
-    required String sessionId,
-    required int ordinal,
-  }) => _repository.requestHint(sessionId: sessionId, ordinal: ordinal);
+  Future<PuzzleHint> call({required String sessionId, required int ordinal}) =>
+      _repository.requestHint(sessionId: sessionId, ordinal: ordinal);
 }
