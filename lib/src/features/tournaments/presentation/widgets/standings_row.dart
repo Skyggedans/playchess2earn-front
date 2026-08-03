@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// One player in the standings.
 ///
@@ -73,6 +74,17 @@ class StandingsRow extends StatelessWidget {
             ),
           ),
           Text('${_standing.rating}', style: AppText.caption),
+          // Never on your own row: following yourself is not a thing, and the
+          // gap keeps the column aligned.
+          if (!_standing.isMe) ...[
+            const SizedBox(width: 8),
+            FollowHeartButton(
+              userId: _standing.userId,
+              isInitiallyFollowing: false,
+              size: 14,
+            ),
+          ] else
+            const SizedBox(width: 22),
           if (!_isUpcoming) ...[
             const SizedBox(width: 14),
             _ScoreChips(scores: _standing.lastScores),

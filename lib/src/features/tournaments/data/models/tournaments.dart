@@ -433,3 +433,36 @@ abstract class TournamentUserStompModel with _$TournamentUserStompModel {
   factory TournamentUserStompModel.fromJson(Map<String, dynamic> json) =>
       _$TournamentUserStompModelFromJson(json);
 }
+
+/// One player on a live board.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentBoardPlayerModel with _$TournamentBoardPlayerModel {
+  const factory TournamentBoardPlayerModel({
+    required int userId,
+    required String nickname,
+    required int rating,
+    required int points,
+    String? avatarUrl,
+    int? rank,
+  }) = _TournamentBoardPlayerModel;
+
+  factory TournamentBoardPlayerModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentBoardPlayerModelFromJson(json);
+}
+
+/// One board the arena has in play.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentBoardModel with _$TournamentBoardModel {
+  const factory TournamentBoardModel({
+    required String gameId,
+    required int boardNumber,
+    required TournamentBoardPlayerModel white,
+    required TournamentBoardPlayerModel black,
+    required int startedAt,
+    required bool isFinished,
+    String? fen,
+  }) = _TournamentBoardModel;
+
+  factory TournamentBoardModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentBoardModelFromJson(json);
+}

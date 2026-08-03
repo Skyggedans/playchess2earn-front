@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/tournaments/application/tournaments_
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_faq_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_progress_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boards_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pairing_banner_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
@@ -170,6 +171,10 @@ class _Body extends ConsumerWidget {
         ],
         const SizedBox(height: 18),
         StandingsBlock(tournament: tournament),
+        if (tournament.status.isLive) ...[
+          const SizedBox(height: 18),
+          BoardsBlock(tournamentId: tournament.id),
+        ],
         if (eligibility != null) ...[
           const SizedBox(height: 18),
           EligibilityPanel(eligibility: eligibility),

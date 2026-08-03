@@ -81,6 +81,10 @@ import 'tournaments_mapper.auto_mappr.dart';
       Field('isOnFire', from: 'onFire'),
     ],
   ),
+  MapType<TournamentBoardPlayerModel, TournamentBoardPlayer>(),
+  MapType<TournamentBoardModel, TournamentBoard>(
+    fields: [Field('startedAt', custom: TournamentsMapper.boardStartedAt)],
+  ),
   MapType<TournamentEligibilityModel, TournamentEligibility>(
     fields: [
       Field('isEligible', from: 'eligible'),
@@ -117,6 +121,9 @@ class TournamentsMapper extends $TournamentsMapper {
 
   static DateTime standingsServerNow(TournamentStandingsPageModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.serverNow);
+
+  static DateTime boardStartedAt(TournamentBoardModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.startedAt);
 
   static DateTime liveServerNow(TournamentStandingsStompModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.serverNow);
@@ -338,6 +345,12 @@ TournamentStandingsPage tournamentStandingsModelToEntity(
   TournamentStandingsPageModel source,
 ) => TournamentsMapper()
     .convert<TournamentStandingsPageModel, TournamentStandingsPage>(source);
+
+List<TournamentBoard> tournamentBoardsToEntities(
+  List<TournamentBoardModel> source,
+) => TournamentsMapper()
+    .convertIterable<TournamentBoardModel, TournamentBoard>(source)
+    .toList();
 
 TournamentLiveStandings tournamentStandingsStompToEntity(
   TournamentStandingsStompModel source,

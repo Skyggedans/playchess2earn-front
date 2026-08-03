@@ -450,6 +450,35 @@ abstract class TournamentUserEvent with _$TournamentUserEvent {
   bool get isWhite => colour == 'WHITE';
 }
 
+/// One player on a live board.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentBoardPlayer with _$TournamentBoardPlayer {
+  const factory TournamentBoardPlayer({
+    required int userId,
+    required String nickname,
+    required int rating,
+    required int points,
+    String? avatarUrl,
+
+    /// Where they stand in this tournament, which is why anyone is watching.
+    int? rank,
+  }) = _TournamentBoardPlayer;
+}
+
+/// One board the arena has in play.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentBoard with _$TournamentBoard {
+  const factory TournamentBoard({
+    required String gameId,
+    required int boardNumber,
+    required TournamentBoardPlayer white,
+    required TournamentBoardPlayer black,
+    required DateTime startedAt,
+    required bool isFinished,
+    String? fen,
+  }) = _TournamentBoard;
+}
+
 /// The lobby's filter bar, as one value.
 ///
 /// [from] and [to] are absolute instants the client computed from its own

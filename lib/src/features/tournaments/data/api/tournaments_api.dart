@@ -57,6 +57,12 @@ abstract class TournamentsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/tournaments/{tournamentId}/boards')
+  Future<List<TournamentBoardModel>> getBoards(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/tournaments/{tournamentId}/eligibility')
   Future<TournamentEligibilityModel> getEligibility(
     @Path('tournamentId') String tournamentId, {

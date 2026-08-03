@@ -75,6 +75,13 @@ class TournamentsRepositoryImpl implements TournamentsRepository {
   }
 
   @override
+  Future<List<TournamentBoard>> getBoards(String tournamentId) async {
+    final models = await _api.getBoards(tournamentId);
+
+    return tournamentBoardsToEntities(models);
+  }
+
+  @override
   Future<TournamentEligibility> getEligibility(String tournamentId) async {
     final model = await _api.getEligibility(tournamentId);
 

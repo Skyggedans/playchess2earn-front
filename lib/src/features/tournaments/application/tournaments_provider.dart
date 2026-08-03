@@ -177,6 +177,15 @@ Future<TournamentStandingsPage> tournamentStandings(
     .watch(getTournamentStandingsUseCaseProvider)
     .call(tournamentId: tournamentId, page: page);
 
+/// The boards the arena has in play.
+///
+/// Polled rather than pushed: a board list changes when a pairing opens or
+/// closes, which the standings frame already announces, and a second realtime
+/// channel for the same event would only be another thing to keep in step.
+@riverpod
+Future<List<TournamentBoard>> tournamentBoards(Ref ref, String tournamentId) =>
+    ref.watch(readableTournamentsRepositoryProvider).getBoards(tournamentId);
+
 /// The "Who can play" verdict.
 ///
 /// Only meaningful for a signed-in viewer — a guest is asked to sign in before

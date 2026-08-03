@@ -363,5 +363,11 @@
   "calendar": {
     "none": "Nothing on",
     "total": "{count} tournament(s)"
+  },
+  "boards": {
+    "title": "Boards in play",
+    "inPlay": "{count} live",
+    "boardNumber": "Board {number}",
+    "watch": "Watch →"
   }
 }

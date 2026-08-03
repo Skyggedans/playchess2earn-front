@@ -20,6 +20,8 @@ abstract interface class TournamentsRepository {
     int size,
   });
 
+  Future<List<TournamentBoard>> getBoards(String tournamentId);
+
   Future<TournamentEligibility> getEligibility(String tournamentId);
 
   Future<Tournament> create(TournamentDraft draft);
