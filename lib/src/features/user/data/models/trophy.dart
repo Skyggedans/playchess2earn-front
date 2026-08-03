@@ -11,7 +11,7 @@ part 'trophy.g.dart';
 /// has never heard of. Without it json_serializable throws on an unrecognised
 /// enum value, so a server that adds a 20th trophy would blank the whole tab on
 /// every older client. The mapper drops UNKNOWN instead.
-enum TrophyKeyModel {
+enum TrophyModelKey {
   CLIMBER,
   STREAK,
   GIANT_KILLER,
@@ -35,7 +35,7 @@ enum TrophyKeyModel {
 }
 
 /// Mirrors the backend `TrophyCategory`.
-enum TrophyCategoryModel {
+enum TrophyModelCategory {
   MASTERY,
   GRIND,
   EARNINGS,
@@ -45,26 +45,26 @@ enum TrophyCategoryModel {
 }
 
 /// Mirrors the backend `TrophyRarity`.
-enum TrophyRarityModel { COMMON, RARE, EPIC, LEGENDARY }
+enum TrophyModelRarity { COMMON, RARE, EPIC, LEGENDARY }
 
 /// Mirrors the backend `TrophyLock`.
-enum TrophyLockModel { COMING_SOON, MODERATOR_ONLY }
+enum TrophyModelLock { COMING_SOON, MODERATOR_ONLY }
 
 /// Wire model for `GET /user/{userId}/trophies` — mirrors the backend
 /// `TrophyDto`.
 @Freezed(copyWith: false, equal: false)
 abstract class TrophyModel with _$TrophyModel {
   const factory TrophyModel({
-    @JsonKey(unknownEnumValue: TrophyKeyModel.UNKNOWN)
-    required TrophyKeyModel key,
-    required TrophyCategoryModel category,
-    required TrophyRarityModel rarity,
+    @JsonKey(unknownEnumValue: TrophyModelKey.UNKNOWN)
+    required TrophyModelKey key,
+    required TrophyModelCategory category,
+    required TrophyModelRarity rarity,
     required List<int> tiers,
     required List<int> xp,
     required bool single,
     required int have,
     String? rival,
-    TrophyLockModel? lock,
+    TrophyModelLock? lock,
   }) = _TrophyModel;
 
   factory TrophyModel.fromJson(Map<String, dynamic> json) =>

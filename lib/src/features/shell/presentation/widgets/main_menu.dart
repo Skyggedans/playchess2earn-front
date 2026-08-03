@@ -20,7 +20,11 @@ class MainMenu extends ConsumerWidget {
         mainAxisSize: .min,
         spacing: 6,
         children: [
-          _NavLink(label: menu.puzzles, onPressed: () {}),
+          _NavLink(
+            label: menu.puzzles,
+            active: currentLocation.startsWith('/puzzles'),
+            onPressed: () => router.go('/puzzles'),
+          ),
           _NavLink(
             label: menu.play,
             active: currentLocation == '/',

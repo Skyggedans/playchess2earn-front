@@ -94,15 +94,10 @@ class OnboardingPage extends HookConsumerWidget {
       ),
       _ => StepStart(
         isBusy: isBusy.value,
-        onPuzzle: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.t.onboarding.start.puzzleComingSoon),
-            ),
-          );
-
-          finish(() => const HomeRoute().go(context));
-        },
+        // `finish` completes onboarding before it navigates, which is what makes
+        // /puzzles stick: the router bounces a signed-in user with no completion
+        // date straight back to /onboarding.
+        onPuzzle: () => finish(() => const PuzzlesRoute().go(context)),
         onFreeGame: () => finish(() => const HomeRoute().go(context)),
         // The real deposit lives in the wallet: hand the fresh player over to
         // their Wallet tab (balance, Add funds / Withdraw, history) rather than

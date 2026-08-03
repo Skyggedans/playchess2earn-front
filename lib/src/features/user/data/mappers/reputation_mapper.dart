@@ -22,20 +22,20 @@ class ReputationMapper extends $ReputationMapper {
 }
 
 const _reputationConverters = [
-  TypeConverter<ReputationSourceModel, ReputationSource>(
+  TypeConverter<ReputationEventModelSource, ReputationSource>(
     decodeReputationSource,
   ),
-  TypeConverter<ReputationBandModel, ReputationBand>(decodeReputationBand),
+  TypeConverter<ReputationModelBand, ReputationBand>(decodeReputationBand),
 ];
 
-ReputationSource decodeReputationSource(ReputationSourceModel wire) =>
+ReputationSource decodeReputationSource(ReputationEventModelSource wire) =>
     switch (wire) {
       .AUTO => .auto,
       .TRIBUNAL => .tribunal,
       .SYSTEM => .system,
     };
 
-ReputationBand decodeReputationBand(ReputationBandModel wire) => switch (wire) {
+ReputationBand decodeReputationBand(ReputationModelBand wire) => switch (wire) {
   .EXCELLENT => .excellent,
   .GOOD => .good,
   .WARNING => .warning,

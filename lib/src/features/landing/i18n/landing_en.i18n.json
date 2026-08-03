@@ -148,11 +148,13 @@
     "watchNoLive": "No live boards right now — check back soon.",
     "puzzleTitle": "Solve a puzzle",
     "puzzleSubtitle": "White to move — mate in one.",
-    "puzzlePrompt": "White to move — mate in one. Reveal the key move.",
+    "puzzlePrompt": "Find the winning move — play it on the board.",
     "puzzleSolved": "Solved — checkmate.",
     "puzzleLabel": "Mate in 1",
     "puzzleShowSolution": "Show solution",
-    "puzzleAnother": "Another position"
+    "puzzleAnother": "Another position",
+    "puzzlePlayForMoney": "Play puzzles for money",
+    "puzzleWrong": "Not it — try another move."
   },
   "faq": {
     "eyebrow": "Questions",
@@ -195,15 +197,43 @@
   },
   "footer": {
     "tagline": "Skill-based chess played for real stakes — provably fair, settled in USDT / USDC.",
-    "socials": ["X", "Discord", "Telegram", "Twitch"],
+    "socials": [
+      "X",
+      "Discord",
+      "Telegram",
+      "Twitch"
+    ],
     "playTitle": "Play",
-    "play": ["Lobby", "Create a game", "Tournaments", "Over-the-board", "Watch live"],
+    "play": [
+      "Lobby",
+      "Create a game",
+      "Tournaments",
+      "Over-the-board",
+      "Watch live"
+    ],
     "learnTitle": "Learn",
-    "learn": ["How it works", "Fair play & anti-cheat", "Variants guide", "Puzzles", "FAQ"],
+    "learn": [
+      "How it works",
+      "Fair play & anti-cheat",
+      "Variants guide",
+      "Puzzles",
+      "FAQ"
+    ],
     "companyTitle": "Company",
-    "company": ["About & mission", "Careers", "Blog", "Contact"],
+    "company": [
+      "About & mission",
+      "Careers",
+      "Blog",
+      "Contact"
+    ],
     "legalTitle": "Legal",
-    "legal": ["Terms of service", "Privacy policy", "Responsible play", "AML / KYC", "Licensing"],
+    "legal": [
+      "Terms of service",
+      "Privacy policy",
+      "Responsible play",
+      "AML / KYC",
+      "Licensing"
+    ],
     "copyright": "© 2026 PlayChess2Earn. All rights reserved.",
     "age": "18+ · Play responsibly",
     "jurisdiction": "PlayChess2Earn offers skill-based chess for real stakes. Real-stakes play is not available in all regions and may be restricted or prohibited where you live. Nothing here is an offer where such an offer would be unlawful. Play responsibly — set your limits, and only stake what you can afford to lose."

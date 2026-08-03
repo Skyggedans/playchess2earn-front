@@ -25,29 +25,32 @@ class ReferralMapper extends $ReferralMapper {
 }
 
 const _referralConverters = [
-  TypeConverter<ReferralStatusModel, ReferralStatus>(decodeReferralStatus),
-  TypeConverter<ReferralAccrualStateModel, ReferralAccrualState>(
+  TypeConverter<ReferralInviteModelStatus, ReferralStatus>(
+    decodeReferralStatus,
+  ),
+  TypeConverter<ReferralHistoryEntryModelState, ReferralAccrualState>(
     decodeReferralAccrualState,
   ),
-  TypeConverter<LeaderboardPrivacyModel, ReferralLeaderboardPrivacy>(
+  TypeConverter<ReferralModelLeaderboardPrivacy, ReferralLeaderboardPrivacy>(
     decodeReferralLeaderboardPrivacy,
   ),
 ];
 
-ReferralStatus decodeReferralStatus(ReferralStatusModel wire) => switch (wire) {
-  .JOINED => .joined,
-  .ACTIVE => .active,
-};
+ReferralStatus decodeReferralStatus(ReferralInviteModelStatus wire) =>
+    switch (wire) {
+      .JOINED => .joined,
+      .ACTIVE => .active,
+    };
 
 ReferralAccrualState decodeReferralAccrualState(
-  ReferralAccrualStateModel wire,
+  ReferralHistoryEntryModelState wire,
 ) => switch (wire) {
   .PAID => .paid,
   .CLEARING => .clearing,
 };
 
 ReferralLeaderboardPrivacy decodeReferralLeaderboardPrivacy(
-  LeaderboardPrivacyModel wire,
+  ReferralModelLeaderboardPrivacy wire,
 ) => switch (wire) {
   .OPTED => .opted,
   .ANON => .anon,
@@ -56,7 +59,7 @@ ReferralLeaderboardPrivacy decodeReferralLeaderboardPrivacy(
 
 /// The reverse of [decodeReferralLeaderboardPrivacy] — the privacy toggle is
 /// the one thing this feature sends back up the wire.
-LeaderboardPrivacyModel encodeReferralLeaderboardPrivacy(
+ReferralModelLeaderboardPrivacy encodeReferralLeaderboardPrivacy(
   ReferralLeaderboardPrivacy privacy,
 ) => switch (privacy) {
   .opted => .OPTED,

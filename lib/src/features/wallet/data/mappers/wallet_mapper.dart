@@ -33,42 +33,44 @@ class WalletMapper extends $WalletMapper {
 }
 
 const _walletConverters = [
-  TypeConverter<WalletNetworkModel, WalletNetwork>(decodeWalletNetwork),
-  TypeConverter<WalletTokenModel, WalletToken>(decodeWalletToken),
-  TypeConverter<WalletTxTypeModel, WalletTxType>(decodeWalletTxType),
-  TypeConverter<WalletDepositStatusModel, WalletDepositStatus>(
+  TypeConverter<WalletModelNetwork, WalletNetwork>(decodeWalletNetwork),
+  TypeConverter<WalletModelToken, WalletToken>(decodeWalletToken),
+  TypeConverter<WalletTransactionModelType, WalletTxType>(decodeWalletTxType),
+  TypeConverter<WalletDepositModelStatus, WalletDepositStatus>(
     decodeWalletDepositStatus,
   ),
-  TypeConverter<WalletWithdrawalStatusModel, WalletWithdrawalStatus>(
+  TypeConverter<WalletWithdrawalModelStatus, WalletWithdrawalStatus>(
     decodeWalletWithdrawalStatus,
   ),
 ];
 
-WalletNetwork decodeWalletNetwork(WalletNetworkModel wire) => switch (wire) {
+WalletNetwork decodeWalletNetwork(WalletModelNetwork wire) => switch (wire) {
   .ETH => .eth,
   .TRX => .trx,
 };
 
-WalletToken decodeWalletToken(WalletTokenModel wire) => switch (wire) {
+WalletToken decodeWalletToken(WalletModelToken wire) => switch (wire) {
   .USDT => .usdt,
   .USDC => .usdc,
 };
 
-WalletTxType decodeWalletTxType(WalletTxTypeModel wire) => switch (wire) {
-  .CRYPTO_DEPOSIT => .cryptoDeposit,
-  .CRYPTO_WITHDRAWAL => .cryptoWithdrawal,
-  .FIAT_DEPOSIT => .fiatDeposit,
-  .FIAT_WITHDRAWAL => .fiatWithdrawal,
-  .GAME_RESERVE => .gameReserve,
-  .GAME_RESERVE_RELEASE => .gameReserveRelease,
-  .GAME_WIN => .gameWin,
-  .GAME_LOSS => .gameLoss,
-  .COMMISSION => .commission,
-  .REFERRAL_BONUS => .referralBonus,
-  .ADJUSTMENT => .adjustment,
-};
+WalletTxType decodeWalletTxType(WalletTransactionModelType wire) =>
+    switch (wire) {
+      .CRYPTO_DEPOSIT => .cryptoDeposit,
+      .CRYPTO_WITHDRAWAL => .cryptoWithdrawal,
+      .FIAT_DEPOSIT => .fiatDeposit,
+      .FIAT_WITHDRAWAL => .fiatWithdrawal,
+      .GAME_RESERVE => .gameReserve,
+      .GAME_RESERVE_RELEASE => .gameReserveRelease,
+      .GAME_WIN => .gameWin,
+      .GAME_LOSS => .gameLoss,
+      .COMMISSION => .commission,
+      .REFERRAL_BONUS => .referralBonus,
+      .ADJUSTMENT => .adjustment,
+      .UNKNOWN => .unknown,
+    };
 
-WalletDepositStatus decodeWalletDepositStatus(WalletDepositStatusModel wire) =>
+WalletDepositStatus decodeWalletDepositStatus(WalletDepositModelStatus wire) =>
     switch (wire) {
       .DETECTED => .detected,
       .CONFIRMED => .confirmed,
@@ -79,7 +81,7 @@ WalletDepositStatus decodeWalletDepositStatus(WalletDepositStatusModel wire) =>
     };
 
 WalletWithdrawalStatus decodeWalletWithdrawalStatus(
-  WalletWithdrawalStatusModel wire,
+  WalletWithdrawalModelStatus wire,
 ) => switch (wire) {
   .REQUESTED => .requested,
   .APPROVED => .approved,
@@ -91,13 +93,13 @@ WalletWithdrawalStatus decodeWalletWithdrawalStatus(
 
 /// Reverse of [decodeWalletNetwork] — used for the deposit-address query and the
 /// withdraw request body.
-WalletNetworkModel encodeWalletNetwork(WalletNetwork network) =>
+WalletModelNetwork encodeWalletNetwork(WalletNetwork network) =>
     switch (network) {
       .eth => .ETH,
       .trx => .TRX,
     };
 
-WalletTokenModel encodeWalletToken(WalletToken token) => switch (token) {
+WalletModelToken encodeWalletToken(WalletToken token) => switch (token) {
   .usdt => .USDT,
   .usdc => .USDC,
 };

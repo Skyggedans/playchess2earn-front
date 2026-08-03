@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
+import 'package:playchess2earn/src/features/puzzles/integration/pages.dart';
 import 'package:playchess2earn/src/features/watch/integration/pages.dart';
 
 part 'routes.g.dart';
@@ -55,6 +56,11 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<WatchRoute>(path: '/watch'),
     // Literal `/players` before the catch-all `/:id` so it wins the match.
     TypedGoRoute<PlayersRoute>(path: '/players'),
+    // Literal `/puzzles` before the catch-all `/:id` so it wins the match.
+    // `/puzzles/:sessionId` is two segments and could sit anywhere, but is kept
+    // adjacent so the pair reads together.
+    TypedGoRoute<PuzzlesRoute>(path: '/puzzles'),
+    TypedGoRoute<PuzzleSessionRoute>(path: '/puzzles/:sessionId'),
     // Literal `/settings` before the catch-all `/:id` so it wins the match.
     // `/settings/:section` selects a section (bare `/settings` shows Profile).
     TypedGoRoute<SettingsRoute>(path: '/settings'),
@@ -179,6 +185,35 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const OnboardingPage();
+  }
+}
+
+class PuzzlesRoute extends GoRouteData with $PuzzlesRoute {
+  const PuzzlesRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const PuzzlesPage();
+  }
+}
+
+/// One solving session. The id is the server's — the page reads the whole
+/// session back from it, so a refresh or a shared link resumes rather than
+/// restarts.
+class PuzzleSessionRoute extends GoRouteData with $PuzzleSessionRoute {
+  const PuzzleSessionRoute(this.sessionId);
+
+  final String sessionId;
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return PuzzleSessionPage(sessionId: sessionId);
   }
 }
 

@@ -15,6 +15,7 @@ const _reservedTopLevel = {
   'welcome',
   'watch',
   'players',
+  'puzzles',
   'signin',
   'signup',
   'forgot-password',
@@ -62,6 +63,18 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
       description:
           'Spectate live money games on $_siteName board-first: real-stakes '
           'matches, ratings, clocks and prize pools, updated move by move.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/puzzles') {
+    return SeoMeta(
+      title: 'Chess puzzles for money — $_siteName',
+      description:
+          'Solve tactics with real stakes on $_siteName: a free daily puzzle, '
+          'head-to-head duels, timed races and puzzle tournaments, with every '
+          'move checked server-side.',
       canonicalUrl: canonical,
       ogImageUrl: _defaultOgImage,
     );

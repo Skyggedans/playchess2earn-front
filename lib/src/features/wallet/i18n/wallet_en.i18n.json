@@ -105,6 +105,7 @@
     "fiatDeposit": "Card deposit",
     "fiatWithdrawal": "Card withdrawal",
     "referralBonus": "Referral bonus",
-    "adjustment": "Adjustment"
+    "adjustment": "Adjustment",
+    "unknown": "Other"
   }
 }

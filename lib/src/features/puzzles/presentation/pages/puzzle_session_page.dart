@@ -1,0 +1,278 @@
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/puzzles/application/puzzle_session_controller.dart';
+import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_board.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_result_card.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_foot.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_head.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_countdown_veil.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_matching_card.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/duel_rail.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/rush_rail.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/standings_rail.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
+
+/// The solving screen for one session.
+class PuzzleSessionPage extends ConsumerWidget {
+  const PuzzleSessionPage({super.key, required this._sessionId});
+
+  final String _sessionId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(puzzleSessionControllerProvider(_sessionId));
+
+    return ColoredBox(
+      color: Palette.navy1,
+      child: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppLayout.contentMaxWidth,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppLayout.contentSidePadding,
+                24,
+                AppLayout.contentSidePadding,
+                AppLayout.contentBottomPadding,
+              ),
+              child: state.when(
+                loading: () => const _SolveLoading(),
+                error: (_, _) => const _SolveError(),
+                data: (data) => _SolveBody(state: data, sessionId: _sessionId),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SolveBody extends ConsumerWidget {
+  const _SolveBody({required this.state, required this.sessionId});
+
+  final PuzzleSolveState state;
+  final String sessionId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(
+      puzzleSessionControllerProvider(sessionId).notifier,
+    );
+
+    final session = state.session;
+    final serve = state.current;
+
+    void backToLobby() {
+      // Re-read the hub so the streak and stats reflect what just happened.
+      ref.invalidate(puzzleHubProvider);
+      const PuzzlesRoute().go(context);
+    }
+
+    /// Restarts the same mode at the same stake.
+    ///
+    /// A staked replay re-checks the balance first: the session that just ended
+    /// may well have consumed it, and the honest answer is the add-funds route
+    /// rather than a rejected request.
+    Future<void> playAgain() async {
+      final balance =
+          ref.read(walletBalanceProvider).asData?.value.availableUsd ?? 0;
+
+      if (session.mode.isPaid && balance < session.stake) {
+        ref.invalidate(puzzleHubProvider);
+        const AddFundsRoute().push<void>(context);
+
+        return;
+      }
+
+      try {
+        final next = session.mode.isPaid
+            ? await ref
+                  .read(startPuzzleSessionUseCaseProvider)
+                  .call(mode: session.mode, stake: session.stake)
+            : await ref.read(startFreePuzzleUseCaseProvider).call();
+
+        if (context.mounted) {
+          ref.invalidate(puzzleHubProvider);
+          ref.invalidate(walletBalanceProvider);
+          PuzzleSessionRoute(next.id).go(context);
+        }
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.t.puzzles.errors.noPuzzles)),
+          );
+        }
+      }
+    }
+
+    if (session.status.isOver ||
+        session.status == PuzzleSessionStatus.canceled) {
+      return PuzzleResultCard(
+        session: session,
+        onBackToLobby: backToLobby,
+        onPlayAgain: playAgain,
+      );
+    }
+
+    // Waiting for a field. The stake is already escrowed against this session,
+    // so leaving is a real cancel that refunds — not just closing a dialog.
+    if (session.status == PuzzleSessionStatus.matching) {
+      return PuzzleMatchingCard(
+        session: session,
+        onLeave: () async {
+          await controller.leave();
+
+          if (context.mounted) backToLobby();
+        },
+      );
+    }
+
+    if (serve == null) {
+      return PuzzleResultCard(
+        session: session,
+        onBackToLobby: backToLobby,
+        onPlayAgain: playAgain,
+      );
+    }
+
+    Future<void> cashOut() async {
+      try {
+        await ref.read(cashOutPuzzleSessionUseCaseProvider).call(session.id);
+
+        if (context.mounted) {
+          // The payout has landed, so the app bar's balance pill is stale.
+          ref.invalidate(walletBalanceProvider);
+          ref.invalidate(puzzleSessionControllerProvider(sessionId));
+        }
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.t.puzzles.rails.rush.cashOutFailed)),
+          );
+        }
+      }
+    }
+
+    final board = Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        PuzzleSolveHead(
+          session: session,
+          onLeave: () async {
+            await controller.leave();
+
+            if (context.mounted) backToLobby();
+          },
+        ),
+        const SizedBox(height: 16),
+        // A wrong move shakes the board, which is the feedback the mockup gives
+        // — but it happens only once the server has said so.
+        ShakeableDialog(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: PuzzleBoard(
+                    fen: serve.fen,
+                    hintSquare: state.hintSquare,
+                    // Locked through the countdown too: the server refuses an
+                    // early move, so offering one would only invite a 425.
+                    isLocked: state.isSubmitting || session.isCountingDown,
+                    onMove: controller.submitMove,
+                  ),
+                ),
+                if (session.isCountingDown)
+                  Positioned.fill(child: PuzzleCountdownVeil(session: session)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        PuzzleSolveFoot(
+          serve: serve,
+          isWrong: state.isWrong,
+          isSolved: state.isSolved,
+          hintSquare: state.hintSquare,
+          canHint: state.hintSquare == null && !state.isSubmitting,
+          onHint: controller.requestHint,
+        ),
+      ],
+    );
+
+    final rail = switch (session.mode) {
+      PuzzleMode.rush => RushRail(
+        session: session,
+        isBusy: state.isSubmitting,
+        onCashOut: cashOut,
+      ),
+      PuzzleMode.duel => DuelRail(session: session),
+      PuzzleMode.race ||
+      PuzzleMode.tournament => StandingsRail(session: session),
+      _ => null,
+    };
+
+    if (rail == null) {
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: board,
+        ),
+      );
+    }
+
+    return Adaptive(
+      compact: (_) => Column(
+        crossAxisAlignment: .stretch,
+        children: [board, const SizedBox(height: 20), rail],
+      ),
+      large: (_) => Row(
+        crossAxisAlignment: .start,
+        children: [
+          Expanded(child: board),
+          const SizedBox(width: 22),
+          SizedBox(width: 320, child: rail),
+        ],
+      ),
+    );
+  }
+}
+
+class _SolveLoading extends StatelessWidget {
+  const _SolveLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 120),
+      child: Center(child: CircularProgressIndicator()),
+    );
+  }
+}
+
+class _SolveError extends StatelessWidget {
+  const _SolveError();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 120),
+      child: Center(
+        child: Text(
+          context.t.puzzles.errors.sessionGone,
+          style: AppText.bodyDim,
+        ),
+      ),
+    );
+  }
+}

@@ -6,7 +6,7 @@ part 'tribunal.freezed.dart';
 part 'tribunal.g.dart';
 
 /// Case category — mirrors the backend `TribunalCaseType`.
-enum TribunalCaseTypeModel {
+enum TribunalCaseModelType {
   CHAT_ABUSE,
   SANDBAGGING,
   WIN_TRADING,
@@ -15,10 +15,10 @@ enum TribunalCaseTypeModel {
 }
 
 /// The panel's decision — mirrors the backend `Verdict`.
-enum VerdictModel { GUILTY, NOT_GUILTY }
+enum TribunalResolvedCaseModelVerdict { GUILTY, NOT_GUILTY }
 
 /// A reviewer's sealed vote — mirrors the backend `VoteChoice`.
-enum VoteChoiceModel { GUILTY, NOT_GUILTY, ABSTAIN }
+enum TribunalModelVoteChoice { GUILTY, NOT_GUILTY, ABSTAIN }
 
 /// Wire model for an open case — mirrors the backend `TribunalCaseDto`.
 /// `closesAt` is epoch ms; the accused is masked; only sealed-vote counts.
@@ -26,7 +26,7 @@ enum VoteChoiceModel { GUILTY, NOT_GUILTY, ABSTAIN }
 abstract class TribunalCaseModel with _$TribunalCaseModel {
   const factory TribunalCaseModel({
     required int id,
-    required TribunalCaseTypeModel type,
+    required TribunalCaseModelType type,
     required String title,
     double? stake,
     required String accusedMasked,
@@ -48,7 +48,7 @@ abstract class TribunalPanelistModel with _$TribunalPanelistModel {
   const factory TribunalPanelistModel({
     required String nickname,
     int? accuracyPct,
-    required VoteChoiceModel vote,
+    required TribunalModelVoteChoice vote,
     required String rationale,
   }) = _TribunalPanelistModel;
 
@@ -61,11 +61,11 @@ abstract class TribunalPanelistModel with _$TribunalPanelistModel {
 abstract class TribunalResolvedCaseModel with _$TribunalResolvedCaseModel {
   const factory TribunalResolvedCaseModel({
     required int id,
-    required TribunalCaseTypeModel type,
+    required TribunalCaseModelType type,
     required String title,
     required String accused,
     required int resolvedAt,
-    required VerdictModel verdict,
+    required TribunalResolvedCaseModelVerdict verdict,
     required String penaltySummary,
     String? evidence,
     String? gameId,
@@ -114,7 +114,7 @@ abstract class TribunalModeratorStatusModel
 @Freezed(copyWith: false, equal: false)
 abstract class CastVoteRequestModel with _$CastVoteRequestModel {
   const factory CastVoteRequestModel({
-    required VoteChoiceModel choice,
+    required TribunalModelVoteChoice choice,
     required String rationale,
   }) = _CastVoteRequestModel;
 

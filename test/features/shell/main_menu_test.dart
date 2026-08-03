@@ -18,6 +18,10 @@ GoRouter _buildRouter() => GoRouter(
       path: '/watch',
       builder: (_, _) => const Scaffold(body: Text('watch-hub')),
     ),
+    GoRoute(
+      path: '/puzzles',
+      builder: (_, _) => const Scaffold(body: Text('puzzles-hub')),
+    ),
   ],
 );
 
@@ -50,5 +54,17 @@ void main() {
 
     expect(find.text('watch-hub'), findsOneWidget);
     expect(router.routerDelegate.currentConfiguration.uri.path, '/watch');
+  });
+
+  testWidgets('the Puzzles menu link opens the puzzles hub', (tester) async {
+    final router = _buildRouter();
+
+    await _pump(tester, router);
+
+    await tester.tap(find.text('Puzzles'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('puzzles-hub'), findsOneWidget);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/puzzles');
   });
 }

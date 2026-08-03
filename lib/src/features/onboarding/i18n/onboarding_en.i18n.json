@@ -12,10 +12,26 @@
     "title": "How strong is your game?",
     "subtitle": "This sets your starting rating. It calibrates quickly — after a few games it reflects you, not this guess.",
     "levels": {
-      "newcomer": { "name": "Newcomer", "band": "new to chess", "desc": "Learning how the pieces move, or close to it." },
-      "casual": { "name": "Casual", "band": "< 1200 online", "desc": "You play sometimes — with friends or on apps." },
-      "club": { "name": "Club player", "band": "1200–1900 online", "desc": "You study openings and play regularly." },
-      "titled": { "name": "Titled / expert", "band": "1900+ or titled", "desc": "Tournament experience, FIDE or national rating." }
+      "newcomer": {
+        "name": "Newcomer",
+        "band": "new to chess",
+        "desc": "Learning how the pieces move, or close to it."
+      },
+      "casual": {
+        "name": "Casual",
+        "band": "< 1200 online",
+        "desc": "You play sometimes — with friends or on apps."
+      },
+      "club": {
+        "name": "Club player",
+        "band": "1200–1900 online",
+        "desc": "You study openings and play regularly."
+      },
+      "titled": {
+        "name": "Titled / expert",
+        "band": "1900+ or titled",
+        "desc": "Tournament experience, FIDE or national rating."
+      }
     },
     "startAt": "Start at ~{rating}",
     "importTitle": "Already rated elsewhere?",
@@ -73,7 +89,6 @@
     "depositTitle": "Make a deposit",
     "depositDesc": "Stake from $1 · withdraw instantly, any time.",
     "note": "You can do all of these later — nothing here is a one-time offer.",
-    "explore": "I'll explore on my own →",
-    "puzzleComingSoon": "Puzzles are coming soon."
+    "explore": "I'll explore on my own →"
   }
 }

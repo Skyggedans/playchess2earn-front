@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+
+/// The payout screen. A free session has no payout box at all — there is no
+/// money to report, and showing a zero would read as a loss.
+class PuzzleResultCard extends StatelessWidget {
+  const PuzzleResultCard({
+    super.key,
+    required this._session,
+    required this._onBackToLobby,
+    required this._onPlayAgain,
+  });
+
+  final PuzzleSession _session;
+  final VoidCallback _onBackToLobby;
+  final VoidCallback _onPlayAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.puzzles.result;
+    final you = _session.you;
+    final isPaid = _session.stake > 0;
+    final isWin = you?.outcome.isPaying ?? false;
+    final net = (you?.payout ?? 0) - (isPaid ? _session.stake : 0);
+    final accent = isWin ? Palette.green : Palette.red;
+
+    return SurfaceCard(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .center,
+        children: [
+          Icon(
+            isWin ? Icons.emoji_events_outlined : Icons.shield_moon_outlined,
+            size: 52,
+            color: accent,
+          ),
+          const SizedBox(height: 14),
+          Text(
+            isPaid
+                ? (isWin ? t.win : t.loss)
+                : (isWin ? t.freeWin : t.freeLoss),
+            style: AppText.display.copyWith(fontSize: 30),
+            textAlign: .center,
+          ),
+          if (isPaid) ...[
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+              decoration: BoxDecoration(
+                color: Palette.navy1,
+                borderRadius: AppRadii.brLg,
+                border: Border.all(color: Palette.line),
+              ),
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  Text(
+                    net < 0 ? '−' : '+',
+                    style: AppText.display.copyWith(
+                      fontSize: 32,
+                      color: accent,
+                    ),
+                  ),
+                  CoinAmount(
+                    amount: puzzleAmount(net),
+                    size: 24,
+                    color: accent,
+                    style: AppText.display.copyWith(
+                      fontSize: 32,
+                      color: accent,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 28,
+            runSpacing: 12,
+            alignment: .center,
+            children: [
+              if (you?.place != null)
+                _ResultStat(label: t.placed, value: '${you!.place}'),
+              _ResultStat(label: t.solved, value: '${you?.solved ?? 0}'),
+              _ResultStat(label: t.points, value: '${you?.score ?? 0}'),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisSize: .min,
+            children: [
+              GhostButton(
+                onPressed: _onBackToLobby,
+                child: Text(t.backToLobby),
+              ),
+              const SizedBox(width: 12),
+              GoldButton(onPressed: _onPlayAgain, child: Text(t.playAgain)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ResultStat extends StatelessWidget {
+  const _ResultStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: .min,
+      children: [
+        Text(value, style: AppText.display.copyWith(fontSize: 26)),
+        const SizedBox(height: 2),
+        Text(label, style: AppText.caption),
+      ],
+    );
+  }
+}

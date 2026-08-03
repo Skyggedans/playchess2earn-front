@@ -6,13 +6,13 @@ part 'referral.freezed.dart';
 part 'referral.g.dart';
 
 /// Mirrors the backend `ReferralStatus`.
-enum ReferralStatusModel { JOINED, ACTIVE }
+enum ReferralInviteModelStatus { JOINED, ACTIVE }
 
 /// Mirrors the backend `ReferralAccrualState`.
-enum ReferralAccrualStateModel { PAID, CLEARING }
+enum ReferralHistoryEntryModelState { PAID, CLEARING }
 
 /// Mirrors the backend `LeaderboardPrivacy`.
-enum LeaderboardPrivacyModel { OPTED, ANON, HIDDEN }
+enum ReferralModelLeaderboardPrivacy { OPTED, ANON, HIDDEN }
 
 /// Wire model for `GET /user/@me/referrals` — mirrors the backend
 /// `ReferralSummaryDto`.
@@ -29,7 +29,7 @@ abstract class ReferralSummaryModel with _$ReferralSummaryModel {
     required double available,
     required double clearing,
     required double earnedTotal,
-    required LeaderboardPrivacyModel leaderboardPrivacy,
+    required ReferralModelLeaderboardPrivacy leaderboardPrivacy,
   }) = _ReferralSummaryModel;
 
   factory ReferralSummaryModel.fromJson(Map<String, dynamic> json) =>
@@ -42,7 +42,7 @@ abstract class ReferralInviteModel with _$ReferralInviteModel {
   const factory ReferralInviteModel({
     required String nickname,
     required int joinedAt,
-    required ReferralStatusModel status,
+    required ReferralInviteModelStatus status,
     double? reward,
   }) = _ReferralInviteModel;
 
@@ -56,7 +56,7 @@ abstract class ReferralHistoryEntryModel with _$ReferralHistoryEntryModel {
   const factory ReferralHistoryEntryModel({
     required String nickname,
     required double amount,
-    required ReferralAccrualStateModel state,
+    required ReferralHistoryEntryModelState state,
     required int at,
   }) = _ReferralHistoryEntryModel;
 
@@ -84,7 +84,7 @@ abstract class ReferralLeaderboardEntryModel
 abstract class ReferralLeaderboardModel with _$ReferralLeaderboardModel {
   const factory ReferralLeaderboardModel({
     required List<ReferralLeaderboardEntryModel> entries,
-    required LeaderboardPrivacyModel privacy,
+    required ReferralModelLeaderboardPrivacy privacy,
     ReferralLeaderboardEntryModel? me,
   }) = _ReferralLeaderboardModel;
 
@@ -118,7 +118,7 @@ abstract class ReferralClaimModel with _$ReferralClaimModel {
 @Freezed(copyWith: false, equal: false)
 abstract class ReferralPrivacyModel with _$ReferralPrivacyModel {
   const factory ReferralPrivacyModel({
-    required LeaderboardPrivacyModel leaderboardPrivacy,
+    required ReferralModelLeaderboardPrivacy leaderboardPrivacy,
   }) = _ReferralPrivacyModel;
 
   factory ReferralPrivacyModel.fromJson(Map<String, dynamic> json) =>
