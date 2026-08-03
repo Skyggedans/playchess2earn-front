@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pair
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_hero_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_join_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eligibility_panel.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_cta.dart';
 
@@ -79,12 +80,20 @@ class TournamentPage extends HookConsumerWidget {
                   viewerId: viewer?.id,
                   viewerNickname: viewer?.nickname,
                   isBusy: isBusy.value,
-                  onJoin: () => run(
-                    () => ref
+                  onJoin: () => run(() async {
+                    // The fee is confirmed before it is escrowed; a free
+                    // tournament skips the dialog rather than asking nothing.
+                    final isConfirmed = await showTournamentJoinDialog(
+                      context,
+                      tournament: tournament,
+                    );
+
+                    if (!isConfirmed) return;
+
+                    await ref
                         .read(joinTournamentUseCaseProvider)
-                        .call(tournamentId: tournamentId, inviteToken: invite),
-                    t.errors.join,
-                  ),
+                        .call(tournamentId: tournamentId, inviteToken: invite);
+                  }, t.errors.join),
                   onLeave: () => run(
                     () => ref
                         .read(leaveTournamentUseCaseProvider)

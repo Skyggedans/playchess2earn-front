@@ -343,5 +343,21 @@
     "toReachPrizes": "To reach the prizes",
     "pointsShort": "{points} pts",
     "outOf": "of {field}"
+  },
+  "join": {
+    "title": "Join this tournament",
+    "entry": "Entry fee",
+    "pool": "Prize pool so far",
+    "balance": "Your balance",
+    "escrowNote": "The entry fee is held in escrow until the tournament settles. Leaving before it starts returns it.",
+    "cancel": "Cancel",
+    "confirm": "Join for",
+    "topUp": "Top up to join"
+  },
+  "pool": {
+    "title": "Prize pool",
+    "growsWithEntries": "Grows with every entry",
+    "entries": "{taken} / {cap} entries × {fee}",
+    "full": "Full pool: {amount}"
   }
 }

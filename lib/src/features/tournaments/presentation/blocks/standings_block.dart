@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/tournaments/application/tournaments_
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/my_rank_strip.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/pool_meter.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/standings_row.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
@@ -67,6 +68,10 @@ class StandingsBlock extends ConsumerWidget {
           if (_tournament.prize.places.isNotEmpty) ...[
             const SizedBox(height: 14),
             _PrizeZoneStrip(prize: _tournament.prize),
+          ],
+          if (_tournament.prize.model == .paidEntry) ...[
+            const SizedBox(height: 12),
+            PoolMeter(tournament: _tournament),
           ],
           if (_tournament.me != null) ...[
             const SizedBox(height: 14),
