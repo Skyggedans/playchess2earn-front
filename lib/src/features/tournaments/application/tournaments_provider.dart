@@ -1,0 +1,163 @@
+import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/tournaments/data/api/tournaments_api.dart';
+import 'package:playchess2earn/src/features/tournaments/data/repositories/tournaments_repository_impl.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournaments_repository.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/cancel_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_calendar_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_eligibility_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_schedule_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_standings_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/join_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/leave_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/pause_tournament_entry_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/resolve_tournament_code_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/resume_tournament_entry_use_case.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'tournaments_provider.g.dart';
+
+/// Anything that changes a registration or spends money carries the JWT.
+@riverpod
+TournamentsRepository tournamentsRepository(Ref ref) =>
+    TournamentsRepositoryImpl(
+      api: TournamentsApi(
+        ref.read(authorizedDioProvider),
+        baseUrl: AppConfig.baseurl,
+      ),
+    );
+
+/// The reads are public, so the lobby renders for a guest and a shared
+/// tournament link lands for one. The plain dio sends no token and the
+/// endpoints permit that; the viewer-specific fields simply come back empty.
+@riverpod
+TournamentsRepository publicTournamentsRepository(Ref ref) =>
+    TournamentsRepositoryImpl(
+      api: TournamentsApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+    );
+
+/// Reads go through the authorized repository when there is a session, so the
+/// "I joined" crown and the viewer's own standings row come back filled in;
+/// otherwise through the plain one, which never triggers a token refresh for a
+/// guest browsing the lobby.
+@riverpod
+TournamentsRepository readableTournamentsRepository(Ref ref) {
+  final hasSession = ref.watch(sessionAccessTokenProvider) != null;
+
+  return hasSession
+      ? ref.watch(tournamentsRepositoryProvider)
+      : ref.watch(publicTournamentsRepositoryProvider);
+}
+
+@riverpod
+GetTournamentScheduleUseCase getTournamentScheduleUseCase(Ref ref) =>
+    GetTournamentScheduleUseCase(
+      repository: ref.watch(readableTournamentsRepositoryProvider),
+    );
+
+@riverpod
+GetTournamentCalendarUseCase getTournamentCalendarUseCase(Ref ref) =>
+    GetTournamentCalendarUseCase(
+      repository: ref.watch(readableTournamentsRepositoryProvider),
+    );
+
+@riverpod
+GetTournamentUseCase getTournamentUseCase(Ref ref) => GetTournamentUseCase(
+  repository: ref.watch(readableTournamentsRepositoryProvider),
+);
+
+@riverpod
+GetTournamentStandingsUseCase getTournamentStandingsUseCase(Ref ref) =>
+    GetTournamentStandingsUseCase(
+      repository: ref.watch(readableTournamentsRepositoryProvider),
+    );
+
+@riverpod
+GetTournamentEligibilityUseCase getTournamentEligibilityUseCase(Ref ref) =>
+    GetTournamentEligibilityUseCase(
+      repository: ref.read(tournamentsRepositoryProvider),
+    );
+
+@riverpod
+ResolveTournamentCodeUseCase resolveTournamentCodeUseCase(Ref ref) =>
+    ResolveTournamentCodeUseCase(
+      repository: ref.read(publicTournamentsRepositoryProvider),
+    );
+
+@riverpod
+CreateTournamentUseCase createTournamentUseCase(Ref ref) =>
+    CreateTournamentUseCase(
+      repository: ref.read(tournamentsRepositoryProvider),
+    );
+
+@riverpod
+JoinTournamentUseCase joinTournamentUseCase(Ref ref) =>
+    JoinTournamentUseCase(repository: ref.read(tournamentsRepositoryProvider));
+
+@riverpod
+LeaveTournamentUseCase leaveTournamentUseCase(Ref ref) =>
+    LeaveTournamentUseCase(repository: ref.read(tournamentsRepositoryProvider));
+
+@riverpod
+PauseTournamentEntryUseCase pauseTournamentEntryUseCase(Ref ref) =>
+    PauseTournamentEntryUseCase(
+      repository: ref.read(tournamentsRepositoryProvider),
+    );
+
+@riverpod
+ResumeTournamentEntryUseCase resumeTournamentEntryUseCase(Ref ref) =>
+    ResumeTournamentEntryUseCase(
+      repository: ref.read(tournamentsRepositoryProvider),
+    );
+
+@riverpod
+CancelTournamentUseCase cancelTournamentUseCase(Ref ref) =>
+    CancelTournamentUseCase(
+      repository: ref.read(tournamentsRepositoryProvider),
+    );
+
+/// One page of the schedule for a fully-resolved filter.
+///
+/// Keyed on the filter, so switching Day → Week or toggling a dropdown is a new
+/// provider rather than a mutation — the previous window stays cached while the
+/// next one loads, which is what stops the list flashing empty on every tap.
+@riverpod
+Future<TournamentPage> tournamentSchedule(
+  Ref ref,
+  TournamentScheduleFilter filter,
+) => ref.watch(getTournamentScheduleUseCaseProvider).call(filter);
+
+@riverpod
+Future<List<TournamentDay>> tournamentCalendar(
+  Ref ref,
+  DateTime from,
+  DateTime to,
+) => ref.watch(getTournamentCalendarUseCaseProvider).call(from: from, to: to);
+
+@riverpod
+Future<Tournament> tournament(Ref ref, String tournamentId) =>
+    ref.watch(getTournamentUseCaseProvider).call(tournamentId);
+
+@riverpod
+Future<TournamentStandingsPage> tournamentStandings(
+  Ref ref,
+  String tournamentId,
+  int page,
+) => ref
+    .watch(getTournamentStandingsUseCaseProvider)
+    .call(tournamentId: tournamentId, page: page);
+
+/// The "Who can play" verdict.
+///
+/// Only meaningful for a signed-in viewer — a guest is asked to sign in before
+/// the question of eligibility arises at all.
+@riverpod
+Future<TournamentEligibility> tournamentEligibility(
+  Ref ref,
+  String tournamentId,
+) => ref.read(getTournamentEligibilityUseCaseProvider).call(tournamentId);

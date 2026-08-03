@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+
+/// The panel a schedule row expands into: what it pays, what it takes to
+/// enter, and the way through to the tournament itself.
+class TournamentRowDetail extends StatelessWidget {
+  const TournamentRowDetail({
+    super.key,
+    required this._card,
+    required this._onOpen,
+  });
+
+  final TournamentCard _card;
+  final VoidCallback _onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments;
+
+    return Container(
+      margin: const EdgeInsets.only(left: 3, top: 2, bottom: 6),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: const BoxDecoration(
+        color: Palette.navy2,
+        borderRadius: AppRadii.brMd,
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          if (_card.isSponsored) ...[
+            _SponsorStrip(name: _card.sponsorName!),
+            const SizedBox(height: 12),
+          ],
+          Wrap(
+            spacing: 32,
+            runSpacing: 14,
+            crossAxisAlignment: .start,
+            children: [
+              _DetailColumn(
+                title: t.detail.prizes,
+                child: _card.prizes.isEmpty
+                    ? Text(t.prizeModel.freeNote, style: AppText.bodyDim)
+                    : _Podium(prizes: _card.prizes),
+              ),
+              _DetailColumn(
+                title: t.detail.formatAndEntry,
+                child: _EntryChips(card: _card),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              if (_card.isJoined)
+                Text(
+                  t.row.youAreIn,
+                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
+                )
+              else
+                GoldButton(
+                  onPressed: _onOpen,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 9,
+                  ),
+                  child: Text(t.row.join),
+                ),
+              const SizedBox(width: 10),
+              GhostButton(
+                onPressed: _onOpen,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 9,
+                ),
+                child: Text(t.openPage),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SponsorStrip extends StatelessWidget {
+  const _SponsorStrip({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Pill(child: Text(context.t.tournaments.row.sponsored)),
+        const SizedBox(width: 10),
+        Text(name.toUpperCase(), style: AppText.captionStrong),
+      ],
+    );
+  }
+}
+
+class _DetailColumn extends StatelessWidget {
+  const _DetailColumn({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 460),
+      child: Column(
+        crossAxisAlignment: .start,
+        mainAxisSize: .min,
+        children: [
+          Text(title.toUpperCase(), style: AppText.captionFaint),
+          const SizedBox(height: 8),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _Podium extends StatelessWidget {
+  const _Podium({required this.prizes});
+
+  final List<double> prizes;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 14,
+      runSpacing: 8,
+      children: prizes.indexed
+          .map(
+            (entry) => Row(
+              mainAxisSize: .min,
+              children: [
+                Text(
+                  formatPlace(context, entry.$1 + 1),
+                  style: AppText.captionFaint,
+                ),
+                const SizedBox(width: 6),
+                CoinAmount(amount: formatMoney(entry.$2), size: 12),
+              ],
+            ),
+          )
+          .toList(),
+    );
+  }
+}
+
+class _EntryChips extends StatelessWidget {
+  const _EntryChips({required this.card});
+
+  final TournamentCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.detail;
+
+    final chips = <String>[
+      '${formatTimeControl(card.timeBaseMs, card.timeIncrementMs)} · '
+          '${card.speed.label(context)}',
+      card.variant.label(context),
+      formatDuration(Duration(minutes: card.durationMins)),
+      t.players(taken: card.playerCount, cap: card.maxPlayers),
+      ?formatRatingWindow(context, card.ratingMin, card.ratingMax),
+      if (card.minReputation > 0) t.reputation(min: card.minReputation),
+      if (card.recordingMode == .full) t.recRequired,
+      if (card.recordingMode == .optional) t.recOptional,
+    ];
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: chips
+          .map(
+            (label) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: Palette.navy3,
+                borderRadius: AppRadii.brSm,
+                border: Border.all(color: Palette.line),
+              ),
+              child: Text(label, style: AppText.caption),
+            ),
+          )
+          .toList(),
+    );
+  }
+}

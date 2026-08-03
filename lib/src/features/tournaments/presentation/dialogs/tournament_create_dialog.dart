@@ -1,0 +1,298 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_steps.dart';
+
+/// Opens the five-step create wizard.
+Future<void> showTournamentCreateDialog(BuildContext context) => showDialog(
+  context: context,
+  barrierColor: Palette.overlayScrim,
+  builder: (_) => const TournamentCreateDialog(),
+);
+
+/// Format → prizes → sponsorship → rules → review, then the created event.
+///
+/// The steps are ordered by what the organizer must decide before they can
+/// decide the next thing: the field cannot be priced before the format is
+/// chosen, and nothing can be reviewed until it is.
+class TournamentCreateDialog extends HookConsumerWidget {
+  const TournamentCreateDialog({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final step = useState(TournamentWizardStep.format);
+    final isBusy = useState(false);
+    final created = useState<Tournament?>(null);
+    final draft = ref.watch(tournamentCreateControllerProvider);
+    final controller = ref.read(tournamentCreateControllerProvider.notifier);
+
+    Future<void> submit() async {
+      if (isBusy.value) return;
+
+      isBusy.value = true;
+
+      try {
+        final tournament = await ref
+            .read(createTournamentUseCaseProvider)
+            .call(draft);
+
+        created.value = tournament;
+        step.value = .done;
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.t.tournaments.errors.create)),
+          );
+        }
+      } finally {
+        isBusy.value = false;
+      }
+    }
+
+    return Dialog(
+      backgroundColor: Palette.navy1,
+      insetPadding: const EdgeInsets.all(24),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brXl),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 940, maxHeight: 720),
+        child: Row(
+          crossAxisAlignment: .stretch,
+          children: [
+            _Rail(current: step.value),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(26),
+                      child: step.value == .done
+                          ? WizardCreatedStep(
+                              tournament: created.value!,
+                              onOpen: () {
+                                Navigator.of(context).pop();
+                                TournamentRoute(created.value!.id).go(context);
+                              },
+                            )
+                          : _StepBody(step: step.value),
+                    ),
+                  ),
+                  if (step.value != .done)
+                    _Bar(
+                      step: step.value,
+                      draft: draft,
+                      isBusy: isBusy.value,
+                      canContinue: controller.canLeave(step.value),
+                      onBack: () => step.value = _previous(step.value),
+                      onCancel: () => Navigator.of(context).pop(),
+                      onNext: () => step.value = _next(step.value),
+                      onSubmit: submit,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static TournamentWizardStep _next(TournamentWizardStep step) =>
+      TournamentWizardStep.values[step.index + 1];
+
+  static TournamentWizardStep _previous(TournamentWizardStep step) =>
+      TournamentWizardStep.values[step.index - 1];
+}
+
+class _StepBody extends StatelessWidget {
+  const _StepBody({required this.step});
+
+  final TournamentWizardStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (step) {
+      .format => const WizardFormatStep(),
+      .prizes => const WizardPrizesStep(),
+      .sponsorship => const WizardSponsorStep(),
+      .rules => const WizardRulesStep(),
+      .review => const WizardReviewStep(),
+      .done => const SizedBox.shrink(),
+    };
+  }
+}
+
+class _Rail extends StatelessWidget {
+  const _Rail({required this.current});
+
+  final TournamentWizardStep current;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard;
+
+    final steps = <(TournamentWizardStep, String)>[
+      (.format, t.steps.format),
+      (.prizes, t.steps.prizes),
+      (.sponsorship, t.steps.sponsorship),
+      (.rules, t.steps.rules),
+      (.review, t.steps.review),
+    ];
+
+    return Container(
+      width: 240,
+      padding: const EdgeInsets.all(22),
+      decoration: const BoxDecoration(
+        color: Palette.navy2,
+        borderRadius: BorderRadius.horizontal(left: Radius.circular(20)),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Text(t.brandSub, style: AppText.h3),
+          const SizedBox(height: 22),
+          ...steps.indexed.map(
+            (entry) => _RailStep(
+              index: entry.$1,
+              label: entry.$2.$2,
+              isCurrent: entry.$2.$1 == current,
+              isDone: entry.$2.$1.index < current.index,
+            ),
+          ),
+          const Spacer(),
+          Text(t.foot, style: AppText.captionFaint),
+        ],
+      ),
+    );
+  }
+}
+
+class _RailStep extends StatelessWidget {
+  const _RailStep({
+    required this.index,
+    required this.label,
+    required this.isCurrent,
+    required this.isDone,
+  });
+
+  final int index;
+  final String label;
+  final bool isCurrent;
+  final bool isDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isCurrent
+        ? Palette.yellow
+        : isDone
+        ? Palette.green
+        : Palette.inkFaint;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            alignment: .center,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.16),
+              shape: .circle,
+            ),
+            child: isDone
+                ? Icon(Icons.check_rounded, size: 13, color: color)
+                : Text(
+                    '${index + 1}',
+                    style: AppText.badge.copyWith(color: color),
+                  ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            label,
+            style: AppText.captionStrong.copyWith(
+              color: isCurrent ? Palette.ink : Palette.inkDim,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({
+    required this.step,
+    required this.draft,
+    required this.isBusy,
+    required this.canContinue,
+    required this.onBack,
+    required this.onCancel,
+    required this.onNext,
+    required this.onSubmit,
+  });
+
+  final TournamentWizardStep step;
+  final TournamentDraft draft;
+  final bool isBusy;
+  final bool canContinue;
+  final VoidCallback onBack;
+  final VoidCallback onCancel;
+  final VoidCallback onNext;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard;
+    final isLast = step == .review;
+    final deposit = draft.deposit;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Palette.line)),
+      ),
+      child: Row(
+        children: [
+          GhostButton(
+            onPressed: step == .format ? onCancel : onBack,
+            child: Text(step == .format ? t.cancel : t.back),
+          ),
+          const Spacer(),
+          if (isLast && deposit > 0) ...[
+            Text(t.review.youWillDeposit, style: AppText.captionFaint),
+            const SizedBox(width: 8),
+            CoinAmount(amount: formatMoney(deposit), size: 13),
+            const SizedBox(width: 14),
+          ],
+          if (isLast && draft.prizeModel == .paidEntry) ...[
+            Text(t.review.noDeposit, style: AppText.captionFaint),
+            const SizedBox(width: 14),
+          ],
+          GoldButton(
+            onPressed: !canContinue || isBusy
+                ? null
+                : isLast
+                ? onSubmit
+                : onNext,
+            child: Text(
+              isLast
+                  ? deposit > 0
+                        ? t.review.createAndDeposit
+                        : t.review.createFree
+                  : t.continueLabel,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

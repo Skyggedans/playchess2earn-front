@@ -24,7 +24,7 @@ class FooterBlock extends StatelessWidget {
         links: [
           (label: l10n.home.footer.lobby, location: null),
           (label: l10n.home.footer.createGame, location: null),
-          (label: l10n.home.footer.tournaments, location: null),
+          (label: l10n.home.footer.tournaments, location: '/tournaments'),
           (label: l10n.home.footer.overTheBoard, location: null),
           (label: l10n.home.footer.watchLive, location: null),
         ],

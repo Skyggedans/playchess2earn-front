@@ -1,0 +1,366 @@
+// ignore_for_file: constant_identifier_names, invalid_annotation_target
+
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
+
+part 'tournaments.freezed.dart';
+part 'tournaments.g.dart';
+
+/// Mirrors the backend `TournamentStatus`.
+///
+/// [UNKNOWN] is client-only, as everywhere else on the wire: the server may
+/// reach a state this build predates, and a lobby that throws on decode is
+/// worse than one that renders a row it cannot label.
+enum TournamentModelStatus {
+  SCHEDULED,
+  RUNNING,
+  FINISHING,
+  COMPLETED,
+  CANCELED,
+  UNKNOWN,
+}
+
+/// Mirrors the backend `TournamentVisibility`.
+enum TournamentModelVisibility { PUBLIC, PRIVATE, UNKNOWN }
+
+/// Mirrors the backend `TournamentSource`.
+enum TournamentModelSource { PLATFORM, COMMUNITY, CLUB, UNKNOWN }
+
+/// Mirrors the backend `TournamentPrizeModel`.
+enum TournamentModelPrizeModel { FREE, FUNDED, PAID_ENTRY, UNKNOWN }
+
+/// Mirrors the backend `TournamentRecordingMode`.
+enum TournamentModelRecordingMode { OFF, OPTIONAL, REQUIRED, UNKNOWN }
+
+/// Mirrors the backend `TournamentPlayerStatus`.
+enum TournamentModelPlayerStatus { REGISTERED, PAUSED, WITHDRAWN, UNKNOWN }
+
+/// Mirrors the backend `TournamentRequirementKey`.
+///
+/// The wire carries the key and the raw numbers; the label and the fix hint are
+/// this app's translations, so the two can never drift across a release.
+enum TournamentModelRequirementKey {
+  MIN_GAMES,
+  RATING_RANGE,
+  MIN_REPUTATION,
+  CLUB_MEMBER,
+  RECORDING_CONSENT,
+  BALANCE,
+  ACCOUNT_NOT_LOCKED,
+  UNKNOWN,
+}
+
+/// Wire model for one row of the lobby schedule.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentCardModel with _$TournamentCardModel {
+  const factory TournamentCardModel({
+    required String id,
+    required String name,
+    required String slug,
+    @JsonKey(unknownEnumValue: TournamentModelVisibility.UNKNOWN)
+    required TournamentModelVisibility visibility,
+    @JsonKey(unknownEnumValue: TournamentModelStatus.UNKNOWN)
+    required TournamentModelStatus status,
+    @JsonKey(unknownEnumValue: TournamentModelSource.UNKNOWN)
+    required TournamentModelSource source,
+    required GameModelVariant variant,
+    required GameModelSpeed speed,
+    required int timeBaseMs,
+    required int timeIncrementMs,
+    required int startsAt,
+    required int endsAt,
+    required int durationMins,
+    required int playerCount,
+    required int maxPlayers,
+    @JsonKey(unknownEnumValue: TournamentModelPrizeModel.UNKNOWN)
+    required TournamentModelPrizeModel prizeModel,
+    required double entryFee,
+    required double prizePool,
+    required List<double> prizes,
+    required int minReputation,
+    @JsonKey(unknownEnumValue: TournamentModelRecordingMode.UNKNOWN)
+    required TournamentModelRecordingMode recordingMode,
+    required bool rated,
+    required bool joined,
+    required int serverNow,
+    int? ratingMin,
+    int? ratingMax,
+    String? sponsorName,
+    String? sponsorAccent,
+  }) = _TournamentCardModel;
+
+  factory TournamentCardModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentCardModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentPageModel with _$TournamentPageModel {
+  const factory TournamentPageModel({
+    required List<TournamentCardModel> items,
+    required int total,
+    required int page,
+    required int size,
+  }) = _TournamentPageModel;
+
+  factory TournamentPageModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentPageModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentDayBucketModel with _$TournamentDayBucketModel {
+  const factory TournamentDayBucketModel({
+    required GameModelSpeed speed,
+    required int timeBaseMs,
+    required int timeIncrementMs,
+    required int count,
+  }) = _TournamentDayBucketModel;
+
+  factory TournamentDayBucketModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentDayBucketModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentDayModel with _$TournamentDayModel {
+  const factory TournamentDayModel({
+    required String date,
+    required int total,
+    required List<TournamentDayBucketModel> bySpeed,
+    required bool joined,
+    required bool sponsored,
+  }) = _TournamentDayModel;
+
+  factory TournamentDayModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentDayModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentOrganizerModel with _$TournamentOrganizerModel {
+  const factory TournamentOrganizerModel({
+    required String nickname,
+    String? avatarUrl,
+  }) = _TournamentOrganizerModel;
+
+  factory TournamentOrganizerModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentOrganizerModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentPrizePlaceModel with _$TournamentPrizePlaceModel {
+  const factory TournamentPrizePlaceModel({
+    required int place,
+    required double amount,
+    required double sponsorBoost,
+    required bool paid,
+    String? winnerNickname,
+  }) = _TournamentPrizePlaceModel;
+
+  factory TournamentPrizePlaceModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentPrizePlaceModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentPrizePoolModel with _$TournamentPrizePoolModel {
+  const factory TournamentPrizePoolModel({
+    @JsonKey(unknownEnumValue: TournamentModelPrizeModel.UNKNOWN)
+    required TournamentModelPrizeModel model,
+    required double pool,
+    required double entryFee,
+    required int rakeBps,
+    required List<TournamentPrizePlaceModel> places,
+    required double sponsorBoost,
+    required bool escrowed,
+    required bool paidOut,
+  }) = _TournamentPrizePoolModel;
+
+  factory TournamentPrizePoolModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentPrizePoolModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentMeModel with _$TournamentMeModel {
+  const factory TournamentMeModel({
+    required bool joined,
+    required int points,
+    required int gamesPlayed,
+    required bool onFire,
+    required double prize,
+    @JsonKey(unknownEnumValue: TournamentModelPlayerStatus.UNKNOWN)
+    TournamentModelPlayerStatus? status,
+    int? seed,
+    int? rank,
+  }) = _TournamentMeModel;
+
+  factory TournamentMeModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentMeModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentDetailModel with _$TournamentDetailModel {
+  const factory TournamentDetailModel({
+    required String id,
+    required String name,
+    required String slug,
+    @JsonKey(unknownEnumValue: TournamentModelVisibility.UNKNOWN)
+    required TournamentModelVisibility visibility,
+    @JsonKey(unknownEnumValue: TournamentModelStatus.UNKNOWN)
+    required TournamentModelStatus status,
+    @JsonKey(unknownEnumValue: TournamentModelSource.UNKNOWN)
+    required TournamentModelSource source,
+    required TournamentOrganizerModel organizer,
+    required GameModelVariant variant,
+    required GameModelSpeed speed,
+    required int timeBaseMs,
+    required int timeIncrementMs,
+    required int startsAt,
+    required int endsAt,
+    required int durationMins,
+    required int playerCount,
+    required int maxPlayers,
+    required int minPlayers,
+    required int boardsLive,
+    required bool rated,
+    required bool allowVoice,
+    @JsonKey(unknownEnumValue: TournamentModelRecordingMode.UNKNOWN)
+    required TournamentModelRecordingMode recordingMode,
+    required bool clubOnly,
+    required int minGamesPlayed,
+    required int minReputation,
+    required TournamentPrizePoolModel prize,
+    required int serverNow,
+    int? lateJoinUntil,
+    int? ratingMin,
+    int? ratingMax,
+    String? sponsorName,
+    String? sponsorLogoUrl,
+    String? sponsorAccent,
+    String? inviteToken,
+    TournamentMeModel? me,
+  }) = _TournamentDetailModel;
+
+  factory TournamentDetailModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentDetailModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentStandingModel with _$TournamentStandingModel {
+  const factory TournamentStandingModel({
+    required int rank,
+    required int userId,
+    required String nickname,
+    required int rating,
+    required int reputation,
+    required int points,
+    required int gamesPlayed,
+    required bool onFire,
+    required List<int> lastScores,
+    required double prize,
+    required bool me,
+    String? avatarUrl,
+    int? place,
+  }) = _TournamentStandingModel;
+
+  factory TournamentStandingModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentStandingModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentStandingsPageModel
+    with _$TournamentStandingsPageModel {
+  const factory TournamentStandingsPageModel({
+    required List<TournamentStandingModel> items,
+    required int total,
+    required int page,
+    required int size,
+    required int paidPlaces,
+    required int serverNow,
+  }) = _TournamentStandingsPageModel;
+
+  factory TournamentStandingsPageModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentStandingsPageModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentRequirementModel with _$TournamentRequirementModel {
+  const factory TournamentRequirementModel({
+    @JsonKey(unknownEnumValue: TournamentModelRequirementKey.UNKNOWN)
+    required TournamentModelRequirementKey key,
+    required bool met,
+    int? current,
+    int? atLeast,
+    int? atMost,
+  }) = _TournamentRequirementModel;
+
+  factory TournamentRequirementModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentRequirementModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentEligibilityModel with _$TournamentEligibilityModel {
+  const factory TournamentEligibilityModel({
+    required bool eligible,
+    required bool joined,
+    required bool lateJoinOpen,
+    required bool full,
+    required List<TournamentRequirementModel> requirements,
+  }) = _TournamentEligibilityModel;
+
+  factory TournamentEligibilityModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentEligibilityModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentByCodeModel with _$TournamentByCodeModel {
+  const factory TournamentByCodeModel({required String id}) =
+      _TournamentByCodeModel;
+
+  factory TournamentByCodeModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentByCodeModelFromJson(json);
+}
+
+/// The create wizard's payload.
+///
+/// Only intent travels: the server derives the speed bucket, the end time, the
+/// pot, and whether a money model is available at all.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentCreateModel with _$TournamentCreateModel {
+  const factory TournamentCreateModel({
+    required String name,
+    required TournamentModelVisibility visibility,
+    required GameModelVariant variant,
+    required GameModelTimeLimit timeLimit,
+    required int timeBaseMs,
+    required int timeIncrementMs,
+    required int startsAt,
+    required int durationMins,
+    required int maxPlayers,
+    required int minPlayers,
+    required int minGamesPlayed,
+    required int minReputation,
+    required bool clubOnly,
+    required bool allowVoice,
+    required TournamentModelRecordingMode recordingMode,
+    required TournamentModelPrizeModel prizeModel,
+    required double entryFee,
+    required List<double> prizeFund,
+    required double sponsorAmount,
+    int? lateJoinMins,
+    int? ratingMin,
+    int? ratingMax,
+    String? sponsorName,
+    String? sponsorLogoUrl,
+    String? sponsorAccent,
+  }) = _TournamentCreateModel;
+
+  factory TournamentCreateModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentCreateModelFromJson(json);
+}
+
+/// Join payload; the token is required only for a private tournament.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentJoinModel with _$TournamentJoinModel {
+  const factory TournamentJoinModel({String? inviteToken}) =
+      _TournamentJoinModel;
+
+  factory TournamentJoinModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentJoinModelFromJson(json);
+}

@@ -1,0 +1,185 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
+import 'package:playchess2earn/src/features/tournaments/data/mappers/tournaments_mapper.dart';
+import 'package:playchess2earn/src/features/tournaments/data/models/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+
+/// The wire → domain crossing, where a server this build predates must not be
+/// able to crash the lobby.
+void main() {
+  group('decoding', () {
+    test('epoch millis become real instants', () {
+      final page = tournamentPageModelToEntity(
+        TournamentPageModel(
+          items: [_card(startsAt: 1_700_000_000_000)],
+          total: 1,
+          page: 0,
+          size: 50,
+        ),
+      );
+
+      expect(
+        page.items.single.startsAt,
+        DateTime.fromMillisecondsSinceEpoch(1_700_000_000_000),
+      );
+    });
+
+    test('a status this build does not know decodes rather than throwing', () {
+      final page = tournamentPageModelToEntity(
+        TournamentPageModel(
+          items: [_card(status: TournamentModelStatus.UNKNOWN)],
+          total: 1,
+          page: 0,
+          size: 50,
+        ),
+      );
+
+      expect(page.items.single.status, TournamentStatus.unknown);
+    });
+
+    test('the wire REQUIRED recording mode reads as full', () {
+      // The domain calls it `full` because `required` is a Dart modifier — the
+      // rename must not silently turn recording off.
+      final page = tournamentPageModelToEntity(
+        TournamentPageModel(
+          items: [_card(recordingMode: TournamentModelRecordingMode.REQUIRED)],
+          total: 1,
+          page: 0,
+          size: 50,
+        ),
+      );
+
+      expect(page.items.single.recordingMode, TournamentRecordingMode.full);
+      expect(page.items.single.recordingMode.recordsGames, isTrue);
+    });
+
+    test('a calendar day parses as UTC, not as local midnight', () {
+      // The server groups by UTC day and does no timezone arithmetic; reading
+      // the key as local time would shift every cell for half the world.
+      final days = tournamentDaysToEntities([
+        const TournamentDayModel(
+          date: '2026-01-25',
+          total: 3,
+          bySpeed: [],
+          joined: false,
+          sponsored: false,
+        ),
+      ]);
+
+      expect(days.single.date.isUtc, isTrue);
+      expect(days.single.date, DateTime.utc(2026, 1, 25));
+    });
+  });
+
+  group('encoding the wizard draft', () {
+    test('a sponsor with no name never escrows money', () {
+      // A half-filled sponsorship step must not send a contribution for a
+      // brand that does not exist.
+      final model = tournamentDraftToModel(
+        TournamentDraft(
+          name: 'Friday Night Blitz',
+          startsAt: DateTime.utc(2026, 8, 4, 19),
+          sponsorAmount: 500,
+        ),
+      );
+
+      expect(model.sponsorName, isNull);
+      expect(model.sponsorAmount, 0);
+    });
+
+    test('the entry fee is dropped unless the model actually charges one', () {
+      final model = tournamentDraftToModel(
+        TournamentDraft(
+          name: 'Friday Night Blitz',
+          startsAt: DateTime.utc(2026, 8, 4, 19),
+          entryFee: 10,
+        ),
+      );
+
+      expect(model.prizeModel, TournamentModelPrizeModel.FREE);
+      expect(model.entryFee, 0);
+    });
+
+    test('a funded draft sends the exact per-place amounts', () {
+      final model = tournamentDraftToModel(
+        TournamentDraft(
+          name: 'Friday Night Blitz',
+          startsAt: DateTime.utc(2026, 8, 4, 19),
+          prizeModel: TournamentPrizeModel.funded,
+          prizeFund: const [500, 250, 100],
+        ),
+      );
+
+      expect(model.prizeFund, [500, 250, 100]);
+    });
+
+    test('the start time travels as absolute epoch millis', () {
+      final at = DateTime.utc(2026, 8, 4, 19);
+
+      final model = tournamentDraftToModel(
+        TournamentDraft(name: 'Friday Night Blitz', startsAt: at),
+      );
+
+      expect(model.startsAt, at.millisecondsSinceEpoch);
+    });
+  });
+
+  group('draft arithmetic', () {
+    test('the deposit is the fund plus a sponsor the organizer fronts', () {
+      final draft = TournamentDraft(
+        name: 'x',
+        startsAt: DateTime.utc(2026),
+        prizeModel: TournamentPrizeModel.funded,
+        prizeFund: const [500, 250, 100],
+        sponsorName: 'NORDWING',
+        sponsorAmount: 500,
+      );
+
+      expect(draft.deposit, 1350);
+    });
+
+    test('a paid-entry draft deposits nothing of its own', () {
+      final draft = TournamentDraft(
+        name: 'x',
+        startsAt: DateTime.utc(2026),
+        prizeModel: TournamentPrizeModel.paidEntry,
+        entryFee: 10,
+        maxPlayers: 100,
+      );
+
+      expect(draft.deposit, 0);
+      expect(draft.projectedPool(1200), 880);
+    });
+  });
+}
+
+TournamentCardModel _card({
+  int startsAt = 1_700_000_000_000,
+  TournamentModelStatus status = TournamentModelStatus.SCHEDULED,
+  TournamentModelRecordingMode recordingMode = TournamentModelRecordingMode.OFF,
+}) => TournamentCardModel(
+  id: 'tourney000001',
+  name: 'Friday Night Blitz',
+  slug: 'fnb9xk2',
+  visibility: TournamentModelVisibility.PUBLIC,
+  status: status,
+  source: TournamentModelSource.COMMUNITY,
+  variant: GameModelVariant.CLASSIC,
+  speed: GameModelSpeed.BLITZ,
+  timeBaseMs: 180000,
+  timeIncrementMs: 0,
+  startsAt: startsAt,
+  endsAt: startsAt + 3600000,
+  durationMins: 60,
+  playerCount: 12,
+  maxPlayers: 100,
+  prizeModel: TournamentModelPrizeModel.FREE,
+  entryFee: 0,
+  prizePool: 0,
+  prizes: const [],
+  minReputation: 0,
+  recordingMode: recordingMode,
+  rated: true,
+  joined: false,
+  serverNow: startsAt,
+);

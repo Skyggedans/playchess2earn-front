@@ -1,0 +1,450 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
+
+part 'tournaments.freezed.dart';
+
+/// Lifecycle of an arena tournament.
+///
+/// [finishing] is the window after the clock runs out in which boards already
+/// in flight are allowed to play out — cutting a game short because the arena
+/// clock hit zero would void a result the players earned.
+enum TournamentStatus {
+  scheduled,
+  running,
+  finishing,
+  completed,
+  canceled,
+
+  /// A state this build predates. Rendered neutrally rather than crashing.
+  unknown;
+
+  bool get isTerminal => this == completed || this == canceled;
+
+  bool get isLive => this == running || this == finishing;
+
+  /// Whether entry is structurally possible. Late join has its own deadline on
+  /// top of this — see [Tournament.lateJoinUntil].
+  bool get acceptsEntries => this == scheduled || this == running;
+}
+
+/// Who can find a tournament.
+enum TournamentVisibility {
+  public,
+  private,
+  unknown;
+
+  bool get isPrivate => this == private;
+}
+
+/// Who runs a tournament — the lobby's "Tournament from" filter.
+enum TournamentSource { platform, community, club, unknown }
+
+/// How a tournament's prize pool is funded.
+enum TournamentPrizeModel {
+  /// Points and rating only.
+  free,
+
+  /// The organizer deposited a guaranteed prize fund; entry is free.
+  funded,
+
+  /// The pool is built from entry fees.
+  paidEntry,
+
+  unknown;
+
+  bool get hasMoney => this == funded || this == paidEntry;
+
+  bool get chargesEntry => this == paidEntry;
+}
+
+/// Fair-play recording required of players during tournament games.
+///
+/// [full] is the wire's `REQUIRED` — named for the label the design uses, and
+/// because `required` is a Dart modifier.
+enum TournamentRecordingMode {
+  off,
+  optional,
+  full,
+  unknown;
+
+  bool get recordsGames => this == optional || this == full;
+}
+
+/// A registered player's standing inside one tournament.
+enum TournamentPlayerStatus {
+  registered,
+  paused,
+  withdrawn,
+  unknown;
+
+  bool get isPairable => this == registered;
+}
+
+/// Which entry condition a requirement result is about.
+///
+/// The server sends the key and the raw numbers; the label and the fix hint
+/// come from this app's translations, so the two cannot drift apart.
+enum TournamentRequirementKey {
+  minGames,
+  ratingRange,
+  minReputation,
+  clubMember,
+  recordingConsent,
+  balance,
+  accountNotLocked,
+  unknown,
+}
+
+/// One row of the lobby schedule.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentCard with _$TournamentCard {
+  const factory TournamentCard({
+    required String id,
+    required String name,
+    required String slug,
+    required TournamentVisibility visibility,
+    required TournamentStatus status,
+    required TournamentSource source,
+    required GameVariant variant,
+    required GameSpeedClass speed,
+    required int timeBaseMs,
+    required int timeIncrementMs,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    required int durationMins,
+    required int playerCount,
+    required int maxPlayers,
+    required TournamentPrizeModel prizeModel,
+    required double entryFee,
+    required double prizePool,
+    required List<double> prizes,
+    required int minReputation,
+    required TournamentRecordingMode recordingMode,
+    required bool isRated,
+    required bool isJoined,
+    required DateTime serverNow,
+    int? ratingMin,
+    int? ratingMax,
+    String? sponsorName,
+    String? sponsorAccent,
+  }) = _TournamentCard;
+
+  const TournamentCard._();
+
+  bool get isSponsored => sponsorName != null;
+
+  /// Where the row sits relative to the server's clock, not the device's.
+  bool get isRunningNow => status.isLive;
+
+  bool get hasEnded => status.isTerminal;
+}
+
+/// One page of the lobby schedule.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentPage with _$TournamentPage {
+  const factory TournamentPage({
+    required List<TournamentCard> items,
+    required int total,
+    required int page,
+    required int size,
+  }) = _TournamentPage;
+}
+
+/// One `(speed, time control)` bucket inside a calendar day.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentDayBucket with _$TournamentDayBucket {
+  const factory TournamentDayBucket({
+    required GameSpeedClass speed,
+    required int timeBaseMs,
+    required int timeIncrementMs,
+    required int count,
+  }) = _TournamentDayBucket;
+}
+
+/// One day of the month calendar — also a week-timeline column head.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentDay with _$TournamentDay {
+  const factory TournamentDay({
+    required DateTime date,
+    required int total,
+    required List<TournamentDayBucket> bySpeed,
+    required bool isJoined,
+    required bool isSponsored,
+  }) = _TournamentDay;
+}
+
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentOrganizer with _$TournamentOrganizer {
+  const factory TournamentOrganizer({
+    required String nickname,
+    String? avatarUrl,
+  }) = _TournamentOrganizer;
+}
+
+/// One paying place in the prize ladder.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentPrizePlace with _$TournamentPrizePlace {
+  const factory TournamentPrizePlace({
+    required int place,
+    required double amount,
+    required double sponsorBoost,
+    required bool isPaid,
+    String? winnerNickname,
+  }) = _TournamentPrizePlace;
+
+  const TournamentPrizePlace._();
+
+  /// The amount before the sponsor's contribution — the struck-through figure.
+  double get base => amount - sponsorBoost;
+
+  bool get isBoosted => sponsorBoost > 0;
+}
+
+/// The money side of a tournament.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentPrizePool with _$TournamentPrizePool {
+  const factory TournamentPrizePool({
+    required TournamentPrizeModel model,
+    required double pool,
+    required double entryFee,
+    required int rakeBps,
+    required List<TournamentPrizePlace> places,
+    required double sponsorBoost,
+    required bool isEscrowed,
+    required bool isPaidOut,
+  }) = _TournamentPrizePool;
+
+  const TournamentPrizePool._();
+
+  /// How many places pay — the prize-zone divider in the standings.
+  int get paidPlaces => places.length;
+}
+
+/// The viewer's own standing.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentMe with _$TournamentMe {
+  const factory TournamentMe({
+    required bool isJoined,
+    required int points,
+    required int gamesPlayed,
+    required bool isOnFire,
+    required double prize,
+    TournamentPlayerStatus? status,
+
+    /// Placement by rating, before the arena has scored anything.
+    int? seed,
+
+    /// Real standing once play has begun.
+    int? rank,
+  }) = _TournamentMe;
+}
+
+/// Everything the tournament page needs for its header, timeline and CTA.
+@Freezed(fromJson: false, toJson: false)
+abstract class Tournament with _$Tournament {
+  const factory Tournament({
+    required String id,
+    required String name,
+    required String slug,
+    required TournamentVisibility visibility,
+    required TournamentStatus status,
+    required TournamentSource source,
+    required TournamentOrganizer organizer,
+    required GameVariant variant,
+    required GameSpeedClass speed,
+    required int timeBaseMs,
+    required int timeIncrementMs,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    required int durationMins,
+    required int playerCount,
+    required int maxPlayers,
+    required int minPlayers,
+    required int boardsLive,
+    required bool isRated,
+    required bool allowsVoice,
+    required TournamentRecordingMode recordingMode,
+    required bool isClubOnly,
+    required int minGamesPlayed,
+    required int minReputation,
+    required TournamentPrizePool prize,
+    required DateTime serverNow,
+    DateTime? lateJoinUntil,
+    int? ratingMin,
+    int? ratingMax,
+    String? sponsorName,
+    String? sponsorLogoUrl,
+    String? sponsorAccent,
+
+    /// Present only for the organizer, so they can share the private link.
+    String? inviteToken,
+    TournamentMe? me,
+  }) = _Tournament;
+
+  const Tournament._();
+
+  bool get isSponsored => sponsorName != null;
+
+  bool get isFull => playerCount >= maxPlayers;
+
+  /// Whether the viewer is registered and has not withdrawn.
+  bool get isJoined => me?.isJoined ?? false;
+
+  /// Time to the start, measured against the server's clock — never the
+  /// device's, which a player can move.
+  Duration get untilStart => startsAt.difference(serverNow);
+
+  Duration get untilEnd => endsAt.difference(serverNow);
+
+  /// Whether a late entrant would still be admitted by the clock.
+  bool get isLateJoinOpen {
+    if (status != .running) return false;
+
+    final deadline = lateJoinUntil;
+
+    return deadline == null || serverNow.isBefore(deadline);
+  }
+}
+
+/// One row of the standings table.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentStanding with _$TournamentStanding {
+  const factory TournamentStanding({
+    required int rank,
+    required int userId,
+    required String nickname,
+    required int rating,
+    required int reputation,
+    required int points,
+    required int gamesPlayed,
+    required bool isOnFire,
+
+    /// Points scored per finished game, in play order. Ragged across players —
+    /// an arena field does not play the same number of games.
+    required List<int> lastScores,
+    required double prize,
+    required bool isMe,
+    String? avatarUrl,
+    int? place,
+  }) = _TournamentStanding;
+
+  const TournamentStanding._();
+
+  bool get isInPrizeZone => prize > 0;
+}
+
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentStandingsPage with _$TournamentStandingsPage {
+  const factory TournamentStandingsPage({
+    required List<TournamentStanding> items,
+    required int total,
+    required int page,
+    required int size,
+    required int paidPlaces,
+    required DateTime serverNow,
+  }) = _TournamentStandingsPage;
+}
+
+/// One entry condition and the raw numbers behind the verdict.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentRequirement with _$TournamentRequirement {
+  const factory TournamentRequirement({
+    required TournamentRequirementKey key,
+    required bool isMet,
+    int? current,
+    int? atLeast,
+    int? atMost,
+  }) = _TournamentRequirement;
+}
+
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentEligibility with _$TournamentEligibility {
+  const factory TournamentEligibility({
+    required bool isEligible,
+    required bool isJoined,
+    required bool isLateJoinOpen,
+    required bool isFull,
+    required List<TournamentRequirement> requirements,
+  }) = _TournamentEligibility;
+
+  const TournamentEligibility._();
+
+  /// How many conditions still stand between the viewer and the Join button.
+  int get remaining => requirements.where((it) => !it.isMet).length;
+}
+
+/// The lobby's filter bar, as one value.
+///
+/// [from] and [to] are absolute instants the client computed from its own
+/// timezone — the server does no timezone arithmetic, which is what lets Day,
+/// Week and Month share a single query.
+///
+/// Freezed rather than a plain class because this is a Riverpod family key:
+/// without value equality every rebuild would mint a new provider and refetch
+/// the same window forever.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentScheduleFilter with _$TournamentScheduleFilter {
+  const factory TournamentScheduleFilter({
+    required DateTime from,
+    required DateTime to,
+    GameVariant? variant,
+    GameSpeedClass? speed,
+    TournamentSource? source,
+    TournamentPrizeModel? prizeModel,
+    int? minDurationMins,
+    int? maxDurationMins,
+    String? query,
+    @Default(false) bool isJoinedOnly,
+    @Default(0) int page,
+    @Default(50) int size,
+  }) = _TournamentScheduleFilter;
+}
+
+/// The create wizard's draft, as the domain sees it.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentDraft with _$TournamentDraft {
+  const factory TournamentDraft({
+    required String name,
+    @Default(TournamentVisibility.public) TournamentVisibility visibility,
+    @Default(GameVariant.classic) GameVariant variant,
+    @Default(180000) int timeBaseMs,
+    @Default(0) int timeIncrementMs,
+    required DateTime startsAt,
+    @Default(60) int durationMins,
+    @Default(100) int maxPlayers,
+    @Default(2) int minPlayers,
+    @Default(0) int minGamesPlayed,
+    @Default(0) int minReputation,
+    @Default(false) bool isClubOnly,
+    @Default(true) bool allowsVoice,
+    @Default(TournamentRecordingMode.off) TournamentRecordingMode recordingMode,
+    @Default(TournamentPrizeModel.free) TournamentPrizeModel prizeModel,
+    @Default(0) double entryFee,
+    @Default(<double>[]) List<double> prizeFund,
+    @Default(0) double sponsorAmount,
+    int? lateJoinMins,
+    int? ratingMin,
+    int? ratingMax,
+    String? sponsorName,
+    String? sponsorLogoUrl,
+    String? sponsorAccent,
+  }) = _TournamentDraft;
+
+  const TournamentDraft._();
+
+  /// What the organizer pays now: the guaranteed fund plus any sponsor money
+  /// they are fronting.
+  double get deposit {
+    final fund = prizeModel == .funded
+        ? prizeFund.fold<double>(0, (sum, amount) => sum + amount)
+        : 0.0;
+
+    return fund + (sponsorName == null ? 0 : sponsorAmount);
+  }
+
+  /// The pool a full field would build, less the platform fee. An estimate the
+  /// wizard shows; the server recomputes it from the real field.
+  double projectedPool(int rakeBps) => prizeModel == .paidEntry
+      ? entryFee * maxPlayers * (10000 - rakeBps) / 10000
+      : deposit;
+}

@@ -1,0 +1,102 @@
+import 'package:dio/dio.dart';
+import 'package:playchess2earn/src/features/tournaments/data/models/tournaments.dart';
+import 'package:retrofit/retrofit.dart';
+
+part 'tournaments_api.g.dart';
+
+@RestApi()
+abstract class TournamentsApi {
+  factory TournamentsApi(Dio dio, {String baseUrl}) = _TournamentsApi;
+
+  /// The lobby schedule for one window.
+  ///
+  /// [from] and [to] are absolute epoch millis: the client owns the timezone,
+  /// so Day, Week and Month are one endpoint rather than three.
+  @GET('/tournaments')
+  Future<TournamentPageModel> getSchedule({
+    @Query('from') required int from,
+    @Query('to') required int to,
+    @Query('variant') String? variant,
+    @Query('speed') String? speed,
+    @Query('source') String? source,
+    @Query('prizeModel') String? prizeModel,
+    @Query('minDurationMins') int? minDurationMins,
+    @Query('maxDurationMins') int? maxDurationMins,
+    @Query('q') String? query,
+    @Query('joinedOnly') bool? joinedOnly,
+    @Query('page') int? page,
+    @Query('size') int? size,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/tournaments/calendar')
+  Future<List<TournamentDayModel>> getCalendar({
+    @Query('from') required int from,
+    @Query('to') required int to,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/tournaments/by-code/{slug}')
+  Future<TournamentByCodeModel> getByCode(
+    @Path('slug') String slug, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/tournaments/{tournamentId}')
+  Future<TournamentDetailModel> getTournament(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/tournaments/{tournamentId}/standings')
+  Future<TournamentStandingsPageModel> getStandings(
+    @Path('tournamentId') String tournamentId, {
+    @Query('q') String? query,
+    @Query('page') int? page,
+    @Query('size') int? size,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/tournaments/{tournamentId}/eligibility')
+  Future<TournamentEligibilityModel> getEligibility(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/tournaments')
+  Future<TournamentDetailModel> createTournament(
+    @Body() TournamentCreateModel body, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/tournaments/{tournamentId}/join')
+  Future<TournamentDetailModel> join(
+    @Path('tournamentId') String tournamentId,
+    @Body() TournamentJoinModel body, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/tournaments/{tournamentId}/join')
+  Future<TournamentDetailModel> leave(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/tournaments/{tournamentId}/pause')
+  Future<TournamentDetailModel> pause(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/tournaments/{tournamentId}/resume')
+  Future<TournamentDetailModel> resume(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/tournaments/{tournamentId}/cancel')
+  Future<TournamentDetailModel> cancelTournament(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+}

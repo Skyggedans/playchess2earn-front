@@ -24,6 +24,9 @@ const _reservedTopLevel = {
   'emailconfirm',
   'settings',
   'tournament',
+  'tournaments',
+  // The `/t/{code}` invite link's first segment.
+  't',
   '404',
 };
 
@@ -75,6 +78,18 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
           'Solve tactics with real stakes on $_siteName: a free daily puzzle, '
           'head-to-head duels, timed races and puzzle tournaments, with every '
           'move checked server-side.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/tournaments') {
+    return SeoMeta(
+      title: 'Chess tournaments for money — $_siteName',
+      description:
+          'Arena tournaments on $_siteName: continuous pairing, live '
+          'standings and real prize pools. Join a scheduled event or run your '
+          'own with a guaranteed prize fund.',
       canonicalUrl: canonical,
       ogImageUrl: _defaultOgImage,
     );

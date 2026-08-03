@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
+
+/// One row of the lobby schedule.
+///
+/// The whole row is the tap target and expands the detail panel; the call to
+/// action on the right is a label, not a second button — a row that both
+/// expands and navigates from two places is a row people mis-tap.
+class TournamentRow extends StatelessWidget {
+  const TournamentRow({
+    super.key,
+    required this._card,
+    required this._onTap,
+    this._isOpen = false,
+  });
+
+  final TournamentCard _card;
+  final VoidCallback _onTap;
+  final bool _isOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments;
+    final tone = speedTone(_card.speed);
+    final isPast = _card.hasEnded;
+
+    return InkWell(
+      onTap: _onTap,
+      borderRadius: AppRadii.brMd,
+      child: Opacity(
+        opacity: isPast ? 0.55 : 1,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: _card.isRunningNow ? Palette.yellowFill08 : null,
+            borderRadius: AppRadii.brMd,
+            border: Border(left: BorderSide(color: tone, width: 3)),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 108,
+                child: Text(
+                  formatTimeRange(_card.startsAt, _card.endsAt),
+                  style: AppText.captionMedium,
+                ),
+              ),
+              SpeedGlyph(speed: _card.speed),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        _card.name,
+                        style: AppText.bodyBold,
+                        overflow: .ellipsis,
+                      ),
+                    ),
+                    if (_card.visibility.isPrivate) ...[
+                      const SizedBox(width: 6),
+                      const Icon(
+                        Icons.lock_rounded,
+                        size: 13,
+                        color: Palette.inkFaint,
+                      ),
+                    ],
+                    if (_card.isSponsored) ...[
+                      const SizedBox(width: 8),
+                      Pill(child: Text(t.row.sponsored)),
+                    ],
+                  ],
+                ),
+              ),
+              _StatusChip(status: _card.status),
+              if (_card.prizePool > 0) ...[
+                const SizedBox(width: 12),
+                CoinAmount(amount: formatMoney(_card.prizePool), size: 13),
+              ],
+              const SizedBox(width: 12),
+              _MetaCell(
+                icon: Icons.sports_esports_rounded,
+                label: formatTimeControl(
+                  _card.timeBaseMs,
+                  _card.timeIncrementMs,
+                ),
+              ),
+              const SizedBox(width: 12),
+              _MetaCell(
+                icon: Icons.schedule_rounded,
+                label: formatDuration(Duration(minutes: _card.durationMins)),
+              ),
+              const SizedBox(width: 12),
+              _MetaCell(
+                icon: Icons.person_rounded,
+                label: '${_card.playerCount}',
+                isHighlighted: _card.isJoined,
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 74,
+                child: Text(
+                  _ctaLabel(context, _card),
+                  textAlign: .end,
+                  style: AppText.captionStrong.copyWith(
+                    color: _card.isJoined ? Palette.yellow : Palette.blueBright,
+                  ),
+                ),
+              ),
+              Icon(
+                _isOpen
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                size: 20,
+                color: Palette.inkFaint,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String _ctaLabel(BuildContext context, TournamentCard card) {
+    final t = context.t.tournaments.row;
+
+    if (card.hasEnded) return t.review;
+
+    if (card.isJoined) return t.joined;
+
+    if (card.isRunningNow) return t.watch;
+
+    return t.join;
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.status});
+
+  final TournamentStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = statusTone(status);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: tone.withValues(alpha: 0.14),
+        borderRadius: AppRadii.brSm,
+      ),
+      child: Text(
+        formatStatus(context, status),
+        style: AppText.badge.copyWith(color: tone),
+      ),
+    );
+  }
+}
+
+class _MetaCell extends StatelessWidget {
+  const _MetaCell({
+    required this.icon,
+    required this.label,
+    this.isHighlighted = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isHighlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isHighlighted ? Palette.yellow : Palette.inkDim;
+
+    return Row(
+      mainAxisSize: .min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 5),
+        Text(label, style: AppText.caption.copyWith(color: color)),
+      ],
+    );
+  }
+}

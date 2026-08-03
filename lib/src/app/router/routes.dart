@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 import 'package:playchess2earn/src/features/puzzles/integration/pages.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/pages.dart';
 import 'package:playchess2earn/src/features/watch/integration/pages.dart';
 
 part 'routes.g.dart';
@@ -61,6 +62,11 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // adjacent so the pair reads together.
     TypedGoRoute<PuzzlesRoute>(path: '/puzzles'),
     TypedGoRoute<PuzzleSessionRoute>(path: '/puzzles/:sessionId'),
+    // Literal `/tournaments` before the catch-all `/:id` so it wins the match.
+    // `/tournament/:id` and `/t/:code` are two segments and could sit anywhere,
+    // but are kept adjacent so the trio reads together.
+    TypedGoRoute<TournamentsRoute>(path: '/tournaments'),
+    TypedGoRoute<TournamentInviteRoute>(path: '/t/:code'),
     // Literal `/settings` before the catch-all `/:id` so it wins the match.
     // `/settings/:section` selects a section (bare `/settings` shows Profile).
     TypedGoRoute<SettingsRoute>(path: '/settings'),
@@ -448,16 +454,48 @@ class EmailConfirmRoute extends GoRouteData with $EmailConfirmRoute {
   }
 }
 
+/// The tournaments lobby.
+class TournamentsRoute extends GoRouteData with $TournamentsRoute {
+  const TournamentsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const TournamentsPage();
+  }
+}
+
+/// One tournament. Public, so a shared link lands for a guest; [invite] is the
+/// private event's short code, carried over from a `/t/{code}` link.
 class TournamentRoute extends GoRouteData with $TournamentRoute {
-  const TournamentRoute(this.id);
+  const TournamentRoute(this.id, {this.invite});
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
   final String id;
+  final String? invite;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const Center(child: Text('Here will be the tournament page soon'));
+    return TournamentPage(tournamentId: id, invite: invite);
+  }
+}
+
+/// A private tournament's invite link. Resolves the short code and forwards to
+/// the tournament itself, carrying the code as the entry token.
+class TournamentInviteRoute extends GoRouteData with $TournamentInviteRoute {
+  const TournamentInviteRoute(this.code);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return TournamentInvitePage(code: code);
   }
 }
