@@ -1,3 +1,4 @@
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 
 abstract interface class TournamentsRepository {
@@ -19,6 +20,13 @@ abstract interface class TournamentsRepository {
     int page,
     int size,
   });
+
+  Future<List<TournamentLeaderRow>> getLeaderboard({
+    GameSpeedClass? speed,
+    int limit,
+  });
+
+  Future<TournamentRecord> getRecord();
 
   Future<List<TournamentBoard>> getBoards(String tournamentId);
 

@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boar
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pairing_banner_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/organizer_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_hero_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_join_dialog.dart';
@@ -179,9 +180,13 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: 18),
           EligibilityPanel(eligibility: eligibility),
         ],
-        if (isOrganizer && tournament.visibility.isPrivate) ...[
+        if (isOrganizer) ...[
+          if (tournament.visibility.isPrivate) ...[
+            const SizedBox(height: 18),
+            InviteBlock(slug: tournament.slug),
+          ],
           const SizedBox(height: 18),
-          InviteBlock(slug: tournament.slug),
+          OrganizerBlock(tournament: tournament),
         ],
         const SizedBox(height: 18),
         ArenaFaqBlock(

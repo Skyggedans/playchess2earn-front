@@ -85,6 +85,9 @@ import 'tournaments_mapper.auto_mappr.dart';
   MapType<TournamentBoardModel, TournamentBoard>(
     fields: [Field('startedAt', custom: TournamentsMapper.boardStartedAt)],
   ),
+  MapType<TournamentLeaderRowModel, TournamentLeaderRow>(),
+  MapType<TournamentSpeedRecordModel, TournamentSpeedRecord>(),
+  MapType<TournamentRecordModel, TournamentRecord>(),
   MapType<TournamentEligibilityModel, TournamentEligibility>(
     fields: [
       Field('isEligible', from: 'eligible'),
@@ -351,6 +354,15 @@ List<TournamentBoard> tournamentBoardsToEntities(
 ) => TournamentsMapper()
     .convertIterable<TournamentBoardModel, TournamentBoard>(source)
     .toList();
+
+List<TournamentLeaderRow> tournamentLeadersToEntities(
+  List<TournamentLeaderRowModel> source,
+) => TournamentsMapper()
+    .convertIterable<TournamentLeaderRowModel, TournamentLeaderRow>(source)
+    .toList();
+
+TournamentRecord tournamentRecordModelToEntity(TournamentRecordModel source) =>
+    TournamentsMapper().convert<TournamentRecordModel, TournamentRecord>(source);
 
 TournamentLiveStandings tournamentStandingsStompToEntity(
   TournamentStandingsStompModel source,

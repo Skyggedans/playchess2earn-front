@@ -1,6 +1,7 @@
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/tournaments/data/api/tournaments_api.dart';
 import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_realtime_datasource.dart';
@@ -176,6 +177,20 @@ Future<TournamentStandingsPage> tournamentStandings(
 ) => ref
     .watch(getTournamentStandingsUseCaseProvider)
     .call(tournamentId: tournamentId, page: page);
+
+/// Who has earned the most across the schedule. Public.
+@riverpod
+Future<List<TournamentLeaderRow>> tournamentLeaderboard(
+  Ref ref,
+  GameSpeedClass? speed,
+) => ref
+    .watch(readableTournamentsRepositoryProvider)
+    .getLeaderboard(speed: speed);
+
+/// The signed-in player's own tournament record.
+@riverpod
+Future<TournamentRecord> tournamentRecord(Ref ref) =>
+    ref.watch(tournamentsRepositoryProvider).getRecord();
 
 /// The boards the arena has in play.
 ///

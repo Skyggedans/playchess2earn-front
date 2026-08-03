@@ -1,4 +1,5 @@
 import 'package:playchess2earn/src/features/shared/data/mappers/game_enum_converters.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/data/api/tournaments_api.dart';
 import 'package:playchess2earn/src/features/tournaments/data/mappers/tournaments_mapper.dart';
 import 'package:playchess2earn/src/features/tournaments/data/models/tournaments.dart';
@@ -72,6 +73,26 @@ class TournamentsRepositoryImpl implements TournamentsRepository {
     );
 
     return tournamentStandingsModelToEntity(model);
+  }
+
+  @override
+  Future<List<TournamentLeaderRow>> getLeaderboard({
+    GameSpeedClass? speed,
+    int limit = 10,
+  }) async {
+    final models = await _api.getLeaderboard(
+      speed: _name(speed?.toModel()),
+      limit: limit,
+    );
+
+    return tournamentLeadersToEntities(models);
+  }
+
+  @override
+  Future<TournamentRecord> getRecord() async {
+    final model = await _api.getRecord();
+
+    return tournamentRecordModelToEntity(model);
   }
 
   @override

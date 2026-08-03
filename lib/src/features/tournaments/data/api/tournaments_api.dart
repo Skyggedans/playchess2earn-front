@@ -36,6 +36,18 @@ abstract class TournamentsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/tournaments/leaderboard')
+  Future<List<TournamentLeaderRowModel>> getLeaderboard({
+    @Query('speed') String? speed,
+    @Query('limit') int? limit,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/tournaments/record/@me')
+  Future<TournamentRecordModel> getRecord({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/tournaments/by-code/{slug}')
   Future<TournamentByCodeModel> getByCode(
     @Path('slug') String slug, {

@@ -466,3 +466,53 @@ abstract class TournamentBoardModel with _$TournamentBoardModel {
   factory TournamentBoardModel.fromJson(Map<String, dynamic> json) =>
       _$TournamentBoardModelFromJson(json);
 }
+
+/// One row of the tournament leaderboard.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentLeaderRowModel with _$TournamentLeaderRowModel {
+  const factory TournamentLeaderRowModel({
+    required int rank,
+    required int userId,
+    required String nickname,
+    required int rating,
+    required int tournaments,
+    required int points,
+    required int wins,
+    required double earned,
+    String? avatarUrl,
+  }) = _TournamentLeaderRowModel;
+
+  factory TournamentLeaderRowModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentLeaderRowModelFromJson(json);
+}
+
+/// One speed's slice of a player's own tournament record.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentSpeedRecordModel with _$TournamentSpeedRecordModel {
+  const factory TournamentSpeedRecordModel({
+    required GameModelSpeed speed,
+    required int tournaments,
+    required int points,
+    required int wins,
+    required double earned,
+  }) = _TournamentSpeedRecordModel;
+
+  factory TournamentSpeedRecordModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentSpeedRecordModelFromJson(json);
+}
+
+/// A player's tournament record, per speed and in total.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentRecordModel with _$TournamentRecordModel {
+  const factory TournamentRecordModel({
+    required String nickname,
+    required int tournaments,
+    required int points,
+    required int wins,
+    required double earned,
+    required List<TournamentSpeedRecordModel> bySpeed,
+  }) = _TournamentRecordModel;
+
+  factory TournamentRecordModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentRecordModelFromJson(json);
+}

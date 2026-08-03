@@ -369,5 +369,32 @@
     "inPlay": "{count} live",
     "boardNumber": "Board {number}",
     "watch": "Watch →"
+  },
+  "leaderboard": {
+    "title": "Top players",
+    "all": "All",
+    "empty": "Nobody has finished a tournament yet",
+    "tournaments": "{count} played",
+    "points": "{points} pts"
+  },
+  "record": {
+    "title": "My tournament record",
+    "played": "Played",
+    "points": "Points",
+    "wins": "Wins",
+    "earned": "Earned",
+    "playedShort": "{count} played",
+    "pointsShort": "{points} pts"
+  },
+  "organizer": {
+    "title": "You organize this tournament",
+    "subtitle": "You can pull it until it starts. Once the arena is running the field has been paired around it.",
+    "cancel": "Cancel tournament",
+    "cancelFailed": "Could not cancel the tournament",
+    "confirmTitle": "Cancel this tournament?",
+    "confirmBody": "Everyone registered will be removed. This cannot be undone.",
+    "confirmBodyPaid": "Everyone registered will be removed and every entry fee refunded, along with your own deposit of {amount}. This cannot be undone.",
+    "keep": "Keep it",
+    "confirmCancel": "Cancel it"
   }
 }

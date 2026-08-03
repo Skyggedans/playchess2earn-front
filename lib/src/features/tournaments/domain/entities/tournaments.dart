@@ -479,6 +479,51 @@ abstract class TournamentBoard with _$TournamentBoard {
   }) = _TournamentBoard;
 }
 
+/// One row of the tournament leaderboard.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentLeaderRow with _$TournamentLeaderRow {
+  const factory TournamentLeaderRow({
+    required int rank,
+    required int userId,
+    required String nickname,
+    required int rating,
+    required int tournaments,
+    required int points,
+    required int wins,
+    required double earned,
+    String? avatarUrl,
+  }) = _TournamentLeaderRow;
+}
+
+/// One speed's slice of a player's own tournament record.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentSpeedRecord with _$TournamentSpeedRecord {
+  const factory TournamentSpeedRecord({
+    required GameSpeedClass speed,
+    required int tournaments,
+    required int points,
+    required int wins,
+    required double earned,
+  }) = _TournamentSpeedRecord;
+}
+
+/// A player's tournament record, per speed and in total.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentRecord with _$TournamentRecord {
+  const factory TournamentRecord({
+    required String nickname,
+    required int tournaments,
+    required int points,
+    required int wins,
+    required double earned,
+    required List<TournamentSpeedRecord> bySpeed,
+  }) = _TournamentRecord;
+
+  const TournamentRecord._();
+
+  bool get hasPlayed => tournaments > 0;
+}
+
 /// The lobby's filter bar, as one value.
 ///
 /// [from] and [to] are absolute instants the client computed from its own

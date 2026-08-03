@@ -11,6 +11,8 @@ import 'package:playchess2earn/src/features/tournaments/domain/entities/tourname
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_faq_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/day_timeline_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/month_calendar_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_record_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/top_players_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/week_timeline_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_filters_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_list_block.dart';
@@ -88,6 +90,28 @@ class TournamentsPage extends ConsumerWidget {
                                         TournamentRoute(card.id).go(context),
                                   ),
                           ),
+                  ),
+                  const SizedBox(height: 24),
+                  // Side by side on a wide window, stacked when there is no
+                  // room — neither is the reason anyone opened the lobby, so
+                  // both give way to the schedule above them.
+                  Adaptive(
+                    compact: (_) => const Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        TopPlayersBlock(),
+                        SizedBox(height: 18),
+                        MyRecordBlock(),
+                      ],
+                    ),
+                    large: (_) => const Row(
+                      crossAxisAlignment: .start,
+                      children: [
+                        Expanded(child: TopPlayersBlock()),
+                        SizedBox(width: 18),
+                        Expanded(child: MyRecordBlock()),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 24),
                   const ArenaFaqBlock(),
