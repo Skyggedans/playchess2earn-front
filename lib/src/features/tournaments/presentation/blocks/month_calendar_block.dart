@@ -1,0 +1,232 @@
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournament_schedule_controller.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
+
+/// The month as a calendar of counts.
+///
+/// A month holds thousands of tournaments, so it is deliberately not the same
+/// data as the day and week views: it reads the server's per-day aggregate
+/// rather than the schedule itself. Tapping a cell drops into that day, which
+/// is where the individual events live.
+class MonthCalendarBlock extends ConsumerWidget {
+  const MonthCalendarBlock({super.key, required this._from, required this._to});
+
+  /// Local midnight on the first of the month.
+  final DateTime _from;
+
+  /// Local midnight on the first of the next month.
+  final DateTime _to;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final calendar = ref.watch(tournamentCalendarProvider(_from, _to));
+
+    return calendar.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 64),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, _) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 56),
+        child: Center(
+          child: Text(
+            context.t.tournaments.errors.load,
+            style: AppText.bodyDim,
+          ),
+        ),
+      ),
+      data: (days) => _Grid(from: _from, to: _to, days: days),
+    );
+  }
+}
+
+class _Grid extends ConsumerWidget {
+  const _Grid({required this.from, required this.to, required this.days});
+
+  final DateTime from;
+  final DateTime to;
+  final List<TournamentDay> days;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final byDate = {for (final day in days) _key(day.date.toLocal()): day};
+
+    // Mondays first, so the grid starts on the same weekday the week view does.
+    final leading = from.weekday - 1;
+    final total = to.difference(from).inDays;
+    final cells = ((leading + total) / 7).ceil() * 7;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cellWidth = constraints.maxWidth / 7;
+
+        return Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Row(
+              children: _weekdays
+                  .map(
+                    (label) => SizedBox(
+                      width: cellWidth,
+                      child: Text(label, style: AppText.captionFaint),
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: 8),
+            ...List.generate((cells / 7).ceil(), (week) {
+              return Row(
+                crossAxisAlignment: .start,
+                children: List.generate(7, (weekday) {
+                  final index = week * 7 + weekday - leading;
+
+                  if (index < 0 || index >= total) {
+                    return SizedBox(width: cellWidth, height: _cellHeight);
+                  }
+
+                  final date = from.add(Duration(days: index));
+
+                  return SizedBox(
+                    width: cellWidth,
+                    height: _cellHeight,
+                    child: _Cell(
+                      date: date,
+                      day: byDate[_key(date)],
+                      onTap: () => ref
+                          .read(tournamentScheduleControllerProvider.notifier)
+                          .openDay(date),
+                    ),
+                  );
+                }),
+              );
+            }),
+          ],
+        );
+      },
+    );
+  }
+
+  static String _key(DateTime at) => '${at.year}-${at.month}-${at.day}';
+
+  static const double _cellHeight = 116;
+
+  static const List<String> _weekdays = [
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
+}
+
+class _Cell extends StatelessWidget {
+  const _Cell({required this.date, required this.day, required this.onTap});
+
+  final DateTime date;
+  final TournamentDay? day;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.calendar;
+    final total = day?.total ?? 0;
+
+    return Padding(
+      padding: const EdgeInsets.all(3),
+      child: InkWell(
+        onTap: total == 0 ? null : onTap,
+        borderRadius: AppRadii.brSm,
+        child: Container(
+          padding: const EdgeInsets.all(9),
+          decoration: BoxDecoration(
+            color: Palette.navy2,
+            borderRadius: AppRadii.brSm,
+            border: Border.all(
+              color: (day?.isJoined ?? false)
+                  ? Palette.lineStrong
+                  : Palette.line,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Row(
+                children: [
+                  Text('${date.day}', style: AppText.captionStrong),
+                  const Spacer(),
+                  if (day?.isJoined ?? false)
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      size: 12,
+                      color: Palette.yellow,
+                    ),
+                  if (day?.isSponsored ?? false)
+                    const Padding(
+                      padding: EdgeInsets.only(left: 4),
+                      child: Icon(
+                        Icons.workspace_premium_rounded,
+                        size: 12,
+                        color: Palette.yellow,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              if (total == 0)
+                Text(t.none, style: AppText.captionFaint)
+              else ...[
+                Text(t.total(count: total), style: AppText.captionFaint),
+                const SizedBox(height: 5),
+                ...?day?.bySpeed
+                    .take(_visibleBuckets)
+                    .map((bucket) => _BucketRow(bucket: bucket)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// How many `(speed, time control)` rows fit before the cell crowds. The rest
+  /// are behind the tap, which is what the day view is for.
+  static const int _visibleBuckets = 3;
+}
+
+class _BucketRow extends StatelessWidget {
+  const _BucketRow({required this.bucket});
+
+  final TournamentDayBucket bucket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Row(
+        children: [
+          SpeedGlyph(speed: bucket.speed, size: 11),
+          const SizedBox(width: 5),
+          Expanded(
+            child: Text(
+              formatTimeControl(bucket.timeBaseMs, bucket.timeIncrementMs),
+              style: AppText.badge,
+              overflow: .ellipsis,
+            ),
+          ),
+          Text(
+            '${bucket.count}',
+            style: AppText.badge.copyWith(color: Palette.inkFaint),
+          ),
+        ],
+      ),
+    );
+  }
+}

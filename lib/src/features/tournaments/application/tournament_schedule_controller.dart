@@ -152,6 +152,17 @@ class TournamentScheduleController extends _$TournamentScheduleController {
 
   void step(int steps) => state = state.copyWith(anchor: state.shifted(steps));
 
+  /// Drops from the month calendar into one day.
+  ///
+  /// A month cell shows counts, not events — the individual tournaments live in
+  /// the day view, so tapping a cell has to take you there rather than trying
+  /// to expand in place.
+  void openDay(DateTime date) => state = state.copyWith(
+    anchor: date,
+    view: TournamentScheduleView.day,
+    layout: TournamentScheduleLayout.list,
+  );
+
   void today() => state = state.copyWith(anchor: DateTime.now());
 
   void setVariant(GameVariant? variant) =>

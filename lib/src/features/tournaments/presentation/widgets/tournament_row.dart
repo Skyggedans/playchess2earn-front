@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/adaptive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -41,7 +42,11 @@ class TournamentRow extends StatelessWidget {
             borderRadius: AppRadii.brMd,
             border: Border(left: BorderSide(color: tone, width: 3)),
           ),
-          child: Row(
+          // On a phone the eight columns do not fit and never will, so the row
+          // becomes a card: name and status first, the numbers underneath.
+          child: Adaptive(
+            compact: (_) => _CompactBody(card: _card, isOpen: _isOpen),
+            large: (_) => Row(
             children: [
               SizedBox(
                 width: 108,
@@ -112,14 +117,15 @@ class TournamentRow extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(
-                _isOpen
-                    ? Icons.keyboard_arrow_up_rounded
-                    : Icons.keyboard_arrow_down_rounded,
-                size: 20,
-                color: Palette.inkFaint,
-              ),
-            ],
+                Icon(
+                  _isOpen
+                      ? Icons.keyboard_arrow_up_rounded
+                      : Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: Palette.inkFaint,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -136,6 +142,100 @@ class TournamentRow extends StatelessWidget {
     if (card.isRunningNow) return t.watch;
 
     return t.join;
+  }
+}
+
+/// The same row on a phone: what it is and when, then the numbers.
+class _CompactBody extends StatelessWidget {
+  const _CompactBody({required this.card, required this.isOpen});
+
+  final TournamentCard card;
+  final bool isOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments;
+
+    return Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        Row(
+          children: [
+            SpeedGlyph(speed: card.speed, size: 16),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                card.name,
+                style: AppText.bodyBold,
+                overflow: .ellipsis,
+              ),
+            ),
+            if (card.visibility.isPrivate)
+              const Padding(
+                padding: EdgeInsets.only(left: 6),
+                child: Icon(
+                  Icons.lock_rounded,
+                  size: 13,
+                  color: Palette.inkFaint,
+                ),
+              ),
+            Icon(
+              isOpen
+                  ? Icons.keyboard_arrow_up_rounded
+                  : Icons.keyboard_arrow_down_rounded,
+              size: 20,
+              color: Palette.inkFaint,
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Text(
+              formatTimeRange(card.startsAt, card.endsAt),
+              style: AppText.captionMedium,
+            ),
+            const SizedBox(width: 10),
+            _StatusChip(status: card.status),
+            const Spacer(),
+            if (card.prizePool > 0)
+              CoinAmount(amount: formatMoney(card.prizePool), size: 12),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            _MetaCell(
+              icon: Icons.sports_esports_rounded,
+              label: formatTimeControl(card.timeBaseMs, card.timeIncrementMs),
+            ),
+            const SizedBox(width: 12),
+            _MetaCell(
+              icon: Icons.schedule_rounded,
+              label: formatDuration(Duration(minutes: card.durationMins)),
+            ),
+            const SizedBox(width: 12),
+            _MetaCell(
+              icon: Icons.person_rounded,
+              label: '\${card.playerCount}',
+              isHighlighted: card.isJoined,
+            ),
+            const Spacer(),
+            Text(
+              TournamentRow._ctaLabel(context, card),
+              style: AppText.captionStrong.copyWith(
+                color: card.isJoined ? Palette.yellow : Palette.blueBright,
+              ),
+            ),
+          ],
+        ),
+        if (card.isSponsored) ...[
+          const SizedBox(height: 6),
+          Pill(child: Text(t.row.sponsored)),
+        ],
+      ],
+    );
   }
 }
 

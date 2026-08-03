@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/adaptive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_schedule_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_faq_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/day_timeline_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/month_calendar_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/week_timeline_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_filters_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_list_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_toolbar_block.dart';
@@ -65,18 +70,24 @@ class TournamentsPage extends ConsumerWidget {
                   const SizedBox(height: 18),
                   SurfaceCard(
                     padding: const EdgeInsets.all(12),
-                    child: schedule.when(
-                      loading: () => const _ScheduleLoading(),
-                      error: (_, _) => _ScheduleError(message: t.errors.load),
-                      data: (page) => page.items.isEmpty
-                          ? const _ScheduleEmpty()
-                          : ScheduleListBlock(
-                              items: page.items,
-                              isGroupedByDay: state.view != .day,
-                              onOpen: (card) =>
-                                  TournamentRoute(card.id).go(context),
-                            ),
-                    ),
+                    // A month is served by the per-day aggregate rather than
+                    // the schedule itself: a month holds thousands of events,
+                    // and paging them all to draw a count is absurd.
+                    child: state.view == .month
+                        ? MonthCalendarBlock(from: state.from, to: state.to)
+                        : schedule.when(
+                            loading: () => const _ScheduleLoading(),
+                            error: (_, _) =>
+                                _ScheduleError(message: t.errors.load),
+                            data: (page) => page.items.isEmpty
+                                ? const _ScheduleEmpty()
+                                : _SchedulePanel(
+                                    state: state,
+                                    items: page.items,
+                                    onOpen: (card) =>
+                                        TournamentRoute(card.id).go(context),
+                                  ),
+                          ),
                   ),
                   const SizedBox(height: 24),
                   const ArenaFaqBlock(),
@@ -86,6 +97,50 @@ class TournamentsPage extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The schedule in whichever shape the toolbar asked for.
+class _SchedulePanel extends StatelessWidget {
+  const _SchedulePanel({
+    required this.state,
+    required this.items,
+    required this.onOpen,
+  });
+
+  final TournamentScheduleState state;
+  final List<TournamentCard> items;
+  final ValueChanged<TournamentCard> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    // A timeline needs horizontal room it does not have on a phone, so the
+    // narrow layout always reads as a list. Losing the clash view is better
+    // than a grid nobody can read.
+    return Adaptive(
+      compact: (_) => ScheduleListBlock(
+        items: items,
+        isGroupedByDay: state.view != .day,
+        onOpen: onOpen,
+      ),
+      large: (_) => switch ((state.view, state.layout)) {
+        (_, TournamentScheduleLayout.list) => ScheduleListBlock(
+          items: items,
+          isGroupedByDay: state.view != .day,
+          onOpen: onOpen,
+        ),
+        (TournamentScheduleView.day, _) => DayTimelineBlock(
+          items: items,
+          onOpen: onOpen,
+          serverNow: items.first.serverNow,
+        ),
+        _ => WeekTimelineBlock(
+          items: items,
+          from: state.from,
+          onOpen: onOpen,
+        ),
+      },
     );
   }
 }
