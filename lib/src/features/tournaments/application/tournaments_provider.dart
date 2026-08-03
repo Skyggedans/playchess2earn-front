@@ -3,6 +3,7 @@ import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/tournaments/data/api/tournaments_api.dart';
+import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/tournaments/data/repositories/tournaments_repository_impl.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournaments_repository.dart';
@@ -119,6 +120,30 @@ ResumeTournamentEntryUseCase resumeTournamentEntryUseCase(Ref ref) =>
 CancelTournamentUseCase cancelTournamentUseCase(Ref ref) =>
     CancelTournamentUseCase(
       repository: ref.read(tournamentsRepositoryProvider),
+    );
+
+/// The live scoreboard for one tournament.
+///
+/// Authorized rather than plain: the topic is public, but the STOMP connection
+/// is the same one that carries the player's own channel, and the backend
+/// derives presence from it.
+@riverpod
+TournamentRealtimeDataSource tournamentRealtime(Ref ref, String tournamentId) =>
+    TournamentRealtimeDataSource(
+      ref.watch(
+        authorizedStompChannelProvider('/topic/tournament/\$tournamentId'),
+      ),
+    );
+
+/// The signed-in player's own arena channel.
+///
+/// `/topic/user/{id}/...` is guarded server-side so only its owner may
+/// subscribe — which is what lets the pairing, the rank and the payout travel
+/// off the public scoreboard.
+@riverpod
+TournamentUserRealtimeDataSource tournamentUserRealtime(Ref ref, int userId) =>
+    TournamentUserRealtimeDataSource(
+      ref.watch(authorizedStompChannelProvider('/topic/user/\$userId/tournament')),
     );
 
 /// One page of the schedule for a fully-resolved filter.

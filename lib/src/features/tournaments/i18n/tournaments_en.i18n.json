@@ -322,5 +322,26 @@
       "privateBody": "{name} is ready — share the invite link to fill the field.",
       "open": "Open tournament page →"
     }
+  },
+  "arena": {
+    "notStarted": "Not started yet",
+    "running": "Arena in progress",
+    "finishing": "Finishing — boards playing out",
+    "over": "Arena over",
+    "noGamesYet": "Your first pairing is on its way",
+    "gamesPlayed": "You have played {count} game(s)",
+    "standBy": "Stand by — pairing you with an opponent",
+    "standBySub": "Play in another tab while you wait; we'll pull you in automatically.",
+    "boardReady": "Your game is ready",
+    "boardReadySub": "Board {board} is open now",
+    "openBoard": "Open board →",
+    "myPosition": "My position",
+    "rank": "Rank",
+    "points": "Points",
+    "lastGames": "Last games",
+    "onCourseFor": "On course for",
+    "toReachPrizes": "To reach the prizes",
+    "pointsShort": "{points} pts",
+    "outOf": "of {field}"
   }
 }

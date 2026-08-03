@@ -65,6 +65,22 @@ import 'tournaments_mapper.auto_mappr.dart';
   MapType<TournamentRequirementModel, TournamentRequirement>(
     fields: [Field('isMet', from: 'met')],
   ),
+  MapType<TournamentStandingsRowStompModel, TournamentLiveStanding>(
+    fields: [Field('isOnFire', from: 'onFire')],
+  ),
+  MapType<TournamentStandingsStompModel, TournamentLiveStandings>(
+    fields: [
+      Field('serverNow', custom: TournamentsMapper.liveServerNow),
+      Field('startsAt', custom: TournamentsMapper.liveStartsAt),
+      Field('endsAt', custom: TournamentsMapper.liveEndsAt),
+    ],
+  ),
+  MapType<TournamentUserStompModel, TournamentUserEvent>(
+    fields: [
+      Field('serverNow', custom: TournamentsMapper.userEventServerNow),
+      Field('isOnFire', from: 'onFire'),
+    ],
+  ),
   MapType<TournamentEligibilityModel, TournamentEligibility>(
     fields: [
       Field('isEligible', from: 'eligible'),
@@ -102,6 +118,18 @@ class TournamentsMapper extends $TournamentsMapper {
   static DateTime standingsServerNow(TournamentStandingsPageModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.serverNow);
 
+  static DateTime liveServerNow(TournamentStandingsStompModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.serverNow);
+
+  static DateTime liveStartsAt(TournamentStandingsStompModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.startsAt);
+
+  static DateTime liveEndsAt(TournamentStandingsStompModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.endsAt);
+
+  static DateTime userEventServerNow(TournamentUserStompModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.serverNow);
+
   /// The calendar's day key is an ISO local date in UTC — the server does no
   /// timezone arithmetic, so the client parses it as UTC and re-buckets itself.
   static DateTime dayDate(TournamentDayModel model) =>
@@ -132,7 +160,19 @@ const _tournamentConverters = [
   TypeConverter<TournamentModelRequirementKey, TournamentRequirementKey>(
     decodeTournamentRequirementKey,
   ),
+  TypeConverter<TournamentModelUserEventKind, TournamentUserEventKind>(
+    decodeTournamentUserEventKind,
+  ),
 ];
+
+TournamentUserEventKind decodeTournamentUserEventKind(
+  TournamentModelUserEventKind wire,
+) => switch (wire) {
+  .PAIRED => .paired,
+  .RANK => .rank,
+  .SETTLED => .settled,
+  .UNKNOWN => .unknown,
+};
 
 TournamentStatus decodeTournamentStatus(TournamentModelStatus wire) =>
     switch (wire) {
@@ -298,6 +338,16 @@ TournamentStandingsPage tournamentStandingsModelToEntity(
   TournamentStandingsPageModel source,
 ) => TournamentsMapper()
     .convert<TournamentStandingsPageModel, TournamentStandingsPage>(source);
+
+TournamentLiveStandings tournamentStandingsStompToEntity(
+  TournamentStandingsStompModel source,
+) => TournamentsMapper()
+    .convert<TournamentStandingsStompModel, TournamentLiveStandings>(source);
+
+TournamentUserEvent tournamentUserStompToEntity(
+  TournamentUserStompModel source,
+) => TournamentsMapper()
+    .convert<TournamentUserStompModel, TournamentUserEvent>(source);
 
 TournamentEligibility tournamentEligibilityModelToEntity(
   TournamentEligibilityModel source,

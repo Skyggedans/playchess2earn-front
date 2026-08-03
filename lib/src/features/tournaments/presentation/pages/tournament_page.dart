@@ -8,6 +8,9 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_faq_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_progress_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pairing_banner_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_hero_block.dart';
@@ -73,6 +76,7 @@ class TournamentPage extends HookConsumerWidget {
                 error: (_, _) => _PageError(message: t.errors.loadTournament),
                 data: (tournament) => _Body(
                   tournament: tournament,
+                  viewerId: viewer?.id,
                   viewerNickname: viewer?.nickname,
                   isBusy: isBusy.value,
                   onJoin: () => run(
@@ -100,6 +104,7 @@ class TournamentPage extends HookConsumerWidget {
 class _Body extends ConsumerWidget {
   const _Body({
     required this.tournament,
+    required this.viewerId,
     required this.viewerNickname,
     required this.isBusy,
     required this.onJoin,
@@ -107,6 +112,7 @@ class _Body extends ConsumerWidget {
   });
 
   final Tournament tournament;
+  final int? viewerId;
   final String? viewerNickname;
   final bool isBusy;
   final VoidCallback onJoin;
@@ -141,6 +147,18 @@ class _Body extends ConsumerWidget {
             onResults: () {},
           ),
         ),
+        if (tournament.status.isLive) ...[
+          const SizedBox(height: 18),
+          ArenaProgressBlock(tournament: tournament),
+        ],
+        // The pairing banner is the one thing a waiting player can act on, so
+        // it sits above the field rather than under it.
+        if (tournament.status.isLive && tournament.isJoined && viewerId != null) ...[
+          const SizedBox(height: 18),
+          PairingBannerBlock(tournament: tournament, userId: viewerId!),
+          const SizedBox(height: 18),
+          MyPositionBlock(tournament: tournament),
+        ],
         const SizedBox(height: 18),
         StandingsBlock(tournament: tournament),
         if (eligibility != null) ...[

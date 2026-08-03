@@ -4,6 +4,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournament_live_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -28,6 +29,14 @@ class StandingsBlock extends ConsumerWidget {
     final standings = ref.watch(
       tournamentStandingsProvider(_tournament.id, _page),
     );
+
+    // While the arena runs the scoreboard moves every few seconds, so the live
+    // topic is the truth and the REST page is only what it started from. The
+    // broadcast carries no prize, so the paid-place count and the prize column
+    // keep coming from the snapshot.
+    final live = _tournament.status.isLive && _page == 0
+        ? ref.watch(tournamentLiveControllerProvider(_tournament.id)).value
+        : null;
 
     final isUpcoming = _tournament.status == .scheduled;
 
@@ -88,12 +97,54 @@ class StandingsBlock extends ConsumerWidget {
                       ),
                     ),
                   )
-                : _Rows(page: page, isUpcoming: isUpcoming),
+                : _Rows(
+                    page: live == null ? page : _merge(page, live),
+                    isUpcoming: isUpcoming,
+                  ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Folds a live frame into the page the REST snapshot supplied.
+///
+/// Only the moving parts are taken from the broadcast — rank, points, streak,
+/// the score chips. The prize column stays as the snapshot left it, because a
+/// public topic must not carry what anyone stands to win.
+TournamentStandingsPage _merge(
+  TournamentStandingsPage page,
+  TournamentLiveStandings live,
+) {
+  final byUser = {for (final row in page.items) row.userId: row};
+
+  return TournamentStandingsPage(
+    items: live.standings
+        .map(
+          (row) => TournamentStanding(
+            rank: row.rank,
+            userId: row.userId,
+            nickname: row.nickname,
+            rating: row.rating,
+            reputation: byUser[row.userId]?.reputation ?? 0,
+            points: row.points,
+            gamesPlayed: row.gamesPlayed,
+            isOnFire: row.isOnFire,
+            lastScores: row.lastScores,
+            prize: byUser[row.userId]?.prize ?? 0,
+            isMe: byUser[row.userId]?.isMe ?? false,
+            avatarUrl: row.avatarUrl,
+            place: byUser[row.userId]?.place,
+          ),
+        )
+        .toList(),
+    total: live.playerCount,
+    page: page.page,
+    size: page.size,
+    paidPlaces: page.paidPlaces,
+    serverNow: live.serverNow,
+  );
 }
 
 class _Rows extends StatelessWidget {

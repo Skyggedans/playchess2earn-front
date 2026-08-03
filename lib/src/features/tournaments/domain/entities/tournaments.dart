@@ -236,6 +236,11 @@ abstract class TournamentMe with _$TournamentMe {
 
     /// Real standing once play has begun.
     int? rank,
+
+    /// Points still needed to reach the last paying place. Null when nothing
+    /// pays, or when the viewer is already in the zone — the server reads it
+    /// off the cut-off row, because a guess here costs somebody a prize.
+    int? pointsToPrizeZone,
   }) = _TournamentMe;
 }
 
@@ -371,6 +376,78 @@ abstract class TournamentEligibility with _$TournamentEligibility {
 
   /// How many conditions still stand between the viewer and the Join button.
   int get remaining => requirements.where((it) => !it.isMet).length;
+}
+
+/// What one player is told about their own arena.
+enum TournamentUserEventKind {
+  /// A board is open and waiting.
+  paired,
+
+  /// The player's standing moved.
+  rank,
+
+  /// The tournament paid out.
+  settled,
+
+  unknown,
+}
+
+/// The live scoreboard, as it arrives over the wire.
+///
+/// A partial view by design: it carries what is safe to fan out to a public
+/// topic, and is folded into the REST snapshot rather than replacing it.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentLiveStandings with _$TournamentLiveStandings {
+  const factory TournamentLiveStandings({
+    required String id,
+    required TournamentStatus status,
+    required DateTime serverNow,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    required int playerCount,
+    required int boardsLive,
+
+    /// Monotonic per tournament, so a frame that arrives out of order can be
+    /// dropped rather than rendering a standing that has been undone.
+    required int version,
+    required List<TournamentLiveStanding> standings,
+  }) = _TournamentLiveStandings;
+}
+
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentLiveStanding with _$TournamentLiveStanding {
+  const factory TournamentLiveStanding({
+    required int rank,
+    required int userId,
+    required String nickname,
+    required int rating,
+    required int points,
+    required int gamesPlayed,
+    required bool isOnFire,
+    required List<int> lastScores,
+    String? avatarUrl,
+  }) = _TournamentLiveStanding;
+}
+
+/// One event on the player's own tournament channel.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentUserEvent with _$TournamentUserEvent {
+  const factory TournamentUserEvent({
+    required String tournamentId,
+    required TournamentUserEventKind kind,
+    required DateTime serverNow,
+    String? gameId,
+    int? boardNumber,
+    String? colour,
+    int? rank,
+    int? points,
+    bool? isOnFire,
+    double? prize,
+  }) = _TournamentUserEvent;
+
+  const TournamentUserEvent._();
+
+  bool get isWhite => colour == 'WHITE';
 }
 
 /// The lobby's filter bar, as one value.

@@ -188,6 +188,7 @@ abstract class TournamentMeModel with _$TournamentMeModel {
     TournamentModelPlayerStatus? status,
     int? seed,
     int? rank,
+    int? pointsToPrizeZone,
   }) = _TournamentMeModel;
 
   factory TournamentMeModel.fromJson(Map<String, dynamic> json) =>
@@ -363,4 +364,72 @@ abstract class TournamentJoinModel with _$TournamentJoinModel {
 
   factory TournamentJoinModel.fromJson(Map<String, dynamic> json) =>
       _$TournamentJoinModelFromJson(json);
+}
+
+/// Mirrors the backend `TournamentUserStompDto.Kind`.
+enum TournamentModelUserEventKind { PAIRED, RANK, SETTLED, UNKNOWN }
+
+/// One row of the live scoreboard as it arrives on `/topic/tournament/{id}`.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentStandingsRowStompModel
+    with _$TournamentStandingsRowStompModel {
+  const factory TournamentStandingsRowStompModel({
+    required int rank,
+    required int userId,
+    required String nickname,
+    required int rating,
+    required int points,
+    required int gamesPlayed,
+    required bool onFire,
+    required List<int> lastScores,
+    String? avatarUrl,
+  }) = _TournamentStandingsRowStompModel;
+
+  factory TournamentStandingsRowStompModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentStandingsRowStompModelFromJson(json);
+}
+
+/// The live scoreboard.
+///
+/// Public data only — the topic is watchable by a guest, which is why the
+/// viewer's own prize and pairing arrive on [TournamentUserStompModel] instead.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentStandingsStompModel
+    with _$TournamentStandingsStompModel {
+  const factory TournamentStandingsStompModel({
+    required String id,
+    @JsonKey(unknownEnumValue: TournamentModelStatus.UNKNOWN)
+    required TournamentModelStatus status,
+    required int serverNow,
+    required int startsAt,
+    required int endsAt,
+    required int playerCount,
+    required int boardsLive,
+    required int version,
+    required List<TournamentStandingsRowStompModel> standings,
+  }) = _TournamentStandingsStompModel;
+
+  factory TournamentStandingsStompModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentStandingsStompModelFromJson(json);
+}
+
+/// What one player is told about their own arena.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentUserStompModel with _$TournamentUserStompModel {
+  const factory TournamentUserStompModel({
+    required String tournamentId,
+    @JsonKey(unknownEnumValue: TournamentModelUserEventKind.UNKNOWN)
+    required TournamentModelUserEventKind kind,
+    required int serverNow,
+    String? gameId,
+    int? boardNumber,
+    String? colour,
+    int? rank,
+    int? points,
+    bool? onFire,
+    double? prize,
+  }) = _TournamentUserStompModel;
+
+  factory TournamentUserStompModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentUserStompModelFromJson(json);
 }
