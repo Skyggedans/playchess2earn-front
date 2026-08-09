@@ -81,7 +81,11 @@ class OrganizerBlock extends HookConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       barrierColor: Palette.overlayScrim,
-      builder: (_) => AlertDialog(
+      // The builder's own context, not the caller's: `showDialog` puts the
+      // route on the root navigator, while the page this block sits on belongs
+      // to the shell navigator. Popping the outer context would resolve to the
+      // shell and take the page down instead of the dialog.
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: Palette.navy1,
         title: Text(t.confirmTitle, style: AppText.h3),
         content: Text(
@@ -92,11 +96,11 @@ class OrganizerBlock extends HookConsumerWidget {
         ),
         actions: [
           GhostButton(
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(t.keep),
           ),
           GoldButton(
-            onPressed: () => Navigator.of(context).pop(true),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(t.confirmCancel),
           ),
         ],
