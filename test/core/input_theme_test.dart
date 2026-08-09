@@ -1,9 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+
+import 'contrast.dart';
 
 /// Text a user typed has to be legible on the surface it sits on.
 ///
@@ -34,14 +34,14 @@ void main() {
 
       final editable = tester.widget<EditableText>(find.byType(EditableText));
       final ink = editable.style.color!;
-      final fill = _over(
+      final fill = over(
         darkTheme.inputDecorationTheme.fillColor!,
         Palette.navy1,
       );
 
       expect(
-        _contrast(ink, fill),
-        greaterThanOrEqualTo(_minimumContrast),
+        contrast(ink, fill),
+        greaterThanOrEqualTo(minimumContrast),
         reason:
             'typed text $ink is not readable on the input fill $fill — check '
             'textTheme.bodyLarge in dark_theme.dart',
@@ -65,13 +65,13 @@ void main() {
 
       final hint = darkTheme.inputDecorationTheme.hintStyle!.color!;
       final typed = darkTheme.textTheme.bodyLarge!.color!;
-      final fill = _over(
+      final fill = over(
         darkTheme.inputDecorationTheme.fillColor!,
         Palette.navy1,
       );
 
-      expect(_contrast(hint, fill), greaterThanOrEqualTo(_minimumHintContrast));
-      expect(_contrast(hint, fill), lessThan(_contrast(typed, fill)));
+      expect(contrast(hint, fill), greaterThanOrEqualTo(minimumLargeTextContrast));
+      expect(contrast(hint, fill), lessThan(contrast(typed, fill)));
     });
 
     testWidgets('a field with no explicit style matches one that sets it', (
@@ -113,40 +113,3 @@ void main() {
     });
   });
 }
-
-/// WCAG AA for body text.
-const double _minimumContrast = 4.5;
-
-/// Placeholder text is deliberately quieter; AA's large-text floor is the line
-/// below which it stops being readable at all.
-const double _minimumHintContrast = 3;
-
-/// Flattens a translucent colour onto what sits behind it, because contrast is
-/// a property of what actually reaches the eye.
-Color _over(Color top, Color bottom) {
-  final a = top.a;
-
-  return Color.from(
-    alpha: 1,
-    red: top.r * a + bottom.r * (1 - a),
-    green: top.g * a + bottom.g * (1 - a),
-    blue: top.b * a + bottom.b * (1 - a),
-  );
-}
-
-/// WCAG relative-luminance contrast ratio, 1 (identical) to 21 (black/white).
-double _contrast(Color a, Color b) {
-  final la = _luminance(a);
-  final lb = _luminance(b);
-
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
-}
-
-double _luminance(Color color) =>
-    0.2126 * _channel(color.r) +
-    0.7152 * _channel(color.g) +
-    0.0722 * _channel(color.b);
-
-double _channel(double value) => value <= 0.03928
-    ? value / 12.92
-    : math.pow((value + 0.055) / 1.055, 2.4).toDouble();

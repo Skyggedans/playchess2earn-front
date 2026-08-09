@@ -4,6 +4,8 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/app_colors_theme.dart';
 import 'package:playchess2earn/src/core/theme/app_text_theme.dart';
 import 'package:playchess2earn/src/core/theme/palette.dart';
+import 'package:playchess2earn/src/core/theme/radii.dart';
+import 'package:playchess2earn/src/core/theme/text_styles.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 
 // Brand palette — yellow (primary) / blue (secondary) over a navy neutral,
@@ -64,15 +66,17 @@ final darkTheme = ThemeData(
     labelStyle: TextStyle(color: _backgroundSwatch),
   ),
   dataTableTheme: const DataTableThemeData(),
-  dialogTheme: DialogThemeData(
+  // The one dialog surface: a rounded navy card with no outline, matching every
+  // dialog that spells the shape out for itself. It used to be a 4px-radius box
+  // with a 2px yellow border, which nothing in the app looked like any more —
+  // only the dialogs that never set `shape` still showed it, so the old chrome
+  // survived by being invisible everywhere it was actually specified.
+  dialogTheme: const DialogThemeData(
     shadowColor: Colors.transparent,
     elevation: 10,
     surfaceTintColor: Colors.transparent,
-    // backgroundColor: primarySwatch,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(4),
-      side: BorderSide(color: _primarySwatch, width: 2),
-    ),
+    backgroundColor: Palette.navy2,
+    shape: RoundedRectangleBorder(borderRadius: AppRadii.brXl),
   ),
   dividerTheme: DividerThemeData(
     color: _backgroundSwatch.shade100,
@@ -198,9 +202,15 @@ final darkTheme = ThemeData(
     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
     trackHeight: 8,
     valueIndicatorColor: Colors.transparent,
-    valueIndicatorTextStyle: const TextStyle(
+    // The bubble is transparent by design — while dragging, the value reads as
+    // a big bare number over the track. That leaves the text with nothing
+    // behind it, so it must carry its own colour: without one Material falls
+    // back to black, which on the navy background is the same invisible-ink
+    // failure `bodyLarge` had. Brand yellow, matching the track it labels.
+    valueIndicatorTextStyle: AppText.bodyStrong.copyWith(
       fontSize: 26,
       fontWeight: FontWeight.w900,
+      color: _primaryColor,
     ),
   ),
   switchTheme: SwitchThemeData(
