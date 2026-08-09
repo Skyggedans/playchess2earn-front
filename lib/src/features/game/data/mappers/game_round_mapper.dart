@@ -18,6 +18,7 @@ class GameRoundMapper extends $GameRoundMapper {
     .CANCEL => .aborted,
     .DRAW => .drawn,
     .FINISH => .finished,
+    .FORFEIT => .forfeited,
     .RESIGN => .resigned,
     .TIMEOUT => .timedOut,
     _ => null,

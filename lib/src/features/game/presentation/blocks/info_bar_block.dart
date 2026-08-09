@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
+import 'package:playchess2earn/src/features/game/application/game_connection.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -33,15 +34,61 @@ bool _canJoinRecordingRoom(GameStatus? status) {
     .aborted,
     .drawn,
     .finished,
+    .forfeited,
     .resigned,
     .timedOut,
     .waitingForOpponent,
   ].contains(status);
 }
 
+/// The game's phase in words — "reconnecting…" while this player's realtime
+/// session is down, since nothing else on the bar explains why the board went
+/// dark.
+String _statusText(
+  BuildContext context,
+  WidgetRef ref,
+  GameState gameState,
+  _Phase phase,
+) {
+  final l10n = context.t.game.infoBar;
+  final gameId = gameState.id;
+
+  final isOffline =
+      gameId != null &&
+      !gameState.isSpectator &&
+      !ref.watch(gameConnectionProvider(gameId)).isOnline;
+
+  if (phase == .live && isOffline) return l10n.reconnecting;
+
+  final ownSide = gameState.ownSide;
+
+  final isOpponentOffline =
+      gameId != null &&
+      ownSide != null &&
+      !gameState.isSpectator &&
+      ref
+              .watch(gamePresenceFeedProvider(gameId))
+              .value
+              ?.isOnline(ownSide.opposite) ==
+          false;
+
+  if (phase == .live && isOpponentOffline) return l10n.opponentOffline;
+
+  return switch (phase) {
+    .waiting => l10n.waiting,
+    .live => l10n.playingNow,
+    .finished => l10n.finished,
+  };
+}
+
 _Phase _phaseOf(GameState gameState) => switch (gameState.status) {
   .waitingForOpponent => .waiting,
-  .aborted || .drawn || .finished || .timedOut || .resigned => .finished,
+  .aborted ||
+  .drawn ||
+  .finished ||
+  .timedOut ||
+  .resigned ||
+  .forfeited => .finished,
   _ => .live,
 };
 
@@ -271,14 +318,14 @@ class _CompactBar extends HookWidget {
 
 /// The game mode line for the compact bar: `variant · time` over
 /// `rating · status`, each ellipsized.
-class _CompactMeta extends StatelessWidget {
+class _CompactMeta extends ConsumerWidget {
   const _CompactMeta({required this._gameState, required this._phase});
 
   final GameState _gameState;
   final _Phase _phase;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game.infoBar;
     final game = _gameState.lobbyGame!;
 
@@ -290,12 +337,7 @@ class _CompactMeta extends StatelessWidget {
         : l10n.noLimit;
 
     final ratingText = game.rating == .rated ? l10n.rated : l10n.casual;
-
-    final statusText = switch (_phase) {
-      .waiting => l10n.waiting,
-      .live => l10n.playingNow,
-      .finished => l10n.finished,
-    };
+    final statusText = _statusText(context, ref, _gameState, _phase);
 
     return Column(
       mainAxisSize: .min,
@@ -573,14 +615,14 @@ class _ScoreChip extends StatelessWidget {
 // Zone 1 — game meta
 // ---------------------------------------------------------------------------
 
-class _MetaZone extends StatelessWidget {
+class _MetaZone extends ConsumerWidget {
   const _MetaZone({required this._gameState, required this._phase});
 
   final GameState _gameState;
   final _Phase _phase;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game.infoBar;
     final game = _gameState.lobbyGame!;
 
@@ -592,12 +634,7 @@ class _MetaZone extends StatelessWidget {
         : l10n.noLimit;
 
     final ratingText = game.rating == .rated ? l10n.rated : l10n.casual;
-
-    final statusText = switch (_phase) {
-      .waiting => l10n.waiting,
-      .live => l10n.playingNow,
-      .finished => l10n.finished,
-    };
+    final statusText = _statusText(context, ref, _gameState, _phase);
 
     return Row(
       mainAxisSize: .min,

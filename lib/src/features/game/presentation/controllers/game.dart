@@ -29,6 +29,10 @@ class GameController extends _$GameController {
 
   void acceptRematch() => _commands.acceptRematch();
 
+  /// Settles a win by abandonment now. The server would reach the same result
+  /// on its own; this is the waiting player's way to stop waiting.
+  Future<void> claimForfeit() => _commands.claimForfeit();
+
   void acceptRevertMove() => _commands.acceptRevertMove();
 
   void declineDraw() => _commands.declineDraw();

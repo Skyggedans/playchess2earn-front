@@ -1,4 +1,5 @@
 import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
 import 'package:playchess2earn/src/features/game/data/models/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
@@ -9,11 +10,17 @@ import 'package:sprintf/sprintf.dart';
 class GameCommandRepositoryImpl implements GameCommandRepository {
   GameCommandRepositoryImpl({
     required this._realtimeDataSource,
+    required this._remoteDataSource,
     required this._gameId,
   });
 
   final String _gameId;
   final GameCommandRealtimeDataSource _realtimeDataSource;
+
+  // Claiming a forfeit is the one command that isn't a board interaction: it
+  // settles money, so it goes over the authenticated REST call rather than the
+  // game's STOMP channel.
+  final GameRemoteDataSource _remoteDataSource;
 
   static const _interactionDestination = '/app/game/%s/interaction';
   static const _moveDestination = '/app/game/%s/move';
@@ -27,6 +34,9 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
 
   @override
   void abort() => _sendInteraction(StompGameInteractionModel.cancelGame());
+
+  @override
+  Future<void> claimForfeit() => _remoteDataSource.claimForfeit(_gameId);
 
   @override
   void acceptDraw() => _sendInteraction(StompGameInteractionModel.acceptDraw());

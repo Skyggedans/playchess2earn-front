@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/core/network/session/token_interceptor.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -86,3 +89,46 @@ Stream<bool> stompConnection(Ref ref) async* {
 @riverpod
 bool isStompConnected(Ref ref) =>
     ref.watch(stompConnectionProvider).value ?? false;
+
+/// Whether the realtime layer as a whole is up.
+///
+/// Two sockets carry a live game — the anonymous one the game topic rides on
+/// ([channeledStompClientProvider]) and the authorized one that sends moves —
+/// and losing either one means the player is no longer really at the table, so
+/// this is the signal the game UI reacts to rather than one client's view.
+@riverpod
+Stream<bool> realtimeConnection(Ref ref) {
+  final anonymous = ref.watch(channeledStompClientProvider());
+  final authorized = ref.watch(authorizedChanneledStompClientProvider);
+
+  final controller = StreamController<bool>();
+  var isAnonymousUp = anonymous.isConnected;
+  var isAuthorizedUp = authorized.isConnected;
+
+  void emit() => controller.add(isAnonymousUp && isAuthorizedUp);
+
+  final subscriptions = [
+    anonymous.connectionChanges.listen((isUp) {
+      isAnonymousUp = isUp;
+
+      emit();
+    }),
+    authorized.connectionChanges.listen((isUp) {
+      isAuthorizedUp = isUp;
+
+      emit();
+    }),
+  ];
+
+  ref.onDispose(() {
+    for (final subscription in subscriptions) {
+      subscription.cancel();
+    }
+
+    controller.close();
+  });
+
+  emit();
+
+  return controller.stream;
+}

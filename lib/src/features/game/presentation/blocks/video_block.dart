@@ -45,6 +45,7 @@ class VideoBlock extends ConsumerWidget {
       .aborted,
       .drawn,
       .finished,
+      .forfeited,
       .resigned,
       .timedOut,
       .waitingForOpponent,

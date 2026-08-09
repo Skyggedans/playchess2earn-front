@@ -14,4 +14,12 @@ abstract class GameApi {
     @Path('id') required String id,
     @CancelRequest() CancelToken? cancelToken,
   });
+
+  /// Settles a win by abandonment now instead of waiting for the server's own
+  /// sweep. Authenticated — it moves money — so it goes over the authorized dio.
+  @POST('/game/{id}/claim-forfeit')
+  Future<void> claimForfeit({
+    @Path('id') required String id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
 }

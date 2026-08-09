@@ -14,18 +14,22 @@ import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_rounds_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/spectators_api.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/datasources/game_presence_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/spectators_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/spectators_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_command_repository_impl.dart';
+import 'package:playchess2earn/src/features/game/data/repositories/game_presence_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/spectators_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/game_round_mapper.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
+import 'package:playchess2earn/src/features/game/domain/repositories/game_presence_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/spectators_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side_use_case.dart';
@@ -34,11 +38,13 @@ import 'package:playchess2earn/src/features/game/domain/usecases/fetch_spectator
 import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/get_game_by_id_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/watch_game_presence_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/watch_game_state_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/watch_spectators_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/integration/lobby_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
@@ -62,7 +68,17 @@ GameRepository gameRepository(Ref ref, String gameId) {
 
 @riverpod
 GameCommandRepository gameCommandRepository(Ref ref, String gameId) {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
   return GameCommandRepositoryImpl(
+    // Claiming a forfeit settles money, so it needs the token-carrying dio —
+    // the plain one the read path uses would come back unauthorized.
+    remoteDataSource: GameRemoteDataSource(
+      GameApi(ref.read(authorizedDioProvider), baseUrl: AppConfig.baseurl),
+      cancelToken: cancelToken,
+    ),
     realtimeDataSource: GameCommandRealtimeDataSource(
       interactionChannel: ref.watch(
         authorizedStompChannelProvider(
@@ -177,6 +193,11 @@ class BishopNavigator extends _$BishopNavigator {
 
 @riverpod
 class GameStateFeed extends _$GameStateFeed {
+  /// Whether this game's payout has already been read back into the balance —
+  /// every later frame carries the same settlement, and refetching on each one
+  /// would hammer the wallet for nothing.
+  bool _hasRefreshedBalance = false;
+
   @override
   Stream<GameState> build(String gameId) async* {
     // Load the lobby game eagerly on page open. The Bishop game needs this
@@ -235,6 +256,16 @@ class GameStateFeed extends _$GameStateFeed {
 
       newState = assignPlayerSide(newState, authUser);
 
+      // The game just paid out: the balance in hand is now the one from before
+      // the settlement, in the header pill and in the result card's "balance
+      // now" line alike. Refetch it rather than show the player a stale number
+      // next to the money they were told they won.
+      if (newState.isSettled == true && !_hasRefreshedBalance) {
+        _hasRefreshedBalance = true;
+
+        ref.invalidate(walletBalanceProvider);
+      }
+
       return newState;
     });
   }
@@ -251,6 +282,7 @@ class ResultPopupDismissed extends _$ResultPopupDismissed {
     GameStatus.aborted,
     GameStatus.drawn,
     GameStatus.finished,
+    GameStatus.forfeited,
     GameStatus.resigned,
     GameStatus.timedOut,
   };
@@ -337,6 +369,37 @@ SpectatorsRepository spectatorsRepository(Ref ref, String gameId) {
     ),
     gameId: gameId,
   );
+}
+
+@riverpod
+GamePresenceRepository gamePresenceRepository(Ref ref, String gameId) {
+  // The server pushes the presence snapshot to the subscribing session, so the
+  // subscription has to be the authenticated one — an anonymous SUBSCRIBE is
+  // never answered.
+  final channel = ref.watch(
+    authorizedStompChannelProvider('/topic/game/$gameId/presence'),
+  );
+
+  return GamePresenceRepositoryImpl(
+    realtimeDataSource: GamePresenceRealtimeDataSource(channel),
+  );
+}
+
+@riverpod
+WatchGamePresenceUseCase watchGamePresenceUseCase(Ref ref, String gameId) {
+  // watch (not read): the repo holds the presence STOMP subscription.
+  return WatchGamePresenceUseCase(
+    repository: ref.watch(gamePresenceRepositoryProvider(gameId)),
+  );
+}
+
+/// Who is at the table, as the server sees it. Seeded with everyone present:
+/// the server only speaks up when somebody drops.
+@riverpod
+Stream<GamePresence> gamePresenceFeed(Ref ref, String gameId) async* {
+  yield GamePresence(gameId: gameId);
+
+  yield* ref.watch(watchGamePresenceUseCaseProvider(gameId)).call();
 }
 
 @riverpod

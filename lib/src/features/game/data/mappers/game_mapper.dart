@@ -30,6 +30,7 @@ import 'game_mapper.auto_mappr.dart';
       Field('lobbyGame', from: 'lobby'),
       // Field('offererNickname', from: 'offerNickname'),
       Field('receivedAt', custom: GameMapper.getReceivedAt),
+      Field('disconnectGrace', custom: GameMapper.getDisconnectGrace),
     ],
   ),
   MapType<StompPositionEvaluationModel, PositionEvaluation>(),
@@ -49,6 +50,13 @@ import 'game_mapper.auto_mappr.dart';
 ], converters: _gameConverters)
 class GameMapper extends $GameMapper {
   static DateTime getReceivedAt(_) => DateTime.now();
+
+  /// The frame carries the grace window in seconds; the app works in durations.
+  static Duration? getDisconnectGrace(StompGameStateModel? source) {
+    final seconds = source?.disconnectGraceSeconds;
+
+    return seconds == null ? null : Duration(seconds: seconds);
+  }
 }
 
 const _gameConverters = [
@@ -129,6 +137,7 @@ GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
       .CANCEL => .aborted,
       .DRAW => .drawn,
       .FINISH => .finished,
+      .FORFEIT => .forfeited,
       .OFFER_DRAW => .drawOffered,
       .OFFER_REVERT_MOVE => .revertMoveOffered,
       .PROGRESS => .inProgress,

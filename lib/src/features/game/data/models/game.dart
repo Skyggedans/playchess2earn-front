@@ -27,6 +27,7 @@ enum GameStateModelStatus {
   CANCEL,
   DRAW,
   FINISH,
+  FORFEIT,
   OFFER_DRAW,
   OFFER_REVERT_MOVE,
   PROGRESS,
@@ -156,6 +157,11 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'ev') StompPositionEvaluationModel? evaluation,
     @JsonKey(name: 'wrd') int? whiteRatingDelta,
     @JsonKey(name: 'brd') int? blackRatingDelta,
+    @JsonKey(name: 'stk') double? stakeAmount,
+    @JsonKey(name: 'rk') double? rakeAmount,
+    @JsonKey(name: 'stl') bool? isSettled,
+    @JsonKey(name: 'dg') int? disconnectGraceSeconds,
+    @JsonKey(name: 'rkb') int? settlementRakeBps,
   }) = _StompGameStateModel;
 
   factory StompGameStateModel.fromJson(Map<String, dynamic> json) =>

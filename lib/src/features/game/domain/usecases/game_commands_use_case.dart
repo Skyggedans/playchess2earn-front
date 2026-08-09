@@ -9,6 +9,8 @@ class GameCommandsUseCase {
 
   void abort() => _gameCommandRepository.abort();
 
+  Future<void> claimForfeit() => _gameCommandRepository.claimForfeit();
+
   void acceptDraw() => _gameCommandRepository.acceptDraw();
 
   void acceptRematch() => _gameCommandRepository.acceptRematch();

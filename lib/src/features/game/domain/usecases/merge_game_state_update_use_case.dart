@@ -20,6 +20,17 @@ class MergeGameStateUpdateUseCase {
       // later non-settling frame (e.g. a rematch offer) can't wipe it.
       whiteRatingDelta: incoming.whiteRatingDelta ?? previous.whiteRatingDelta,
       blackRatingDelta: incoming.blackRatingDelta ?? previous.blackRatingDelta,
+      // Same rule for what the game settled for — the amounts arrive with the
+      // result and must survive every frame after it, or the payout breakdown
+      // disappears from the result card.
+      stakeAmount: incoming.stakeAmount ?? previous.stakeAmount,
+      rakeAmount: incoming.rakeAmount ?? previous.rakeAmount,
+      isSettled: incoming.isSettled ?? previous.isSettled,
+      // Configuration the frame carries: keep the last value rather than let a
+      // frame that omits it blank the countdown and the prospective payout.
+      disconnectGrace: incoming.disconnectGrace ?? previous.disconnectGrace,
+      settlementRakeBps:
+          incoming.settlementRakeBps ?? previous.settlementRakeBps,
     );
 
     if (previous.status == .waitingForOpponent &&

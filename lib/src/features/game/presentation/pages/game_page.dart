@@ -7,11 +7,14 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/game/application/game_connection.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
+import 'package:playchess2earn/src/features/game/presentation/game_deadline.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
@@ -20,6 +23,7 @@ const _finishedStatuses = <GameStatus>{
   GameStatus.aborted,
   GameStatus.drawn,
   GameStatus.finished,
+  GameStatus.forfeited,
   GameStatus.resigned,
   GameStatus.timedOut,
 };
@@ -161,6 +165,29 @@ class GamePage extends ConsumerWidget {
   }
 }
 
+/// The info bar plus the connection notices that sit under it: this player's
+/// own "back online" note, and the opponent-offline strip. One child so each
+/// notice can supply its own spacing — sitting in the tier's `Column` they
+/// would leave a gap while hidden.
+class _InfoBarSection extends StatelessWidget {
+  const _InfoBarSection({required this._gameId});
+
+  final String _gameId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        InfoBarBlock(gameId: _gameId),
+        ConnectionRestoredBanner(gameId: _gameId),
+        OpponentOfflineBanner(gameId: _gameId),
+      ],
+    );
+  }
+}
+
 /// The board with its pre-game / result overlay — shared by every tier.
 class _Board extends StatelessWidget {
   const _Board({required this._gameId});
@@ -213,7 +240,7 @@ class _DesktopLayout extends StatelessWidget {
       crossAxisAlignment: .stretch,
       spacing: AppSpacing.gap,
       children: [
-        InfoBarBlock(gameId: gameId),
+        _InfoBarSection(gameId: gameId),
         Row(
           crossAxisAlignment: .start,
           spacing: AppSpacing.gap,
@@ -270,7 +297,7 @@ class _TabletLayout extends StatelessWidget {
       crossAxisAlignment: .stretch,
       spacing: AppSpacing.gap,
       children: [
-        InfoBarBlock(gameId: gameId),
+        _InfoBarSection(gameId: gameId),
         Row(
           crossAxisAlignment: .start,
           spacing: AppSpacing.gap,
@@ -336,7 +363,7 @@ class _MobileLayout extends HookWidget {
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.gap,
         children: [
-          InfoBarBlock(gameId: gameId),
+          _InfoBarSection(gameId: gameId),
           _Board(gameId: gameId),
           if (isFinished)
             AnalysisBlock(gameId: gameId)
@@ -474,7 +501,8 @@ class _MobileTabButton extends StatelessWidget {
   }
 }
 
-/// Board-bound scrim — only the pre-game "waiting for opponent" cover. The
+/// Board-bound scrims: the pre-game "waiting for opponent" cover, and the
+/// connection-lost cover while this player's realtime session is down. The
 /// game-over result is a page-level modal ([_ResultOverlay]), not a board
 /// overlay, so it can dim the whole page rather than just the board.
 class _BoardOverlay extends ConsumerWidget {
@@ -484,10 +512,25 @@ class _BoardOverlay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final status = ref.watch(gameStateFeedProvider(_gameId)).value?.status;
+    final gameState = ref.watch(gameStateFeedProvider(_gameId)).value;
+    final status = gameState?.status;
 
-    return status == GameStatus.waitingForOpponent
-        ? const _WaitingOverlay()
+    if (status == GameStatus.waitingForOpponent) {
+      return const _WaitingOverlay();
+    }
+
+    final isOnline = ref.watch(gameConnectionProvider(_gameId)).isOnline;
+
+    // Only a player in a running game is on a deadline; a spectator losing
+    // their connection has nothing at stake.
+    final isAtRisk =
+        gameState != null &&
+        !gameState.isSpectator &&
+        !_isFinished(status) &&
+        status != null;
+
+    return !isOnline && isAtRisk
+        ? ConnectionLostOverlay(gameId: _gameId, gameState: gameState)
         : const SizedBox.shrink();
   }
 }
@@ -625,10 +668,16 @@ class _ResultPopup extends ConsumerWidget {
         ? Palette.red
         : Palette.inkDim;
 
+    final isForfeit = _gameState.status == .forfeited;
+
     final headline = isAborted
         ? l10n.gameAborted
         : isDraw
         ? l10n.draw
+        : isForfeit && lost
+        ? l10n.result.forfeitTitle
+        : isForfeit && won
+        ? l10n.result.abandonmentTitle
         : won
         ? l10n.result.youWon
         : lost
@@ -636,6 +685,23 @@ class _ResultPopup extends ConsumerWidget {
         : winner != null
         ? l10n.sideIsVictorious(context: SideContext.values.byName(winner.name))
         : l10n.result.gameOver;
+
+    final grace = _gameState.disconnectGrace;
+
+    // A forfeit says what happened in its own words: the generic ending line
+    // ("Black disconnected") doesn't explain the grace window that decided it.
+    final forfeitNote = !isForfeit || grace == null
+        ? null
+        : lost
+        ? l10n.result.forfeitSubtitle(grace: formatCountdown(grace))
+        : l10n.result.opponentForfeitSubtitle(
+            opponent:
+                (_gameState.ownSide == .white
+                    ? _gameState.blackPlayerNickname
+                    : _gameState.whitePlayerNickname) ??
+                '',
+            grace: formatCountdown(grace),
+          );
 
     // A page-level modal: blur + dim the whole page behind the card, which
     // scrolls/centres so it can't overflow on short viewports.
@@ -666,7 +732,10 @@ class _ResultPopup extends ConsumerWidget {
                         mainAxisSize: .min,
                         children: [
                           Icon(
-                            Icons.emoji_events,
+                            // A forfeit is not a trophy for the player who lost
+                            // it — the mockup's bolt says "connection", which is
+                            // what actually happened here.
+                            isForfeit && lost ? Icons.bolt : Icons.emoji_events,
                             size: 56,
                             color: outcomeColor,
                           ),
@@ -681,6 +750,16 @@ class _ResultPopup extends ConsumerWidget {
                             gameState: _gameState,
                             style: AppText.caption,
                           ),
+                          if (forfeitNote != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              forfeitNote,
+                              textAlign: .center,
+                              style: AppText.caption.copyWith(
+                                color: Palette.inkDim,
+                              ),
+                            ),
+                          ],
                           if (!isAborted) ...[
                             const SizedBox(height: 16),
                             Text(
@@ -700,7 +779,9 @@ class _ResultPopup extends ConsumerWidget {
                               ratingDelta != 0) ...[
                             const SizedBox(height: 8),
                             Text(
-                              ratingDelta > 0 ? '+$ratingDelta' : '$ratingDelta',
+                              ratingDelta > 0
+                                  ? '+$ratingDelta'
+                                  : '$ratingDelta',
                               style: AppText.bodyStrong.copyWith(
                                 color: ratingDelta > 0
                                     ? Palette.green
@@ -711,6 +792,8 @@ class _ResultPopup extends ConsumerWidget {
                               ),
                             ),
                           ],
+                          if (!spectator && !isAborted)
+                            PayoutBreakdown(gameState: _gameState),
                           if (_gameState.rematchOffered) ...[
                             const SizedBox(height: 14),
                             Text(

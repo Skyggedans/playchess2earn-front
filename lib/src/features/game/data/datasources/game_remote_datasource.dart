@@ -11,4 +11,8 @@ class GameRemoteDataSource {
   Future<GameModel> getById(String id) {
     return _api.getById(id: id, cancelToken: _cancelToken);
   }
+
+  Future<void> claimForfeit(String id) {
+    return _api.claimForfeit(id: id, cancelToken: _cancelToken);
+  }
 }

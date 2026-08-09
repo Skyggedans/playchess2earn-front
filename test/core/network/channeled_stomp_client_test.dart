@@ -21,6 +21,53 @@ void main() {
     client.dispose();
   });
 
+  test('a socket that dies without a DISCONNECT frame emits false', () async {
+    final client = _client();
+    final events = <bool>[];
+    final sub = client.connectionChanges.listen(events.add);
+
+    client.debugSimulateConnect();
+    // A dropped network never sends DISCONNECT — the transport just closes.
+    client.debugDropSocket();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(events, [true, false]);
+
+    await sub.cancel();
+    client.dispose();
+  });
+
+  test('one lost connection is reported once', () async {
+    final client = _client();
+    final events = <bool>[];
+    final sub = client.connectionChanges.listen(events.add);
+
+    client.debugSimulateConnect();
+    // A socket error and the socket closing both land for the same drop.
+    client.debugDropSocket();
+    client.debugDropSocket();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(events, [true, false]);
+
+    await sub.cancel();
+    client.dispose();
+  });
+
+  test('nothing is reported for a socket that never connected', () async {
+    final client = _client();
+    final events = <bool>[];
+    final sub = client.connectionChanges.listen(events.add);
+
+    client.debugDropSocket();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(events, isEmpty);
+
+    await sub.cancel();
+    client.dispose();
+  });
+
   test('a (dis)connect delivered after dispose does not throw', () {
     final client = _client();
 

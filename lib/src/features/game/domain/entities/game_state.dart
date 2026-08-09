@@ -1,5 +1,6 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/position_evaluation.dart';
@@ -34,6 +35,22 @@ abstract class GameState with _$GameState {
     @Default(false) bool rematchOffered,
     int? whiteRatingDelta,
     int? blackRatingDelta,
+    // What the finished game settled for: each side's stake, the rake taken off
+    // the winner's credit, and whether balances actually moved. Null for casual
+    // games and while the game is still running.
+    Money? stakeAmount,
+    Money? rakeAmount,
+    bool? isSettled,
+
+    /// The platform's cut of a decisive result, in basis points — the rate, so
+    /// a result can be quoted before it happens ("win by abandonment and this
+    /// much lands on your balance").
+    int? settlementRakeBps,
+
+    /// How long a disconnected player has before forfeiting. Carried on the
+    /// frame so a client that has already lost its connection can still count
+    /// down; null when disconnect forfeits are switched off server-side.
+    Duration? disconnectGrace,
     PositionEvaluation? evaluation,
     // Calculated fields
     DateTime? timersUpdatedAt,

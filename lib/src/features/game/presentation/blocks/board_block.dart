@@ -24,6 +24,7 @@ bool _isFinished(GameStatus? status) => const <GameStatus>[
   .aborted,
   .drawn,
   .finished,
+  .forfeited,
   .resigned,
   .timedOut,
 ].contains(status);

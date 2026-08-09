@@ -4,6 +4,10 @@ import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
 abstract interface class GameCommandRepository {
   void abort();
 
+  /// Settles a win by abandonment now, rather than waiting for the server's
+  /// own sweep to reach this game.
+  Future<void> claimForfeit();
+
   void acceptDraw();
 
   void acceptRematch();

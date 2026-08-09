@@ -18,6 +18,8 @@ String gameEndingLabel(BuildContext context, GameState gameState) {
       '${context.t.game.sideResigned(context: SideContext.values.byName(gameState.winnerSide!.opposite.name))} • ${context.t.game.sideIsVictorious(context: SideContext.values.byName(gameState.winnerSide!.name))}',
     .timedOut =>
       '${context.t.game.sideTimedOut(context: SideContext.values.byName(gameState.winnerSide!.opposite.name))} • ${context.t.game.sideIsVictorious(context: SideContext.values.byName(gameState.winnerSide!.name))}',
+    .forfeited =>
+      '${context.t.game.sideForfeited(context: SideContext.values.byName(gameState.winnerSide!.opposite.name))} • ${context.t.game.sideIsVictorious(context: SideContext.values.byName(gameState.winnerSide!.name))}',
     _ => '',
   };
 }

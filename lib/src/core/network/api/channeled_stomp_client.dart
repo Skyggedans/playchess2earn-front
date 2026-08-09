@@ -115,11 +115,20 @@ class ChanneledStompClient {
         connectionTimeout: const Duration(seconds: 30),
         heartbeatIncoming: const Duration(seconds: 15),
         heartbeatOutgoing: const Duration(seconds: 15),
+        reconnectDelay: reconnectDelay,
         stompConnectHeaders: headers,
         onConnect: _onConnect,
         onDisconnect: _onDisconnect,
+        // A dropped network never sends a DISCONNECT frame — the socket just
+        // closes, which surfaces here and nowhere else. Without this the client
+        // silently believes it is still connected and, worse, keeps its channels
+        // marked as subscribed, so the reconnect never re-subscribes them.
+        onWebSocketDone: _onSocketClosed,
         onStompError: _onStompError,
-        onWebSocketError: onWebSocketError ?? (_) {},
+        onWebSocketError: (error) {
+          _onSocketClosed();
+          onWebSocketError?.call(error);
+        },
       ),
     );
 
@@ -130,6 +139,11 @@ class ChanneledStompClient {
 
   final bool _subscribeToErrors;
 
+  /// How long the client waits between reconnect attempts after the socket
+  /// drops. Fixed (the package has no backoff) and exposed so a UI counting
+  /// down to the next attempt shows the real interval rather than a guess.
+  static const reconnectDelay = Duration(seconds: 5);
+
   static final _log = Logger('ChanneledStompClient');
 
   final Map<String, StompClientChannel> _channels = {};
@@ -138,6 +152,9 @@ class ChanneledStompClient {
   final Set<StompClientChannel> _sendOnlyChannels = {};
   final _connectionController = StreamController<bool>.broadcast();
 
+  // Starts true: there is no connection to lose until the first one is made.
+  bool _hasReportedDrop = true;
+
   bool get isConnected => _plainClient.connected;
 
   /// Connection state changes: true on every (re)connect, false on disconnect.
@@ -145,6 +162,14 @@ class ChanneledStompClient {
   Stream<bool> get connectionChanges => _connectionController.stream;
 
   void connect() {
+    _plainClient.activate();
+  }
+
+  /// Retries the connection right now instead of waiting out [reconnectDelay].
+  /// Goes through deactivate() first: activate() alone leaves the pending
+  /// reconnect timer armed, which would then open a second connection.
+  void reconnectNow() {
+    _plainClient.deactivate();
     _plainClient.activate();
   }
 
@@ -218,6 +243,8 @@ class ChanneledStompClient {
   void _onConnect(StompFrame frame) {
     _log.info('STOMP connected: $frame');
 
+    _hasReportedDrop = false;
+
     _channels.values
         .where(
           (channel) =>
@@ -231,6 +258,22 @@ class ChanneledStompClient {
 
   void _onDisconnect(StompFrame frame) {
     _log.info('STOMP disconnected: $frame');
+
+    _onSocketClosed();
+  }
+
+  /// The connection is gone, however it went: a clean DISCONNECT, a closed
+  /// socket or a socket error. Forgetting the subscriptions is what makes the
+  /// reconnect whole — [_onConnect] only re-subscribes channels it does not
+  /// already believe are subscribed.
+  ///
+  /// A single drop can arrive twice (a socket error is followed by the socket
+  /// closing), so it is reported once per connection actually lost.
+  void _onSocketClosed() {
+    if (_hasReportedDrop) return;
+
+    _hasReportedDrop = true;
+
     _subscribedChannels.clear();
 
     _emitConnectionState(false);
@@ -248,6 +291,13 @@ class ChanneledStompClient {
   /// a live STOMP transport.
   void debugEmitConnectionState(bool connected) =>
       _emitConnectionState(connected);
+
+  /// Test-only seam: the CONNECTED frame arriving, without a live transport.
+  void debugSimulateConnect() => _onConnect(StompFrame(command: 'CONNECTED'));
+
+  /// Test-only seam: the socket closing under the client, as a dropped network
+  /// does — no DISCONNECT frame, just a dead transport.
+  void debugDropSocket() => _onSocketClosed();
 
   void _onStompError(StompFrame frame) {
     _log.info('STOMP error: $frame');

@@ -42,6 +42,7 @@ class RawBoard extends HookConsumerWidget {
       .aborted,
       .drawn,
       .finished,
+      .forfeited,
       .resigned,
       .timedOut,
       .waitingForOpponent,

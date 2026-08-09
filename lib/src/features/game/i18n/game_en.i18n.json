@@ -67,7 +67,9 @@
     "waiting": "waiting to start",
     "waitingForOpponent": "Waiting for opponent…",
     "white": "White",
-    "winner": "winner"
+    "winner": "winner",
+    "reconnecting": "reconnecting…",
+    "opponentOffline": "opponent offline"
   },
   "playerTimer": {
     "yourTurn": "Your turn",
@@ -83,7 +85,11 @@
   "result": {
     "gameOver": "Game over",
     "youLost": "You lost",
-    "youWon": "You won!"
+    "youWon": "You won!",
+    "forfeitTitle": "Forfeit — connection timed out",
+    "forfeitSubtitle": "Offline for the full {grace} grace window · counted as a loss",
+    "opponentForfeitSubtitle": "{opponent} didn't return within the {grace} grace window",
+    "abandonmentTitle": "You win by abandonment"
   },
   "sideIsVictorious(context = SideContext)": {
     "white": "White is victorious",
@@ -122,5 +128,59 @@
     "captureReady": "Screen capture allowed",
     "spectatorsNote": "Spectators can watch live once the game starts"
   },
-  "welcomeMessage": "Hi {name}. Let's play and win money!"
+  "welcomeMessage": "Hi {name}. Let's play and win money!",
+  "connection": {
+    "lost": {
+      "title": "Connection lost",
+      "escrowLead": "Your ",
+      "escrowTail": " stake is safe in escrow.",
+      "escrowNote": " Nothing is settled while we reconnect — the game state is stored on the server.",
+      "escrowCasual": "Nothing is settled while we reconnect — the game state is stored on the server.",
+      "untilForfeit": "until forfeit",
+      "untilFlagFalls": "until your flag falls",
+      "reconnecting": "Reconnecting — attempt {attempt} · next retry in {seconds}s",
+      "retryNow": "Retry now",
+      "rule": "Your clock keeps running while you're offline — the same rule protects you when your opponent disconnects. You forfeit when the {grace} grace window ends or your clock hits zero, whichever comes first.",
+      "ruleNoGrace": "Your clock keeps running while you're offline — the same rule protects you when your opponent disconnects. You lose when your clock hits zero."
+    },
+    "restored": {
+      "lead": "Back online — your ",
+      "leadTail": " stake never moved.",
+      "leadCasual": "Back online — you're at the board again.",
+      "offlineFor": "You were offline for {duration}; your clock ran during that time (now {clock}).",
+      "offlineForNoClock": "You were offline for {duration}. Nothing moved while you were away.",
+      "opponentNotified": " {opponent} saw a “reconnecting” notice the whole time.",
+      "gotIt": "Got it",
+      "opponentBack": "{opponent} is back at the board."
+    },
+    "opponentOffline": {
+      "lead": "Your ",
+      "leadTail": " stake is safe — you can't lose while {opponent} is offline.",
+      "leadCasual": "{opponent} is offline — you can't lose while they are away.",
+      "rule": "Their clock keeps running, same rule as for you.",
+      "winIn": " If they don't reconnect within {time}, you win by abandonment.",
+      "winInWithAmount": " If they don't reconnect within {time}, you win by abandonment — {amount} credited to your balance.",
+      "settling": " The grace window is over — settling the game…",
+      "noDeadline": " They forfeit if their flag falls first.",
+      "claimAvailableIn": "Claim available in {time}",
+      "claimWin": "Claim win"
+    }
+  },
+  "sideForfeited(context = SideContext)": {
+    "white": "White disconnected",
+    "black": "Black disconnected"
+  },
+  "payout": {
+    "yourStake": "Your stake",
+    "opponentStake": "{opponent}'s stake",
+    "pot": "Pot",
+    "rake": "Platform rake",
+    "paidToOpponent": "Paid to {opponent}",
+    "creditedToBalance": "Credited to balance",
+    "refunded": "Stakes refunded",
+    "balanceNow": "Balance now {balance}",
+    "notSettled": "Nothing has moved on your balance — settlement is switched off in this environment.",
+    "symmetry": "The same maths works in your favour when an opponent abandons a game against you.",
+    "symmetryWin": "Abandonment is settled by the server — claiming just speeds it up. The same grace window protected {opponent} to the last second."
+  }
 }
