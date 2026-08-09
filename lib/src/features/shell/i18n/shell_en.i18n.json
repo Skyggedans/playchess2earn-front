@@ -8,8 +8,12 @@
   },
   "notFound": {
     "code": "404",
-    "title": "Page not found",
-    "message": "The page you're looking for doesn't exist or has moved. The game may have ended long ago, or the link is mistyped.",
-    "home": "Home"
+    "title": "This square is off the board.",
+    "message": "The link is broken or the page has moved. Your balance, active games and history are all exactly where you left them.",
+    "lobby": "Back to lobby",
+    "myGames": "My games",
+    "support": "Keep landing here? Tell support — include the link you followed.",
+    "supportSubject": "Broken link on PlayChess2Earn",
+    "supportBody": "The link I followed:\n\nWhat I expected to see:"
   }
 }
