@@ -42,6 +42,9 @@
     "resendHint": "Didn't arrive? Check spam too.",
     "wrongEmail": "Wrong email?",
     "changeIt": "Change it",
+    "consentRequired": "Accept the Terms and confirm you're 18 or older to continue",
+    "errorNetwork": "No connection. Check your internet and try again",
+    "errorServer": "Server error. Please try again later",
     "errorUnknown": "Couldn't create your account. Please try again"
   },
   "forgotPassword": {

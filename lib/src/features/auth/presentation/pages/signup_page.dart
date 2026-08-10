@@ -6,6 +6,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_banner.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_links.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_methods.dart';
@@ -14,6 +15,8 @@ import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_scaff
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_state_icon.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/consent_checkbox.dart';
+
+enum _SignUpAction { password, google }
 
 /// The full-bleed sign-up page (mockup `#signup`). Collects e-mail, username and
 /// password (with a live strength meter) behind two consent gates, then swaps to
@@ -31,6 +34,7 @@ class SignUpPage extends HookConsumerWidget {
     final hasAgreedTerms = useState(false);
     final hasConfirmedAdult = useState(false);
     final isSignUpComplete = useState(false);
+    final pendingAction = useState<_SignUpAction?>(null);
     final errorMessage = useState<String?>(null);
     final isBusy = useState(false);
 
@@ -41,6 +45,7 @@ class SignUpPage extends HookConsumerWidget {
         return;
       }
 
+      pendingAction.value = .password;
       errorMessage.value = null;
       isBusy.value = true;
 
@@ -67,6 +72,48 @@ class SignUpPage extends HookConsumerWidget {
       }
 
       isSignUpComplete.value = true;
+    }
+
+    // Google is a one-tap *account creation* here, so it has to clear the same
+    // consent gates as the form CTA — the checkboxes are the terms and the 18+
+    // confirmation, not decoration.
+    Future<void> signUpGoogle() async {
+      if (isBusy.value) return;
+
+      if (!hasAgreedTerms.value || !hasConfirmedAdult.value) {
+        errorMessage.value = t.signUp.consentRequired;
+        ShakeNotification().dispatch(context);
+
+        return;
+      }
+
+      pendingAction.value = .google;
+      errorMessage.value = null;
+      isBusy.value = true;
+
+      final result = await ref
+          .read(authControllerProvider.notifier)
+          .signInGoogle();
+
+      if (!context.mounted) return;
+
+      isBusy.value = false;
+
+      if (result.hasError) {
+        // The user closed the OAuth window — not an error to report.
+        if (result.error is SignInCancelledException) return;
+
+        errorMessage.value = _errorMessage(context, result.error);
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) ShakeNotification().dispatch(context);
+        });
+
+        return;
+      }
+
+      // The router's onboarding gate takes it from here.
+      context.go('/');
     }
 
     void showStub() {
@@ -136,7 +183,7 @@ class SignUpPage extends HookConsumerWidget {
                 style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
               ),
               const SizedBox(height: 24),
-              SocialRow(onGoogle: showStub, onStub: showStub),
+              SocialRow(onGoogle: signUpGoogle, onStub: showStub),
               WalletButton(label: t.signUp.walletLabel, onPressed: showStub),
               const OrDivider(),
               if (errorMessage.value != null)
@@ -200,7 +247,7 @@ class SignUpPage extends HookConsumerWidget {
               GoldButton(
                 expand: true,
                 onPressed: canSubmit ? submit : null,
-                child: isBusy.value
+                child: isBusy.value && pendingAction.value == .password
                     ? const _ButtonSpinner()
                     : Text(t.signUp.signUp),
               ),
@@ -214,6 +261,17 @@ class SignUpPage extends HookConsumerWidget {
         ),
       ),
     );
+  }
+
+  String? _errorMessage(BuildContext context, Object? error) {
+    final t = context.t.auth.signUp;
+
+    return switch (error) {
+      NetworkException() => t.errorNetwork,
+      ServerException() => t.errorServer,
+      SignInCancelledException() => null,
+      _ => t.errorUnknown,
+    };
   }
 }
 
