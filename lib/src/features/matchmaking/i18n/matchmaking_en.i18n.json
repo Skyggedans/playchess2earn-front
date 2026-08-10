@@ -1,0 +1,33 @@
+{
+  "searching": {
+    "title": "Searching for an opponent…",
+    "stake": "Stake",
+    "poolBoth": "{count} searching at this stake · avg wait {wait}s",
+    "poolCountOnly": "{count} searching at this stake",
+    "poolAlone": "You're first at this stake — hang on",
+    "cancel": "Cancel search"
+  },
+  "found": {
+    "tag": "Opponent found",
+    "bothStake": "Both stake",
+    "winnerTakes": "winner takes",
+    "expiresIn": "auto-declines in {time}",
+    "decline": "Decline",
+    "accept": "Accept · stake"
+  },
+  "escrow": {
+    "title": "Stake escrowed",
+    "subtitle": "Your stake is held safely. The game begins the moment {nickname} matches it.",
+    "waiting": "Waiting for {nickname} to confirm their stake…",
+    "cancel": "Cancel & refund"
+  },
+  "entry": {
+    "quickPair": "Find an opponent",
+    "searching": "Searching…"
+  },
+  "errors": {
+    "signIn": "Sign in to play for stakes",
+    "expired": "That match offer expired — searching again",
+    "failed": "Something went wrong. Try again."
+  }
+}

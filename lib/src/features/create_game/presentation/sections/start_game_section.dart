@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
@@ -56,6 +57,16 @@ class StartGameSection extends HookConsumerWidget {
       }
     }
 
+    /// Hands the draft off to the pre-game screen, which reads it from
+    /// [newGameDraftProvider] and enters the queue. Deliberately not a second
+    /// creation path: an automatic pairing is not a board posting, and the two
+    /// must not both write a lobby row.
+    void findOpponent() {
+      ref.read(newGameDraftProvider.notifier).update(_game);
+
+      const PlayRoute().go(context);
+    }
+
     return Column(
       crossAxisAlignment: .stretch,
       children: [
@@ -82,7 +93,7 @@ class StartGameSection extends HookConsumerWidget {
             shortfall: (amount - _balance).toStringAsFixed(0),
             onAddFunds: _onAddFunds,
           )
-        else
+        else ...[
           GoldButton(
             onPressed: creating.value ? null : submit,
             expand: true,
@@ -93,6 +104,14 @@ class StartGameSection extends HookConsumerWidget {
                   : context.t.home.cg.start,
             ),
           ),
+          const SizedBox(height: 9),
+          GhostButton(
+            onPressed: creating.value ? null : findOpponent,
+            expand: true,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Text(context.t.matchmaking.entry.quickPair),
+          ),
+        ],
       ],
     );
   }

@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
 import 'package:playchess2earn/src/features/landing/integration/pages.dart';
+import 'package:playchess2earn/src/features/matchmaking/integration/pages.dart';
 import 'package:playchess2earn/src/features/onboarding/integration/pages.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
 import 'package:playchess2earn/src/features/settings/integration/pages.dart';
@@ -57,6 +58,10 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<WatchRoute>(path: '/watch'),
     // Literal `/players` before the catch-all `/:id` so it wins the match.
     TypedGoRoute<PlayersRoute>(path: '/players'),
+    // The pre-game screen (searching → opponent found → stake escrowed). Also a
+    // literal single segment, so it must precede the catch-all `/:id`, which
+    // would otherwise resolve it as a game id.
+    TypedGoRoute<PlayRoute>(path: '/play'),
     // Literal `/puzzles` before the catch-all `/:id` so it wins the match.
     // `/puzzles/:sessionId` is two segments and could sit anywhere, but is kept
     // adjacent so the pair reads together.
@@ -313,6 +318,22 @@ class PlayersRoute extends GoRouteData with $PlayersRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const PlayersPage();
+  }
+}
+
+/// The pre-game wait. Deliberately carries no id: a player has at most one
+/// search at a time and the server keys it by them, so the screen asks "where
+/// am I?" rather than being told — which is what makes a reload resume rather
+/// than start a second search.
+class PlayRoute extends GoRouteData with $PlayRoute {
+  const PlayRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const MatchmakingPage();
   }
 }
 
