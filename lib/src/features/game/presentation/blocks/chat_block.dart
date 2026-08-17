@@ -46,8 +46,9 @@ class ChatBlock extends ConsumerWidget {
           _ChatHeader(spectators: isSpectator),
           Container(height: 1, color: Palette.line),
           ChatConversation(
-            gameId: _gameId,
-            spectators: isSpectator,
+            room: isSpectator
+                ? ChatRoom.spectators(_gameId)
+                : ChatRoom.game(_gameId),
             mentionCandidates: mentionCandidates,
             disabledHint: waiting ? context.t.game.chatWaiting : null,
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
+import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_input.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mention_candidate.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_timeline.dart';
@@ -12,14 +13,13 @@ import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_timel
 class ChatConversation extends HookWidget {
   const ChatConversation({
     super.key,
-    this._gameId,
-    this._spectators = false,
+    required this._room,
     this._mentionCandidates = const [],
     this._disabledHint,
+    this._isFilling = false,
   });
 
-  final String? _gameId;
-  final bool _spectators;
+  final ChatRoom _room;
 
   /// People the host offers for @mention (e.g. the game's players or a
   /// tournament roster).
@@ -27,23 +27,34 @@ class ChatConversation extends HookWidget {
 
   /// When set, posting is disabled and this note replaces the input — the
   /// timeline (incl. any system messages) stays visible. Used e.g. while a game
-  /// waits for an opponent, when there is no one to receive messages yet.
+  /// waits for an opponent, for a signed-out viewer, or while a mute stands.
   final String? _disabledHint;
+
+  /// Whether the conversation should fill its parent instead of sizing to its
+  /// content.
+  ///
+  /// False is the card in a scrolling page, which must not be unbounded. True
+  /// is the tournament rail, which is given a height and has to use it. The
+  /// difference is load-bearing: an `Expanded` inside an unbounded parent
+  /// throws, and a capped timeline inside a tall rail leaves it half empty.
+  final bool _isFilling;
 
   @override
   Widget build(BuildContext context) {
     final replyTo = useState<ChatMessage?>(null);
 
+    final timeline = ChatTimeline(
+      room: _room,
+      onReply: (message) => replyTo.value = message,
+      mentionCandidates: _mentionCandidates,
+      isFilling: _isFilling,
+    );
+
     return Column(
       crossAxisAlignment: .stretch,
-      mainAxisSize: .min,
+      mainAxisSize: _isFilling ? .max : .min,
       children: [
-        ChatTimeline(
-          gameId: _gameId,
-          spectators: _spectators,
-          onReply: (message) => replyTo.value = message,
-          mentionCandidates: _mentionCandidates,
-        ),
+        if (_isFilling) Expanded(child: timeline) else timeline,
         Container(height: 1, color: Palette.line),
         if (_disabledHint case final hint?)
           _DisabledNote(hint: hint)
@@ -51,8 +62,7 @@ class ChatConversation extends HookWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             child: ChatInput(
-              gameId: _gameId,
-              spectators: _spectators,
+              room: _room,
               replyTo: replyTo.value,
               onClearReply: () => replyTo.value = null,
               mentionCandidates: _mentionCandidates,

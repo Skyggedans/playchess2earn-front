@@ -19,4 +19,11 @@ abstract class ChatApi {
     @Path() required String gameId,
     @CancelRequest() CancelToken? cancelToken,
   });
+
+  /// The arena room's snapshot. Public, like the tournament page it sits on.
+  @GET('/chat/tournament/{tournamentId}')
+  Future<List<ChatMessageModel>> getTournamentHistory({
+    @Path() required String tournamentId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
 }

@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_quote.dart';
+import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
 import 'package:playchess2earn/src/features/chat/domain/enums/chat_message_type.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mention_candidate.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mentions.dart';
@@ -20,30 +21,33 @@ import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 class ChatTimeline extends HookConsumerWidget {
   const ChatTimeline({
     super.key,
-    this._gameId,
-    this._spectators = false,
+    required this._room,
     this._onReply,
     this._mentionCandidates = const [],
+    this._isFilling = false,
   });
 
-  final String? _gameId;
-  final bool _spectators;
+  final ChatRoom _room;
   final ValueChanged<ChatMessage>? _onReply;
 
   /// Host-supplied people who can be @mentioned — used (together with the
   /// people who have posted) to recognise mentions when highlighting text.
   final List<ChatMentionCandidate> _mentionCandidates;
 
+  /// Fill the parent rather than sizing to content — see
+  /// [ChatConversation] for why the two modes both have to exist.
+  final bool _isFilling;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final messagesAsync = ref.watch(
-      chatControllerProvider(_gameId, spectators: _spectators),
-    );
+    final messagesAsync = ref.watch(chatControllerProvider(_room));
 
     final currentUser = ref.watch(currentUserProvider).value;
 
     return Container(
-      constraints: const BoxConstraints(minHeight: 90, maxHeight: 220),
+      constraints: _isFilling
+          ? const BoxConstraints.expand()
+          : const BoxConstraints(minHeight: 90, maxHeight: 220),
       padding: const EdgeInsets.all(14),
       child: switch (messagesAsync) {
         AsyncData(value: final messages) when messages.isNotEmpty =>
@@ -57,7 +61,7 @@ class ChatTimeline extends HookConsumerWidget {
             },
             onReply: _onReply,
           ),
-        AsyncData() || AsyncError() => _EmptyChat(spectators: _spectators),
+        AsyncData() || AsyncError() => _EmptyChat(room: _room),
         _ => const Center(
           child: SizedBox(
             height: 20,
@@ -439,9 +443,9 @@ class _ReplyButton extends StatelessWidget {
 }
 
 class _EmptyChat extends StatelessWidget {
-  const _EmptyChat({required this._spectators});
+  const _EmptyChat({required this._room});
 
-  final bool _spectators;
+  final ChatRoom _room;
 
   @override
   Widget build(BuildContext context) {
@@ -458,7 +462,11 @@ class _EmptyChat extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            _spectators ? l10n.spectatorsEmpty : l10n.wishAGoodGame,
+            switch (_room) {
+              SpectatorChatRoom() => l10n.spectatorsEmpty,
+              TournamentChatRoom() => l10n.arenaEmpty,
+              _ => l10n.wishAGoodGame,
+            },
             textAlign: .center,
             style: AppText.caption,
           ),

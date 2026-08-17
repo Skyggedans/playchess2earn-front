@@ -34,4 +34,5 @@ ChatMessageType chatMessageModelTypeToChatMessageType(
   .PRIVATE => .private,
   .SPECTATOR => .spectator,
   .SYSTEM => .system,
+  .TOURNAMENT => .tournament,
 };

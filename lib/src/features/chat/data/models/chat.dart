@@ -9,7 +9,7 @@ part 'chat.g.dart';
 ChatMessageModel deserializeChatMessageModel(Map<String, dynamic> json) =>
     ChatMessageModel.fromJson(json);
 
-enum ChatMessageModelType { PRIVATE, IN_GAME, SPECTATOR, SYSTEM }
+enum ChatMessageModelType { PRIVATE, IN_GAME, SPECTATOR, SYSTEM, TOURNAMENT }
 
 /// A compact snapshot of the message a reply quotes.
 @Freezed(copyWith: false, equal: false)

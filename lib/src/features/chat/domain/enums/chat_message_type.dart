@@ -1,1 +1,1 @@
-enum ChatMessageType { private, inGame, spectator, system }
+enum ChatMessageType { private, inGame, spectator, system, tournament }

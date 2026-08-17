@@ -5,6 +5,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
+import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mention_candidate.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mentions.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -16,15 +17,13 @@ import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 class ChatInput extends HookConsumerWidget {
   const ChatInput({
     super.key,
-    this._gameId,
-    this._spectators = false,
+    required this._room,
     this._replyTo,
     this._onClearReply,
     this._mentionCandidates = const [],
   });
 
-  final String? _gameId;
-  final bool _spectators;
+  final ChatRoom _room;
   final ChatMessage? _replyTo;
   final VoidCallback? _onClearReply;
 
@@ -38,9 +37,7 @@ class ChatInput extends HookConsumerWidget {
     final mentionQuery = useState<String?>(null);
     final currentNickname = ref.watch(currentUserProvider).value?.nickname;
 
-    final messagesAsync = ref.watch(
-      chatControllerProvider(_gameId, spectators: _spectators),
-    );
+    final messagesAsync = ref.watch(chatControllerProvider(_room));
 
     final candidates = _buildCandidates(
       passed: _mentionCandidates,
@@ -67,9 +64,7 @@ class ChatInput extends HookConsumerWidget {
       if (text.isEmpty) return;
 
       ref
-          .read(
-            chatControllerProvider(_gameId, spectators: _spectators).notifier,
-          )
+          .read(chatControllerProvider(_room).notifier)
           .send(text, replyToId: _replyTo?.id);
       controller.clear();
       mentionQuery.value = null;

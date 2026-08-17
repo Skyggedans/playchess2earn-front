@@ -5,15 +5,16 @@ import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/features/chat/data/api/chat_api.dart';
+import 'package:playchess2earn/src/features/chat/data/chat_room_transport.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_remote_datasource.dart';
 import 'package:playchess2earn/src/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
+import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_repository.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/fetch_chat_history_use_case.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/send_chat_message_use_case.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/watch_chat_messages_use_case.dart';
-import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -21,43 +22,23 @@ part 'providers.g.dart';
 
 final _log = Logger('ChatController');
 
-int? _currentUserId(Ref ref) {
-  final authUserAsync = ref.watch(currentUserProvider);
-
-  return authUserAsync.hasValue ? authUserAsync.requireValue?.id : null;
-}
-
+/// The repository for one room.
+///
+/// Keyed on the room alone. It used to carry the signed-in user's id as well,
+/// which meant the whole graph — STOMP subscription included — was torn down and
+/// rebuilt the moment `currentUserProvider` resolved. Only the private inbox
+/// needs the id, and it now carries its own.
 @riverpod
-ChatRepository chatRepository(
-  Ref ref,
-  String? gameId,
-  int? currentUserId, {
-  bool spectators = false,
-}) {
-  final isGame = gameId != null;
-
-  final readTopic = isGame
-      ? (spectators
-            ? '/topic/game/$gameId/chat/spectators'
-            : '/topic/game/$gameId/chat')
-      : '/user/$currentUserId/chat';
-
-  final sendDestination = isGame
-      ? (spectators
-            ? '/app/game/$gameId/chat/spectators'
-            : '/app/game/$gameId/chat')
-      : '/user/$currentUserId/chat';
-
-  // A game's chat topic is public, so read it over the plain channel — that
-  // lets anonymous spectators follow live messages. The private chat is
-  // per-user and stays on the authorized channel. Posting always goes through
-  // the authorized (send-only) channel.
-  final subscribeChannel = isGame
-      ? ref.watch(stompChannelProvider(readTopic))
-      : ref.watch(authorizedStompChannelProvider(readTopic));
+ChatRepository chatRepository(Ref ref, ChatRoom room) {
+  // A public room is read over the plain channel so an anonymous viewer follows
+  // it live; the private inbox stays on the authorized one. Posting always goes
+  // through the authorized (send-only) channel.
+  final subscribeChannel = room.isPublicRead
+      ? ref.watch(stompChannelProvider(room.readTopic))
+      : ref.watch(authorizedStompChannelProvider(room.readTopic));
 
   final sendChannel = ref.watch(
-    authorizedStompChannelProvider(sendDestination, subscribe: false),
+    authorizedStompChannelProvider(room.sendDestination, subscribe: false),
   );
 
   final cancelToken = CancelToken();
@@ -75,86 +56,39 @@ ChatRepository chatRepository(
       ChatApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
       cancelToken: cancelToken,
     ),
-    gameId: gameId,
-    currentUserId: currentUserId,
-    spectators: spectators,
+    room: room,
   );
 }
 
 @riverpod
-SendChatMessageUseCase sendChatMessageUseCase(
-  Ref ref,
-  String? gameId,
-  int? currentUserId, {
-  bool spectators = false,
-}) => SendChatMessageUseCase(
-  repository: ref.read(
-    chatRepositoryProvider(gameId, currentUserId, spectators: spectators),
-  ),
-);
+SendChatMessageUseCase sendChatMessageUseCase(Ref ref, ChatRoom room) =>
+    SendChatMessageUseCase(repository: ref.read(chatRepositoryProvider(room)));
 
 @riverpod
-FetchChatHistoryUseCase fetchChatHistoryUseCase(
-  Ref ref,
-  String? gameId,
-  int? currentUserId, {
-  bool spectators = false,
-}) => FetchChatHistoryUseCase(
-  repository: ref.read(
-    chatRepositoryProvider(gameId, currentUserId, spectators: spectators),
-  ),
-);
+FetchChatHistoryUseCase fetchChatHistoryUseCase(Ref ref, ChatRoom room) =>
+    FetchChatHistoryUseCase(repository: ref.read(chatRepositoryProvider(room)));
 
 @riverpod
-WatchChatMessagesUseCase watchChatMessagesUseCase(
-  Ref ref,
-  String? gameId,
-  int? currentUserId, {
-  bool spectators = false,
-}) => WatchChatMessagesUseCase(
-  repository: ref.read(
-    chatRepositoryProvider(gameId, currentUserId, spectators: spectators),
-  ),
-);
+WatchChatMessagesUseCase watchChatMessagesUseCase(Ref ref, ChatRoom room) =>
+    WatchChatMessagesUseCase(
+      repository: ref.read(chatRepositoryProvider(room)),
+    );
 
 @riverpod
 class ChatController extends _$ChatController {
   void send(String text, {String? replyToId}) {
     ref
-        .read(
-          sendChatMessageUseCaseProvider(
-            gameId,
-            _currentUserId(ref),
-            spectators: spectators,
-          ),
-        )
+        .read(sendChatMessageUseCaseProvider(room))
         .call(text, replyToId: replyToId);
   }
 
   @override
-  Stream<IList<ChatMessage>> build(String? gameId, {bool spectators = false}) async* {
-    final currentUserId = _currentUserId(ref);
-
+  Stream<IList<ChatMessage>> build(ChatRoom room) async* {
     // Keep the keyed chat repository alive for this controller's lifetime.
-    ref.watch(
-      chatRepositoryProvider(gameId, currentUserId, spectators: spectators),
-    );
+    ref.watch(chatRepositoryProvider(room));
 
-    final fetchHistory = ref.read(
-      fetchChatHistoryUseCaseProvider(
-        gameId,
-        currentUserId,
-        spectators: spectators,
-      ),
-    );
-
-    final watchMessages = ref.read(
-      watchChatMessagesUseCaseProvider(
-        gameId,
-        currentUserId,
-        spectators: spectators,
-      ),
-    );
+    final fetchHistory = ref.read(fetchChatHistoryUseCaseProvider(room));
+    final watchMessages = ref.read(watchChatMessagesUseCaseProvider(room));
 
     // REST snapshot first — the reliable initial load on (re)open. Falls back
     // to empty for anonymous viewers (no auth) or transient errors; live
@@ -173,9 +107,10 @@ class ChatController extends _$ChatController {
     yield* watchMessages.call().asyncMap((newMessages) async {
       final previousMessages = await future;
 
-      // The server re-broadcasts the full history on every subscribe, so the
-      // same message can arrive more than once — de-duplicate by id, keeping
-      // arrival order.
+      // The REST snapshot and the first live frames overlap: the channel is
+      // subscribed when this provider is built, and anything the broadcast
+      // stream buffers while the REST call is in flight arrives again here.
+      // De-duplicate by id, keeping arrival order.
       final seenIds = previousMessages
           .map((message) => message.id)
           .whereType<String>()
