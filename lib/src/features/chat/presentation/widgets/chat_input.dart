@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/errors/stomp_error_code.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/chat/application/chat_error_provider.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
@@ -36,6 +40,28 @@ class ChatInput extends HookConsumerWidget {
     final controller = useTextEditingController();
     final mentionQuery = useState<String?>(null);
     final currentNickname = ref.watch(currentUserProvider).value?.nickname;
+
+    // A refusal is the server's answer to *this* person's last post, so it is
+    // shown here, above the field they typed it in, and fades on its own.
+    final refusal = useState<StompErrorCode?>(null);
+
+    ref.listen(chatErrorsProvider, (_, next) {
+      final error = next.value;
+
+      if (error == null) return;
+
+      refusal.value = error.code;
+    });
+
+    useEffect(() {
+      if (refusal.value == null) return null;
+
+      final timer = Timer(const Duration(seconds: 4), () {
+        refusal.value = null;
+      });
+
+      return timer.cancel;
+    }, [refusal.value]);
 
     final messagesAsync = ref.watch(chatControllerProvider(_room));
 
@@ -88,6 +114,10 @@ class ChatInput extends HookConsumerWidget {
       crossAxisAlignment: .stretch,
       mainAxisSize: .min,
       children: [
+        if (refusal.value case final code?) ...[
+          _Refusal(code: code),
+          const SizedBox(height: 8),
+        ],
         if (suggestions.isNotEmpty) ...[
           _MentionSuggestions(suggestions: suggestions, onPick: pick),
           const SizedBox(height: 8),
@@ -317,6 +347,43 @@ class _SendButton extends StatelessWidget {
           child: Icon(Icons.send, size: 18, color: Palette.yellow),
         ),
       ),
+    );
+  }
+}
+
+/// Why the last message was refused.
+///
+/// Rendered from the **code** rather than the server's prose — the same
+/// discipline the system messages use — so the copy is localizable and stays
+/// the client's to word. The server's message is the fallback for a code this
+/// build does not know.
+class _Refusal extends StatelessWidget {
+  const _Refusal({required this.code});
+
+  final StompErrorCode code;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.chat.errors;
+
+    final text = switch (code) {
+      StompErrorCode.chatMessageEmpty => l10n.empty,
+      StompErrorCode.chatMessageTooLong => l10n.tooLong,
+      StompErrorCode.chatRateLimited => l10n.rateLimited,
+      StompErrorCode.chatMuted => l10n.muted,
+      _ => null,
+    };
+
+    if (text == null) return const SizedBox.shrink();
+
+    return Row(
+      spacing: 6,
+      children: [
+        const Icon(Icons.error_outline, size: 14, color: Palette.red),
+        Expanded(
+          child: Text(text, style: AppText.caption.copyWith(color: Palette.red)),
+        ),
+      ],
     );
   }
 }

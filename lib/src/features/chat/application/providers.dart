@@ -8,11 +8,14 @@ import 'package:playchess2earn/src/features/chat/data/api/chat_api.dart';
 import 'package:playchess2earn/src/features/chat/data/chat_room_transport.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/chat/data/datasources/chat_remote_datasource.dart';
+import 'package:playchess2earn/src/features/chat/data/repositories/chat_report_repository_impl.dart';
 import 'package:playchess2earn/src/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
+import 'package:playchess2earn/src/features/chat/domain/repositories/chat_report_repository.dart';
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_repository.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/fetch_chat_history_use_case.dart';
+import 'package:playchess2earn/src/features/chat/domain/usecases/report_chat_message_use_case.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/send_chat_message_use_case.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/watch_chat_messages_use_case.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -59,6 +62,21 @@ ChatRepository chatRepository(Ref ref, ChatRoom room) {
     room: room,
   );
 }
+
+/// Reporting rides the **authorized** dio.
+///
+/// Deliberately not folded into [chatRepository], which sits on the plain dio so
+/// an anonymous viewer following a public room does not trip the token-refresh
+/// interceptor. A report is an authenticated write and needs the token; bolting
+/// it onto the read path would give every guest an interceptor they do not need.
+@riverpod
+ChatReportRepository chatReportRepository(Ref ref) => ChatReportRepositoryImpl(
+  api: ChatApi(ref.read(authorizedDioProvider), baseUrl: AppConfig.baseurl),
+);
+
+@riverpod
+ReportChatMessageUseCase reportChatMessageUseCase(Ref ref) =>
+    ReportChatMessageUseCase(repository: ref.watch(chatReportRepositoryProvider));
 
 @riverpod
 SendChatMessageUseCase sendChatMessageUseCase(Ref ref, ChatRoom room) =>

@@ -17,5 +17,25 @@
   },
   "system": {
     "waitingForOpponent": "Waiting for an opponent to join…"
+  },
+  "errors": {
+    "empty": "Write something first",
+    "tooLong": "That message is too long",
+    "rateLimited": "You're posting too fast — slow down a moment",
+    "muted": "You are muted and cannot post"
+  },
+  "report": {
+    "action": "Report",
+    "title": "Report this message",
+    "reasonLabel": "What is wrong with it? (optional)",
+    "cancel": "Cancel",
+    "confirm": "Report",
+    "sent": "Reported. The Tribunal will take it from here.",
+    "failed": "Could not send the report"
+  },
+  "disabled": {
+    "signIn": "Sign in to join the conversation",
+    "muted": "You are muted until {until}",
+    "mutedPermanently": "You are muted"
   }
 }

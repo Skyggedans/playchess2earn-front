@@ -8,7 +8,19 @@ enum StompErrorCode {
   userNotInGame('USER_NOT_IN_GAME'),
   unableToCancelGame('UNABLE_TO_CANCEL_GAME'),
   unableToConfirmOffer('UNABLE_TO_CONFIRM_OFFER'),
-  unableToRevertMove('UNABLE_TO_REVERT_MOVE');
+  unableToRevertMove('UNABLE_TO_REVERT_MOVE'),
+  chatMessageEmpty('CHAT_MESSAGE_EMPTY'),
+  chatMessageTooLong('CHAT_MESSAGE_TOO_LONG'),
+  chatRateLimited('CHAT_RATE_LIMITED'),
+  chatMuted('CHAT_MUTED'),
+
+  /// A code this build does not know.
+  ///
+  /// [fromCode] used to throw on one, and it is called from inside a STOMP
+  /// frame callback — so a server that learned a new code would make every
+  /// older client throw deep in its transport rather than shrug at one message
+  /// it cannot name. A deployment must be able to add a code.
+  unknown('UNKNOWN');
 
   final String code;
 
@@ -16,6 +28,6 @@ enum StompErrorCode {
 
   factory StompErrorCode.fromCode(String code) => values.firstWhere(
     (element) => element.code == code,
-    orElse: () => throw ArgumentError('Wrong error code $code'),
+    orElse: () => unknown,
   );
 }

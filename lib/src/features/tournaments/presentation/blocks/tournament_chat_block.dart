@@ -45,11 +45,11 @@ class TournamentChatBlock extends ConsumerWidget {
     final mute = viewer?.mute;
 
     final disabledHint = switch (viewer) {
-      null => l10n.signInToChat,
+      null => context.t.chat.disabled.signIn,
       _ when mute != null =>
         mute.until == null
-            ? l10n.mutedPermanently
-            : l10n.muted(
+            ? context.t.chat.disabled.mutedPermanently
+            : context.t.chat.disabled.muted(
                 until: mute.until!.toLocal().toString().split('.').first,
               ),
       _ => null,

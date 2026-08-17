@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.da
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_quote.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
 import 'package:playchess2earn/src/features/chat/domain/enums/chat_message_type.dart';
+import 'package:playchess2earn/src/features/chat/presentation/dialogs/report_message_dialog.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mention_candidate.dart';
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mentions.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -196,6 +197,10 @@ class _MessageRow extends HookWidget {
     final time = _message.createdAt;
     final canReply = !_isOwn && _onReply != null;
 
+    // Reportable only when there is somebody to accuse and it is not you: a
+    // SYSTEM message has no author, and reporting yourself wastes a review.
+    final canReport = !_isOwn && sender != null;
+
     return MouseRegion(
       onEnter: (_) => hovered.value = true,
       onExit: (_) => hovered.value = false,
@@ -241,6 +246,11 @@ class _MessageRow extends HookWidget {
             children: [
               if (canReply && hovered.value)
                 _ReplyButton(onTap: () => _onReply(_message)),
+              if (canReport && hovered.value)
+                _ReportButton(
+                  onTap: () =>
+                      showReportMessageDialog(context, message: _message),
+                ),
               if (time != null)
                 Text(
                   DateFormat.Hm().format(time.toLocal()),
@@ -469,6 +479,39 @@ class _EmptyChat extends StatelessWidget {
             },
             textAlign: .center,
             style: AppText.caption,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The hover-revealed "report this message" action.
+///
+/// Hidden for your own messages and for system notes — the first has nobody to
+/// accuse but yourself, the second has no author at all — so the flag only ever
+/// appears where it can actually do something.
+class _ReportButton extends StatelessWidget {
+  const _ReportButton({required this._onTap});
+
+  final VoidCallback _onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: _onTap,
+      borderRadius: AppRadii.brSm,
+      child: Row(
+        mainAxisSize: .min,
+        spacing: 3,
+        children: [
+          const Icon(Icons.flag_outlined, size: 12, color: Palette.inkFaint),
+          Text(
+            context.t.chat.report.action,
+            style: AppText.caption.copyWith(
+              fontSize: 10.5,
+              color: Palette.inkFaint,
+            ),
           ),
         ],
       ),

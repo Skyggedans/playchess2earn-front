@@ -20,6 +20,14 @@ abstract class ChatApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// Report a message to the Tribunal. Authenticated — reading a room is
+  /// public, accusing somebody in it is not.
+  @POST('/chat/report')
+  Future<void> reportMessage({
+    @Body() required ChatReportModel report,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   /// The arena room's snapshot. Public, like the tournament page it sits on.
   @GET('/chat/tournament/{tournamentId}')
   Future<List<ChatMessageModel>> getTournamentHistory({

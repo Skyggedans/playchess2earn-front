@@ -25,6 +25,11 @@ class ChatBlock extends ConsumerWidget {
     // system messages still show.
     final waiting = gameState?.status == GameStatus.waitingForOpponent;
 
+    // A Tribunal mute silences every room, this one included — one confined to
+    // the arena is worked around by opening a game — so the board says so too
+    // rather than letting messages vanish into a refusal.
+    final mute = ref.watch(currentUserProvider).value?.mute;
+
     final mentionCandidates = [
       for (final nickname in [
         gameState?.whitePlayerNickname,
@@ -50,7 +55,20 @@ class ChatBlock extends ConsumerWidget {
                 ? ChatRoom.spectators(_gameId)
                 : ChatRoom.game(_gameId),
             mentionCandidates: mentionCandidates,
-            disabledHint: waiting ? context.t.game.chatWaiting : null,
+            disabledHint: switch (mute) {
+              final mute? =>
+                mute.until == null
+                    ? context.t.chat.disabled.mutedPermanently
+                    : context.t.chat.disabled.muted(
+                        until: mute.until!
+                            .toLocal()
+                            .toString()
+                            .split('.')
+                            .first,
+                      ),
+              _ when waiting => context.t.game.chatWaiting,
+              _ => null,
+            },
           ),
         ],
       ),

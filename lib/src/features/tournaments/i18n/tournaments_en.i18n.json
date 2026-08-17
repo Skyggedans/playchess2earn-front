@@ -401,9 +401,6 @@
     "title": "Chat",
     "all": "All",
     "board": "Board {n}",
-    "signInToChat": "Sign in to join the conversation",
-    "muted": "You are muted until {until}",
-    "mutedPermanently": "You are muted",
     "tab": "Chat",
     "arenaTab": "Arena"
   }
