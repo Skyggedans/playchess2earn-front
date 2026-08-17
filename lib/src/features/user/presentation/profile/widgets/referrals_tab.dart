@@ -1896,12 +1896,10 @@ class _RefEmptyCard extends HookWidget {
             child: Column(
               mainAxisSize: .min,
               children: [
-                Text(
-                  '♟',
-                  style: AppText.display.copyWith(
-                    fontSize: 46,
-                    color: Palette.yellow.withValues(alpha: 0.9),
-                  ),
+                PieceMark(
+                  role: .pawn,
+                  size: 46,
+                  color: Palette.yellow.withValues(alpha: 0.9),
                 ),
                 const SizedBox(height: 12),
                 Text(

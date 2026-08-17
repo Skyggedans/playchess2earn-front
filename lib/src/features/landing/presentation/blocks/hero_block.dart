@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
 /// The hero: the value proposition on the left, and a real ongoing money game
 /// on the right — pulled from the public live-games snapshot, not a scripted
@@ -188,7 +189,7 @@ class _HeroBoardPlaceholder extends StatelessWidget {
           child: Column(
             mainAxisSize: .min,
             children: [
-              const Text('♟', style: AppText.brandMark),
+              const BrandPawn(),
               const SizedBox(height: 14),
               SizedBox(
                 width: 22,

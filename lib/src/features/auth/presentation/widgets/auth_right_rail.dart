@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/piece_role.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
-/// A scattered piece on the decorative rail board: which cell, which Unicode
-/// glyph, and whether it reads as a "white" (pale) or gold piece. Solid glyphs
-/// (as in the mockup) avoid the flat base plinth of the detailed piece SVGs,
-/// which foreshortened into a horizontal band under each piece.
-typedef _RailPiece = ({int cell, String glyph, bool isWhite});
+/// A scattered piece on the decorative rail board: which cell, which piece, and
+/// whether it reads as a "white" (pale) or gold one. The pieces are the flat
+/// brand vectors, tinted — a Unicode glyph would come back as a grey
+/// colour-emoji piece wherever that font wins the fallback.
+typedef _RailPiece = ({int cell, PieceRole role, bool isWhite});
 
 const List<_RailPiece> _railPieces = [
-  (cell: 11, glyph: '♛', isWhite: false),
-  (cell: 19, glyph: '♟', isWhite: false),
-  (cell: 21, glyph: '♞', isWhite: false),
-  (cell: 28, glyph: '♚', isWhite: true),
-  (cell: 36, glyph: '♟', isWhite: true),
-  (cell: 42, glyph: '♜', isWhite: false),
-  (cell: 44, glyph: '♟', isWhite: true),
+  (cell: 11, role: .queen, isWhite: false),
+  (cell: 19, role: .pawn, isWhite: false),
+  (cell: 21, role: .knight, isWhite: false),
+  (cell: 28, role: .king, isWhite: true),
+  (cell: 36, role: .pawn, isWhite: true),
+  (cell: 42, role: .rook, isWhite: false),
+  (cell: 44, role: .pawn, isWhite: true),
 ];
 
 /// The decorative right column of the auth split (mockup `RightRail`): a tilted
@@ -195,24 +197,13 @@ class _RailCell extends StatelessWidget {
           ? const SizedBox.expand()
           : LayoutBuilder(
               builder: (context, c) {
-                final fontSize = c.biggest.shortestSide * 0.62;
-
                 return Center(
-                  child: Transform.translate(
-                    // The glyph sits above its line-box centre; nudge it down so
-                    // it reads centred in the square.
-                    offset: Offset(0, fontSize * 0.07),
-                    child: Text(
-                      // VS15 forces monochrome text (not colour-emoji) glyphs.
-                      '${piece.glyph}\u{FE0E}',
-                      style: TextStyle(
-                        fontSize: fontSize,
-                        height: 1,
-                        color: piece.isWhite
-                            ? Palette.ink.withValues(alpha: .5)
-                            : Palette.yellow.withValues(alpha: .72),
-                      ),
-                    ),
+                  child: PieceMark(
+                    role: piece.role,
+                    size: c.biggest.shortestSide * 0.62,
+                    color: piece.isWhite
+                        ? Palette.ink.withValues(alpha: .5)
+                        : Palette.yellow.withValues(alpha: .72),
                   ),
                 );
               },

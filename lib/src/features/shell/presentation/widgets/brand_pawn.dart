@@ -1,14 +1,11 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
-/// The brand mark: the gold pawn that sits beside the wordmark, drawn from the
-/// bundled piece SVG so it renders identically on every platform. A Unicode
-/// pawn glyph (U+265F) falls back to a colour-emoji font on some platforms —
-/// grey, a different design, and ignoring the gold tint — so we draw the vector
-/// directly and tint it, mirroring the in-app board pieces.
+/// The brand mark: the gold pawn that sits beside the wordmark — the shared
+/// [PieceMark] under a soft gold glow.
 ///
 /// [size] scales the whole mark, glow included, so a smaller wordmark (the
 /// onboarding header) keeps the same optical weight as the app bar's.
@@ -16,7 +13,7 @@ class BrandPawn extends StatelessWidget {
   const BrandPawn({super.key, this.size = defaultSize});
 
   /// The size used by the app-bar wordmark (`MainLogo`).
-  static const double defaultSize = 26;
+  static const double defaultSize = PieceMark.defaultSize;
 
   final double size;
 
@@ -39,29 +36,16 @@ class BrandPawn extends StatelessWidget {
                 sigmaX: 3.5 * scale,
                 sigmaY: 3.5 * scale,
               ),
-              child: _Pawn(size: size, color: Palette.yellowGlow),
+              child: PieceMark(
+                role: .pawn,
+                size: size,
+                color: Palette.yellowGlow,
+              ),
             ),
           ),
-          _Pawn(size: size, color: Palette.yellow),
+          PieceMark(role: .pawn, size: size),
         ],
       ),
-    );
-  }
-}
-
-class _Pawn extends StatelessWidget {
-  const _Pawn({required this.size, required this.color});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return SvgPicture.asset(
-      'assets/svg/P.svg',
-      width: size,
-      height: size,
-      colorFilter: ColorFilter.mode(color, .srcIn),
     );
   }
 }

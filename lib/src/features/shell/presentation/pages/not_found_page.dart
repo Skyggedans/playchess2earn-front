@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The global "not found" screen (design `.e404`) — shown for unknown routes and
@@ -101,10 +101,9 @@ class NotFoundPage extends HookConsumerWidget {
   }
 }
 
-/// The oversized `4♞4` (design `.e404-code`): the digits in the display serif,
-/// the knight drawn from the bundled piece SVG in gold. The Unicode knight
-/// (U+265E) falls back to a colour-emoji font on some platforms — grey and
-/// ignoring the tint — so, as with the brand pawn, we draw the vector instead.
+/// The oversized `4-knight-4` (design `.e404-code`): the digits in the display
+/// serif, the knight as the gold [PieceMark] that stands in for every Unicode
+/// piece glyph in the app.
 class _NotFoundCode extends StatelessWidget {
   const _NotFoundCode({required this.size, required this.label});
 
@@ -140,12 +139,7 @@ class _NotFoundCode extends StatelessWidget {
             Text('4', style: digit),
             Transform.translate(
               offset: Offset(0, -size * _knightLift),
-              child: SvgPicture.asset(
-                'assets/svg/N.svg',
-                width: size * _knightScale,
-                height: size * _knightScale,
-                colorFilter: const ColorFilter.mode(Palette.yellow, .srcIn),
-              ),
+              child: PieceMark(role: .knight, size: size * _knightScale),
             ),
             Text('4', style: digit),
           ],

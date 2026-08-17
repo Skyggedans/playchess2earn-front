@@ -140,14 +140,4 @@ abstract final class AppText {
     letterSpacing: 0.3,
     color: Palette.ink,
   );
-
-  /// A glyph in the brand colour with a soft gold glow — the piece initial in
-  /// the tile avatar.
-  static const TextStyle brandMark = TextStyle(
-    fontSize: 26,
-    color: Palette.yellow,
-    shadows: [
-      Shadow(color: Palette.yellowGlow, blurRadius: 6, offset: Offset(0, 2)),
-    ],
-  );
 }

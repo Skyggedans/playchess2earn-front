@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/adaptive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// The landing footer: brand + tagline + socials, four link columns, and the
 /// legal/jurisdiction fine print.
@@ -92,9 +93,15 @@ class _FooterBrand extends StatelessWidget {
         Text.rich(
           const TextSpan(
             children: [
-              TextSpan(
-                text: '♟ ',
-                style: TextStyle(color: Palette.yellow),
+              // The pawn stands on the wordmark's baseline, as it does in the
+              // app-bar logo.
+              WidgetSpan(
+                alignment: .baseline,
+                baseline: .alphabetic,
+                child: Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: PieceMark(role: .pawn, size: 24),
+                ),
               ),
               TextSpan(text: 'PlayChess'),
               TextSpan(

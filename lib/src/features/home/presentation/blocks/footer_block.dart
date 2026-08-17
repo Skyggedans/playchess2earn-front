@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// A footer entry. [location] is null for the ones that have nowhere to go yet,
 /// which keeps the record a pure data shape rather than a bag of closures.
@@ -149,9 +150,15 @@ class _Brand extends StatelessWidget {
         const Text.rich(
           TextSpan(
             children: [
-              TextSpan(
-                text: '♟ ',
-                style: TextStyle(color: Palette.yellow),
+              // The pawn stands on the wordmark's baseline, as it does in the
+              // app-bar logo.
+              WidgetSpan(
+                alignment: .baseline,
+                baseline: .alphabetic,
+                child: Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: PieceMark(role: .pawn, size: 24),
+                ),
               ),
               TextSpan(text: 'PlayChess'),
               TextSpan(

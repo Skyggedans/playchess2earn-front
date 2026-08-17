@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 const _modeDot = {
   GameVariant.classic: Palette.yellow,
@@ -230,12 +231,8 @@ class PlayerAvatar extends StatelessWidget {
   final bool _online;
   final double _size;
 
-  static const _pieces = ['♟', '♞', '♝', '♜', '♛', '♚'];
-
   @override
   Widget build(BuildContext context) {
-    final h = _name.codeUnits.fold(0, (acc, c) => (acc * 31 + c) & 0x7fffffff);
-
     return SizedBox(
       width: _size,
       height: _size,
@@ -255,10 +252,7 @@ class PlayerAvatar extends StatelessWidget {
               border: Border.all(color: Palette.lineStrong),
             ),
             alignment: Alignment.center,
-            child: Text(
-              _pieces[h % _pieces.length],
-              style: TextStyle(fontSize: _size * 0.6, color: Palette.yellow),
-            ),
+            child: PieceMark.forSeed(seed: _name, size: _size * 0.6),
           ),
           Positioned(
             right: -2,

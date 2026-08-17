@@ -1,25 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/presentation/widgets/piece_mark.dart';
 
 /// Brand avatar: a gold chess piece on a dark tile. The piece is chosen
 /// deterministically from the name, so each user keeps a stable identity.
 class TileAvatar extends StatelessWidget {
   const TileAvatar({super.key, required this.name, this.size = 34});
 
-  static const _pieces = ['♟', '♞', '♝', '♜', '♛', '♚'];
-
   final String name;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final hash = name.codeUnits.fold(
-      0,
-      (acc, unit) => (acc * 31 + unit) & 0x7fffffff,
-    );
-
-    final piece = _pieces[hash % _pieces.length];
-
     return Container(
       width: size,
       height: size,
@@ -33,14 +25,7 @@ class TileAvatar extends StatelessWidget {
         ),
         border: Border.all(color: Palette.lineStrong),
       ),
-      child: Text(
-        piece,
-        style: AppText.brandMark.copyWith(
-          fontSize: size * 0.6,
-          height: 1,
-          shadows: const [],
-        ),
-      ),
+      child: PieceMark.forSeed(seed: name, size: size * 0.6),
     );
   }
 }

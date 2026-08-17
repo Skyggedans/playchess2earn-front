@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/entities/matchmaking.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/matchmaking_terms.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// "Searching for an opponent…" — waiting in the queue, with nothing staked yet.
 class SearchingCard extends StatelessWidget {
@@ -99,10 +100,7 @@ class SearchRing extends HookWidget {
               stroke: 7,
             ),
           ),
-          Text(
-            '♟',
-            style: AppText.h3.copyWith(fontSize: 34, color: Palette.yellow),
-          ),
+          const PieceMark(role: .pawn, size: 34),
         ],
       ),
     );
