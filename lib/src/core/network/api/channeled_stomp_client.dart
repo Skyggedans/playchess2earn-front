@@ -56,6 +56,11 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
   @override
   String toString() => 'StompClientChannel(destination: $_destination)';
 
+  /// The STOMP destination this channel is bound to. Exposed so a caller can be
+  /// tested on *which* topic it subscribed to without opening a socket — the
+  /// class of bug a silently-wrong destination string is.
+  String get destination => _destination;
+
   bool get isConnected => _client.isConnected;
 
   void onRxData(StompFrame frame) {

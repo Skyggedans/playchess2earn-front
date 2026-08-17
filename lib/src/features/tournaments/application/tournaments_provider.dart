@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart'
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/tournaments/data/api/tournaments_api.dart';
 import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_topics.dart';
 import 'package:playchess2earn/src/features/tournaments/data/repositories/tournaments_repository_impl.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournaments_repository.dart';
@@ -132,7 +133,7 @@ CancelTournamentUseCase cancelTournamentUseCase(Ref ref) =>
 TournamentRealtimeDataSource tournamentRealtime(Ref ref, String tournamentId) =>
     TournamentRealtimeDataSource(
       ref.watch(
-        authorizedStompChannelProvider('/topic/tournament/\$tournamentId'),
+        authorizedStompChannelProvider(TournamentTopics.arena(tournamentId)),
       ),
     );
 
@@ -144,7 +145,7 @@ TournamentRealtimeDataSource tournamentRealtime(Ref ref, String tournamentId) =>
 @riverpod
 TournamentUserRealtimeDataSource tournamentUserRealtime(Ref ref, int userId) =>
     TournamentUserRealtimeDataSource(
-      ref.watch(authorizedStompChannelProvider('/topic/user/\$userId/tournament')),
+      ref.watch(authorizedStompChannelProvider(TournamentTopics.user(userId))),
     );
 
 /// One page of the schedule for a fully-resolved filter.

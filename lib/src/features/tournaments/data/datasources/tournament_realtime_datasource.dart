@@ -11,6 +11,9 @@ class TournamentRealtimeDataSource {
 
   final StompClientChannel _channel;
 
+  /// The topic actually subscribed to — the seam a destination test reads.
+  String get destination => _channel.destination;
+
   Stream<TournamentStandingsStompModel> watchStandings() => _channel.stream.map(
     (data) =>
         TournamentStandingsStompModel.fromJson(data as Map<String, dynamic>),
@@ -23,6 +26,9 @@ class TournamentUserRealtimeDataSource {
   const TournamentUserRealtimeDataSource(this._channel);
 
   final StompClientChannel _channel;
+
+  /// The topic actually subscribed to — the seam a destination test reads.
+  String get destination => _channel.destination;
 
   Stream<TournamentUserStompModel> watchMe() => _channel.stream.map(
     (data) => TournamentUserStompModel.fromJson(data as Map<String, dynamic>),
