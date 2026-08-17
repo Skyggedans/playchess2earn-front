@@ -24,7 +24,7 @@ enum GameModelSideSelection { RANDOM, WHITE, BLACK }
 
 enum GameModelStatus { WAIT, ACCEPTED, CANCELED }
 
-enum GameModelType { PUBLIC, CHALLENGE }
+enum GameModelType { PUBLIC, CHALLENGE, TOURNAMENT }
 
 enum GameModelTimeLimit { LIMITED, UNLIMITED }
 

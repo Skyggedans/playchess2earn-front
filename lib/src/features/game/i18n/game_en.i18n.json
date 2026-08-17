@@ -182,5 +182,7 @@
     "notSettled": "Nothing has moved on your balance — settlement is switched off in this environment.",
     "symmetry": "The same maths works in your favour when an opponent abandons a game against you.",
     "symmetryWin": "Abandonment is settled by the server — claiming just speeds it up. The same grace window protected {opponent} to the last second."
-  }
+  },
+  "unavailable": "This game could not be loaded",
+  "retry": "Try again"
 }

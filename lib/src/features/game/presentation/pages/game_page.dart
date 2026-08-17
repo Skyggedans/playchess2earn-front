@@ -74,6 +74,16 @@ class GamePage extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
+    // An error that is not a 404 must not read as "still loading". The feed
+    // decodes the whole lobby, so one unrecognised enum value on the wire —
+    // GameType.TOURNAMENT was missing here for the life of the arena — throws,
+    // never emits, and leaves the page on a spinner that never resolves. The
+    // same shape would appear for any transport or decode failure, which is
+    // exactly the case where a person needs to be told rather than left waiting.
+    if (feed.hasError && !feed.hasValue) {
+      return _GameUnavailable(onRetry: () => ref.invalidate(gameStateFeedProvider(_gameId)));
+    }
+
     // Until the first game state arrives, hold on a single page loader rather
     // than the full board skeleton with its many sub-spinners — so a
     // non-existent game never flashes an empty table before bouncing to /404,
@@ -208,6 +218,33 @@ class _Board extends StatelessWidget {
 /// The single, centered spinner shown while the game's first state is still in
 /// flight — replacing the full board skeleton so an unknown game id can't flash
 /// an empty table on its way to /404.
+/// Shown when the game state cannot be loaded at all — as opposed to being
+/// slow. Offers a retry rather than an explanation, because the causes (a
+/// dropped socket, a payload this build cannot decode) are not things the
+/// person can act on differently.
+class _GameUnavailable extends StatelessWidget {
+  const _GameUnavailable({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          Text(context.t.game.unavailable, style: AppText.bodyDim),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: onRetry,
+            child: Text(context.t.game.retry),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _GameLoading extends StatelessWidget {
   const _GameLoading();
 

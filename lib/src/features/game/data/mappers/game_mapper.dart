@@ -105,6 +105,7 @@ GameSideSelection gameModelColorToGameSide(GameModelSideSelection source) =>
 GameType gameModelTypeToGameType(GameModelType source) => switch (source) {
   .CHALLENGE => .challenge,
   .PUBLIC => .public,
+  .TOURNAMENT => .tournament,
 };
 
 LobbyStatus gameModelStatusToGameStatus(GameModelStatus source) =>
