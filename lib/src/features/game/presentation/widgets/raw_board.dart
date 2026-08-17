@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
-import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/theme/palette.dart';
@@ -231,60 +230,45 @@ class RawBoard extends HookConsumerWidget {
           boardCornerRadius - boardBorderWidth,
         );
 
-        return Stack(
-          children: [
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: Palette.yellow,
-                  width: boardBorderWidth,
-                ),
-                borderRadius: BorderRadius.circular(boardCornerRadius),
-              ),
-              child: ClipRRect(
+        return Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            border: Border.all(color: Palette.yellow, width: boardBorderWidth),
+            borderRadius: BorderRadius.circular(boardCornerRadius),
+          ),
+          child: ClipRRect(
+            borderRadius: innerRadius,
+            child: cg.Chessboard(
+              size: size - boardBorderWidth * 2,
+              controller: controller,
+              orientation: orientation,
+              settings: cg.ChessboardSettings(
+                enableCoordinates: !_isPreview,
                 borderRadius: innerRadius,
-                child: cg.Chessboard(
-                  size: size - boardBorderWidth * 2,
-                  controller: controller,
-                  orientation: orientation,
-                  settings: cg.ChessboardSettings(
-                    enableCoordinates: !_isPreview,
-                    borderRadius: innerRadius,
-                    pieceAssets: appearance.pieceAssets,
-                    colorScheme: appearance.colorScheme,
-                    enablePremoves: prefs.premove,
-                    autoQueenPromotion: prefs.autoQueen,
-                    autoQueenPromotionOnPremove: prefs.autoQueen,
-                  ),
-                  onMove: (move, {viaDragAndDrop}) {
-                    if (move is! dc.NormalMove) return;
-
-                    final role = move.promotion;
-
-                    _onMove?.call(
-                      move.from.name,
-                      move.to.name,
-                      move.uci,
-                      promotion: role == null
-                          ? null
-                          : _getPromotionPiece(role, _gameState),
-                      isDrop: viaDragAndDrop,
-                    );
-                  },
-                ),
+                pieceAssets: appearance.pieceAssets,
+                colorScheme: appearance.colorScheme,
+                enablePremoves: prefs.premove,
+                autoQueenPromotion: prefs.autoQueen,
+                autoQueenPromotionOnPremove: prefs.autoQueen,
               ),
+              onMove: (move, {viaDragAndDrop}) {
+                if (move is! dc.NormalMove) return;
+
+                final role = move.promotion;
+
+                _onMove?.call(
+                  move.from.name,
+                  move.to.name,
+                  move.uci,
+                  promotion: role == null
+                      ? null
+                      : _getPromotionPiece(role, _gameState),
+                  isDrop: viaDragAndDrop,
+                );
+              },
             ),
-            Positioned(
-              top: 0,
-              left: 0,
-              child: Text(
-                _gameState.id ?? '',
-                style: context.textTheme.labelSmall,
-              ),
-            ),
-          ],
+          ),
         );
       },
     );

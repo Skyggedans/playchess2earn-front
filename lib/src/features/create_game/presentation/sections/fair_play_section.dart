@@ -6,6 +6,10 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 
 /// Fair-play capture toggle (off / full recording). Maps the draft's
 /// `recordable` flag to the two options and back through [onGameUpdated].
+///
+/// Once there is a stake the choice disappears: a staked game must be recorded,
+/// and the server rejects one that is not. Showing an option that cannot be
+/// taken would only produce an error at the end of the form.
 class FairPlaySection extends StatelessWidget {
   const FairPlaySection({
     super.key,
@@ -18,7 +22,8 @@ class FairPlaySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final recordable = _game.recordable;
+    final isStaked = !_game.bet.isZero;
+    final recordable = _game.recordable || isStaked;
 
     return Column(
       crossAxisAlignment: .start,
@@ -35,25 +40,29 @@ class FairPlaySection extends StatelessWidget {
           child: Row(
             crossAxisAlignment: .stretch,
             children: [
-              Expanded(
-                flex: 10,
-                child: _FpOption(
-                  name: 'Off',
-                  sub: 'No\nrecording',
-                  selected: !recordable,
-                  onTap: () =>
-                      _onGameUpdated(_game.copyWith(recordable: false)),
+              if (!isStaked) ...[
+                Expanded(
+                  flex: 10,
+                  child: _FpOption(
+                    name: 'Off',
+                    sub: 'No\nrecording',
+                    selected: !recordable,
+                    onTap: () =>
+                        _onGameUpdated(_game.copyWith(recordable: false)),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                 flex: 17,
                 child: _FpOption(
-                  name: 'Full',
-                  sub: 'Cam · screen · mic',
+                  name: isStaked ? 'Required' : 'Full',
+                  sub: 'Cam · mic',
                   recBadge: true,
                   selected: recordable,
-                  onTap: () => _onGameUpdated(_game.copyWith(recordable: true)),
+                  onTap: isStaked
+                      ? null
+                      : () => _onGameUpdated(_game.copyWith(recordable: true)),
                 ),
               ),
             ],
@@ -100,7 +109,10 @@ class _FpOption extends StatelessWidget {
   final String _name;
   final String _sub;
   final bool _selected;
-  final VoidCallback _onTap;
+
+  /// Null when the option is a statement rather than a choice — a staked game
+  /// is recorded whether or not anybody taps this.
+  final VoidCallback? _onTap;
   final bool _recBadge;
 
   @override

@@ -4,9 +4,13 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 
 /// `recmode` — the recording status chip. Stretches to its parent's width: the
-/// captured channels (screen / mic / camera) sit at the left, always active and
-/// green; the red REC lead (pulsing dot + label) sits at the right and is shown
-/// only while the game is actually being recorded ([recording]).
+/// captured channels (mic / camera) sit at the left, always active and green;
+/// the red REC lead (pulsing dot + label) sits at the right and is shown only
+/// while the game is actually being recorded ([recording]).
+///
+/// The channels shown are the ones the client actually publishes — see
+/// `RecordingRoom._publishMedia`. Screen capture is not among them, so no
+/// screen icon is drawn here.
 class RecModeChip extends StatelessWidget {
   const RecModeChip({super.key, this.recording = true});
 
@@ -26,12 +30,6 @@ class RecModeChip extends StatelessWidget {
       child: Row(
         children: [
           // Captured channels — always active/green, pinned left.
-          const Icon(
-            Icons.desktop_windows_outlined,
-            size: 14,
-            color: Palette.green,
-          ),
-          const SizedBox(width: 7),
           const Icon(Icons.mic_none_outlined, size: 14, color: Palette.green),
           const SizedBox(width: 7),
           const Icon(Icons.videocam_outlined, size: 14, color: Palette.green),
