@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pair
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/organizer_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_chat_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_hero_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_join_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eligibility_panel.dart';
@@ -59,52 +60,226 @@ class TournamentPage extends HookConsumerWidget {
       }
     }
 
+    final width = MediaQuery.sizeOf(context).width;
+    final isPhone = width <= AppBreakpoints.mobile;
+
     return ColoredBox(
       color: Palette.navy1,
-      child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                24,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
-              ),
-              child: detail.when(
-                loading: () => const _PageLoading(),
-                error: (_, _) => _PageError(message: t.errors.loadTournament),
-                data: (tournament) => _Body(
+      child: _PageFrame(
+        width: width,
+        tournamentId: tournamentId,
+        isPhone: isPhone,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            isPhone ? AppLayout.contentSidePadding : 0,
+            24,
+            isPhone ? AppLayout.contentSidePadding : 0,
+            AppLayout.contentBottomPadding,
+          ),
+          child: detail.when(
+            loading: () => const _PageLoading(),
+            error: (_, _) => _PageError(message: t.errors.loadTournament),
+            data: (tournament) => _Body(
+              tournament: tournament,
+              viewerId: viewer?.id,
+              viewerNickname: viewer?.nickname,
+              isBusy: isBusy.value,
+              onJoin: () => run(() async {
+                // The fee is confirmed before it is escrowed; a free
+                // tournament skips the dialog rather than asking nothing.
+                final isConfirmed = await showTournamentJoinDialog(
+                  context,
                   tournament: tournament,
-                  viewerId: viewer?.id,
-                  viewerNickname: viewer?.nickname,
-                  isBusy: isBusy.value,
-                  onJoin: () => run(() async {
-                    // The fee is confirmed before it is escrowed; a free
-                    // tournament skips the dialog rather than asking nothing.
-                    final isConfirmed = await showTournamentJoinDialog(
-                      context,
-                      tournament: tournament,
-                    );
+                );
 
-                    if (!isConfirmed) return;
+                if (!isConfirmed) return;
 
-                    await ref
-                        .read(joinTournamentUseCaseProvider)
-                        .call(tournamentId: tournamentId, inviteToken: invite);
-                  }, t.errors.join),
-                  onLeave: () => run(
-                    () => ref
-                        .read(leaveTournamentUseCaseProvider)
-                        .call(tournamentId),
-                    t.errors.leave,
+                await ref
+                    .read(joinTournamentUseCaseProvider)
+                    .call(tournamentId: tournamentId, inviteToken: invite);
+              }, t.errors.join),
+              onLeave: () => run(
+                () =>
+                    ref.read(leaveTournamentUseCaseProvider).call(tournamentId),
+                t.errors.leave,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Places the arena chat relative to the page.
+///
+/// Three tiers, matching `GamePage`'s vocabulary rather than inventing a
+/// second one. The two wide tiers put the chat in a rail **outside** the scroll
+/// view — that is the whole point of the design's persistent rail, and wrapping
+/// the pair in one scroll view would let it slide away with the standings. The
+/// phone tier gets its own scroll and a pinned tab bar, because a rail and a
+/// tournament table cannot share 500 logical pixels.
+class _PageFrame extends HookWidget {
+  const _PageFrame({
+    required this.width,
+    required this.tournamentId,
+    required this.isPhone,
+    required this.child,
+  });
+
+  static const double _railWidth = 392;
+  static const double _narrowRailWidth = 320;
+
+  final double width;
+  final String tournamentId;
+  final bool isPhone;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = useState(_TournamentTab.arena);
+
+    if (isPhone) {
+      return Column(
+        children: [
+          Expanded(
+            child: tab.value == .arena
+                ? SingleChildScrollView(child: child)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                    child: _Rail(tournamentId: tournamentId),
                   ),
+          ),
+          _MobileTabBar(
+            selected: tab.value,
+            onSelect: (value) => tab.value = value,
+          ),
+        ],
+      );
+    }
+
+    final isWide = width > AppBreakpoints.tablet;
+
+    return Row(
+      crossAxisAlignment: .start,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppLayout.contentMaxWidth,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppLayout.contentSidePadding,
+                  ),
+                  child: child,
                 ),
               ),
             ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 24, 16, 24),
+          child: SizedBox(
+            width: isWide ? _railWidth : _narrowRailWidth,
+            child: _Rail(tournamentId: tournamentId),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The rail needs the tournament's phase to decide whether board channels mean
+/// anything, and reads it itself so the frame stays layout-only.
+class _Rail extends ConsumerWidget {
+  const _Rail({required this.tournamentId});
+
+  final String tournamentId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLive =
+        ref.watch(tournamentProvider(tournamentId)).value?.status.isLive ??
+        false;
+
+    return TournamentChatBlock(tournamentId: tournamentId, isLive: isLive);
+  }
+}
+
+enum _TournamentTab { arena, chat }
+
+class _MobileTabBar extends StatelessWidget {
+  const _MobileTabBar({required this.selected, required this.onSelect});
+
+  final _TournamentTab selected;
+  final ValueChanged<_TournamentTab> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.tournaments.chat;
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Palette.navy2,
+        border: Border(top: BorderSide(color: Palette.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            _MobileTabButton(
+              label: l10n.arenaTab,
+              isSelected: selected == .arena,
+              onTap: () => onSelect(.arena),
+            ),
+            _MobileTabButton(
+              label: l10n.tab,
+              isSelected: selected == .chat,
+              onTap: () => onSelect(.chat),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MobileTabButton extends StatelessWidget {
+  const _MobileTabButton({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: .opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                width: 2,
+                color: isSelected ? Palette.yellow : Colors.transparent,
+              ),
+            ),
+          ),
+          child: Text(
+            label,
+            textAlign: .center,
+            style: isSelected
+                ? AppText.captionStrong.copyWith(color: Palette.yellow)
+                : AppText.caption,
           ),
         ),
       ),
@@ -164,7 +339,9 @@ class _Body extends ConsumerWidget {
         ],
         // The pairing banner is the one thing a waiting player can act on, so
         // it sits above the field rather than under it.
-        if (tournament.status.isLive && tournament.isJoined && viewerId != null) ...[
+        if (tournament.status.isLive &&
+            tournament.isJoined &&
+            viewerId != null) ...[
           const SizedBox(height: 18),
           PairingBannerBlock(tournament: tournament, userId: viewerId!),
           const SizedBox(height: 18),

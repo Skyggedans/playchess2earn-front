@@ -24,6 +24,23 @@ abstract class AccountLockModel with _$AccountLockModel {
       _$AccountLockModelFromJson(json);
 }
 
+/// The signed-in user's standing chat mute — mirrors the backend
+/// `ChatMuteDto`, on exactly the same terms as [AccountLockModel]: present only
+/// on `GET /user/@me`, so nobody else's client learns that a player has been
+/// muted. Timestamps are epoch ms; `mutedUntil` null means permanent.
+@Freezed(copyWith: false, equal: false)
+abstract class ChatMuteModel with _$ChatMuteModel {
+  const factory ChatMuteModel({
+    required String reason,
+    required int mutedAt,
+    int? mutedUntil,
+    int? caseId,
+  }) = _ChatMuteModel;
+
+  factory ChatMuteModel.fromJson(Map<String, dynamic> json) =>
+      _$ChatMuteModelFromJson(json);
+}
+
 @Freezed(copyWith: false, equal: false)
 abstract class UserModel with _$UserModel {
   const factory UserModel({
@@ -55,6 +72,7 @@ abstract class UserModel with _$UserModel {
     int? gamesStarted,
     String? challengePolicy,
     AccountLockModel? lock,
+    ChatMuteModel? mute,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>

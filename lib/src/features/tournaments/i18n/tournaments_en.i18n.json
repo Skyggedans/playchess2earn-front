@@ -396,5 +396,15 @@
     "confirmBodyPaid": "Everyone registered will be removed and every entry fee refunded, along with your own deposit of {amount}. This cannot be undone.",
     "keep": "Keep it",
     "confirmCancel": "Cancel it"
+  },
+  "chat": {
+    "title": "Chat",
+    "all": "All",
+    "board": "Board {n}",
+    "signInToChat": "Sign in to join the conversation",
+    "muted": "You are muted until {until}",
+    "mutedPermanently": "You are muted",
+    "tab": "Chat",
+    "arenaTab": "Arena"
   }
 }

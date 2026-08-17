@@ -3,6 +3,7 @@ import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournament_live_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/data/api/tournaments_api.dart';
 import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_topics.dart';
@@ -195,12 +196,35 @@ Future<TournamentRecord> tournamentRecord(Ref ref) =>
 
 /// The boards the arena has in play.
 ///
-/// Polled rather than pushed: a board list changes when a pairing opens or
-/// closes, which the standings frame already announces, and a second realtime
-/// channel for the same event would only be another thing to keep in step.
+/// Refreshed off the standings frame rather than over a channel of its own: a
+/// board list changes when a pairing opens or closes, and a score change *is*
+/// that event, so a second realtime channel would only be another thing to keep
+/// in step. Until now nothing acted on that — the list was fetched once when the
+/// page opened and never again, which the chat rail's board channels turn from
+/// a stale panel into a channel pointing at a finished game.
+///
+/// Throttled, because the two rates are nothing alike: a busy arena publishes
+/// standings every few seconds, while its top boards turn over in minutes, and
+/// every refresh here is a REST call.
 @riverpod
-Future<List<TournamentBoard>> tournamentBoards(Ref ref, String tournamentId) =>
-    ref.watch(readableTournamentsRepositoryProvider).getBoards(tournamentId);
+Future<List<TournamentBoard>> tournamentBoards(Ref ref, String tournamentId) {
+  var refreshedAt = DateTime.now();
+
+  ref.listen(tournamentLiveControllerProvider(tournamentId), (_, _) {
+    final now = DateTime.now();
+
+    if (now.difference(refreshedAt) < _boardsRefreshInterval) return;
+
+    refreshedAt = now;
+    ref.invalidateSelf();
+  });
+
+  return ref
+      .watch(readableTournamentsRepositoryProvider)
+      .getBoards(tournamentId);
+}
+
+const _boardsRefreshInterval = Duration(seconds: 15);
 
 /// The "Who can play" verdict.
 ///
