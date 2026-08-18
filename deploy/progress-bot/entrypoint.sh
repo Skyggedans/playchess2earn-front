@@ -77,10 +77,11 @@ For anything that is a report, an audit, a scored table, or longer than about 12
 1. Read ${REGISTRY} — the registry of pages already published:
    {"targets": {"<id>": {"url": "...", "title": "...", "history": [{"date": "YYYY-MM-DD", "overall": NN}]}}}
 2. Decide the target id this run is about: a zone or screen id from the design catalog, or "overview" for a full run. Find its entry in the registry.
-3. Copy .claude/skills/progress/report-template.html to ${RENDER_DIR}/<target>.html. Replace its <title> and the JSON inside <script type="application/json" id="report">, and change nothing else — the page renders itself from that JSON. The field reference is in the /progress skill under "Отчёт-артефакт".
+3. Copy .claude/skills/progress/report-template.html to ${RENDER_DIR}/<target>.html. Replace its <title> and the JSON fenced by the BEGIN REPORT DATA / END REPORT DATA marker comments — anchor the edit on those markers, not on the <script> tag, then re-read the file to confirm the data landed between them. A run that writes anywhere else leaves the seed JSON in place and publishes an empty page. Change nothing else — the page renders itself from that JSON. The field reference is in the /progress skill under "Отчёт-артефакт".
    Fill "history" with the registry entry's history as-is. Do NOT add this run's own number to it; the template appends today's point itself.
-4. Publish with the Artifact tool: file_path=${RENDER_DIR}/<target>.html, favicon="♟️", description=<one Russian sentence>. If the registry already holds a url for this target, pass it as url= so the SAME page is updated in place and its link keeps working. Omit url only for a target that has none yet.
-5. Write ${RESULT} with exactly this shape:
+4. Cross-link from the registry so the pages form a set: on the overview, give each zones[] and screens[] entry the url of that target's own page when the registry has one (the row becomes a link); on a zone or screen page, set overviewUrl to the overview's url (adds a back-link). Leave the field out when the registry has nothing.
+5. Publish with the Artifact tool: file_path=${RENDER_DIR}/<target>.html, favicon="♟️", description=<one Russian sentence>. If the registry already holds a url for this target, pass it as url= so the SAME page is updated in place and its link keeps working. Omit url only for a target that has none yet.
+6. Write ${RESULT} with exactly this shape:
    {"target": "<id>", "overall": <integer 0-100>, "url": "<url returned by Artifact>", "title": "<page title>"}
    Use "target": null for a one-off answer that should not claim a permanent link, and omit "overall" when the run produced no score.
 6. Reply in the chat with at most six short Russian lines: the headline number with its change since the previous measurement, one line on what moved, and the URL on a line of its own. Never paste the report body into the reply.
@@ -150,6 +151,9 @@ send_tg() {  # chat_id text  — chunk to Telegram's 4096-char limit
   done
 }
 
+# </dev/null matters: the poll loop's stdin is the jq stream of pending updates,
+# and `claude -p` reads stdin even when the prompt is an argument — without it a
+# batch of two messages loses the second one.
 answer_with_claude() {  # prompt  -> prints answer
   cd "$FRONT"
   rm -f "$RESULT"          # stale handoff must never be merged into the registry
@@ -158,7 +162,7 @@ answer_with_claude() {  # prompt  -> prints answer
     --strict-mcp-config \
     --add-dir "$BACK" --add-dir "$BOT_STATE" \
     --allowedTools "$ALLOWED_TOOLS" \
-    --append-system-prompt "$SYS_PROMPT" 2>/tmp/claude.err \
+    --append-system-prompt "$SYS_PROMPT" </dev/null 2>/tmp/claude.err \
     || printf '⚠️ Ошибка обработки. %s' "$(tail -c 300 /tmp/claude.err 2>/dev/null)"
 }
 
@@ -189,6 +193,69 @@ merge_result() {
              | sort_by(.date) | .[-24:]))
      ' "$REGISTRY" > "$tmp" 2>/dev/null && mv "$tmp" "$REGISTRY" \
      || { rm -f "$tmp"; echo "[bot] registry merge failed for $target"; }
+}
+
+# The page renders from ONE json block; a run that fills the wrong spot leaves
+# the seed data in place and publishes an empty report. Catch that before the
+# link goes out, rather than sending a link to a blank page.
+render_carries_data() {
+  local target file json
+  target=$(result_field target)
+  [ -z "$target" ] && return 0                        # nothing was published
+  file="$RENDER_DIR/$target.html"
+  [ -f "$file" ] || return 0
+  json=$(awk '/BEGIN REPORT DATA/{f=1; next} /END REPORT DATA/{f=0} f' "$file" \
+         | sed 's|<script[^>]*>||; s|</script>||')
+  printf '%s' "$json" | jq -e --arg t "$target" '.target == $t' >/dev/null 2>&1
+}
+
+# The overview links each zone to that zone's own page, but it was rendered
+# before this zone existed. Patch its stored JSON here — deterministically, in
+# jq — and re-publish, so a new zone link goes live without waiting for the next
+# full overview run. Deliberately NOT asked of the analysis run: as the last of
+# several steps it was skipped about half the time.
+refresh_overview_links() {
+  local target url ov ov_url json patched tmp
+  target=$(result_field target)
+  url=$(result_field url)
+  if [ -z "$target" ] || [ -z "$url" ] || [ "$target" = "overview" ]; then return 0; fi
+  ov="$RENDER_DIR/overview.html"
+  [ -f "$ov" ] || return 0
+  ov_url=$(jq -r '.targets.overview.url // empty' "$REGISTRY" 2>/dev/null || true)
+  [ -z "$ov_url" ] && return 0
+
+  json=$(awk '/BEGIN REPORT DATA/{f=1; next} /END REPORT DATA/{f=0} f' "$ov" \
+         | sed 's|<script[^>]*>||; s|</script>||')
+  patched=$(printf '%s' "$json" | jq --arg t "$target" --arg u "$url" '
+      (.zones[]?   | select(.id == $t) | .url) = $u
+    | (.screens[]? | select(.id == $t) | .url) = $u
+  ' 2>/dev/null) || return 0
+  # Nothing to add (no such row, or the link is already there) — leave it alone.
+  [ -z "$patched" ] && return 0
+  if [ "$(printf '%s' "$json" | jq -S -c . 2>/dev/null)" = "$(printf '%s' "$patched" | jq -S -c .)" ]; then
+    return 0
+  fi
+
+  tmp="$ov.tmp"
+  awk '{print} /BEGIN REPORT DATA/{exit}' "$ov" > "$tmp"
+  printf '<script type="application/json" id="report">\n%s\n</script>\n' "$patched" >> "$tmp"
+  awk '/END REPORT DATA/{f=1} f{print}' "$ov" >> "$tmp"
+  mv "$tmp" "$ov"
+  echo "[bot] overview now links $target — re-publishing it"
+  republish "$ov" "$ov_url"
+}
+
+# Mechanical re-publish of a file already rendered. Its own tiny claude call:
+# the Artifact tool is model-facing, and a short single-purpose prompt is far
+# more reliable here than one more step tacked onto a long analysis run.
+republish() {  # file url
+  cd "$FRONT"
+  timeout 240 claude -p "Publish the already-rendered file $1 with the Artifact tool: file_path=\"$1\", url=\"$2\", favicon=\"♟️\". This local file is the authoritative copy of that page, so on a version conflict publish again with force set to true rather than trying to fetch the published version. Do not edit or re-render the file. Reply with the resulting URL and nothing else." \
+    --model "$CLAUDE_MODEL" \
+    --strict-mcp-config \
+    --add-dir "$BOT_STATE" \
+    --allowedTools "Read,Artifact" </dev/null >/dev/null 2>&1 \
+    || echo "[bot] overview re-publish failed (its link will refresh on the next overview run)"
 }
 
 # Safety net: if claude published but left the link out of its reply, add it.
@@ -228,7 +295,13 @@ while true; do
     # slash-command (which fails with "Unknown command"); the skill auto-triggers.
     prompt="${text#/}"
     ans=$(answer_with_claude "$prompt")
+    if ! render_carries_data; then
+      echo "[bot] WARNING: rendered page does not carry this run's data"
+      ans="$ans
+⚠️ Страница могла отрендериться пустой — проверь по ссылке."
+    fi
     merge_result
+    refresh_overview_links
     send_tg "$chat" "$(with_link "$ans")"
   done < <(echo "$resp" | jq -c '.result[]')
 done

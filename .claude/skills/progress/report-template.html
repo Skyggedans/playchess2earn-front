@@ -6,10 +6,15 @@
 <!--
   progress-bot report template.
 
-  Fill ONLY the JSON in <script type="application/json" id="report">…</script>
-  below and replace the <title>. Everything else renders itself — do not
-  hand-write report markup, and do not touch the <style> or the renderer.
-  Field reference lives in .claude/skills/progress/SKILL.md ("Отчёт-артефакт").
+  Fill ONLY the report data fenced by the two REPORT DATA marker comments near
+  the bottom of this file, and replace the title above. Everything else renders
+  itself — do not hand-write report markup, and do not touch the styles or the
+  renderer. Field reference lives in .claude/skills/progress/SKILL.md, section
+  "Отчёт-артефакт".
+
+  Nothing else in this file may repeat the data block's opening tag: a run that
+  replaces the first match would write into the wrong place and publish an empty
+  page.
 -->
 
 <style>
@@ -91,6 +96,27 @@
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-numeric: tabular-nums;
   }
+
+  /* Cross-links between the overview and a zone's own page. target="_blank"
+     because the artifact viewer sandboxes the page. */
+  .jump {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .jump:hover { color: var(--accent); border-bottom-color: currentColor; }
+  .jump .arrow { font-size: .78em; margin-left: 5px; color: var(--muted); }
+  .jump:hover .arrow { color: var(--accent); }
+  .back {
+    align-self: flex-start;
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 2px;
+  }
+  .back:hover { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
   .eyebrow {
     font-size: 11px;
@@ -357,11 +383,13 @@
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 
+<!-- BEGIN REPORT DATA -->
 <script type="application/json" id="report">
 {
   "title": "Готовность продукта",
   "target": "overview",
   "subtitle": "Все зоны",
+  "overviewUrl": "",
   "mode": "overview",
   "branch": "master",
   "date": "2026-01-01",
@@ -379,6 +407,7 @@
   "notes": ""
 }
 </script>
+<!-- END REPORT DATA -->
 
 <main class="page" id="root"></main>
 
@@ -400,7 +429,11 @@
   const out = [];
 
   /* masthead ------------------------------------------------------------ */
+  const backLink = (D.overviewUrl && D.target !== 'overview')
+    ? `<a class="back" href="${esc(D.overviewUrl)}" target="_blank" rel="noopener noreferrer">← Все зоны</a>`
+    : '';
   out.push(`<header class="masthead">
+    ${backLink}
     <p class="eyebrow">Прогресс реализации vs дизайн</p>
     <h1>${esc(D.subtitle || D.title || 'Готовность продукта')}</h1>
     <div class="meta">
@@ -474,8 +507,11 @@
   /* zones --------------------------------------------------------------- */
   if (has(D.zones)) {
     const anyNote = D.zones.some((z) => z.note);
+    const jump = (url, label) => url
+      ? `<a class="jump" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}<span class="arrow" aria-hidden="true">↗</span></a>`
+      : esc(label);
     const rows = D.zones.map((z) => `<tr>
-      <td class="name"><span class="stripe" style="--c:${tone(z.score)}"></span>${esc(z.title || z.id)}</td>
+      <td class="name"><span class="stripe" style="--c:${tone(z.score)}"></span>${jump(z.url, z.title || z.id)}</td>
       <td class="n">${z.screens ?? '—'}</td>
       <td class="n">${pct(z.ui)}</td>
       <td class="n">${pct(z.data)}</td>
@@ -527,9 +563,12 @@
             <ul class="gaps-inline">${s.gaps.map((g2) => `<li>${esc(g2)}</li>`).join('')}</ul>
           </div>` : '';
         const be = reasons.backend ? `<p class="axis-why" style="grid-column:1/-1;color:var(--muted)">Backend: ${esc(reasons.backend)}</p>` : '';
+        const heading = s.url
+          ? `<a class="jump" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || s.id)}<span class="arrow" aria-hidden="true">↗</span></a>`
+          : esc(s.title || s.id);
         return `<article class="card">
           <div class="card-head">
-            <h4>${esc(s.title || s.id)}${s.id && s.title ? `<span class="id">${esc(s.id)}</span>` : ''}</h4>
+            <h4>${heading}${s.id && s.title ? `<span class="id">${esc(s.id)}</span>` : ''}</h4>
             <span class="card-score" style="--c:${tone(s.score)}">${pct(s.score)}</span>
           </div>
           <div class="axes">${axes}${be}</div>

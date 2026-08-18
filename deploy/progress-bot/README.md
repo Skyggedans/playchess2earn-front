@@ -44,6 +44,17 @@ history of past measurements as a sparkline. The bot keeps that mapping in
                         "history": [{"date": "2026-08-04", "overall": 2}]}}}
 ```
 
+The registry is also what wires the pages together: the overview links each zone
+row to that zone's own page, a zone page carries a «← Все зоны» back-link, and a
+zone run patches the already-published overview so its new link goes live
+without waiting for the next full run. A zone that has never been measured stays
+plain text — there is nothing to link to yet.
+
+That patch is the bot's job, not the analysis run's: it edits the stored
+`overview.html` with `jq` and re-publishes it through a separate one-line
+`claude -p` call. Asked of the analysis run instead — as the last of several
+steps — it was skipped about half the time.
+
 Claude reads that registry, publishes (passing the known `url` so the same page
 updates), and hands back `{target, overall, url, title}` in
 `/state/bot/last-result.json`; the bot folds it into the registry and appends

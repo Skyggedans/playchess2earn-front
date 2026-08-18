@@ -217,18 +217,38 @@ bookmark stays current and the page carries the history of past measurements.
 2. Pick the `target` id: a zone or screen id, or `overview` for a full run.
 3. Copy `.claude/skills/progress/report-template.html` to
    `/state/bot/render/<target>.html` and replace two things only: the `<title>`
-   and the JSON inside `<script type="application/json" id="report">`. Touch
-   nothing else — the page renders itself from that JSON, so hand-written report
-   markup would be discarded and the design lost.
-4. Publish with the **Artifact** tool: `file_path` = that file, `favicon="♟️"`,
+   and the JSON fenced by the `BEGIN REPORT DATA` / `END REPORT DATA` marker
+   comments. Anchor the edit on those markers, never on the `<script>` tag —
+   and re-read the file afterwards to confirm the data landed between them.
+   A run that writes anywhere else leaves the seed JSON in place and publishes
+   an empty page. Touch nothing else: the page renders itself from that JSON,
+   so hand-written report markup would be discarded and the design lost.
+4. **Cross-link from the registry** while filling the JSON, so the pages form a
+   set instead of a pile of separate links:
+   - on the **overview**, give every `zones[]` (and `screens[]`) entry the `url`
+     of that target's own page if the registry has one — the row becomes a link;
+   - on a **zone or screen page**, set `overviewUrl` to the overview's url — the
+     page gets a «← Все зоны» back-link.
+   Leave the field out when the registry has nothing; the row stays plain text.
+5. Publish with the **Artifact** tool: `file_path` = that file, `favicon="♟️"`,
    `description` = one Russian sentence. If the registry already holds a `url`
    for this target, pass it as `url=` so the SAME page is updated. Omit `url`
    only for a target that has none yet.
-5. Write `/state/bot/last-result.json`:
+6. Write `/state/bot/last-result.json`:
    `{"target": "<id>", "overall": <0-100>, "url": "<from the Artifact result>", "title": "<page title>"}`.
    `"target": null` for an answer that should not claim a permanent link; omit
    `overall` when the run produced no score. The bot reads this file to update
    the registry and append today's point to the history.
+
+Обратную сторону — «зона появилась, а обзор про неё ещё не знает» — закрывает
+сам бот: после прогона он дописывает `url` в сохранённый `overview.html` и
+переиздаёт его. Просить это у аналитического прогона бесполезно — последним
+шагом он выполнялся примерно через раз.
+
+Один экран или зона держит **одну** страницу: `wallet deep` обогащает ту же
+страницу, что и `wallet` (добавляет состояния и список пробелов). Обычный
+прогон после глубокого эту детализацию перезатрёт — если она нужна, гоняй
+`<target> deep`.
 
 Page titles: `Готовность продукта` for the overview, `Готовность · <Зона или
 экран>` for a focused or deep run. Keep a target's title stable between runs.
@@ -246,9 +266,10 @@ Page titles: `Готовность продукта` for the overview, `Гото
 | `screensScored`, `screensTotal`, `gapsNoMockup` | int | строка счётчиков |
 | `weighting` | string | как взвешивались зоны |
 | `summary` | string | одно предложение под цифрой |
+| `overviewUrl` | string | url обзорной страницы — рисует «← Все зоны». Только на странице зоны/экрана |
 | `history` | `[{date, overall}]` | **из реестра как есть** — сегодняшнюю точку шаблон добавит сам |
-| `zones[]` | `{id,title,screens,ui,data,logic,score,backend,note}` | строки таблицы; `backend` — число или строка («репо недоступно») |
-| `screens[]` | `{zone,id,title,score,ui,data,logic,reasons,states,gaps}` | карточки, сгруппированные по `zone` |
+| `zones[]` | `{id,title,screens,ui,data,logic,score,backend,note,url}` | строки таблицы; `backend` — число или строка («репо недоступно»); `url` делает название ссылкой на страницу зоны |
+| `screens[]` | `{zone,id,title,score,ui,data,logic,reasons,states,gaps,url}` | карточки, сгруппированные по `zone`; `url` делает заголовок карточки ссылкой |
 | `reasons` | `{ui,data,logic,backend}` | по одной строке причины на ось |
 | `states[]` | `{label,status,ref}` | `status`: `present`\|`partial`\|`missing`; только в deep |
 | `gaps[]` | string[] | что достроить по экрану; только в deep |
