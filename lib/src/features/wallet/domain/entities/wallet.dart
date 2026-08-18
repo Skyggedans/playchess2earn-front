@@ -36,6 +36,13 @@ enum WalletDepositStatus {
   failed,
 }
 
+/// Which side of the amount a withdrawal's fee was taken from.
+///
+/// [added] is historical — the fee sat on top and the chain carried the amount
+/// in full. [deducted] is current. A row keeps the mode it was written under, so
+/// history is never re-read under rules that did not exist at the time.
+enum WalletWithdrawalFeeMode { added, deducted }
+
 /// Lifecycle of an outbound withdrawal.
 enum WalletWithdrawalStatus {
   requested,
@@ -74,12 +81,23 @@ abstract class WalletTransaction with _$WalletTransaction {
 /// A network this deployment currently accepts. Chains are enabled per
 /// environment, so the UI offers what the backend advertises instead of the full
 /// [WalletNetwork] enum — asking for a disabled chain is a rejected request.
+///
+/// Carries the facts that do not depend on who is asking, so a form can draw the
+/// fee and the floor without a per-user call. [minWithdrawalUsd] arrives already
+/// raised above the fee, so it can be compared against directly.
 @Freezed(fromJson: false, toJson: false)
 abstract class WalletNetworkInfo with _$WalletNetworkInfo {
   const factory WalletNetworkInfo({
     required WalletNetwork network,
     required List<WalletToken> supportedTokens,
     required int confirmationsRequired,
+    required double withdrawalFeeUsd,
+    required double minWithdrawalUsd,
+    required double dailyWithdrawalLimitUsd,
+
+    /// Transaction-link template with `{tx}` where the hash goes. Empty when
+    /// this deployment has no explorer for the chain.
+    required String explorerTxUrl,
   }) = _WalletNetworkInfo;
 }
 
@@ -92,6 +110,10 @@ abstract class WalletDepositAddress with _$WalletDepositAddress {
     required String address,
     required List<WalletToken> supportedTokens,
     required int confirmationsRequired,
+
+    /// The floor a deposit request may promise — never a floor on what the
+    /// chain may deliver. Anything that arrives is credited in full.
+    required double minDepositUsd,
   }) = _WalletDepositAddress;
 }
 
@@ -110,6 +132,32 @@ abstract class WalletDeposit with _$WalletDeposit {
   }) = _WalletDeposit;
 }
 
+/// What a withdrawal would cost, before one is filed.
+///
+/// An amount that cannot go through comes back as [isValid] false with a
+/// [rejectionReason] rather than an error, so a form does not flash an error
+/// while the amount is still being typed. [availableUsd] and [maxAmountUsd] are
+/// advisory — funds are checked by the server at submission.
+@Freezed(fromJson: false, toJson: false)
+abstract class WalletWithdrawalQuote with _$WalletWithdrawalQuote {
+  const factory WalletWithdrawalQuote({
+    required WalletNetwork network,
+    required bool areWithdrawalsEnabled,
+    required double feeUsd,
+    required double minAmountUsd,
+    required double dailyLimitUsd,
+    required double dailyRemainingUsd,
+    required double availableUsd,
+
+    /// What a "max" control fills in: the lower of the balance and the limit.
+    required double maxAmountUsd,
+    required bool isValid,
+    double? amountUsd,
+    double? netAmountUsd,
+    String? rejectionReason,
+  }) = _WalletWithdrawalQuote;
+}
+
 /// One withdrawal request and its progress.
 @Freezed(fromJson: false, toJson: false)
 abstract class WalletWithdrawal with _$WalletWithdrawal {
@@ -121,6 +169,10 @@ abstract class WalletWithdrawal with _$WalletWithdrawal {
     required double amount,
     required double feeUsd,
     required double totalChargeUsd,
+
+    /// What the chain actually carries.
+    required double netAmount,
+    required WalletWithdrawalFeeMode feeMode,
     required WalletWithdrawalStatus status,
     String? txHash,
     String? rejectionReason,

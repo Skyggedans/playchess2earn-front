@@ -39,6 +39,13 @@ abstract class WalletApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/wallet/withdrawal-quote')
+  Future<WalletWithdrawalQuoteModel> getWithdrawalQuote({
+    @Query('network') required String network,
+    @Query('amount') double? amount,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/wallet/withdraw')
   Future<WalletWithdrawalModel> withdraw({
     @Body() required WalletWithdrawRequestModel request,

@@ -13,6 +13,10 @@ const _ethOnly = [
     network: .eth,
     supportedTokens: [.usdt, .usdc],
     confirmationsRequired: 3,
+    withdrawalFeeUsd: 1,
+    minWithdrawalUsd: 5,
+    dailyWithdrawalLimitUsd: 1000,
+    explorerTxUrl: '',
   ),
 ];
 
@@ -21,6 +25,7 @@ const _ethAddress = WalletDepositAddress(
   address: '0x00000000000000000000000000000000000000ee',
   supportedTokens: [.usdt, .usdc],
   confirmationsRequired: 3,
+  minDepositUsd: 10,
 );
 
 Future<void> _pump(

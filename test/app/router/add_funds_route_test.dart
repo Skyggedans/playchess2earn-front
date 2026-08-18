@@ -15,6 +15,10 @@ const _networks = [
     network: .trx,
     supportedTokens: [.usdt, .usdc],
     confirmationsRequired: 19,
+    withdrawalFeeUsd: 1,
+    minWithdrawalUsd: 5,
+    dailyWithdrawalLimitUsd: 1000,
+    explorerTxUrl: '',
   ),
 ];
 
@@ -23,6 +27,7 @@ const _address = WalletDepositAddress(
   address: 'TXsampleDepositAddress0000000000',
   supportedTokens: [.usdt, .usdc],
   confirmationsRequired: 19,
+  minDepositUsd: 10,
 );
 
 void main() {

@@ -13,6 +13,11 @@ abstract interface class WalletRepository {
 
   Future<List<WalletWithdrawal>> getWithdrawals();
 
+  Future<WalletWithdrawalQuote> getWithdrawalQuote({
+    required WalletNetwork network,
+    double? amount,
+  });
+
   Future<WalletWithdrawal> withdraw({
     required WalletNetwork network,
     required WalletToken token,

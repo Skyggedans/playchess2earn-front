@@ -37,7 +37,9 @@ class WalletWithdrawDialog extends ConsumerWidget {
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brXl),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
-        child: Padding(
+        // The breakdown and its notices make this taller than a short viewport,
+        // so the form scrolls rather than overflowing.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: .min,
@@ -110,9 +112,38 @@ class _WithdrawForm extends HookConsumerWidget {
 
     useListenable(amountController);
 
+    // The quote is fetched once per chain, with no amount: it carries the
+    // limits, not the arithmetic. The fee comes out of the amount on a fixed
+    // rule, so netting it is done here rather than round-tripping every
+    // keystroke — the server re-checks all of it on submit anyway.
+    final quoteAsync = ref.watch(walletWithdrawalQuoteProvider(network.value));
+    final quote = quoteAsync.asData?.value;
+
+    // The balance the dialog opened with can go stale while it is open.
+    final available =
+        ref.watch(walletBalanceProvider).asData?.value.availableUsd ??
+        availableUsd;
+
+    final info = networks.firstWhere((n) => n.network == network.value);
+    final fee = quote?.feeUsd ?? info.withdrawalFeeUsd;
+    final minimum = quote?.minAmountUsd ?? info.minWithdrawalUsd;
+    final dailyRemaining = quote?.dailyRemainingUsd ?? double.infinity;
+    final maximum = quote?.maxAmountUsd ?? available;
+
     final amount = double.tryParse(amountController.text.trim()) ?? 0;
+    final receive = (amount - fee).clamp(0, double.infinity).toDouble();
+
+    final isBelowMinimum = amount > 0 && amount < minimum;
+    final isOverBalance = amount > available;
+    final isOverDailyLimit = !isOverBalance && amount > dailyRemaining;
+
     final canSubmit =
-        amount > 0 && amount <= availableUsd && !isSubmitting.value;
+        amount > 0 &&
+        !isBelowMinimum &&
+        !isOverBalance &&
+        !isOverDailyLimit &&
+        (quote?.areWithdrawalsEnabled ?? true) &&
+        !isSubmitting.value;
 
     Future<void> submit() async {
       final address = addressController.text.trim();
@@ -195,19 +226,46 @@ class _WithdrawForm extends HookConsumerWidget {
           controller: amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           style: AppText.body,
-          decoration: const InputDecoration(prefixText: r'$ '),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: .spaceBetween,
-          children: [
-            Text(
-              t.withdraw.receive,
-              style: AppText.bodyDim.copyWith(fontSize: 13),
+          decoration: InputDecoration(
+            prefixText: r'$ ',
+            suffixIcon: _MaxButton(
+              onPressed: maximum <= 0
+                  ? null
+                  : () => amountController.text = maximum.toStringAsFixed(2),
             ),
-            Text(walletAmount(amount), style: AppText.bodyStrong),
-          ],
+          ),
         ),
+        const SizedBox(height: 6),
+        Text(
+          t.withdraw.minimum(amount: walletAmount(minimum)),
+          style: AppText.caption.copyWith(
+            color: isBelowMinimum ? Palette.red : Palette.inkFaint,
+          ),
+        ),
+        const SizedBox(height: 14),
+        _AmountBreakdown(
+          amount: amount,
+          fee: fee,
+          receive: receive,
+          feeLabel: t.withdraw.feeNetwork(network: networkLabel(network.value)),
+        ),
+        if (isOverBalance) ...[
+          const SizedBox(height: 10),
+          _FormNotice(t.withdraw.overBalance),
+        ],
+        if (isOverDailyLimit) ...[
+          const SizedBox(height: 10),
+          _FormNotice(
+            t.withdraw.overDailyLimit(
+              limit: walletAmount(quote?.dailyLimitUsd ?? 0),
+              left: walletAmount(dailyRemaining),
+            ),
+          ),
+        ],
+        if (quote?.areWithdrawalsEnabled == false) ...[
+          const SizedBox(height: 10),
+          _FormNotice(t.withdraw.unavailable),
+        ],
         if (error.value != null) ...[
           const SizedBox(height: 12),
           Text(
@@ -239,7 +297,13 @@ class _WithdrawForm extends HookConsumerWidget {
                           color: Palette.onPrimary,
                         ),
                       )
-                    : Text(t.withdraw.submit),
+                    : Text(
+                        receive > 0
+                            ? t.withdraw.submitAmount(
+                                amount: walletAmount(receive),
+                              )
+                            : t.withdraw.submit,
+                      ),
               ),
             ),
           ],
@@ -252,6 +316,140 @@ class _WithdrawForm extends HookConsumerWidget {
     final text = error.toString();
 
     return text.length > 120 ? '${text.substring(0, 120)}…' : text;
+  }
+}
+
+/// Amount, fee and what actually lands in the wallet. The fee is shown as its
+/// own subtracted line rather than folded in, so the number under "You'll
+/// receive" can be checked against the one that was typed.
+class _AmountBreakdown extends StatelessWidget {
+  const _AmountBreakdown({
+    required this.amount,
+    required this.fee,
+    required this.receive,
+    required this.feeLabel,
+  });
+
+  final double amount;
+  final double fee;
+  final double receive;
+  final String feeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.wallet;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        _BreakdownRow(label: t.withdraw.amountRow, value: walletAmount(amount)),
+        const SizedBox(height: 6),
+        _BreakdownRow(label: feeLabel, value: '− ${walletAmount(fee)}'),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: Palette.yellowFill12,
+            borderRadius: AppRadii.brMd,
+            border: Border.all(color: Palette.lineStrong),
+          ),
+          child: Row(
+            mainAxisAlignment: .spaceBetween,
+            crossAxisAlignment: .end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  mainAxisSize: .min,
+                  children: [
+                    Text(t.withdraw.receive, style: AppText.captionStrong),
+                    Text(
+                      t.withdraw.receiveNote,
+                      style: AppText.caption.copyWith(color: Palette.inkFaint),
+                      overflow: .ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                walletAmount(receive),
+                style: AppText.h2.copyWith(color: Palette.yellow),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BreakdownRow extends StatelessWidget {
+  const _BreakdownRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: .spaceBetween,
+      spacing: 12,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: AppText.bodyDim.copyWith(fontSize: 13),
+            overflow: .ellipsis,
+          ),
+        ),
+        Text(value, style: AppText.bodyStrong.copyWith(fontSize: 13)),
+      ],
+    );
+  }
+}
+
+class _FormNotice extends StatelessWidget {
+  const _FormNotice(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Palette.navy3,
+        borderRadius: AppRadii.brMd,
+        border: Border.all(color: Palette.red),
+      ),
+      child: Text(text, style: AppText.caption.copyWith(color: Palette.red)),
+    );
+  }
+}
+
+/// Fills the field with everything that can actually leave: the lower of the
+/// balance and what is left of today's limit.
+class _MaxButton extends StatelessWidget {
+  const _MaxButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onPressed,
+      // Without shrinkWrap the 48px tap target inflates the field past the
+      // shared input height.
+      style: TextButton.styleFrom(
+        tapTargetSize: .shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        minimumSize: Size.zero,
+      ),
+      child: Text(
+        context.t.wallet.withdraw.max,
+        style: AppText.captionStrong.copyWith(color: Palette.yellow),
+      ),
+    );
   }
 }
 

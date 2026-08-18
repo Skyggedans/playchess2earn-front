@@ -71,7 +71,9 @@ void main() {
       toAddress: '0xdest',
       amount: 50,
       feeUsd: 1,
-      totalChargeUsd: 51,
+      totalChargeUsd: 50,
+      netAmount: 49,
+      feeMode: .DEDUCTED,
       status: .PROCESSING,
     );
 
@@ -80,6 +82,56 @@ void main() {
     expect(entity.network, WalletNetwork.eth);
     expect(entity.status, WalletWithdrawalStatus.processing);
     expect(entity.createdAt, isNull);
+    // The chain carries the net; the balance loses the whole amount.
+    expect(entity.netAmount, 49);
+    expect(entity.feeMode, WalletWithdrawalFeeMode.deducted);
+  });
+
+  test('a withdrawal filed under the old rules keeps its own meaning', () {
+    // Its amount went out in full and the fee sat on top; reading it under
+    // today's rules would understate what left the balance.
+    const model = WalletWithdrawalModel(
+      id: 6,
+      network: .ETH,
+      token: .USDC,
+      toAddress: '0xdest',
+      amount: 50,
+      feeUsd: 1,
+      totalChargeUsd: 51,
+      netAmount: 50,
+      feeMode: .ADDED,
+      status: .COMPLETED,
+    );
+
+    final entity = walletWithdrawalModelToEntity(model);
+
+    expect(entity.feeMode, WalletWithdrawalFeeMode.added);
+    expect(entity.netAmount, 50);
+    expect(entity.totalChargeUsd, 51);
+  });
+
+  test('a withdrawal quote renames the wire flags to read as predicates', () {
+    const model = WalletWithdrawalQuoteModel(
+      network: .TRX,
+      withdrawalsEnabled: true,
+      feeUsd: 1,
+      minAmountUsd: 5,
+      dailyLimitUsd: 1000,
+      dailyRemainingUsd: 600,
+      availableUsd: 482.5,
+      maxAmountUsd: 482.5,
+      valid: false,
+      amountUsd: 2,
+      netAmountUsd: 1,
+      rejectionReason: 'Minimum withdrawal is 5.00',
+    );
+
+    final entity = walletWithdrawalQuoteModelToEntity(model);
+
+    expect(entity.areWithdrawalsEnabled, isTrue);
+    expect(entity.isValid, isFalse);
+    expect(entity.rejectionReason, 'Minimum withdrawal is 5.00');
+    expect(entity.maxAmountUsd, 482.5);
   });
 
   test('a movement type this build does not know decodes as unknown', () {

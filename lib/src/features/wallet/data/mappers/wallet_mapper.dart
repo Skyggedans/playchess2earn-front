@@ -17,6 +17,12 @@ import 'wallet_mapper.auto_mappr.dart';
   MapType<WalletWithdrawalModel, WalletWithdrawal>(
     fields: [Field('createdAt', custom: WalletMapper.withdrawalCreatedAt)],
   ),
+  MapType<WalletWithdrawalQuoteModel, WalletWithdrawalQuote>(
+    fields: [
+      Field('areWithdrawalsEnabled', from: 'withdrawalsEnabled'),
+      Field('isValid', from: 'valid'),
+    ],
+  ),
 ], converters: _walletConverters)
 class WalletMapper extends $WalletMapper {
   static DateTime? txCreatedAt(WalletTransactionModel model) =>
@@ -41,6 +47,9 @@ const _walletConverters = [
   ),
   TypeConverter<WalletWithdrawalModelStatus, WalletWithdrawalStatus>(
     decodeWalletWithdrawalStatus,
+  ),
+  TypeConverter<WalletWithdrawalModelFeeMode, WalletWithdrawalFeeMode>(
+    decodeWalletWithdrawalFeeMode,
   ),
 ];
 
@@ -91,6 +100,13 @@ WalletWithdrawalStatus decodeWalletWithdrawalStatus(
   .FAILED => .failed,
 };
 
+WalletWithdrawalFeeMode decodeWalletWithdrawalFeeMode(
+  WalletWithdrawalModelFeeMode wire,
+) => switch (wire) {
+  .ADDED => .added,
+  .DEDUCTED => .deducted,
+};
+
 /// Reverse of [decodeWalletNetwork] — used for the deposit-address query and the
 /// withdraw request body.
 WalletModelNetwork encodeWalletNetwork(WalletNetwork network) =>
@@ -126,3 +142,9 @@ WalletDeposit walletDepositModelToEntity(WalletDepositModel source) =>
 
 WalletWithdrawal walletWithdrawalModelToEntity(WalletWithdrawalModel source) =>
     WalletMapper().convert<WalletWithdrawalModel, WalletWithdrawal>(source);
+
+WalletWithdrawalQuote walletWithdrawalQuoteModelToEntity(
+  WalletWithdrawalQuoteModel source,
+) => WalletMapper().convert<WalletWithdrawalQuoteModel, WalletWithdrawalQuote>(
+  source,
+);

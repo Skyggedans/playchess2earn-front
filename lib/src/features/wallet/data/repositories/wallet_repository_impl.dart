@@ -54,6 +54,19 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
+  Future<WalletWithdrawalQuote> getWithdrawalQuote({
+    required WalletNetwork network,
+    double? amount,
+  }) async {
+    final model = await _api.getWithdrawalQuote(
+      network: encodeWalletNetwork(network).name,
+      amount: amount,
+    );
+
+    return walletWithdrawalQuoteModelToEntity(model);
+  }
+
+  @override
   Future<WalletWithdrawal> withdraw({
     required WalletNetwork network,
     required WalletToken token,

@@ -41,6 +41,9 @@ enum WalletDepositModelStatus {
   FAILED,
 }
 
+/// Mirrors the backend `CryptoWithdrawalFeeMode`.
+enum WalletWithdrawalModelFeeMode { ADDED, DEDUCTED }
+
 /// Mirrors the backend `CryptoWithdrawalStatus`.
 enum WalletWithdrawalModelStatus {
   REQUESTED,
@@ -88,6 +91,10 @@ abstract class WalletNetworkInfoModel with _$WalletNetworkInfoModel {
     required WalletModelNetwork network,
     required List<WalletModelToken> supportedTokens,
     required int confirmationsRequired,
+    required double withdrawalFeeUsd,
+    required double minWithdrawalUsd,
+    required double dailyWithdrawalLimitUsd,
+    required String explorerTxUrl,
   }) = _WalletNetworkInfoModel;
 
   factory WalletNetworkInfoModel.fromJson(Map<String, dynamic> json) =>
@@ -102,6 +109,7 @@ abstract class WalletDepositAddressModel with _$WalletDepositAddressModel {
     required String address,
     required List<WalletModelToken> supportedTokens,
     required int confirmationsRequired,
+    required double minDepositUsd,
   }) = _WalletDepositAddressModel;
 
   factory WalletDepositAddressModel.fromJson(Map<String, dynamic> json) =>
@@ -137,6 +145,8 @@ abstract class WalletWithdrawalModel with _$WalletWithdrawalModel {
     required double amount,
     required double feeUsd,
     required double totalChargeUsd,
+    required double netAmount,
+    required WalletWithdrawalModelFeeMode feeMode,
     required WalletWithdrawalModelStatus status,
     String? txHash,
     String? rejectionReason,
@@ -145,6 +155,28 @@ abstract class WalletWithdrawalModel with _$WalletWithdrawalModel {
 
   factory WalletWithdrawalModel.fromJson(Map<String, dynamic> json) =>
       _$WalletWithdrawalModelFromJson(json);
+}
+
+/// Wire model for `GET /wallet/withdrawal-quote` — what a withdrawal would cost.
+@Freezed(copyWith: false, equal: false)
+abstract class WalletWithdrawalQuoteModel with _$WalletWithdrawalQuoteModel {
+  const factory WalletWithdrawalQuoteModel({
+    required WalletModelNetwork network,
+    required bool withdrawalsEnabled,
+    required double feeUsd,
+    required double minAmountUsd,
+    required double dailyLimitUsd,
+    required double dailyRemainingUsd,
+    required double availableUsd,
+    required double maxAmountUsd,
+    required bool valid,
+    double? amountUsd,
+    double? netAmountUsd,
+    String? rejectionReason,
+  }) = _WalletWithdrawalQuoteModel;
+
+  factory WalletWithdrawalQuoteModel.fromJson(Map<String, dynamic> json) =>
+      _$WalletWithdrawalQuoteModelFromJson(json);
 }
 
 /// Request body for `POST /wallet/withdraw`.

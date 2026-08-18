@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_de
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_deposits_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_networks_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_transactions_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawal_quote_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawals_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -50,6 +51,12 @@ GetWalletWithdrawalsUseCase getWalletWithdrawalsUseCase(Ref ref) =>
     GetWalletWithdrawalsUseCase(repository: ref.read(walletRepositoryProvider));
 
 @riverpod
+GetWalletWithdrawalQuoteUseCase getWalletWithdrawalQuoteUseCase(Ref ref) =>
+    GetWalletWithdrawalQuoteUseCase(
+      repository: ref.read(walletRepositoryProvider),
+    );
+
+@riverpod
 CreateWalletWithdrawalUseCase createWalletWithdrawalUseCase(Ref ref) =>
     CreateWalletWithdrawalUseCase(
       repository: ref.read(walletRepositoryProvider),
@@ -80,6 +87,17 @@ Future<List<WalletWithdrawal>> walletWithdrawals(Ref ref) =>
 @riverpod
 Future<List<WalletNetworkInfo>> walletNetworks(Ref ref) =>
     ref.read(getWalletNetworksUseCaseProvider).call();
+
+/// What a withdrawal of [amount] on [network] would cost this user. Re-fetched
+/// as the amount changes, so the form always shows the rule the server applies.
+@riverpod
+Future<WalletWithdrawalQuote> walletWithdrawalQuote(
+  Ref ref,
+  WalletNetwork network, {
+  double? amount,
+}) => ref
+    .read(getWalletWithdrawalQuoteUseCaseProvider)
+    .call(network: network, amount: amount);
 
 /// The deposit address for [network], derived on first request.
 @riverpod
