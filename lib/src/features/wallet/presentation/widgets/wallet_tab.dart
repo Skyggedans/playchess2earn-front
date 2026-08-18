@@ -29,6 +29,10 @@ typedef _HistoryRow = ({
   /// Confirmations so far and the count needed, on a deposit still gathering
   /// them. Null once there is nothing left to wait for.
   ({int done, int total})? progress,
+
+  /// Why the money did not move — the server's reason on a refused withdrawal.
+  /// Null when there is nothing to explain.
+  String? note,
 });
 
 /// The Wallet tab: on-chain money movement only — deposit and withdraw actions
@@ -199,6 +203,7 @@ class _HistoryCard extends HookWidget {
         progress: deposit.status == .detected && info != null
             ? (done: deposit.confirmations, total: info.confirmationsRequired)
             : null,
+        note: null,
       );
     });
 
@@ -213,6 +218,7 @@ class _HistoryCard extends HookWidget {
         txHash: withdrawal.txHash,
         explorerTxUrl: infoOf(withdrawal.network)?.explorerTxUrl ?? '',
         progress: null,
+        note: withdrawal.rejectionReason,
       ),
     );
 
@@ -256,6 +262,13 @@ class _HistoryRowTile extends StatelessWidget {
                   '$networkLabel · ${walletDate(row.at, withTime: true)}',
                   style: AppText.caption.copyWith(color: Palette.inkFaint),
                 ),
+                // A refusal without its reason reads as money vanishing; the
+                // server sends one, so it goes right under the row.
+                if (row.note != null && row.note!.isNotEmpty)
+                  Text(
+                    row.note!,
+                    style: AppText.caption.copyWith(color: Palette.red),
+                  ),
                 if (row.txHash != null && row.txHash!.isNotEmpty)
                   DepositExplorerLink(
                     txHash: row.txHash!,

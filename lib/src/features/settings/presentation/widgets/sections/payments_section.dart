@@ -33,8 +33,9 @@ class PaymentsSection extends HookWidget {
       crossAxisAlignment: .stretch,
       children: [
         SettingsCard(
+          // No KYC exists yet — neither a domain nor an endpoint — so the card
+          // carries no verification badge to imply one has been passed.
           title: t.title,
-          trailing: SettingsChip(text: t.kycVerified),
           children: [
             const SizedBox(height: 12),
             SettingsFieldLabel(text: t.method),

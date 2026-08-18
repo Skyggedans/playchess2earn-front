@@ -40,9 +40,24 @@ const _credited = WalletDeposit(
   confirmations: 12,
 );
 
+const _rejected = WalletWithdrawal(
+  id: 7,
+  network: .eth,
+  token: .usdt,
+  toAddress: '0x00c0ffee',
+  amount: 40,
+  feeUsd: 1,
+  totalChargeUsd: 41,
+  netAmount: 39,
+  feeMode: .added,
+  status: .rejected,
+  rejectionReason: 'Destination address is on a sanctions list',
+);
+
 Future<void> _pump(
   WidgetTester tester, {
   List<WalletDeposit> deposits = const [_pending, _credited],
+  List<WalletWithdrawal> withdrawals = const [],
   List<WalletNetworkInfo> networks = _networks,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1000, 1400));
@@ -53,7 +68,7 @@ Future<void> _pump(
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => networks),
         walletDepositsProvider.overrideWith((ref) async => deposits),
-        walletWithdrawalsProvider.overrideWith((ref) async => []),
+        walletWithdrawalsProvider.overrideWith((ref) async => withdrawals),
         walletBalanceProvider.overrideWith(
           (ref) async => const WalletBalance(
             availableUsd: 100,
@@ -93,6 +108,46 @@ void main() {
 
     expect(find.textContaining('/12'), findsNothing);
     expect(find.text('Credited'), findsOneWidget);
+  });
+
+  testWidgets('a refused withdrawal says why, not just that it failed', (
+    tester,
+  ) async {
+    // The reason was on the wire and rendered nowhere, so the row read as
+    // money disappearing without explanation.
+    await _pump(tester, deposits: const [], withdrawals: const [_rejected]);
+
+    expect(find.text('Rejected'), findsOneWidget);
+    expect(
+      find.text('Destination address is on a sanctions list'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a withdrawal with nothing to explain shows no note', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      deposits: const [],
+      withdrawals: const [
+        WalletWithdrawal(
+          id: 8,
+          network: .eth,
+          token: .usdt,
+          toAddress: '0x00c0ffee',
+          amount: 40,
+          feeUsd: 1,
+          totalChargeUsd: 41,
+          netAmount: 39,
+          feeMode: .added,
+          status: .completed,
+        ),
+      ],
+    );
+
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.textContaining('sanctions'), findsNothing);
   });
 
   testWidgets('each transaction links out to the explorer', (tester) async {

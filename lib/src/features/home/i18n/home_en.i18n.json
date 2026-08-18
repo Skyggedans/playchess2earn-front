@@ -1,6 +1,7 @@
 {
   "hero": {
     "greeting": "Hi, {nickname}.",
+    "greetingAnon": "Hi.",
     "callToWin": "Let’s play and win money!",
     "subtitle": "Jump into a live game from the lobby, or set your terms and create one. Skill pays."
   },

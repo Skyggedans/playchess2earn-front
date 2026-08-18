@@ -14,8 +14,9 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nickname =
-        ref.watch(currentUserProvider).value?.nickname ?? 'winged004';
+    // Null while the session is still resolving. The hero greets without a
+    // name rather than borrowing the mockup's.
+    final nickname = ref.watch(currentUserProvider).value?.nickname;
 
     final balance =
         ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
@@ -81,7 +82,7 @@ class _HomeContent extends StatelessWidget {
     required this._onAddFunds,
   });
 
-  final String _nickname;
+  final String? _nickname;
   final bool _stacked;
   final double _balance;
   final VoidCallback _onAddFunds;

@@ -41,4 +41,14 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('greets without a name rather than the mockup one', (
+    tester,
+  ) async {
+    // With no signed-in user the hero used to greet everybody as 'winged004',
+    // the placeholder from the design file.
+    await _pumpAt(tester, const Size(1280, 900));
+
+    expect(find.textContaining('winged004'), findsNothing);
+  });
 }

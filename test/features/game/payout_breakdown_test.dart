@@ -17,6 +17,7 @@ Money _usdt(String amount) => Money.parse(amount, isoCode: 'USDT');
 
 GameState _settled({
   required GameSide? winner,
+  GameStatus? status,
   String stake = '10',
   String rake = '0.50',
   bool isSettled = true,
@@ -27,7 +28,7 @@ GameState _settled({
   winnerSide: winner,
   whitePlayerNickname: 'you',
   blackPlayerNickname: 'qwerty56',
-  status: winner == null ? .drawn : .forfeited,
+  status: status ?? (winner == null ? .drawn : .forfeited),
   isSpectator: false,
   stakeAmount: _usdt(stake),
   rakeAmount: _usdt(rake),
@@ -120,6 +121,20 @@ void main() {
 
     expect(find.text(_l10n.refunded), findsOneWidget);
     expect(find.text(_l10n.rake), findsNothing);
+  });
+
+  testWidgets('an aborted game still says where the stake went', (
+    tester,
+  ) async {
+    // The result modal used to drop the breakdown on an abort, so the player
+    // read "game aborted" and nothing at all about their money.
+    await _pump(tester, _settled(winner: null, status: .aborted, rake: '0'));
+
+    expect(find.text(_l10n.refunded), findsOneWidget);
+    expect(find.text(_l10n.rake), findsNothing);
+    // Both stakes and the refund total: the 10 that went in comes back whole.
+    expect(find.text('10'), findsNWidgets(3));
+    expect(find.text('20'), findsOneWidget);
   });
 
   testWidgets('the balance line is real, and only shown once money moved', (

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -7,17 +6,20 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/settings/application/sessions_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/entities/active_session.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
-import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
 
-/// Settings → Security: 2FA, password and active sessions. 2FA/password are still
-/// UI stubs (no backend); the sessions list is live via [activeSessionsProvider].
-class SecuritySection extends HookConsumerWidget {
+/// Settings → Security: 2FA, password and active sessions.
+///
+/// Neither 2FA nor a password change has a backend behind it, so both are
+/// labelled as unbuilt rather than offered: a switch that flips and protects
+/// nothing, or a button that does nothing, reads as a security guarantee the
+/// account does not have. The sessions list below is live via
+/// [activeSessionsProvider].
+class SecuritySection extends StatelessWidget {
   const SecuritySection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.t.settings.security;
-    final isTwoFaEnabled = useState(true);
 
     return SettingsCard(
       title: t.title,
@@ -25,22 +27,28 @@ class SecuritySection extends HookConsumerWidget {
         SettingsRow(
           label: t.twoFa,
           description: t.twoFaDesc,
-          control: SettingsToggle(
-            isOn: isTwoFaEnabled.value,
-            onChanged: (v) => isTwoFaEnabled.value = v,
-          ),
+          control: const _Unbuilt(),
         ),
         SettingsRow(
           label: t.password,
           description: t.passwordDesc,
-          control: GhostButton(
-            onPressed: () {},
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            child: Text(t.changePassword, style: AppText.captionStrong),
-          ),
+          control: const _Unbuilt(),
         ),
         const _SessionsSection(),
       ],
+    );
+  }
+}
+
+/// Stands in for a control that has nothing behind it yet.
+class _Unbuilt extends StatelessWidget {
+  const _Unbuilt();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      context.t.settings.security.soon,
+      style: AppText.caption.copyWith(color: Palette.inkFaint),
     );
   }
 }
@@ -254,7 +262,10 @@ class _SessionsLoading extends StatelessWidget {
       child: SizedBox(
         width: 22,
         height: 22,
-        child: CircularProgressIndicator(strokeWidth: 2.2, color: Palette.yellow),
+        child: CircularProgressIndicator(
+          strokeWidth: 2.2,
+          color: Palette.yellow,
+        ),
       ),
     );
   }

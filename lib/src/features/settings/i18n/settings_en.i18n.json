@@ -97,7 +97,6 @@
   },
   "payments": {
     "title": "Payments",
-    "kycVerified": "✓ KYC verified",
     "method": "Default withdrawal method",
     "autoWithdraw": "Auto-withdraw",
     "autoWithdrawDesc": "Automatically withdraw when balance exceeds ${threshold}.",
@@ -115,10 +114,10 @@
   "security": {
     "title": "Security",
     "twoFa": "Two-factor authentication",
-    "twoFaDesc": "Required for withdrawals over $50.",
+    "twoFaDesc": "Will be required for large withdrawals.",
     "password": "Password",
     "passwordDesc": "Change it regularly to keep your account safe.",
-    "changePassword": "Change password",
+    "soon": "Coming soon",
     "sessions": "Active sessions",
     "thisDevice": "This device",
     "revoke": "Revoke",
