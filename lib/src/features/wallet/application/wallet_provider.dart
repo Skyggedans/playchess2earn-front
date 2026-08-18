@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/wallet/domain/usecases/cancel_wallet
 import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet_deposit_intent_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_active_deposit_intents_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_auto_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_balance_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_deposit_address_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_deposit_intent_use_case.dart';
@@ -16,6 +17,7 @@ import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_ne
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_transactions_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawal_quote_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawals_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/save_wallet_auto_withdrawal_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'wallet_provider.g.dart';
@@ -91,6 +93,18 @@ CreateWalletWithdrawalUseCase createWalletWithdrawalUseCase(Ref ref) =>
       repository: ref.read(walletRepositoryProvider),
     );
 
+@riverpod
+GetWalletAutoWithdrawalUseCase getWalletAutoWithdrawalUseCase(Ref ref) =>
+    GetWalletAutoWithdrawalUseCase(
+      repository: ref.read(walletRepositoryProvider),
+    );
+
+@riverpod
+SaveWalletAutoWithdrawalUseCase saveWalletAutoWithdrawalUseCase(Ref ref) =>
+    SaveWalletAutoWithdrawalUseCase(
+      repository: ref.read(walletRepositoryProvider),
+    );
+
 /// The signed-in user's off-chain USD balance.
 @riverpod
 Future<WalletBalance> walletBalance(Ref ref) =>
@@ -146,6 +160,12 @@ Future<WalletDepositAddress> walletDepositAddress(
   WalletNetwork network,
 ) => ref.read(getWalletDepositAddressUseCaseProvider).call(network: network);
 
+/// The caller's standing auto-withdrawal instruction, with the floor the server
+/// enforces and the destinations it will accept.
+@riverpod
+Future<WalletAutoWithdrawal> walletAutoWithdrawal(Ref ref) =>
+    ref.read(getWalletAutoWithdrawalUseCaseProvider).call();
+
 /// Wallet mutations (withdraw); refreshes the reads it affects. keepAlive so the
 /// notifier outlives the fire-and-forget call.
 @Riverpod(keepAlive: true)
@@ -171,6 +191,28 @@ class WalletActions extends _$WalletActions {
     _invalidate();
 
     return withdrawal;
+  }
+
+  Future<WalletAutoWithdrawal> saveAutoWithdrawal({
+    required bool isEnabled,
+    required double thresholdUsd,
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+  }) async {
+    final saved = await ref
+        .read(saveWalletAutoWithdrawalUseCaseProvider)
+        .call(
+          isEnabled: isEnabled,
+          thresholdUsd: thresholdUsd,
+          network: network,
+          token: token,
+          toAddress: toAddress,
+        );
+
+    ref.invalidate(walletAutoWithdrawalProvider);
+
+    return saved;
   }
 
   Future<WalletDepositIntent> openDeposit({
