@@ -3,6 +3,13 @@
 # We poll Telegram ourselves and run `claude -p` per message, then send the
 # answer back via the Bot API. No --channels / telegram plugin (its headless
 # inbound injection doesn't fire), so this poller is the only getUpdates consumer.
+#
+# Reports do not go into the chat: claude renders them into an Artifact page on
+# claude.ai and the chat gets a two-line summary plus the link. Each target
+# (zone/screen, or "overview") keeps ONE permanent URL that is re-published in
+# place, so a bookmark stays current and the page carries the measurement
+# history. The bot owns that state in /state/bot; claude only reads it and
+# reports back through last-result.json.
 set -euo pipefail
 
 export HOME=/root
@@ -29,6 +36,16 @@ FRONT="$REPOS/front"
 BACK="$REPOS/back"
 export PC2E_BACKEND_DIR="$BACK"
 export DISABLE_AUTOUPDATER=1
+# `claude -p` hides the Artifact tool from headless sessions unless this is set
+# (verified: without it the tool is absent even with --allowedTools Artifact).
+export CLAUDE_CODE_ARTIFACT=1
+
+# Bot-owned state, on its own volume: which artifact belongs to which target,
+# the per-target history, the render scratch dir, and claude's result handoff.
+BOT_STATE=/state/bot
+REGISTRY="$BOT_STATE/artifacts.json"
+RESULT="$BOT_STATE/last-result.json"
+RENDER_DIR="$BOT_STATE/render"
 # UTF-8 locale so bash ${var:0:N} counts CHARACTERS (Telegram rejects chunks cut
 # mid-multibyte-char as "strings must be encoded in UTF-8").
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
@@ -43,9 +60,34 @@ API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
 # Comma-separated allowlist of Telegram user ids (spaces ignored), comma-bounded
 # for exact membership tests below.
 ALLOWLIST=",${TELEGRAM_ALLOW_FROM// /},"
-# Tools claude may use to answer (read-only analysis + the /progress fan-out).
-ALLOWED_TOOLS="Read,Grep,Glob,Bash,Task,WebFetch,WebSearch,TodoWrite"
-SYS_PROMPT="You are the playchess2earn progress assistant, reached over Telegram. The working directory is the frontend Flutter repo (branch ${FRONT_BRANCH}); the backend repo is at ${PC2E_BACKEND_DIR}. Use the /progress skill for any progress/coverage question. Keep answers concise and readable on a phone."
+# Read-only analysis + the /progress fan-out, plus what publishing needs:
+# Write to fill the report template, Artifact to publish it.
+ALLOWED_TOOLS="Read,Grep,Glob,Bash,Task,WebFetch,WebSearch,TodoWrite,Write,Edit,Artifact"
+CLAUDE_TIMEOUT="${CLAUDE_TIMEOUT:-900}"
+
+SYS_PROMPT=$(cat <<PROMPT
+You are the playchess2earn progress assistant, reached over Telegram. The working directory is the frontend Flutter repo (branch ${FRONT_BRANCH}); the backend repo is at ${PC2E_BACKEND_DIR}. Use the /progress skill for any progress or coverage question. Reports are written in Russian.
+
+OUTPUT CONTRACT — a report goes onto an Artifact page, never into the chat.
+
+Short answers (the /progress menu, a one-paragraph question, an error, a clarification) stay inline as plain text. Do not publish anything for those.
+
+For anything that is a report, an audit, a scored table, or longer than about 1200 characters:
+
+1. Read ${REGISTRY} — the registry of pages already published:
+   {"targets": {"<id>": {"url": "...", "title": "...", "history": [{"date": "YYYY-MM-DD", "overall": NN}]}}}
+2. Decide the target id this run is about: a zone or screen id from the design catalog, or "overview" for a full run. Find its entry in the registry.
+3. Copy .claude/skills/progress/report-template.html to ${RENDER_DIR}/<target>.html. Replace its <title> and the JSON inside <script type="application/json" id="report">, and change nothing else — the page renders itself from that JSON. The field reference is in the /progress skill under "Отчёт-артефакт".
+   Fill "history" with the registry entry's history as-is. Do NOT add this run's own number to it; the template appends today's point itself.
+4. Publish with the Artifact tool: file_path=${RENDER_DIR}/<target>.html, favicon="♟️", description=<one Russian sentence>. If the registry already holds a url for this target, pass it as url= so the SAME page is updated in place and its link keeps working. Omit url only for a target that has none yet.
+5. Write ${RESULT} with exactly this shape:
+   {"target": "<id>", "overall": <integer 0-100>, "url": "<url returned by Artifact>", "title": "<page title>"}
+   Use "target": null for a one-off answer that should not claim a permanent link, and omit "overall" when the run produced no score.
+6. Reply in the chat with at most six short Russian lines: the headline number with its change since the previous measurement, one line on what moved, and the URL on a line of its own. Never paste the report body into the reply.
+
+Keep chat replies readable on a phone.
+PROMPT
+)
 
 # --- git auth via credential helper (token never lands in repo configs) --------
 git config --global credential.helper \
@@ -67,8 +109,12 @@ sync_repo() {  # url dir branch
 place_assets() {
   mkdir -p "$FRONT/.claude/skills/progress" "$FRONT/design"
   cp -f /opt/bot-assets/skills/progress/SKILL.md "$FRONT/.claude/skills/progress/SKILL.md"
+  cp -f /opt/bot-assets/report-template.html "$FRONT/.claude/skills/progress/report-template.html"
   cp -f /opt/bot-assets/map-data.jsx "$FRONT/design/map-data.jsx"
 }
+
+mkdir -p "$RENDER_DIR"
+[ -s "$REGISTRY" ] || echo '{"targets":{}}' > "$REGISTRY"
 
 echo "[bot] syncing repos…"
 sync_repo "$FRONT_URL" "$FRONT" "$FRONT_BRANCH"
@@ -99,18 +145,61 @@ send_tg() {  # chat_id text  — chunk to Telegram's 4096-char limit
     text="${text:3500}"
     curl -s "$API/sendMessage" \
       --data-urlencode "chat_id=${chat}" \
-      --data-urlencode "text=${chunk}" >/dev/null || true
+      --data-urlencode "text=${chunk}" \
+      -d disable_web_page_preview=true >/dev/null || true
   done
 }
 
 answer_with_claude() {  # prompt  -> prints answer
   cd "$FRONT"
-  timeout 600 claude -p "$1" \
+  rm -f "$RESULT"          # stale handoff must never be merged into the registry
+  timeout "$CLAUDE_TIMEOUT" claude -p "$1" \
     --model "$CLAUDE_MODEL" \
     --strict-mcp-config \
+    --add-dir "$BACK" --add-dir "$BOT_STATE" \
     --allowedTools "$ALLOWED_TOOLS" \
     --append-system-prompt "$SYS_PROMPT" 2>/tmp/claude.err \
     || printf '⚠️ Ошибка обработки. %s' "$(tail -c 300 /tmp/claude.err 2>/dev/null)"
+}
+
+result_field() {  # key -> value from claude's handoff, empty if absent/broken
+  [ -s "$RESULT" ] || return 0
+  jq -r --arg k "$1" '.[$k] // empty' "$RESULT" 2>/dev/null || true
+}
+
+# Fold claude's handoff into the registry: remember the target's permanent URL
+# and append today's score. Re-running a target the same day replaces that
+# day's point rather than stacking a second one.
+merge_result() {
+  local target url title overall today tmp
+  target=$(result_field target)
+  url=$(result_field url)
+  if [ -z "$target" ] || [ -z "$url" ]; then return 0; fi   # nothing to remember
+  title=$(result_field title)
+  overall=$(result_field overall)
+  today=$(date -I)
+  tmp="$REGISTRY.tmp"
+  jq --arg t "$target" --arg url "$url" --arg title "$title" \
+     --arg overall "$overall" --arg date "$today" '
+       .targets[$t] = ((.targets[$t] // {})
+         | .url = $url
+         | .title = (if $title == "" then (.title // $t) else $title end)
+         | .history = ((.history // [] | map(select(.date != $date)))
+             + (if $overall == "" then [] else [{date: $date, overall: ($overall | tonumber | round)}] end)
+             | sort_by(.date) | .[-24:]))
+     ' "$REGISTRY" > "$tmp" 2>/dev/null && mv "$tmp" "$REGISTRY" \
+     || { rm -f "$tmp"; echo "[bot] registry merge failed for $target"; }
+}
+
+# Safety net: if claude published but left the link out of its reply, add it.
+with_link() {  # answer -> answer
+  local ans="$1" url
+  url=$(result_field url)
+  if [ -n "$url" ] && [ "${ans#*"$url"}" = "$ans" ]; then
+    printf '%s\n\n%s' "$ans" "$url"
+  else
+    printf '%s' "$ans"
+  fi
 }
 
 # --- poll loop ----------------------------------------------------------------
@@ -139,6 +228,7 @@ while true; do
     # slash-command (which fails with "Unknown command"); the skill auto-triggers.
     prompt="${text#/}"
     ans=$(answer_with_claude "$prompt")
-    send_tg "$chat" "$ans"
+    merge_result
+    send_tg "$chat" "$(with_link "$ans")"
   done < <(echo "$resp" | jq -c '.result[]')
 done

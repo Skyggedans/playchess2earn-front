@@ -4,6 +4,9 @@ A containerized, always-on Telegram bot that runs the [`/progress`](../../.claud
 skill (and answers code questions) against **fresh clones** of the front/back
 repos — it never touches your local working copies.
 
+Reports don't land in the chat. Each run renders the audit onto a published
+**Artifact page** on claude.ai and the DM gets a couple of lines plus the link.
+
 ## How it works
 
 A **print-mode bridge** (not the experimental `--channels` feature, which doesn't
@@ -16,12 +19,41 @@ inject inbound messages headless). The container's entrypoint:
    frontend repo (so the `/progress` skill loads; backend at `$PC2E_BACKEND_DIR`),
 4. sends the answer back via the Telegram Bot API (chunked to 4096 chars).
 
+For a scored run, step 3 also fills
+[`report-template.html`](../../.claude/skills/progress/report-template.html)
+and publishes it with the `Artifact` tool, so the chat reply is a summary and a
+URL rather than several screens of markdown.
+
 The container is the security boundary: Claude's shell access and credentials stay
 inside it, repos are clones in a volume — nothing on the host is mutated.
 
 > ⚠️ One `getUpdates` consumer per bot token. While this container runs, do **not**
 > run an interactive `claude --channels` session on the same token — they fight and
 > the bot goes silent. Use a separate bot for interactive use.
+
+## The report page
+
+Every target — a zone, a screen, or `overview` — owns **one permanent URL** that
+is re-published in place, so a bookmark stays current and the page carries the
+history of past measurements as a sparkline. The bot keeps that mapping in
+`/state/bot/artifacts.json` on the `bot-state` volume:
+
+```json
+{"targets": {"wallet": {"url": "https://claude.ai/code/artifact/…",
+                        "title": "Готовность · Кошелёк",
+                        "history": [{"date": "2026-08-04", "overall": 2}]}}}
+```
+
+Claude reads that registry, publishes (passing the known `url` so the same page
+updates), and hands back `{target, overall, url, title}` in
+`/state/bot/last-result.json`; the bot folds it into the registry and appends
+today's point. Re-running a target the same day replaces that day's point rather
+than stacking a second one. Delete the registry to start every page fresh.
+
+> ⚠️ Artifacts are **private to the account behind `CLAUDE_CODE_OAUTH_TOKEN`**.
+> They open for the token's owner while signed in to claude.ai. If
+> `TELEGRAM_ALLOW_FROM` lists several people, the others get a link they can't
+> open until the artifact is shared from claude.ai.
 
 ## Setup
 
@@ -61,10 +93,17 @@ work too.
 ## Notes / caveats
 
 - Validated end-to-end: poll → `claude -p` → reply.
-- `claude -p` runs with `--allowedTools "Read,Grep,Glob,Bash,Task,WebFetch,WebSearch,TodoWrite"`
+- `claude -p` runs with
+  `--allowedTools "Read,Grep,Glob,Bash,Task,WebFetch,WebSearch,TodoWrite,Write,Edit,Artifact"`
   and `--strict-mcp-config` (no MCP servers) — read-only analysis + the `/progress`
-  fan-out, no permission prompts.
-- Each request has a 600s timeout; long answers are chunked.
+  fan-out, plus what publishing needs. `--add-dir` covers the backend clone and
+  `/state/bot`.
+- The entrypoint exports **`CLAUDE_CODE_ARTIFACT=1`**. Headless `claude -p` hides
+  the `Artifact` tool without it — the tool is simply absent, even when named in
+  `--allowedTools`, and claude falls back to pasting the whole report into the
+  chat. If reports suddenly arrive as text, check this first.
+- Each request has a 900s timeout (`CLAUDE_TIMEOUT`); replies are still chunked,
+  which now only matters for the fallback path.
 - Cost: idle polling is ~free; a full `/progress` overview fans out ~7 sub-agents.
   Prefer focused `/progress <zone>` over the bot to keep per-request cost down.
 - If the bot goes silent, the usual cause is a second `getUpdates` consumer on the

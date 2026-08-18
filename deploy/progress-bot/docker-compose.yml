@@ -11,6 +11,7 @@ services:
       FRONT_BRANCH: master
       BACK_BRANCH: main
       SYNC_INTERVAL: "900"    # pull repos every 15 min
+      CLAUDE_TIMEOUT: "900"   # per-request budget: a full overview also renders + publishes
       CLAUDE_MODEL: claude-opus-4-8   # account default (Fable 5) is unavailable to the token
       DISABLE_AUTOUPDATER: "1"        # don't self-update mid-session in the container
     # Interactive channel session needs a TTY to stay alive headless:
@@ -19,6 +20,7 @@ services:
     volumes:
       - claude-state:/root/.claude   # plugin + pairing/allowlist survive restarts
       - repo-state:/state/repos      # fresh clones of front/back
+      - bot-state:/state/bot         # artifact registry + per-target history
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
@@ -26,3 +28,4 @@ services:
 volumes:
   claude-state:
   repo-state:
+  bot-state:

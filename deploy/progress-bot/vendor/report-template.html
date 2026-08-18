@@ -1,0 +1,573 @@
+<title>Готовность продукта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<!--
+  progress-bot report template.
+
+  Fill ONLY the JSON in <script type="application/json" id="report">…</script>
+  below and replace the <title>. Everything else renders itself — do not
+  hand-write report markup, and do not touch the <style> or the renderer.
+  Field reference lives in .claude/skills/progress/SKILL.md ("Отчёт-артефакт").
+-->
+
+<style>
+  /* Light is the base palette; dark redefines the same tokens twice — once for
+     the un-stamped "system" state, once for an explicit toggle. */
+  :root {
+    --ground:      #EFF1F0;
+    --surface:     #FFFFFF;
+    --surface-2:   #F6F8F7;
+    --ink:         #141917;
+    --muted:       #5A6562;
+    --hairline:    #D5DBD9;
+    --hairline-2:  #E4E9E7;
+    --accent:      #0E6E63;
+    --low:         #A9503A;
+    --mid:         #B0851F;
+    --high:        #0E6E63;
+    --track:       #DFE4E2;
+    --shadow:      0 1px 1px rgba(20,25,23,.04), 0 10px 28px -20px rgba(20,25,23,.45);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:     #101413;
+      --surface:    #171C1B;
+      --surface-2:  #1C2221;
+      --ink:        #E6EBE9;
+      --muted:      #8E9B97;
+      --hairline:   #29312F;
+      --hairline-2: #222927;
+      --accent:     #3EA89B;
+      --low:        #D07C5E;
+      --mid:        #D6AC50;
+      --high:       #3EA89B;
+      --track:      #242B29;
+      --shadow:     0 1px 1px rgba(0,0,0,.3), 0 12px 32px -22px rgba(0,0,0,.9);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:     #101413;
+    --surface:    #171C1B;
+    --surface-2:  #1C2221;
+    --ink:        #E6EBE9;
+    --muted:      #8E9B97;
+    --hairline:   #29312F;
+    --hairline-2: #222927;
+    --accent:     #3EA89B;
+    --low:        #D07C5E;
+    --mid:        #D6AC50;
+    --high:       #3EA89B;
+    --track:      #242B29;
+    --shadow:     0 1px 1px rgba(0,0,0,.3), 0 12px 32px -22px rgba(0,0,0,.9);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 40px 20px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  h1, h2, h3, .fig, .eyebrow, .num, th, .chip, .axis-name {
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+  }
+  .num, .mono, td.n, .ref, code {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+
+  /* ── masthead ─────────────────────────────────────────────── */
+  .masthead { display: flex; flex-direction: column; gap: 6px; }
+  .masthead h1 {
+    font-size: clamp(28px, 6vw, 40px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  /* ── headline number ──────────────────────────────────────── */
+  .headline {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 28px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .headline-top {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .fig {
+    font-size: clamp(56px, 15vw, 92px);
+    font-weight: 700;
+    line-height: .9;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--c, var(--accent));
+  }
+  .fig sup { font-size: .38em; font-weight: 600; letter-spacing: 0; top: -1.1em; }
+  .delta {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .delta.up   { color: var(--high); }
+  .delta.down { color: var(--low); }
+  .delta.flat { color: var(--muted); }
+  .headline-note { color: var(--muted); font-size: 14px; margin: 0; }
+
+  /* ── meters ───────────────────────────────────────────────── */
+  .meter {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--track);
+    overflow: hidden;
+  }
+  .meter > i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--c, var(--accent));
+    width: calc(var(--v) * 1%);
+  }
+  .meter.thin { height: 5px; }
+
+  /* ── trend ────────────────────────────────────────────────── */
+  .trend-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+  @media (max-width: 620px) { .trend-body { grid-template-columns: 1fr; } }
+  .spark { width: 100%; height: auto; display: block; }
+  .history { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  .history li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--hairline-2);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .history li:last-child { border-bottom: 0; }
+  .history li.now { color: var(--ink); font-weight: 500; }
+  .history .d { color: var(--muted); }
+
+  /* ── table ────────────────────────────────────────────────── */
+  .scroller { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+  thead th {
+    text-align: right;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 10px 8px;
+    border-bottom: 1px solid var(--hairline);
+    white-space: nowrap;
+  }
+  thead th:first-child, tbody td:first-child { text-align: left; }
+  tbody td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--hairline-2);
+    text-align: right;
+    vertical-align: baseline;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.name { font-weight: 600; font-family: Archivo, sans-serif; }
+  td.name .stripe {
+    display: inline-block;
+    width: 3px;
+    height: 1em;
+    border-radius: 2px;
+    background: var(--c, var(--accent));
+    margin-right: 9px;
+    vertical-align: -.15em;
+  }
+  td.n { color: var(--muted); }
+  td.n.score { color: var(--c, var(--ink)); font-weight: 500; }
+  td.note {
+    text-align: left;
+    color: var(--muted);
+    font-size: 13px;
+    min-width: 180px;
+  }
+
+  /* ── screen cards ─────────────────────────────────────────── */
+  .zone-group { display: flex; flex-direction: column; gap: 14px; }
+  .zone-group + .zone-group { margin-top: 26px; }
+  .zone-group > h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .card-head h4 {
+    font-family: Archivo, sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -.01em;
+  }
+  .card-head .id { display: block; font-size: 12px; color: var(--muted); font-family: "IBM Plex Mono", monospace; font-weight: 400; margin-top: 2px; overflow-wrap: anywhere; }
+  .card-score {
+    font-family: Archivo, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--c, var(--accent));
+    white-space: nowrap;
+  }
+  .axes { display: flex; flex-direction: column; gap: 10px; }
+  .axis { display: grid; grid-template-columns: 74px 1fr; gap: 4px 12px; align-items: center; }
+  .axis-name { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .axis-val { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .axis-bar { display: flex; align-items: center; gap: 10px; }
+  .axis-bar .meter { flex: 1; }
+  .axis-why { grid-column: 2; font-size: 14px; color: var(--ink); margin: 0; }
+
+  .states { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .states li { display: flex; gap: 9px; align-items: baseline; font-size: 14px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--muted)); flex: none; transform: translateY(-1px); }
+  .ref { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .states li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .gaps-inline { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink); }
+  .gaps-inline li { margin: 3px 0; }
+
+  .subhead {
+    font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); font-family: Archivo, sans-serif; margin: 0;
+  }
+
+  /* ── plain sections ───────────────────────────────────────── */
+  section > h2 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    margin: 0 0 14px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 13px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .chip .id { font-family: "IBM Plex Mono", monospace; font-size: 11px; opacity: .75; margin-left: 6px; }
+
+  /* Ordered because it IS a priority sequence. */
+  .next { list-style: none; counter-reset: step; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .next li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 30px 1fr auto;
+    gap: 4px 14px;
+    align-items: baseline;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hairline-2);
+  }
+  .next li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .next li::before {
+    content: counter(step);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .next .t { font-family: Archivo, sans-serif; font-weight: 600; font-size: 15px; }
+  .next .gain {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--high);
+    white-space: nowrap;
+  }
+  .next .why { grid-column: 2 / -1; font-size: 14px; color: var(--muted); margin: 0; }
+
+  .colophon {
+    border-top: 1px solid var(--hairline);
+    padding-top: 18px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .colophon p { margin: 0 0 6px; }
+
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<script type="application/json" id="report">
+{
+  "title": "Готовность продукта",
+  "target": "overview",
+  "subtitle": "Все зоны",
+  "mode": "overview",
+  "branch": "master",
+  "date": "2026-01-01",
+  "overall": 0,
+  "screensScored": 0,
+  "screensTotal": 0,
+  "gapsNoMockup": 0,
+  "weighting": "",
+  "summary": "",
+  "history": [],
+  "zones": [],
+  "screens": [],
+  "noMockup": [],
+  "next": [],
+  "notes": ""
+}
+</script>
+
+<main class="page" id="root"></main>
+
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('report').textContent);
+  const root = document.getElementById('root');
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const has = (a) => Array.isArray(a) && a.length > 0;
+  const tone = (v) => v == null ? 'var(--muted)' : v < 34 ? 'var(--low)' : v < 67 ? 'var(--mid)' : 'var(--high)';
+  const pct = (v) => v == null ? '—' : Math.round(v) + '%';
+  const meter = (v, thin) =>
+    `<span class="meter${thin ? ' thin' : ''}" style="--v:${Math.max(0, Math.min(100, v || 0))};--c:${tone(v)}"><i></i></span>`;
+
+  const AXES = [['ui', 'UI'], ['data', 'Данные'], ['logic', 'Логика']];
+  const STATE_TONE = { present: 'var(--high)', partial: 'var(--mid)', missing: 'var(--low)' };
+  const STATE_WORD = { present: 'есть', partial: 'частично', missing: 'нет' };
+
+  const out = [];
+
+  /* masthead ------------------------------------------------------------ */
+  out.push(`<header class="masthead">
+    <p class="eyebrow">Прогресс реализации vs дизайн</p>
+    <h1>${esc(D.subtitle || D.title || 'Готовность продукта')}</h1>
+    <div class="meta">
+      <span>${esc(D.date || '')}</span>
+      ${D.branch ? `<span>ветка ${esc(D.branch)}</span>` : ''}
+      ${D.mode ? `<span>${esc({overview: 'обзор', focused: 'фокус', deep: 'глубокий разбор'}[D.mode] || D.mode)}</span>` : ''}
+    </div>
+  </header>`);
+
+  /* headline ------------------------------------------------------------ */
+  const prev = has(D.history) ? D.history[D.history.length - 1] : null;
+  const diff = (prev && typeof prev.overall === 'number' && typeof D.overall === 'number')
+    ? Math.round(D.overall - prev.overall) : null;
+  const dCls = diff == null ? '' : diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+  const dTxt = diff == null ? '' : (diff > 0 ? '+' : '') + diff + ' п.п. с ' + esc(prev.date);
+  const counts = [
+    D.screensScored != null && D.screensTotal != null ? `экранов оценено: ${D.screensScored} из ${D.screensTotal}` : null,
+    D.gapsNoMockup ? `без макета: ${D.gapsNoMockup}` : null,
+    D.weighting ? `взвешивание: ${D.weighting}` : null
+  ].filter(Boolean).join(' · ');
+
+  out.push(`<section class="headline">
+    <div class="headline-top">
+      <span class="fig" style="--c:${tone(D.overall)}">${D.overall == null ? '—' : Math.round(D.overall)}<sup>%</sup></span>
+      ${diff == null ? '' : `<span class="delta ${dCls}">${dTxt}</span>`}
+    </div>
+    ${meter(D.overall)}
+    ${counts ? `<p class="headline-note">${esc(counts)}</p>` : ''}
+    ${D.summary ? `<p class="headline-note" style="color:var(--ink)">${esc(D.summary)}</p>` : ''}
+  </section>`);
+
+  /* trend --------------------------------------------------------------- */
+  const pts = [...(D.history || []), { date: D.date, overall: D.overall, now: true }]
+    .filter((p) => typeof p.overall === 'number');
+  if (pts.length > 1) {
+    const W = 320, H = 76, PAD = 8;
+    // Fit the y-domain to the data (min span 8 п.п.) — the story is the change,
+    // and a 0–100 domain flattens every realistic run into a straight line.
+    const vals = pts.map((p) => p.overall);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const span = Math.max(hi - lo, 8);
+    const mid = (lo + hi) / 2;
+    lo = Math.max(0, mid - span * 0.75);
+    hi = Math.min(100, mid + span * 0.75);
+    if (hi - lo < 1) { hi = lo + 1; }
+    const x = (i) => PAD + (i * (W - 2 * PAD)) / (pts.length - 1);
+    const y = (v) => H - PAD - ((v - lo) / (hi - lo)) * (H - 2 * PAD);
+    const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.overall).toFixed(1)}`).join(' ');
+    const area = `${PAD},${H} ${line} ${(W - PAD)},${H}`;
+    const last = pts[pts.length - 1];
+    const rows = [...pts].reverse().map((p) => `<li class="${p.now ? 'now' : ''}">
+        <span class="d">${esc(p.date)}${p.now ? ' · сейчас' : ''}</span><span>${pct(p.overall)}</span>
+      </li>`).join('');
+    out.push(`<section>
+      <h2>Динамика</h2>
+      <div class="trend-body">
+        <svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Изменение общей готовности по замерам">
+          <line x1="${PAD}" y1="${y(pts[0].overall).toFixed(1)}" x2="${W - PAD}" y2="${y(pts[0].overall).toFixed(1)}"
+                stroke="var(--hairline)" stroke-width="1" stroke-dasharray="2 4"/>
+          <polygon points="${area}" fill="${tone(D.overall)}" opacity=".12"/>
+          <polyline points="${line}" fill="none" stroke="${tone(D.overall)}" stroke-width="2"
+                    stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="${x(pts.length - 1).toFixed(1)}" cy="${y(last.overall).toFixed(1)}" r="4"
+                  fill="var(--surface)" stroke="${tone(D.overall)}" stroke-width="2"/>
+        </svg>
+        <ul class="history">${rows}</ul>
+      </div>
+    </section>`);
+  }
+
+  /* zones --------------------------------------------------------------- */
+  if (has(D.zones)) {
+    const anyNote = D.zones.some((z) => z.note);
+    const rows = D.zones.map((z) => `<tr>
+      <td class="name"><span class="stripe" style="--c:${tone(z.score)}"></span>${esc(z.title || z.id)}</td>
+      <td class="n">${z.screens ?? '—'}</td>
+      <td class="n">${pct(z.ui)}</td>
+      <td class="n">${pct(z.data)}</td>
+      <td class="n">${pct(z.logic)}</td>
+      <td class="n score" style="--c:${tone(z.score)}">${pct(z.score)}</td>
+      <td class="n">${z.backend == null ? '—' : (typeof z.backend === 'number' ? pct(z.backend) : esc(z.backend))}</td>
+      ${anyNote ? `<td class="note">${esc(z.note || '')}</td>` : ''}
+    </tr>`).join('');
+    out.push(`<section>
+      <h2>По зонам</h2>
+      <div class="scroller"><table>
+        <thead><tr>
+          <th>Зона</th><th>Экр.</th><th>UI</th><th>Данные</th><th>Логика</th><th>Экран%</th><th>Backend</th>
+          ${anyNote ? '<th>Заметки</th>' : ''}
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </section>`);
+  }
+
+  /* screens -------------------------------------------------------------- */
+  if (has(D.screens)) {
+    const groups = [];
+    for (const s of D.screens) {
+      const key = s.zone || '';
+      let g = groups.find((x) => x.key === key);
+      if (!g) groups.push((g = { key, items: [] }));
+      g.items.push(s);
+    }
+    const body = groups.map((g) => `<div class="zone-group">
+      ${g.key ? `<h3>${esc(g.key)}</h3>` : ''}
+      ${g.items.map((s) => {
+        const reasons = s.reasons || {};
+        const axes = AXES.map(([k, label]) => `<div class="axis">
+            <span class="axis-name">${label}</span>
+            <span class="axis-bar">${meter(s[k], true)}<span class="axis-val">${pct(s[k])}</span></span>
+            ${reasons[k] ? `<p class="axis-why">${esc(reasons[k])}</p>` : ''}
+          </div>`).join('');
+        const states = has(s.states) ? `<div class="axes">
+            <p class="subhead">Состояния</p>
+            <ul class="states">${s.states.map((st) => `<li>
+              <span class="dot" style="--c:${STATE_TONE[st.status] || 'var(--muted)'}"></span>
+              <span>${esc(st.label)} — ${esc(STATE_WORD[st.status] || st.status || '')}
+              ${st.ref ? `<span class="ref">${esc(st.ref)}</span>` : ''}</span>
+            </li>`).join('')}</ul>
+          </div>` : '';
+        const gaps = has(s.gaps) ? `<div class="axes">
+            <p class="subhead">Что достроить</p>
+            <ul class="gaps-inline">${s.gaps.map((g2) => `<li>${esc(g2)}</li>`).join('')}</ul>
+          </div>` : '';
+        const be = reasons.backend ? `<p class="axis-why" style="grid-column:1/-1;color:var(--muted)">Backend: ${esc(reasons.backend)}</p>` : '';
+        return `<article class="card">
+          <div class="card-head">
+            <h4>${esc(s.title || s.id)}${s.id && s.title ? `<span class="id">${esc(s.id)}</span>` : ''}</h4>
+            <span class="card-score" style="--c:${tone(s.score)}">${pct(s.score)}</span>
+          </div>
+          <div class="axes">${axes}${be}</div>
+          ${states}${gaps}
+        </article>`;
+      }).join('')}
+    </div>`).join('');
+    out.push(`<section><h2>По экранам</h2>${body}</section>`);
+  }
+
+  /* no mockup ------------------------------------------------------------ */
+  if (has(D.noMockup)) {
+    out.push(`<section>
+      <h2>Пробелы без макета</h2>
+      <div class="chips">${D.noMockup.map((g) =>
+        `<span class="chip">${esc(g.title || g.id)}${g.id && g.title ? `<span class="id">${esc(g.id)}</span>` : ''}</span>`).join('')}</div>
+    </section>`);
+  }
+
+  /* next ----------------------------------------------------------------- */
+  if (has(D.next)) {
+    out.push(`<section>
+      <h2>Что закрыть в первую очередь</h2>
+      <ol class="next">${D.next.map((n) => `<li>
+        <span class="t">${esc(n.title)}</span>
+        <span class="gain">${esc(n.gain || '')}</span>
+        ${n.why ? `<p class="why">${esc(n.why)}</p>` : ''}
+      </li>`).join('')}</ol>
+    </section>`);
+  }
+
+  /* colophon -------------------------------------------------------------- */
+  out.push(`<footer class="colophon">
+    ${D.notes ? `<p>${esc(D.notes)}</p>` : ''}
+    <p>Методика: UI 40% · данные 30% · логика 30%; backend считается отдельно по зоне.
+       Это оценка по коду, а не тест-сьют.</p>
+  </footer>`);
+
+  root.innerHTML = out.join('');
+})();
+</script>
