@@ -3,12 +3,12 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_deposit_dialog.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_dialog.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 
@@ -56,7 +56,7 @@ class WalletTab extends ConsumerWidget {
             spacing: 10,
             children: [
               GoldButton(
-                onPressed: () => showWalletDepositDialog(context),
+                onPressed: () => const WalletDepositRoute().push<void>(context),
                 child: Text(t.walletTab.addFunds),
               ),
               GhostButton(

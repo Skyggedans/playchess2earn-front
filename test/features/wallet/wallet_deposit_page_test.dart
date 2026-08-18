@@ -1,0 +1,259 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/integration/pages.dart';
+
+const _ethOnly = [
+  WalletNetworkInfo(
+    network: .eth,
+    supportedTokens: [.usdt, .usdc],
+    confirmationsRequired: 12,
+    withdrawalFeeUsd: 1,
+    minWithdrawalUsd: 5,
+    dailyWithdrawalLimitUsd: 1000,
+    explorerTxUrl: '',
+  ),
+];
+
+const _ethAddress = WalletDepositAddress(
+  network: .eth,
+  address: '0x00000000000000000000000000000000000000ee',
+  supportedTokens: [.usdt, .usdc],
+  confirmationsRequired: 12,
+  minDepositUsd: 10,
+);
+
+WalletDepositIntent _intent({
+  required WalletDepositIntentState state,
+  double expected = 25,
+  double received = 0,
+  int confirmations = 12,
+  List<WalletDeposit> deposits = const [],
+  List<WalletDeposit> unmatched = const [],
+  double balance = 42.5,
+}) => WalletDepositIntent(
+  id: 7,
+  network: .eth,
+  token: .usdt,
+  address: _ethAddress.address,
+  expectedAmountUsd: expected,
+  receivedAmountUsd: received,
+  state: state,
+  isRejected: false,
+  confirmations: confirmations,
+  confirmationsRequired: 12,
+  minDepositUsd: 10,
+  explorerTxUrl: '',
+  expiresAt: DateTime.now().add(const Duration(minutes: 29)),
+  deposits: deposits,
+  unmatchedDeposits: unmatched,
+  balanceUsd: balance,
+);
+
+const _detected = WalletDeposit(
+  network: .eth,
+  token: .usdt,
+  amount: 25,
+  amountUsd: 25,
+  status: .detected,
+  txHash: '0xa3f89e2c',
+  confirmations: 3,
+);
+
+Future<void> _pump(
+  WidgetTester tester, {
+  List<WalletNetworkInfo> networks = _ethOnly,
+  WalletDepositIntent? active,
+}) async {
+  await tester.binding.setSurfaceSize(const Size(1000, 1600));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        walletNetworksProvider.overrideWith((ref) async => networks),
+        walletDepositAddressProvider(
+          WalletNetwork.eth,
+        ).overrideWith((ref) async => _ethAddress),
+        walletActiveDepositIntentsProvider.overrideWith(
+          (ref) async => active == null ? const [] : [active],
+        ),
+        if (active != null)
+          walletDepositIntentProvider(
+            active.id,
+          ).overrideWith((ref) async => active),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const WalletDepositPage(),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('offers only the networks the backend advertises', (
+    tester,
+  ) async {
+    // Asking for a chain this deployment hasn't enabled is a rejected request,
+    // so a disabled chain must not be reachable from the picker at all.
+    await _pump(tester);
+
+    expect(find.text('Ethereum · ERC-20'), findsOneWidget);
+    expect(find.text('Tron · TRC-20'), findsNothing);
+  });
+
+  testWidgets('says deposits are unavailable when no network is enabled', (
+    tester,
+  ) async {
+    await _pump(tester, networks: const []);
+
+    expect(find.text('Deposits are temporarily unavailable.'), findsOneWidget);
+  });
+
+  testWidgets('the amount step credits the full amount, taking no cut', (
+    tester,
+  ) async {
+    // We charge nothing on a deposit -- the chain fee is paid by the sending
+    // wallet out of its own balance.
+    await _pump(tester);
+
+    expect(find.text(r"You'll be credited"), findsOneWidget);
+    expect(find.text(r'$25.00'), findsOneWidget);
+  });
+
+  testWidgets('an amount below the minimum cannot open a request', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.enterText(find.byType(TextField), '4');
+    await tester.pumpAndSettle();
+
+    final dimmed = tester.widget<Opacity>(
+      find
+          .ancestor(of: find.text('Continue'), matching: find.byType(Opacity))
+          .first,
+    );
+
+    expect(dimmed.opacity, lessThan(1));
+    expect(find.text(r'Minimum deposit $10.00'), findsOneWidget);
+  });
+
+  testWidgets(
+    'an open request resumes on the waiting step, exact amount and all',
+    (tester) async {
+      // Reload safety: the step comes from the server's state, not a counter.
+      await _pump(tester, active: _intent(state: .awaiting));
+
+      expect(find.text('Send your deposit'), findsOneWidget);
+      expect(find.text('Send exactly'), findsOneWidget);
+      expect(find.text(r'$25.00'), findsOneWidget);
+      expect(find.textContaining(_ethAddress.address), findsOneWidget);
+    },
+  );
+
+  testWidgets('a transfer in flight shows its confirmations climbing', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      active: _intent(
+        state: .detected,
+        received: 25,
+        confirmations: 3,
+        deposits: const [_detected],
+      ),
+    );
+
+    expect(find.text('Transaction found'), findsOneWidget);
+    expect(find.text('3 of 12 confirmations'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a completed deposit says what was credited and the new balance',
+    (tester) async {
+      await _pump(tester, active: _intent(state: .matched, received: 25));
+
+      expect(find.text('Deposit confirmed'), findsOneWidget);
+      expect(find.text(r'Credited $25.00'), findsOneWidget);
+      expect(find.text(r'New balance $42.50'), findsOneWidget);
+    },
+  );
+
+  testWidgets('an underpayment names what arrived and what is still owed', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      active: _intent(state: .partial, expected: 25, received: 18),
+    );
+
+    expect(find.text('Partial amount received'), findsOneWidget);
+    expect(find.text(r'$25.00'), findsOneWidget);
+    expect(find.text(r'$18.00'), findsOneWidget);
+    expect(find.textContaining(r'remaining $7.00'), findsOneWidget);
+  });
+
+  testWidgets('an overpayment is credited in full, not treated as a problem', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      active: _intent(state: .overpaid, expected: 25, received: 32),
+    );
+
+    expect(find.text('You sent a little extra'), findsOneWidget);
+    expect(find.text(r'Credited $32.00'), findsOneWidget);
+  });
+
+  testWidgets('an expired request says the address still works', (
+    tester,
+  ) async {
+    // The request lapses; the address is permanent. Saying otherwise would
+    // scare people off money that is still perfectly collectable.
+    await _pump(tester, active: _intent(state: .expired));
+
+    expect(find.text('This deposit request has expired'), findsOneWidget);
+    expect(find.textContaining('Your address has not changed'), findsOneWidget);
+    expect(find.textContaining(_ethAddress.address), findsOneWidget);
+  });
+
+  testWidgets('a rejected transfer states that nothing was debited', (
+    tester,
+  ) async {
+    await _pump(tester, active: _intent(state: .rejected));
+
+    expect(find.text('Transaction rejected'), findsOneWidget);
+    expect(
+      find.textContaining('Nothing was debited from your balance.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a transfer the request did not expect is still reported', (
+    tester,
+  ) async {
+    // Otherwise the screen sits on "waiting" while the balance visibly rises.
+    await _pump(
+      tester,
+      active: _intent(state: .awaiting, unmatched: const [_detected]),
+    );
+
+    expect(
+      find.text('A transfer arrived that this request did not expect'),
+      findsOneWidget,
+    );
+  });
+}

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/src/app/router/pages/pages.dart';
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
@@ -14,7 +13,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
-import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
+import 'package:playchess2earn/src/features/wallet/integration/pages.dart';
 import 'package:playchess2earn/src/features/puzzles/integration/pages.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/pages.dart';
 import 'package:playchess2earn/src/features/watch/integration/pages.dart';
@@ -34,7 +33,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<SignUpRoute>(path: '/signup'),
     TypedGoRoute<ForgotPasswordRoute>(path: '/forgot-password'),
     TypedGoRoute<ResetPasswordRoute>(path: '/reset-password/:token'),
-    TypedGoRoute<AddFundsRoute>(path: '/add-funds'),
+    TypedGoRoute<WalletDepositRoute>(path: '/wallet/deposit'),
     // Post-signup onboarding wizard. Full-bleed (its own chrome) and gated by the
     // router so a signed-in user who hasn't completed it lands here once.
     TypedGoRoute<OnboardingRoute>(path: '/onboarding'),
@@ -428,22 +427,23 @@ class ResetPasswordRoute extends GoRouteData with $ResetPasswordRoute {
   }
 }
 
-/// The shared "add funds" entry point (`/add-funds`), reached from the header
-/// balance pill, the home page and the challenge dialog's insufficient-balance
-/// notice. Renders the wallet feature's real deposit dialog — pick a network,
-/// then send USDT/USDC to the shown address.
-class AddFundsRoute extends GoRouteData with $AddFundsRoute {
-  const AddFundsRoute();
+/// The shared "add funds" entry point (`/wallet/deposit`), reached from the
+/// header balance pill, the home page, the profile wallet tabs and every
+/// insufficient-balance prompt. A page rather than a dialog because the flow
+/// runs from an amount through a live wait to a credited screen, and has to
+/// survive a reload while the user is off in their wallet app.
+///
+/// Callers already inside a dialog must close it before pushing this — a dialog
+/// sits on the root navigator and would cover a shell page.
+class WalletDepositRoute extends GoRouteData with $WalletDepositRoute {
+  const WalletDepositRoute();
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return DialogPage(
-      barrierColor: const Color(0xB3050816),
-      builder: (_) => const WalletDepositDialog(),
-    );
+  Widget build(BuildContext context, GoRouterState state) {
+    return const WalletDepositPage();
   }
 }
 

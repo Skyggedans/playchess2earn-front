@@ -89,7 +89,7 @@ class _SolveBody extends ConsumerWidget {
 
       if (session.mode.isPaid && balance < session.stake) {
         ref.invalidate(puzzleHubProvider);
-        const AddFundsRoute().push<void>(context);
+        const WalletDepositRoute().push<void>(context);
 
         return;
       }

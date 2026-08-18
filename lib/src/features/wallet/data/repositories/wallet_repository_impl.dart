@@ -54,6 +54,44 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
+  Future<WalletDepositIntent> createDepositIntent({
+    required WalletNetwork network,
+    required WalletToken token,
+    required double expectedAmountUsd,
+  }) async {
+    final model = await _api.createDepositIntent(
+      request: WalletDepositIntentRequestModel(
+        network: encodeWalletNetwork(network),
+        token: encodeWalletToken(token),
+        expectedAmountUsd: expectedAmountUsd,
+      ),
+    );
+
+    return walletDepositIntentModelToEntity(model);
+  }
+
+  @override
+  Future<List<WalletDepositIntent>> getActiveDepositIntents() async {
+    final models = await _api.getActiveDepositIntents();
+
+    return models.map(walletDepositIntentModelToEntity).toList();
+  }
+
+  @override
+  Future<WalletDepositIntent> getDepositIntent(int id) async {
+    final model = await _api.getDepositIntent(id: id);
+
+    return walletDepositIntentModelToEntity(model);
+  }
+
+  @override
+  Future<WalletDepositIntent> cancelDepositIntent(int id) async {
+    final model = await _api.cancelDepositIntent(id: id);
+
+    return walletDepositIntentModelToEntity(model);
+  }
+
+  @override
   Future<WalletWithdrawalQuote> getWithdrawalQuote({
     required WalletNetwork network,
     double? amount,

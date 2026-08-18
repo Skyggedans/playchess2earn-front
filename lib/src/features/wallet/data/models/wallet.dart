@@ -41,6 +41,24 @@ enum WalletDepositModelStatus {
   FAILED,
 }
 
+/// Mirrors the backend `CryptoDepositIntentState`.
+///
+/// [UNKNOWN] is client-only, for the same reason as
+/// [WalletTransactionModelType.UNKNOWN]: the backend may learn a new state
+/// before this build is replaced, and a deposit screen must not throw over one.
+enum WalletDepositIntentModelState {
+  AWAITING,
+  DETECTED,
+  PARTIAL,
+  MATCHED,
+  OVERPAID,
+  EXPIRED,
+  CANCELLED,
+  SUPERSEDED,
+  REJECTED,
+  UNKNOWN,
+}
+
 /// Mirrors the backend `CryptoWithdrawalFeeMode`.
 enum WalletWithdrawalModelFeeMode { ADDED, DEDUCTED }
 
@@ -155,6 +173,48 @@ abstract class WalletWithdrawalModel with _$WalletWithdrawalModel {
 
   factory WalletWithdrawalModel.fromJson(Map<String, dynamic> json) =>
       _$WalletWithdrawalModelFromJson(json);
+}
+
+/// Request body for `POST /wallet/deposit-intents`.
+@Freezed(copyWith: false, equal: false)
+abstract class WalletDepositIntentRequestModel
+    with _$WalletDepositIntentRequestModel {
+  const factory WalletDepositIntentRequestModel({
+    required WalletModelNetwork network,
+    required WalletModelToken token,
+    required double expectedAmountUsd,
+  }) = _WalletDepositIntentRequestModel;
+
+  factory WalletDepositIntentRequestModel.fromJson(Map<String, dynamic> json) =>
+      _$WalletDepositIntentRequestModelFromJson(json);
+}
+
+/// One deposit request — `/wallet/deposit-intents`. Timestamps are epoch millis.
+@Freezed(copyWith: false, equal: false)
+abstract class WalletDepositIntentModel with _$WalletDepositIntentModel {
+  const factory WalletDepositIntentModel({
+    required int id,
+    required WalletModelNetwork network,
+    required WalletModelToken token,
+    required String address,
+    required double expectedAmountUsd,
+    required double receivedAmountUsd,
+    @JsonKey(unknownEnumValue: WalletDepositIntentModelState.UNKNOWN)
+    required WalletDepositIntentModelState state,
+    required bool rejected,
+    required int confirmations,
+    required int confirmationsRequired,
+    required double minDepositUsd,
+    required String explorerTxUrl,
+    required int expiresAt,
+    required List<WalletDepositModel> deposits,
+    required List<WalletDepositModel> unmatchedDeposits,
+    required double balanceUsd,
+    int? createdAt,
+  }) = _WalletDepositIntentModel;
+
+  factory WalletDepositIntentModel.fromJson(Map<String, dynamic> json) =>
+      _$WalletDepositIntentModelFromJson(json);
 }
 
 /// Wire model for `GET /wallet/withdrawal-quote` — what a withdrawal would cost.

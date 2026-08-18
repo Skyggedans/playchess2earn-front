@@ -110,6 +110,65 @@ void main() {
     expect(entity.totalChargeUsd, 51);
   });
 
+  test('a deposit request maps its state, timestamps and stray transfers', () {
+    const model = WalletDepositIntentModel(
+      id: 7,
+      network: .ETH,
+      token: .USDT,
+      address: '0xdeposit',
+      expectedAmountUsd: 25,
+      receivedAmountUsd: 18,
+      state: .PARTIAL,
+      rejected: false,
+      confirmations: 12,
+      confirmationsRequired: 12,
+      minDepositUsd: 10,
+      explorerTxUrl: 'https://etherscan.io/tx/{tx}',
+      expiresAt: 1735689600000,
+      deposits: [],
+      unmatchedDeposits: [],
+      balanceUsd: 42.5,
+    );
+
+    final entity = walletDepositIntentModelToEntity(model);
+
+    expect(entity.state, WalletDepositIntentState.partial);
+    expect(entity.isRejected, isFalse);
+    expect(
+      entity.expiresAt,
+      DateTime.fromMillisecondsSinceEpoch(1735689600000),
+    );
+    expect(entity.createdAt, isNull);
+  });
+
+  test('a deposit state this build does not know decodes as unknown', () {
+    // A deposit screen must not throw over a state the server learned first.
+    final model = WalletDepositIntentModel.fromJson(const {
+      'id': 7,
+      'network': 'ETH',
+      'token': 'USDT',
+      'address': '0xdeposit',
+      'expectedAmountUsd': 25.0,
+      'receivedAmountUsd': 0.0,
+      'state': 'AWAITING_REVIEW',
+      'rejected': false,
+      'confirmations': 0,
+      'confirmationsRequired': 12,
+      'minDepositUsd': 10.0,
+      'explorerTxUrl': '',
+      'expiresAt': 1735689600000,
+      'deposits': <Map<String, dynamic>>[],
+      'unmatchedDeposits': <Map<String, dynamic>>[],
+      'balanceUsd': 0.0,
+    });
+
+    expect(model.state, WalletDepositIntentModelState.UNKNOWN);
+    expect(
+      walletDepositIntentModelToEntity(model).state,
+      WalletDepositIntentState.unknown,
+    );
+  });
+
   test('a withdrawal quote renames the wire flags to read as predicates', () {
     const model = WalletWithdrawalQuoteModel(
       network: .TRX,

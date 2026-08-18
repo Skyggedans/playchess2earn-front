@@ -4,9 +4,13 @@ import 'package:playchess2earn/src/features/wallet/data/api/wallet_api.dart';
 import 'package:playchess2earn/src/features/wallet/data/repositories/wallet_repository_impl.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/repositories/wallet_repository.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/cancel_wallet_deposit_intent_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet_deposit_intent_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet_withdrawal_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_active_deposit_intents_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_balance_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_deposit_address_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_deposit_intent_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_deposits_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_networks_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_transactions_use_case.dart';
@@ -51,6 +55,31 @@ GetWalletWithdrawalsUseCase getWalletWithdrawalsUseCase(Ref ref) =>
     GetWalletWithdrawalsUseCase(repository: ref.read(walletRepositoryProvider));
 
 @riverpod
+CreateWalletDepositIntentUseCase createWalletDepositIntentUseCase(Ref ref) =>
+    CreateWalletDepositIntentUseCase(
+      repository: ref.read(walletRepositoryProvider),
+    );
+
+@riverpod
+GetWalletActiveDepositIntentsUseCase getWalletActiveDepositIntentsUseCase(
+  Ref ref,
+) => GetWalletActiveDepositIntentsUseCase(
+  repository: ref.read(walletRepositoryProvider),
+);
+
+@riverpod
+GetWalletDepositIntentUseCase getWalletDepositIntentUseCase(Ref ref) =>
+    GetWalletDepositIntentUseCase(
+      repository: ref.read(walletRepositoryProvider),
+    );
+
+@riverpod
+CancelWalletDepositIntentUseCase cancelWalletDepositIntentUseCase(Ref ref) =>
+    CancelWalletDepositIntentUseCase(
+      repository: ref.read(walletRepositoryProvider),
+    );
+
+@riverpod
 GetWalletWithdrawalQuoteUseCase getWalletWithdrawalQuoteUseCase(Ref ref) =>
     GetWalletWithdrawalQuoteUseCase(
       repository: ref.read(walletRepositoryProvider),
@@ -87,6 +116,17 @@ Future<List<WalletWithdrawal>> walletWithdrawals(Ref ref) =>
 @riverpod
 Future<List<WalletNetworkInfo>> walletNetworks(Ref ref) =>
     ref.read(getWalletNetworksUseCaseProvider).call();
+
+/// The caller's still-open deposit requests. Empty is the normal case; the
+/// deposit page reads it once on entry to resume the step it left off on.
+@riverpod
+Future<List<WalletDepositIntent>> walletActiveDepositIntents(Ref ref) =>
+    ref.read(getWalletActiveDepositIntentsUseCaseProvider).call();
+
+/// One deposit request's current state — polled while the deposit page is open.
+@riverpod
+Future<WalletDepositIntent> walletDepositIntent(Ref ref, int id) =>
+    ref.read(getWalletDepositIntentUseCaseProvider).call(id: id);
 
 /// What a withdrawal of [amount] on [network] would cost this user. Re-fetched
 /// as the amount changes, so the form always shows the rule the server applies.
@@ -131,6 +171,44 @@ class WalletActions extends _$WalletActions {
     _invalidate();
 
     return withdrawal;
+  }
+
+  Future<WalletDepositIntent> openDeposit({
+    required WalletNetwork network,
+    required WalletToken token,
+    required double expectedAmountUsd,
+  }) async {
+    final intent = await ref
+        .read(createWalletDepositIntentUseCaseProvider)
+        .call(
+          network: network,
+          token: token,
+          expectedAmountUsd: expectedAmountUsd,
+        );
+
+    ref.invalidate(walletActiveDepositIntentsProvider);
+
+    return intent;
+  }
+
+  Future<WalletDepositIntent> cancelDeposit(int id) async {
+    final intent = await ref
+        .read(cancelWalletDepositIntentUseCaseProvider)
+        .call(id: id);
+
+    ref.invalidate(walletActiveDepositIntentsProvider);
+    ref.invalidate(walletDepositIntentProvider(id));
+
+    return intent;
+  }
+
+  /// Called when a deposit reaches a terminal state: the money has moved, so
+  /// every read of it is stale. `walletDeposits` was previously invalidated by
+  /// nothing at all.
+  void depositSettled() {
+    ref.invalidate(walletBalanceProvider);
+    ref.invalidate(walletDepositsProvider);
+    ref.invalidate(walletTransactionsProvider);
   }
 
   void _invalidate() {

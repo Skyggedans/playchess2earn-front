@@ -39,6 +39,29 @@ abstract class WalletApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @POST('/wallet/deposit-intents')
+  Future<WalletDepositIntentModel> createDepositIntent({
+    @Body() required WalletDepositIntentRequestModel request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/wallet/deposit-intents')
+  Future<List<WalletDepositIntentModel>> getActiveDepositIntents({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/wallet/deposit-intents/{id}')
+  Future<WalletDepositIntentModel> getDepositIntent({
+    @Path('id') required int id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/wallet/deposit-intents/{id}/cancel')
+  Future<WalletDepositIntentModel> cancelDepositIntent({
+    @Path('id') required int id,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/wallet/withdrawal-quote')
   Future<WalletWithdrawalQuoteModel> getWithdrawalQuote({
     @Query('network') required String network,

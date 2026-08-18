@@ -36,6 +36,44 @@ enum WalletDepositStatus {
   failed,
 }
 
+/// What a deposit request looks like to the person who made it.
+///
+/// Derived on the server from the transfers matched to the request and the
+/// clock, never stored. Money outranks the clock: [expired] means the window
+/// closed with nothing on the address, never that a payment was refused —
+/// anything that arrives is credited whatever this says.
+enum WalletDepositIntentState {
+  /// Nothing has arrived and the window is still open.
+  awaiting,
+
+  /// Something arrived and is gathering confirmations.
+  detected,
+
+  /// Less than was promised has been credited.
+  partial,
+
+  /// What was promised, give or take a cent.
+  matched,
+
+  /// More than was promised. Credited in full.
+  overpaid,
+
+  /// The window closed with nothing on the address.
+  expired,
+
+  /// The user started over.
+  cancelled,
+
+  /// A newer request replaced this one.
+  superseded,
+
+  /// Every transfer against this request failed.
+  rejected,
+
+  /// A state this client build does not know about yet.
+  unknown,
+}
+
 /// Which side of the amount a withdrawal's fee was taken from.
 ///
 /// [added] is historical — the fee sat on top and the chain carried the amount
@@ -130,6 +168,45 @@ abstract class WalletDeposit with _$WalletDeposit {
     required int confirmations,
     DateTime? createdAt,
   }) = _WalletDeposit;
+}
+
+/// A deposit the user said they were about to make, and how far along it is.
+///
+/// It promises nothing about the chain: a transfer is credited in full whether
+/// it matches this, arrives in the wrong token, or lands after [expiresAt].
+/// [unmatchedDeposits] carries exactly those strays, so the screen can name them
+/// rather than appearing to have missed the money.
+@Freezed(fromJson: false, toJson: false)
+abstract class WalletDepositIntent with _$WalletDepositIntent {
+  const factory WalletDepositIntent({
+    required int id,
+    required WalletNetwork network,
+    required WalletToken token,
+    required String address,
+    required double expectedAmountUsd,
+    required double receivedAmountUsd,
+    required WalletDepositIntentState state,
+
+    /// At least one transfer failed. A badge alongside [state], not a state —
+    /// a reorg must not hide a payment that survived.
+    required bool isRejected,
+
+    /// The slowest transfer still waiting; equal to [confirmationsRequired]
+    /// when nothing is pending.
+    required int confirmations,
+    required int confirmationsRequired,
+    required double minDepositUsd,
+
+    /// Transaction-link template with `{tx}` where the hash goes.
+    required String explorerTxUrl,
+    required DateTime expiresAt,
+    required List<WalletDeposit> deposits,
+    required List<WalletDeposit> unmatchedDeposits,
+
+    /// The balance as it stands, so the credited screen can show the new total.
+    required double balanceUsd,
+    DateTime? createdAt,
+  }) = _WalletDepositIntent;
 }
 
 /// What a withdrawal would cost, before one is filed.

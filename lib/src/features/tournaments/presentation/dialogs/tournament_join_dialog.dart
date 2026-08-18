@@ -5,7 +5,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
-import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// Confirms an entry fee before it is escrowed.
@@ -99,7 +99,7 @@ class TournamentJoinDialog extends ConsumerWidget {
                       onPressed: () async {
                         Navigator.of(context).pop(false);
 
-                        await showWalletDepositDialog(context);
+                        await const WalletDepositRoute().push<void>(context);
                       },
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,

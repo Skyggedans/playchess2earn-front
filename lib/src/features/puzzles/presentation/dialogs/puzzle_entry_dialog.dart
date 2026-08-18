@@ -133,7 +133,7 @@ class PuzzleEntryDialog extends HookConsumerWidget {
                     expand: true,
                     onPressed: () {
                       Navigator.of(context).pop();
-                      const AddFundsRoute().push<void>(context);
+                      const WalletDepositRoute().push<void>(context);
                     },
                     child: Text(t.entry.addFunds),
                   ),

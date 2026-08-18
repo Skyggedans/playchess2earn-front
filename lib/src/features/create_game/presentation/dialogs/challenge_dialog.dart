@@ -39,7 +39,13 @@ class ChallengeDialog extends HookConsumerWidget {
 
     final isInsufficient = draft.value.betAmount > balance;
 
-    void addFunds() => const AddFundsRoute().push<void>(context);
+    // This dialog sits on the root navigator and the deposit page on the
+    // shell one, so it has to close before the page is pushed — otherwise the
+    // page opens behind it.
+    void addFunds() {
+      Navigator.of(context).pop();
+      const WalletDepositRoute().push<void>(context);
+    }
 
     Future<void> submit() async {
       if (isSending.value) return;

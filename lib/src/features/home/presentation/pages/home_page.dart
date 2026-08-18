@@ -20,7 +20,7 @@ class HomePage extends ConsumerWidget {
     final balance =
         ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
 
-    void addFunds() => const AddFundsRoute().push<void>(context);
+    void addFunds() => const WalletDepositRoute().push<void>(context);
 
     return ColoredBox(
       color: Palette.navy1,

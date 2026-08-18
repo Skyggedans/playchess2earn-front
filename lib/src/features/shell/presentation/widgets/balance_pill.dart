@@ -26,7 +26,7 @@ class BalancePill extends ConsumerWidget {
         child: InkWell(
           customBorder: const StadiumBorder(),
           hoverColor: Palette.navy4,
-          onTap: () => const AddFundsRoute().push<void>(context),
+          onTap: () => const WalletDepositRoute().push<void>(context),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 4, 5, 4),
             child: Row(

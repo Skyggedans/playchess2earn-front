@@ -8,7 +8,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
-import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
+import 'package:playchess2earn/src/features/wallet/integration/pages.dart';
 
 const _networks = [
   WalletNetworkInfo(
@@ -31,23 +31,21 @@ const _address = WalletDepositAddress(
 );
 
 void main() {
-  testWidgets('/add-funds opens the wallet deposit dialog, not a demo stub', (
+  testWidgets('/wallet/deposit opens the real deposit flow, not a demo stub', (
     tester,
   ) async {
-    // The QR + address block needs more height than the default 800x600 test
-    // window leaves a dialog once its insets are applied.
-    await tester.binding.setSurfaceSize(const Size(1000, 1200));
+    await tester.binding.setSurfaceSize(const Size(1000, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     final router = GoRouter(
-      initialLocation: '/add-funds',
+      initialLocation: '/wallet/deposit',
       routes: [
         GoRoute(path: '/', builder: (_, _) => const Scaffold()),
         GoRoute(
-          path: '/add-funds',
-          // The route data's own page builder — the wiring under test.
-          pageBuilder: (context, state) =>
-              const AddFundsRoute().buildPage(context, state),
+          path: '/wallet/deposit',
+          // The route data's own builder — the wiring under test.
+          builder: (context, state) =>
+              const WalletDepositRoute().build(context, state),
         ),
       ],
     );
@@ -59,6 +57,7 @@ void main() {
           walletDepositAddressProvider(
             WalletNetwork.trx,
           ).overrideWith((ref) async => _address),
+          walletActiveDepositIntentsProvider.overrideWith((ref) async => []),
         ],
         child: TranslationProvider(
           child: MaterialApp.router(
@@ -73,7 +72,9 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.byType(WalletDepositDialog), findsOneWidget);
-    expect(find.textContaining(_address.address), findsOneWidget);
+    expect(find.byType(WalletDepositPage), findsOneWidget);
+    // It opens on the amount step: the flow starts by asking how much.
+    expect(find.text('Add funds'), findsOneWidget);
+    expect(find.text(r"You'll be credited"), findsOneWidget);
   });
 }

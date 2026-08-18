@@ -13,6 +13,18 @@ abstract interface class WalletRepository {
 
   Future<List<WalletWithdrawal>> getWithdrawals();
 
+  Future<WalletDepositIntent> createDepositIntent({
+    required WalletNetwork network,
+    required WalletToken token,
+    required double expectedAmountUsd,
+  });
+
+  Future<List<WalletDepositIntent>> getActiveDepositIntents();
+
+  Future<WalletDepositIntent> getDepositIntent(int id);
+
+  Future<WalletDepositIntent> cancelDepositIntent(int id);
+
   Future<WalletWithdrawalQuote> getWithdrawalQuote({
     required WalletNetwork network,
     double? amount,
