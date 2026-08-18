@@ -11,14 +11,20 @@ class SettingsToggle extends StatelessWidget {
   });
 
   final bool isOn;
-  final ValueChanged<bool> onChanged;
+
+  /// Null disables the switch entirely (e.g. no destination to pay out to yet).
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
+
     return GestureDetector(
-      onTap: () => onChanged(!isOn),
+      onTap: onChanged == null ? null : () => onChanged(!isOn),
       child: MouseRegion(
-        cursor: SystemMouseCursors.click,
+        cursor: onChanged == null
+            ? MouseCursor.defer
+            : SystemMouseCursors.click,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           width: 46,

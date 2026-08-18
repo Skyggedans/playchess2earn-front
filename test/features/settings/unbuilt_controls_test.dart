@@ -10,6 +10,8 @@ import 'package:playchess2earn/src/features/settings/presentation/widgets/sectio
 import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/security_section.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
+import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 
 /// Settings must not dress an unbuilt feature as a working one: a switch that
 /// flips and protects nothing, or a badge asserting a check that never ran,
@@ -22,6 +24,13 @@ Future<void> _pump(WidgetTester tester, Widget section) async {
     ProviderScope(
       overrides: [
         activeSessionsProvider.overrideWith((ref) async => <ActiveSession>[]),
+        walletAutoWithdrawalProvider.overrideWith(
+          (ref) async => const WalletAutoWithdrawal(
+            isEnabled: false,
+            minThresholdUsd: 5,
+            availableAddresses: [],
+          ),
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(

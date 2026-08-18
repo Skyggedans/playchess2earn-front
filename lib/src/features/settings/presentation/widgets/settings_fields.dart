@@ -30,6 +30,7 @@ class SettingsTextField extends StatelessWidget {
     this.tooltip,
     this.keyboardType,
     this.onChanged,
+    this.onSubmitted,
   });
 
   final TextEditingController controller;
@@ -42,6 +43,11 @@ class SettingsTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
 
+  /// Fires once on commit (the submit action), not per keystroke — for a
+  /// field that should save once the value is settled rather than on every
+  /// edit.
+  final ValueChanged<String>? onSubmitted;
+
   @override
   Widget build(BuildContext context) {
     final field = TextField(
@@ -50,6 +56,7 @@ class SettingsTextField extends StatelessWidget {
       maxLines: maxLines,
       keyboardType: keyboardType,
       onChanged: onChanged,
+      onSubmitted: onSubmitted,
       cursorColor: Palette.yellow,
       style: AppText.body.copyWith(
         color: isEnabled ? Palette.ink : Palette.inkFaint,
