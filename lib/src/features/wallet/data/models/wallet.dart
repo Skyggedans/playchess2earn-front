@@ -252,3 +252,47 @@ abstract class WalletWithdrawRequestModel with _$WalletWithdrawRequestModel {
   factory WalletWithdrawRequestModel.fromJson(Map<String, dynamic> json) =>
       _$WalletWithdrawRequestModelFromJson(json);
 }
+
+@freezed
+abstract class WalletPayoutAddressModel with _$WalletPayoutAddressModel {
+  const factory WalletPayoutAddressModel({
+    required WalletModelNetwork network,
+    required WalletModelToken token,
+    required String address,
+  }) = _WalletPayoutAddressModel;
+
+  factory WalletPayoutAddressModel.fromJson(Map<String, dynamic> json) =>
+      _$WalletPayoutAddressModelFromJson(json);
+}
+
+@freezed
+abstract class WalletAutoWithdrawalModel with _$WalletAutoWithdrawalModel {
+  const factory WalletAutoWithdrawalModel({
+    required bool enabled,
+    required double minThresholdUsd,
+    required List<WalletPayoutAddressModel> availableAddresses,
+    double? thresholdUsd,
+    WalletModelNetwork? network,
+    WalletModelToken? token,
+    String? toAddress,
+  }) = _WalletAutoWithdrawalModel;
+
+  factory WalletAutoWithdrawalModel.fromJson(Map<String, dynamic> json) =>
+      _$WalletAutoWithdrawalModelFromJson(json);
+}
+
+@freezed
+abstract class WalletAutoWithdrawalRequestModel
+    with _$WalletAutoWithdrawalRequestModel {
+  const factory WalletAutoWithdrawalRequestModel({
+    required bool enabled,
+    required double thresholdUsd,
+    required WalletModelNetwork network,
+    required WalletModelToken token,
+    required String toAddress,
+  }) = _WalletAutoWithdrawalRequestModel;
+
+  factory WalletAutoWithdrawalRequestModel.fromJson(
+    Map<String, dynamic> json,
+  ) => _$WalletAutoWithdrawalRequestModelFromJson(json);
+}

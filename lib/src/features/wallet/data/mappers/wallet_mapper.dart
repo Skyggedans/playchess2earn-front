@@ -30,6 +30,10 @@ import 'wallet_mapper.auto_mappr.dart';
       Field('isValid', from: 'valid'),
     ],
   ),
+  MapType<WalletPayoutAddressModel, WalletPayoutAddress>(),
+  MapType<WalletAutoWithdrawalModel, WalletAutoWithdrawal>(
+    fields: [Field('isEnabled', from: 'enabled')],
+  ),
 ], converters: _walletConverters)
 class WalletMapper extends $WalletMapper {
   static DateTime? txCreatedAt(WalletTransactionModel model) =>
@@ -183,5 +187,11 @@ WalletDepositIntent walletDepositIntentModelToEntity(
 WalletWithdrawalQuote walletWithdrawalQuoteModelToEntity(
   WalletWithdrawalQuoteModel source,
 ) => WalletMapper().convert<WalletWithdrawalQuoteModel, WalletWithdrawalQuote>(
+  source,
+);
+
+WalletAutoWithdrawal walletAutoWithdrawalModelToEntity(
+  WalletAutoWithdrawalModel source,
+) => WalletMapper().convert<WalletAutoWithdrawalModel, WalletAutoWithdrawal>(
   source,
 );

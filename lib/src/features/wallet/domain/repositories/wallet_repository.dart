@@ -36,4 +36,14 @@ abstract interface class WalletRepository {
     required String toAddress,
     required double amount,
   });
+
+  Future<WalletAutoWithdrawal> getAutoWithdrawal();
+
+  Future<WalletAutoWithdrawal> saveAutoWithdrawal({
+    required bool isEnabled,
+    required double thresholdUsd,
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+  });
 }

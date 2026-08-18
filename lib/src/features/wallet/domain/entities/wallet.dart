@@ -256,3 +256,30 @@ abstract class WalletWithdrawal with _$WalletWithdrawal {
     DateTime? createdAt,
   }) = _WalletWithdrawal;
 }
+
+/// A destination this user has already been paid out to — the only kind
+/// auto-withdrawal is allowed to target.
+@Freezed(fromJson: false, toJson: false)
+abstract class WalletPayoutAddress with _$WalletPayoutAddress {
+  const factory WalletPayoutAddress({
+    required WalletNetwork network,
+    required WalletToken token,
+    required String address,
+  }) = _WalletPayoutAddress;
+}
+
+/// The standing instruction, plus what the form needs to draw itself:
+/// [minThresholdUsd] is the floor the server enforces and
+/// [availableAddresses] is the only set of destinations it will accept.
+@Freezed(fromJson: false, toJson: false)
+abstract class WalletAutoWithdrawal with _$WalletAutoWithdrawal {
+  const factory WalletAutoWithdrawal({
+    required bool isEnabled,
+    required double minThresholdUsd,
+    required List<WalletPayoutAddress> availableAddresses,
+    double? thresholdUsd,
+    WalletNetwork? network,
+    WalletToken? token,
+    String? toAddress,
+  }) = _WalletAutoWithdrawal;
+}

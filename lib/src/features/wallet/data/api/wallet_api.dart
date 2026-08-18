@@ -74,4 +74,15 @@ abstract class WalletApi {
     @Body() required WalletWithdrawRequestModel request,
     @CancelRequest() CancelToken? cancelToken,
   });
+
+  @GET('/wallet/auto-withdrawal')
+  Future<WalletAutoWithdrawalModel> getAutoWithdrawal({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @PUT('/wallet/auto-withdrawal')
+  Future<WalletAutoWithdrawalModel> saveAutoWithdrawal({
+    @Body() required WalletAutoWithdrawalRequestModel request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
 }

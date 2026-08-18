@@ -219,4 +219,25 @@ void main() {
     expect(walletShortHash('0xabc1234567890def'), '0xabc1…0def');
     expect(walletShortHash(null), '—');
   });
+
+  test('the wire enabled flag becomes the entity isEnabled flag', () {
+    final entity = walletAutoWithdrawalModelToEntity(
+      const WalletAutoWithdrawalModel(
+        enabled: true,
+        minThresholdUsd: 5,
+        availableAddresses: [
+          WalletPayoutAddressModel(network: .ETH, token: .USDT, address: '0xa'),
+        ],
+        thresholdUsd: 50,
+        network: .ETH,
+        token: .USDT,
+        toAddress: '0xa',
+      ),
+    );
+
+    expect(entity.isEnabled, isTrue);
+    expect(entity.thresholdUsd, 50);
+    expect(entity.availableAddresses.single.address, '0xa');
+    expect(entity.availableAddresses.single.network, WalletNetwork.eth);
+  });
 }

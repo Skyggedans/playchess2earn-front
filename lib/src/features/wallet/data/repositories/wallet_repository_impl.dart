@@ -122,4 +122,27 @@ class WalletRepositoryImpl implements WalletRepository {
 
     return walletWithdrawalModelToEntity(model);
   }
+
+  @override
+  Future<WalletAutoWithdrawal> getAutoWithdrawal() async =>
+      walletAutoWithdrawalModelToEntity(await _api.getAutoWithdrawal());
+
+  @override
+  Future<WalletAutoWithdrawal> saveAutoWithdrawal({
+    required bool isEnabled,
+    required double thresholdUsd,
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+  }) async => walletAutoWithdrawalModelToEntity(
+    await _api.saveAutoWithdrawal(
+      request: WalletAutoWithdrawalRequestModel(
+        enabled: isEnabled,
+        thresholdUsd: thresholdUsd,
+        network: encodeWalletNetwork(network),
+        token: encodeWalletToken(token),
+        toAddress: toAddress,
+      ),
+    ),
+  );
 }
