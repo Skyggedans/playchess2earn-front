@@ -253,7 +253,8 @@ abstract class WalletWithdrawRequestModel with _$WalletWithdrawRequestModel {
       _$WalletWithdrawRequestModelFromJson(json);
 }
 
-@freezed
+/// One destination inside `GET /wallet/auto-withdrawal`'s `availableAddresses`.
+@Freezed(copyWith: false, equal: false)
 abstract class WalletPayoutAddressModel with _$WalletPayoutAddressModel {
   const factory WalletPayoutAddressModel({
     required WalletModelNetwork network,
@@ -265,7 +266,9 @@ abstract class WalletPayoutAddressModel with _$WalletPayoutAddressModel {
       _$WalletPayoutAddressModelFromJson(json);
 }
 
-@freezed
+/// Wire model for `GET /wallet/auto-withdrawal` / the response of
+/// `PUT /wallet/auto-withdrawal`.
+@Freezed(copyWith: false, equal: false)
 abstract class WalletAutoWithdrawalModel with _$WalletAutoWithdrawalModel {
   const factory WalletAutoWithdrawalModel({
     required bool enabled,
@@ -281,7 +284,8 @@ abstract class WalletAutoWithdrawalModel with _$WalletAutoWithdrawalModel {
       _$WalletAutoWithdrawalModelFromJson(json);
 }
 
-@freezed
+/// Request body for `PUT /wallet/auto-withdrawal`.
+@Freezed(copyWith: false, equal: false)
 abstract class WalletAutoWithdrawalRequestModel
     with _$WalletAutoWithdrawalRequestModel {
   const factory WalletAutoWithdrawalRequestModel({

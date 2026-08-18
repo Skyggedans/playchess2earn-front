@@ -237,7 +237,48 @@ void main() {
 
     expect(entity.isEnabled, isTrue);
     expect(entity.thresholdUsd, 50);
+    // Guards the one silent failure mode in the mapper: auto_mappr exempts
+    // required List parameters from its unmapped-field build failure, so a
+    // dropped/renamed availableAddresses mapping would build green and
+    // silently emit an empty list instead of erroring.
     expect(entity.availableAddresses.single.address, '0xa');
     expect(entity.availableAddresses.single.network, WalletNetwork.eth);
   });
+
+  test('the wire enabled flag off stays off on the entity', () {
+    final entity = walletAutoWithdrawalModelToEntity(
+      const WalletAutoWithdrawalModel(
+        enabled: false,
+        minThresholdUsd: 5,
+        availableAddresses: [
+          WalletPayoutAddressModel(network: .ETH, token: .USDT, address: '0xa'),
+        ],
+      ),
+    );
+
+    expect(entity.isEnabled, isFalse);
+  });
+
+  test(
+    'a user who never set an instruction decodes with nothing configured',
+    () {
+      // Server ships NON_NULL inclusion: for this user the four nullable
+      // keys are omitted from the JSON entirely, not sent as null.
+      final model = WalletAutoWithdrawalModel.fromJson(const {
+        'enabled': false,
+        'minThresholdUsd': 5.0,
+        'availableAddresses': <Map<String, dynamic>>[],
+      });
+
+      final entity = walletAutoWithdrawalModelToEntity(model);
+
+      expect(entity.isEnabled, isFalse);
+      expect(entity.minThresholdUsd, 5);
+      expect(entity.availableAddresses, isEmpty);
+      expect(entity.thresholdUsd, isNull);
+      expect(entity.network, isNull);
+      expect(entity.token, isNull);
+      expect(entity.toAddress, isNull);
+    },
+  );
 }
