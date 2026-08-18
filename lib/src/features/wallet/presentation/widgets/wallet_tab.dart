@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/wallet/application/wallet_provider.d
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_dialog.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
 
 typedef _HistoryRow = ({
   DateTime? at,
@@ -20,6 +21,14 @@ typedef _HistoryRow = ({
   String status,
   Color statusColor,
   String? txHash,
+
+  /// Where this chain's transactions can be looked at, with `{tx}` for the
+  /// hash. Empty when this deployment has no explorer for it.
+  String explorerTxUrl,
+
+  /// Confirmations so far and the count needed, on a deposit still gathering
+  /// them. Null once there is nothing left to wait for.
+  ({int done, int total})? progress,
 });
 
 /// The Wallet tab: on-chain money movement only — deposit and withdraw actions
@@ -39,6 +48,7 @@ class WalletTab extends ConsumerWidget {
 
     final depositsAsync = ref.watch(walletDepositsProvider);
     final withdrawalsAsync = ref.watch(walletWithdrawalsProvider);
+    final networksAsync = ref.watch(walletNetworksProvider);
     final availableUsd =
         ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
 
@@ -72,6 +82,7 @@ class WalletTab extends ConsumerWidget {
           _HistoryCard(
             deposits: depositsAsync.asData?.value ?? const [],
             withdrawals: withdrawalsAsync.asData?.value ?? const [],
+            networks: networksAsync.asData?.value ?? const [],
             isLoading: isLoading,
           ),
           const SizedBox(height: 18),
@@ -108,11 +119,16 @@ class _HistoryCard extends HookWidget {
   const _HistoryCard({
     required this.deposits,
     required this.withdrawals,
+    required this.networks,
     required this.isLoading,
   });
 
   final List<WalletDeposit> deposits;
   final List<WalletWithdrawal> withdrawals;
+
+  /// Chain facts the rows need — how many confirmations count as done, and
+  /// where a transaction can be looked at.
+  final List<WalletNetworkInfo> networks;
   final bool isLoading;
 
   @override
@@ -164,8 +180,13 @@ class _HistoryCard extends HookWidget {
   }
 
   List<_HistoryRow> _rows(BuildContext context) {
-    final depositRows = deposits.map(
-      (deposit) => (
+    WalletNetworkInfo? infoOf(WalletNetwork network) =>
+        networks.where((n) => n.network == network).firstOrNull;
+
+    final depositRows = deposits.map((deposit) {
+      final info = infoOf(deposit.network);
+
+      return (
         at: deposit.createdAt,
         isDeposit: true,
         network: deposit.network,
@@ -173,8 +194,13 @@ class _HistoryCard extends HookWidget {
         status: _depositStatus(context, deposit.status),
         statusColor: _depositColor(deposit.status),
         txHash: deposit.txHash,
-      ),
-    );
+        explorerTxUrl: info?.explorerTxUrl ?? '',
+        // Only a deposit still gathering confirmations has anything to count.
+        progress: deposit.status == .detected && info != null
+            ? (done: deposit.confirmations, total: info.confirmationsRequired)
+            : null,
+      );
+    });
 
     final withdrawalRows = withdrawals.map(
       (withdrawal) => (
@@ -185,6 +211,8 @@ class _HistoryCard extends HookWidget {
         status: _withdrawalStatus(context, withdrawal.status),
         statusColor: _withdrawalColor(withdrawal.status),
         txHash: withdrawal.txHash,
+        explorerTxUrl: infoOf(withdrawal.network)?.explorerTxUrl ?? '',
+        progress: null,
       ),
     );
 
@@ -228,6 +256,11 @@ class _HistoryRowTile extends StatelessWidget {
                   '$networkLabel · ${walletDate(row.at, withTime: true)}',
                   style: AppText.caption.copyWith(color: Palette.inkFaint),
                 ),
+                if (row.txHash != null && row.txHash!.isNotEmpty)
+                  DepositExplorerLink(
+                    txHash: row.txHash!,
+                    urlTemplate: row.explorerTxUrl,
+                  ),
               ],
             ),
           ),
@@ -242,7 +275,9 @@ class _HistoryRowTile extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                row.status,
+                row.progress == null
+                    ? row.status
+                    : '${row.status} · ${row.progress!.done}/${row.progress!.total}',
                 style: AppText.caption.copyWith(color: row.statusColor),
               ),
             ],
