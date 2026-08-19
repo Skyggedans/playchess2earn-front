@@ -11,6 +11,12 @@ StompNotificationModel deserializeStompNotificationModel(
   Map<String, dynamic> json,
 ) => StompNotificationModel.fromJson(json);
 
+/// Mirrors the backend `NotificationType`.
+///
+/// [UNKNOWN] is client-only: the backend enum grows independently of app
+/// releases, so an unrecognised wire value decodes here instead of throwing
+/// and taking the whole realtime notifications stream down for an
+/// already-shipped client.
 enum NotificationModelType {
   INVITE_TO_GAME,
   GAME_ACCEPTED,
@@ -20,13 +26,22 @@ enum NotificationModelType {
   FRIENDSHIP_REMOVED,
   FRIENDSHIP_DECLINED,
   FOLLOWED,
+  TRIBUNAL_VERDICT,
+  TRIBUNAL_CASE_OPENED,
+  TOURNAMENT_GAME_READY,
+  TOURNAMENT_PRIZE_WON,
+  AUTO_WITHDRAWAL_FILED,
+  AUTO_WITHDRAWAL_APPROVED,
+  AUTO_WITHDRAWAL_PAUSED,
+  UNKNOWN,
 }
 
 @Freezed(copyWith: false, equal: false)
 abstract class StompNotificationModel with _$StompNotificationModel {
   const factory StompNotificationModel({
     required int id,
-    @JsonKey(name: 't') required NotificationModelType type,
+    @JsonKey(name: 't', unknownEnumValue: NotificationModelType.UNKNOWN)
+    required NotificationModelType type,
     @JsonKey(name: 'ca') required String createdAt,
     @JsonKey(name: 'm') String? message,
     @JsonKey(name: 'l') StompGameModel? lobbyGame,

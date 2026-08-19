@@ -41,4 +41,12 @@ NotificationType notificationModelTypeToNotificationType(
   .FRIENDSHIP_REMOVED => .friendshipRemoved,
   .FRIENDSHIP_DECLINED => .friendshipDeclined,
   .FOLLOWED => .followed,
+  .TRIBUNAL_VERDICT => .tribunalVerdict,
+  .TRIBUNAL_CASE_OPENED => .tribunalCaseOpened,
+  .TOURNAMENT_GAME_READY => .tournamentGameReady,
+  .TOURNAMENT_PRIZE_WON => .tournamentPrizeWon,
+  .AUTO_WITHDRAWAL_FILED => .autoWithdrawalFiled,
+  .AUTO_WITHDRAWAL_APPROVED => .autoWithdrawalApproved,
+  .AUTO_WITHDRAWAL_PAUSED => .autoWithdrawalPaused,
+  .UNKNOWN => .unknown,
 };

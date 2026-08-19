@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
@@ -43,6 +44,14 @@ abstract class NotificationTile extends ConsumerWidget {
         notification: notification,
       ),
       .followed => _FollowedNotificationTile(notification: notification),
+      .autoWithdrawalFiled ||
+      .autoWithdrawalApproved ||
+      .autoWithdrawalPaused ||
+      .tournamentGameReady ||
+      .tournamentPrizeWon ||
+      .tribunalVerdict ||
+      .tribunalCaseOpened ||
+      .unknown => _InfoNotificationTile(notification: notification),
     };
   }
 
@@ -305,6 +314,48 @@ class _FollowedNotificationTile extends NotificationTile {
       notification: notification,
       action: context.t.notifications.notificationTile.followed,
     );
+  }
+}
+
+/// A generic, non-actionable tile for a notification whose type carries no
+/// bespoke treatment yet — the tournament, Tribunal and auto-withdrawal
+/// types, and the [NotificationType.unknown] fallback for a type this build
+/// doesn't recognise at all. The server composes [Notification.message] as
+/// human-readable text for every one of these, so this tile leans on that
+/// instead of per-type copy; a genuinely unknown type still renders whatever
+/// message it carried rather than showing nothing.
+class _InfoNotificationTile extends NotificationTile {
+  const _InfoNotificationTile({required super.notification})
+    : super(hasFooter: false);
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      spacing: 11,
+      children: [
+        Text(_labelFor(context, notification.type), style: AppText.bodyBold),
+        if (notification.message != null)
+          Text(notification.message!, style: AppText.body),
+        if (notification.lobbyGame != null)
+          _GameRow(notification: notification),
+      ],
+    );
+  }
+
+  String _labelFor(BuildContext context, NotificationType type) {
+    final t = context.t.notifications.notificationTile;
+
+    return switch (type) {
+      .autoWithdrawalFiled => t.autoWithdrawalFiled,
+      .autoWithdrawalApproved => t.autoWithdrawalApproved,
+      .autoWithdrawalPaused => t.autoWithdrawalPaused,
+      .tournamentGameReady => t.tournamentGameReady,
+      .tournamentPrizeWon => t.tournamentPrizeWon,
+      .tribunalVerdict => t.tribunalVerdict,
+      .tribunalCaseOpened => t.tribunalCaseOpened,
+      _ => t.unknown,
+    };
   }
 }
 

@@ -12,6 +12,14 @@
     "friendRequested": "sent you a friend request",
     "followed": "started following you",
     "gameDeclined": "declined your challenge",
-    "invited": "invited you to the game"
+    "invited": "invited you to the game",
+    "autoWithdrawalFiled": "Auto-withdrawal requested",
+    "autoWithdrawalApproved": "Auto-withdrawal approved",
+    "autoWithdrawalPaused": "Auto-withdrawal paused",
+    "tournamentGameReady": "Your game is ready",
+    "tournamentPrizeWon": "You won a prize",
+    "tribunalVerdict": "Tribunal verdict",
+    "tribunalCaseOpened": "New Tribunal case to review",
+    "unknown": "New notification"
   }
 }
