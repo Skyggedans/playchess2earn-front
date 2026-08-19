@@ -104,9 +104,15 @@ class _AutoWithdraw extends HookConsumerWidget {
     final hasStoredDestination = _config.toAddress != null;
 
     final isOn = useState(_config.isEnabled);
-    final destinationIndex = useState(
-      _initialDestinationIndex(addresses, _config),
-    );
+
+    // Held as the (network, token, address) the player picked, never as a
+    // position: the server's row order isn't guaranteed stable across a
+    // refetch, so an index cached here could point at a different entry, or
+    // past the end of a shortened list, by the time it's read again.
+    // [effectiveDestination] below re-resolves it against the *current*
+    // [addresses] on every build instead.
+    final selectedDestination = useState(_resolve(addresses, _stored(_config)));
+    final effectiveDestination = _resolve(addresses, selectedDestination.value);
 
     // What the server last accepted — the description reads this, never the
     // live field text, so a keystroke can't narrate a change that was never
@@ -123,9 +129,10 @@ class _AutoWithdraw extends HookConsumerWidget {
 
     useListenable(thresholdController);
 
-    final isThresholdInvalid =
-        _validThreshold(thresholdController.text, _config.minThresholdUsd) ==
-        null;
+    final typedThreshold = double.tryParse(thresholdController.text.trim());
+    final isThresholdUnparseable = typedThreshold == null;
+    final isThresholdBelowMinimum =
+        typedThreshold != null && typedThreshold < _config.minThresholdUsd;
 
     final canToggle = hasAddresses || isOn.value;
 
@@ -185,12 +192,10 @@ class _AutoWithdraw extends HookConsumerWidget {
 
       isOn.value = value;
 
-      final picked = hasAddresses ? addresses[destinationIndex.value!] : null;
-
       final isSaved = await commit(
         isEnabled: value,
         thresholdUsd: storedThreshold.value,
-        picked: picked,
+        picked: effectiveDestination,
       );
 
       if (!isSaved) {
@@ -198,19 +203,19 @@ class _AutoWithdraw extends HookConsumerWidget {
       }
     }
 
-    Future<void> selectDestination(int index) async {
-      final previous = destinationIndex.value;
+    Future<void> selectDestination(WalletPayoutAddress picked) async {
+      final previous = selectedDestination.value;
 
-      destinationIndex.value = index;
+      selectedDestination.value = picked;
 
       final isSaved = await commit(
         isEnabled: isOn.value,
         thresholdUsd: storedThreshold.value,
-        picked: addresses[index],
+        picked: picked,
       );
 
       if (!isSaved) {
-        destinationIndex.value = previous;
+        selectedDestination.value = previous;
       }
     }
 
@@ -222,12 +227,10 @@ class _AutoWithdraw extends HookConsumerWidget {
       // place so fixing a typo doesn't mean retyping the whole value.
       if (parsed == null) return;
 
-      final picked = hasAddresses ? addresses[destinationIndex.value!] : null;
-
       final isSaved = await commit(
         isEnabled: isOn.value,
         thresholdUsd: parsed,
-        picked: picked,
+        picked: effectiveDestination,
       );
 
       if (isSaved) {
@@ -235,6 +238,22 @@ class _AutoWithdraw extends HookConsumerWidget {
       } else {
         thresholdController.text = _usd(storedThreshold.value);
       }
+    }
+
+    // Never having withdrawn, a live instruction whose destination the switch
+    // can still stop, and the same instruction already off, are three
+    // different truths — collapsing the last two loses either the "nothing is
+    // paying out" reassurance or, once the switch is off, an instruction to
+    // turn off a control that no longer exists.
+    String emptyPickerMessage() {
+      if (!hasStoredDestination) return t.autoWithdrawNeedsHistory;
+
+      if (isOn.value) {
+        return '${t.autoWithdrawDestinationUnavailable} '
+            '${t.autoWithdrawDestinationUnavailableWhileOn}';
+      }
+
+      return t.autoWithdrawDestinationUnavailable;
     }
 
     return Column(
@@ -254,21 +273,16 @@ class _AutoWithdraw extends HookConsumerWidget {
         if (!hasAddresses)
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 10),
-            child: PfMuted(
-              hasStoredDestination
-                  ? t.autoWithdrawDestinationUnavailable
-                  : t.autoWithdrawNeedsHistory,
-            ),
+            child: PfMuted(emptyPickerMessage()),
           ),
         if (isOn.value && hasAddresses) ...[
           const SizedBox(height: 12),
           SettingsFieldLabel(text: t.destination),
           SettingsSelect(
             options: [
-              for (final (i, a) in addresses.indexed)
-                (i, _addressLabel(context, a)),
+              for (final a in addresses) (a, _addressLabel(context, a)),
             ],
-            selected: destinationIndex.value,
+            selected: effectiveDestination,
             onSelect: (v) => selectDestination(v),
           ),
           const SizedBox(height: 12),
@@ -281,9 +295,13 @@ class _AutoWithdraw extends HookConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              t.thresholdMin(amount: _usd(_config.minThresholdUsd)),
+              isThresholdUnparseable
+                  ? t.thresholdInvalid
+                  : t.thresholdMin(amount: _usd(_config.minThresholdUsd)),
               style: AppText.caption.copyWith(
-                color: isThresholdInvalid ? Palette.red : Palette.inkFaint,
+                color: (isThresholdUnparseable || isThresholdBelowMinimum)
+                    ? Palette.red
+                    : Palette.inkFaint,
               ),
             ),
           ),
@@ -316,30 +334,39 @@ double? _validThreshold(String text, double minimum) {
   return parsed;
 }
 
-/// Which entry in [addresses] the server's stored destination is, matched on
-/// the full (network, token, address) triple — never on the address alone,
-/// since the same wallet can be whitelisted under two tokens and would
-/// otherwise collapse into one indistinguishable choice. Falls back to the
-/// first entry when the stored destination isn't offered any more but
-/// something else is, and to no selection when nothing is offered.
-int? _initialDestinationIndex(
+/// The server's stored destination as a [WalletPayoutAddress], or null if
+/// [config] has none. Built from all three fields together — never from
+/// [WalletAutoWithdrawal.toAddress] alone — so a wallet whitelisted under two
+/// tokens is never confused with itself under the other one.
+WalletPayoutAddress? _stored(WalletAutoWithdrawal config) {
+  final network = config.network;
+  final token = config.token;
+  final address = config.toAddress;
+
+  if (network == null || token == null || address == null) return null;
+
+  return WalletPayoutAddress(network: network, token: token, address: address);
+}
+
+/// [wanted] itself when [addresses] still holds it — equality is the whole
+/// (network, token, address) triple, generated by Freezed, so this is never
+/// fooled by two entries that merely share an address — the first entry when
+/// [wanted] isn't offered any more but something else is, and null when
+/// nothing is offered.
+///
+/// Called fresh on every build against whatever [addresses] currently is,
+/// never cached as a position: the server makes no ordering promise across a
+/// refetch, and a cached index checked against a list it wasn't derived from
+/// is exactly the unguarded lookup that used to throw.
+WalletPayoutAddress? _resolve(
   List<WalletPayoutAddress> addresses,
-  WalletAutoWithdrawal config,
+  WalletPayoutAddress? wanted,
 ) {
   if (addresses.isEmpty) return null;
 
-  final storedAddress = config.toAddress;
+  if (wanted != null && addresses.contains(wanted)) return wanted;
 
-  if (storedAddress == null) return 0;
-
-  final index = addresses.indexWhere(
-    (a) =>
-        a.network == config.network &&
-        a.token == config.token &&
-        a.address == storedAddress,
-  );
-
-  return index >= 0 ? index : 0;
+  return addresses.first;
 }
 
 String _addressLabel(BuildContext context, WalletPayoutAddress address) {

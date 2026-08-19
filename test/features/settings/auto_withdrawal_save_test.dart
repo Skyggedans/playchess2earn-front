@@ -137,6 +137,58 @@ Future<_RecordingAutoWithdrawalRepository> _pump(
   return repo;
 }
 
+/// Like [_pump], but built on an externally-held [ProviderContainer] instead
+/// of a plain [ProviderScope] — the only way to change what
+/// `walletAutoWithdrawalProvider` returns and force a genuine refetch mid-test,
+/// rather than asserting against one static fixture for the widget's whole
+/// life. [current] is read fresh by the provider override on every
+/// invalidation, so mutating it and then calling
+/// `container.invalidate(walletAutoWithdrawalProvider)` simulates the server
+/// answering differently on the next poll.
+Future<({ProviderContainer container, _RecordingAutoWithdrawalRepository repo})>
+_pumpRefetchable(
+  WidgetTester tester,
+  WalletAutoWithdrawal Function() current,
+) async {
+  final repo = _RecordingAutoWithdrawalRepository();
+
+  final container = ProviderContainer(
+    overrides: [
+      walletAutoWithdrawalProvider.overrideWith((ref) async => current()),
+      saveWalletAutoWithdrawalUseCaseProvider.overrideWith(
+        (ref) => SaveWalletAutoWithdrawalUseCase(repository: repo),
+      ),
+    ],
+  );
+
+  addTearDown(container.dispose);
+
+  await tester.binding.setSurfaceSize(const Size(900, 1400));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: PaymentsSection(onOpenResponsiblePlay: () {}),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+
+  return (container: container, repo: repo);
+}
+
 void main() {
   testWidgets('turning it on sends the whole instruction', (tester) async {
     final repo = await _pump(
@@ -203,7 +255,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(SettingsSelect<int>));
+    await tester.tap(find.byType(SettingsSelect<WalletPayoutAddress>));
     await tester.pumpAndSettle();
 
     await tester.tap(find.textContaining('0xbbb2'));
@@ -332,17 +384,17 @@ void main() {
 
       repo.failNext = Exception('network down');
 
-      await tester.tap(find.byType(SettingsSelect<int>));
+      await tester.tap(find.byType(SettingsSelect<WalletPayoutAddress>));
       await tester.pumpAndSettle();
 
       await tester.tap(find.textContaining('0xbbb2'));
       await tester.pumpAndSettle();
 
-      final select = tester.widget<SettingsSelect<int>>(
-        find.byType(SettingsSelect<int>),
+      final select = tester.widget<SettingsSelect<WalletPayoutAddress>>(
+        find.byType(SettingsSelect<WalletPayoutAddress>),
       );
 
-      expect(select.selected, 0);
+      expect(select.selected, _addressA);
       expect(find.text("Couldn't save auto-withdraw"), findsOneWidget);
     },
   );
@@ -396,7 +448,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byType(SettingsSelect<int>));
+      await tester.tap(find.byType(SettingsSelect<WalletPayoutAddress>));
       await tester.pumpAndSettle();
 
       await tester.tap(find.textContaining('USDC'));
@@ -442,6 +494,11 @@ void main() {
       expect(toggle.onChanged, isNotNull);
       expect(find.textContaining("isn't accepted right now"), findsOneWidget);
       expect(find.textContaining('first completed withdrawal'), findsNothing);
+      // The switch reads ON, which any player takes as "this is running" —
+      // it is not: the scheduler still lists the instruction, but every tick
+      // throws on the disabled network and is swallowed. This is the one
+      // clause that says so.
+      expect(find.textContaining('Nothing is being paid out'), findsOneWidget);
 
       await tester.tap(find.byType(SettingsToggle).first);
       await tester.pumpAndSettle();
@@ -454,6 +511,41 @@ void main() {
       expect(call.network, WalletNetwork.eth);
       expect(call.token, WalletToken.usdt);
       expect(call.toAddress, '0xold');
+    },
+  );
+
+  testWidgets(
+    'once already off, the destination-gone message drops the dead "turn it '
+    'off" clause',
+    (tester) async {
+      // The message used to render unconditionally whenever availableAddresses
+      // was empty and toAddress was set — including after the player follows
+      // its own advice and turns the switch off, at which point canToggle goes
+      // false and "you can still turn auto-withdraw off here" points at a
+      // control that no longer responds. The "nothing is being paid out"
+      // reassurance is moot here too: the switch already reads off.
+      await _pump(
+        tester,
+        const WalletAutoWithdrawal(
+          isEnabled: false,
+          minThresholdUsd: 5,
+          availableAddresses: [],
+          thresholdUsd: 80,
+          network: .eth,
+          token: .usdt,
+          toAddress: '0xold',
+        ),
+      );
+
+      final toggle = tester.widget<SettingsToggle>(
+        find.byType(SettingsToggle).first,
+      );
+
+      expect(toggle.isOn, isFalse);
+      expect(toggle.onChanged, isNull);
+      expect(find.textContaining("isn't accepted right now"), findsOneWidget);
+      expect(find.textContaining('Nothing is being paid out'), findsNothing);
+      expect(find.textContaining('turn auto-withdraw off here'), findsNothing);
     },
   );
 
@@ -513,17 +605,28 @@ void main() {
 
     expect(repo.calls, isEmpty);
 
-    final hint = tester.widget<Text>(
+    final belowMinimumHint = tester.widget<Text>(
       find.textContaining('Minimum threshold is'),
     );
 
-    expect(hint.style?.color, Palette.red);
+    expect(belowMinimumHint.style?.color, Palette.red);
 
     await tester.enterText(find.byType(TextField), 'abc');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
     expect(repo.calls, isEmpty);
+
+    // Refusing is right either way, but "Minimum threshold is $5.00" is the
+    // wrong reason for text that never parsed as a number at all — it names a
+    // number that was never in question.
+    expect(find.textContaining('Minimum threshold is'), findsNothing);
+
+    final unparseableHint = tester.widget<Text>(
+      find.textContaining('valid threshold'),
+    );
+
+    expect(unparseableHint.style?.color, Palette.red);
   });
 
   testWidgets(
@@ -553,6 +656,90 @@ void main() {
       // Typed but never submitted: the description must not have moved.
       expect(find.textContaining('above \$99.50'), findsOneWidget);
       expect(find.textContaining('above \$250'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'the selected destination survives a refetch that reorders the list',
+    (tester) async {
+      // CryptoWithdrawalRepository.findAllByUserIdAndStatus has no ORDER BY —
+      // the server makes no promise the row order stays put across a refetch.
+      var current = const WalletAutoWithdrawal(
+        isEnabled: true,
+        minThresholdUsd: 5,
+        availableAddresses: [_addressA, _addressB],
+        thresholdUsd: 77,
+        network: .eth,
+        token: .usdt,
+        toAddress: '0xaaa1',
+      );
+
+      final pumped = await _pumpRefetchable(tester, () => current);
+
+      await tester.tap(find.byType(SettingsSelect<WalletPayoutAddress>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('0xbbb2'));
+      await tester.pumpAndSettle();
+
+      expect(pumped.repo.calls.single.toAddress, '0xbbb2');
+
+      // Same two rows, reversed order — what a reorder-blind refetch looks
+      // like from the client's side.
+      current = current.copyWith(
+        availableAddresses: const [_addressB, _addressA],
+      );
+      pumped.container.invalidate(walletAutoWithdrawalProvider);
+      await tester.pumpAndSettle();
+
+      // A further save must still target B. A stale index cached from before
+      // the reorder would now point at A instead — B's old position (1) is A's
+      // new one.
+      await tester.tap(find.byType(SettingsToggle).first);
+      await tester.pumpAndSettle();
+
+      final call = pumped.repo.calls.last;
+
+      expect(call.network, WalletNetwork.trx);
+      expect(call.token, WalletToken.usdc);
+      expect(call.toAddress, '0xbbb2');
+    },
+  );
+
+  testWidgets(
+    'the selected destination is re-resolved, not indexed, after the list '
+    'shortens',
+    (tester) async {
+      var current = const WalletAutoWithdrawal(
+        isEnabled: true,
+        minThresholdUsd: 5,
+        availableAddresses: [_addressA, _addressB],
+        thresholdUsd: 77,
+        network: .trx,
+        token: .usdc,
+        toAddress: '0xbbb2', // B, sitting at index 1.
+      );
+
+      final pumped = await _pumpRefetchable(tester, () => current);
+
+      // A's network was disabled: the list shortens to just B, now at index 0
+      // instead of 1.
+      current = current.copyWith(availableAddresses: const [_addressB]);
+      pumped.container.invalidate(walletAutoWithdrawalProvider);
+      await tester.pumpAndSettle();
+
+      // A position cached from before the refetch (1) read against this
+      // one-element list is exactly the RangeError finding 4 was written to
+      // remove — this tap must save, not throw.
+      await tester.tap(find.byType(SettingsToggle).first);
+      await tester.pumpAndSettle();
+
+      expect(pumped.repo.calls, hasLength(1));
+
+      final call = pumped.repo.calls.single;
+
+      expect(call.network, WalletNetwork.trx);
+      expect(call.token, WalletToken.usdc);
+      expect(call.toAddress, '0xbbb2');
     },
   );
 }
