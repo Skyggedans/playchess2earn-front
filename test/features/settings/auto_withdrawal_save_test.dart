@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/payments_section.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_fields.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
@@ -80,6 +81,23 @@ const _addressB = WalletPayoutAddress(
   network: .trx,
   token: .usdc,
   address: '0xbbb2',
+);
+
+// The same wallet, whitelisted under both tokens: two distinct rows in
+// `availableAddresses` that share every field except [token]. This is the
+// shape that collapses into one indistinguishable entry if the picker is
+// keyed by address string instead of the full (network, token, address)
+// triple.
+const _sharedUsdt = WalletPayoutAddress(
+  network: .eth,
+  token: .usdt,
+  address: '0xshared',
+);
+
+const _sharedUsdc = WalletPayoutAddress(
+  network: .eth,
+  token: .usdc,
+  address: '0xshared',
 );
 
 Future<_RecordingAutoWithdrawalRepository> _pump(
@@ -185,7 +203,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(SettingsSelect<String>));
+    await tester.tap(find.byType(SettingsSelect<int>));
     await tester.pumpAndSettle();
 
     await tester.tap(find.textContaining('0xbbb2'));
@@ -259,6 +277,282 @@ void main() {
 
       expect(repo.calls, hasLength(1));
       expect(find.text("Couldn't save auto-withdraw"), findsNothing);
+    },
+  );
+
+  testWidgets('a failed disable leaves the switch reading on, not off', (
+    tester,
+  ) async {
+    // CRITICAL: isOn.value used to commit before the PUT and never roll back.
+    // A player switching off, the request failing, and the switch settling on
+    // OFF while the server still holds the instruction is the one state where
+    // being wrong costs the most — the scheduler keeps paying out with
+    // nothing on screen to say so.
+    final repo = await _pump(
+      tester,
+      const WalletAutoWithdrawal(
+        isEnabled: true,
+        minThresholdUsd: 5,
+        availableAddresses: [_addressA],
+        thresholdUsd: 77,
+        network: .eth,
+        token: .usdt,
+        toAddress: '0xaaa1',
+      ),
+    );
+
+    repo.failNext = Exception('network down');
+
+    await tester.tap(find.byType(SettingsToggle).first);
+    await tester.pumpAndSettle();
+
+    final toggle = tester.widget<SettingsToggle>(
+      find.byType(SettingsToggle).first,
+    );
+
+    expect(toggle.isOn, isTrue);
+    expect(find.text("Couldn't save auto-withdraw"), findsOneWidget);
+  });
+
+  testWidgets(
+    'a failed destination change leaves the original destination selected',
+    (tester) async {
+      final repo = await _pump(
+        tester,
+        const WalletAutoWithdrawal(
+          isEnabled: true,
+          minThresholdUsd: 5,
+          availableAddresses: [_addressA, _addressB],
+          thresholdUsd: 77,
+          network: .eth,
+          token: .usdt,
+          toAddress: '0xaaa1',
+        ),
+      );
+
+      repo.failNext = Exception('network down');
+
+      await tester.tap(find.byType(SettingsSelect<int>));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.textContaining('0xbbb2'));
+      await tester.pumpAndSettle();
+
+      final select = tester.widget<SettingsSelect<int>>(
+        find.byType(SettingsSelect<int>),
+      );
+
+      expect(select.selected, 0);
+      expect(find.text("Couldn't save auto-withdraw"), findsOneWidget);
+    },
+  );
+
+  testWidgets('a failed threshold save reverts the field to the stored value', (
+    tester,
+  ) async {
+    final repo = await _pump(
+      tester,
+      const WalletAutoWithdrawal(
+        isEnabled: true,
+        minThresholdUsd: 5,
+        availableAddresses: [_addressA],
+        thresholdUsd: 80,
+        network: .eth,
+        token: .usdt,
+        toAddress: '0xaaa1',
+      ),
+    );
+
+    repo.failNext = Exception('network down');
+
+    await tester.enterText(find.byType(TextField), '999');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+
+    expect(field.controller!.text, '80.00');
+    expect(find.text("Couldn't save auto-withdraw"), findsOneWidget);
+  });
+
+  testWidgets(
+    'the same wallet whitelisted under two tokens sends the one actually '
+    'picked',
+    (tester) async {
+      // Three lenses independently flagged this: a picker keyed by address
+      // string alone collapses two rows sharing an address into one, so
+      // choosing the second silently saves the first's token — a withdrawal
+      // filed in the wrong asset from a screen that showed the right one.
+      final repo = await _pump(
+        tester,
+        const WalletAutoWithdrawal(
+          isEnabled: true,
+          minThresholdUsd: 5,
+          availableAddresses: [_sharedUsdt, _sharedUsdc],
+          thresholdUsd: 77,
+          network: .eth,
+          token: .usdt,
+          toAddress: '0xshared',
+        ),
+      );
+
+      await tester.tap(find.byType(SettingsSelect<int>));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.textContaining('USDC'));
+      await tester.pumpAndSettle();
+
+      expect(repo.calls, hasLength(1));
+
+      final call = repo.calls.single;
+
+      expect(call.network, WalletNetwork.eth);
+      expect(call.token, WalletToken.usdc);
+      expect(call.toAddress, '0xshared');
+    },
+  );
+
+  testWidgets(
+    'a live instruction whose destination is no longer offered can still be '
+    'turned off',
+    (tester) async {
+      // The network behind the stored destination was disabled in config:
+      // availableAddresses comes back empty even though the instruction is
+      // still enabled server-side. Reading that as "never withdrawn" would
+      // show a false explanation and null out onChanged — making a live,
+      // paying instruction impossible to stop.
+      final repo = await _pump(
+        tester,
+        const WalletAutoWithdrawal(
+          isEnabled: true,
+          minThresholdUsd: 5,
+          availableAddresses: [],
+          thresholdUsd: 80,
+          network: .eth,
+          token: .usdt,
+          toAddress: '0xold',
+        ),
+      );
+
+      final toggle = tester.widget<SettingsToggle>(
+        find.byType(SettingsToggle).first,
+      );
+
+      expect(toggle.isOn, isTrue);
+      expect(toggle.onChanged, isNotNull);
+      expect(find.textContaining("isn't accepted right now"), findsOneWidget);
+      expect(find.textContaining('first completed withdrawal'), findsNothing);
+
+      await tester.tap(find.byType(SettingsToggle).first);
+      await tester.pumpAndSettle();
+
+      expect(repo.calls, hasLength(1));
+
+      final call = repo.calls.single;
+
+      expect(call.isEnabled, isFalse);
+      expect(call.network, WalletNetwork.eth);
+      expect(call.token, WalletToken.usdt);
+      expect(call.toAddress, '0xold');
+    },
+  );
+
+  testWidgets(
+    'a stored destination missing from the whitelist falls back instead of '
+    'crashing',
+    (tester) async {
+      // The old code read `_config.toAddress` straight into local state and
+      // resolved it with `addresses.firstWhere` outside any try — a stored
+      // address absent from a *non-empty* whitelist threw, unhandled, and
+      // every interaction became a silent no-op.
+      final repo = await _pump(
+        tester,
+        const WalletAutoWithdrawal(
+          isEnabled: true,
+          minThresholdUsd: 5,
+          availableAddresses: [_addressB],
+          thresholdUsd: 77,
+          network: .eth,
+          token: .usdt,
+          toAddress: '0xstale',
+        ),
+      );
+
+      await tester.tap(find.byType(SettingsToggle).first);
+      await tester.pumpAndSettle();
+
+      expect(repo.calls, hasLength(1));
+
+      final call = repo.calls.single;
+
+      expect(call.network, WalletNetwork.trx);
+      expect(call.token, WalletToken.usdc);
+      expect(call.toAddress, '0xbbb2');
+    },
+  );
+
+  testWidgets('an invalid threshold is refused locally, never sent', (
+    tester,
+  ) async {
+    final repo = await _pump(
+      tester,
+      const WalletAutoWithdrawal(
+        isEnabled: true,
+        minThresholdUsd: 5,
+        availableAddresses: [_addressA],
+        thresholdUsd: 80,
+        network: .eth,
+        token: .usdt,
+        toAddress: '0xaaa1',
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), '1');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, isEmpty);
+
+    final hint = tester.widget<Text>(
+      find.textContaining('Minimum threshold is'),
+    );
+
+    expect(hint.style?.color, Palette.red);
+
+    await tester.enterText(find.byType(TextField), 'abc');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, isEmpty);
+  });
+
+  testWidgets(
+    'the description shows the stored threshold, not what is being typed, '
+    'and keeps cents',
+    (tester) async {
+      await _pump(
+        tester,
+        const WalletAutoWithdrawal(
+          isEnabled: true,
+          minThresholdUsd: 5,
+          availableAddresses: [_addressA],
+          thresholdUsd: 99.5,
+          network: .eth,
+          token: .usdt,
+          toAddress: '0xaaa1',
+        ),
+      );
+
+      // Seeded with cents preserved — not rounded to '100' or '99'.
+      expect(find.text('99.50'), findsOneWidget);
+      expect(find.textContaining('above \$99.50'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), '250');
+      await tester.pump();
+
+      // Typed but never submitted: the description must not have moved.
+      expect(find.textContaining('above \$99.50'), findsOneWidget);
+      expect(find.textContaining('above \$250'), findsNothing);
     },
   );
 }

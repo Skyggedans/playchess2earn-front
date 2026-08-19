@@ -15,7 +15,10 @@ const _withHistory = WalletAutoWithdrawal(
   availableAddresses: [
     WalletPayoutAddress(network: .eth, token: .usdt, address: '0xa'),
   ],
-  thresholdUsd: 100,
+  // Deliberately not 100: the deleted stub hardcoded '100' as its threshold
+  // text, so a fixture of 100 would pass whether the section reads the
+  // provider or is still that stub.
+  thresholdUsd: 123.4,
   network: .eth,
   token: .usdt,
   toAddress: '0xa',
@@ -61,7 +64,7 @@ void main() {
     // It used to be useState: whatever you set was forgotten on rebuild.
     await _pump(tester, _withHistory);
 
-    expect(find.text('100'), findsOneWidget);
+    expect(find.text('123.40'), findsOneWidget);
     expect(find.textContaining('0xa'), findsWidgets);
   });
 
@@ -83,6 +86,9 @@ void main() {
     await _pump(tester, _withHistory);
 
     expect(find.textContaining('request'), findsWidgets);
-    expect(find.textContaining('automatically sent'), findsNothing);
+    expect(find.textContaining('reviewed before'), findsWidgets);
+    // The deleted stub's literal wording — the one substring that would
+    // actually reappear if someone reverted this copy.
+    expect(find.textContaining('Automatically withdraw'), findsNothing);
   });
 }

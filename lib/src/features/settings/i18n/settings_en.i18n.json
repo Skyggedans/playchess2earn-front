@@ -101,6 +101,7 @@
     "autoWithdraw": "Auto-withdraw",
     "autoWithdrawDesc": "Files a withdrawal request whenever your balance rises above ${threshold}. Requests are reviewed before they are sent.",
     "autoWithdrawNeedsHistory": "Available after your first completed withdrawal — auto-withdraw can only pay out to an address you have already used.",
+    "autoWithdrawDestinationUnavailable": "Its saved destination isn't accepted right now — you can still turn auto-withdraw off here, or make a new withdrawal on an accepted network to update it.",
     "destination": "Destination",
     "threshold": "Threshold (USD)",
     "thresholdMin": "Minimum threshold is ${amount}.",

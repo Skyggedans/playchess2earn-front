@@ -80,6 +80,11 @@ class PaymentsSection extends ConsumerWidget {
 /// user at, never a free-form field: with no 2FA on the account, a typed payout
 /// address would let a stolen session redirect the balance. With no such address
 /// yet, the switch cannot be turned on at all.
+///
+/// All three controls commit optimistically and roll back on a failed save —
+/// the toggle most of all, since a switch that shows OFF while the server still
+/// holds the instruction means the scheduler keeps paying out with nothing on
+/// screen to say so.
 class _AutoWithdraw extends HookConsumerWidget {
   const _AutoWithdraw({required this._config});
 
@@ -90,47 +95,145 @@ class _AutoWithdraw extends HookConsumerWidget {
     final t = context.t.settings.payments;
 
     final addresses = _config.availableAddresses;
-    final hasDestination = addresses.isNotEmpty;
+    final hasAddresses = addresses.isNotEmpty;
+
+    // A stored destination can outlive its own network being offered (the
+    // network was turned off in config): the player still has a live
+    // instruction, just nothing left to pick from. That is a different state
+    // from never having withdrawn at all, and it must never block turning off.
+    final hasStoredDestination = _config.toAddress != null;
 
     final isOn = useState(_config.isEnabled);
-    final destination = useState(
-      _config.toAddress ?? (hasDestination ? addresses.first.address : null),
+    final destinationIndex = useState(
+      _initialDestinationIndex(addresses, _config),
+    );
+
+    // What the server last accepted — the description reads this, never the
+    // live field text, so a keystroke can't narrate a change that was never
+    // sent. Only a successful submit moves it.
+    final storedThreshold = useState(
+      _config.thresholdUsd ?? _config.minThresholdUsd,
     );
 
     final thresholdController = useTextEditingController(
-      text: (_config.thresholdUsd ?? _config.minThresholdUsd).toStringAsFixed(
-        0,
-      ),
+      text: _usd(storedThreshold.value),
     );
 
     final error = useState<String?>(null);
 
     useListenable(thresholdController);
 
-    final threshold = double.tryParse(thresholdController.text.trim()) ?? 0;
-    final isBelowMinimum = threshold < _config.minThresholdUsd;
+    final isThresholdInvalid =
+        _validThreshold(thresholdController.text, _config.minThresholdUsd) ==
+        null;
 
-    Future<void> save() async {
-      final address = destination.value;
+    final canToggle = hasAddresses || isOn.value;
 
-      if (address == null) return;
+    // Sends the whole instruction; each caller owns its own optimistic update
+    // and rolls it back on failure. Never called with a destination the caller
+    // hasn't resolved — [picked] is null only for a disable with no address
+    // left in the picker, in which case the address already on file is
+    // resent (the server skips destination checks once `enabled` is false).
+    Future<bool> commit({
+      required bool isEnabled,
+      required double thresholdUsd,
+      required WalletPayoutAddress? picked,
+    }) async {
+      final storedNetwork = _config.network;
+      final storedToken = _config.token;
+      final storedAddress = _config.toAddress;
 
-      final picked = addresses.firstWhere((a) => a.address == address);
+      final address =
+          picked ??
+          (storedNetwork != null && storedToken != null && storedAddress != null
+              ? WalletPayoutAddress(
+                  network: storedNetwork,
+                  token: storedToken,
+                  address: storedAddress,
+                )
+              : null);
+
+      if (address == null) {
+        error.value = t.autoWithdrawSaveFailed;
+
+        return false;
+      }
 
       try {
         await ref
             .read(walletActionsProvider.notifier)
             .saveAutoWithdrawal(
-              isEnabled: isOn.value,
-              thresholdUsd: threshold,
-              network: picked.network,
-              token: picked.token,
-              toAddress: picked.address,
+              isEnabled: isEnabled,
+              thresholdUsd: thresholdUsd,
+              network: address.network,
+              token: address.token,
+              toAddress: address.address,
             );
 
         error.value = null;
+
+        return true;
       } catch (_) {
         error.value = t.autoWithdrawSaveFailed;
+
+        return false;
+      }
+    }
+
+    Future<void> toggle(bool value) async {
+      final previous = isOn.value;
+
+      isOn.value = value;
+
+      final picked = hasAddresses ? addresses[destinationIndex.value!] : null;
+
+      final isSaved = await commit(
+        isEnabled: value,
+        thresholdUsd: storedThreshold.value,
+        picked: picked,
+      );
+
+      if (!isSaved) {
+        isOn.value = previous;
+      }
+    }
+
+    Future<void> selectDestination(int index) async {
+      final previous = destinationIndex.value;
+
+      destinationIndex.value = index;
+
+      final isSaved = await commit(
+        isEnabled: isOn.value,
+        thresholdUsd: storedThreshold.value,
+        picked: addresses[index],
+      );
+
+      if (!isSaved) {
+        destinationIndex.value = previous;
+      }
+    }
+
+    Future<void> submitThreshold(String text) async {
+      final parsed = _validThreshold(text, _config.minThresholdUsd);
+
+      // Refused locally, never sent: the persistent hint below the field
+      // already says why (it just turned red), and the typed text is left in
+      // place so fixing a typo doesn't mean retyping the whole value.
+      if (parsed == null) return;
+
+      final picked = hasAddresses ? addresses[destinationIndex.value!] : null;
+
+      final isSaved = await commit(
+        isEnabled: isOn.value,
+        thresholdUsd: parsed,
+        picked: picked,
+      );
+
+      if (isSaved) {
+        storedThreshold.value = parsed;
+      } else {
+        thresholdController.text = _usd(storedThreshold.value);
       }
     }
 
@@ -139,51 +242,48 @@ class _AutoWithdraw extends HookConsumerWidget {
       children: [
         SettingsRow(
           label: t.autoWithdraw,
-          description: t.autoWithdrawDesc(threshold: thresholdController.text),
-          hasDivider: isOn.value && hasDestination,
+          description: t.autoWithdrawDesc(
+            threshold: _usd(storedThreshold.value),
+          ),
+          hasDivider: isOn.value && hasAddresses,
           control: SettingsToggle(
-            isOn: isOn.value && hasDestination,
-            onChanged: hasDestination
-                ? (v) {
-                    isOn.value = v;
-                    save();
-                  }
-                : null,
+            isOn: isOn.value,
+            onChanged: canToggle ? (v) => toggle(v) : null,
           ),
         ),
-        if (!hasDestination)
+        if (!hasAddresses)
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 10),
-            child: PfMuted(t.autoWithdrawNeedsHistory),
+            child: PfMuted(
+              hasStoredDestination
+                  ? t.autoWithdrawDestinationUnavailable
+                  : t.autoWithdrawNeedsHistory,
+            ),
           ),
-        if (isOn.value && hasDestination) ...[
+        if (isOn.value && hasAddresses) ...[
           const SizedBox(height: 12),
           SettingsFieldLabel(text: t.destination),
           SettingsSelect(
             options: [
-              for (final a in addresses) (a.address, _addressLabel(context, a)),
+              for (final (i, a) in addresses.indexed)
+                (i, _addressLabel(context, a)),
             ],
-            selected: destination.value!,
-            onSelect: (v) {
-              destination.value = v;
-              save();
-            },
+            selected: destinationIndex.value,
+            onSelect: (v) => selectDestination(v),
           ),
           const SizedBox(height: 12),
           SettingsFieldLabel(text: t.threshold),
           SettingsTextField(
             controller: thresholdController,
             keyboardType: TextInputType.number,
-            onSubmitted: (_) => save(),
+            onSubmitted: (v) => submitThreshold(v),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              t.thresholdMin(
-                amount: _config.minThresholdUsd.toStringAsFixed(2),
-              ),
+              t.thresholdMin(amount: _usd(_config.minThresholdUsd)),
               style: AppText.caption.copyWith(
-                color: isBelowMinimum ? Palette.red : Palette.inkFaint,
+                color: isThresholdInvalid ? Palette.red : Palette.inkFaint,
               ),
             ),
           ),
@@ -199,6 +299,47 @@ class _AutoWithdraw extends HookConsumerWidget {
       ],
     );
   }
+}
+
+/// Always two decimals — the seed text, the description and the minimum
+/// notice all agree, so a fractional stored threshold neither displays
+/// rounded nor gets written back rounded on the next save.
+String _usd(double amount) => amount.toStringAsFixed(2);
+
+/// Null for anything the server would refuse: unparseable, empty, or below
+/// [minimum]. The caller must not send a value this returns null for.
+double? _validThreshold(String text, double minimum) {
+  final parsed = double.tryParse(text.trim());
+
+  if (parsed == null || parsed < minimum) return null;
+
+  return parsed;
+}
+
+/// Which entry in [addresses] the server's stored destination is, matched on
+/// the full (network, token, address) triple — never on the address alone,
+/// since the same wallet can be whitelisted under two tokens and would
+/// otherwise collapse into one indistinguishable choice. Falls back to the
+/// first entry when the stored destination isn't offered any more but
+/// something else is, and to no selection when nothing is offered.
+int? _initialDestinationIndex(
+  List<WalletPayoutAddress> addresses,
+  WalletAutoWithdrawal config,
+) {
+  if (addresses.isEmpty) return null;
+
+  final storedAddress = config.toAddress;
+
+  if (storedAddress == null) return 0;
+
+  final index = addresses.indexWhere(
+    (a) =>
+        a.network == config.network &&
+        a.token == config.token &&
+        a.address == storedAddress,
+  );
+
+  return index >= 0 ? index : 0;
 }
 
 String _addressLabel(BuildContext context, WalletPayoutAddress address) {
