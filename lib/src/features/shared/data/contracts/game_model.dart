@@ -59,6 +59,7 @@ abstract class GameModel with _$GameModel {
     UserModel? blackPlayer,
     bool? whitePlayerOnline,
     bool? blackPlayerOnline,
+    bool? creatorOnline,
     String? nicknameToChallenge,
     GameModelStatus? status,
     int? position,
@@ -89,14 +90,15 @@ abstract class StompGameModel with _$StompGameModel {
     @JsonKey(name: 'mi') double? ratingRangeMin,
     @JsonKey(name: 'ma') double? ratingRangeMax,
     @JsonKey(name: 'cn') String? creatorNickname,
-    @JsonKey(name: 'ac') String? acceptedNickname,
+    @JsonKey(name: 'an') String? acceptedNickname,
     @JsonKey(name: 'wp') StompUserModel? whitePlayer,
     @JsonKey(name: 'bp') StompUserModel? blackPlayer,
     @JsonKey(name: 'wo') bool? whitePlayerOnline,
     @JsonKey(name: 'bo') bool? blackPlayerOnline,
+    @JsonKey(name: 'co') bool? creatorOnline,
     @JsonKey(name: 'nc') String? nicknameToChallenge,
     @JsonKey(name: 'st') GameModelStatus? status,
-    int? position,
+    @JsonKey(name: 'p') int? position,
   }) = _StompGameModel;
 
   factory StompGameModel.fromJson(Map<String, dynamic> json) =>

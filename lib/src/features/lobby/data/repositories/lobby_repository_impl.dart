@@ -2,6 +2,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/integration/game_adapter.dart';
 import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_datasource.dart';
 import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
+import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
@@ -69,6 +70,15 @@ class LobbyRepositoryImpl implements LobbyRepository {
     );
 
     return lobbyResponseToLobby(response);
+  }
+
+  @override
+  Future<Game> setCommission(String id, double commission) async {
+    final response = await _remoteDataSource.setCommission(
+      request: SetCommissionRequest(id: id, commission: commission),
+    );
+
+    return decodeRestGame(response);
   }
 
   @override

@@ -6,17 +6,12 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cel
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 /// `@media (max-width:860px)` reflow — rank | player | action on top, a packed
-/// meta row (mode · awaiting · stake) below. Fair-play & video are dropped.
+/// meta row (mode · awaiting · stake) below. Video is dropped; reputation rides
+/// along with the nickname instead of taking a column of its own.
 class LobbyGameCard extends StatelessWidget {
-  const LobbyGameCard({
-    super.key,
-    required this._game,
-    required this._rank,
-    required this._onJoin,
-  });
+  const LobbyGameCard({super.key, required this._game, required this._onJoin});
 
   final LobbyRow _game;
-  final int _rank;
   final ValueChanged<String> _onJoin;
 
   @override
@@ -40,14 +35,18 @@ class LobbyGameCard extends StatelessWidget {
               SizedBox(
                 width: 24,
                 child: Text(
-                  '$_rank',
+                  '${_game.position}',
                   style: AppText.display.copyWith(
                     fontSize: 16,
                     color: _game.mine ? Palette.yellow : Palette.inkDim,
                   ),
                 ),
               ),
-              PlayerAvatar(name: _game.name, online: _game.online, size: 30),
+              PlayerAvatar(
+                name: _game.name,
+                isOnline: _game.isOnline,
+                size: 30,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Row(
@@ -64,6 +63,8 @@ class LobbyGameCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Pill(child: Text('${_game.rating}')),
+                    const SizedBox(width: 6),
+                    ReputationPill(reputation: _game.reputation, isDense: true),
                   ],
                 ),
               ),

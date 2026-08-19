@@ -3,79 +3,64 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/models/boost_quote.dart';
 
-typedef _Tier = ({
-  String key,
-  int cost,
-  int targetIdx,
-  int pos,
-  String speed,
-  bool rec,
-  bool star,
-});
-
-String _tierName(BuildContext context, String key) => switch (key) {
-  'front' => context.t.lobby.boost.tierFrontName,
-  'spot' => context.t.lobby.boost.tierSpotName,
-  _ => context.t.lobby.boost.tierSurfaceName,
+String _tierName(BuildContext context, BoostTier tier) => switch (tier) {
+  .front => context.t.lobby.boost.tierFrontName,
+  .spotlight => context.t.lobby.boost.tierSpotName,
+  .surface => context.t.lobby.boost.tierSurfaceName,
 };
 
-String _tierBenefit(BuildContext context, String key) => switch (key) {
-  'front' => context.t.lobby.boost.tierFrontBenefit,
-  'spot' => context.t.lobby.boost.tierSpotBenefit,
-  _ => context.t.lobby.boost.tierSurfaceBenefit,
-};
+String _tierBenefit(BuildContext context, BoostQuote quote) =>
+    switch (quote.tier) {
+      .front => context.t.lobby.boost.tierFrontBenefit,
+      .spotlight => context.t.lobby.boost.tierSpotBenefit(
+        headroom: quote.headroom.toStringAsFixed(0),
+      ),
+      .surface => context.t.lobby.boost.tierSurfaceBenefit,
+    };
 
-const _tiers = <_Tier>[
-  (
-    key: 'surface',
-    cost: 5,
-    targetIdx: 2,
-    pos: 3,
-    speed: '~2× faster',
-    rec: false,
-    star: false,
-  ),
-  (
-    key: 'front',
-    cost: 10,
-    targetIdx: 0,
-    pos: 1,
-    speed: '~5× faster',
-    rec: true,
-    star: false,
-  ),
-  (
-    key: 'spot',
-    cost: 20,
-    targetIdx: 0,
-    pos: 1,
-    speed: '~5× faster + holds',
-    rec: false,
-    star: true,
-  ),
-];
-
-/// `.boost-inner` — the inline boost auction that expands under your row.
+/// `.boost-inner` — the inline priority auction that expands under your row.
+///
+/// Every price in here is derived from the real commissions of the games it
+/// would overtake ([boostQuotes]), so "boost to #1" costs what it actually
+/// takes to outbid #1. Tiers that cannot be priced honestly — the game is
+/// already that high, or the row holding the target place is not on this page —
+/// are not offered at all.
 class BoostPanel extends HookWidget {
   const BoostPanel({
     super.key,
-    required this._rank,
+    required this._quotes,
+    required this._position,
     required this._balance,
     required this._onClose,
     required this._onConfirm,
+    required this._onAddFunds,
   });
 
-  final int _rank;
+  final List<BoostQuote> _quotes;
+  final int _position;
   final double _balance;
   final VoidCallback _onClose;
-  final ValueChanged<int> _onConfirm;
+  final ValueChanged<double> _onConfirm;
+  final VoidCallback _onAddFunds;
 
   @override
   Widget build(BuildContext context) {
-    final sel = useState('front');
-    final tier = _tiers.firstWhere((t) => t.key == sel.value);
-    final insufficient = tier.cost > _balance;
+    final offered = _quotes.where((quote) => quote.isAvailable).toList();
+    final selected = useState<BoostTier?>(null);
+
+    final quote = offered.isEmpty
+        ? null
+        : offered.firstWhere(
+            (candidate) => candidate.tier == selected.value,
+            orElse: () => offered.firstWhere(
+              (candidate) => candidate.tier == .front,
+              orElse: () => offered.first,
+            ),
+          );
+
+    final isInsufficient = quote != null && quote.cost > _balance;
 
     return Container(
       margin: const EdgeInsets.only(top: 4, bottom: 14),
@@ -109,52 +94,60 @@ class BoostPanel extends HookWidget {
             ],
           ),
           const SizedBox(height: 16),
-          for (final t in _tiers) ...[
-            _TierRow(
-              tier: t,
-              selected: sel.value == t.key,
-              fromRank: _rank,
-              onTap: () => sel.value = t.key,
-            ),
-            const SizedBox(height: 9),
-          ],
+          if (quote == null)
+            Text(context.t.lobby.boost.topAlready, style: AppText.caption)
+          else
+            for (final offer in offered) ...[
+              _TierRow(
+                quote: offer,
+                isSelected: offer.tier == quote.tier,
+                fromPosition: _position,
+                onTap: () => selected.value = offer.tier,
+              ),
+              const SizedBox(height: 9),
+            ],
           const SizedBox(height: 4),
           Wrap(
             alignment: WrapAlignment.end,
             spacing: 10,
             runSpacing: 10,
-            children: insufficient
-                ? [
-                    BlueButton(
-                      onPressed: () {},
-                      child: Text(context.t.lobby.balanceCard.addFunds),
-                    ),
-                  ]
-                : [
-                    GhostButton(
-                      onPressed: _onClose,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
+            children: [
+              GhostButton(
+                onPressed: _onClose,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                child: Text(
+                  quote == null
+                      ? context.t.common.close
+                      : context.t.common.cancel,
+                ),
+              ),
+              if (isInsufficient)
+                BlueButton(
+                  onPressed: _onAddFunds,
+                  child: Text(context.t.lobby.balanceCard.addFunds),
+                )
+              else if (quote != null)
+                GoldButton(
+                  onPressed: () => _onConfirm(quote.cost),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    mainAxisSize: .min,
+                    children: [
+                      Text(
+                        '${context.t.lobby.boost.to(pos: quote.targetPosition)} · ',
                       ),
-                      child: Text(context.t.common.cancel),
-                    ),
-                    GoldButton(
-                      onPressed: () => _onConfirm(tier.targetIdx),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        mainAxisSize: .min,
-                        children: [
-                          Text('${context.t.lobby.boost.to(pos: tier.pos)} · '),
-                          Coin(size: 13, color: Palette.onPrimary),
-                          Text(' ${tier.cost}'),
-                        ],
-                      ),
-                    ),
-                  ],
+                      Coin(size: 13, color: Palette.onPrimary),
+                      Text(' ${quote.cost.toStringAsFixed(0)}'),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -165,30 +158,31 @@ class BoostPanel extends HookWidget {
 /// A single selectable boost tier in [BoostPanel].
 class _TierRow extends StatelessWidget {
   const _TierRow({
-    required this._tier,
-    required this._selected,
-    required this._fromRank,
+    required this._quote,
+    required this._isSelected,
+    required this._fromPosition,
     required this._onTap,
   });
 
-  final _Tier _tier;
-  final bool _selected;
-  final int _fromRank;
+  final BoostQuote _quote;
+  final bool _isSelected;
+  final int _fromPosition;
   final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
-    final t = _tier;
+    final quote = _quote;
+    final isStarred = quote.tier == .spotlight;
 
     return GestureDetector(
       onTap: _onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
         decoration: BoxDecoration(
-          color: _selected ? Palette.yellowFill08 : Palette.navy2,
+          color: _isSelected ? Palette.yellowFill08 : Palette.navy2,
           borderRadius: AppRadii.brMd,
           border: Border.all(
-            color: _selected ? Palette.yellow : Palette.line,
+            color: _isSelected ? Palette.yellow : Palette.line,
             width: 1.5,
           ),
         ),
@@ -201,7 +195,7 @@ class _TierRow extends StatelessWidget {
                 crossAxisAlignment: .start,
                 children: [
                   Text(
-                    '${t.star ? '★' : ''}#${t.pos}',
+                    '${isStarred ? '★' : ''}#${quote.targetPosition}',
                     style: AppText.display.copyWith(
                       fontSize: 26,
                       height: 1,
@@ -209,12 +203,8 @@ class _TierRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'from #$_fromRank',
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: Palette.inkFaint,
-                    ),
+                    context.t.lobby.boost.fromPosition(pos: _fromPosition),
+                    style: AppText.badge.copyWith(color: Palette.inkFaint),
                   ),
                 ],
               ),
@@ -229,11 +219,11 @@ class _TierRow extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          _tierName(context, t.key),
+                          _tierName(context, quote.tier),
                           style: AppText.bodyStrong,
                         ),
                       ),
-                      if (t.rec) ...[
+                      if (quote.tier == .front) ...[
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -246,9 +236,7 @@ class _TierRow extends StatelessWidget {
                           ),
                           child: Text(
                             context.t.lobby.boost.recommended,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
+                            style: AppText.badge.copyWith(
                               color: Palette.onPrimary,
                             ),
                           ),
@@ -258,28 +246,8 @@ class _TierRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    _tierBenefit(context, t.key),
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      height: 1.4,
-                      color: Palette.inkDim,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    mainAxisSize: .min,
-                    children: [
-                      Icon(Icons.schedule, size: 11, color: Palette.green),
-                      const SizedBox(width: 5),
-                      Text(
-                        context.t.lobby.boost.matches(speed: t.speed),
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: Palette.green,
-                        ),
-                      ),
-                    ],
+                    _tierBenefit(context, quote),
+                    style: AppText.caption.copyWith(height: 1.4),
                   ),
                 ],
               ),
@@ -290,18 +258,13 @@ class _TierRow extends StatelessWidget {
               crossAxisAlignment: .end,
               children: [
                 CoinAmount(
-                  amount: '${t.cost}',
+                  amount: quote.cost.toStringAsFixed(0),
                   size: 14,
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: AppText.bodyStrong.copyWith(fontSize: 19),
                 ),
                 Text(
                   context.t.lobby.boost.oneOff.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
+                  style: AppText.badge.copyWith(
                     letterSpacing: .3,
                     color: Palette.inkFaint,
                   ),

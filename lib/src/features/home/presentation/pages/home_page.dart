@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pc2e_responsive/adaptive.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/home/application/home_marketing_provider.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
@@ -20,6 +21,8 @@ class HomePage extends ConsumerWidget {
 
     final balance =
         ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
+
+    final isMarketingExpanded = ref.watch(marketingSectionsExpandedProvider);
 
     void addFunds() => const WalletDepositRoute().push<void>(context);
 
@@ -48,21 +51,29 @@ class HomePage extends ConsumerWidget {
                   child: Adaptive(
                     compact: (_) => _HomeContent(
                       nickname: nickname,
-                      stacked: true,
+                      isStacked: true,
                       balance: balance,
                       onAddFunds: addFunds,
+                      isMarketingExpanded: isMarketingExpanded,
+                      onToggleMarketing: ref
+                          .read(marketingSectionsExpandedProvider.notifier)
+                          .toggle,
                     ),
                     expanded: (_) => _HomeContent(
                       nickname: nickname,
-                      stacked: false,
+                      isStacked: false,
                       balance: balance,
                       onAddFunds: addFunds,
+                      isMarketingExpanded: isMarketingExpanded,
+                      onToggleMarketing: ref
+                          .read(marketingSectionsExpandedProvider.notifier)
+                          .toggle,
                     ),
                   ),
                 ),
               ),
             ),
-            const MissionBlock(),
+            if (isMarketingExpanded) const MissionBlock(),
             const FooterBlock(),
           ],
         ),
@@ -72,35 +83,47 @@ class HomePage extends ConsumerWidget {
 }
 
 /// The centered content column: hero, the form/lobby grid, then the why-play,
-/// live and stats blocks. [_stacked] collapses the hero and grid into a single
+/// live and stats blocks. [_isStacked] collapses the hero and grid into a single
 /// column on narrow windows.
+///
+/// [_isMarketingExpanded] folds away the pitch — why-play and stats here, the
+/// mission band on the page itself. The live block and the footer are never
+/// hidden: one is live content, the other is navigation.
 class _HomeContent extends StatelessWidget {
   const _HomeContent({
     required this._nickname,
-    required this._stacked,
+    required this._isStacked,
     required this._balance,
     required this._onAddFunds,
+    required this._isMarketingExpanded,
+    required this._onToggleMarketing,
   });
 
   final String? _nickname;
-  final bool _stacked;
+  final bool _isStacked;
   final double _balance;
   final VoidCallback _onAddFunds;
+  final bool _isMarketingExpanded;
+  final VoidCallback _onToggleMarketing;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        HeroBlock(nickname: _nickname, stacked: _stacked),
+        HeroBlock(nickname: _nickname, stacked: _isStacked),
         LobbyBlock(
           balance: _balance,
-          stacked: _stacked,
+          stacked: _isStacked,
           onAddFunds: _onAddFunds,
         ),
-        const WhyPlayBlock(),
+        MarketingToggle(
+          isExpanded: _isMarketingExpanded,
+          onToggle: _onToggleMarketing,
+        ),
+        if (_isMarketingExpanded) const WhyPlayBlock(),
         const LiveBlock(),
-        const StatsBlock(),
+        if (_isMarketingExpanded) const StatsBlock(),
       ],
     );
   }

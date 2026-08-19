@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 const _modeDot = {
   GameVariant.classic: Palette.yellow,
@@ -21,12 +24,6 @@ Color _waitColor(int s) => s >= 1800
     ? Palette.yellow
     : Palette.green;
 
-({Color bg, Color fg}) _fairTone(int x) => x >= 8
-    ? (bg: Palette.greenFill16, fg: Palette.green)
-    : x >= 5
-    ? (bg: Palette.yellowFill16, fg: Palette.yellow)
-    : (bg: Palette.redFill16, fg: Palette.redSoft);
-
 String _fmtWait(int s) {
   if (s < 60) {
     return '${s}s';
@@ -39,64 +36,166 @@ String _fmtWait(int s) {
   return '${s ~/ 3600}h ${((s % 3600) ~/ 60).toString().padLeft(2, '0')}m';
 }
 
-/// Fair-play score pill (`x/10`) with an optional flag count badge.
-class FairPill extends StatelessWidget {
-  const FairPill({super.key, required this._fair, this._flags = 0});
+/// The creator's public reputation, as a tappable pill that opens a card
+/// explaining the band.
+///
+/// This column used to show a fair-play score. There is no such number to show:
+/// the fair-play engine's output is deliberately never public, so what a lobby
+/// row can honestly carry is the 0–100 trust score every profile already shows.
+/// A null [_reputation] means the row arrived without one (realtime frames from
+/// an older backend) and renders as a muted dash rather than inventing a value.
+class ReputationPill extends HookWidget {
+  const ReputationPill({
+    super.key,
+    required this._reputation,
+    this._isDense = false,
+  });
 
-  final int _fair;
-  final int _flags;
+  final int? _reputation;
+  final bool _isDense;
 
   @override
   Widget build(BuildContext context) {
-    final tone = _fairTone(_fair);
+    // Hooks first, unconditionally: a row whose reputation arrives late flips
+    // this from null to a score, and an early return above them would change
+    // the hook count between builds.
+    final controller = useMemoized(OverlayPortalController.new);
+    final groupId = useMemoized(Object.new);
+    final score = _reputation;
 
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-          decoration: BoxDecoration(
-            color: tone.bg,
-            borderRadius: const BorderRadius.all(Radius.circular(999)),
-          ),
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              Icon(Icons.shield_outlined, size: 12, color: tone.fg),
-              const SizedBox(width: 6),
-              Text(
-                '$_fair/10',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: tone.fg,
-                ),
-              ),
-            ],
+    if (score == null) {
+      return _PillBody(score: null, color: Palette.inkFaint, isDense: _isDense);
+    }
+
+    final band = ReputationBand.of(score);
+
+    return RawFlexDropDown(
+      controller: controller,
+      targetAnchor: Alignment.bottomLeft,
+      offset: const Offset(0, 6),
+      buttonBuilder: (context, onTap) => TapRegion(
+        groupId: groupId,
+        child: GestureDetector(
+          onTap: onTap,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: _PillBody(
+              score: score,
+              color: band.color,
+              isDense: _isDense,
+            ),
           ),
         ),
-        if (_flags > 0) ...[
-          const SizedBox(width: 4),
-          Container(
-            constraints: const BoxConstraints(minWidth: 16),
-            height: 16,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: const BoxDecoration(
-              color: Color(0xFFFF5A3C),
-              borderRadius: BorderRadius.all(Radius.circular(999)),
-            ),
-            child: Text(
-              '$_flags',
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-              ),
+      ),
+      menuBuilder: (context, _) => TapRegion(
+        groupId: groupId,
+        onTapOutside: (_) => controller.hide(),
+        child: _ReputationCard(score: score, band: band),
+      ),
+    );
+  }
+}
+
+/// The pill itself, with no behaviour — shared by the tappable and the
+/// unknown-score renders.
+class _PillBody extends StatelessWidget {
+  const _PillBody({
+    required this.score,
+    required this.color,
+    required this.isDense,
+  });
+
+  final int? score;
+  final Color color;
+  final bool isDense;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: isDense ? 7 : 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .16),
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          Icon(Icons.shield_outlined, size: 12, color: color),
+          const SizedBox(width: 6),
+          Text(
+            score == null ? '—' : '$score',
+            style: AppText.captionStrong.copyWith(
+              fontWeight: FontWeight.w800,
+              color: color,
             ),
           ),
         ],
-      ],
+      ),
+    );
+  }
+}
+
+/// The popover: the score, its band, and what that band means for the account.
+class _ReputationCard extends StatelessWidget {
+  const _ReputationCard({required this.score, required this.band});
+
+  final int score;
+  final ReputationBand band;
+
+  @override
+  Widget build(BuildContext context) {
+    final rep = context.t.lobby.reputation;
+
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        width: 280,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Palette.navy2,
+          borderRadius: AppRadii.brMd,
+          border: Border.all(color: Palette.lineStrong),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x66000000),
+              blurRadius: 18,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: band.color, shape: .circle),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    rep.heading(score: score, band: band.label(context)),
+                    style: AppText.bodyStrong,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              band.perks(context),
+              style: AppText.caption.copyWith(height: 1.45),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              rep.footnote,
+              style: AppText.captionFaint.copyWith(height: 1.4),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -223,12 +322,12 @@ class PlayerAvatar extends StatelessWidget {
   const PlayerAvatar({
     super.key,
     required this._name,
-    required this._online,
+    required this._isOnline,
     this._size = 32,
   });
 
   final String _name;
-  final bool _online;
+  final bool _isOnline;
   final double _size;
 
   @override
@@ -261,7 +360,7 @@ class PlayerAvatar extends StatelessWidget {
               width: 11,
               height: 11,
               decoration: BoxDecoration(
-                color: _online ? Palette.green : Palette.inkFaint,
+                color: _isOnline ? Palette.green : Palette.inkFaint,
                 shape: BoxShape.circle,
                 border: Border.all(color: Palette.navy2, width: 2),
               ),

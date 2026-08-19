@@ -4,20 +4,24 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 /// The dense, wide-layout lobby table: a header row followed by one row per
-/// game. [boostPanel], when given, is inserted just under the viewer's own row.
+/// game. [boostPanel], when given, is inserted just under the viewer's own row;
+/// [onClearFilter] shapes the empty state (see [LobbyEmptyState]).
 class LobbyTable extends StatelessWidget {
   const LobbyTable({
     super.key,
     required this._rows,
     required this._onJoin,
+    required this._onClearFilter,
     this._boostPanel,
   });
 
   final List<LobbyRow> _rows;
   final ValueChanged<String> _onJoin;
+  final VoidCallback? _onClearFilter;
   final Widget? _boostPanel;
 
   @override
@@ -26,18 +30,19 @@ class LobbyTable extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         const _TableHeader(),
-        ..._rows.indexed.expand((entry) {
-          final (i, game) = entry;
-
-          return [
-            _TableRow(game: game, rank: i + 1, onJoin: _onJoin),
-            if (game.mine && _boostPanel != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _boostPanel,
-              ),
-          ];
-        }),
+        if (_rows.isEmpty)
+          LobbyEmptyState(onClearFilter: _onClearFilter)
+        else
+          ..._rows.expand(
+            (game) => [
+              _TableRow(game: game, onJoin: _onJoin),
+              if (game.mine && _boostPanel != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _boostPanel,
+                ),
+            ],
+          ),
       ],
     );
   }
@@ -59,7 +64,7 @@ class _TableHeader extends StatelessWidget {
         children: [
           const SizedBox(width: 28),
           _HeaderCell(label: l10n.lobby.board.colPlayer, flex: 30),
-          _HeaderCell(label: l10n.lobby.board.colFairPlay, flex: 16),
+          _HeaderCell(label: l10n.lobby.board.colReputation, flex: 16),
           _HeaderCell(label: l10n.lobby.board.colMode, flex: 22),
           _HeaderCell(label: l10n.lobby.board.colAwaiting, flex: 16),
           _HeaderCell(label: l10n.lobby.board.colStake, flex: 12),
@@ -103,14 +108,9 @@ class _HeaderCell extends StatelessWidget {
 }
 
 class _TableRow extends StatelessWidget {
-  const _TableRow({
-    required this._game,
-    required this._rank,
-    required this._onJoin,
-  });
+  const _TableRow({required this._game, required this._onJoin});
 
   final LobbyRow _game;
-  final int _rank;
   final ValueChanged<String> _onJoin;
 
   @override
@@ -136,7 +136,7 @@ class _TableRow extends StatelessWidget {
           SizedBox(
             width: 28,
             child: Text(
-              '$_rank',
+              '${_game.position}',
               style: AppText.display.copyWith(
                 fontSize: 17,
                 color: _game.mine ? Palette.yellow : Palette.inkDim,
@@ -149,7 +149,7 @@ class _TableRow extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: FairPill(fair: _game.fair, flags: _game.flags),
+              child: ReputationPill(reputation: _game.reputation),
             ),
           ),
           Expanded(
@@ -203,7 +203,7 @@ class _PlayerCell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        PlayerAvatar(name: _game.name, online: _game.online),
+        PlayerAvatar(name: _game.name, isOnline: _game.isOnline),
         const SizedBox(width: 8),
         Flexible(
           child: Column(
@@ -242,11 +242,11 @@ class _PlayerCell extends StatelessWidget {
                 ],
               ),
               Text(
-                _game.online
+                _game.isOnline
                     ? context.t.lobby.board.online
                     : context.t.lobby.board.offline,
                 style: AppText.statusLabel.copyWith(
-                  color: _game.online ? Palette.green : Palette.inkFaint,
+                  color: _game.isOnline ? Palette.green : Palette.inkFaint,
                 ),
               ),
             ],

@@ -4,12 +4,19 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 
 /// "Create a game" form (Play for Money). A thin orchestrator: it watches
 /// [newGameDraftProvider] and hands the current [Game] plus the notifier's
 /// `update` to each sub-section. Submission lives in [StartGameSection], which
 /// creates the game and navigates to it.
+///
+/// Collapsing hides the settings, never the action: the summary line and the
+/// start button stay, so a viewer who only wants the lobby can fold the form
+/// away without losing the ability to post the game they already configured.
 class CreateGameForm extends ConsumerWidget {
   const CreateGameForm({
     super.key,
@@ -24,6 +31,7 @@ class CreateGameForm extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final game = ref.watch(newGameDraftProvider);
     final draft = ref.read(newGameDraftProvider.notifier);
+    final isExpanded = ref.watch(createGameFormExpandedProvider);
 
     return SurfaceCard(
       clip: true,
@@ -32,7 +40,10 @@ class CreateGameForm extends ConsumerWidget {
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
-          const _Head(),
+          _Head(
+            isExpanded: isExpanded,
+            onToggle: ref.read(createGameFormExpandedProvider.notifier).toggle,
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
             child: Column(
@@ -40,16 +51,22 @@ class CreateGameForm extends ConsumerWidget {
               mainAxisSize: .min,
               spacing: 16,
               children: [
-                BalanceAndStakeSection(
-                  game: game,
-                  onGameUpdated: draft.update,
-                  balance: _balance,
-                  onAddFunds: _onAddFunds,
-                ),
-                ModeAndSideSection(game: game, onGameUpdated: draft.update),
-                TimeControlSection(game: game, onGameUpdated: draft.update),
-                FairPlaySection(game: game, onGameUpdated: draft.update),
-                OpponentRatingSection(game: game, onGameUpdated: draft.update),
+                if (isExpanded) ...[
+                  BalanceAndStakeSection(
+                    game: game,
+                    onGameUpdated: draft.update,
+                    balance: _balance,
+                    onAddFunds: _onAddFunds,
+                  ),
+                  ModeAndSideSection(game: game, onGameUpdated: draft.update),
+                  TimeControlSection(game: game, onGameUpdated: draft.update),
+                  FairPlaySection(game: game, onGameUpdated: draft.update),
+                  OpponentRatingSection(
+                    game: game,
+                    onGameUpdated: draft.update,
+                  ),
+                ] else
+                  _DraftSummary(game: game),
                 StartGameSection(
                   game: game,
                   balance: _balance,
@@ -64,32 +81,91 @@ class CreateGameForm extends ConsumerWidget {
   }
 }
 
-class _Head extends StatelessWidget {
-  const _Head();
+/// One line standing in for the folded-away settings.
+class _DraftSummary extends StatelessWidget {
+  const _DraftSummary({required this.game});
+
+  final Game game;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Palette.line)),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      decoration: BoxDecoration(
+        color: Palette.navy3,
+        borderRadius: AppRadii.brMd,
+        border: Border.all(color: Palette.line),
       ),
       child: Row(
         children: [
-          Text(
-            context.t.home.cg.title,
-            style: AppText.display.copyWith(fontSize: 19),
-          ),
-          const SizedBox(width: 12),
+          Coin(size: 12),
+          const SizedBox(width: 6),
           Expanded(
             child: Text(
-              context.t.home.cg.smartDefaults,
-              textAlign: TextAlign.right,
+              context.t.home.cg.summary(
+                stake: '${game.betAmount}',
+                mode: game.variant.label(context),
+                tc: game.timeControlLabel,
+              ),
               overflow: TextOverflow.ellipsis,
-              style: AppText.captionFaint,
+              style: AppText.captionStrong,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _Head extends StatelessWidget {
+  const _Head({required this.isExpanded, required this.onToggle});
+
+  final bool isExpanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onToggle,
+      behavior: .opaque,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: Palette.line)),
+          ),
+          child: Row(
+            children: [
+              Text(
+                context.t.home.cg.title,
+                style: AppText.display.copyWith(fontSize: 19),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  context.t.home.cg.smartDefaults,
+                  textAlign: TextAlign.right,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.captionFaint,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Tooltip(
+                message: isExpanded
+                    ? context.t.home.cg.collapse
+                    : context.t.home.cg.expand,
+                child: Icon(
+                  isExpanded
+                      ? Icons.keyboard_arrow_up_rounded
+                      : Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: Palette.inkDim,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

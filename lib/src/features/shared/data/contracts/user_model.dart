@@ -102,6 +102,7 @@ abstract class StompUserModel with _$StompUserModel {
     @JsonKey(name: 'en') bool? enabled,
     @JsonKey(name: 'a') String? avatarUrl,
     @JsonKey(name: 'ra') int? rating,
+    @JsonKey(name: 'rp') int? reputation,
     @JsonKey(name: 'ca') int? createdAt,
   }) = _StompUserModel;
 

@@ -47,6 +47,20 @@ class CreateGameController extends _$CreateGameController {
   }
 }
 
+/// Whether the create-game form shows all of its sections. Collapsed, the form
+/// keeps only its summary line and the start button. Kept alive so the choice
+/// survives leaving the home page and coming back; it is deliberately not
+/// persisted — a reload starts expanded again.
+@Riverpod(keepAlive: true)
+class CreateGameFormExpanded extends _$CreateGameFormExpanded {
+  @override
+  bool build() => true;
+
+  void toggle() {
+    state = !state;
+  }
+}
+
 /// The in-progress [Game] the create-game form edits before submission. Kept
 /// alive so the draft survives navigation and rebuilds.
 @Riverpod(keepAlive: true)

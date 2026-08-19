@@ -56,12 +56,14 @@ abstract class CreateGameRequest with _$CreateGameRequest {
   }) = _CreateGameRequest;
 }
 
+/// Body of `PUT /lobby/commission`. Mirrors the backend `LobbyCommissionDto`,
+/// which accepts exactly these two fields; [commission] is the amount ADDED to
+/// the game's existing commission, not the new total.
 @Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
 abstract class SetCommissionRequest with _$SetCommissionRequest {
   const factory SetCommissionRequest({
     required String id,
     required num commission,
-    String? nicknameToChallenge,
   }) = _SetCommissionRequest;
 
   const SetCommissionRequest._();

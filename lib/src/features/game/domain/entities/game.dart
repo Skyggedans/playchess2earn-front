@@ -30,6 +30,7 @@ abstract class Game with _$Game {
     User? blackPlayer,
     bool? whitePlayerOnline,
     bool? blackPlayerOnline,
+    bool? creatorOnline,
     Money? commission,
     String? nicknameToChallenge,
     int? position,

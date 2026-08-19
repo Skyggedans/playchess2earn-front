@@ -19,7 +19,7 @@ class LobbyBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final form = CreateGameForm(balance: _balance, onAddFunds: _onAddFunds);
-    final lobby = LobbyBoard(balance: _balance);
+    final lobby = LobbyBoard(balance: _balance, onAddFunds: _onAddFunds);
 
     if (_stacked) {
       return Column(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/settings/presentation/dialogs/close_account_dialog.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
@@ -23,7 +23,7 @@ class DangerSection extends StatelessWidget {
           label: t.withdrawFirst,
           description: t.withdrawFirstDesc,
           control: GhostButton(
-            onPressed: () => context.go('/add-funds'),
+            onPressed: () => const MyProfileTabRoute('balance').go(context),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: Text(t.goToBalance, style: AppText.captionStrong),
           ),

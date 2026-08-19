@@ -33,6 +33,10 @@ class LobbyRemoteDataSource {
     return _lobbyApi.createGame(request: request);
   }
 
+  Future<GameModel> setCommission({required SetCommissionRequest request}) {
+    return _lobbyApi.setGameCommission(request: request);
+  }
+
   Future<GameModel> getGameById({required String id}) {
     return _lobbyApi.getGameById(id: id, cancelToken: _cancelToken);
   }

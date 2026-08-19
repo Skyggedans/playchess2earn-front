@@ -25,4 +25,8 @@ abstract interface class LobbyRepository {
   });
 
   Future<Lobby> getMyGames({LobbyStatus? status});
+
+  /// Adds [commission] to the waiting game [id]'s priority bid, returning the
+  /// game with its recomputed `position`.
+  Future<Game> setCommission(String id, double commission);
 }

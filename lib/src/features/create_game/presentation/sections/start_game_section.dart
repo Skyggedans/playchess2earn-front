@@ -38,13 +38,24 @@ class StartGameSection extends HookConsumerWidget {
 
       creating.value = true;
 
+      // Resolved before navigating: the messenger belongs to the app shell and
+      // outlives this widget, whereas `context` stops being usable the moment
+      // the router swaps the page in.
+      final messenger = ScaffoldMessenger.of(context);
+
       try {
         final created = await ref
             .read(createGameControllerProvider.notifier)
             .create(_game);
 
         if (context.mounted) {
+          final confirmation = context.t.home.cg.created;
+
           context.go('/${created.id}');
+
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(confirmation)));
         }
       } catch (_) {
         if (context.mounted) {

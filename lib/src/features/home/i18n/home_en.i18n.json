@@ -97,12 +97,20 @@
     "needSuffix": "more",
     "start": "Start the battle & win",
     "creating": "Creating…",
+    "created": "Game created — waiting for an opponent",
     "createError": "Could not create the game",
+    "collapse": "Collapse the form",
+    "expand": "Expand the form",
+    "summary": "{stake} · {mode} · {tc}",
     "challengeTitle": "Challenge {nickname}",
     "challengeSend": "Send challenge",
     "challengeSending": "Sending…",
     "challengeSent": "Challenge sent to {nickname}",
     "challengeError": "Couldn't send the challenge — you may already have one pending to this player"
+  },
+  "marketing": {
+    "showMore": "More about PlayChess2Earn",
+    "showLess": "Hide the intro"
   },
   "speed": {
     "classical": "Classical"

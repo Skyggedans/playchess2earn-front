@@ -16,6 +16,7 @@ import 'package:playchess2earn/src/features/lobby/domain/usecases/create_lobby_g
 import 'package:playchess2earn/src/features/lobby/domain/usecases/get_incoming_challenges_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/get_lobby_games_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/merge_lobby_update_use_case.dart';
+import 'package:playchess2earn/src/features/lobby/domain/usecases/set_lobby_commission_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/watch_filtered_lobby_updates_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/watch_lobby_updates_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/integration/actions_adapter.dart';
@@ -96,6 +97,10 @@ GetIncomingChallengesUseCase getIncomingChallengesUseCase(Ref ref) =>
 @riverpod
 GetLobbyGamesUseCase getLobbyGamesUseCase(Ref ref) =>
     GetLobbyGamesUseCase(repository: ref.read(lobbyRepositoryProvider));
+
+@riverpod
+SetLobbyCommissionUseCase setLobbyCommissionUseCase(Ref ref) =>
+    SetLobbyCommissionUseCase(repository: ref.read(lobbyRepositoryProvider));
 
 @riverpod
 WatchLobbyUpdatesUseCase watchLobbyUpdatesUseCase(Ref ref) =>
@@ -182,6 +187,36 @@ class LobbyController extends _$LobbyController {
 
   Future<void> cancelGame(String id) async {
     await ref.read(cancelLobbyGameUseCaseProvider).call(id: id);
+  }
+
+  /// Raises the waiting game [id]'s priority bid by [amount] and refetches the
+  /// current page, returning the boosted game.
+  ///
+  /// The refetch is not belt-and-braces. The backend's commission endpoint
+  /// broadcasts only on the filtered topic, never on `/topic/lobby`, so no
+  /// realtime frame reaches [lobbyProvider]; and even if one did, the merge
+  /// appends to the end of the page and would not restore the
+  /// commission-descending order the boost just changed. Only a refetch shows
+  /// the game's new place.
+  Future<Game> boost(String id, double amount) async {
+    final previousState = await future;
+
+    final game = await ref
+        .read(setLobbyCommissionUseCaseProvider)
+        .call(id: id, amount: amount);
+
+    state = await AsyncValue.guard(
+      () => ref
+          .read(getLobbyGamesUseCaseProvider)
+          .call(
+            status: .waiting,
+            pageNumber: previousState.page.number,
+            pageSize: pageSize,
+            sorting: previousState.page.sorting,
+          ),
+    );
+
+    return game;
   }
 
   Future<void> firstPage() async {

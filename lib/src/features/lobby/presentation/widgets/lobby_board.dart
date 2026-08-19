@@ -9,9 +9,11 @@ import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/models/boost_quote.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_game_card.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -72,12 +74,17 @@ bool _matches(LobbyRow g, _Filter? filter) => switch (filter) {
 };
 
 /// The hero of the home page: the live games list (real lobby data) with a
-/// your-position strip, mode filters, pagination and Join. The Boost flow and
-/// fair-play / presence indicators stay UI-only until a backend exists.
+/// your-position strip, mode filters, pagination, Join and the priority-boost
+/// auction.
 class LobbyBoard extends HookConsumerWidget {
-  const LobbyBoard({super.key, required this._balance});
+  const LobbyBoard({
+    super.key,
+    required this._balance,
+    required this._onAddFunds,
+  });
 
   final double _balance;
+  final VoidCallback _onAddFunds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -103,13 +110,34 @@ class LobbyBoard extends HookConsumerWidget {
       }
     }
 
-    // Boost has no backend yet — acknowledge and close.
-    void confirmBoost(int targetIdx) {
+    Future<void> confirmBoost(String id, double amount) async {
       boostOpen.value = false;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.t.lobby.board.boostUnavailable)),
-      );
+      try {
+        final boosted = await ref
+            .read(lobbyControllerProvider.notifier)
+            .boost(id, amount);
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(
+                  context.t.lobby.board.boostApplied(
+                    pos: boosted.position ?? 1,
+                  ),
+                ),
+              ),
+            );
+        }
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.t.lobby.board.boostError)),
+          );
+        }
+      }
     }
 
     return Container(
@@ -127,26 +155,51 @@ class LobbyBoard extends HookConsumerWidget {
           final pageNumber = page.number;
           final totalPages = page.totalPages;
 
-          final rows = page.content
-              .map((game) => lobbyRowFrom(game, myNick, now))
-              .where((g) => _matches(g, filter.value))
+          // Priced against the whole page, never the filtered view: a boost
+          // moves the game within the real waiting list, not within the chips
+          // the viewer happens to have on.
+          final allRows = page.content.indexed
+              .map(
+                (entry) => lobbyRowFrom(
+                  entry.$2,
+                  myNick,
+                  now,
+                  fallbackPosition: page.number * pageSize + entry.$1 + 1,
+                ),
+              )
               .toList();
 
-          final myRank = rows.indexWhere((g) => g.mine) + 1;
+          final rows = allRows.where((g) => _matches(g, filter.value)).toList();
+
+          final mine = allRows.where((g) => g.mine);
           final controller = ref.read(lobbyControllerProvider.notifier);
+          final isFiltered = filter.value != null && allRows.isNotEmpty;
+          final clearFilter = isFiltered ? () => filter.value = null : null;
+
+          void toggleBoost() {
+            final isOpening = !boostOpen.value;
+
+            // The panel renders under your own row. If the active filter hides
+            // that row, opening boost would toggle a panel with nowhere to go,
+            // so the filter gives way to the action the viewer just took.
+            if (isOpening && !rows.any((row) => row.mine)) {
+              filter.value = null;
+            }
+
+            boostOpen.value = isOpening;
+          }
 
           return Column(
             crossAxisAlignment: .stretch,
             mainAxisSize: .min,
             children: [
               _Header(total: total),
-              if (myRank > 0)
+              if (mine.isNotEmpty)
                 _YourPositionStrip(
-                  row: rows[myRank - 1],
-                  rank: myRank,
+                  row: mine.first,
                   total: total,
-                  boostOpen: boostOpen.value,
-                  onToggleBoost: () => boostOpen.value = !boostOpen.value,
+                  isBoostOpen: boostOpen.value,
+                  onToggleBoost: toggleBoost,
                 ),
               _FilterRow(
                 selected: filter.value,
@@ -154,20 +207,29 @@ class LobbyBoard extends HookConsumerWidget {
               ),
               LayoutBuilder(
                 builder: (context, c) {
-                  final boost = boostOpen.value && myRank > 0
+                  final boost = boostOpen.value && mine.isNotEmpty
                       ? BoostPanel(
-                          rank: myRank,
+                          quotes: boostQuotes(rows: allRows, mine: mine.first),
+                          position: mine.first.position,
                           balance: _balance,
                           onClose: () => boostOpen.value = false,
-                          onConfirm: confirmBoost,
+                          onConfirm: (amount) =>
+                              confirmBoost(mine.first.id, amount),
+                          onAddFunds: _onAddFunds,
                         )
                       : null;
 
                   return c.maxWidth >= _tableMinWidth
-                      ? LobbyTable(rows: rows, onJoin: join, boostPanel: boost)
+                      ? LobbyTable(
+                          rows: rows,
+                          onJoin: join,
+                          onClearFilter: clearFilter,
+                          boostPanel: boost,
+                        )
                       : _LobbyCardList(
                           rows: rows,
                           onJoin: join,
+                          onClearFilter: clearFilter,
                           boostPanel: boost,
                         );
                 },
@@ -278,16 +340,14 @@ class _SortPill extends StatelessWidget {
 class _YourPositionStrip extends StatelessWidget {
   const _YourPositionStrip({
     required this._row,
-    required this._rank,
     required this._total,
-    required this._boostOpen,
+    required this._isBoostOpen,
     required this._onToggleBoost,
   });
 
   final LobbyRow _row;
-  final int _rank;
   final int _total;
-  final bool _boostOpen;
+  final bool _isBoostOpen;
   final VoidCallback _onToggleBoost;
 
   @override
@@ -300,14 +360,14 @@ class _YourPositionStrip extends StatelessWidget {
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: '#$_rank'),
+              TextSpan(text: '#${_row.position}'),
               TextSpan(text: ' / $_total', style: AppText.caption),
             ],
           ),
           style: AppText.display.copyWith(fontSize: 20, color: Palette.yellow),
         ),
         const SizedBox(width: 14),
-        _BoostButton(open: _boostOpen, onTap: _onToggleBoost),
+        _BoostButton(isOpen: _isBoostOpen, onTap: _onToggleBoost),
       ],
     );
 
@@ -400,9 +460,9 @@ class _YourGameInfo extends StatelessWidget {
 }
 
 class _BoostButton extends StatelessWidget {
-  const _BoostButton({required this._open, required this._onTap});
+  const _BoostButton({required this._isOpen, required this._onTap});
 
-  final bool _open;
+  final bool _isOpen;
   final VoidCallback _onTap;
 
   @override
@@ -412,21 +472,21 @@ class _BoostButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          gradient: _open ? null : primaryGradient,
-          color: _open ? Palette.navy4 : null,
+          gradient: _isOpen ? null : primaryGradient,
+          color: _isOpen ? Palette.navy4 : null,
           borderRadius: const BorderRadius.all(Radius.circular(11)),
           border: Border.all(
-            color: _open ? Palette.lineStrong : Colors.transparent,
+            color: _isOpen ? Palette.lineStrong : Colors.transparent,
           ),
         ),
         child: DefaultTextStyle.merge(
           style: AppText.captionStrong.copyWith(
-            color: _open ? Palette.yellow : Palette.onPrimary,
+            color: _isOpen ? Palette.yellow : Palette.onPrimary,
           ),
           child: IconTheme.merge(
             data: IconThemeData(
               size: 15,
-              color: _open ? Palette.yellow : Palette.onPrimary,
+              color: _isOpen ? Palette.yellow : Palette.onPrimary,
             ),
             child: Row(
               mainAxisSize: .min,
@@ -483,25 +543,19 @@ class _LobbyCardList extends StatelessWidget {
   const _LobbyCardList({
     required this._rows,
     required this._onJoin,
+    required this._onClearFilter,
     this._boostPanel,
   });
 
   final List<LobbyRow> _rows;
   final ValueChanged<String> _onJoin;
+  final VoidCallback? _onClearFilter;
   final Widget? _boostPanel;
 
   @override
   Widget build(BuildContext context) {
     if (_rows.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(32),
-        child: Center(
-          child: Text(
-            context.t.lobby.board.noMatch,
-            style: const TextStyle(color: Palette.inkDim),
-          ),
-        ),
-      );
+      return LobbyEmptyState(onClearFilter: _onClearFilter);
     }
 
     return Padding(
@@ -512,7 +566,7 @@ class _LobbyCardList extends StatelessWidget {
             .expand(
               (e) => [
                 if (e.$1 > 0) const SizedBox(height: 8),
-                LobbyGameCard(game: e.$2, rank: e.$1 + 1, onJoin: _onJoin),
+                LobbyGameCard(game: e.$2, onJoin: _onJoin),
                 if (e.$2.mine && _boostPanel != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
