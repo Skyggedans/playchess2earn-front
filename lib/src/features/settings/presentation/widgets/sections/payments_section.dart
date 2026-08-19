@@ -211,7 +211,19 @@ class _AutoWithdraw extends HookConsumerWidget {
       }
     }
 
+    // Off, there is no live instruction for a pick to update — the switch is
+    // the only thing a save would change, and toggle() already owns that.
+    // Staging the pick locally and letting toggle(true) carry it is what
+    // lets a player stuck off (their stored destination no longer
+    // whitelisted) choose a valid one and turn back on: turning on always
+    // sends [currentDestination], which reads this staged pick first.
     Future<void> selectDestination(WalletPayoutAddress picked) async {
+      if (!isOn.value) {
+        selectedDestination.value = picked;
+
+        return;
+      }
+
       final previous = selectedDestination.value;
 
       selectedDestination.value = picked;
@@ -249,6 +261,19 @@ class _AutoWithdraw extends HookConsumerWidget {
       }
     }
 
+    // The "nothing is being paid out" reassurance and the "turn it off here"
+    // pointer are both only true while the switch reads on — off, there is
+    // nothing running to reassure about and no live control that sentence
+    // could be pointing at. Shared by [emptyPickerMessage] (no addresses at
+    // all) and the in-picker notice below (addresses exist, but not the
+    // stored one) — both name the same fact, just with a different lead-in.
+    String destinationUnavailableMessage() {
+      if (!isOn.value) return t.autoWithdrawDestinationUnavailable;
+
+      return '${t.autoWithdrawDestinationUnavailable} '
+          '${t.autoWithdrawDestinationUnavailableWhileOn}';
+    }
+
     // Never having withdrawn, a live instruction whose destination the switch
     // can still stop, and the same instruction already off, are three
     // different truths — collapsing the last two loses either the "nothing is
@@ -257,12 +282,7 @@ class _AutoWithdraw extends HookConsumerWidget {
     String emptyPickerMessage() {
       if (!hasStoredDestination) return t.autoWithdrawNeedsHistory;
 
-      if (isOn.value) {
-        return '${t.autoWithdrawDestinationUnavailable} '
-            '${t.autoWithdrawDestinationUnavailableWhileOn}';
-      }
-
-      return t.autoWithdrawDestinationUnavailable;
+      return destinationUnavailableMessage();
     }
 
     // The addresses list can be non-empty and still miss the one destination
@@ -299,7 +319,7 @@ class _AutoWithdraw extends HookConsumerWidget {
           description: t.autoWithdrawDesc(
             threshold: _usd(storedThreshold.value),
           ),
-          hasDivider: isOn.value && hasAddresses,
+          hasDivider: hasAddresses,
           control: SettingsToggle(
             isOn: isOn.value,
             onChanged: canToggle ? (v) => toggle(v) : null,
@@ -310,16 +330,18 @@ class _AutoWithdraw extends HookConsumerWidget {
             padding: const EdgeInsets.only(top: 4, bottom: 10),
             child: PfMuted(emptyPickerMessage()),
           ),
-        if (isOn.value && hasAddresses) ...[
+        // Shown whether the switch is on or off, whenever there is at least
+        // one whitelisted address to choose from: off is exactly the state a
+        // player whose stored destination fell off the whitelist is stuck
+        // in, and picking a valid one here is the only way back to on — the
+        // picker cannot live inside the on-only block below.
+        if (hasAddresses) ...[
           const SizedBox(height: 12),
           SettingsFieldLabel(text: t.destination),
           if (isStoredDestinationMissing)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: PfMuted(
-                '${t.autoWithdrawDestinationUnavailable} '
-                '${t.autoWithdrawDestinationUnavailableWhileOn}',
-              ),
+              child: PfMuted(destinationUnavailableMessage()),
             ),
           SettingsSelect(
             options: [
@@ -331,6 +353,8 @@ class _AutoWithdraw extends HookConsumerWidget {
                 : null,
             onSelect: (v) => selectDestination(v),
           ),
+        ],
+        if (isOn.value && hasAddresses) ...[
           const SizedBox(height: 12),
           SettingsFieldLabel(text: t.threshold),
           SettingsTextField(

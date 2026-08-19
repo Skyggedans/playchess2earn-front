@@ -648,6 +648,83 @@ void main() {
     },
   );
 
+  testWidgets('picking a new destination while off, then turning on, sends the '
+      'picked address — not the stale one on file', (tester) async {
+    // The bug this closes: the picker used to render only while
+    // isOn.value was true, so a player stuck off because their stored
+    // destination fell off the whitelist had no way to choose a
+    // different one — toggle(true) kept resending the same address the
+    // server had already refused, with no path back on.
+    final repo = await _pump(
+      tester,
+      const WalletAutoWithdrawal(
+        isEnabled: false,
+        minThresholdUsd: 5,
+        availableAddresses: [_addressB],
+        thresholdUsd: 77,
+        network: .eth,
+        token: .usdt,
+        toAddress: '0xstale',
+      ),
+    );
+
+    await tester.tap(find.byType(SettingsSelect<WalletPayoutAddress>));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('0xbbb2'));
+    await tester.pumpAndSettle();
+
+    // Picking while off stages the choice locally — there is no live
+    // instruction yet for a save to update, so this alone sends nothing.
+    expect(repo.calls, isEmpty);
+
+    await tester.tap(find.byType(SettingsToggle).first);
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, hasLength(1));
+
+    final call = repo.calls.single;
+
+    expect(call.isEnabled, isTrue);
+    expect(call.network, WalletNetwork.trx);
+    expect(call.token, WalletToken.usdc);
+    expect(call.toAddress, '0xbbb2');
+  });
+
+  testWidgets(
+    'turning off still sends the stored destination unchanged, now that the '
+    'picker is visible while off too',
+    (tester) async {
+      // Broadening the picker's visibility to the off state must not touch
+      // what disable sends: it still has to be exactly the address on file,
+      // never something the picker's new off-state rendering resolved.
+      final repo = await _pump(
+        tester,
+        const WalletAutoWithdrawal(
+          isEnabled: true,
+          minThresholdUsd: 5,
+          availableAddresses: [_addressA, _addressB],
+          thresholdUsd: 77,
+          network: .eth,
+          token: .usdt,
+          toAddress: '0xaaa1',
+        ),
+      );
+
+      await tester.tap(find.byType(SettingsToggle).first);
+      await tester.pumpAndSettle();
+
+      expect(repo.calls, hasLength(1));
+
+      final call = repo.calls.single;
+
+      expect(call.isEnabled, isFalse);
+      expect(call.network, WalletNetwork.eth);
+      expect(call.token, WalletToken.usdt);
+      expect(call.toAddress, '0xaaa1');
+    },
+  );
+
   testWidgets('an invalid threshold is refused locally, never sent', (
     tester,
   ) async {
