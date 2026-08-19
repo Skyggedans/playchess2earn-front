@@ -100,6 +100,30 @@ const _sharedUsdc = WalletPayoutAddress(
   address: '0xshared',
 );
 
+// Both chains the fixtures below ever pick a destination on, each with its
+// own flat fee — `_AutoWithdraw` reads the fee for whichever network the
+// current destination sits on, never a single hardcoded figure.
+const _networks = [
+  WalletNetworkInfo(
+    network: .eth,
+    supportedTokens: [.usdt, .usdc],
+    confirmationsRequired: 3,
+    withdrawalFeeUsd: 1,
+    minWithdrawalUsd: 5,
+    dailyWithdrawalLimitUsd: 1000,
+    explorerTxUrl: '',
+  ),
+  WalletNetworkInfo(
+    network: .trx,
+    supportedTokens: [.usdt, .usdc],
+    confirmationsRequired: 1,
+    withdrawalFeeUsd: 0.5,
+    minWithdrawalUsd: 5,
+    dailyWithdrawalLimitUsd: 1000,
+    explorerTxUrl: '',
+  ),
+];
+
 Future<_RecordingAutoWithdrawalRepository> _pump(
   WidgetTester tester,
   WalletAutoWithdrawal config,
@@ -113,6 +137,7 @@ Future<_RecordingAutoWithdrawalRepository> _pump(
     ProviderScope(
       overrides: [
         walletAutoWithdrawalProvider.overrideWith((ref) async => config),
+        walletNetworksProvider.overrideWith((ref) async => _networks),
         saveWalletAutoWithdrawalUseCaseProvider.overrideWith(
           (ref) => SaveWalletAutoWithdrawalUseCase(repository: repo),
         ),
@@ -155,6 +180,7 @@ _pumpRefetchable(
   final container = ProviderContainer(
     overrides: [
       walletAutoWithdrawalProvider.overrideWith((ref) async => current()),
+      walletNetworksProvider.overrideWith((ref) async => _networks),
       saveWalletAutoWithdrawalUseCaseProvider.overrideWith(
         (ref) => SaveWalletAutoWithdrawalUseCase(repository: repo),
       ),
@@ -550,13 +576,18 @@ void main() {
   );
 
   testWidgets(
-    'a stored destination missing from the whitelist falls back instead of '
-    'crashing',
+    'a stored destination missing from the whitelist is sent unchanged on '
+    'disable, never silently swapped for another address',
     (tester) async {
       // The old code read `_config.toAddress` straight into local state and
       // resolved it with `addresses.firstWhere` outside any try — a stored
       // address absent from a *non-empty* whitelist threw, unhandled, and
-      // every interaction became a silent no-op.
+      // every interaction became a silent no-op. The fix that removed that
+      // crash went too far the other way: it fed the same fallback
+      // (`addresses.first`, here B) into every save, so a player who only
+      // meant to edit the threshold — or turn a live A-instruction off —
+      // silently redirected their payout to B, an address they never chose.
+      // A's the one on file; it must be the one sent, unconditionally.
       final repo = await _pump(
         tester,
         const WalletAutoWithdrawal(
@@ -577,9 +608,43 @@ void main() {
 
       final call = repo.calls.single;
 
-      expect(call.network, WalletNetwork.trx);
-      expect(call.token, WalletToken.usdc);
-      expect(call.toAddress, '0xbbb2');
+      expect(call.isEnabled, isFalse);
+      expect(call.network, WalletNetwork.eth);
+      expect(call.token, WalletToken.usdt);
+      expect(call.toAddress, '0xstale');
+    },
+  );
+
+  testWidgets(
+    'a stored destination missing from the whitelist is never shown as if a '
+    'different one were selected',
+    (tester) async {
+      // The visual half of the same bug: the picker's `selected` value came
+      // from the same substituted fallback as the save did, so the screen
+      // showed B highlighted as "the" destination while the server actually
+      // held A. Nothing on screen said A was the real one, or that B had
+      // never been chosen. The picker must show no selection here, and the
+      // saved (unselectable) address must still be named.
+      await _pump(
+        tester,
+        const WalletAutoWithdrawal(
+          isEnabled: true,
+          minThresholdUsd: 5,
+          availableAddresses: [_addressB],
+          thresholdUsd: 77,
+          network: .eth,
+          token: .usdt,
+          toAddress: '0xstale',
+        ),
+      );
+
+      final select = tester.widget<SettingsSelect<WalletPayoutAddress>>(
+        find.byType(SettingsSelect<WalletPayoutAddress>),
+      );
+
+      expect(select.selected, isNull);
+      expect(select.hintText, contains('0xstale'));
+      expect(find.textContaining("isn't accepted right now"), findsOneWidget);
     },
   );
 

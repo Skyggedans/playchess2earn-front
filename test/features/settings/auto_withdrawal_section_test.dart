@@ -30,6 +30,21 @@ const _noHistory = WalletAutoWithdrawal(
   availableAddresses: [],
 );
 
+// 2.35, deliberately not a round guess like $1 — this only matches the
+// section's fee line if the figure actually came from here rather than a
+// hardcoded literal.
+const _networks = [
+  WalletNetworkInfo(
+    network: .eth,
+    supportedTokens: [.usdt, .usdc],
+    confirmationsRequired: 3,
+    withdrawalFeeUsd: 2.35,
+    minWithdrawalUsd: 5,
+    dailyWithdrawalLimitUsd: 1000,
+    explorerTxUrl: '',
+  ),
+];
+
 Future<void> _pump(WidgetTester tester, WalletAutoWithdrawal config) async {
   await tester.binding.setSurfaceSize(const Size(900, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -38,6 +53,7 @@ Future<void> _pump(WidgetTester tester, WalletAutoWithdrawal config) async {
     ProviderScope(
       overrides: [
         walletAutoWithdrawalProvider.overrideWith((ref) async => config),
+        walletNetworksProvider.overrideWith((ref) async => _networks),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -91,4 +107,20 @@ void main() {
     // actually reappear if someone reverted this copy.
     expect(find.textContaining('Automatically withdraw'), findsNothing);
   });
+
+  testWidgets(
+    'the flat per-filing network fee is named, read from the destination '
+    "network's real fee rather than a guess",
+    (tester) async {
+      // A single toggle tap commits a standing instruction that can fire up
+      // to 24 times a day, and the section used to say nothing at all about
+      // what each filing costs. $2.35 only appears here if this actually
+      // came from walletNetworksProvider for the destination's own network
+      // (eth) — a hardcoded "$1" would fail this.
+      await _pump(tester, _withHistory);
+
+      expect(find.textContaining('\$2.35'), findsOneWidget);
+      expect(find.textContaining('network fee'), findsOneWidget);
+    },
+  );
 }

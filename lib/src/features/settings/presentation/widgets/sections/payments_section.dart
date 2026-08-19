@@ -105,14 +105,30 @@ class _AutoWithdraw extends HookConsumerWidget {
 
     final isOn = useState(_config.isEnabled);
 
-    // Held as the (network, token, address) the player picked, never as a
-    // position: the server's row order isn't guaranteed stable across a
-    // refetch, so an index cached here could point at a different entry, or
-    // past the end of a shortened list, by the time it's read again.
-    // [effectiveDestination] below re-resolves it against the *current*
-    // [addresses] on every build instead.
-    final selectedDestination = useState(_resolve(addresses, _stored(_config)));
+    // The (network, token, address) the player picked, held exactly as given
+    // — never pre-resolved against [addresses]. Resolving it here would
+    // silently swap a stored destination the whitelist no longer offers for
+    // whatever happens to sit first on the list, which is exactly how a
+    // threshold edit used to redirect a live instruction's payout to an
+    // address the player never chose. [effectiveDestination] below is the
+    // *resolved* view, used only where standing in for a genuinely absent
+    // selection is correct — never to paper over a real one gone missing.
+    //
+    // The server's row order also isn't guaranteed stable across a refetch,
+    // so [effectiveDestination] is recomputed fresh against the *current*
+    // [addresses] on every build rather than cached as a position.
+    final selectedDestination = useState<WalletPayoutAddress?>(
+      _stored(_config),
+    );
     final effectiveDestination = _resolve(addresses, selectedDestination.value);
+
+    // What a commit actually sends: the player's own destination whenever
+    // there is one — on file or freshly picked — even if the whitelist no
+    // longer carries it. Only falls through to [effectiveDestination] when
+    // nothing has ever been chosen at all, i.e. there is no destination to
+    // preserve.
+    final currentDestination =
+        selectedDestination.value ?? effectiveDestination;
 
     // What the server last accepted — the description reads this, never the
     // live field text, so a keystroke can't narrate a change that was never
@@ -137,30 +153,18 @@ class _AutoWithdraw extends HookConsumerWidget {
     final canToggle = hasAddresses || isOn.value;
 
     // Sends the whole instruction; each caller owns its own optimistic update
-    // and rolls it back on failure. Never called with a destination the caller
-    // hasn't resolved — [picked] is null only for a disable with no address
-    // left in the picker, in which case the address already on file is
-    // resent (the server skips destination checks once `enabled` is false).
+    // and rolls it back on failure. [destination] is resolved by the caller,
+    // never guessed here — every caller passes [currentDestination] except
+    // [selectDestination], which passes the address the player just tapped.
+    // Null only in the one state that has no destination to fall back on at
+    // all (never withdrawn, nothing picked yet), which no caller can reach
+    // with the switch on.
     Future<bool> commit({
       required bool isEnabled,
       required double thresholdUsd,
-      required WalletPayoutAddress? picked,
+      required WalletPayoutAddress? destination,
     }) async {
-      final storedNetwork = _config.network;
-      final storedToken = _config.token;
-      final storedAddress = _config.toAddress;
-
-      final address =
-          picked ??
-          (storedNetwork != null && storedToken != null && storedAddress != null
-              ? WalletPayoutAddress(
-                  network: storedNetwork,
-                  token: storedToken,
-                  address: storedAddress,
-                )
-              : null);
-
-      if (address == null) {
+      if (destination == null) {
         error.value = t.autoWithdrawSaveFailed;
 
         return false;
@@ -172,9 +176,9 @@ class _AutoWithdraw extends HookConsumerWidget {
             .saveAutoWithdrawal(
               isEnabled: isEnabled,
               thresholdUsd: thresholdUsd,
-              network: address.network,
-              token: address.token,
-              toAddress: address.address,
+              network: destination.network,
+              token: destination.token,
+              toAddress: destination.address,
             );
 
         error.value = null;
@@ -195,10 +199,14 @@ class _AutoWithdraw extends HookConsumerWidget {
       final isSaved = await commit(
         isEnabled: value,
         thresholdUsd: storedThreshold.value,
-        picked: effectiveDestination,
+        destination: currentDestination,
       );
 
-      if (!isSaved) {
+      // Only synced into local state on success: a rolled-back toggle must
+      // leave the destination exactly as it was too.
+      if (isSaved) {
+        selectedDestination.value = currentDestination;
+      } else {
         isOn.value = previous;
       }
     }
@@ -211,7 +219,7 @@ class _AutoWithdraw extends HookConsumerWidget {
       final isSaved = await commit(
         isEnabled: isOn.value,
         thresholdUsd: storedThreshold.value,
-        picked: picked,
+        destination: picked,
       );
 
       if (!isSaved) {
@@ -230,11 +238,12 @@ class _AutoWithdraw extends HookConsumerWidget {
       final isSaved = await commit(
         isEnabled: isOn.value,
         thresholdUsd: parsed,
-        picked: effectiveDestination,
+        destination: currentDestination,
       );
 
       if (isSaved) {
         storedThreshold.value = parsed;
+        selectedDestination.value = currentDestination;
       } else {
         thresholdController.text = _usd(storedThreshold.value);
       }
@@ -255,6 +264,32 @@ class _AutoWithdraw extends HookConsumerWidget {
 
       return t.autoWithdrawDestinationUnavailable;
     }
+
+    // The addresses list can be non-empty and still miss the one destination
+    // that actually matters: a stored (or just-picked) address the whitelist
+    // has since dropped. Showing it "selected" among options that aren't it
+    // would be the same silent-swap lie the picker exists to avoid — so the
+    // picker shows nothing chosen instead, with the real saved address named
+    // as the (unselectable) hint text, and a plain notice above it.
+    final isStoredDestinationMissing =
+        selectedDestination.value != null &&
+        !addresses.contains(selectedDestination.value);
+
+    final pickerSelection = isStoredDestinationMissing
+        ? null
+        : effectiveDestination;
+
+    // The flat per-filing network fee, read from the same catalogue the
+    // manual withdraw dialog quotes from rather than a hardcoded figure.
+    // Absent while loading or on error just omits the line instead of
+    // blocking the rest of the section on it.
+    final networksAsync = ref.watch(walletNetworksProvider);
+    final feeUsd = currentDestination == null
+        ? null
+        : networksAsync.asData?.value
+              .where((n) => n.network == currentDestination.network)
+              .map((n) => n.withdrawalFeeUsd)
+              .firstOrNull;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -278,11 +313,22 @@ class _AutoWithdraw extends HookConsumerWidget {
         if (isOn.value && hasAddresses) ...[
           const SizedBox(height: 12),
           SettingsFieldLabel(text: t.destination),
+          if (isStoredDestinationMissing)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: PfMuted(
+                '${t.autoWithdrawDestinationUnavailable} '
+                '${t.autoWithdrawDestinationUnavailableWhileOn}',
+              ),
+            ),
           SettingsSelect(
             options: [
               for (final a in addresses) (a, _addressLabel(context, a)),
             ],
-            selected: effectiveDestination,
+            selected: pickerSelection,
+            hintText: isStoredDestinationMissing
+                ? _addressLabel(context, selectedDestination.value!)
+                : null,
             onSelect: (v) => selectDestination(v),
           ),
           const SizedBox(height: 12),
@@ -305,6 +351,14 @@ class _AutoWithdraw extends HookConsumerWidget {
               ),
             ),
           ),
+          if (feeUsd != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                t.autoWithdrawFee(fee: _usd(feeUsd)),
+                style: AppText.caption.copyWith(color: Palette.inkFaint),
+              ),
+            ),
         ],
         if (error.value != null)
           Padding(

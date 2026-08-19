@@ -107,6 +107,7 @@
     "threshold": "Threshold (USD)",
     "thresholdMin": "Minimum threshold is ${amount}.",
     "thresholdInvalid": "Enter a valid threshold amount.",
+    "autoWithdrawFee": "A ${fee} network fee is taken out of every filing.",
     "autoWithdrawSaveFailed": "Couldn't save auto-withdraw",
     "limitsTitle": "Limits",
     "limitsHint": "responsible play",
