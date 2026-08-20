@@ -17,7 +17,11 @@ class AnalysisRemoteDataSource {
     );
   }
 
-  Future<GameNarrativeModel> getNarrative(String gameId, int round, String lang) {
+  Future<GameNarrativeModel> getNarrative(
+    String gameId,
+    int round,
+    String lang,
+  ) {
     return _api.getNarrative(
       gameId: gameId,
       round: round,

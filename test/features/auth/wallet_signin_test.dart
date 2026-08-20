@@ -70,7 +70,9 @@ Future<void> _pump(
   await tester.binding.setSurfaceSize(const Size(1000, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
-  final router = GoRouter(routes: [GoRoute(path: '/', builder: (_, _) => page)]);
+  final router = GoRouter(
+    routes: [GoRoute(path: '/', builder: (_, _) => page)],
+  );
 
   await tester.pumpWidget(
     ProviderScope(
@@ -136,25 +138,26 @@ void main() {
     expect(repository.signInCount, 0);
   });
 
-  testWidgets('a wallet that is present starts the flow and reports a refusal', (
-    tester,
-  ) async {
-    final repository = _FailingWalletSignInRepository(
-      const WalletProviderException('nope'),
-    );
+  testWidgets(
+    'a wallet that is present starts the flow and reports a refusal',
+    (tester) async {
+      final repository = _FailingWalletSignInRepository(
+        const WalletProviderException('nope'),
+      );
 
-    await _pump(tester, page: const SignInPage(), repository: repository);
+      await _pump(tester, page: const SignInPage(), repository: repository);
 
-    expect(find.text('No browser wallet detected'), findsNothing);
+      expect(find.text('No browser wallet detected'), findsNothing);
 
-    await _tapWallet(tester, 'Sign in with wallet');
+      await _tapWallet(tester, 'Sign in with wallet');
 
-    expect(repository.signInCount, 1);
-    expect(
-      find.text('Your wallet refused the request. Please try again.'),
-      findsOneWidget,
-    );
-  });
+      expect(repository.signInCount, 1);
+      expect(
+        find.text('Your wallet refused the request. Please try again.'),
+        findsOneWidget,
+      );
+    },
+  );
 
   /// The highest-value case here. Declining in MetaMask is a decision, and
   /// shaking the form and showing a red banner over it reads as a malfunction.

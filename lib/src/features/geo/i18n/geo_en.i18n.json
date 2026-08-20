@@ -1,0 +1,33 @@
+{
+  "block": {
+    "pill": "Service availability",
+    "title": "Not available in your region yet",
+    "bodyKnown": "You seem to be connecting from {country}, where real-money skill gaming isn't licensed yet. We only operate where we're allowed to — that's part of playing fair.",
+    "bodyUnknown": "We couldn't confirm your region, and real-money skill gaming isn't licensed everywhere. We only operate where we're allowed to — that's part of playing fair.",
+    "eligibleLink": "See the list of eligible jurisdictions",
+    "emailHint": "you@example.com",
+    "notifyCta": "Notify me",
+    "notifyHint": "One email when we launch in your region. Nothing else.",
+    "notifyDone": "You're on the list. We'll email you once.",
+    "invalidEmail": "Enter a valid e-mail",
+    "legal": "18+ · Play responsibly"
+  },
+  "free": {
+    "pill": "Open for a limited time",
+    "title": "Free play is available in your region",
+    "body": "Practice games, puzzles and unranked matches — no stakes, no deposit.",
+    "cta": "Play for free",
+    "stakeLabel": "Free play",
+    "stakeNote": "Stakes aren't available in your region — this game is for practice."
+  },
+  "jurisdictions": {
+    "title": "Where PlayChess2Earn is available",
+    "subtitle": "Real-money play is offered only where skill-based gaming is licensed. This list reflects the current deployment.",
+    "allowedHeading": "Real-money play",
+    "freeHeading": "Free play only",
+    "blockedHeading": "Not available",
+    "openByDefault": "Real-money play is open everywhere except the regions listed below.",
+    "empty": "No regions are restricted at the moment.",
+    "cantLoad": "We couldn't load the list right now."
+  }
+}

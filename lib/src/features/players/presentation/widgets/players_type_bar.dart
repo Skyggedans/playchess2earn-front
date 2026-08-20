@@ -22,7 +22,8 @@ class PlayersTypeBar extends ConsumerWidget {
       child: Row(
         children: [
           for (final category in PlayerCategory.values) ...[
-            if (category != PlayerCategory.values.first) const SizedBox(width: 8),
+            if (category != PlayerCategory.values.first)
+              const SizedBox(width: 8),
             _TypeChip(
               category: category,
               isSelected: category == selected,
@@ -55,7 +56,9 @@ class _TypeChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? Palette.yellowFill16 : Palette.navy3,
           borderRadius: AppRadii.brMd,
-          border: Border.all(color: isSelected ? Palette.lineStrong : Palette.line),
+          border: Border.all(
+            color: isSelected ? Palette.lineStrong : Palette.line,
+          ),
         ),
         child: Row(
           mainAxisSize: .min,
@@ -103,13 +106,21 @@ class _CategoryIcon extends StatelessWidget {
     final speed = category.speed;
 
     if (variant != null) {
-      return GameVariantIcon(variant: variant, color: Palette.yellow, size: _size);
+      return GameVariantIcon(
+        variant: variant,
+        color: Palette.yellow,
+        size: _size,
+      );
     }
 
     if (speed != null) {
       return GameSpeedIcon(speed: speed, color: Palette.yellow, size: _size);
     }
 
-    return const Icon(Icons.grid_view_rounded, size: _size, color: Palette.yellow);
+    return const Icon(
+      Icons.grid_view_rounded,
+      size: _size,
+      color: Palette.yellow,
+    );
   }
 }

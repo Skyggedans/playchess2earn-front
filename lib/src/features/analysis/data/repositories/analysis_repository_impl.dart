@@ -18,7 +18,11 @@ class AnalysisRepositoryImpl implements AnalysisRepository {
   }
 
   @override
-  Future<GameNarrative> getNarrative(String gameId, int round, String lang) async {
+  Future<GameNarrative> getNarrative(
+    String gameId,
+    int round,
+    String lang,
+  ) async {
     return gameNarrativeModelToGameNarrative(
       await _remoteDataSource.getNarrative(gameId, round, lang),
     );

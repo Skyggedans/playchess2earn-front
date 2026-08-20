@@ -84,7 +84,9 @@ class _PagerButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: isActive ? Palette.yellowFill16 : Palette.navy3,
             borderRadius: AppRadii.brSm,
-            border: Border.all(color: isActive ? Palette.lineStrong : Palette.line),
+            border: Border.all(
+              color: isActive ? Palette.lineStrong : Palette.line,
+            ),
           ),
           child: Text(
             label,

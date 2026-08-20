@@ -26,7 +26,10 @@ PlayersRepository playersRepository(Ref ref) {
   ref.onDispose(cancelToken.cancel);
 
   return PlayersRepositoryImpl(
-    api: PlayersApi(ref.read(authorizedDioProvider), baseUrl: AppConfig.baseurl),
+    api: PlayersApi(
+      ref.read(authorizedDioProvider),
+      baseUrl: AppConfig.baseurl,
+    ),
     cancelToken: cancelToken,
   );
 }
@@ -119,8 +122,9 @@ class PlayersController extends _$PlayersController {
     state = await AsyncValue.guard(() => _load(prev.page.number - 1));
   }
 
-  Future<Players> _load(int pageNumber) =>
-      ref.read(getPlayersUseCaseProvider).call(
+  Future<Players> _load(int pageNumber) => ref
+      .read(getPlayersUseCaseProvider)
+      .call(
         pageNumber: pageNumber,
         pageSize: playersPageSize,
         sorting: ref.read(playersSortSelectionProvider),

@@ -385,8 +385,9 @@ abstract class TournamentStandingsRowStompModel
     String? avatarUrl,
   }) = _TournamentStandingsRowStompModel;
 
-  factory TournamentStandingsRowStompModel.fromJson(Map<String, dynamic> json) =>
-      _$TournamentStandingsRowStompModelFromJson(json);
+  factory TournamentStandingsRowStompModel.fromJson(
+    Map<String, dynamic> json,
+  ) => _$TournamentStandingsRowStompModelFromJson(json);
 }
 
 /// The live scoreboard.

@@ -362,7 +362,9 @@ List<TournamentLeaderRow> tournamentLeadersToEntities(
     .toList();
 
 TournamentRecord tournamentRecordModelToEntity(TournamentRecordModel source) =>
-    TournamentsMapper().convert<TournamentRecordModel, TournamentRecord>(source);
+    TournamentsMapper().convert<TournamentRecordModel, TournamentRecord>(
+      source,
+    );
 
 TournamentLiveStandings tournamentStandingsStompToEntity(
   TournamentStandingsStompModel source,
@@ -371,8 +373,9 @@ TournamentLiveStandings tournamentStandingsStompToEntity(
 
 TournamentUserEvent tournamentUserStompToEntity(
   TournamentUserStompModel source,
-) => TournamentsMapper()
-    .convert<TournamentUserStompModel, TournamentUserEvent>(source);
+) => TournamentsMapper().convert<TournamentUserStompModel, TournamentUserEvent>(
+  source,
+);
 
 TournamentEligibility tournamentEligibilityModelToEntity(
   TournamentEligibilityModel source,

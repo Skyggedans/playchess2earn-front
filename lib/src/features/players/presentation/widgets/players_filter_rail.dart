@@ -323,7 +323,9 @@ class _SegButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? Palette.yellowFill16 : Palette.navy3,
           borderRadius: AppRadii.brSm,
-          border: Border.all(color: isSelected ? Palette.lineStrong : Palette.line),
+          border: Border.all(
+            color: isSelected ? Palette.lineStrong : Palette.line,
+          ),
         ),
         child: Row(
           mainAxisSize: .min,
@@ -409,7 +411,9 @@ class _Chip extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? Palette.yellowFill16 : Palette.navy3,
           borderRadius: AppRadii.brSm,
-          border: Border.all(color: isSelected ? Palette.lineStrong : Palette.line),
+          border: Border.all(
+            color: isSelected ? Palette.lineStrong : Palette.line,
+          ),
         ),
         child: Row(
           mainAxisSize: .min,

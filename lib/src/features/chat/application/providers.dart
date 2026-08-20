@@ -76,7 +76,9 @@ ChatReportRepository chatReportRepository(Ref ref) => ChatReportRepositoryImpl(
 
 @riverpod
 ReportChatMessageUseCase reportChatMessageUseCase(Ref ref) =>
-    ReportChatMessageUseCase(repository: ref.watch(chatReportRepositoryProvider));
+    ReportChatMessageUseCase(
+      repository: ref.watch(chatReportRepositoryProvider),
+    );
 
 @riverpod
 SendChatMessageUseCase sendChatMessageUseCase(Ref ref, ChatRoom room) =>

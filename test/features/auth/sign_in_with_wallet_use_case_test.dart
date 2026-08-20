@@ -59,19 +59,22 @@ void main() {
     expect(tokens.refresh, 'refresh-1');
   });
 
-  test('a session with no refresh token writes only the access token', () async {
-    final tokens = _FakeTokenRepository();
+  test(
+    'a session with no refresh token writes only the access token',
+    () async {
+      final tokens = _FakeTokenRepository();
 
-    await SignInWithWalletUseCase(
-      walletSignInRepository: _FakeWalletSignInRepository(
-        () => ('access-1', null),
-      ),
-      tokenRepository: tokens,
-    ).call();
+      await SignInWithWalletUseCase(
+        walletSignInRepository: _FakeWalletSignInRepository(
+          () => ('access-1', null),
+        ),
+        tokenRepository: tokens,
+      ).call();
 
-    expect(tokens.access, 'access-1');
-    expect(tokens.refresh, isNull);
-  });
+      expect(tokens.access, 'access-1');
+      expect(tokens.refresh, isNull);
+    },
+  );
 
   // A half-written session is worse than none: the app would look signed in and
   // 401 on its first real request.

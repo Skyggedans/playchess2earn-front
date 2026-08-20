@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/create_game/presentation/extensions.
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 
 /// "Create a game" form (Play for Money). A thin orchestrator: it watches
 /// [newGameDraftProvider] and hands the current [Game] plus the notifier's
@@ -32,6 +33,10 @@ class CreateGameForm extends ConsumerWidget {
     final game = ref.watch(newGameDraftProvider);
     final draft = ref.read(newGameDraftProvider.notifier);
     final isExpanded = ref.watch(createGameFormExpandedProvider);
+    // Read once here and passed down as a plain bool: the sections are dumb by
+    // design (the balance already arrives the same way), which keeps them
+    // testable without a ProviderScope.
+    final isFreePlayOnly = !ref.watch(isRealMoneyAllowedProvider);
 
     return SurfaceCard(
       clip: true,
@@ -57,6 +62,7 @@ class CreateGameForm extends ConsumerWidget {
                     onGameUpdated: draft.update,
                     balance: _balance,
                     onAddFunds: _onAddFunds,
+                    isFreePlayOnly: isFreePlayOnly,
                   ),
                   ModeAndSideSection(game: game, onGameUpdated: draft.update),
                   TimeControlSection(game: game, onGameUpdated: draft.update),

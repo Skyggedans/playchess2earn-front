@@ -48,7 +48,8 @@ class AnalysisView extends ConsumerWidget {
       return const [AnalysisStatusCard(isFailed: false)];
     }
 
-    if (analysis.status == GameAnalysisStatus.failed || analysis.moves.isEmpty) {
+    if (analysis.status == GameAnalysisStatus.failed ||
+        analysis.moves.isEmpty) {
       return const [AnalysisStatusCard(isFailed: true)];
     }
 

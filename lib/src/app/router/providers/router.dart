@@ -30,6 +30,9 @@ bool _isAuthFlowLocation(String location) =>
     location == const SignInRoute().location ||
     location == const SignUpRoute().location ||
     location == const ForgotPasswordRoute().location ||
+    // Readable by anyone, including a signed-in player who has not finished
+    // onboarding — it is where the wall's own link points.
+    location == const EligibleJurisdictionsRoute().location ||
     location.startsWith('/reset-password/') ||
     location.startsWith('/emailconfirm/');
 

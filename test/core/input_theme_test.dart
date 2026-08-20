@@ -70,7 +70,10 @@ void main() {
         Palette.navy1,
       );
 
-      expect(contrast(hint, fill), greaterThanOrEqualTo(minimumLargeTextContrast));
+      expect(
+        contrast(hint, fill),
+        greaterThanOrEqualTo(minimumLargeTextContrast),
+      );
       expect(contrast(hint, fill), lessThan(contrast(typed, fill)));
     });
 

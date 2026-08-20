@@ -33,12 +33,13 @@ const _playersConverters = [
   ),
 ];
 
-PlayerPresence playerModelPresenceToPlayerPresence(PlayerModelPresence source) =>
-    switch (source) {
-      .ONLINE => .online,
-      .PLAYING => .playing,
-      .OFFLINE => .offline,
-    };
+PlayerPresence playerModelPresenceToPlayerPresence(
+  PlayerModelPresence source,
+) => switch (source) {
+  .ONLINE => .online,
+  .PLAYING => .playing,
+  .OFFLINE => .offline,
+};
 
 Player playerModelToEntity(PlayerModel source) =>
     PlayersMapper().convert<PlayerModel, Player>(source);

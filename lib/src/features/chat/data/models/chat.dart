@@ -59,10 +59,8 @@ abstract class SendChatMessageModel with _$SendChatMessageModel {
 /// A report filed against one message.
 @Freezed(copyWith: false, equal: false)
 abstract class ChatReportModel with _$ChatReportModel {
-  const factory ChatReportModel({
-    required String messageId,
-    String? reason,
-  }) = _ChatReportModel;
+  const factory ChatReportModel({required String messageId, String? reason}) =
+      _ChatReportModel;
 
   factory ChatReportModel.fromJson(Map<String, dynamic> json) =>
       _$ChatReportModelFromJson(json);

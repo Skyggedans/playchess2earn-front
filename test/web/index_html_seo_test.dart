@@ -27,8 +27,11 @@ void main() {
       expect(html, contains('<!--# include virtual="/__seo_body" -->'));
     });
 
-    test('does not hard-code per-route OG tags (owned by the SSI fragment)', () {
-      expect(html, isNot(contains('property="og:title"')));
-    });
+    test(
+      'does not hard-code per-route OG tags (owned by the SSI fragment)',
+      () {
+        expect(html, isNot(contains('property="og:title"')));
+      },
+    );
   });
 }

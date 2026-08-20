@@ -173,10 +173,7 @@ class _CountCell extends StatelessWidget {
           Row(
             mainAxisSize: .min,
             children: [
-              if (isOnline) ...[
-                const GreenDot(),
-                const SizedBox(width: 10),
-              ],
+              if (isOnline) ...[const GreenDot(), const SizedBox(width: 10)],
               Text(
                 value,
                 style: AppText.display.copyWith(
@@ -333,7 +330,9 @@ class _FiltersButton extends ConsumerWidget {
         decoration: BoxDecoration(
           color: isActive ? Palette.yellowFill16 : Palette.navy3,
           borderRadius: AppRadii.brMd,
-          border: Border.all(color: isActive ? Palette.lineStrong : Palette.line),
+          border: Border.all(
+            color: isActive ? Palette.lineStrong : Palette.line,
+          ),
         ),
         child: Row(
           mainAxisSize: .min,
@@ -490,7 +489,9 @@ class _Board extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  context.t.players.board.resultCount(count: page.totalElements),
+                  context.t.players.board.resultCount(
+                    count: page.totalElements,
+                  ),
                   style: AppText.caption.copyWith(color: Palette.inkFaint),
                 ),
               ),

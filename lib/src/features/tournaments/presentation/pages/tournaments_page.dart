@@ -159,11 +159,7 @@ class _SchedulePanel extends StatelessWidget {
           onOpen: onOpen,
           serverNow: items.first.serverNow,
         ),
-        _ => WeekTimelineBlock(
-          items: items,
-          from: state.from,
-          onOpen: onOpen,
-        ),
+        _ => WeekTimelineBlock(items: items, from: state.from, onOpen: onOpen),
       },
     );
   }

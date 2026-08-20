@@ -5,6 +5,8 @@ import 'package:playchess2earn/src/app/router/pages/dialog_page.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
+import 'package:playchess2earn/src/features/geo/integration/pages.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
 import 'package:playchess2earn/src/features/landing/integration/pages.dart';
 import 'package:playchess2earn/src/features/matchmaking/integration/pages.dart';
@@ -59,6 +61,12 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<WatchRoute>(path: '/watch'),
     // Literal `/players` before the catch-all `/:id` so it wins the match.
     TypedGoRoute<PlayersRoute>(path: '/players'),
+    // Literal single segment before the catch-all `/:id` so it wins the match.
+    // Reached from the auth pages' legal footnote and from the geo wall's own
+    // "see the list" link — and reachable from BEHIND the wall, because
+    // refusing someone service and then hiding the reason is worse than
+    // refusing them.
+    TypedGoRoute<EligibleJurisdictionsRoute>(path: '/eligible-jurisdictions'),
     // The pre-game screen (searching → opponent found → stake escrowed). Also a
     // literal single segment, so it must precede the catch-all `/:id`, which
     // would otherwise resolve it as a game id.
@@ -93,6 +101,7 @@ class RootShellRouteData extends ShellRouteData {
   /// match against the catch-all `/:id` game route.
   static bool _isFullBleed(String location) =>
       location == '/welcome' ||
+      location == '/eligible-jurisdictions' ||
       location == '/signin' ||
       location == '/signup' ||
       location == '/forgot-password' ||
@@ -114,8 +123,71 @@ class RootShellRouteData extends ShellRouteData {
 
   @override
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
-      LockGate(location: state.uri.path, navigator: navigator);
+      GeoGate(
+        location: state.uri.path,
+        child: LockGate(location: state.uri.path, navigator: navigator),
+      );
 }
+
+/// Replaces the whole app with [GeoBlockPage] for a visitor whose region we do
+/// not serve.
+///
+/// Sits OUTSIDE [LockGate]: the jurisdictional statement is the outermost thing
+/// the app says, and it applies to signed-out visitors too. A locked *and*
+/// blocked player is a real case, and its answer falls out of the exemptions
+/// below rather than out of the nesting — `/@me` and `/settings` are geo-exempt,
+/// and [LockGate] is what renders there.
+///
+/// The URL is left alone, for the same reasons [LockGate] gives: browser Back
+/// keeps working, and there is no second allowlist to drift from the auth
+/// guard's `_requiresAuth`.
+///
+/// **Fails open.** `.value` makes both "still resolving" and "the request
+/// failed" read as allowed, so a 500 or a timeout on `/geo/status` can never
+/// wall off the product. Getting that backwards would take the whole app down on
+/// a backend hiccup.
+@visibleForTesting
+class GeoGate extends ConsumerWidget {
+  const GeoGate({super.key, required this._location, required this._child});
+
+  final String _location;
+  final Widget _child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(geoStatusProvider).value;
+    final decision = status?.decision ?? GeoDecision.allowed;
+
+    if (decision == GeoDecision.allowed || _isGeoExempt(_location)) {
+      return _child;
+    }
+
+    // A free-play region sees the wall once, with the "Play for free" way past
+    // it. Once taken, the app runs in free-play mode and this stops appearing.
+    if (decision == GeoDecision.freePlayOnly &&
+        ref.watch(geoNoticeAckProvider).value == true) {
+      return _child;
+    }
+
+    return GeoBlockPage(status: status!);
+  }
+}
+
+/// Deliberately wider than [RootShellRouteData._isFullBleed].
+///
+/// The rule: whatever the BACKEND leaves open to a blocked visitor, this must
+/// leave reachable — otherwise the wall becomes a freeze. Withdrawals are not
+/// geo-blocked server-side, so the wallet must not be walled off here.
+bool _isGeoExempt(String location) =>
+    RootShellRouteData._isFullBleed(location) ||
+    // Public spectating costs nothing and stakes nothing.
+    location == '/watch' ||
+    // Your own profile and settings — where the balance and the withdraw
+    // controls live.
+    location == '/@me' ||
+    location.startsWith('/@me/') ||
+    location == '/settings' ||
+    location.startsWith('/settings/');
 
 /// Replaces the whole app shell with [LockoutPage] while the signed-in account
 /// is under a Tribunal lock. Sits above [MainScaffold], so a locked player gets
@@ -161,6 +233,19 @@ class LockGate extends ConsumerWidget {
     }
 
     return RootShellRouteData.wrapShellChild(_location, _navigator);
+  }
+}
+
+class EligibleJurisdictionsRoute extends GoRouteData
+    with $EligibleJurisdictionsRoute {
+  const EligibleJurisdictionsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const EligibleJurisdictionsPage();
   }
 }
 

@@ -81,10 +81,7 @@ void main() {
   ) async {
     // The popup used to gate the whole breakdown on `!isAborted`, so a player
     // whose game was aborted read "game aborted" and nothing about their stake.
-    await _pump(
-      tester,
-      _finished(status: .aborted, winner: null, rake: '0'),
-    );
+    await _pump(tester, _finished(status: .aborted, winner: null, rake: '0'));
 
     // Headline and the ending line both say it; one of them is enough.
     expect(find.text(_game.gameAborted), findsWidgets);
@@ -95,10 +92,7 @@ void main() {
   testWidgets('an aborted game shows no score, because none was played', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      _finished(status: .aborted, winner: null, rake: '0'),
-    );
+    await _pump(tester, _finished(status: .aborted, winner: null, rake: '0'));
 
     expect(find.textContaining('–'), findsNothing);
   });

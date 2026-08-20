@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 
 // caseId null on purpose: the lockout's verdict card is then omitted, so no
 // data provider is touched and the gate is tested in isolation.
@@ -35,6 +36,14 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // The signed-in shell reads the geo decision to decide whether to show
+        // a balance; without this the widget under test would open a real HTTP
+        // request and leave its timer pending.
+        geoStatusProvider.overrideWith(
+          (ref) => Future.value(
+            const GeoStatus(decision: .allowed, freePlayAvailable: true),
+          ),
+        ),
         currentUserProvider.overrideWith(
           (ref) => switch (auth) {
             AsyncData(:final value) => Future.value(value),

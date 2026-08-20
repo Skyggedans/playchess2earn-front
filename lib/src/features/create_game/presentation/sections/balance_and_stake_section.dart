@@ -17,12 +17,18 @@ class BalanceAndStakeSection extends HookWidget {
     required this._onGameUpdated,
     required this._balance,
     required this._onAddFunds,
+    this._isFreePlayOnly = false,
   });
 
   final Game _game;
   final void Function(Game) _onGameUpdated;
   final double _balance;
   final ValueChanged<double?> _onAddFunds;
+
+  /// In a free-play region there is no stake to set and nothing to top up, so
+  /// the editor and the "Add funds" link are replaced by a plain statement
+  /// rather than left live and refused by the server.
+  final bool _isFreePlayOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -80,29 +86,30 @@ class BalanceAndStakeSection extends HookWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  GestureDetector(
-                    // The balance card offers a top-up with no stake in mind,
-                    // so there is no shortfall to name.
-                    onTap: () => _onAddFunds(null),
-                    child: Row(
-                      mainAxisSize: .min,
-                      children: [
-                        Icon(
-                          Icons.add_rounded,
-                          size: 12,
-                          color: Palette.yellow,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          context.t.lobby.balanceCard.addFunds,
-                          style: AppText.captionStrong.copyWith(
-                            fontSize: 11,
+                  if (!_isFreePlayOnly)
+                    GestureDetector(
+                      // The balance card offers a top-up with no stake in mind,
+                      // so there is no shortfall to name.
+                      onTap: () => _onAddFunds(null),
+                      child: Row(
+                        mainAxisSize: .min,
+                        children: [
+                          Icon(
+                            Icons.add_rounded,
+                            size: 12,
                             color: Palette.yellow,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Text(
+                            context.t.lobby.balanceCard.addFunds,
+                            style: AppText.captionStrong.copyWith(
+                              fontSize: 11,
+                              color: Palette.yellow,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -121,22 +128,26 @@ class BalanceAndStakeSection extends HookWidget {
                       style: AppText.label,
                     ),
                     const SizedBox(height: 8),
-                    _StakeInput(controller: controller, onChanged: setAmount),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        for (final b in [5, 10, 25]) ...[
-                          if (b != 5) const SizedBox(width: 6),
-                          Expanded(
-                            child: _StakePreset(
-                              value: b,
-                              selected: amount == b,
-                              onTap: () => setAmount(b),
+                    if (_isFreePlayOnly)
+                      const _FreePlayStake()
+                    else ...[
+                      _StakeInput(controller: controller, onChanged: setAmount),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          for (final b in [5, 10, 25]) ...[
+                            if (b != 5) const SizedBox(width: 6),
+                            Expanded(
+                              child: _StakePreset(
+                                value: b,
+                                selected: amount == b,
+                                onTap: () => setAmount(b),
+                              ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
-                    ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -224,6 +235,29 @@ class _StakePreset extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// What replaces the stake editor where money play is not offered.
+class _FreePlayStake extends StatelessWidget {
+  const _FreePlayStake();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.geo.free;
+
+    return Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        Pill(child: Text(t.stakeLabel)),
+        const SizedBox(height: 6),
+        Text(
+          t.stakeNote,
+          style: AppText.captionFaint.copyWith(fontSize: 11.5, height: 1.45),
+        ),
+      ],
     );
   }
 }

@@ -1,6 +1,8 @@
+import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_challenge_game_use_case.dart';
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_public_game_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/lobby/integration/lobby_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -66,13 +68,29 @@ class CreateGameFormExpanded extends _$CreateGameFormExpanded {
 @Riverpod(keepAlive: true)
 class NewGameDraft extends _$NewGameDraft {
   @override
-  Game build() => Game.smartDefaults();
+  Game build() => _seed();
 
   void update(Game game) {
     state = game;
   }
 
   void reset() {
-    state = Game.smartDefaults();
+    state = _seed();
+  }
+
+  /// A fresh draft.
+  ///
+  /// `smartDefaults()` opens at a $10 stake. In a region that may not play for
+  /// money that is an offer we cannot honour, so the draft starts free instead.
+  /// Seeded HERE rather than clamped in the form because this is the only place
+  /// a draft is created — and everything downstream already degrades correctly
+  /// at a zero stake: the insufficient-funds notice cannot fire, recording goes
+  /// back to optional, and the payout maths hides itself.
+  Game _seed() {
+    final draft = Game.smartDefaults();
+
+    return ref.read(isRealMoneyAllowedProvider)
+        ? draft
+        : draft.copyWith(bet: Money.fromNum(0, isoCode: 'USDT'));
   }
 }

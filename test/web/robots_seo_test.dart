@@ -13,7 +13,10 @@ void main() {
     test('allows crawling and advertises the sitemap', () {
       expect(robots, contains('User-agent: *'));
       expect(robots, contains('Allow: /'));
-      expect(robots, contains('Sitemap: https://playchess2earn.com/sitemap.xml'));
+      expect(
+        robots,
+        contains('Sitemap: https://playchess2earn.com/sitemap.xml'),
+      );
     });
 
     test('disallows the private/auth routes', () {

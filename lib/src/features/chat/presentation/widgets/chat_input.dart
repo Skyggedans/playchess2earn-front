@@ -381,7 +381,10 @@ class _Refusal extends StatelessWidget {
       children: [
         const Icon(Icons.error_outline, size: 14, color: Palette.red),
         Expanded(
-          child: Text(text, style: AppText.caption.copyWith(color: Palette.red)),
+          child: Text(
+            text,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
         ),
       ],
     );

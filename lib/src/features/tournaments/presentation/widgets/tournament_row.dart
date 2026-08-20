@@ -47,76 +47,78 @@ class TournamentRow extends StatelessWidget {
           child: Adaptive(
             compact: (_) => _CompactBody(card: _card, isOpen: _isOpen),
             large: (_) => Row(
-            children: [
-              SizedBox(
-                width: 108,
-                child: Text(
-                  formatTimeRange(_card.startsAt, _card.endsAt),
-                  style: AppText.captionMedium,
-                ),
-              ),
-              SpeedGlyph(speed: _card.speed),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        _card.name,
-                        style: AppText.bodyBold,
-                        overflow: .ellipsis,
-                      ),
-                    ),
-                    if (_card.visibility.isPrivate) ...[
-                      const SizedBox(width: 6),
-                      const Icon(
-                        Icons.lock_rounded,
-                        size: 13,
-                        color: Palette.inkFaint,
-                      ),
-                    ],
-                    if (_card.isSponsored) ...[
-                      const SizedBox(width: 8),
-                      Pill(child: Text(t.row.sponsored)),
-                    ],
-                  ],
-                ),
-              ),
-              _StatusChip(status: _card.status),
-              if (_card.prizePool > 0) ...[
-                const SizedBox(width: 12),
-                CoinAmount(amount: formatMoney(_card.prizePool), size: 13),
-              ],
-              const SizedBox(width: 12),
-              _MetaCell(
-                icon: Icons.sports_esports_rounded,
-                label: formatTimeControl(
-                  _card.timeBaseMs,
-                  _card.timeIncrementMs,
-                ),
-              ),
-              const SizedBox(width: 12),
-              _MetaCell(
-                icon: Icons.schedule_rounded,
-                label: formatDuration(Duration(minutes: _card.durationMins)),
-              ),
-              const SizedBox(width: 12),
-              _MetaCell(
-                icon: Icons.person_rounded,
-                label: '${_card.playerCount}',
-                isHighlighted: _card.isJoined,
-              ),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 74,
-                child: Text(
-                  _ctaLabel(context, _card),
-                  textAlign: .end,
-                  style: AppText.captionStrong.copyWith(
-                    color: _card.isJoined ? Palette.yellow : Palette.blueBright,
+              children: [
+                SizedBox(
+                  width: 108,
+                  child: Text(
+                    formatTimeRange(_card.startsAt, _card.endsAt),
+                    style: AppText.captionMedium,
                   ),
                 ),
-              ),
+                SpeedGlyph(speed: _card.speed),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _card.name,
+                          style: AppText.bodyBold,
+                          overflow: .ellipsis,
+                        ),
+                      ),
+                      if (_card.visibility.isPrivate) ...[
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.lock_rounded,
+                          size: 13,
+                          color: Palette.inkFaint,
+                        ),
+                      ],
+                      if (_card.isSponsored) ...[
+                        const SizedBox(width: 8),
+                        Pill(child: Text(t.row.sponsored)),
+                      ],
+                    ],
+                  ),
+                ),
+                _StatusChip(status: _card.status),
+                if (_card.prizePool > 0) ...[
+                  const SizedBox(width: 12),
+                  CoinAmount(amount: formatMoney(_card.prizePool), size: 13),
+                ],
+                const SizedBox(width: 12),
+                _MetaCell(
+                  icon: Icons.sports_esports_rounded,
+                  label: formatTimeControl(
+                    _card.timeBaseMs,
+                    _card.timeIncrementMs,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                _MetaCell(
+                  icon: Icons.schedule_rounded,
+                  label: formatDuration(Duration(minutes: _card.durationMins)),
+                ),
+                const SizedBox(width: 12),
+                _MetaCell(
+                  icon: Icons.person_rounded,
+                  label: '${_card.playerCount}',
+                  isHighlighted: _card.isJoined,
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 74,
+                  child: Text(
+                    _ctaLabel(context, _card),
+                    textAlign: .end,
+                    style: AppText.captionStrong.copyWith(
+                      color: _card.isJoined
+                          ? Palette.yellow
+                          : Palette.blueBright,
+                    ),
+                  ),
+                ),
                 Icon(
                   _isOpen
                       ? Icons.keyboard_arrow_up_rounded

@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/shell/presentation/widgets/balance_p
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_icons.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_logo.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 
 class MainScaffold extends ConsumerWidget {
   const MainScaffold({super.key, required this.child});
@@ -73,7 +74,9 @@ class MainScaffold extends ConsumerWidget {
         toolbarHeight: AppLayout.appBarHeight,
         actions: [
           if (isLoggedIn) ...[
-            const BalancePill(),
+            // No balance where there is no money play — the pill's whole job is
+            // to invite a top-up nobody in this region can make.
+            if (ref.watch(isRealMoneyAllowedProvider)) const BalancePill(),
             const Spacer10(),
             const MainIcons(),
             const Spacer10(),

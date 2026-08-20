@@ -1,4 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_right_rail.dart';
@@ -80,16 +83,32 @@ class _AuthPane extends StatelessWidget {
 }
 
 /// The small 18+/jurisdictions footnote under the form (mockup `.auth-legal`).
-class AuthLegalNote extends StatelessWidget {
+///
+/// All three spans were underlined like links and none of them did anything.
+/// "Eligible jurisdictions" now goes to the published list. Terms and Privacy
+/// have no page to point at yet, so they are drawn as plain text rather than
+/// left looking tappable — half-live links in one sentence read as a bug.
+///
+/// A [HookWidget] because a [TextSpan.recognizer] has to be disposed, and a
+/// StatelessWidget has nowhere to do it.
+class AuthLegalNote extends HookWidget {
   const AuthLegalNote({super.key});
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.auth.legal;
+    final jurisdictions = useMemoized(TapGestureRecognizer.new);
 
-    final linkStyle = AppText.captionFaint.copyWith(
+    useEffect(() => jurisdictions.dispose, const []);
+
+    jurisdictions.onTap = () => context.go('/eligible-jurisdictions');
+
+    final baseStyle = AppText.captionFaint.copyWith(
       fontSize: 11.5,
       height: 1.55,
+    );
+
+    final linkStyle = baseStyle.copyWith(
       color: Palette.inkDim,
       decoration: .underline,
       decorationColor: Palette.line,
@@ -97,14 +116,18 @@ class AuthLegalNote extends StatelessWidget {
 
     return Text.rich(
       TextSpan(
-        style: AppText.captionFaint.copyWith(fontSize: 11.5, height: 1.55),
+        style: baseStyle,
         children: [
           TextSpan(text: '${t.note}  '),
-          TextSpan(text: t.jurisdictions, style: linkStyle),
+          TextSpan(
+            text: t.jurisdictions,
+            style: linkStyle,
+            recognizer: jurisdictions,
+          ),
           const TextSpan(text: ' · '),
-          TextSpan(text: t.terms, style: linkStyle),
+          TextSpan(text: t.terms),
           const TextSpan(text: ' · '),
-          TextSpan(text: t.privacy, style: linkStyle),
+          TextSpan(text: t.privacy),
         ],
       ),
     );

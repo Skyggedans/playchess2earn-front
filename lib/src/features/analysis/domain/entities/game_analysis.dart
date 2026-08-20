@@ -39,6 +39,7 @@ abstract class MoveAnalysis with _$MoveAnalysis {
     String? bestMove,
     @Default(0) int cpLoss,
     MoveQuality? quality,
+
     /// FEN of the position after this ply — lets the analysis board render any
     /// round without replaying moves.
     String? fen,
