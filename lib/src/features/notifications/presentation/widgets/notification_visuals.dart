@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Notification;
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_priority.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
@@ -105,4 +106,49 @@ extension NotificationPriorityVisuals on NotificationPriority {
     .money => (background: Palette.yellowFill16, color: Palette.yellow),
     .fyi || .unknown => (background: Palette.navy4, color: Palette.inkDim),
   };
+
+  /// Whether the band is worth calling out on the row itself.
+  ///
+  /// Only the two that change what the reader should do about it. Labelling
+  /// every row "FYI" would put a badge on the majority of the list and cost
+  /// the other two the contrast that makes them mean anything.
+  bool get isWorthLabelling => this == .actNow || this == .money;
+
+  String label(BuildContext context) {
+    final t = context.t.notifications.priority;
+
+    return switch (this) {
+      .actNow => t.actNow,
+      .money => t.money,
+      .fyi || .unknown => t.fyi,
+    };
+  }
+}
+
+/// The band badge on a notification row (`.nf-prio`).
+class PriorityPill extends StatelessWidget {
+  const PriorityPill({super.key, required this.priority});
+
+  final NotificationPriority priority;
+
+  @override
+  Widget build(BuildContext context) {
+    final visual = priority.visual;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: visual.background,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        priority.label(context).toUpperCase(),
+        style: AppText.statusLabel.copyWith(
+          fontSize: 10,
+          letterSpacing: .5,
+          color: visual.color,
+        ),
+      ),
+    );
+  }
 }

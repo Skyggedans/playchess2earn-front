@@ -9,6 +9,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_priority.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_visuals.dart';
@@ -120,6 +121,7 @@ Notification _notification({
   String? link,
   String? message,
   bool read = false,
+  NotificationPriority priority = .fyi,
 }) => Notification(
   id: 7,
   type: type,
@@ -128,6 +130,7 @@ Notification _notification({
   message: message,
   link: link,
   read: read,
+  priority: priority,
 );
 
 void main() {
@@ -215,5 +218,35 @@ void main() {
 
     expect(find.text('Stake settled'), findsOneWidget);
     expect(find.text(r'-$10.00'), findsOneWidget);
+  });
+
+  testWidgets('an act-now row wears its band, a quiet one does not', (
+    tester,
+  ) async {
+    // The band is the server's ranking made visible. Labelling every row
+    // "FYI" would badge the majority of the list and cost the other two bands
+    // the contrast that makes them mean anything.
+    await _pump(
+      tester,
+      _notification(type: .inviteToGame, fromUser: _sender, priority: .actNow),
+    );
+
+    expect(find.text('ACT NOW'), findsOneWidget);
+  });
+
+  testWidgets('a money row is banded too', (tester) async {
+    await _pump(
+      tester,
+      _notification(type: .gameStakeWon, message: r'+$18.00', priority: .money),
+    );
+
+    expect(find.text('MONEY'), findsOneWidget);
+  });
+
+  testWidgets('an FYI row carries no band at all', (tester) async {
+    await _pump(tester, _notification(type: .followed));
+
+    expect(find.text('FYI'), findsNothing);
+    expect(find.byType(PriorityPill), findsNothing);
   });
 }

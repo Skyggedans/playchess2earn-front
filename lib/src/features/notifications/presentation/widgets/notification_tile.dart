@@ -136,9 +136,11 @@ abstract class NotificationTile extends ConsumerWidget {
                 ),
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: .stretch,
+                    crossAxisAlignment: .start,
                     spacing: 11,
                     children: [
+                      if (notification.priority.isWorthLabelling)
+                        PriorityPill(priority: notification.priority),
                       buildContent(context, notification),
                       if (_hasFooter)
                         Container(
