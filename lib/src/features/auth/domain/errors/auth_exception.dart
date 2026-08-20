@@ -85,3 +85,42 @@ class SignInCancelledException extends AuthException {
 class UnknownAuthException extends AuthException {
   const UnknownAuthException([super.cause]);
 }
+
+// ---------------------------------------------------------------------------
+// Browser-wallet sign-in (EIP-1193).
+//
+// Part of the same sealed hierarchy, and therefore the same library: they travel
+// the same path as every other auth error, and the mapper already passes an
+// AuthException through untouched.
+// ---------------------------------------------------------------------------
+
+/// No injected EIP-1193 provider: no wallet extension, or a non-web build.
+class WalletUnavailableException extends AuthException {
+  const WalletUnavailableException([super.cause]);
+}
+
+/// EIP-1193 code 4001 — the user declined in the wallet's own dialog.
+///
+/// A decision, not a failure. Reported like [SignInCancelledException]: nothing
+/// is shown, because nothing went wrong.
+class WalletSignatureRejectedException extends AuthException {
+  const WalletSignatureRejectedException([super.cause]);
+}
+
+/// EIP-1193 code -32002 — a request is already open in the wallet UI, usually
+/// behind another window.
+class WalletRequestPendingException extends AuthException {
+  const WalletRequestPendingException([super.cause]);
+}
+
+/// The wallet is installed but locked, or has no account to offer.
+class WalletNoAccountException extends AuthException {
+  const WalletNoAccountException([super.cause]);
+}
+
+/// The provider refused for a reason we have no specific handling for.
+class WalletProviderException extends AuthException {
+  const WalletProviderException(this.reason, [super.cause]);
+
+  final String reason;
+}

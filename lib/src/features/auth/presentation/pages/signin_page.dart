@@ -13,7 +13,7 @@ import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_metho
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_text_field.dart';
 
-enum _SignInAction { password, google }
+enum _SignInAction { password, google, wallet }
 
 /// The full-bleed sign-in page (mockup `#signin`). Navigated to as a top-level
 /// route outside the app shell; on success it returns to [from] (the location a
@@ -36,6 +36,7 @@ class SignInPage extends HookConsumerWidget {
     final canResendConfirmation = useState(false);
     final isResendSent = useState(false);
     final isBusy = useState(false);
+    final hasWallet = ref.watch(isWalletAvailableProvider);
 
     Future<void> resendConfirmation() async {
       isResendSent.value = true;
@@ -50,8 +51,12 @@ class SignInPage extends HookConsumerWidget {
 
     void handleResult(AsyncValue<void> result) {
       if (result.hasError) {
-        // The user aborted the OAuth flow — not an error to report.
-        if (result.error is SignInCancelledException) return;
+        // The user closed the OAuth window, or declined in their wallet —
+        // decisions, not errors, and nothing to report about either.
+        if (result.error is SignInCancelledException ||
+            result.error is WalletSignatureRejectedException) {
+          return;
+        }
 
         errorMessage.value = _errorMessage(context, result.error);
         canResendConfirmation.value =
@@ -86,6 +91,24 @@ class SignInPage extends HookConsumerWidget {
       final result = await ref
           .read(authControllerProvider.notifier)
           .signInWithPassword(userName, password);
+
+      if (!context.mounted) return;
+
+      isBusy.value = false;
+      handleResult(result);
+    }
+
+    Future<void> signInWallet() async {
+      if (isBusy.value) return;
+
+      pendingAction.value = .wallet;
+      errorMessage.value = null;
+      canResendConfirmation.value = false;
+      isBusy.value = true;
+
+      final result = await ref
+          .read(authControllerProvider.notifier)
+          .signInWallet();
 
       if (!context.mounted) return;
 
@@ -135,7 +158,12 @@ class SignInPage extends HookConsumerWidget {
               ),
               const SizedBox(height: 24),
               SocialRow(onGoogle: signInGoogle, onStub: showStub),
-              WalletButton(label: t.signIn.walletLabel, onPressed: showStub),
+              WalletButton(
+                label: t.signIn.walletLabel,
+                subtitle: hasWallet ? null : t.methods.walletNoProvider,
+                isBusy: isBusy.value && pendingAction.value == .wallet,
+                onPressed: hasWallet && !isBusy.value ? signInWallet : null,
+              ),
               const OrDivider(),
               if (errorMessage.value != null)
                 AuthBanner(
@@ -214,6 +242,11 @@ class SignInPage extends HookConsumerWidget {
     return switch (error) {
       EmailNotConfirmedException() => t.errorEmailNotConfirmed,
       AccountDisabledException() => t.errorAccountDisabled,
+      WalletUnavailableException() => t.errorWalletUnavailable,
+      WalletRequestPendingException() => t.errorWalletPending,
+      WalletNoAccountException() => t.errorWalletNoAccount,
+      WalletProviderException() => t.errorWalletProvider,
+      WalletSignatureRejectedException() => null,
       InvalidCredentialsException() => t.errorInvalidCredentials,
       NetworkException() => t.errorNetwork,
       ServerException() => t.errorServer,

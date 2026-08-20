@@ -101,59 +101,87 @@ class _SocialButton extends StatelessWidget {
   }
 }
 
-/// The wide "Sign up/in with wallet" row (mockup `WalletBtn`). Stubbed.
+/// The wide "Sign up/in with wallet" row (mockup `WalletBtn`).
+///
+/// A null [onPressed] dims the row and swaps the subtitle for [subtitle] — used
+/// when no browser wallet is installed. A button that looks live and then only
+/// explains itself after a tap wastes the tap.
 class WalletButton extends StatelessWidget {
-  const WalletButton({super.key, required this.label, required this.onPressed});
+  const WalletButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.subtitle,
+    this.isBusy = false,
+  });
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final String? subtitle;
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
-    return _Tappable(
-      onPressed: onPressed,
-      child: Container(
-        margin: const EdgeInsets.only(top: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: Palette.navy3,
-          borderRadius: AppRadii.brMd,
-          border: Border.all(color: Palette.line),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              alignment: .center,
-              decoration: BoxDecoration(
-                color: Palette.yellowFill12,
-                borderRadius: AppRadii.brSm,
+    return Opacity(
+      opacity: onPressed == null ? 0.45 : 1,
+      child: _Tappable(
+        onPressed: onPressed ?? () {},
+        child: Container(
+          margin: const EdgeInsets.only(top: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: Palette.navy3,
+            borderRadius: AppRadii.brMd,
+            border: Border.all(color: Palette.line),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: .center,
+                decoration: BoxDecoration(
+                  color: Palette.yellowFill12,
+                  borderRadius: AppRadii.brSm,
+                ),
+                child: SvgPicture.asset(
+                  'assets/svg/wallet.svg',
+                  width: 18,
+                  height: 18,
+                  colorFilter: const ColorFilter.mode(Palette.yellow, .srcIn),
+                ),
               ),
-              child: SvgPicture.asset(
-                'assets/svg/wallet.svg',
-                width: 18,
-                height: 18,
-                colorFilter: const ColorFilter.mode(Palette.yellow, .srcIn),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  mainAxisSize: .min,
+                  children: [
+                    Text(label, style: AppText.bodyBold),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle ?? context.t.auth.methods.walletSubtitle,
+                      style: AppText.captionFaint.copyWith(fontSize: 11.5),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: .start,
-                mainAxisSize: .min,
-                children: [
-                  Text(label, style: AppText.bodyBold),
-                  const SizedBox(height: 2),
-                  Text(
-                    context.t.auth.methods.walletSubtitle,
-                    style: AppText.captionFaint.copyWith(fontSize: 11.5),
+              if (isBusy)
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Palette.yellow,
                   ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, size: 18, color: Palette.inkFaint),
-          ],
+                )
+              else
+                const Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: Palette.inkFaint,
+                ),
+            ],
+          ),
         ),
       ),
     );

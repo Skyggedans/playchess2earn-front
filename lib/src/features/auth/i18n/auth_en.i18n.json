@@ -18,7 +18,11 @@
     "errorEmailNotConfirmed": "Confirm your e-mail to sign in. We sent a link when you signed up.",
     "errorEmailNotConfirmedAction": "Send the link again",
     "resendSent": "Sent. Check your inbox — and your spam folder.",
-    "errorAccountDisabled": "This account has been closed. Contact support if that's unexpected."
+    "errorAccountDisabled": "This account has been closed. Contact support if that's unexpected.",
+    "errorWalletUnavailable": "No browser wallet found. Install MetaMask, or sign in with your e-mail.",
+    "errorWalletPending": "Check your wallet — a request is already open there.",
+    "errorWalletNoAccount": "Unlock your wallet and try again.",
+    "errorWalletProvider": "Your wallet refused the request. Please try again."
   },
   "signUp": {
     "title": "Create your account",
@@ -48,7 +52,11 @@
     "errorEmailTaken": "That e-mail is already registered.",
     "errorEmailTakenAction": "Sign in instead",
     "errorNicknameTaken": "That username is taken. Try another.",
-    "passwordTooWeak": "Password is too weak — complete the checklist below."
+    "passwordTooWeak": "Password is too weak — complete the checklist below.",
+    "errorWalletUnavailable": "No browser wallet found. Install MetaMask, or sign in with your e-mail.",
+    "errorWalletPending": "Check your wallet — a request is already open there.",
+    "errorWalletNoAccount": "Unlock your wallet and try again.",
+    "errorWalletProvider": "Your wallet refused the request. Please try again."
   },
   "forgotPassword": {
     "title": "Reset your password",
@@ -106,9 +114,10 @@
     "apple": "Apple",
     "x": "X",
     "meta": "Meta",
-    "walletSubtitle": "WalletConnect · MetaMask · Ledger",
+    "walletSubtitle": "MetaMask · Browser wallet",
     "orWithEmail": "or with email",
-    "notAvailable": "This sign-in method isn't available yet"
+    "notAvailable": "This sign-in method isn't available yet",
+    "walletNoProvider": "No browser wallet detected"
   },
   "passwordCriteria": {
     "length": "At least 8 characters",

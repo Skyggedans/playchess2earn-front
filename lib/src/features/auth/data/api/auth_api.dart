@@ -16,6 +16,21 @@ abstract class AuthApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @POST('/auth/wallet/nonce')
+  Future<WalletNonceResponse> walletNonce({
+    @Body() required WalletNonceRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// Returns the same token pair as `/auth/login` — the shape is identical, so
+  /// the response model is reused rather than duplicated.
+  @POST('/auth/wallet/verify')
+  Future<SignInResponse> walletVerify({
+    @Body() required WalletVerifyRequest request,
+    @Header('X-Device-Name') String? deviceName,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/auth/token')
   Future<RefreshTokenResponse> refreshToken({
     @Body() required RefreshTokenRequest request,

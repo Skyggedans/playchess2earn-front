@@ -9,6 +9,15 @@ Map<String, dynamic> serializeRefreshTokenRequest(RefreshTokenRequest value) =>
 Map<String, dynamic> serializeSignInRequest(SignInRequest value) =>
     value.toJson();
 
+Map<String, dynamic> serializeWalletNonceRequest(WalletNonceRequest value) =>
+    value.toJson();
+
+Map<String, dynamic> serializeWalletVerifyRequest(WalletVerifyRequest value) =>
+    value.toJson();
+
+WalletNonceResponse deserializeWalletNonceResponse(Map<String, dynamic> json) =>
+    WalletNonceResponse.fromJson(json);
+
 RefreshTokenResponse deserializeRefreshTokenResponse(
   Map<String, dynamic> json,
 ) => RefreshTokenResponse.fromJson(json);
@@ -52,4 +61,35 @@ abstract class RefreshTokenResponse with _$RefreshTokenResponse {
 
   factory RefreshTokenResponse.fromJson(Map<String, dynamic> json) =>
       _$RefreshTokenResponseFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class WalletNonceRequest with _$WalletNonceRequest {
+  const factory WalletNonceRequest({required String address}) =
+      _WalletNonceRequest;
+}
+
+/// The server's sign-in challenge.
+///
+/// [message] is the finished EIP-4361 text. The client signs it verbatim and
+/// never composes its own — verification compares against the exact bytes the
+/// server stored.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class WalletNonceResponse with _$WalletNonceResponse {
+  const factory WalletNonceResponse({
+    required String nonce,
+    required String message,
+    required int expiresAt,
+  }) = _WalletNonceResponse;
+
+  factory WalletNonceResponse.fromJson(Map<String, dynamic> json) =>
+      _$WalletNonceResponseFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class WalletVerifyRequest with _$WalletVerifyRequest {
+  const factory WalletVerifyRequest({
+    required String nonce,
+    required String signature,
+  }) = _WalletVerifyRequest;
 }

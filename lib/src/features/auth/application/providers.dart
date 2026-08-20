@@ -1,7 +1,15 @@
+import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/features/auth/data/api/auth_api.dart';
+import 'package:playchess2earn/src/features/auth/data/datasources/eip1193/eip1193.dart'
+    if (dart.library.js_interop) 'package:playchess2earn/src/features/auth/data/datasources/eip1193/eip1193_web.dart';
 import 'package:playchess2earn/src/features/auth/data/datasources/google_signin_datasource.dart';
+import 'package:playchess2earn/src/features/auth/data/datasources/wallet_signin_datasource.dart';
 import 'package:playchess2earn/src/features/auth/data/network/auth_error_mapper.dart';
 import 'package:playchess2earn/src/features/auth/data/repositories/google_signin_repository_impl.dart';
+import 'package:playchess2earn/src/features/auth/data/repositories/wallet_signin_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/google_signin_repository.dart';
+import 'package:playchess2earn/src/features/auth/domain/repositories/wallet_signin_repository.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/change_password_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/confirm_email_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/get_current_user_use_case.dart';
@@ -9,6 +17,7 @@ import 'package:playchess2earn/src/features/auth/domain/usecases/request_passwor
 import 'package:playchess2earn/src/features/auth/domain/usecases/resend_confirmation_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_password_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_wallet_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_up_with_password_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/providers.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -29,6 +38,31 @@ GoogleSignInRepository googleSignInRepository(Ref ref) {
 SignInWithPasswordUseCase signInWithPasswordUseCase(Ref ref) {
   return SignInWithPasswordUseCase(
     signInRepository: ref.read(signInRepositoryProvider),
+    tokenRepository: ref.read(tokenRepositoryProvider),
+  );
+}
+
+/// Whether a browser wallet is present, as an overridable provider rather than
+/// a direct call: the underlying check is a conditional-import free function, so
+/// a widget test could not otherwise exercise the "no wallet installed" branch.
+@riverpod
+bool isWalletAvailable(Ref ref) => hasInjectedProvider();
+
+@riverpod
+WalletSignInRepository walletSignInRepository(Ref ref) {
+  // The unauthenticated client: this IS how a session is obtained, so there is
+  // no token to attach yet.
+  return WalletSignInRepositoryImpl(
+    WalletSignInDataSource(
+      AuthApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+    ),
+  );
+}
+
+@riverpod
+SignInWithWalletUseCase signInWithWalletUseCase(Ref ref) {
+  return SignInWithWalletUseCase(
+    walletSignInRepository: ref.read(walletSignInRepositoryProvider),
     tokenRepository: ref.read(tokenRepositoryProvider),
   );
 }
@@ -167,6 +201,16 @@ class AuthController extends _$AuthController {
       await ref
           .read(signInWithPasswordUseCaseProvider)
           .call(userName, password);
+    });
+
+    await _reloadAccessTokenState();
+
+    return result;
+  }
+
+  Future<AsyncValue<void>> signInWallet() async {
+    final result = await _guard(() async {
+      await ref.read(signInWithWalletUseCaseProvider).call();
     });
 
     await _reloadAccessTokenState();

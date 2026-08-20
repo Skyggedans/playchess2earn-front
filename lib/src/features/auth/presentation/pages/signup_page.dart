@@ -17,7 +17,7 @@ import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_text_
 import 'package:playchess2earn/src/features/auth/presentation/widgets/consent_checkbox.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/password_strength.dart';
 
-enum _SignUpAction { password, google }
+enum _SignUpAction { password, google, wallet }
 
 /// The full-bleed sign-up page (mockup `#signup`). Collects e-mail, username and
 /// password (with a live strength meter) behind two consent gates, then swaps to
@@ -41,6 +41,7 @@ class SignUpPage extends HookConsumerWidget {
     // so it gets a link straight to sign-in (mockup `#signup/taken`).
     final isEmailTaken = useState(false);
     final isBusy = useState(false);
+    final hasWallet = ref.watch(isWalletAvailableProvider);
 
     Future<void> submit() async {
       if (!formKey.currentState!.validate()) {
@@ -123,6 +124,51 @@ class SignUpPage extends HookConsumerWidget {
       context.go('/');
     }
 
+    // Signing up with a wallet creates an account, so it clears the same consent
+    // gates the form CTA does. The checkboxes are the Terms and the 18+
+    // confirmation, not decoration — and a one-tap method must not be the way
+    // around them.
+    Future<void> signUpWallet() async {
+      if (isBusy.value) return;
+
+      if (!hasAgreedTerms.value || !hasConfirmedAdult.value) {
+        errorMessage.value = t.signUp.consentRequired;
+        isEmailTaken.value = false;
+        ShakeNotification().dispatch(context);
+
+        return;
+      }
+
+      pendingAction.value = .wallet;
+      errorMessage.value = null;
+      isEmailTaken.value = false;
+      isBusy.value = true;
+
+      final result = await ref
+          .read(authControllerProvider.notifier)
+          .signInWallet();
+
+      if (!context.mounted) return;
+
+      isBusy.value = false;
+
+      if (result.hasError) {
+        if (result.error is WalletSignatureRejectedException) return;
+
+        errorMessage.value = _errorMessage(context, result.error);
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) ShakeNotification().dispatch(context);
+        });
+
+        return;
+      }
+
+      // The router's onboarding gate takes it from here — a wallet account
+      // arrives with a derived placeholder nickname and picks a real one there.
+      context.go('/');
+    }
+
     void showStub() {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -191,7 +237,12 @@ class SignUpPage extends HookConsumerWidget {
               ),
               const SizedBox(height: 24),
               SocialRow(onGoogle: signUpGoogle, onStub: showStub),
-              WalletButton(label: t.signUp.walletLabel, onPressed: showStub),
+              WalletButton(
+                label: t.signUp.walletLabel,
+                subtitle: hasWallet ? null : t.methods.walletNoProvider,
+                isBusy: isBusy.value && pendingAction.value == .wallet,
+                onPressed: hasWallet && !isBusy.value ? signUpWallet : null,
+              ),
               const OrDivider(),
               if (errorMessage.value != null)
                 AuthBanner(
@@ -282,6 +333,11 @@ class SignUpPage extends HookConsumerWidget {
     final t = context.t.auth.signUp;
 
     return switch (error) {
+      WalletUnavailableException() => t.errorWalletUnavailable,
+      WalletRequestPendingException() => t.errorWalletPending,
+      WalletNoAccountException() => t.errorWalletNoAccount,
+      WalletProviderException() => t.errorWalletProvider,
+      WalletSignatureRejectedException() => null,
       EmailAlreadyInUseException() => t.errorEmailTaken,
       NicknameAlreadyInUseException() => t.errorNicknameTaken,
       WeakPasswordException() => t.passwordTooWeak,
