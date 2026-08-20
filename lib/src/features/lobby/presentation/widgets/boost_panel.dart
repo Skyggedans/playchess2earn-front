@@ -43,7 +43,7 @@ class BoostPanel extends HookWidget {
   final double _balance;
   final VoidCallback _onClose;
   final ValueChanged<double> _onConfirm;
-  final VoidCallback _onAddFunds;
+  final ValueChanged<double?> _onAddFunds;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +126,7 @@ class BoostPanel extends HookWidget {
               ),
               if (isInsufficient)
                 BlueButton(
-                  onPressed: _onAddFunds,
+                  onPressed: () => _onAddFunds(quote.cost - _balance),
                   child: Text(context.t.lobby.balanceCard.addFunds),
                 )
               else if (quote != null)

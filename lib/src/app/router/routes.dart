@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/app/router/pages/dialog_page.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
@@ -8,14 +10,14 @@ import 'package:playchess2earn/src/features/landing/integration/pages.dart';
 import 'package:playchess2earn/src/features/matchmaking/integration/pages.dart';
 import 'package:playchess2earn/src/features/onboarding/integration/pages.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
+import 'package:playchess2earn/src/features/puzzles/integration/pages.dart';
 import 'package:playchess2earn/src/features/settings/integration/pages.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
-import 'package:playchess2earn/src/features/user/integration/pages.dart';
-import 'package:playchess2earn/src/features/wallet/integration/pages.dart';
-import 'package:playchess2earn/src/features/puzzles/integration/pages.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/pages.dart';
+import 'package:playchess2earn/src/features/user/integration/pages.dart';
+import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 import 'package:playchess2earn/src/features/watch/integration/pages.dart';
 
 part 'routes.g.dart';
@@ -429,21 +431,35 @@ class ResetPasswordRoute extends GoRouteData with $ResetPasswordRoute {
 
 /// The shared "add funds" entry point (`/wallet/deposit`), reached from the
 /// header balance pill, the home page, the profile wallet tabs and every
-/// insufficient-balance prompt. A page rather than a dialog because the flow
-/// runs from an amount through a live wait to a credited screen, and has to
-/// survive a reload while the user is off in their wallet app.
+/// insufficient-balance prompt.
 ///
-/// Callers already inside a dialog must close it before pushing this — a dialog
-/// sits on the root navigator and would cover a shell page.
+/// A modal that is also a real route. It draws over whatever the user was doing
+/// — nobody leaves the lobby to top up — while staying deep-linkable and
+/// reload-proof, which this flow needs: it runs from an amount through a live
+/// wait to a credited screen, and the address must survive the user going off
+/// to their wallet app and coming back.
+///
+/// [amount] pre-fills the field, so a prompt that already knows the shortfall
+/// can ask for exactly that much.
+///
+/// Callers already inside a dialog must still close it before pushing this: a
+/// `showDialog` sits on the root navigator and would cover this one, which
+/// lives on the shell.
 class WalletDepositRoute extends GoRouteData with $WalletDepositRoute {
-  const WalletDepositRoute();
+  const WalletDepositRoute({this.amount});
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
+  final double? amount;
+
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const WalletDepositPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return DialogPage(
+      builder: (_) => WalletDepositDialog(prefillUsd: amount),
+      barrierColor: Palette.overlayScrim,
+      key: state.pageKey,
+    );
   }
 }
 

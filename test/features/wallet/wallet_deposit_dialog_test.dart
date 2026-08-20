@@ -6,7 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
-import 'package:playchess2earn/src/features/wallet/integration/pages.dart';
+import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 
 const _ethOnly = [
   WalletNetworkInfo(
@@ -93,7 +93,7 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const WalletDepositPage(),
+          home: const Scaffold(body: WalletDepositDialog()),
         ),
       ),
     ),

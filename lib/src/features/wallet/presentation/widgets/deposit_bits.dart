@@ -20,14 +20,16 @@ class DepositCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Palette.navy2,
+          // Material, not a plain Container: this card is the deposit modal's
+          // surface, and the flow's fields and buttons need a Material ancestor
+          // that the DialogRoute around it does not provide.
+          child: Material(
+            color: Palette.navy2,
+            shape: const RoundedRectangleBorder(
               borderRadius: AppRadii.brXl,
-              border: Border.all(color: Palette.line),
+              side: BorderSide(color: Palette.line),
             ),
-            child: child,
+            child: Padding(padding: const EdgeInsets.all(24), child: child),
           ),
         ),
       ),

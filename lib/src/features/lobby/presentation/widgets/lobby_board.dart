@@ -84,7 +84,7 @@ class LobbyBoard extends HookConsumerWidget {
   });
 
   final double _balance;
-  final VoidCallback _onAddFunds;
+  final ValueChanged<double?> _onAddFunds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

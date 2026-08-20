@@ -24,7 +24,10 @@ class HomePage extends ConsumerWidget {
 
     final isMarketingExpanded = ref.watch(marketingSectionsExpandedProvider);
 
-    void addFunds() => const WalletDepositRoute().push<void>(context);
+    // The shortfall, when the caller knows one, pre-fills the deposit field
+    // so the user is asked for the amount that unblocks them.
+    void addFunds(double? shortfall) =>
+        WalletDepositRoute(amount: shortfall).push<void>(context);
 
     return ColoredBox(
       color: Palette.navy1,
@@ -102,7 +105,7 @@ class _HomeContent extends StatelessWidget {
   final String? _nickname;
   final bool _isStacked;
   final double _balance;
-  final VoidCallback _onAddFunds;
+  final ValueChanged<double?> _onAddFunds;
   final bool _isMarketingExpanded;
   final VoidCallback _onToggleMarketing;
 

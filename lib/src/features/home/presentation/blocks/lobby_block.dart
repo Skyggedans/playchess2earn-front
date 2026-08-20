@@ -14,7 +14,7 @@ class LobbyBlock extends StatelessWidget {
 
   final double _balance;
   final bool _stacked;
-  final VoidCallback _onAddFunds;
+  final ValueChanged<double?> _onAddFunds;
 
   @override
   Widget build(BuildContext context) {

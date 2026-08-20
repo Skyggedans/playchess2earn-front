@@ -21,10 +21,16 @@ class DepositAmountStep extends HookConsumerWidget {
     super.key,
     required this.networks,
     required this.onOpened,
+    this.prefillUsd,
   });
 
   final List<WalletNetworkInfo> networks;
   final ValueChanged<WalletDepositIntent> onOpened;
+
+  /// What a caller already knows the user is short by. Seeds the field so an
+  /// "add funds" prompt asks for the amount that unblocks them, rather than
+  /// making them work it out against the default.
+  final double? prefillUsd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +38,9 @@ class DepositAmountStep extends HookConsumerWidget {
 
     final network = useState(networks.preferredNetwork);
     final token = useState(WalletToken.usdt);
-    final amountController = useTextEditingController(text: '25');
+    final amountController = useTextEditingController(
+      text: prefillUsd == null ? '25' : prefillUsd!.toStringAsFixed(2),
+    );
     final isSubmitting = useState(false);
     final error = useState<String?>(null);
 

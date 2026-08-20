@@ -23,13 +23,13 @@ class StartGameSection extends HookConsumerWidget {
 
   final Game _game;
   final double _balance;
-  final VoidCallback _onAddFunds;
+  final ValueChanged<double?> _onAddFunds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final creating = useState(false);
     final amount = _game.betAmount;
-    final insufficient = amount > _balance;
+    final isInsufficient = amount > _balance;
 
     Future<void> submit() async {
       if (creating.value) {
@@ -99,9 +99,9 @@ class StartGameSection extends HookConsumerWidget {
           ],
         ),
         const SizedBox(height: 11),
-        if (insufficient)
+        if (isInsufficient)
           _InsufficientNotice(
-            shortfall: (amount - _balance).toStringAsFixed(0),
+            shortfall: amount - _balance,
             onAddFunds: _onAddFunds,
           )
         else ...[
@@ -134,8 +134,8 @@ class _InsufficientNotice extends StatelessWidget {
     required this._onAddFunds,
   });
 
-  final String _shortfall;
-  final VoidCallback _onAddFunds;
+  final double _shortfall;
+  final ValueChanged<double?> _onAddFunds;
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +162,8 @@ class _InsufficientNotice extends StatelessWidget {
                 Coin(size: 12, color: accent),
                 Flexible(
                   child: Text(
-                    ' $_shortfall ${context.t.home.cg.needSuffix}',
+                    ' ${_shortfall.toStringAsFixed(0)} '
+                    '${context.t.home.cg.needSuffix}',
                     overflow: TextOverflow.ellipsis,
                     style: AppText.captionMedium.copyWith(color: accent),
                   ),
@@ -171,7 +172,7 @@ class _InsufficientNotice extends StatelessWidget {
             ),
           ),
           BlueButton(
-            onPressed: _onAddFunds,
+            onPressed: () => _onAddFunds(_shortfall),
             child: Text(context.t.lobby.balanceCard.addFunds),
           ),
         ],

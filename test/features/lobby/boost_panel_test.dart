@@ -21,7 +21,7 @@ Future<void> _pump(
   required double balance,
   VoidCallback? onClose,
   ValueChanged<double>? onConfirm,
-  VoidCallback? onAddFunds,
+  ValueChanged<double?>? onAddFunds,
 }) async {
   tester.view.physicalSize = const Size(900, 1200);
   tester.view.devicePixelRatio = 1;
@@ -41,7 +41,7 @@ Future<void> _pump(
               balance: balance,
               onClose: onClose ?? () {},
               onConfirm: onConfirm ?? (_) {},
-              onAddFunds: onAddFunds ?? () {},
+              onAddFunds: onAddFunds ?? (_) {},
             ),
           ),
         ),
@@ -98,6 +98,7 @@ void main() {
   testWidgets('a short balance offers add-funds AND a way out', (tester) async {
     // The panel used to replace both buttons with a dead-onPressed "Add funds",
     // leaving no way to close it.
+    double? shortfall;
     var didAddFunds = false;
     var didClose = false;
 
@@ -106,7 +107,10 @@ void main() {
       quotes: [_quote(.front, cost: 29)],
       balance: 4,
       onClose: () => didClose = true,
-      onAddFunds: () => didAddFunds = true,
+      onAddFunds: (missing) {
+        didAddFunds = true;
+        shortfall = missing;
+      },
     );
 
     expect(find.byType(GoldButton), findsNothing);
@@ -115,6 +119,9 @@ void main() {
     await tester.pump();
 
     expect(didAddFunds, isTrue);
+    // It asks the deposit for exactly what is missing, not a generic top-up:
+    // a 29 boost against a balance of 4.
+    expect(shortfall, 25);
 
     await tester.tap(find.text(t.common.cancel));
     await tester.pump();

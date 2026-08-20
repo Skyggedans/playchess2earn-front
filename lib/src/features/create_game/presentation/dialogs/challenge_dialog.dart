@@ -39,12 +39,21 @@ class ChallengeDialog extends HookConsumerWidget {
 
     final isInsufficient = draft.value.betAmount > balance;
 
-    // This dialog sits on the root navigator and the deposit page on the
-    // shell one, so it has to close before the page is pushed — otherwise the
-    // page opens behind it.
-    void addFunds() {
+    // This dialog sits on the root navigator and the deposit modal on the
+    // shell one, so it has to close before the modal is pushed — otherwise the
+    // modal opens behind it.
+    //
+    // The balance card asks with no stake in mind, so it names no shortfall;
+    // this dialog knows one whenever the draft outruns the balance, and pre-
+    // fills the deposit with it.
+    void addFunds(double? shortfall) {
+      final prefill =
+          shortfall ??
+          (isInsufficient ? draft.value.betAmount - balance : null);
+
       Navigator.of(context).pop();
-      const WalletDepositRoute().push<void>(context);
+
+      WalletDepositRoute(amount: prefill).push<void>(context);
     }
 
     Future<void> submit() async {

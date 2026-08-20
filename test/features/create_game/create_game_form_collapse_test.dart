@@ -23,7 +23,7 @@ Future<void> _pump(WidgetTester tester) async {
           supportedLocales: AppLocaleUtils.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
-              child: CreateGameForm(balance: 500, onAddFunds: () {}),
+              child: CreateGameForm(balance: 500, onAddFunds: (_) {}),
             ),
           ),
         ),

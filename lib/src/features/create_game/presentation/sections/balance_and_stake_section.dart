@@ -22,7 +22,7 @@ class BalanceAndStakeSection extends HookWidget {
   final Game _game;
   final void Function(Game) _onGameUpdated;
   final double _balance;
-  final VoidCallback _onAddFunds;
+  final ValueChanged<double?> _onAddFunds;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +81,9 @@ class BalanceAndStakeSection extends HookWidget {
                   ),
                   const SizedBox(height: 3),
                   GestureDetector(
-                    onTap: _onAddFunds,
+                    // The balance card offers a top-up with no stake in mind,
+                    // so there is no shortfall to name.
+                    onTap: () => _onAddFunds(null),
                     child: Row(
                       mainAxisSize: .min,
                       children: [

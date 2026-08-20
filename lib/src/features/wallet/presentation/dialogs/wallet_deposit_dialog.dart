@@ -28,9 +28,20 @@ bool _isSettled(WalletDepositIntentState state) => switch (state) {
 /// can end differently.
 ///
 /// The step is chosen by the request's state on the server, never by a local
-/// counter. That is what makes a reload land the user back where they were.
-class WalletDepositPage extends HookConsumerWidget {
-  const WalletDepositPage({super.key});
+/// counter. That is what makes a reload land the user back where they were —
+/// which is why this stays behind a real route (`/wallet/deposit`) even though
+/// it draws as a modal. Losing the address while the user is off in their
+/// wallet app is the one thing this flow may not do.
+///
+/// No `Scaffold`: it renders inside a [DialogRoute], and a scaffold's background
+/// would paint over the scrim. [DepositCard] already supplies the modal chrome.
+///
+/// [prefillUsd] seeds the amount field, so an "add funds" prompt that knows the
+/// shortfall can ask for exactly that much instead of a generic default.
+class WalletDepositDialog extends HookConsumerWidget {
+  const WalletDepositDialog({super.key, this.prefillUsd});
+
+  final double? prefillUsd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,33 +65,28 @@ class WalletDepositPage extends HookConsumerWidget {
     final networks = networksAsync.asData?.value;
 
     if (networksAsync.hasError) {
-      return Scaffold(
-        body: DepositCard(child: PfMuted(context.t.wallet.deposit.cantLoad)),
-      );
+      return DepositCard(child: PfMuted(context.t.wallet.deposit.cantLoad));
     }
 
     if (networks == null || activeAsync.isLoading) {
-      return const Scaffold(body: Center(child: PfSpinner()));
+      return const Center(child: PfSpinner());
     }
 
     if (networks.isEmpty) {
-      return Scaffold(
-        body: DepositCard(child: PfMuted(context.t.wallet.deposit.noNetworks)),
-      );
+      return DepositCard(child: PfMuted(context.t.wallet.deposit.noNetworks));
     }
 
     final id = intentId.value;
 
-    return Scaffold(
-      body: id == null
-          ? DepositCard(
-              child: DepositAmountStep(
-                networks: networks,
-                onOpened: (intent) => intentId.value = intent.id,
-              ),
-            )
-          : _OpenDeposit(id: id, onStartOver: () => intentId.value = null),
-    );
+    return id == null
+        ? DepositCard(
+            child: DepositAmountStep(
+              networks: networks,
+              prefillUsd: prefillUsd,
+              onOpened: (intent) => intentId.value = intent.id,
+            ),
+          )
+        : _OpenDeposit(id: id, onStartOver: () => intentId.value = null);
   }
 }
 
