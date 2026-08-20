@@ -1,5 +1,6 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart' hide Notification;
+import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -60,8 +61,12 @@ class _PagedRepository implements NotificationsRepository {
   Future<void> markRead(Notification notification) async {}
 }
 
-Future<void> _pump(WidgetTester tester, _PagedRepository repository) async {
-  tester.view.physicalSize = const Size(390, 2400);
+Future<void> _pump(
+  WidgetTester tester,
+  _PagedRepository repository, {
+  Size surface = const Size(390, 2400),
+}) async {
+  tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -168,5 +173,37 @@ void main() {
     await tester.scrollUntilVisible(find.text('Notification 999'), 200);
 
     expect(find.text('Notification 999'), findsOneWidget);
+  });
+
+  testWidgets('the title is not squeezed while free space sits beside it', (
+    tester,
+  ) async {
+    // The header put a Flexible title next to a Spacer, so the two flexing
+    // children split the row between them and the Spacer won: "Notifications"
+    // ellipsised to "Notifica…" with empty space right next to it. `find.text`
+    // cannot see that — the widget still holds the whole string — so this
+    // compares the laid-out width against what the text actually wants.
+    //
+    // Asserted at a comfortable width rather than a phone one: the defect is
+    // structural, and at 390px the test font's 16px-per-glyph metrics make the
+    // title genuinely too wide to fit, which says nothing either way.
+    await _pump(
+      tester,
+      _PagedRepository(
+        pages: [
+          [_notification(1), _notification(2)],
+        ],
+      ),
+      surface: const Size(900, 1400),
+    );
+
+    final title = tester.renderObject<RenderParagraph>(
+      find.text('Notifications'),
+    );
+
+    expect(
+      title.size.width,
+      greaterThanOrEqualTo(title.getMaxIntrinsicWidth(double.infinity)),
+    );
   });
 }

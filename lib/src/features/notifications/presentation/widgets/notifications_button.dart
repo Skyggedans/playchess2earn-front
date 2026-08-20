@@ -31,13 +31,13 @@ class NotificationsButton extends HookConsumerWidget {
       data: (authUser) {
         if (authUser == null) return const SizedBox.shrink();
 
-        final badge = _BellBadge(
-          unreadCount: unreadNotificationsCount.value ?? 0,
-        );
-
+        // The compact branch drives the same button, so both surfaces are
+        // laid out identically — the badge has to stay *inside* the
+        // IconButton, not wrap it, or the button grows to the badge's width
+        // and overflows the compact app bar.
         if (context.isCompact) {
-          return IconButton(
-            icon: badge,
+          return _BellBadge(
+            unreadCount: unreadNotificationsCount.value ?? 0,
             onPressed: () => context.go('/notifications'),
           );
         }
@@ -48,7 +48,14 @@ class NotificationsButton extends HookConsumerWidget {
           barrierShape: .headerTrans,
           duration: const Duration(milliseconds: 200),
           overlayChild: const NotificationsCard(),
-          child: IgnorePointer(child: badge),
+          // FlexibleDropdown owns the tap on this branch, hence the no-op
+          // handler and the IgnorePointer around it.
+          child: IgnorePointer(
+            child: _BellBadge(
+              unreadCount: unreadNotificationsCount.value ?? 0,
+              onPressed: () {},
+            ),
+          ),
         );
       },
       orElse: () => const SizedBox.shrink(),
@@ -61,9 +68,10 @@ class NotificationsButton extends HookConsumerWidget {
 /// Kept separate from the surface decision above so the compact and wide
 /// branches cannot end up with two subtly different badges.
 class _BellBadge extends StatelessWidget {
-  const _BellBadge({required this.unreadCount});
+  const _BellBadge({required this.unreadCount, required this.onPressed});
 
   final int unreadCount;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +101,10 @@ class _BellBadge extends StatelessWidget {
       onTap: () {},
       position: BadgePosition.topEnd(top: 2, end: 2),
       showBadge: unreadCount > 0,
-      child: const Icon(Icons.notifications),
+      child: IconButton(
+        icon: const Icon(Icons.notifications),
+        onPressed: onPressed,
+      ),
     );
   }
 }

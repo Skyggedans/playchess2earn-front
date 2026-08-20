@@ -26,11 +26,25 @@ class NotificationsHeader extends ConsumerWidget {
       child: Row(
         spacing: 9,
         children: [
-          Flexible(
-            child: Text(t.title, style: AppText.menuTitle, overflow: .ellipsis),
+          // Title and pill share one Expanded rather than sitting beside a
+          // Spacer. Two flexing children split the row between them and the
+          // Spacer won: "Notifications" ellipsised to "Notifica…" on a phone
+          // with empty space sitting right next to it.
+          Expanded(
+            child: Row(
+              spacing: 9,
+              children: [
+                Flexible(
+                  child: Text(
+                    t.title,
+                    style: AppText.menuTitle,
+                    overflow: .ellipsis,
+                  ),
+                ),
+                if (unreadCount > 0) _NewCountPill(count: unreadCount),
+              ],
+            ),
           ),
-          if (unreadCount > 0) _NewCountPill(count: unreadCount),
-          const Spacer(),
           if (unreadCount > 0) const _MarkAllReadAction(),
           IconButton(
             icon: const Icon(Icons.settings_outlined, size: 17),
