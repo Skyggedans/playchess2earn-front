@@ -20,7 +20,9 @@ bool _requiresAuth(String location) =>
     // Puzzles is a money screen: a session is owned by a user, and the hub is
     // entirely about their rating, streak and earnings.
     location == '/puzzles' ||
-    location.startsWith('/puzzles/');
+    location.startsWith('/puzzles/') ||
+    // Somebody else's inbox is not a thing there is a signed-out view of.
+    location == const NotificationsRoute().location;
 
 /// Auth / full-bleed flow pages the onboarding gate must never interrupt, so a
 /// mid-onboarding user can still confirm an e-mail, reset a password or sign out.

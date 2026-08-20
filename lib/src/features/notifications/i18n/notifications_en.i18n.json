@@ -1,8 +1,26 @@
 {
   "notificationsCard": {
+    "allSettings": "All notification settings ↗",
     "clearAll": "Clear all",
     "empty": "You're all caught up",
+    "emptyCta": "Find a game",
+    "emptySub": "Moves, challenges, settled stakes and tournament alerts will land here.",
+    "loadError": "Couldn't load your notifications",
+    "loadMore": "Load older",
+    "markAllRead": "Mark all read",
+    "newCount": "{count} new",
+    "retry": "Try again",
+    "settingsTooltip": "Notification settings",
     "title": "Notifications"
+  },
+  "groups": {
+    "earlier": "Earlier",
+    "today": "Today"
+  },
+  "priority": {
+    "actNow": "Act now",
+    "fyi": "FYI",
+    "money": "Money"
   },
   "notificationTile": {
     "accepted": "joined this game",
@@ -13,11 +31,16 @@
     "followed": "started following you",
     "gameDeclined": "declined your challenge",
     "invited": "invited you to the game",
+    "yourMove": "moved — it's your move",
     "autoWithdrawalFiled": "Auto-withdrawal requested",
     "autoWithdrawalApproved": "Auto-withdrawal approved",
     "autoWithdrawalPaused": "Auto-withdrawal paused",
+    "depositCredited": "Deposit credited",
+    "gameStakeLost": "Stake settled",
+    "gameStakeWon": "You won the pot",
     "tournamentGameReady": "Your game is ready",
     "tournamentPrizeWon": "You won a prize",
+    "tournamentStarting": "Tournament starting",
     "tribunalVerdict": "Tribunal verdict",
     "tribunalCaseOpened": "New Tribunal case to review",
     "unknown": "New notification"

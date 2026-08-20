@@ -6,56 +6,95 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/core/widgets/unread_dot.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
-import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_visuals.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
+/// One row of the notification centre, shared by the header dropdown and the
+/// full-screen page.
+///
+/// The whole row is a tap target: it marks the notification read and follows
+/// the server-composed [Notification.link] to the screen the notification is
+/// about. Before this, seven of the types rendered as text with no handler at
+/// all — a tournament alert or a Tribunal verdict was a dead end.
 abstract class NotificationTile extends ConsumerWidget {
   const NotificationTile({
     super.key,
     required this.notification,
+    this.onNavigated,
     this._hasFooter = true,
   });
 
-  factory NotificationTile.create({required Notification notification}) {
+  factory NotificationTile.create({
+    required Notification notification,
+    VoidCallback? onNavigated,
+  }) {
     return switch (notification.type) {
       .inviteToGame => _InviteToGameNotificationTile(
         notification: notification,
+        onNavigated: onNavigated,
       ),
       .gameAccepted => _GameAcceptedNotificationTile(
         notification: notification,
+        onNavigated: onNavigated,
       ),
       .gameDeclined => _GameDeclinedNotificationTile(
         notification: notification,
+        onNavigated: onNavigated,
+      ),
+      .yourMove => _YourMoveNotificationTile(
+        notification: notification,
+        onNavigated: onNavigated,
       ),
       .friendshipRequested => _FriendshipRequestedNotificationTile(
         notification: notification,
+        onNavigated: onNavigated,
       ),
       .friendshipAccepted => _FriendshipAcceptedNotificationTile(
         notification: notification,
+        onNavigated: onNavigated,
       ),
       .friendshipRemoved => _FriendshipRemovedNotificationTile(
         notification: notification,
+        onNavigated: onNavigated,
       ),
       .friendshipDeclined => _FriendshipDeclinedNotificationTile(
         notification: notification,
+        onNavigated: onNavigated,
       ),
-      .followed => _FollowedNotificationTile(notification: notification),
+      .followed => _FollowedNotificationTile(
+        notification: notification,
+        onNavigated: onNavigated,
+      ),
       .autoWithdrawalFiled ||
       .autoWithdrawalApproved ||
       .autoWithdrawalPaused ||
+      .depositCredited ||
+      .gameStakeWon ||
+      .gameStakeLost ||
       .tournamentGameReady ||
       .tournamentPrizeWon ||
+      .tournamentStarting ||
       .tribunalVerdict ||
       .tribunalCaseOpened ||
-      .unknown => _InfoNotificationTile(notification: notification),
+      .unknown => _InfoNotificationTile(
+        notification: notification,
+        onNavigated: onNavigated,
+      ),
     };
   }
 
   final Notification notification;
+
+  /// Called after the row has navigated, so a host that draws over the page —
+  /// the header dropdown — can close itself. Null on the full-screen page,
+  /// where popping would take the page down with it.
+  final VoidCallback? onNavigated;
+
   final bool _hasFooter;
 
   Widget buildContent(BuildContext context, Notification notification);
@@ -65,36 +104,97 @@ abstract class NotificationTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final visual = notification.type.visual;
+
     return Container(
       margin: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Palette.navy3,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Palette.line),
+        // A read row keeps its shape but drops back to the page colour, so the
+        // unread ones read as a group at a glance instead of one dot at a time.
+        color: notification.read ? Palette.navy2 : Palette.navy3,
+        borderRadius: AppRadii.brMd,
+        border: Border.all(
+          color: notification.read ? Palette.line : Palette.lineStrong,
+        ),
       ),
-      child: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              spacing: 11,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: AppRadii.brMd,
+          hoverColor: Palette.navy4,
+          onTap: () => _open(context, ref),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: .start,
+              spacing: 12,
               children: [
-                buildContent(context, notification),
-                if (_hasFooter)
-                  Container(
-                    decoration: const BoxDecoration(
-                      border: Border(top: BorderSide(color: Palette.line)),
-                    ),
-                    padding: const EdgeInsets.only(top: 11),
-                    child: buildFooter(context, notification),
+                GlyphBadge(
+                  icon: visual.icon,
+                  background: visual.background,
+                  foreground: visual.color,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    spacing: 11,
+                    children: [
+                      buildContent(context, notification),
+                      if (_hasFooter)
+                        Container(
+                          decoration: const BoxDecoration(
+                            border: Border(
+                              top: BorderSide(color: Palette.line),
+                            ),
+                          ),
+                          padding: const EdgeInsets.only(top: 11),
+                          child: buildFooter(context, notification),
+                        ),
+                    ],
                   ),
+                ),
+                _TileRail(notification: notification),
               ],
             ),
           ),
-          Positioned(top: 8, right: 8, child: _CloseButton(notification)),
-        ],
+        ),
       ),
+    );
+  }
+
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    final link = notification.link;
+
+    await ref
+        .read(notificationsControllerProvider.notifier)
+        .markRead(notification);
+
+    if (link == null || link.isEmpty || !context.mounted) return;
+
+    context.go(link);
+    onNavigated?.call();
+  }
+}
+
+/// The right-hand rail: dismiss, time, and the unread marker.
+class _TileRail extends ConsumerWidget {
+  const _TileRail({required this.notification});
+
+  final Notification notification;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      crossAxisAlignment: .end,
+      spacing: 6,
+      children: [
+        _CloseButton(notification),
+        Text(
+          DateFormat.Hm().format(notification.createdAt),
+          style: AppText.statusLabel,
+        ),
+        if (!notification.read) const UnreadDot(),
+      ],
     );
   }
 }
@@ -132,27 +232,22 @@ class _SenderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sender = _notification.fromUser!;
+    final sender = _notification.fromUser;
 
-    return Padding(
-      padding: const EdgeInsets.only(right: 18),
-      child: Row(
-        spacing: 10,
-        children: [
-          TileAvatar(name: sender.nickname, size: 34),
-          Expanded(
-            child: Wrap(
-              spacing: 6,
-              crossAxisAlignment: .center,
-              children: [
-                Text(sender.nickname, style: AppText.bodyBold),
-                UserRating(rating: sender.rating ?? 1500),
-                Text(_action, style: AppText.body),
-              ],
-            ),
-          ),
-        ],
-      ),
+    // The sender is optional on the wire, and this used to force-unwrap it —
+    // one notification saved without `fu` took the whole bell down with it.
+    if (sender == null) {
+      return Text(_action, style: AppText.body);
+    }
+
+    return Wrap(
+      spacing: 6,
+      crossAxisAlignment: .center,
+      children: [
+        Text(sender.nickname, style: AppText.bodyBold),
+        UserRating(rating: sender.rating ?? 1500),
+        Text(_action, style: AppText.body),
+      ],
     );
   }
 }
@@ -177,79 +272,103 @@ class _GameRow extends StatelessWidget {
   }
 }
 
-class _InviteToGameNotificationTile extends NotificationTile {
-  const _InviteToGameNotificationTile({required super.notification});
+/// A sender line plus the game the notification is about — the shape most of
+/// the game and friendship types share.
+class _SenderTileContent extends StatelessWidget {
+  const _SenderTileContent({required this.notification, required this.action});
+
+  final Notification notification;
+  final String action;
 
   @override
-  Widget buildContent(BuildContext context, Notification notification) {
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: .stretch,
       spacing: 11,
       children: [
-        _SenderRow(
-          notification: notification,
-          action: context.t.notifications.notificationTile.invited,
-        ),
+        _SenderRow(notification: notification, action: action),
         if (notification.lobbyGame != null)
           _GameRow(notification: notification),
       ],
     );
   }
+}
+
+class _InviteToGameNotificationTile extends NotificationTile {
+  const _InviteToGameNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  });
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return _SenderTileContent(
+      notification: notification,
+      action: context.t.notifications.notificationTile.invited,
+    );
+  }
 
   @override
   Widget buildFooter(BuildContext context, Notification notification) {
-    return _NotificationFooter(notification: notification);
+    return _NotificationFooter(
+      notification: notification,
+      onNavigated: onNavigated,
+    );
   }
 }
 
 class _GameAcceptedNotificationTile extends NotificationTile {
-  const _GameAcceptedNotificationTile({required super.notification});
+  // No accept/decline footer: the game has already been accepted, and the
+  // buttons offered the challenger a choice they no longer have.
+  const _GameAcceptedNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  }) : super(hasFooter: false);
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
-    return Column(
-      crossAxisAlignment: .stretch,
-      spacing: 11,
-      children: [
-        _SenderRow(
-          notification: notification,
-          action: context.t.notifications.notificationTile.accepted,
-        ),
-        if (notification.lobbyGame != null)
-          _GameRow(notification: notification),
-      ],
+    return _SenderTileContent(
+      notification: notification,
+      action: context.t.notifications.notificationTile.accepted,
     );
-  }
-
-  @override
-  Widget buildFooter(BuildContext context, Notification notification) {
-    return _NotificationFooter(notification: notification);
   }
 }
 
 class _GameDeclinedNotificationTile extends NotificationTile {
-  const _GameDeclinedNotificationTile({required super.notification})
-    : super(hasFooter: false);
+  const _GameDeclinedNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  }) : super(hasFooter: false);
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
-    return Column(
-      crossAxisAlignment: .stretch,
-      spacing: 11,
-      children: [
-        _SenderRow(
-          notification: notification,
-          action: context.t.notifications.notificationTile.gameDeclined,
-        ),
-        if (notification.lobbyGame != null)
-          _GameRow(notification: notification),
-      ],
+    return _SenderTileContent(
+      notification: notification,
+      action: context.t.notifications.notificationTile.gameDeclined,
+    );
+  }
+}
+
+class _YourMoveNotificationTile extends NotificationTile {
+  const _YourMoveNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  }) : super(hasFooter: false);
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return _SenderTileContent(
+      notification: notification,
+      action: context.t.notifications.notificationTile.yourMove,
     );
   }
 }
 
 class _FriendshipRequestedNotificationTile extends NotificationTile {
-  const _FriendshipRequestedNotificationTile({required super.notification});
+  const _FriendshipRequestedNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  });
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
@@ -261,13 +380,18 @@ class _FriendshipRequestedNotificationTile extends NotificationTile {
 
   @override
   Widget buildFooter(BuildContext context, Notification notification) {
-    return _NotificationFooter(notification: notification);
+    return _NotificationFooter(
+      notification: notification,
+      onNavigated: onNavigated,
+    );
   }
 }
 
 class _FriendshipAcceptedNotificationTile extends NotificationTile {
-  const _FriendshipAcceptedNotificationTile({required super.notification})
-    : super(hasFooter: false);
+  const _FriendshipAcceptedNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  }) : super(hasFooter: false);
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
@@ -279,8 +403,10 @@ class _FriendshipAcceptedNotificationTile extends NotificationTile {
 }
 
 class _FriendshipRemovedNotificationTile extends NotificationTile {
-  const _FriendshipRemovedNotificationTile({required super.notification})
-    : super(hasFooter: false);
+  const _FriendshipRemovedNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  }) : super(hasFooter: false);
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
@@ -292,8 +418,10 @@ class _FriendshipRemovedNotificationTile extends NotificationTile {
 }
 
 class _FriendshipDeclinedNotificationTile extends NotificationTile {
-  const _FriendshipDeclinedNotificationTile({required super.notification})
-    : super(hasFooter: false);
+  const _FriendshipDeclinedNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  }) : super(hasFooter: false);
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
@@ -305,8 +433,10 @@ class _FriendshipDeclinedNotificationTile extends NotificationTile {
 }
 
 class _FollowedNotificationTile extends NotificationTile {
-  const _FollowedNotificationTile({required super.notification})
-    : super(hasFooter: false);
+  const _FollowedNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  }) : super(hasFooter: false);
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
@@ -317,15 +447,13 @@ class _FollowedNotificationTile extends NotificationTile {
   }
 }
 
-/// A generic, non-actionable tile for a notification whose type carries no
-/// bespoke treatment yet — the tournament, Tribunal and auto-withdrawal
-/// types, and the [NotificationType.unknown] fallback for a type this build
-/// doesn't recognise at all. The server composes [Notification.message] as
-/// human-readable text for every one of these, so this tile leans on that
-/// instead of per-type copy; a genuinely unknown type still renders whatever
-/// message it carried rather than showing nothing.
+/// The tile for every type whose content is a headline plus the
+/// server-composed [Notification.message] — tournaments, the Tribunal, wallet
+/// movements, and the [NotificationType.unknown] fallback for a type this
+/// build doesn't recognise at all, which still renders whatever message it
+/// carried rather than showing nothing.
 class _InfoNotificationTile extends NotificationTile {
-  const _InfoNotificationTile({required super.notification})
+  const _InfoNotificationTile({required super.notification, super.onNavigated})
     : super(hasFooter: false);
 
   @override
@@ -336,12 +464,23 @@ class _InfoNotificationTile extends NotificationTile {
       children: [
         Text(_labelFor(context, notification.type), style: AppText.bodyBold),
         if (notification.message != null)
-          Text(notification.message!, style: AppText.body),
+          Text(
+            notification.message!,
+            style: AppText.body.copyWith(color: _messageColor(notification)),
+          ),
         if (notification.lobbyGame != null)
           _GameRow(notification: notification),
       ],
     );
   }
+
+  /// Money reads in its own colour: the amount is the whole content of a
+  /// settled-stake or deposit row (`.nf-amt.pos` / `.neg`).
+  Color _messageColor(Notification notification) => switch (notification.type) {
+    .gameStakeWon || .depositCredited => Palette.green,
+    .gameStakeLost => Palette.red,
+    _ => Palette.inkDim,
+  };
 
   String _labelFor(BuildContext context, NotificationType type) {
     final t = context.t.notifications.notificationTile;
@@ -350,8 +489,12 @@ class _InfoNotificationTile extends NotificationTile {
       .autoWithdrawalFiled => t.autoWithdrawalFiled,
       .autoWithdrawalApproved => t.autoWithdrawalApproved,
       .autoWithdrawalPaused => t.autoWithdrawalPaused,
+      .depositCredited => t.depositCredited,
+      .gameStakeWon => t.gameStakeWon,
+      .gameStakeLost => t.gameStakeLost,
       .tournamentGameReady => t.tournamentGameReady,
       .tournamentPrizeWon => t.tournamentPrizeWon,
+      .tournamentStarting => t.tournamentStarting,
       .tribunalVerdict => t.tribunalVerdict,
       .tribunalCaseOpened => t.tribunalCaseOpened,
       _ => t.unknown,
@@ -360,16 +503,20 @@ class _InfoNotificationTile extends NotificationTile {
 }
 
 class _NotificationFooter extends ConsumerWidget {
-  const _NotificationFooter({required this._notification});
+  const _NotificationFooter({
+    required this._notification,
+    required this._onNavigated,
+  });
 
   final Notification _notification;
+  final VoidCallback? _onNavigated;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
         Text(
-          '${DateFormat.E().format(_notification.createdAt)} ${DateFormat.Hm().format(_notification.createdAt)}',
+          DateFormat.E().format(_notification.createdAt),
           style: AppText.caption,
         ),
         const Spacer(),
@@ -384,10 +531,10 @@ class _NotificationFooter extends ConsumerWidget {
 
             final gameId = _notification.lobbyGame?.id;
 
-            if (context.mounted && gameId != null) {
-              context.go('/$gameId');
-              Navigator.of(context).pop();
-            }
+            if (!context.mounted || gameId == null) return;
+
+            context.go('/$gameId');
+            _onNavigated?.call();
           },
         ),
         _FooterAction(

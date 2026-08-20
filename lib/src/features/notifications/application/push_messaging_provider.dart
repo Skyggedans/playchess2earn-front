@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/firebase_options.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/devices_api.dart';
 import 'package:playchess2earn/src/features/notifications/data/mappers/notification_mapper.dart';
@@ -51,6 +52,12 @@ class PushMessaging extends _$PushMessaging {
   }
 
   Future<void> _onSignedIn() async {
+    if (kIsWeb && !isWebPushConfigured) {
+      _log.info('Web push is not configured for this build; skipping.');
+
+      return;
+    }
+
     try {
       final messaging = FirebaseMessaging.instance;
 
@@ -61,7 +68,7 @@ class PushMessaging extends _$PushMessaging {
       }
 
       final token = await messaging.getToken(
-        vapidKey: kIsWeb ? _webPushVapidKey : null,
+        vapidKey: kIsWeb ? webPushVapidKey : null,
       );
 
       if (token != null) {
@@ -162,5 +169,18 @@ class PushMessaging extends _$PushMessaging {
 
   /// Web-Push VAPID public key from the Firebase console (Project settings →
   /// Cloud Messaging → Web Push certificates). Required for `getToken` on web.
-  static const _webPushVapidKey = 'REPLACE_WITH_WEB_PUSH_VAPID_KEY';
+  ///
+  /// Supplied at build time rather than committed, so a deploy can point at a
+  /// different Firebase project without a code change:
+  /// `flutter build web --dart-define=FCM_VAPID_KEY=...`.
+  static const webPushVapidKey = String.fromEnvironment('FCM_VAPID_KEY');
+
+  /// Whether this build has everything web push needs.
+  ///
+  /// Checked before asking for a token, not after: `getToken` with an empty
+  /// VAPID key raises a browser permission prompt and then fails, which spends
+  /// the user's one-time "allow notifications" decision on a feature that was
+  /// never going to work in this build.
+  static bool get isWebPushConfigured =>
+      webPushVapidKey.isNotEmpty && DefaultFirebaseOptions.isWebConfigured;
 }

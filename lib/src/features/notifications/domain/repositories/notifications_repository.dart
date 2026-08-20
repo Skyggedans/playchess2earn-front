@@ -10,5 +10,15 @@ abstract interface class NotificationsRepository {
 
   Future<void> delete(Notification notification);
 
+  /// One page of the inbox feed, read and unread together, newest first.
+  ///
+  /// [watchForUser] only ever carries what is outstanding, so this is the only
+  /// way a notification the user has already seen reaches the client.
+  Future<IList<Notification>> fetchPage({required int page, required int size});
+
+  Future<void> markAllRead();
+
+  Future<void> markRead(Notification notification);
+
   Stream<IList<Notification>> watchForUser(int userId);
 }

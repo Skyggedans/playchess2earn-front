@@ -16,5 +16,10 @@ enum NotificationType {
   autoWithdrawalFiled,
   autoWithdrawalApproved,
   autoWithdrawalPaused,
+  yourMove,
+  tournamentStarting,
+  gameStakeWon,
+  gameStakeLost,
+  depositCredited,
   unknown,
 }

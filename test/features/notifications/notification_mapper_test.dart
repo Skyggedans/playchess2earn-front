@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/notifications/data/mappers/notification_mapper.dart';
 import 'package:playchess2earn/src/features/notifications/data/models/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_priority.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 
 void main() {
@@ -64,5 +65,100 @@ void main() {
       notificationModelTypeToNotificationType(model.type),
       NotificationType.unknown,
     );
+  });
+
+  test('each of the five notification-centre wire types decodes to its own '
+      'type, not into unknown', () {
+    const wireToDomain = {
+      'YOUR_MOVE': NotificationType.yourMove,
+      'TOURNAMENT_STARTING': NotificationType.tournamentStarting,
+      'GAME_STAKE_WON': NotificationType.gameStakeWon,
+      'GAME_STAKE_LOST': NotificationType.gameStakeLost,
+      'DEPOSIT_CREDITED': NotificationType.depositCredited,
+    };
+
+    for (final entry in wireToDomain.entries) {
+      final model = StompNotificationModel.fromJson({
+        'id': 1,
+        't': entry.key,
+        'ca': '2026-08-18T12:00:00Z',
+      });
+
+      expect(
+        notificationModelTypeToNotificationType(model.type),
+        entry.value,
+        reason: '${entry.key} must decode as ${entry.value}, not unknown',
+      );
+    }
+  });
+
+  test('priority and link ride the wire onto the entity', () {
+    final model = StompNotificationModel.fromJson(const {
+      'id': 1,
+      't': 'GAME_STAKE_WON',
+      'ca': '2026-08-18T12:00:00Z',
+      'p': 'MONEY',
+      'u': '/g42',
+      'r': true,
+    });
+
+    final notification = stompNotificationModelToNotification(model);
+
+    expect(notification.priority, NotificationPriority.money);
+    expect(notification.link, '/g42');
+    expect(notification.read, isTrue);
+  });
+
+  test(
+    'an unrecognised priority band decodes to unknown instead of throwing',
+    () {
+      // Same failure mode the type fallback guards: the decode happens inside
+      // the STOMP stream's map(), so a throw here takes the whole notifications
+      // stream down for the rest of the session.
+      final model = StompNotificationModel.fromJson(const {
+        'id': 1,
+        't': 'FOLLOWED',
+        'ca': '2026-08-18T12:00:00Z',
+        'p': 'SOME_FUTURE_BAND',
+      });
+
+      expect(model.priority, NotificationModelPriority.UNKNOWN);
+      expect(
+        stompNotificationModelToNotification(model).priority,
+        NotificationPriority.unknown,
+      );
+    },
+  );
+
+  test(
+    'a payload from a server that sends neither field still maps, quietly',
+    () {
+      // The client ships ahead of the backend often enough that "old server"
+      // has to be a supported shape rather than a crash: no band means the
+      // quiet one, no link means an untappable row, not an exception.
+      final model = StompNotificationModel.fromJson(const {
+        'id': 1,
+        't': 'FOLLOWED',
+        'ca': '2026-08-18T12:00:00Z',
+      });
+
+      final notification = stompNotificationModelToNotification(model);
+
+      expect(notification.priority, NotificationPriority.fyi);
+      expect(notification.link, isNull);
+    },
+  );
+
+  test('a payload with no read flag counts as unread', () {
+    // `read` used to be nullable on the entity and the badge counted
+    // `read == false`, so a notification arriving without the flag was left
+    // out of the count it was supposed to be in.
+    final model = StompNotificationModel.fromJson(const {
+      'id': 1,
+      't': 'FOLLOWED',
+      'ca': '2026-08-18T12:00:00Z',
+    });
+
+    expect(stompNotificationModelToNotification(model).read, isFalse);
   });
 }

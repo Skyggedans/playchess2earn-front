@@ -1,0 +1,219 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:flutter/material.dart' hide Notification;
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/notifications/application/providers.dart';
+import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
+import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_visuals.dart';
+import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications_list.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+
+const _viewer = User(id: 1, email: 'bob@test', nickname: 'bob');
+const _sender = User(
+  id: 2,
+  email: 'alice@test',
+  nickname: 'alice',
+  rating: 1600,
+);
+
+class _RecordingRepository implements NotificationsRepository {
+  _RecordingRepository({this.page = const []});
+
+  final List<Notification> page;
+  final markedRead = <int>[];
+
+  @override
+  Future<void> markRead(Notification notification) async {
+    markedRead.add(notification.id);
+  }
+
+  @override
+  Future<IList<Notification>> fetchPage({
+    required int page,
+    required int size,
+  }) async => (page == 0 ? this.page : <Notification>[]).lock;
+
+  @override
+  Stream<IList<Notification>> watchForUser(int userId) =>
+      const Stream<IList<Notification>>.empty();
+
+  @override
+  Future<void> accept(Notification notification) async {}
+
+  @override
+  Future<void> clearAll() async {}
+
+  @override
+  Future<void> decline(Notification notification) async {}
+
+  @override
+  Future<void> delete(Notification notification) async {}
+
+  @override
+  Future<void> markAllRead() async {}
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  Notification notification, {
+  _RecordingRepository? repository,
+  List<String>? visited,
+}) async {
+  await tester.binding.setSurfaceSize(const Size(500, 900));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+
+  final feed = repository ?? _RecordingRepository(page: [notification]);
+
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const Scaffold(
+          body: SingleChildScrollView(child: NotificationsList()),
+        ),
+      ),
+      GoRoute(
+        path: '/:rest',
+        builder: (context, state) {
+          visited?.add(state.uri.path);
+
+          return const Scaffold(body: Text('destination'));
+        },
+      ),
+    ],
+  );
+
+  addTearDown(router.dispose);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        currentUserProvider.overrideWith((ref) => Future.value(_viewer)),
+        notificationsRepositoryProvider.overrideWith((ref) => feed),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+}
+
+Notification _notification({
+  NotificationType type = .tournamentPrizeWon,
+  User? fromUser,
+  String? link,
+  String? message,
+  bool read = false,
+}) => Notification(
+  id: 7,
+  type: type,
+  createdAt: DateTime(2026, 8, 20, 14, 30),
+  fromUser: fromUser,
+  message: message,
+  link: link,
+  read: read,
+);
+
+void main() {
+  testWidgets('every type carries its own badge glyph', (tester) async {
+    await _pump(tester, _notification(type: .gameStakeWon));
+
+    expect(
+      find.descendant(
+        of: find.byType(GlyphBadge),
+        matching: find.byIcon(NotificationType.gameStakeWon.visual.icon),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('tapping a row follows its link and marks it read', (
+    tester,
+  ) async {
+    // Seven of the fifteen types used to render with no tap handler at all —
+    // a tournament alert or a Tribunal verdict was a dead end.
+    final notification = _notification(link: '/g42');
+    final repository = _RecordingRepository(page: [notification]);
+    final visited = <String>[];
+
+    await _pump(tester, notification, repository: repository, visited: visited);
+
+    await tester.tap(find.byType(GlyphBadge));
+    await tester.pumpAndSettle();
+
+    expect(visited, ['/g42']);
+    expect(repository.markedRead, [7]);
+  });
+
+  testWidgets('a row with no link is still readable, and marks itself read', (
+    tester,
+  ) async {
+    // An older server sends no link at all. The row must degrade to
+    // "unread → read" rather than throwing on a null route.
+    final notification = _notification();
+    final repository = _RecordingRepository(page: [notification]);
+
+    await _pump(tester, notification, repository: repository);
+
+    await tester.tap(find.byType(GlyphBadge));
+    await tester.pumpAndSettle();
+
+    expect(repository.markedRead, [7]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a sender-shaped notification with no sender does not crash', (
+    tester,
+  ) async {
+    // `_SenderRow` used to force-unwrap `fromUser`, so one notification saved
+    // without it took the whole bell down rather than just its own row.
+    await _pump(tester, _notification(type: .followed));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('started following you'), findsOneWidget);
+  });
+
+  testWidgets('an invite offers accept and decline', (tester) async {
+    await _pump(tester, _notification(type: .inviteToGame, fromUser: _sender));
+
+    expect(find.text('Accept'), findsOneWidget);
+    expect(find.text('Decline'), findsOneWidget);
+  });
+
+  testWidgets('an already-accepted game does not offer them', (tester) async {
+    // The buttons were rendered on GAME_ACCEPTED too, offering the challenger
+    // a choice about a game that had already started.
+    await _pump(tester, _notification(type: .gameAccepted, fromUser: _sender));
+
+    expect(find.text('Accept'), findsNothing);
+    expect(find.text('Decline'), findsNothing);
+  });
+
+  testWidgets('a settled stake shows its amount in the direction it went', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _notification(type: .gameStakeLost, message: r'-$10.00'),
+    );
+
+    expect(find.text('Stake settled'), findsOneWidget);
+    expect(find.text(r'-$10.00'), findsOneWidget);
+  });
+}

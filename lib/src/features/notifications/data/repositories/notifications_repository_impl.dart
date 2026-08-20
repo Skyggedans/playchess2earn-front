@@ -37,6 +37,29 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   }
 
   @override
+  Future<IList<Notification>> fetchPage({
+    required int page,
+    required int size,
+  }) async {
+    final response = await _remoteDataSource.fetchPage(page: page, size: size);
+
+    return response.page.content
+        .map(stompNotificationModelToNotification)
+        .toList()
+        .lock;
+  }
+
+  @override
+  Future<void> markAllRead() async {
+    await _remoteDataSource.markAllRead();
+  }
+
+  @override
+  Future<void> markRead(Notification notification) async {
+    await _remoteDataSource.markRead(id: notification.id);
+  }
+
+  @override
   Stream<IList<Notification>> watchForUser(int userId) {
     return _realtimeDataSource(userId).watchNotifications().map(
       (notifications) =>

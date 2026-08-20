@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/integration/game_adapter.dart';
 import 'package:playchess2earn/src/features/notifications/data/models/notification.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_priority.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
@@ -28,6 +29,9 @@ const _notificationConverters = [
   TypeConverter<NotificationModelType, NotificationType>(
     notificationModelTypeToNotificationType,
   ),
+  TypeConverter<NotificationModelPriority?, NotificationPriority>(
+    notificationModelPriorityToNotificationPriority,
+  ),
 ];
 
 NotificationType notificationModelTypeToNotificationType(
@@ -48,5 +52,24 @@ NotificationType notificationModelTypeToNotificationType(
   .AUTO_WITHDRAWAL_FILED => .autoWithdrawalFiled,
   .AUTO_WITHDRAWAL_APPROVED => .autoWithdrawalApproved,
   .AUTO_WITHDRAWAL_PAUSED => .autoWithdrawalPaused,
+  .YOUR_MOVE => .yourMove,
+  .TOURNAMENT_STARTING => .tournamentStarting,
+  .GAME_STAKE_WON => .gameStakeWon,
+  .GAME_STAKE_LOST => .gameStakeLost,
+  .DEPOSIT_CREDITED => .depositCredited,
   .UNKNOWN => .unknown,
+};
+
+/// A wire band the server did not send at all decodes to [fyi], not [unknown]:
+/// a missing field means an older server, and the quiet band is the safe
+/// reading of "no opinion". [unknown] is reserved for a band this build has
+/// genuinely never heard of.
+NotificationPriority notificationModelPriorityToNotificationPriority(
+  NotificationModelPriority? source,
+) => switch (source) {
+  .ACT_NOW => .actNow,
+  .MONEY => .money,
+  .FYI => .fyi,
+  .UNKNOWN => .unknown,
+  null => .fyi,
 };

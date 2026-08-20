@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:logging/logging.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/notifications_api.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_remote_datasource.dart';
@@ -11,7 +13,9 @@ import 'package:playchess2earn/src/features/notifications/domain/usecases/accept
 import 'package:playchess2earn/src/features/notifications/domain/usecases/clear_all_notifications_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/decline_notification_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/delete_notification_use_case.dart';
-import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
+import 'package:playchess2earn/src/features/notifications/domain/usecases/fetch_notifications_page_use_case.dart';
+import 'package:playchess2earn/src/features/notifications/domain/usecases/mark_all_notifications_read_use_case.dart';
+import 'package:playchess2earn/src/features/notifications/domain/usecases/mark_notification_read_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/watch_notifications_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -74,7 +78,37 @@ WatchNotificationsUseCase watchNotificationsUseCase(Ref ref) =>
     );
 
 @riverpod
+FetchNotificationsPageUseCase fetchNotificationsPageUseCase(Ref ref) =>
+    FetchNotificationsPageUseCase(
+      repository: ref.read(notificationsRepositoryProvider),
+    );
+
+@riverpod
+MarkNotificationReadUseCase markNotificationReadUseCase(Ref ref) =>
+    MarkNotificationReadUseCase(
+      repository: ref.read(notificationsRepositoryProvider),
+    );
+
+@riverpod
+MarkAllNotificationsReadUseCase markAllNotificationsReadUseCase(Ref ref) =>
+    MarkAllNotificationsReadUseCase(
+      repository: ref.read(notificationsRepositoryProvider),
+    );
+
+/// How many notifications one page of the inbox feed holds. Matches the
+/// backend's own default.
+const notificationsPageSize = 30;
+
+@riverpod
 class NotificationsController extends _$NotificationsController {
+  /// The highest feed page pulled in so far. Reset on every [build].
+  int _page = 0;
+
+  /// False once a page comes back short, so "load more" stops asking.
+  bool _hasMore = true;
+
+  bool get hasMore => _hasMore;
+
   Future<void> accept(Notification notification) => _optimistic(
     (list) => _without(list, notification),
     () => ref
@@ -108,6 +142,48 @@ class NotificationsController extends _$NotificationsController {
     (_) => List<Notification>.empty().lock,
     () => ref.read(clearAllNotificationsUseCaseProvider).call(),
   );
+
+  /// Marks one notification read, leaving it in the list.
+  ///
+  /// Unlike [delete] this is not a dismissal — the row stays where it is and
+  /// only loses its unread dot. Doing nothing when it is already read keeps a
+  /// second tap from spending a request on a no-op.
+  Future<void> markRead(Notification notification) {
+    if (notification.read) return Future<void>.value();
+
+    return _optimistic(
+      (list) => _replace(list, notification.copyWith(read: true)),
+      () => ref
+          .read(markNotificationReadUseCaseProvider)
+          .call(notification: notification),
+    );
+  }
+
+  Future<void> markAllRead() => _optimistic(
+    (list) =>
+        _sorted(list.map((notification) => notification.copyWith(read: true))),
+    () => ref.read(markAllNotificationsReadUseCaseProvider).call(),
+  );
+
+  /// Pulls the next page of history onto the end of the list.
+  ///
+  /// Not optimistic: there is nothing to show until the rows arrive, and a
+  /// failure should leave the list exactly as it was rather than roll anything
+  /// back. A short page means the end, so the button stops offering itself.
+  Future<void> loadMore() async {
+    final current = state.value;
+
+    if (current == null || !_hasMore) return;
+
+    final next = await _fetchPage(_page + 1);
+
+    _hasMore = next.length >= notificationsPageSize;
+
+    if (next.isEmpty) return;
+
+    _page += 1;
+    state = AsyncData(_mergeById(current, next));
+  }
 
   /// Drop a still-open friend-request card from [requesterId] once the request
   /// is accepted/declined from another surface (friends list / profile). The
@@ -199,7 +275,55 @@ class NotificationsController extends _$NotificationsController {
       for (final notification in [...a, ...b]) notification.id: notification,
     };
 
-    return byId.values.toList().lock;
+    return _sorted(byId.values);
+  }
+
+  IList<Notification> _replace(
+    IList<Notification> list,
+    Notification updated,
+  ) => _sorted(
+    list.map(
+      (notification) => notification.id == updated.id ? updated : notification,
+    ),
+  );
+
+  /// Newest first, then by id.
+  ///
+  /// The list used to come out in whatever order the dedup map happened to
+  /// iterate — seed rows first, then arrivals — which is only newest-first by
+  /// accident and stops being so the moment history is paged in. The id
+  /// tie-break keeps two notifications written in the same millisecond from
+  /// swapping places between rebuilds.
+  IList<Notification> _sorted(Iterable<Notification> notifications) {
+    final sorted = notifications.toList()
+      ..sort((a, b) {
+        final byDate = b.createdAt.compareTo(a.createdAt);
+
+        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+      });
+
+    return sorted.lock;
+  }
+
+  /// One page of history, or an empty page if it cannot be reached.
+  ///
+  /// Deliberately fail-soft. History is an enrichment of the live stream, not a
+  /// precondition for it: letting a failed page turn the whole provider into an
+  /// AsyncError would replace a working bell — unread items and all — with an
+  /// error card, which is strictly worse than the bell we had before history
+  /// existed.
+  Future<IList<Notification>> _fetchPage(int page) async {
+    try {
+      return await ref
+          .read(fetchNotificationsPageUseCaseProvider)
+          .call(page: page, size: notificationsPageSize);
+    } catch (error, stack) {
+      Logger(
+        'NotificationsController',
+      ).warning('Failed to load notifications page $page', error, stack);
+
+      return List<Notification>.empty().lock;
+    }
   }
 
   /// After accepting/declining a friend request from the bell, refetch the
@@ -278,6 +402,20 @@ class NotificationsController extends _$NotificationsController {
           // game viewers must not subscribe to /user/{id}/notifications.
           ref.watch(notificationsRepositoryProvider);
 
+          _page = 0;
+
+          // Seed from REST before listening. The STOMP topic only ever carries
+          // what is still outstanding, so without this the bell opens on unread
+          // items alone — and marking one read would make it vanish from the
+          // list instead of just losing its dot.
+          final seed = await _fetchPage(0);
+
+          // A short first page means there is no history behind it, so the
+          // "load older" affordance never appears on a three-item inbox.
+          _hasMore = seed.length >= notificationsPageSize;
+
+          yield seed;
+
           yield* ref
               .read(watchNotificationsUseCaseProvider)
               .call(userId: authUser.id)
@@ -301,7 +439,7 @@ class NotificationsController extends _$NotificationsController {
                   newNotifications,
                 );
 
-                return byId.values.toList().lock;
+                return _sorted(byId.values);
               });
         }
       default:
@@ -316,7 +454,7 @@ Future<int> unreadNotificationsCount(Ref ref) async {
 
   return switch (notifications) {
     AsyncData(value: final notifications) =>
-      notifications.where((notification) => notification.read == false).length,
+      notifications.where((notification) => !notification.read).length,
     _ => 0,
   };
 }

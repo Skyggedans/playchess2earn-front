@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
 import 'package:playchess2earn/src/features/landing/integration/pages.dart';
 import 'package:playchess2earn/src/features/matchmaking/integration/pages.dart';
+import 'package:playchess2earn/src/features/notifications/integration/pages.dart';
 import 'package:playchess2earn/src/features/onboarding/integration/pages.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
 import 'package:playchess2earn/src/features/puzzles/integration/pages.dart';
@@ -61,6 +62,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<WatchRoute>(path: '/watch'),
     // Literal `/players` before the catch-all `/:id` so it wins the match.
     TypedGoRoute<PlayersRoute>(path: '/players'),
+    // The notification centre, on compact windows where the header bell's
+    // dropdown does not fit. Literal, so it must precede the catch-all `/:id`.
+    TypedGoRoute<NotificationsRoute>(path: '/notifications'),
     // Literal single segment before the catch-all `/:id` so it wins the match.
     // Reached from the auth pages' legal footnote and from the geo wall's own
     // "see the list" link — and reachable from BEHIND the wall, because
@@ -392,6 +396,24 @@ class UserProfileTabRoute extends GoRouteData with $UserProfileTabRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ProfilePage(nickname: nickname, tab: tab);
+  }
+}
+
+/// The notification centre (`/notifications`).
+///
+/// A real route rather than a phone-only sheet: notifications deep-link from
+/// push, and "open the app on the bell" has to survive a cold start and a
+/// reload. On wide windows the header dropdown is still the primary surface —
+/// this page renders the same list either way.
+class NotificationsRoute extends GoRouteData with $NotificationsRoute {
+  const NotificationsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const NotificationsPage();
   }
 }
 

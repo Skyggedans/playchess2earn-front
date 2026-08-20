@@ -16,6 +16,7 @@ const _reservedTopLevel = {
   'watch',
   'players',
   'puzzles',
+  'notifications',
   'signin',
   'signup',
   'forgot-password',

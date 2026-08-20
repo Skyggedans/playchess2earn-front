@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/notifications_api.dart';
+import 'package:playchess2earn/src/features/notifications/data/models/notification.dart';
 
 class NotificationsRemoteDataSource {
   NotificationsRemoteDataSource(this._notificationsApi, {this._cancelToken});
@@ -30,5 +31,24 @@ class NotificationsRemoteDataSource {
       id: id,
       cancelToken: _cancelToken,
     );
+  }
+
+  Future<NotificationsResponse> fetchPage({
+    required int page,
+    required int size,
+  }) {
+    return _notificationsApi.getNotifications(
+      page: page,
+      size: size,
+      cancelToken: _cancelToken,
+    );
+  }
+
+  Future<void> markAllRead() {
+    return _notificationsApi.markAllRead(cancelToken: _cancelToken);
+  }
+
+  Future<void> markRead({required int id}) {
+    return _notificationsApi.markRead(id: id, cancelToken: _cancelToken);
   }
 }

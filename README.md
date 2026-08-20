@@ -75,3 +75,30 @@ services:
 
 Allow inbound connections to ports `8090`, `8443`, and `7882` in the host
 firewall when testing from another device.
+
+## Web push
+
+Web push is off unless the build carries the Firebase web credentials. Nothing
+is committed — they are public client identifiers, but keeping them out of the
+tree lets a deploy point at a different Firebase project without editing a
+tracked file.
+
+Take the values from the Firebase console (Project settings → your web app, and
+Cloud Messaging → Web Push certificates for the VAPID key), then:
+
+```sh
+cp web/firebase-config.example.js web/firebase-config.js   # fill in the real values
+
+flutter build web \
+  --dart-define=FCM_WEB_API_KEY=... \
+  --dart-define=FCM_WEB_APP_ID=... \
+  --dart-define=FCM_WEB_MEASUREMENT_ID=... \
+  --dart-define=FCM_VAPID_KEY=...
+```
+
+`web/firebase-config.js` feeds the service worker, which cannot read
+`--dart-define`; the defines feed Dart. Both halves must carry the same values.
+
+Leave them out and the app builds and runs normally with web push disabled —
+`PushMessaging` skips registration rather than raising a permission prompt it
+cannot honour. Android push is unaffected; its config is committed.

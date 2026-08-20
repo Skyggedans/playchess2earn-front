@@ -1,6 +1,7 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/core/network/pagination/pagination.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
 
@@ -10,6 +11,20 @@ part 'notification.g.dart';
 StompNotificationModel deserializeStompNotificationModel(
   Map<String, dynamic> json,
 ) => StompNotificationModel.fromJson(json);
+
+NotificationsResponse deserializeNotificationsResponse(
+  Map<String, dynamic> json,
+) => NotificationsResponse.fromJson(json);
+
+UnreadCountModel deserializeUnreadCountModel(Map<String, dynamic> json) =>
+    UnreadCountModel.fromJson(json);
+
+/// Mirrors the backend `NotificationPriority`.
+///
+/// [UNKNOWN] is client-only for the same reason [NotificationModelType.UNKNOWN]
+/// is: the bands are the server's to decide, and an unrecognised one must not
+/// throw inside the STOMP `map()`.
+enum NotificationModelPriority { ACT_NOW, MONEY, FYI, UNKNOWN }
 
 /// Mirrors the backend `NotificationType`.
 ///
@@ -33,6 +48,11 @@ enum NotificationModelType {
   AUTO_WITHDRAWAL_FILED,
   AUTO_WITHDRAWAL_APPROVED,
   AUTO_WITHDRAWAL_PAUSED,
+  YOUR_MOVE,
+  TOURNAMENT_STARTING,
+  GAME_STAKE_WON,
+  GAME_STAKE_LOST,
+  DEPOSIT_CREDITED,
   UNKNOWN,
 }
 
@@ -47,9 +67,33 @@ abstract class StompNotificationModel with _$StompNotificationModel {
     @JsonKey(name: 'l') StompGameModel? lobbyGame,
     @JsonKey(name: 'fu') StompUserModel? fromUser,
     @JsonKey(name: 'tu') StompUserModel? toUser,
-    @JsonKey(name: 'r') bool? read,
+    @JsonKey(name: 'r') @Default(false) bool read,
+    @JsonKey(name: 'p', unknownEnumValue: NotificationModelPriority.UNKNOWN)
+    NotificationModelPriority? priority,
+    @JsonKey(name: 'u') String? link,
   }) = _StompNotificationModel;
 
   factory StompNotificationModel.fromJson(Map<String, dynamic> json) =>
       _$StompNotificationModelFromJson(json);
+}
+
+/// A page of the inbox feed — the `page` envelope the backend
+/// `NotificationFeedDto` wraps its [PageModel] in, matching `PlayersResponse`.
+@Freezed(copyWith: false, equal: false, fromJson: true, toJson: false)
+abstract class NotificationsResponse with _$NotificationsResponse {
+  const factory NotificationsResponse({
+    required PageModel<StompNotificationModel> page,
+  }) = _NotificationsResponse;
+
+  factory NotificationsResponse.fromJson(Map<String, dynamic> json) =>
+      _$NotificationsResponseFromJson(json);
+}
+
+/// The bell badge count — the backend `UnreadCountDto`.
+@Freezed(copyWith: false, equal: false)
+abstract class UnreadCountModel with _$UnreadCountModel {
+  const factory UnreadCountModel({required int count}) = _UnreadCountModel;
+
+  factory UnreadCountModel.fromJson(Map<String, dynamic> json) =>
+      _$UnreadCountModelFromJson(json);
 }

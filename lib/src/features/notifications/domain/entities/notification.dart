@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_priority.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
@@ -15,6 +16,19 @@ abstract class Notification with _$Notification {
     User? fromUser,
     User? toUser,
     Game? lobbyGame,
-    bool? read,
+
+    /// Whether the user has seen it.
+    ///
+    /// Non-nullable with a `false` default: it used to be `bool?`, and the
+    /// badge counted `read == false`, so anything arriving without the flag was
+    /// silently left out of the count it was supposed to be in.
+    @Default(false) bool read,
+
+    /// The band the tile is styled by. Defaults to the quiet one so an
+    /// unrecognised wire value can never shout.
+    @Default(NotificationPriority.fyi) NotificationPriority priority,
+
+    /// The client route tapping the tile opens, composed server-side.
+    String? link,
   }) = _Notification;
 }

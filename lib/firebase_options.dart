@@ -1,11 +1,24 @@
-// PLACEHOLDER — regenerate with `flutterfire configure` (project
-// playchess2earn-7c5da) to produce the authoritative file.
+// Firebase app configuration.
 //
-// Android values are REAL (from android/app/google-services.json). The iOS/macOS
-// `apiKey` and the ENTIRE Web config are placeholders — fill them from the
-// Firebase console (Project settings → your web app) before push works there.
-// The Web target additionally needs a Web-Push VAPID key (see
-// PushMessaging._webPushVapidKey) and web/firebase-messaging-sw.js.
+// Android values are REAL (from android/app/google-services.json) and are
+// committed: they are public client identifiers, not secrets.
+//
+// The Web config is supplied at BUILD time instead of being committed, so a
+// deploy can point at a different Firebase project without a code change and
+// nobody has to paste console values into a file that gets reviewed:
+//
+//   flutter build web \
+//     --dart-define=FCM_WEB_API_KEY=... \
+//     --dart-define=FCM_WEB_APP_ID=... \
+//     --dart-define=FCM_WEB_MEASUREMENT_ID=... \
+//     --dart-define=FCM_VAPID_KEY=...
+//
+// Web push additionally needs the VAPID key (see `PushMessaging`) and
+// web/firebase-config.js, which the same values feed. Leave them unset and web
+// push simply stays off — see `PushMessaging.isWebPushConfigured`.
+//
+// The iOS/macOS `apiKey`s are still placeholders; fill them from the console
+// before shipping a mobile build.
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
@@ -54,12 +67,25 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'REPLACE_WITH_WEB_API_KEY',
-    appId: 'REPLACE_WITH_WEB_APP_ID',
+    apiKey: webApiKey,
+    appId: webAppId,
     messagingSenderId: '46428390551',
     projectId: 'playchess2earn-7c5da',
     authDomain: 'playchess2earn-7c5da.firebaseapp.com',
     storageBucket: 'playchess2earn-7c5da.firebasestorage.app',
-    measurementId: 'REPLACE_WITH_WEB_MEASUREMENT_ID',
+    measurementId: webMeasurementId,
   );
+
+  /// Web app identifiers, injected at build time. Empty means "web push is not
+  /// configured for this build", which every consumer treats as off rather
+  /// than as a reason to fail.
+  static const webApiKey = String.fromEnvironment('FCM_WEB_API_KEY');
+  static const webAppId = String.fromEnvironment('FCM_WEB_APP_ID');
+  static const webMeasurementId = String.fromEnvironment(
+    'FCM_WEB_MEASUREMENT_ID',
+  );
+
+  /// Whether this build carries enough web config to talk to Firebase at all.
+  static bool get isWebConfigured =>
+      webApiKey.isNotEmpty && webAppId.isNotEmpty;
 }

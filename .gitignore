@@ -71,3 +71,8 @@ config.json
 
 # CodeGraph local index
 .codegraph/
+
+# Written at build time from the Firebase console values (see
+# web/firebase-config.example.js). Untracked so a deploy can retarget the
+# Firebase project without editing a tracked file.
+web/firebase-config.js
