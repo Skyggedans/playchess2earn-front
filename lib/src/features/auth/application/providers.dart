@@ -1,4 +1,5 @@
 import 'package:playchess2earn/src/features/auth/data/datasources/google_signin_datasource.dart';
+import 'package:playchess2earn/src/features/auth/data/network/auth_error_mapper.dart';
 import 'package:playchess2earn/src/features/auth/data/repositories/google_signin_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/google_signin_repository.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/change_password_use_case.dart';
@@ -82,12 +83,34 @@ ResendConfirmationUseCase resendConfirmationUseCase(Ref ref) {
 
 @Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
+  /// [AsyncValue.guard] with the error translated into an [AuthException].
+  ///
+  /// Only the two `/auth/*` endpoints had a data source that mapped their
+  /// errors; sign-up, confirmation, resend and password reset go out through the
+  /// user feature's data source, which lets `DioException` through untouched. So
+  /// every page downstream saw one opaque error and printed one generic message
+  /// — "couldn't create your account" for a duplicate e-mail, "this link has
+  /// expired" for a dropped connection.
+  ///
+  /// Doing it here rather than in `UserRemoteDataSource` keeps the mapping with
+  /// the feature that defines the vocabulary, and out of a feature that has no
+  /// business knowing about [AuthException].
+  Future<AsyncValue<void>> _guard(Future<void> Function() action) async {
+    try {
+      await action();
+
+      return const AsyncData(null);
+    } catch (error, stackTrace) {
+      return AsyncError(AuthErrorMapper.map(error), stackTrace);
+    }
+  }
+
   Future<AsyncValue<void>> signUp(
     String userName,
     String email,
     String password,
   ) async {
-    return AsyncValue.guard(
+    return _guard(
       () => ref
           .read(signUpWithPasswordUseCaseProvider)
           .call(userName, email, password),
@@ -98,13 +121,13 @@ class AuthController extends _$AuthController {
   /// reason as [signInWithPassword]: this is a standalone operation, not a
   /// session change.
   Future<AsyncValue<void>> requestPasswordReset(String email) async {
-    return AsyncValue.guard(
+    return _guard(
       () => ref.read(requestPasswordResetUseCaseProvider).call(email),
     );
   }
 
   Future<AsyncValue<void>> changePassword(String token, String password) async {
-    return AsyncValue.guard(
+    return _guard(
       () => ref
           .read(changePasswordUseCaseProvider)
           .call(token: token, password: password),
@@ -116,7 +139,7 @@ class AuthController extends _$AuthController {
   /// the `/emailconfirm/:token` landing — reads the returned [AsyncValue] to
   /// drive its verifying/verified/expired states.
   Future<AsyncValue<void>> confirmEmail(String token) async {
-    return AsyncValue.guard(
+    return _guard(
       () => ref.read(confirmEmailUseCaseProvider).call(token: token),
     );
   }
@@ -124,7 +147,7 @@ class AuthController extends _$AuthController {
   /// Re-sends the account confirmation e-mail to [email] (the post-signup gate's
   /// "Resend email" control).
   Future<AsyncValue<void>> resendConfirmation(String email) async {
-    return AsyncValue.guard(
+    return _guard(
       () => ref.read(resendConfirmationUseCaseProvider).call(email),
     );
   }
@@ -140,7 +163,7 @@ class AuthController extends _$AuthController {
     String userName,
     String password,
   ) async {
-    final result = await AsyncValue.guard(() async {
+    final result = await _guard(() async {
       await ref
           .read(signInWithPasswordUseCaseProvider)
           .call(userName, password);
@@ -152,7 +175,7 @@ class AuthController extends _$AuthController {
   }
 
   Future<AsyncValue<void>> signInGoogle() async {
-    final result = await AsyncValue.guard(() async {
+    final result = await _guard(() async {
       await ref.read(signInWithGoogleUseCaseProvider).call();
     });
 

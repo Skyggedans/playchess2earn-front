@@ -31,7 +31,22 @@ class SignInPage extends HookConsumerWidget {
     final formKey = useMemoized(GlobalKey<FormState>.new);
     final pendingAction = useState<_SignInAction?>(null);
     final errorMessage = useState<String?>(null);
+    // Set only for an unconfirmed address, where the way forward is a fresh
+    // link rather than a retyped password.
+    final canResendConfirmation = useState(false);
+    final isResendSent = useState(false);
     final isBusy = useState(false);
+
+    Future<void> resendConfirmation() async {
+      isResendSent.value = true;
+
+      // Fire and forget: the server answers 204 for an unknown or already
+      // confirmed address too, so there is no outcome worth reporting — and
+      // reporting one would leak whether the address exists.
+      await ref
+          .read(authControllerProvider.notifier)
+          .resendConfirmation(userNameController.text.trim());
+    }
 
     void handleResult(AsyncValue<void> result) {
       if (result.hasError) {
@@ -39,6 +54,9 @@ class SignInPage extends HookConsumerWidget {
         if (result.error is SignInCancelledException) return;
 
         errorMessage.value = _errorMessage(context, result.error);
+        canResendConfirmation.value =
+            result.error is EmailNotConfirmedException;
+        isResendSent.value = false;
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) ShakeNotification().dispatch(context);
@@ -62,6 +80,7 @@ class SignInPage extends HookConsumerWidget {
 
       pendingAction.value = .password;
       errorMessage.value = null;
+      canResendConfirmation.value = false;
       isBusy.value = true;
 
       final result = await ref
@@ -79,6 +98,7 @@ class SignInPage extends HookConsumerWidget {
 
       pendingAction.value = .google;
       errorMessage.value = null;
+      canResendConfirmation.value = false;
       isBusy.value = true;
 
       final result = await ref
@@ -118,7 +138,18 @@ class SignInPage extends HookConsumerWidget {
               WalletButton(label: t.signIn.walletLabel, onPressed: showStub),
               const OrDivider(),
               if (errorMessage.value != null)
-                AuthBanner(message: errorMessage.value!),
+                AuthBanner(
+                  message: isResendSent.value
+                      ? t.signIn.resendSent
+                      : errorMessage.value!,
+                  actionLabel:
+                      canResendConfirmation.value && !isResendSent.value
+                      ? t.signIn.errorEmailNotConfirmedAction
+                      : null,
+                  onAction: canResendConfirmation.value && !isResendSent.value
+                      ? resendConfirmation
+                      : null,
+                ),
               AuthTextField(
                 label: t.signIn.email,
                 controller: userNameController,
@@ -181,6 +212,8 @@ class SignInPage extends HookConsumerWidget {
     final t = context.t.auth.signIn;
 
     return switch (error) {
+      EmailNotConfirmedException() => t.errorEmailNotConfirmed,
+      AccountDisabledException() => t.errorAccountDisabled,
       InvalidCredentialsException() => t.errorInvalidCredentials,
       NetworkException() => t.errorNetwork,
       ServerException() => t.errorServer,

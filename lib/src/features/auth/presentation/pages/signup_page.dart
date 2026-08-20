@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_scaff
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_state_icon.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/consent_checkbox.dart';
+import 'package:playchess2earn/src/features/auth/presentation/widgets/password_strength.dart';
 
 enum _SignUpAction { password, google }
 
@@ -36,6 +37,9 @@ class SignUpPage extends HookConsumerWidget {
     final isSignUpComplete = useState(false);
     final pendingAction = useState<_SignUpAction?>(null);
     final errorMessage = useState<String?>(null);
+    // A duplicate address is the one sign-up failure with an obvious next step,
+    // so it gets a link straight to sign-in (mockup `#signup/taken`).
+    final isEmailTaken = useState(false);
     final isBusy = useState(false);
 
     Future<void> submit() async {
@@ -47,6 +51,7 @@ class SignUpPage extends HookConsumerWidget {
 
       pendingAction.value = .password;
       errorMessage.value = null;
+      isEmailTaken.value = false;
       isBusy.value = true;
 
       final result = await ref
@@ -62,7 +67,8 @@ class SignUpPage extends HookConsumerWidget {
       isBusy.value = false;
 
       if (result.hasError) {
-        errorMessage.value = t.signUp.errorUnknown;
+        errorMessage.value = _errorMessage(context, result.error);
+        isEmailTaken.value = result.error is EmailAlreadyInUseException;
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) ShakeNotification().dispatch(context);
@@ -89,6 +95,7 @@ class SignUpPage extends HookConsumerWidget {
 
       pendingAction.value = .google;
       errorMessage.value = null;
+      isEmailTaken.value = false;
       isBusy.value = true;
 
       final result = await ref
@@ -187,7 +194,15 @@ class SignUpPage extends HookConsumerWidget {
               WalletButton(label: t.signUp.walletLabel, onPressed: showStub),
               const OrDivider(),
               if (errorMessage.value != null)
-                AuthBanner(message: errorMessage.value!),
+                AuthBanner(
+                  message: errorMessage.value!,
+                  actionLabel: isEmailTaken.value
+                      ? t.signUp.errorEmailTakenAction
+                      : null,
+                  onAction: isEmailTaken.value
+                      ? () => context.go('/signin')
+                      : null,
+                ),
               AuthTextField(
                 label: t.signUp.email,
                 controller: emailController,
@@ -224,8 +239,8 @@ class SignUpPage extends HookConsumerWidget {
                 showMeter: true,
                 autofillHints: const [AutofillHints.newPassword],
                 validator: (text) {
-                  if (text == null || text.length < 5) {
-                    return t.signUp.passwordTooShort;
+                  if (text == null || !isPasswordStrong(text)) {
+                    return t.signUp.passwordTooWeak;
                   }
 
                   return null;
@@ -267,6 +282,9 @@ class SignUpPage extends HookConsumerWidget {
     final t = context.t.auth.signUp;
 
     return switch (error) {
+      EmailAlreadyInUseException() => t.errorEmailTaken,
+      NicknameAlreadyInUseException() => t.errorNicknameTaken,
+      WeakPasswordException() => t.passwordTooWeak,
       NetworkException() => t.errorNetwork,
       ServerException() => t.errorServer,
       SignInCancelledException() => null,

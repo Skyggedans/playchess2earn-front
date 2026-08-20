@@ -10,14 +10,60 @@ sealed class AuthException implements Exception {
   final Object? cause;
 }
 
-/// Wrong e-mail/password, or the server rejected the credentials (HTTP 401/403).
+/// Wrong e-mail or password.
 ///
-/// Note: the backend currently returns a generic 401 for both invalid
-/// credentials and a disabled (e.g. unconfirmed) account, so the two cannot be
-/// told apart here. A dedicated `EmailNotConfirmedException` can be added once
-/// the backend exposes a distinguishable signal.
+/// Narrower than it used to be: the backend answered a generic 401 for a
+/// rejected password AND for an account that could not sign in for other
+/// reasons, so everything collapsed here. Those now arrive as
+/// [EmailNotConfirmedException] and [AccountDisabledException].
 class InvalidCredentialsException extends AuthException {
   const InvalidCredentialsException([super.cause]);
+}
+
+/// The password was right, but the address behind it was never verified.
+///
+/// Distinct from [InvalidCredentialsException] because the way out is
+/// different: there is nothing to retype, only a link to re-send.
+class EmailNotConfirmedException extends AuthException {
+  const EmailNotConfirmedException([super.cause]);
+}
+
+/// The account was closed. Nothing the sign-in form can do about it.
+class AccountDisabledException extends AuthException {
+  const AccountDisabledException([super.cause]);
+}
+
+/// Sign-up: the e-mail already belongs to an account.
+class EmailAlreadyInUseException extends AuthException {
+  const EmailAlreadyInUseException([super.cause]);
+}
+
+/// Sign-up: the username already belongs to an account.
+class NicknameAlreadyInUseException extends AuthException {
+  const NicknameAlreadyInUseException([super.cause]);
+}
+
+/// The server rejected the password as too weak.
+///
+/// The client checks the same three criteria before submitting, so reaching
+/// this means the two policies have drifted — which is exactly when a precise
+/// error matters most.
+class WeakPasswordException extends AuthException {
+  const WeakPasswordException([super.cause]);
+}
+
+/// A confirmation or reset link that is unknown, already spent, or of the wrong
+/// kind. Unrecoverable: the user needs a new one.
+class InvalidTokenException extends AuthException {
+  const InvalidTokenException([super.cause]);
+}
+
+/// A confirmation or reset link that was valid but has run out of time.
+///
+/// Kept apart from [InvalidTokenException] because it has a one-click way out
+/// ("send me a fresh link") that a bogus link does not.
+class ExpiredTokenException extends AuthException {
+  const ExpiredTokenException([super.cause]);
 }
 
 /// No connectivity, or the request timed out before reaching the server.

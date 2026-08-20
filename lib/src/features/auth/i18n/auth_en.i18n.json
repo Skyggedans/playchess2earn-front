@@ -9,13 +9,16 @@
     "walletLabel": "Sign in with wallet",
     "noAccount": "New to PlayChess2Earn?",
     "createAccount": "Create account",
-    "wrongCredentials": "Incorrect e-mail or password. Check both and try again — reset is one click away.",
     "invalidEmail": "Enter a valid e-mail",
     "passwordRequired": "Enter your password",
     "errorInvalidCredentials": "Incorrect e-mail or password",
     "errorNetwork": "No connection. Check your internet and try again",
     "errorServer": "Server error. Please try again later",
-    "errorUnknown": "Couldn't sign in. Please try again"
+    "errorUnknown": "Couldn't sign in. Please try again",
+    "errorEmailNotConfirmed": "Confirm your e-mail to sign in. We sent a link when you signed up.",
+    "errorEmailNotConfirmedAction": "Send the link again",
+    "resendSent": "Sent. Check your inbox — and your spam folder.",
+    "errorAccountDisabled": "This account has been closed. Contact support if that's unexpected."
   },
   "signUp": {
     "title": "Create your account",
@@ -23,7 +26,6 @@
     "email": "E-mail",
     "userName": "Username",
     "password": "Password",
-    "confirmPassword": "Confirm password",
     "walletLabel": "Sign up with wallet",
     "agreeTerms": "I agree to the Terms & Conditions and Privacy Policy",
     "confirmAdult": "I confirm I am 18 years or older",
@@ -32,9 +34,6 @@
     "signIn": "Sign in",
     "invalidEmail": "Email should contain @ character",
     "invalidUserNameLength": "Username should be 5-16 characters long",
-    "passwordTooShort": "Password should be at least 5 characters long",
-    "passwordsDontMatch": "Passwords don't match",
-    "checkEmailTitle": "Check your inbox",
     "verifyTitle": "Verify your email",
     "emailSent": "We sent a confirmation link to {email}. Click it and your account is ready — deposits and stakes unlock after verification.",
     "resend": "Resend email",
@@ -45,7 +44,11 @@
     "consentRequired": "Accept the Terms and confirm you're 18 or older to continue",
     "errorNetwork": "No connection. Check your internet and try again",
     "errorServer": "Server error. Please try again later",
-    "errorUnknown": "Couldn't create your account. Please try again"
+    "errorUnknown": "Couldn't create your account. Please try again",
+    "errorEmailTaken": "That e-mail is already registered.",
+    "errorEmailTakenAction": "Sign in instead",
+    "errorNicknameTaken": "That username is taken. Try another.",
+    "passwordTooWeak": "Password is too weak — complete the checklist below."
   },
   "forgotPassword": {
     "title": "Reset your password",
@@ -70,11 +73,13 @@
     "confirmHint": "Repeat it",
     "mismatch": "Passwords don't match yet.",
     "submit": "Set new password",
-    "successTitle": "Password changed",
     "successBody": "Your password has been changed. Sign in with your new password.",
     "invalidToken": "This reset link has expired or is invalid. Request a new one.",
     "backToSignIn": "Back to sign in",
-    "errorUnknown": "Couldn't change your password. Please try again"
+    "errorUnknown": "Couldn't change your password. Please try again",
+    "weakPassword": "Password is too weak — complete the checklist above.",
+    "errorNetwork": "No connection. Check your internet and try again",
+    "errorServer": "Server error. Please try again later"
   },
   "verifyEmail": {
     "verifyingTitle": "Verifying your email",
@@ -91,7 +96,10 @@
     "resend": "Resend email",
     "resendIn": "Available in {time}",
     "resendHint": "Didn't arrive? Check spam too.",
-    "backToSignIn": "Back to sign in"
+    "backToSignIn": "Back to sign in",
+    "failedTitle": "We couldn't reach the server",
+    "failedBody": "Your link is probably fine — we just couldn't check it. Try again in a moment.",
+    "retry": "Try again"
   },
   "methods": {
     "google": "Google",

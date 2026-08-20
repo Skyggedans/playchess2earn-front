@@ -32,16 +32,65 @@ abstract final class AuthErrorMapper {
 
         if (status >= 500) return ServerException(error);
 
-        // On the auth endpoints these all mean the credentials were rejected:
-        // 400 Bad Request, 401 Unauthorized, 403 Forbidden (wrong password) and
-        // 404 Not Found (the backend returns "User not found" for an unknown
-        // e-mail).
+        // The server names the reason when two refusals share a status — a 403
+        // on sign-in is "confirm your e-mail" or "this account is closed", and
+        // those are different screens. Preferred over the status whenever it is
+        // present.
+        final byCode = _fromErrorCode(error);
+
+        if (byCode != null) return byCode;
+
+        // A validation failure reports the offending fields as `<field>.<rule>`.
+        if (status == 400 &&
+            _fieldErrors(error).any((e) => e.startsWith('password.'))) {
+          return WeakPasswordException(error);
+        }
+
+        // Status-only fallback, for refusals the server has not (yet) given a
+        // code: on the auth endpoints these all mean the credentials were
+        // rejected — 400 Bad Request, 401 Unauthorized, 403 Forbidden (wrong
+        // password) and 404 Not Found (unknown e-mail).
         if (status == 400 || status == 401 || status == 403 || status == 404) {
           return InvalidCredentialsException(error);
         }
 
+        if (status == 409) return EmailAlreadyInUseException(error);
+
+        if (status == 410) return ExpiredTokenException(error);
+
         return UnknownAuthException(error);
     }
+  }
+
+  static AuthException? _fromErrorCode(DioException error) {
+    return switch (_body(error)?['error']) {
+      'EMAIL_TAKEN' => EmailAlreadyInUseException(error),
+      'NICKNAME_TAKEN' => NicknameAlreadyInUseException(error),
+      'EMAIL_NOT_CONFIRMED' => EmailNotConfirmedException(error),
+      'ACCOUNT_DISABLED' => AccountDisabledException(error),
+      'WEAK_PASSWORD' => WeakPasswordException(error),
+      'TOKEN_EXPIRED' => ExpiredTokenException(error),
+      'TOKEN_INVALID' => InvalidTokenException(error),
+      _ => null,
+    };
+  }
+
+  static List<String> _fieldErrors(DioException error) {
+    final raw = _body(error)?['fieldErrors'];
+
+    if (raw is! List) return const [];
+
+    return raw.whereType<String>().toList();
+  }
+
+  /// The error body, or null when the response is not the JSON shape we expect.
+  ///
+  /// A 4xx from outside the application (a proxy, an nginx error page) carries a
+  /// string or HTML here, so this must never assume a map.
+  static Map<String, dynamic>? _body(DioException error) {
+    final data = error.response?.data;
+
+    return data is Map<String, dynamic> ? data : null;
   }
 
   static AuthException _fromPlatform(PlatformException error) {

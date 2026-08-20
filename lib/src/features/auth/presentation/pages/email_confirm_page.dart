@@ -6,6 +6,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_links.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_resend_row.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_scaffold.dart';
@@ -26,6 +27,9 @@ class EmailConfirmPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.auth.verifyEmail;
     final status = useState(_ConfirmStatus.verifying);
+    // Bumped by the retry button. The effect keys off it, so a retry re-runs the
+    // request rather than merely re-rendering the spinner.
+    final attempt = useState(0);
 
     useEffect(() {
       Future<void> confirm() async {
@@ -35,13 +39,20 @@ class EmailConfirmPage extends HookConsumerWidget {
 
         if (!context.mounted) return;
 
-        status.value = result.hasError ? .expired : .verified;
+        // A dropped connection is not a dead link. Telling someone their link
+        // expired when the request never left the device sends them to request
+        // another one that will fail the same way.
+        status.value = switch (result.error) {
+          null => .verified,
+          NetworkException() || ServerException() => .failed,
+          _ => .expired,
+        };
       }
 
       confirm();
 
       return null;
-    }, const []);
+    }, [attempt.value]);
 
     return AuthScaffold(
       child: switch (status.value) {
@@ -56,12 +67,24 @@ class EmailConfirmPage extends HookConsumerWidget {
         // A dead link carries no e-mail we could resend to, so the expired state
         // collects one and re-issues the confirmation link itself.
         .expired => const _ExpiredState(),
+        // Reachable again: the link may well be fine, so offer a retry rather
+        // than sending the player off to mint a replacement.
+        .failed => _ResultState(
+          icon: Icons.cloud_off_outlined,
+          title: t.failedTitle,
+          body: t.failedBody,
+          buttonLabel: t.retry,
+          onPressed: () {
+            status.value = .verifying;
+            attempt.value++;
+          },
+        ),
       },
     );
   }
 }
 
-enum _ConfirmStatus { verifying, verified, expired }
+enum _ConfirmStatus { verifying, verified, expired, failed }
 
 class _VerifyingState extends StatelessWidget {
   const _VerifyingState({required this.title});

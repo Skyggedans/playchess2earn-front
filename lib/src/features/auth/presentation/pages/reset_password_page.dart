@@ -6,6 +6,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
+import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_banner.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_links.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_scaffold.dart';
@@ -58,7 +59,7 @@ class ResetPasswordPage extends HookConsumerWidget {
       isBusy.value = false;
 
       if (result.hasError) {
-        errorMessage.value = t.invalidToken;
+        errorMessage.value = _errorMessage(context, result.error);
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) ShakeNotification().dispatch(context);
@@ -98,7 +99,7 @@ class ResetPasswordPage extends HookConsumerWidget {
                 autofillHints: const [AutofillHints.newPassword],
                 validator: (text) {
                   if (text == null || !isPasswordStrong(text)) {
-                    return t.mismatch;
+                    return t.weakPassword;
                   }
 
                   return null;
@@ -149,4 +150,19 @@ class ResetPasswordPage extends HookConsumerWidget {
       ),
     );
   }
+}
+
+/// Every failure used to collapse to "this link has expired", which is wrong
+/// advice for a dropped connection and for a server fault — neither is fixed by
+/// requesting a new link.
+String? _errorMessage(BuildContext context, Object? error) {
+  final t = context.t.auth.resetPassword;
+
+  return switch (error) {
+    ExpiredTokenException() || InvalidTokenException() => t.invalidToken,
+    WeakPasswordException() => t.weakPassword,
+    NetworkException() => t.errorNetwork,
+    ServerException() => t.errorServer,
+    _ => t.errorUnknown,
+  };
 }
