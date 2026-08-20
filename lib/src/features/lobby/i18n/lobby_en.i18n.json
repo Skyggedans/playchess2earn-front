@@ -22,7 +22,12 @@
     "loadError": "Couldn’t load the lobby.",
     "gamesWaiting": "{count} games waiting for you",
     "sortPrefix": "Sort:",
-    "lastUpdate": "Last update",
+    "sortNewest": "Newest",
+    "sortLongestWaiting": "Longest waiting",
+    "sortHighestStake": "Highest stake",
+    "sortBestReputation": "Best reputation",
+    "sortBoostedFirst": "Boosted games stay on top",
+    "retry": "Try again",
     "yourGame": "Your game · ",
     "waitingForOpponent": "waiting for an opponent · starts when you both move",
     "noMatch": "No open games match this filter.",
@@ -60,10 +65,6 @@
     "tierSpotName": "Spotlight",
     "tierSpotBenefit": "Top of the list, plus {headroom} of headroom before another boost overtakes you.",
     "to": "Boost to #{pos}"
-  },
-  "reputation": {
-    "heading": "{score} · {band}",
-    "footnote": "A public trust score, not a fair-play verdict. Anti-cheat findings are never shown here."
   },
   "lobbyGrid": {
     "actionsColumn": "Actions",

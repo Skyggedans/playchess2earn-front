@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
+import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/boost_quote.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
@@ -251,15 +252,8 @@ class LobbyBoard extends HookConsumerWidget {
           padding: EdgeInsets.all(48),
           child: Center(child: CircularProgressIndicator()),
         ),
-        error: (_, _) => Padding(
-          padding: const EdgeInsets.all(48),
-          child: Center(
-            child: Text(
-              context.t.lobby.board.loadError,
-              style: const TextStyle(color: Palette.inkDim),
-            ),
-          ),
-        ),
+        error: (_, _) =>
+            _LoadError(onRetry: () => ref.invalidate(lobbyControllerProvider)),
       ),
     );
   }
@@ -305,8 +299,125 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _SortPill extends StatelessWidget {
+/// The lobby failed to load.
+///
+/// It used to be a line of text and nothing else — a dead end whose only exit
+/// was reloading the page. It now offers the way out, and mirrors
+/// [LobbyEmptyState] so the two non-list states of this board read alike.
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final board = context.t.lobby.board;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          const Icon(
+            Icons.cloud_off_rounded,
+            size: 28,
+            color: Palette.inkFaint,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            board.loadError,
+            textAlign: TextAlign.center,
+            style: AppText.bodyStrong,
+          ),
+          const SizedBox(height: 14),
+          GhostButton(
+            onPressed: onRetry,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            child: Text(board.retry),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The orderings the lobby offers. Deliberately a subset of [LobbySorting]:
+/// the enum also carries fields the backend accepts but nobody would pick.
+/// Fixed so the menu can be right-aligned to the pill by offset: the follower
+/// anchors the menu's LEFT edge, so pulling it back by the full width is what
+/// lines the two right edges up.
+const _sortMenuWidth = 240.0;
+
+const _sortOptions = [
+  LobbySorting.newest,
+  LobbySorting.awaiting,
+  LobbySorting.bet,
+  LobbySorting.reputation,
+];
+
+String _sortLabel(BuildContext context, LobbySorting? sorting) {
+  final board = context.t.lobby.board;
+
+  return switch (sorting) {
+    .awaiting => board.sortLongestWaiting,
+    .bet => board.sortHighestStake,
+    .reputation => board.sortBestReputation,
+    _ => board.sortNewest,
+  };
+}
+
+/// The lobby's ordering control.
+///
+/// It used to be a painted dropdown with no tap handler, sitting on top of a
+/// `sortBy` chain that was wired end to end and never called.
+///
+/// Whatever is picked here is a SECONDARY key: the backend orders by commission
+/// first, so a boosted game leads regardless. The menu says so rather than
+/// letting the pill imply the list follows the choice alone.
+class _SortPill extends HookConsumerWidget {
   const _SortPill();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = useMemoized(OverlayPortalController.new);
+    final groupId = useMemoized(Object.new);
+    final selected = ref.watch(lobbySortingSelectionProvider);
+
+    void pick(LobbySorting sorting) {
+      controller.hide();
+
+      if (sorting == selected) return;
+
+      ref.read(lobbyControllerProvider.notifier).sortBy(sorting);
+    }
+
+    return RawFlexDropDown(
+      controller: controller,
+      targetAnchor: Alignment.bottomRight,
+      offset: const Offset(-_sortMenuWidth, 6),
+      buttonBuilder: (context, onTap) => TapRegion(
+        groupId: groupId,
+        child: GestureDetector(
+          onTap: onTap,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: _SortPillBody(selected: selected),
+          ),
+        ),
+      ),
+      menuBuilder: (context, _) => TapRegion(
+        groupId: groupId,
+        onTapOutside: (_) => controller.hide(),
+        child: _SortMenu(selected: selected, onPick: pick),
+      ),
+    );
+  }
+}
+
+class _SortPillBody extends StatelessWidget {
+  const _SortPillBody({required this.selected});
+
+  final LobbySorting? selected;
 
   @override
   Widget build(BuildContext context) {
@@ -324,13 +435,97 @@ class _SortPill extends StatelessWidget {
             '${context.t.lobby.board.sortPrefix} ',
             style: AppText.captionMedium,
           ),
-          Text(context.t.lobby.board.lastUpdate, style: AppText.captionStrong),
-          Icon(
+          Text(_sortLabel(context, selected), style: AppText.captionStrong),
+          const Icon(
             Icons.keyboard_arrow_down_rounded,
             size: 13,
             color: Palette.inkDim,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SortMenu extends StatelessWidget {
+  const _SortMenu({required this.selected, required this.onPick});
+
+  final LobbySorting? selected;
+  final ValueChanged<LobbySorting> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        width: _sortMenuWidth,
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(
+          color: Palette.navy2,
+          borderRadius: AppRadii.brMd,
+          border: Border.all(color: Palette.lineStrong),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x66000000),
+              blurRadius: 18,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
+          children: [
+            for (final option in _sortOptions)
+              _SortOption(
+                label: _sortLabel(context, option),
+                isSelected: option == selected,
+                onTap: () => onPick(option),
+              ),
+            const Divider(height: 13, thickness: 1, color: Palette.line),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+              child: Text(
+                context.t.lobby.board.sortBoostedFirst,
+                style: AppText.captionFaint.copyWith(height: 1.4),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SortOption extends StatelessWidget {
+  const _SortOption({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: isSelected ? AppText.bodyStrong : AppText.body,
+              ),
+            ),
+            if (isSelected)
+              const Icon(Icons.check_rounded, size: 15, color: Palette.yellow),
+          ],
+        ),
       ),
     );
   }

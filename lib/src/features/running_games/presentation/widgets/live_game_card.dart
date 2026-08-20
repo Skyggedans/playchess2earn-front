@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 const _modeDot = {
   GameVariant.classic: Palette.yellow,
@@ -89,6 +90,7 @@ class LiveGameCard extends ConsumerWidget {
             _PlayerRow(
               name: state.blackPlayerNickname ?? '—',
               rating: lobby?.blackPlayer?.rating,
+              reputation: lobby?.blackPlayer?.reputation,
               time: state.blackPlayerTime,
               white: false,
               toMove: state.currentSide == .black,
@@ -102,6 +104,7 @@ class LiveGameCard extends ConsumerWidget {
             _PlayerRow(
               name: state.whitePlayerNickname ?? '—',
               rating: lobby?.whitePlayer?.rating,
+              reputation: lobby?.whitePlayer?.reputation,
               time: state.whitePlayerTime,
               white: true,
               toMove: state.currentSide == .white,
@@ -150,6 +153,7 @@ class _PlayerRow extends StatelessWidget {
   const _PlayerRow({
     required this._name,
     required this._rating,
+    required this._reputation,
     required this._time,
     required this._white,
     required this._toMove,
@@ -157,6 +161,11 @@ class _PlayerRow extends StatelessWidget {
 
   final String _name;
   final int? _rating;
+
+  /// The same trust score both lobby layouts show. Money is at stake on these
+  /// boards too, so hiding it here was the odd one out; null keeps the row
+  /// unchanged rather than claiming a score the frame did not carry.
+  final int? _reputation;
   final Duration _time;
   final bool _white;
   final bool _toMove;
@@ -207,6 +216,10 @@ class _PlayerRow extends StatelessWidget {
               ),
               child: Text('$_rating', style: AppText.statusLabel),
             ),
+          ],
+          if (_reputation != null) ...[
+            const SizedBox(width: 6),
+            ReputationPill(reputation: _reputation, isDense: true),
           ],
           const Spacer(),
           Icon(

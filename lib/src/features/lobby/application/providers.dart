@@ -27,10 +27,17 @@ part 'providers.g.dart';
 
 const pageSize = 16;
 
+/// The lobby's chosen ordering, kept for the session so paging and refetching
+/// do not silently reset it.
+///
+/// It starts at [LobbySorting.newest] rather than null: with no `sort=` the
+/// backend falls back to commission alone, which leaves every unboosted game —
+/// nearly all of them — in an order nothing promises. The pill would then be
+/// naming an ordering that is not happening.
 @Riverpod(keepAlive: true)
 class LobbySortingSelection extends _$LobbySortingSelection {
   @override
-  LobbySorting? build() => null;
+  LobbySorting? build() => .newest;
 
   void select(LobbySorting? sorting) {
     state = sorting;

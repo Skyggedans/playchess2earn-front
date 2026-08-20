@@ -1,4 +1,8 @@
 {
+  "reputationPill": {
+    "heading": "{score} · {band}",
+    "footnote": "A public trust score, not a fair-play verdict. Anti-cheat findings are never shown here."
+  },
   "profile": {
     "tabs": {
       "overview": "Overview",

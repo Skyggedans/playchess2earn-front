@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// `@media (max-width:860px)` reflow — rank | player | action on top, a packed
 /// meta row (mode · awaiting · stake) below. Video is dropped; reputation rides

@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// The dense, wide-layout lobby table: a header row followed by one row per
 /// game. [boostPanel], when given, is inserted just under the viewer's own row;

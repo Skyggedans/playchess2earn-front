@@ -73,6 +73,7 @@
     "watch": "Watch",
     "win": "Win",
     "inProgress": "{count} money games in progress",
+    "loading": "Looking for live games…",
     "empty": "No live games right now — check back in a moment.",
     "loadError": "Couldn’t load live games."
   },

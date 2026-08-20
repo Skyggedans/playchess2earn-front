@@ -5,5 +5,6 @@
 // its reputation column as the profile does.
 export 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 export 'package:playchess2earn/src/features/user/presentation/widgets/follow_heart_button.dart';
+export 'package:playchess2earn/src/features/user/presentation/widgets/reputation_pill.dart';
 export 'package:playchess2earn/src/features/user/presentation/widgets/user_rating.dart';
 export 'package:playchess2earn/src/features/user/presentation/widgets/user_tag.dart';

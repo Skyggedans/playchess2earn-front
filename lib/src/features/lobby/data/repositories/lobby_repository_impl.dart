@@ -66,7 +66,7 @@ class LobbyRepositoryImpl implements LobbyRepository {
       owner: owner,
       pageNumber: pageNumber,
       pageSize: pageSize,
-      sort: sorting?.field,
+      sort: sorting?.query,
     );
 
     return lobbyResponseToLobby(response);

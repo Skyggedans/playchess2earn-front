@@ -37,6 +37,11 @@ class LiveBlock extends HookConsumerWidget {
     final liveAsync = ref.watch(liveGamesProvider);
     final games = liveAsync.value ?? const IListConst<GameState>([]);
 
+    // No frame has arrived yet, so an empty list means "not known", not "none".
+    // Saying "no live games" here — and counting zero of them — reported the
+    // feed as empty before it had been asked.
+    final isResolving = !liveAsync.hasValue && !liveAsync.hasError;
+
     final shown = games
         .where((g) => g.id != null && g.fen != null)
         .where(
@@ -58,7 +63,9 @@ class LiveBlock extends HookConsumerWidget {
               const SizedBox(width: 12),
               Flexible(
                 child: Text(
-                  context.t.home.live.inProgress(count: games.length),
+                  isResolving
+                      ? context.t.home.live.loading
+                      : context.t.home.live.inProgress(count: games.length),
                   style: AppText.caption,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -83,6 +90,11 @@ class LiveBlock extends HookConsumerWidget {
           const SizedBox(height: 16),
           if (liveAsync.hasError)
             Text(context.t.home.live.loadError, style: AppText.caption)
+          else if (isResolving)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: CircularProgressIndicator()),
+            )
           else if (shown.isEmpty)
             Text(context.t.home.live.empty, style: AppText.caption)
           else

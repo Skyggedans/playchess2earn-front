@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
-import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// This column used to be a fair-play pill hardcoded to `10/10`. It now shows
 /// the creator's real trust score, and explains the band behind it.
@@ -46,7 +46,7 @@ void main() {
     await tester.tap(find.text('—'));
     await tester.pump();
 
-    expect(find.text(t.lobby.reputation.footnote), findsNothing);
+    expect(find.text(t.user.reputationPill.footnote), findsNothing);
   });
 
   testWidgets('tapping explains the band, and says what it is not', (
@@ -59,7 +59,7 @@ void main() {
 
     expect(
       find.text(
-        t.lobby.reputation.heading(
+        t.user.reputationPill.heading(
           score: 92,
           band: t.user.profile.reputation.bandExcellent,
         ),
@@ -69,7 +69,7 @@ void main() {
 
     // The fair-play engine's output is never public; the card must not imply
     // otherwise.
-    expect(find.text(t.lobby.reputation.footnote), findsOneWidget);
+    expect(find.text(t.user.reputationPill.footnote), findsOneWidget);
   });
 
   testWidgets('a tap outside closes the card', (tester) async {
@@ -78,11 +78,11 @@ void main() {
     await tester.tap(find.text('92'));
     await tester.pump();
 
-    expect(find.text(t.lobby.reputation.footnote), findsOneWidget);
+    expect(find.text(t.user.reputationPill.footnote), findsOneWidget);
 
     await tester.tapAt(const Offset(20, 20));
     await tester.pump();
 
-    expect(find.text(t.lobby.reputation.footnote), findsNothing);
+    expect(find.text(t.user.reputationPill.footnote), findsNothing);
   });
 }
