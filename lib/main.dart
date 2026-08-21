@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 import 'package:playchess2earn/firebase_options.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/currencies.dart';
 import 'package:playchess2earn/src/core/theme/providers/theme_data.dart';
@@ -19,6 +20,7 @@ import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/push_messaging_provider.dart';
+import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/integration/controllers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/application/providers.dart';
@@ -117,7 +119,12 @@ class ChessApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: router,
       theme: themeData,
-      builder: (context, child) => _GlobalUiScale(child: child),
+      // The reality check lives here rather than on a route: it is an
+      // interruption, not a destination, so it must not land in history.
+      builder: (context, child) => RealityCheckHost(
+        navigatorKey: rootNavigatorKey,
+        child: _GlobalUiScale(child: child),
+      ),
     );
   }
 }

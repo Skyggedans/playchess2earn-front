@@ -55,7 +55,12 @@ class FooterBlock extends StatelessWidget {
         links: [
           (label: l10n.home.footer.terms, location: null),
           (label: l10n.home.footer.privacy, location: null),
-          (label: l10n.home.footer.responsiblePlay, location: null),
+          // The one legal link that now leads somewhere: the limits,
+          // timeouts and self-exclusion the footer has been promising.
+          (
+            label: l10n.home.footer.responsiblePlay,
+            location: '/settings/responsible-play',
+          ),
           (label: l10n.home.footer.amlKyc, location: null),
           (label: l10n.home.footer.licensing, location: null),
         ],

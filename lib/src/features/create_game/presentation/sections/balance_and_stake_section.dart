@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 
 /// Wallet balance beside the stake input and its quick-amount presets. Reads the
 /// stake from the draft's `bet` and writes it back via [onGameUpdated].
@@ -18,6 +19,8 @@ class BalanceAndStakeSection extends HookWidget {
     required this._balance,
     required this._onAddFunds,
     this._isFreePlayOnly = false,
+    this._stakeCapUsd,
+    this._onReviewLimits,
   });
 
   final Game _game;
@@ -29,6 +32,13 @@ class BalanceAndStakeSection extends HookWidget {
   /// the editor and the "Add funds" link are replaced by a plain statement
   /// rather than left live and refused by the server.
   final bool _isFreePlayOnly;
+
+  /// The player's own per-game cap, or null when they have set none. Presets
+  /// above it are drawn locked rather than hidden: the point of a cap you set
+  /// yourself is seeing it hold.
+  final double? _stakeCapUsd;
+
+  final VoidCallback? _onReviewLimits;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +61,32 @@ class BalanceAndStakeSection extends HookWidget {
       );
     }
 
+    final cap = _stakeCapUsd;
+    final isOverCap = cap != null && amount > cap;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        _body(context, controller, setAmount, amount, cap),
+        if (isOverCap) ...[
+          const SizedBox(height: 10),
+          RgStakeCapNotice(
+            capUsd: cap,
+            onUseCap: () => setAmount(cap.round()),
+            onReviewLimits: _onReviewLimits ?? () {},
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    TextEditingController controller,
+    void Function(int) setAmount,
+    int amount,
+    double? cap,
+  ) {
     return Container(
       decoration: BoxDecoration(
         color: Palette.navy3,
@@ -141,6 +177,8 @@ class BalanceAndStakeSection extends HookWidget {
                               child: _StakePreset(
                                 value: b,
                                 selected: amount == b,
+                                isLocked: cap != null && b > cap,
+                                capUsd: cap,
                                 onTap: () => setAmount(b),
                               ),
                             ),
@@ -207,16 +245,33 @@ class _StakePreset extends StatelessWidget {
     required this._value,
     required this._selected,
     required this._onTap,
+    this._isLocked = false,
+    this._capUsd,
   });
 
   final int _value;
   final bool _selected;
   final VoidCallback _onTap;
+  final bool _isLocked;
+  final double? _capUsd;
 
   @override
   Widget build(BuildContext context) {
+    if (_isLocked) {
+      return Tooltip(
+        message: context.t.responsible.createGame.aboveCap(
+          cap: '\$${_capUsd!.round()}',
+        ),
+        child: Opacity(opacity: 0.45, child: _chip(context, isEnabled: false)),
+      );
+    }
+
+    return _chip(context, isEnabled: true);
+  }
+
+  Widget _chip(BuildContext context, {required bool isEnabled}) {
     return GestureDetector(
-      onTap: _onTap,
+      onTap: isEnabled ? _onTap : null,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6),
         alignment: Alignment.center,

@@ -11,6 +11,12 @@ import 'wallet_mapper.auto_mappr.dart';
   ),
   MapType<WalletNetworkInfoModel, WalletNetworkInfo>(),
   MapType<WalletDepositAddressModel, WalletDepositAddress>(),
+  MapType<WalletDepositLimitModel, WalletDepositLimit>(
+    fields: [
+      Field('resetsAt', custom: WalletMapper.limitResetsAt),
+      Field('setAt', custom: WalletMapper.limitSetAt),
+    ],
+  ),
   MapType<WalletDepositModel, WalletDeposit>(
     fields: [Field('createdAt', custom: WalletMapper.depositCreatedAt)],
   ),
@@ -36,6 +42,12 @@ import 'wallet_mapper.auto_mappr.dart';
   ),
 ], converters: _walletConverters)
 class WalletMapper extends $WalletMapper {
+  static DateTime limitResetsAt(WalletDepositLimitModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.resetsAt);
+
+  static DateTime? limitSetAt(WalletDepositLimitModel model) =>
+      _millis(model.setAt);
+
   static DateTime? txCreatedAt(WalletTransactionModel model) =>
       _millis(model.createdAt);
 

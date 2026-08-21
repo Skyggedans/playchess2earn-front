@@ -119,6 +119,23 @@ abstract class WalletNetworkInfoModel with _$WalletNetworkInfoModel {
       _$WalletNetworkInfoModelFromJson(json);
 }
 
+/// The caller's own deposit cap, carried on the address the form already
+/// loads. `resetsAt` and `setAt` are epoch millis.
+@Freezed(copyWith: false, equal: false)
+abstract class WalletDepositLimitModel with _$WalletDepositLimitModel {
+  const factory WalletDepositLimitModel({
+    required String period,
+    required double capUsd,
+    required double usedUsd,
+    required double remainingUsd,
+    required int resetsAt,
+    int? setAt,
+  }) = _WalletDepositLimitModel;
+
+  factory WalletDepositLimitModel.fromJson(Map<String, dynamic> json) =>
+      _$WalletDepositLimitModelFromJson(json);
+}
+
 /// Wire model for `GET /wallet/deposit-address`.
 @Freezed(copyWith: false, equal: false)
 abstract class WalletDepositAddressModel with _$WalletDepositAddressModel {
@@ -128,6 +145,9 @@ abstract class WalletDepositAddressModel with _$WalletDepositAddressModel {
     required List<WalletModelToken> supportedTokens,
     required int confirmationsRequired,
     required double minDepositUsd,
+
+    /// Absent when the caller has set no deposit cap.
+    WalletDepositLimitModel? responsible,
   }) = _WalletDepositAddressModel;
 
   factory WalletDepositAddressModel.fromJson(Map<String, dynamic> json) =>

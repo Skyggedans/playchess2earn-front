@@ -1,28 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
+import 'package:playchess2earn/src/features/responsible/integration/section.dart';
 
-/// Settings → Responsible play: placeholder until the responsible-gaming
-/// screen exists.
+/// Settings → Responsible play.
+///
+/// A host, not a section: limits, timeouts and self-exclusion are a domain of
+/// their own — with their own API, their own enforcement and consumers in the
+/// wallet and the create-game form — so they live in the `responsible` feature
+/// and this page merely gives them a place to appear.
 class ResponsiblePlaySection extends StatelessWidget {
   const ResponsiblePlaySection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.settings.responsiblePlay;
-
-    return SettingsCard(
-      title: t.title,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Text(
-            t.comingSoon,
-            style: AppText.body.copyWith(color: Palette.inkDim),
-          ),
-        ),
-      ],
-    );
+    return const ResponsiblePlayView();
   }
 }

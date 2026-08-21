@@ -31,6 +31,17 @@ abstract final class Palette {
   static const red = Color(0xFFFD6746);
   static const redSoft = Color(0xFFFF8D77);
 
+  /// Caution, between the brand gold and the danger red (design `#f0a13b`).
+  ///
+  /// A third band the responsible-play surfaces genuinely need: gold is the
+  /// accent everything already uses, red means "this is refused", and a
+  /// scheduled limit raise or a running timeout is neither. Gold would make
+  /// them read as decoration; red, as a refusal.
+  ///
+  /// Named `caution` rather than `amber` so it is not mistaken for
+  /// [amberDiagonalGradient], which is the gold panel gradient.
+  static const caution = Color(0xFFF0A13B);
+
   // ---- text / on-colours ----
   static const ink = Color(0xFFF8EFE9);
   static const inkDim = Color(0xFFB6B1AC);
@@ -52,6 +63,9 @@ abstract final class Palette {
   static const greenFill16 = Color(0x2938CC5D);
   static const redFill16 = Color(0x29FD6746);
   static const blueFill16 = Color(0x295B6CF0);
+  static const cautionFill12 = Color(0x1FF0A13B);
+  static const cautionBorder = Color(0x59F0A13B); // caution @ 35%
+  static const redBorder = Color(0x59FD6746); // red @ 35%
 
   // ---- follow-heart pink (the leaderboard follow toggle, design `.ac-icon`) ----
   static const heartPink = Color(0xFFFD6A8C);

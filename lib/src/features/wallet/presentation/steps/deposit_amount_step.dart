@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
@@ -50,9 +52,23 @@ class DepositAmountStep extends HookConsumerWidget {
     final addressAsync = ref.watch(walletDepositAddressProvider(network.value));
     final minimum = addressAsync.asData?.value.minDepositUsd ?? 0;
 
+    // The player's own cap rides along with the address this step already
+    // awaits, so the bar and the over-limit banner cost no extra request.
+    final limit = addressAsync.asData?.value.responsible;
+    final isLimitReached = limit?.isReached ?? false;
+
     final amount = double.tryParse(amountController.text.trim()) ?? 0;
     final isBelowMinimum = amount > 0 && amount < minimum;
-    final canSubmit = amount > 0 && !isBelowMinimum && !isSubmitting.value;
+    final isOverLimit =
+        limit != null && !isLimitReached && amount > limit.remainingUsd;
+    final canSubmit =
+        amount > 0 &&
+        !isBelowMinimum &&
+        !isOverLimit &&
+        !isLimitReached &&
+        !isSubmitting.value;
+
+    void reviewLimits() => context.go('/settings/responsible-play');
 
     Future<void> open() async {
       error.value = null;
@@ -102,28 +118,70 @@ class DepositAmountStep extends HookConsumerWidget {
           onSelect: (n) => network.value = n,
         ),
         const SizedBox(height: 14),
-        Text(t.deposit.amount, style: AppText.fieldLabel),
-        const SizedBox(height: 6),
-        TextField(
-          controller: amountController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          style: AppText.body,
-          decoration: const InputDecoration(prefixText: r'$ '),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          spacing: 8,
-          children: [
-            for (final preset in _presets)
-              Expanded(
-                child: _PresetChip(
-                  amount: preset,
-                  isSelected: amount == preset,
-                  onTap: () => amountController.text = '$preset',
+        // Dimmed rather than removed when the cap is reached: the amount field
+        // is where the player's eye goes, and an empty space says nothing about
+        // why nothing happens.
+        Opacity(
+          opacity: isLimitReached ? 0.38 : 1,
+          child: IgnorePointer(
+            ignoring: isLimitReached,
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                Text(t.deposit.amount, style: AppText.fieldLabel),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: amountController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: AppText.body,
+                  decoration: const InputDecoration(prefixText: r'$ '),
                 ),
-              ),
-          ],
+                const SizedBox(height: 10),
+                Row(
+                  spacing: 8,
+                  children: [
+                    for (final preset in _presets)
+                      Expanded(
+                        child: _PresetChip(
+                          amount: preset,
+                          isSelected: amount == preset,
+                          onTap: () => amountController.text = '$preset',
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
+        if (limit != null && !isLimitReached) ...[
+          const SizedBox(height: 12),
+          RgDepositUsage(
+            period: limit.period,
+            capUsd: limit.capUsd,
+            usedUsd: limit.usedUsd,
+            remainingUsd: limit.remainingUsd,
+          ),
+        ],
+        if (isOverLimit) ...[
+          const SizedBox(height: 12),
+          RgDepositOverBanner(
+            remainingUsd: limit.remainingUsd,
+            onUseRemainder: () =>
+                amountController.text = limit.remainingUsd.toStringAsFixed(2),
+          ),
+        ],
+        if (limit != null && isLimitReached) ...[
+          const SizedBox(height: 14),
+          RgDepositReachedPanel(
+            capUsd: limit.capUsd,
+            usedUsd: limit.usedUsd,
+            resetsAt: limit.resetsAt,
+            onReviewLimits: reviewLimits,
+          ),
+        ],
         const SizedBox(height: 14),
         _CreditedPanel(amount: amount),
         const SizedBox(height: 8),
@@ -138,6 +196,26 @@ class DepositAmountStep extends HookConsumerWidget {
           t.deposit.confirmationsNote(count: info.confirmationsRequired),
           style: AppText.caption.copyWith(color: Palette.inkFaint),
         ),
+        if (limit != null) ...[
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: reviewLimits,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '${context.t.responsible.deposit.footnote} '),
+                  TextSpan(
+                    text: context.t.responsible.deposit.reviewLimits,
+                    style: AppText.captionStrong.copyWith(
+                      color: Palette.yellow,
+                    ),
+                  ),
+                ],
+              ),
+              style: AppText.caption.copyWith(color: Palette.inkFaint),
+            ),
+          ),
+        ],
         if (error.value != null) ...[
           const SizedBox(height: 12),
           Text(

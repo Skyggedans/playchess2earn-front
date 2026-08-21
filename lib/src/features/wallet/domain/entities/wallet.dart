@@ -152,7 +152,37 @@ abstract class WalletDepositAddress with _$WalletDepositAddress {
     /// The floor a deposit request may promise — never a floor on what the
     /// chain may deliver. Anything that arrives is credited in full.
     required double minDepositUsd,
+
+    /// The caller's own deposit cap, null when they have set none.
+    WalletDepositLimit? responsible,
   }) = _WalletDepositAddress;
+}
+
+/// The deposit cap that binds right now, and what is left of it.
+///
+/// One period, not three: the form draws exactly one usage bar, so the server
+/// picks the cap with the least room rather than making the client work out
+/// which of daily, weekly and monthly it is up against.
+@Freezed(fromJson: false, toJson: false)
+abstract class WalletDepositLimit with _$WalletDepositLimit {
+  const factory WalletDepositLimit({
+    /// `DAY`, `WEEK` or `MONTH`.
+    required String period,
+    required double capUsd,
+    required double usedUsd,
+    required double remainingUsd,
+    required DateTime resetsAt,
+    DateTime? setAt,
+  }) = _WalletDepositLimit;
+
+  const WalletDepositLimit._();
+
+  bool get isReached => remainingUsd <= 0;
+
+  /// How full the window is, 0..1.
+  double get usage => capUsd <= 0 ? 0 : (usedUsd / capUsd).clamp(0.0, 1.0);
+
+  bool get isNearlyUsedUp => usage >= 0.85;
 }
 
 /// One inbound deposit for the Wallet tab's history.

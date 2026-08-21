@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -9,6 +10,8 @@ import 'package:playchess2earn/src/features/create_game/presentation/sections/se
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
+import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
+import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 
 /// "Create a game" form (Play for Money). A thin orchestrator: it watches
 /// [newGameDraftProvider] and hands the current [Game] plus the notifier's
@@ -37,6 +40,12 @@ class CreateGameForm extends ConsumerWidget {
     // design (the balance already arrives the same way), which keeps them
     // testable without a ProviderScope.
     final isFreePlayOnly = !ref.watch(isRealMoneyAllowedProvider);
+    // Same trade the geo flag makes: read once, passed down as plain values, so
+    // the sections stay testable without a ProviderScope.
+    final responsible = ref.watch(responsibleProvider).value;
+    final reachedLossLimit = responsible?.reachedLossLimit;
+
+    void reviewLimits() => context.go('/settings/responsible-play');
 
     return SurfaceCard(
       clip: true,
@@ -56,28 +65,43 @@ class CreateGameForm extends ConsumerWidget {
               mainAxisSize: .min,
               spacing: 16,
               children: [
-                if (isExpanded) ...[
-                  BalanceAndStakeSection(
+                // A reached loss limit replaces the form rather than
+                // disabling it: everything below is about how much to stake,
+                // and none of it applies until the window resets.
+                if (reachedLossLimit != null)
+                  RgLossTakeover(
+                    lostUsd: reachedLossLimit.usedUsd ?? 0,
+                    resetsAt: reachedLossLimit.resetsAt,
+                    onPlayCasual: () => context.go('/'),
+                    onSolvePuzzles: () => context.go('/puzzles'),
+                    onReviewLimits: reviewLimits,
+                  )
+                else ...[
+                  if (isExpanded) ...[
+                    BalanceAndStakeSection(
+                      game: game,
+                      onGameUpdated: draft.update,
+                      balance: _balance,
+                      onAddFunds: _onAddFunds,
+                      isFreePlayOnly: isFreePlayOnly,
+                      stakeCapUsd: responsible?.stakeCapUsd,
+                      onReviewLimits: reviewLimits,
+                    ),
+                    ModeAndSideSection(game: game, onGameUpdated: draft.update),
+                    TimeControlSection(game: game, onGameUpdated: draft.update),
+                    FairPlaySection(game: game, onGameUpdated: draft.update),
+                    OpponentRatingSection(
+                      game: game,
+                      onGameUpdated: draft.update,
+                    ),
+                  ] else
+                    _DraftSummary(game: game),
+                  StartGameSection(
                     game: game,
-                    onGameUpdated: draft.update,
                     balance: _balance,
                     onAddFunds: _onAddFunds,
-                    isFreePlayOnly: isFreePlayOnly,
                   ),
-                  ModeAndSideSection(game: game, onGameUpdated: draft.update),
-                  TimeControlSection(game: game, onGameUpdated: draft.update),
-                  FairPlaySection(game: game, onGameUpdated: draft.update),
-                  OpponentRatingSection(
-                    game: game,
-                    onGameUpdated: draft.update,
-                  ),
-                ] else
-                  _DraftSummary(game: game),
-                StartGameSection(
-                  game: game,
-                  balance: _balance,
-                  onAddFunds: _onAddFunds,
-                ),
+                ],
               ],
             ),
           ),
