@@ -304,6 +304,7 @@ TournamentModelPrizeModel? encodeTournamentPrizeModelOrNull(
 /// money for a sponsor that does not exist.
 TournamentCreateModel tournamentDraftToModel(TournamentDraft draft) {
   final hasSponsor = draft.sponsorName?.trim().isNotEmpty ?? false;
+  final brandId = draft.sponsorId;
 
   return TournamentCreateModel(
     name: draft.name.trim(),
@@ -327,10 +328,17 @@ TournamentCreateModel tournamentDraftToModel(TournamentDraft draft) {
     prizeModel: encodeTournamentPrizeModel(draft.prizeModel),
     entryFee: draft.prizeModel == .paidEntry ? draft.entryFee : 0,
     prizeFund: draft.prizeModel == .funded ? draft.prizeFund : const <double>[],
+    sponsorId: brandId,
+    // The brand kit is snapshotted server-side from the brand itself, so these
+    // three are only load-bearing on the credit-only path — an organizer
+    // thanking a brand that has no account here.
     sponsorName: hasSponsor ? draft.sponsorName!.trim() : null,
     sponsorLogoUrl: hasSponsor ? draft.sponsorLogoUrl : null,
     sponsorAccent: hasSponsor ? draft.sponsorAccent : null,
-    sponsorAmount: hasSponsor ? draft.sponsorAmount : 0,
+    // Prize money needs somebody to charge. Without a registered brand the
+    // server refuses a non-zero amount outright, so sending one would turn a
+    // credit-only sponsorship into a 400 rather than a thank-you.
+    sponsorAmount: brandId == null ? 0 : draft.sponsorAmount,
   );
 }
 

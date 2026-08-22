@@ -88,6 +88,7 @@ abstract class TournamentCardModel with _$TournamentCardModel {
     int? ratingMax,
     String? sponsorName,
     String? sponsorAccent,
+    String? sponsorSlug,
   }) = _TournamentCardModel;
 
   factory TournamentCardModel.fromJson(Map<String, dynamic> json) =>
@@ -235,6 +236,7 @@ abstract class TournamentDetailModel with _$TournamentDetailModel {
     String? sponsorName,
     String? sponsorLogoUrl,
     String? sponsorAccent,
+    String? sponsorSlug,
     String? inviteToken,
     TournamentMeModel? me,
   }) = _TournamentDetailModel;
@@ -345,6 +347,7 @@ abstract class TournamentCreateModel with _$TournamentCreateModel {
     required double entryFee,
     required List<double> prizeFund,
     required double sponsorAmount,
+    int? sponsorId,
     int? lateJoinMins,
     int? ratingMin,
     int? ratingMax,

@@ -100,9 +100,9 @@ Future<void> _pumpRouted(
     ProviderScope(
       overrides: [
         currentUserProvider.overrideWith((ref) => Future.value(user)),
-        archivedCaseProvider(_caseId).overrideWith(
-          (ref) => Future.value(_resolved()),
-        ),
+        archivedCaseProvider(
+          _caseId,
+        ).overrideWith((ref) => Future.value(_resolved())),
         appealStateProvider(_caseId).overrideWith(
           (ref) => Future.value(
             AppealState(

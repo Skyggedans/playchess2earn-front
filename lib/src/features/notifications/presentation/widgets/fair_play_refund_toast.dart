@@ -58,8 +58,9 @@ class _Card extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void dismiss() =>
-        ref.read(notificationsControllerProvider.notifier).markRead(notification);
+    void dismiss() => ref
+        .read(notificationsControllerProvider.notifier)
+        .markRead(notification);
 
     final link = notification.link;
 

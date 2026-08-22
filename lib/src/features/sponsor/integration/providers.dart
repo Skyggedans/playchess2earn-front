@@ -1,0 +1,9 @@
+// Brand state exposed for cross-feature composition.
+// Consumer: the tournament create wizard, which offers the organizer's brands
+// as the funder of a sponsored event.
+export 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart'
+    show myBrandsProvider;
+export 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart'
+    show BrandSummary;
+export 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart'
+    show SponsorStatus;

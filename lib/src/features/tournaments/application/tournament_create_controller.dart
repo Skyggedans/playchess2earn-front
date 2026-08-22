@@ -86,41 +86,54 @@ class TournamentCreateController extends _$TournamentCreateController {
     state = state.copyWith(prizeFund: fund);
   }
 
-  void setSponsor({
-    String? name,
+  /// Attaches a registered brand, and locks the kit to that brand's.
+  ///
+  /// Four single-purpose methods replace the one that took four optional
+  /// nullables, and the split is not cosmetic. Freezed's `copyWith` treats an
+  /// explicit null as a clear, so `setSponsor(amount: x)` silently wiped the
+  /// name, the logo and the accent — every caller that only meant to change
+  /// the money. No method taking several optional nullables can be safe here.
+  void selectSponsorBrand({
+    required int sponsorId,
+    required String name,
     String? logoUrl,
     String? accent,
-    double? amount,
   }) => state = state.copyWith(
+    sponsorId: sponsorId,
     sponsorName: name,
     sponsorLogoUrl: logoUrl,
     sponsorAccent: accent,
-    sponsorAmount: amount ?? state.sponsorAmount,
+  );
+
+  void setSponsorAmount(double amount) =>
+      state = state.copyWith(sponsorAmount: amount < 0 ? 0 : amount);
+
+  /// A thank-you rather than a payer: a brand with no account here.
+  ///
+  /// The amount is forced to zero because prize money needs somebody to
+  /// charge, and a free-text string is not somebody. This is also the
+  /// backward-compatible path for every organizer who used the old free-text
+  /// field.
+  void setSponsorCredit(String name) => state = state.copyWith(
+    sponsorId: null,
+    sponsorName: name,
+    sponsorLogoUrl: null,
+    sponsorAccent: null,
+    sponsorAmount: 0,
   );
 
   /// Drops the sponsor wholesale rather than leaving a name with no money or
   /// money with no name — a half-filled sponsorship would escrow real funds.
-  void clearSponsor() => state = TournamentDraft(
-    name: state.name,
-    visibility: state.visibility,
-    variant: state.variant,
-    timeBaseMs: state.timeBaseMs,
-    timeIncrementMs: state.timeIncrementMs,
-    startsAt: state.startsAt,
-    durationMins: state.durationMins,
-    maxPlayers: state.maxPlayers,
-    minPlayers: state.minPlayers,
-    minGamesPlayed: state.minGamesPlayed,
-    minReputation: state.minReputation,
-    isClubOnly: state.isClubOnly,
-    allowsVoice: state.allowsVoice,
-    recordingMode: state.recordingMode,
-    prizeModel: state.prizeModel,
-    entryFee: state.entryFee,
-    prizeFund: state.prizeFund,
-    lateJoinMins: state.lateJoinMins,
-    ratingMin: state.ratingMin,
-    ratingMax: state.ratingMax,
+  ///
+  /// A `copyWith` with explicit nulls, not a field-by-field rebuild: the
+  /// rebuild silently dropped any field added to [TournamentDraft] afterwards,
+  /// so clearing the sponsor also reset whatever the wizard had grown since.
+  void clearSponsor() => state = state.copyWith(
+    sponsorId: null,
+    sponsorName: null,
+    sponsorLogoUrl: null,
+    sponsorAccent: null,
+    sponsorAmount: 0,
   );
 
   /// Whether the draft is complete enough to leave [step].
@@ -131,6 +144,8 @@ class TournamentCreateController extends _$TournamentCreateController {
       .funded => state.prizeFund.any((amount) => amount > 0),
       .free || .unknown => true,
     },
+    // No sponsor is fine. A brand needs a name and a non-negative amount; a
+    // credit-only sponsor needs only a name, and its amount is already zero.
     .sponsorship =>
       state.sponsorName == null ||
           (state.sponsorName!.trim().isNotEmpty && state.sponsorAmount >= 0),

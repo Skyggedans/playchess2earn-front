@@ -14,7 +14,8 @@ Notification _refund({bool read = false}) => Notification(
   id: 1,
   type: NotificationType.fairPlayRefundPaid,
   createdAt: DateTime(2026, 6, 16, 9, 12),
-  message: r'A Tribunal confirmed cheating in one of your games — $10.50 is '
+  message:
+      r'A Tribunal confirmed cheating in one of your games — $10.50 is '
       'back on your balance and 8 rating points credited back.',
   read: read,
   link: '/g-4087',

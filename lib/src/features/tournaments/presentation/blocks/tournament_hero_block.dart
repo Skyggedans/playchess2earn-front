@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -111,7 +112,9 @@ class _SponsorRibbon extends StatelessWidget {
     final t = context.t.tournaments.hero;
     final accent = _accent(tournament.sponsorAccent) ?? Palette.yellow;
 
-    return Container(
+    final slug = tournament.sponsorSlug;
+
+    final band = Container(
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
       color: accent.withValues(alpha: 0.16),
       child: Row(
@@ -129,9 +132,23 @@ class _SponsorRibbon extends StatelessWidget {
               style: AppText.caption,
             ),
           ],
+          if (slug != null) ...[
+            const Spacer(),
+            Text(
+              t.aboutSponsor,
+              style: AppText.captionStrong.copyWith(color: accent),
+            ),
+          ],
         ],
       ),
     );
+
+    // Only a registered brand has a page. A credit-only sponsor is a name on
+    // the header and nothing else, and a link that led nowhere would be worse
+    // than no link.
+    if (slug == null) return band;
+
+    return InkWell(onTap: () => SponsorRoute(slug).go(context), child: band);
   }
 
   /// The brand accent arrives as a `#rrggbb` string; anything else is ignored

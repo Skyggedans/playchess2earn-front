@@ -105,7 +105,8 @@
     "field": "{taken} / {cap}",
     "entry": "Entry",
     "sponsoredBy": "Presented by {brand}",
-    "sponsorAdds": "+{amount} added to the prize pool"
+    "sponsorAdds": "+{amount} added to the prize pool",
+    "aboutSponsor": "About the sponsor →"
   },
   "cta": {
     "join": "Join tournament",
@@ -251,16 +252,25 @@
     },
     "sponsor": {
       "title": "Sponsorship",
-      "subtitle": "Optional — attach a brand. The sponsor gets branding and a public page; players get a bigger pool.",
+      "subtitle": "Optional — attach one of your brands. The contribution is escrowed from the brand's budget and paid to the winners automatically.",
       "toggle": "This tournament has a sponsor",
-      "toggleDesc": "Branded header, a “Sponsored” badge in the lobby, and a link to the sponsor page",
+      "toggleDesc": "A branded header, a “Sponsored” badge in the lobby, and a link to the brand's page",
       "brand": "Brand",
-      "brandPlaceholder": "Brand name",
+      "brandPlaceholder": "Pick a brand",
       "accent": "Brand accent",
       "contribution": "Prize contribution",
       "contributionHint": "added on top of the pool",
-      "preview": "Header preview",
-      "note": "In this release the organizer funds the contribution and the brand is presentation only. A sponsor account with its own billing is a separate feature."
+      "note": "The contribution is escrowed from {brand}'s budget and paid to the winners automatically. Anything the field does not win comes back.",
+      "pickBrand": "Which brand is funding this?",
+      "noBrands": "You do not act for a brand yet.",
+      "noBrandsHint": "Register one and its contribution is escrowed from the brand's budget, not yours.",
+      "registerBrand": "Register a brand",
+      "brandLocked": "The logo and the accent come from {brand}'s brand kit.",
+      "fundedBy": "Funded by {brand}",
+      "brandCannotSpend": "{brand} cannot fund an event yet — it is still waiting on review.",
+      "creditOnly": "Credit a brand instead",
+      "creditOnlyNote": "The header and the badge still appear, but the contribution is zero: prize money needs a registered brand to charge.",
+      "creditOnlyBrand": "Brand name"
     },
     "rules": {
       "title": "Rules & access",
@@ -316,7 +326,8 @@
       "youWillDeposit": "You'll deposit",
       "noDeposit": "No deposit · pool from entries",
       "createAndDeposit": "Create & deposit",
-      "createFree": "Create tournament"
+      "createFree": "Create tournament",
+      "sponsorCredit": "{brand} · credited, no prize money"
     },
     "created": {
       "title": "Tournament created",

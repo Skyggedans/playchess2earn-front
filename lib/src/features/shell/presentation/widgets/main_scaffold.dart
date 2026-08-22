@@ -103,9 +103,7 @@ class MainScaffold extends ConsumerWidget {
         // — the bell waits to be opened and the history card has to be gone
         // looking for. It renders nothing at all when there is no unread
         // refund, which is almost always.
-        child: Stack(
-          children: [child, const FairPlayRefundToast()],
-        ),
+        child: Stack(children: [child, const FairPlayRefundToast()]),
       ),
     );
   }

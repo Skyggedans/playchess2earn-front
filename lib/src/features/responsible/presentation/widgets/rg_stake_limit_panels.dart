@@ -68,7 +68,9 @@ class RgStakeCapNotice extends StatelessWidget {
                   onTap: onReviewLimits,
                   child: Text(
                     t.reviewLimits,
-                    style: AppText.captionStrong.copyWith(color: Palette.yellow),
+                    style: AppText.captionStrong.copyWith(
+                      color: Palette.yellow,
+                    ),
                   ),
                 ),
                 true => null,

@@ -195,6 +195,7 @@ Brand brandFixture({
   SponsorRole myRole = SponsorRole.owner,
   List<BrandMember>? members,
 }) => Brand(
+  id: 42,
   slug: 'nordwing',
   name: name,
   legalName: 'Nordwing Aviation AB',
@@ -225,6 +226,7 @@ BrandSummary brandSummaryFixture({
   SponsorStatus status = SponsorStatus.verified,
   SponsorRole myRole = SponsorRole.owner,
 }) => BrandSummary(
+  id: 42,
   slug: slug,
   name: name,
   accent: '#c9d645',

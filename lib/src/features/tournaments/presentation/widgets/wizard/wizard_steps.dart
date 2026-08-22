@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -304,7 +306,16 @@ class WizardPrizesStep extends ConsumerWidget {
 }
 
 /// Step 3 — an optional brand on top of any prize model.
-class WizardSponsorStep extends ConsumerWidget {
+///
+/// The free-text field this replaced could name any brand and any sum, and the
+/// money came off the organizer's own balance. A brand is now something the
+/// organizer actually acts for: the kit is the brand's, and the contribution is
+/// escrowed against the brand's billing member.
+///
+/// Free text does not disappear, though — an organizer thanking a brand with no
+/// account here is a real thing to want, and it is the path every tournament
+/// created before this took. It just cannot carry money.
+class WizardSponsorStep extends HookConsumerWidget {
   const WizardSponsorStep({super.key});
 
   @override
@@ -312,7 +323,23 @@ class WizardSponsorStep extends ConsumerWidget {
     final t = context.t.tournaments.wizard.sponsor;
     final draft = ref.watch(tournamentCreateControllerProvider);
     final controller = ref.read(tournamentCreateControllerProvider.notifier);
+    final brands = ref.watch(myBrandsProvider).value ?? const <BrandSummary>[];
     final hasSponsor = draft.sponsorName != null;
+    final isCreditOnly = useState(false);
+
+    void enable() {
+      final first = brands.where((brand) => brand.canSpend).firstOrNull;
+
+      if (first == null) {
+        isCreditOnly.value = true;
+        controller.setSponsorCredit('');
+
+        return;
+      }
+
+      isCreditOnly.value = false;
+      _select(controller, first);
+    }
 
     return WizardStepFrame(
       title: t.title,
@@ -324,79 +351,251 @@ class WizardSponsorStep extends ConsumerWidget {
             title: t.toggle,
             description: t.toggleDesc,
             value: hasSponsor,
-            onChanged: (isOn) => isOn
-                ? controller.setSponsor(name: '', accent: _accents.first)
-                : controller.clearSponsor(),
+            onChanged: (isOn) => isOn ? enable() : controller.clearSponsor(),
           ),
         ),
         if (hasSponsor) ...[
-          WizardField(
-            label: t.brand,
-            child: TextFormField(
-              initialValue: draft.sponsorName,
-              onChanged: (name) => controller.setSponsor(name: name),
-              decoration: InputDecoration(hintText: t.brandPlaceholder),
+          if (brands.isEmpty || isCreditOnly.value)
+            _CreditOnly(
+              name: draft.sponsorName ?? '',
+              hasBrands: brands.isNotEmpty,
+              onChanged: controller.setSponsorCredit,
+              onUseBrand: brands.isEmpty
+                  ? null
+                  : () {
+                      isCreditOnly.value = false;
+                      _select(controller, brands.first);
+                    },
+            )
+          else
+            _BrandPicker(
+              brands: brands,
+              selectedName: draft.sponsorName,
+              onSelect: (brand) => _select(controller, brand),
+              onCreditInstead: () {
+                isCreditOnly.value = true;
+                controller.setSponsorCredit('');
+              },
             ),
-          ),
-          WizardField(
-            label: t.accent,
-            child: Row(
-              children: _accents
-                  .map(
-                    (hex) => Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: GestureDetector(
-                        onTap: () => controller.setSponsor(accent: hex),
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: _color(hex),
-                            borderRadius: AppRadii.brSm,
-                            border: Border.all(
-                              color: draft.sponsorAccent == hex
-                                  ? Palette.ink
-                                  : Palette.line,
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ),
-          WizardField(
-            label: t.contribution,
-            hint: t.contributionHint,
-            child: SizedBox(
-              width: 200,
-              child: WizardMoneyInput(
-                label: '',
-                value: draft.sponsorAmount,
-                onChanged: (amount) => controller.setSponsor(amount: amount),
+          if (!isCreditOnly.value && brands.isNotEmpty) ...[
+            WizardField(
+              label: t.contribution,
+              hint: t.contributionHint,
+              child: SizedBox(
+                width: 200,
+                child: WizardMoneyInput(
+                  label: '',
+                  value: draft.sponsorAmount,
+                  onChanged: controller.setSponsorAmount,
+                ),
               ),
             ),
-          ),
-          WizardField(
-            label: '',
-            child: WizardNote(title: '', description: t.note),
-          ),
+            WizardField(
+              label: '',
+              child: WizardNote(
+                title: '',
+                description: t.note(brand: draft.sponsorName ?? ''),
+              ),
+            ),
+          ],
         ],
       ],
     );
   }
 
-  static const List<String> _accents = [
-    '#c9d645',
-    '#5b6cf0',
-    '#38cc5d',
-    '#e3b172',
-  ];
+  /// Locks the kit to the brand's own. A create request may not paint somebody
+  /// else's logo onto an event, and the server ignores these fields anyway once
+  /// a brand id is present — this only keeps the wizard's preview honest.
+  static void _select(
+    TournamentCreateController controller,
+    BrandSummary brand,
+  ) => controller.selectSponsorBrand(
+    sponsorId: brand.id,
+    name: brand.name,
+    logoUrl: brand.logoUrl,
+    accent: brand.accent,
+  );
+}
 
-  static Color _color(String hex) =>
-      Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+class _BrandPicker extends StatelessWidget {
+  const _BrandPicker({
+    required this.brands,
+    required this.selectedName,
+    required this.onSelect,
+    required this.onCreditInstead,
+  });
+
+  final List<BrandSummary> brands;
+  final String? selectedName;
+  final void Function(BrandSummary brand) onSelect;
+  final VoidCallback onCreditInstead;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard.sponsor;
+    final selected = brands
+        .where((brand) => brand.name == selectedName)
+        .firstOrNull;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        WizardField(
+          label: t.pickBrand,
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final brand in brands)
+                _BrandChip(
+                  brand: brand,
+                  isSelected: brand.name == selectedName,
+                  // A brand that cannot spend is shown and refused rather than
+                  // hidden: "waiting on review" is a more useful answer than a
+                  // brand that silently is not in the list.
+                  onTap: brand.canSpend ? () => onSelect(brand) : null,
+                ),
+            ],
+          ),
+        ),
+        if (selected != null)
+          WizardField(
+            label: '',
+            child: Text(
+              t.brandLocked(brand: selected.name),
+              style: AppText.captionFaint,
+            ),
+          ),
+        WizardField(
+          label: '',
+          child: Align(
+            alignment: .centerLeft,
+            child: GhostButton(
+              onPressed: onCreditInstead,
+              child: Text(t.creditOnly),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BrandChip extends StatelessWidget {
+  const _BrandChip({
+    required this.brand,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final BrandSummary brand;
+  final bool isSelected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard.sponsor;
+    final accent = _accentOf(brand.accent);
+
+    return Tooltip(
+      message: brand.canSpend ? '' : t.brandCannotSpend(brand: brand.name),
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: isSelected ? accent.withValues(alpha: 0.14) : Palette.navy2,
+            borderRadius: AppRadii.brSm,
+            border: Border.all(
+              color: isSelected ? accent : Palette.line,
+              width: isSelected ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(color: accent, shape: .circle),
+              ),
+              const SizedBox(width: 9),
+              Text(
+                brand.name,
+                style: AppText.bodyBold.copyWith(
+                  color: brand.canSpend ? Palette.ink : Palette.inkFaint,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A brand with no account here: a thank-you, never a payer.
+class _CreditOnly extends StatelessWidget {
+  const _CreditOnly({
+    required this.name,
+    required this.hasBrands,
+    required this.onChanged,
+    required this.onUseBrand,
+  });
+
+  final String name;
+  final bool hasBrands;
+  final ValueChanged<String> onChanged;
+  final VoidCallback? onUseBrand;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard.sponsor;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        if (!hasBrands)
+          WizardField(
+            label: '',
+            child: WizardNote(title: t.noBrands, description: t.noBrandsHint),
+          ),
+        WizardField(
+          label: t.creditOnlyBrand,
+          child: TextFormField(
+            initialValue: name,
+            onChanged: onChanged,
+            decoration: InputDecoration(hintText: t.brandPlaceholder),
+          ),
+        ),
+        WizardField(
+          label: '',
+          child: Text(t.creditOnlyNote, style: AppText.captionFaint),
+        ),
+        if (onUseBrand != null)
+          WizardField(
+            label: '',
+            child: Align(
+              alignment: .centerLeft,
+              child: GhostButton(
+                onPressed: onUseBrand,
+                child: Text(t.pickBrand),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+Color _accentOf(String? hex) {
+  if (hex == null || !hex.startsWith('#') || hex.length != 7) {
+    return Palette.yellow;
+  }
+
+  final value = int.tryParse(hex.substring(1), radix: 16);
+
+  return value == null ? Palette.yellow : Color(0xFF000000 | value);
 }
 
 /// Step 4 — the schedule, the size, and who is allowed in.
@@ -631,12 +830,20 @@ class WizardReviewStep extends ConsumerWidget {
         ),
         WizardReviewRow(
           label: t.sponsor,
-          value: draft.sponsorName == null || draft.sponsorName!.isEmpty
-              ? t.noSponsor
-              : t.sponsorAdds(
-                  brand: draft.sponsorName!,
-                  amount: formatMoney(draft.sponsorAmount),
-                ),
+          // A credited brand adds nothing to the pool, and the review must not
+          // say it does — that line is the last thing an organizer reads
+          // before the money moves.
+          value: switch (draft) {
+            _ when draft.sponsorName == null || draft.sponsorName!.isEmpty =>
+              t.noSponsor,
+            _ when draft.sponsorId == null => t.sponsorCredit(
+              brand: draft.sponsorName!,
+            ),
+            _ => t.sponsorAdds(
+              brand: draft.sponsorName!,
+              amount: formatMoney(draft.sponsorAmount),
+            ),
+          },
         ),
         WizardReviewRow(
           label: t.prizeModel,

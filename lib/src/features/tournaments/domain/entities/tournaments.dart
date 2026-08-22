@@ -128,6 +128,9 @@ abstract class TournamentCard with _$TournamentCard {
     int? ratingMax,
     String? sponsorName,
     String? sponsorAccent,
+
+    /// Set only for a registered brand, so the row can link to its page.
+    String? sponsorSlug,
   }) = _TournamentCard;
 
   const TournamentCard._();
@@ -281,6 +284,9 @@ abstract class Tournament with _$Tournament {
     String? sponsorName,
     String? sponsorLogoUrl,
     String? sponsorAccent,
+
+    /// Set only for a registered brand, so the header can link to its page.
+    String? sponsorSlug,
 
     /// Present only for the organizer, so they can share the private link.
     String? inviteToken,
@@ -577,6 +583,13 @@ abstract class TournamentDraft with _$TournamentDraft {
     int? lateJoinMins,
     int? ratingMin,
     int? ratingMax,
+
+    /// The registered brand funding this event.
+    ///
+    /// Null with a [sponsorName] set is the credit-only case: an organizer
+    /// thanking a brand that has no account here. It can never carry money —
+    /// prize money needs somebody to charge, and a string is not somebody.
+    int? sponsorId,
     String? sponsorName,
     String? sponsorLogoUrl,
     String? sponsorAccent,
@@ -584,15 +597,18 @@ abstract class TournamentDraft with _$TournamentDraft {
 
   const TournamentDraft._();
 
-  /// What the organizer pays now: the guaranteed fund plus any sponsor money
-  /// they are fronting.
-  double get deposit {
-    final fund = prizeModel == .funded
-        ? prizeFund.fold<double>(0, (sum, amount) => sum + amount)
-        : 0.0;
+  /// What the **organizer** pays now.
+  ///
+  /// The guaranteed fund, and nothing else once a registered brand is
+  /// attached: that contribution is escrowed against the brand's billing
+  /// member, not the organizer. The credit-only path — a free-text sponsor
+  /// with no account — forces the amount to zero, so it adds nothing either.
+  double get deposit => prizeModel == .funded
+      ? prizeFund.fold<double>(0, (sum, amount) => sum + amount)
+      : 0;
 
-    return fund + (sponsorName == null ? 0 : sponsorAmount);
-  }
+  /// What the brand is being asked for. Zero unless one is attached.
+  double get sponsorDeposit => sponsorId == null ? 0 : sponsorAmount;
 
   /// The pool a full field would build, less the platform fee. An estimate the
   /// wizard shows; the server recomputes it from the real field.

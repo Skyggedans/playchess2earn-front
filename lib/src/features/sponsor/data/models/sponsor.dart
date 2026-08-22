@@ -183,6 +183,7 @@ abstract class SponsorPackageModel with _$SponsorPackageModel {
 @Freezed(copyWith: false, equal: false, toJson: false)
 abstract class BrandSummaryModel with _$BrandSummaryModel {
   const factory BrandSummaryModel({
+    required int id,
     required String slug,
     required String name,
     String? logoUrl,
@@ -217,6 +218,7 @@ abstract class BrandMemberModel with _$BrandMemberModel {
 @Freezed(copyWith: false, equal: false, toJson: false)
 abstract class BrandModel with _$BrandModel {
   const factory BrandModel({
+    required int id,
     required String slug,
     required String name,
     String? legalName,

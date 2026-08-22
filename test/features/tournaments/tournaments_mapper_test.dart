@@ -125,17 +125,35 @@ void main() {
   });
 
   group('draft arithmetic', () {
-    test('the deposit is the fund plus a sponsor the organizer fronts', () {
+    test('the organizer deposits the fund, and the brand its own contribution', () {
+      // This used to be one number: the organizer fronted the brand's money as
+      // well as their own. A registered brand is charged against its billing
+      // member now, so the two are separate holds under one reference.
+      final draft = TournamentDraft(
+        name: 'x',
+        startsAt: DateTime.utc(2026),
+        prizeModel: TournamentPrizeModel.funded,
+        prizeFund: const [500, 250, 100],
+        sponsorId: 42,
+        sponsorName: 'NORDWING',
+        sponsorAmount: 500,
+      );
+
+      expect(draft.deposit, 850);
+      expect(draft.sponsorDeposit, 500);
+    });
+
+    test('a credited brand with no account costs the organizer nothing', () {
       final draft = TournamentDraft(
         name: 'x',
         startsAt: DateTime.utc(2026),
         prizeModel: TournamentPrizeModel.funded,
         prizeFund: const [500, 250, 100],
         sponsorName: 'NORDWING',
-        sponsorAmount: 500,
       );
 
-      expect(draft.deposit, 1350);
+      expect(draft.deposit, 850);
+      expect(draft.sponsorDeposit, 0);
     });
 
     test('a paid-entry draft deposits nothing of its own', () {

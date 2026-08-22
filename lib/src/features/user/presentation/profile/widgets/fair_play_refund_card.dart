@@ -40,7 +40,10 @@ class FairPlayRefundCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 3,
+                ),
                 decoration: const BoxDecoration(
                   color: Palette.greenFill16,
                   borderRadius: BorderRadius.all(Radius.circular(999)),
@@ -91,7 +94,11 @@ class _Line extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 2),
-            child: Icon(Icons.check_circle_outline, size: 15, color: Palette.green),
+            child: Icon(
+              Icons.check_circle_outline,
+              size: 15,
+              color: Palette.green,
+            ),
           ),
           const SizedBox(width: 9),
           Expanded(

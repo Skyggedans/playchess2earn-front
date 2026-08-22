@@ -67,7 +67,9 @@ AppealState _decided(Verdict outcome) => AppealState(
   appealStatus: TribunalCaseStatus.resolved,
   appealFiledAt: DateTime(2026, 6, 13, 14, 2),
   appealOutcome: outcome,
-  overturnedAt: outcome == Verdict.notGuilty ? DateTime(2026, 6, 16, 9, 12) : null,
+  overturnedAt: outcome == Verdict.notGuilty
+      ? DateTime(2026, 6, 16, 9, 12)
+      : null,
 );
 
 Future<void> _pump(
@@ -151,7 +153,10 @@ void main() {
       await _pump(tester, user: _lockedUser());
 
       expect(_isEnabled(tester, submit), isFalse);
-      expect(find.text('Write at least a few sentences first.'), findsOneWidget);
+      expect(
+        find.text('Write at least a few sentences first.'),
+        findsOneWidget,
+      );
 
       await _writeStatement(tester, 'wasn’t me');
 

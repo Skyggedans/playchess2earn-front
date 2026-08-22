@@ -73,7 +73,9 @@ void main() {
   /// The money moved even when there was no rating history to measure a loss
   /// against — a casual game, or one from before the backfill.
   test('a refund with no rating restored is still a refund', () {
-    final row = recentGameFromProfile(game(refund: 10.0, caseId: 1531)).fairPlay;
+    final row = recentGameFromProfile(
+      game(refund: 10.0, caseId: 1531),
+    ).fairPlay;
 
     expect(row?.amount, 10.0);
     expect(row?.ratingRestored, isNull);

@@ -26,7 +26,10 @@ void main() {
     await _pump(tester, (amount: 10.5, caseId: 1531, ratingRestored: 8));
 
     expect(find.text('case #1531'), findsOneWidget);
-    expect(find.textContaining(r'$10.50 is back on your balance'), findsOneWidget);
+    expect(
+      find.textContaining(r'$10.50 is back on your balance'),
+      findsOneWidget,
+    );
     expect(find.textContaining('8 rating points'), findsOneWidget);
     expect(find.textContaining('Tribunal archive'), findsOneWidget);
   });
@@ -37,7 +40,10 @@ void main() {
   testWidgets('claims no rating change when there was none', (tester) async {
     await _pump(tester, (amount: 10.5, caseId: 1531, ratingRestored: null));
 
-    expect(find.textContaining(r'$10.50 is back on your balance'), findsOneWidget);
+    expect(
+      find.textContaining(r'$10.50 is back on your balance'),
+      findsOneWidget,
+    );
     expect(find.textContaining('rating points'), findsNothing);
   });
 

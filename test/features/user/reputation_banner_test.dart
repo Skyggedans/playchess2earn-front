@@ -105,7 +105,10 @@ void main() {
 
     expect(find.textContaining('escrow-only'), findsNothing);
     expect(find.textContaining('re-verification'), findsNothing);
-    expect(find.textContaining('payouts reviewed before release'), findsWidgets);
+    expect(
+      find.textContaining('payouts reviewed before release'),
+      findsWidgets,
+    );
     expect(find.textContaining('e-mail re-confirmation'), findsWidgets);
   });
 }

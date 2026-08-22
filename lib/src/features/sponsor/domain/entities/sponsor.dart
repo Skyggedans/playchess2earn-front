@@ -155,6 +155,8 @@ abstract class SponsorPackage with _$SponsorPackage {
 @Freezed(toJson: false, fromJson: false)
 abstract class BrandSummary with _$BrandSummary {
   const factory BrandSummary({
+    /// A create request names a brand by id, so the picker has to carry it.
+    required int id,
     required String slug,
     required String name,
     String? logoUrl,
@@ -173,6 +175,7 @@ abstract class BrandSummary with _$BrandSummary {
 @Freezed(toJson: false, fromJson: false)
 abstract class Brand with _$Brand {
   const factory Brand({
+    required int id,
     required String slug,
     required String name,
     String? legalName,
