@@ -105,6 +105,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // Two segments, so it cannot collide with the game catch-all above.
     TypedGoRoute<SponsorRoute>(path: '/sponsor/:slug'),
     TypedGoRoute<BrandRoute>(path: '/brand/:slug'),
+    TypedGoRoute<BrandLaunchRoute>(path: '/brand/:slug/launch'),
   ],
 )
 class RootShellRouteData extends ShellRouteData {
@@ -568,6 +569,21 @@ class BrandRoute extends GoRouteData with $BrandRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return BrandPage(slug: slug);
+  }
+}
+
+/// Launching a sponsored tournament, brand-first.
+class BrandLaunchRoute extends GoRouteData with $BrandLaunchRoute {
+  const BrandLaunchRoute(this.slug);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String slug;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return BrandLaunchPage(slug: slug);
   }
 }
 

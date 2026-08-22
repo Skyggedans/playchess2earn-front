@@ -98,7 +98,9 @@ class _Body extends ConsumerWidget {
           Text(hint, style: AppText.caption),
         ],
         const SizedBox(height: 14),
-        Row(
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
           children: [
             if (brand.status == .draft || brand.status == .rejected)
               GoldButton(
@@ -111,14 +113,19 @@ class _Body extends ConsumerWidget {
                 },
                 child: Text(t.submit),
               ),
-            if (brand.status.isPublicFacing) ...[
-              if (brand.status == .draft || brand.status == .rejected)
-                const SizedBox(width: 10),
+            // Only offered once the brand can actually fund something.
+            // Offering it earlier would walk the organizer to a wizard that
+            // refuses them at the end.
+            if (brand.canSpend)
+              GoldButton(
+                onPressed: () => BrandLaunchRoute(brand.slug).go(context),
+                child: Text(t.launch),
+              ),
+            if (brand.status.isPublicFacing)
               GhostButton(
                 onPressed: () => SponsorRoute(brand.slug).go(context),
                 child: Text(t.viewPublicPage),
               ),
-            ],
           ],
         ),
         const SizedBox(height: 20),

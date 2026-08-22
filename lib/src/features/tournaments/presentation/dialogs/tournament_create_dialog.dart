@@ -12,11 +12,17 @@ import 'package:playchess2earn/src/features/tournaments/presentation/tournament_
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_steps.dart';
 
 /// Opens the five-step create wizard.
-Future<void> showTournamentCreateDialog(BuildContext context) => showDialog(
-  context: context,
-  barrierColor: Palette.overlayScrim,
-  builder: (_) => const TournamentCreateDialog(),
-);
+///
+/// Returns the created tournament's id, or null if the organizer backed out.
+/// The brand launch flow needs to know — it draws a confirmation step of its
+/// own afterwards, and it must not draw it for a tournament that was never
+/// created.
+Future<String?> showTournamentCreateDialog(BuildContext context) =>
+    showDialog<String>(
+      context: context,
+      barrierColor: Palette.overlayScrim,
+      builder: (_) => const TournamentCreateDialog(),
+    );
 
 /// Format → prizes → sponsorship → rules → review, then the created event.
 ///
@@ -78,7 +84,7 @@ class TournamentCreateDialog extends HookConsumerWidget {
                           ? WizardCreatedStep(
                               tournament: created.value!,
                               onOpen: () {
-                                Navigator.of(context).pop();
+                                Navigator.of(context).pop(created.value!.id);
                                 TournamentRoute(created.value!.id).go(context);
                               },
                             )
@@ -92,7 +98,8 @@ class TournamentCreateDialog extends HookConsumerWidget {
                       isBusy: isBusy.value,
                       canContinue: controller.canLeave(step.value),
                       onBack: () => step.value = _previous(step.value),
-                      onCancel: () => Navigator.of(context).pop(),
+                      onCancel: () =>
+                          Navigator.of(context).pop(created.value?.id),
                       onNext: () => step.value = _next(step.value),
                       onSubmit: submit,
                     ),

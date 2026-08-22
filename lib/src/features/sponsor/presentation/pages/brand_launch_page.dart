@@ -1,0 +1,251 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/launch_stepper.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/controllers.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/dialogs.dart';
+
+/// Launching a sponsored tournament, brand-first.
+///
+/// The design draws seven steps. Five of them are the ordinary create wizard,
+/// and the other two are states around it — the storyboard opens on the lobby
+/// and closes on the live row. So this page owns the first and the last, and
+/// hands the middle to the wizard with the brand already attached. Inventing
+/// two extra wizard steps to match the drawing would have been the wrong way to
+/// make the picture true.
+class BrandLaunchPage extends HookConsumerWidget {
+  const BrandLaunchPage({super.key, required this.slug});
+
+  final String slug;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.sponsor.launch;
+    final brand = ref.watch(brandProvider(slug));
+    final createdId = useState<String?>(null);
+
+    return ColoredBox(
+      color: Palette.navy1,
+      child: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppLayout.contentSidePadding,
+                28,
+                AppLayout.contentSidePadding,
+                AppLayout.contentBottomPadding,
+              ),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Text(t.title, style: AppText.h3),
+                  const SizedBox(height: 8),
+                  Text(t.subtitle, style: AppText.caption),
+                  const SizedBox(height: 20),
+                  LaunchStepper(
+                    current: createdId.value == null ? .brand : .live,
+                  ),
+                  const SizedBox(height: 24),
+                  brand.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (_, _) => Text(
+                      context.t.sponsor.page.notFoundTitle,
+                      style: AppText.h3,
+                    ),
+                    data: (data) => createdId.value == null
+                        ? _Preflight(brand: data)
+                        : _Live(brand: data, tournamentId: createdId.value!),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Preflight extends HookConsumerWidget {
+  const _Preflight({required this.brand});
+
+  final Brand brand;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.sponsor.launch.preflight;
+    final budget = ref.watch(brandBudgetProvider(brand.slug));
+    final amount = useState<double>(0);
+    final error = useState<String?>(null);
+
+    final data = budget.value;
+    final billing = brand.billingMember;
+
+    Future<void> go() async {
+      final min = data?.minEventBoost ?? 0;
+      final max = data?.maxEventBoost ?? double.infinity;
+      final wanted = amount.value;
+
+      if (wanted > 0 && wanted < min) {
+        error.value = t.belowMin(min: formatSponsorMoney(min));
+
+        return;
+      }
+
+      if (wanted > max) {
+        error.value = t.aboveMax(
+          brand: brand.name,
+          max: formatSponsorMoney(max),
+        );
+
+        return;
+      }
+
+      error.value = null;
+
+      // Attach the brand before the wizard opens rather than making the
+      // organizer pick it again on step three — they arrived here from the
+      // brand's own page, so the answer is already known.
+      ref
+          .read(tournamentCreateControllerProvider.notifier)
+          .selectSponsorBrand(
+            sponsorId: brand.id,
+            name: brand.name,
+            logoUrl: brand.logoUrl,
+            accent: brand.accent,
+          );
+
+      ref
+          .read(tournamentCreateControllerProvider.notifier)
+          .setSponsorAmount(wanted);
+
+      final created = await showTournamentCreateDialog(context);
+
+      if (created == null || !context.mounted) return;
+
+      BrandLaunchRoute(brand.slug).go(context);
+    }
+
+    final message = error.value;
+
+    return SurfaceCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        children: [
+          Row(
+            children: [
+              BrandLogo(
+                name: brand.name,
+                logoUrl: brand.logoUrl,
+                accent: brand.accent,
+                size: 48,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(t.title(brand: brand.name), style: AppText.h2),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            billing == null
+                ? t.budgetNobody
+                : t.budgetHeld(nickname: billing.nickname),
+            style: AppText.caption,
+          ),
+          if (data != null && !data.isMoneyEnabled) ...[
+            const SizedBox(height: 10),
+            Text(
+              t.moneyOff,
+              style: AppText.caption.copyWith(color: Palette.caution),
+            ),
+          ],
+          if (!brand.canSpend) ...[
+            const SizedBox(height: 10),
+            Text(
+              t.cannotSpend(brand: brand.name),
+              style: AppText.caption.copyWith(color: Palette.red),
+            ),
+          ],
+          const SizedBox(height: 18),
+          Text(t.amount, style: AppText.fieldLabel),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: 200,
+            child: TextFormField(
+              keyboardType: .number,
+              onChanged: (raw) => amount.value = double.tryParse(raw) ?? 0,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(t.amountHint, style: AppText.captionFaint),
+          if (message != null) ...[
+            const SizedBox(height: 10),
+            Text(message, style: AppText.caption.copyWith(color: Palette.red)),
+          ],
+          const SizedBox(height: 18),
+          Align(
+            alignment: .centerLeft,
+            child: GoldButton(
+              onPressed: brand.canSpend && billing != null ? go : null,
+              child: Text(t.continueLabel),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Live extends StatelessWidget {
+  const _Live({required this.brand, required this.tournamentId});
+
+  final Brand brand;
+  final String tournamentId;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.sponsor.launch.live;
+
+    return SurfaceCard(
+      padding: const EdgeInsets.all(20),
+      color: Palette.navy2,
+      child: Column(
+        crossAxisAlignment: .start,
+        mainAxisSize: .min,
+        children: [
+          Text(t.title, style: AppText.h2),
+          const SizedBox(height: 8),
+          Text(t.body(brand: brand.name), style: AppText.caption),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              GoldButton(
+                onPressed: () => TournamentRoute(tournamentId).go(context),
+                child: Text(t.openTournament),
+              ),
+              const SizedBox(width: 10),
+              GhostButton(
+                onPressed: () => BrandRoute(brand.slug).go(context),
+                child: Text(t.backToBrand(brand: brand.name)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

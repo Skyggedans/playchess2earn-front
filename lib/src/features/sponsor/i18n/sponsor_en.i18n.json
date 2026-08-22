@@ -183,6 +183,38 @@
       "failed": "Could not register that brand.",
       "restrictedHint": "This industry needs a person to review it before the brand goes live.",
       "blockedHint": "We do not carry brands in this industry."
+    },
+    "launch": "Launch a tournament"
+  },
+  "launch": {
+    "title": "Launch a sponsored tournament",
+    "subtitle": "Seven steps, five of which are the ordinary create wizard.",
+    "steps": {
+      "brand": "Brand & budget",
+      "format": "Format",
+      "prizes": "Prizes",
+      "sponsorship": "Contribution",
+      "rules": "Rules",
+      "review": "Review",
+      "live": "Live"
+    },
+    "preflight": {
+      "title": "Funding this from {brand}",
+      "budgetHeld": "Held on @{nickname}'s balance",
+      "budgetNobody": "Nobody is set to be billed yet — set a billing member first.",
+      "amount": "Contribution to the prize pool",
+      "amountHint": "Escrowed when the tournament is created, and whatever the field does not win comes back.",
+      "belowMin": "A contribution starts at {min}.",
+      "aboveMax": "{brand} cannot contribute more than {max} to one event.",
+      "cannotSpend": "{brand} cannot fund an event yet.",
+      "moneyOff": "Brand money is switched off here, so the brand will be named but nothing is escrowed.",
+      "continueLabel": "Continue to the wizard"
+    },
+    "live": {
+      "title": "It is live",
+      "body": "{brand} is on the header, the lobby row carries a Sponsored badge, and the contribution is held until the event settles.",
+      "openTournament": "Open the tournament",
+      "backToBrand": "Back to {brand}"
     }
   }
 }
