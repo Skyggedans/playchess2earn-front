@@ -84,6 +84,11 @@ dependencies:
   time: ^2.1.3
   web: ^1.1.1
   win32_registry: ^2.1.0
+  # The app's first real file picker: the brand kit needs a logo, and nothing
+  # else here has ever uploaded a file (user_api.uploadAvatar declares no file
+  # parameter at all). Bytes rather than a path, because dart:io does not exist
+  # on the web, which is where most of this runs.
+  file_picker: ^8.1.7
   url_launcher: ^6.3.2
   qr_flutter: ^4.1.0
 

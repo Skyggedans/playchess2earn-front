@@ -102,5 +102,87 @@
     "puzzleBody": "A daily branded puzzle, with streak prizes you fund.",
     "broadcast": "Broadcast overlay",
     "broadcastBody": "Featured games and streams carry a \"presented by\" bar."
+  },
+  "brands": {
+    "title": "My brands",
+    "subtitle": "Brands you act for.",
+    "empty": "You do not act for a brand yet.",
+    "emptyHint": "Register one and you can fund tournaments under its name.",
+    "register": "Register a brand",
+    "open": "Open"
+  },
+  "brand": {
+    "status": {
+      "draft": "Draft",
+      "pendingReview": "Waiting on review",
+      "verified": "Verified",
+      "restricted": "Spending suspended",
+      "rejected": "Not approved",
+      "closed": "Closed",
+      "unknown": "Unknown"
+    },
+    "statusHint": {
+      "draft": "Submit it for review and we will take a look.",
+      "pendingReview": "A person is reading your application.",
+      "verified": "Your page is live and you can fund tournaments.",
+      "restricted": "Your page stays up; funding is paused.",
+      "rejected": "Edit the details and submit again.",
+      "closed": "Past events keep their branding. Nothing new can be funded."
+    },
+    "submit": "Submit for review",
+    "viewPublicPage": "View public page",
+    "moneyOff": "Brand money is switched off on this environment, so nothing is escrowed and no contribution is charged.",
+    "budget": {
+      "title": "Budget",
+      "reserved": "Committed",
+      "spent": "Reached winners",
+      "refunded": "Came back",
+      "heldBy": "Held on @{nickname}'s balance",
+      "heldByNobody": "Nobody is set to be billed yet",
+      "explainer": "A brand has no pool of its own — escrow sits on one member's balance, and their available balance drops while an event is running.",
+      "perEvent": "Between {min} and {max} per event"
+    },
+    "members": {
+      "title": "Team",
+      "billing": "Holds the budget",
+      "roleOwner": "Owner",
+      "roleManager": "Manager",
+      "roleFinance": "Finance",
+      "roleAnalyst": "Analyst",
+      "roleUnknown": "Member"
+    },
+    "kit": {
+      "title": "Brand kit",
+      "logo": "Logo",
+      "uploadLogo": "Upload a logo",
+      "logoHint": "PNG, JPEG or WebP, up to 512 KB, between 1:4 and 4:1.",
+      "logoTooBig": "That file is over 512 KB.",
+      "logoWrongType": "A logo must be a PNG, JPEG or WebP image.",
+      "logoFailed": "Could not upload that logo.",
+      "accent": "Accent",
+      "perkCode": "Player perk code",
+      "perkDescription": "What the code gives"
+    },
+    "reach": {
+      "title": "Reach",
+      "playersReached": "Players reached",
+      "tournaments": "Tournaments funded",
+      "noImpressions": "There is no impressions figure and no click-through rate here: nothing on the platform counts a render, so a rate would have no denominator. Everything above is a count of something that actually happened."
+    },
+    "register": {
+      "title": "Register a brand",
+      "name": "Brand name",
+      "nameHint": "The wordmark, drawn as you type it.",
+      "legalName": "Legal name",
+      "category": "Industry",
+      "website": "Website",
+      "headquarters": "Headquarters",
+      "about": "About",
+      "submit": "Register",
+      "cancel": "Cancel",
+      "failed": "Could not register that brand.",
+      "restrictedHint": "This industry needs a person to review it before the brand goes live.",
+      "blockedHint": "We do not carry brands in this industry."
+    }
   }
 }

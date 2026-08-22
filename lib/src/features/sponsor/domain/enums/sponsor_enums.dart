@@ -28,6 +28,13 @@ enum SponsorStatus {
 
   /// Whether the brand may fund anything right now.
   bool get canSpend => this == verified;
+
+  /// Whether `/sponsor/{slug}` renders it to the world.
+  ///
+  /// A suspended brand keeps its page: the events it already funded are real
+  /// and it is named on them, so taking the page down would orphan every link
+  /// on those tournaments.
+  bool get isPublicFacing => this == verified || this == restricted;
 }
 
 /// What a person may do on behalf of a brand.

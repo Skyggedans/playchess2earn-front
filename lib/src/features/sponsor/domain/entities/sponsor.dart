@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 
 part 'sponsor.freezed.dart';
 
@@ -148,4 +149,104 @@ abstract class SponsorPackage with _$SponsorPackage {
     @Default(false) bool isSelfServe,
     @Default(<String>[]) List<String> features,
   }) = _SponsorPackage;
+}
+
+/// A brand the viewer acts for, as the picker draws it.
+@Freezed(toJson: false, fromJson: false)
+abstract class BrandSummary with _$BrandSummary {
+  const factory BrandSummary({
+    required String slug,
+    required String name,
+    String? logoUrl,
+    String? accent,
+    required SponsorStatus status,
+    required SponsorRole myRole,
+
+    /// Status and category agreeing. The wizard shows a brand that cannot spend
+    /// rather than hiding it — "waiting on review" is a more useful answer than
+    /// an empty list.
+    required bool canSpend,
+  }) = _BrandSummary;
+}
+
+/// The private brand profile.
+@Freezed(toJson: false, fromJson: false)
+abstract class Brand with _$Brand {
+  const factory Brand({
+    required String slug,
+    required String name,
+    String? legalName,
+    String? about,
+    required String category,
+    required String categoryLabel,
+
+    /// The one compliance gate that ships. Anything but `allowed` means a human
+    /// has to look before the brand is carried.
+    required SponsorCategoryPolicy categoryPolicy,
+    required SponsorStatus status,
+    String? logoUrl,
+    String? accent,
+    String? website,
+    String? headquarters,
+    String? perkCode,
+    String? perkDescription,
+    DateTime? perkValidUntil,
+    DateTime? verifiedAt,
+    DateTime? sponsorSince,
+    required bool canSpend,
+    required SponsorRole myRole,
+    @Default(<BrandMember>[]) List<BrandMember> members,
+  }) = _Brand;
+
+  const Brand._();
+
+  /// The member whose own balance carries the brand's escrow.
+  BrandMember? get billingMember {
+    for (final member in members) {
+      if (member.isBilling) return member;
+    }
+
+    return null;
+  }
+}
+
+/// One member of a brand's team.
+@Freezed(toJson: false, fromJson: false)
+abstract class BrandMember with _$BrandMember {
+  const factory BrandMember({
+    required int userId,
+    required String nickname,
+    String? avatarUrl,
+    required SponsorRole role,
+    required bool isBilling,
+    DateTime? acceptedAt,
+  }) = _BrandMember;
+}
+
+/// What a brand's money is doing.
+///
+/// There is no standing company pool, and the naming says so: escrow sits on
+/// [heldBy]'s own balance, because `MoneyService` knows only users and a second
+/// custody ledger for brands would stop the platform having one answer to "how
+/// much do we hold".
+@Freezed(toJson: false, fromJson: false)
+abstract class BrandBudget with _$BrandBudget {
+  const factory BrandBudget({
+    /// Committed to events that have not settled yet.
+    @Default(0) double reserved,
+
+    /// Reached a winner.
+    @Default(0) double spent,
+
+    /// Came back — unfilled places and cancelled events.
+    @Default(0) double refunded,
+
+    /// The billing member's nickname. Null before anybody holds it.
+    String? heldBy,
+
+    /// Whether brand money is switched on at all right now.
+    @Default(false) bool isMoneyEnabled,
+    @Default(0) double maxEventBoost,
+    @Default(0) double minEventBoost,
+  }) = _BrandBudget;
 }

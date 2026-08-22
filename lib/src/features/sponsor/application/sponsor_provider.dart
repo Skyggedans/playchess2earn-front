@@ -1,21 +1,38 @@
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/features/sponsor/data/api/brand_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/repositories/sponsor_repository_impl.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_budget_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_my_brands_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_directory_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_packages_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_page_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/register_brand_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/submit_brand_for_review_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/update_brand_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/upload_brand_logo_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'sponsor_provider.g.dart';
 
-/// The plain `dio`, not the authorized one: a brand page is a public marketing
-/// surface and has to render for a signed-out visitor.
+/// Two clients, one repository.
+///
+/// The public read side goes through the plain `dio` — a brand page has to
+/// render for a signed-out visitor — while everything a brand's own team does
+/// goes through the authorized one.
 @riverpod
 SponsorRepository sponsorRepository(Ref ref) => SponsorRepositoryImpl(
   api: SponsorApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+  brandApi: BrandApi(
+    ref.read(authorizedDioProvider),
+    baseUrl: AppConfig.baseurl,
+  ),
 );
 
 @riverpod
@@ -49,3 +66,59 @@ Future<List<SponsorListing>> sponsorDirectory(Ref ref) =>
 @riverpod
 Future<List<SponsorPackage>> sponsorPackages(Ref ref) =>
     ref.read(getSponsorPackagesUseCaseProvider)();
+
+@riverpod
+GetMyBrandsUseCase getMyBrandsUseCase(Ref ref) =>
+    GetMyBrandsUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GetBrandUseCase getBrandUseCase(Ref ref) =>
+    GetBrandUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GetBrandBudgetUseCase getBrandBudgetUseCase(Ref ref) =>
+    GetBrandBudgetUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+RegisterBrandUseCase registerBrandUseCase(Ref ref) =>
+    RegisterBrandUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+UpdateBrandUseCase updateBrandUseCase(Ref ref) =>
+    UpdateBrandUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+SubmitBrandForReviewUseCase submitBrandForReviewUseCase(Ref ref) =>
+    SubmitBrandForReviewUseCase(
+      repository: ref.read(sponsorRepositoryProvider),
+    );
+
+@riverpod
+UploadBrandLogoUseCase uploadBrandLogoUseCase(Ref ref) =>
+    UploadBrandLogoUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+/// Brands the viewer acts for.
+///
+/// `keepAlive` because the tournament wizard reads it to draw its brand picker,
+/// and a picker that refetches every time the step is revisited would blink.
+/// Signed out it is simply empty — the call 401s and the notifier reports no
+/// brands rather than an error, because "you have none" and "you are not signed
+/// in" lead to the same screen.
+@Riverpod(keepAlive: true)
+Future<List<BrandSummary>> myBrands(Ref ref) async {
+  final user = await ref.watch(currentUserProvider.future);
+
+  if (user == null) return const [];
+
+  return ref.read(getMyBrandsUseCaseProvider)();
+}
+
+/// One brand's private profile.
+@riverpod
+Future<Brand> brand(Ref ref, String slug) =>
+    ref.read(getBrandUseCaseProvider)(slug);
+
+/// What a brand's money is doing.
+@riverpod
+Future<BrandBudget> brandBudget(Ref ref, String slug) =>
+    ref.read(getBrandBudgetUseCaseProvider)(slug);

@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class
 import 'package:playchess2earn/src/features/sponsor/data/mappers/sponsor_enum_converters.dart';
 import 'package:playchess2earn/src/features/sponsor/data/models/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 
 import 'sponsor_mapper.auto_mappr.dart';
 
@@ -38,6 +39,20 @@ import 'sponsor_mapper.auto_mappr.dart';
       Field('isSelfServe', from: 'selfServe'),
     ],
   ),
+  MapType<BrandSummaryModel, BrandSummary>(),
+  MapType<BrandMemberModel, BrandMember>(
+    fields: [Field('acceptedAt', custom: SponsorMapper.acceptedAt)],
+  ),
+  MapType<BrandModel, Brand>(
+    fields: [
+      Field('perkValidUntil', custom: SponsorMapper.perkValidUntil),
+      Field('verifiedAt', custom: SponsorMapper.verifiedAt),
+      Field('sponsorSince', custom: SponsorMapper.brandSponsorSince),
+    ],
+  ),
+  MapType<BrandBudgetModel, BrandBudget>(
+    fields: [Field('isMoneyEnabled', from: 'moneyEnabled')],
+  ),
 ], converters: _sponsorConverters)
 class SponsorMapper extends $SponsorMapper {
   const SponsorMapper();
@@ -50,6 +65,16 @@ class SponsorMapper extends $SponsorMapper {
 
   static DateTime? validUntil(SponsorPerkModel model) => _at(model.validUntil);
 
+  static DateTime? acceptedAt(BrandMemberModel model) => _at(model.acceptedAt);
+
+  static DateTime? perkValidUntil(BrandModel model) =>
+      _at(model.perkValidUntil);
+
+  static DateTime? verifiedAt(BrandModel model) => _at(model.verifiedAt);
+
+  static DateTime? brandSponsorSince(BrandModel model) =>
+      _at(model.sponsorSince);
+
   static DateTime? _at(int? epochMs) =>
       epochMs == null ? null : DateTime.fromMillisecondsSinceEpoch(epochMs);
 }
@@ -57,6 +82,11 @@ class SponsorMapper extends $SponsorMapper {
 const _sponsorConverters = [
   ...coreConverters,
   TypeConverter<SponsorModelSpeed, GameSpeedClass>(speedFromModel),
+  TypeConverter<SponsorModelStatus, SponsorStatus>(statusFromModel),
+  TypeConverter<SponsorModelRole, SponsorRole>(roleFromModel),
+  TypeConverter<SponsorModelCategoryPolicy, SponsorCategoryPolicy>(
+    categoryPolicyFromModel,
+  ),
 ];
 
 /// The public entry points. Nothing outside this file builds a mapper.
@@ -68,3 +98,12 @@ SponsorListing sponsorListingModelToEntity(SponsorListingModel source) =>
 
 SponsorPackage sponsorPackageModelToEntity(SponsorPackageModel source) =>
     const SponsorMapper().convert<SponsorPackageModel, SponsorPackage>(source);
+
+BrandSummary brandSummaryModelToEntity(BrandSummaryModel source) =>
+    const SponsorMapper().convert<BrandSummaryModel, BrandSummary>(source);
+
+Brand brandModelToEntity(BrandModel source) =>
+    const SponsorMapper().convert<BrandModel, Brand>(source);
+
+BrandBudget brandBudgetModelToEntity(BrandBudgetModel source) =>
+    const SponsorMapper().convert<BrandBudgetModel, BrandBudget>(source);

@@ -13,9 +13,25 @@ List<SponsorListingModel> deserializeSponsorListingModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(SponsorListingModel.fromJson).toList();
 
+BrandModel deserializeBrandModel(Map<String, dynamic> json) =>
+    BrandModel.fromJson(json);
+
+BrandBudgetModel deserializeBrandBudgetModel(Map<String, dynamic> json) =>
+    BrandBudgetModel.fromJson(json);
+
+List<BrandSummaryModel> deserializeBrandSummaryModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(BrandSummaryModel.fromJson).toList();
+
 List<SponsorPackageModel> deserializeSponsorPackageModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(SponsorPackageModel.fromJson).toList();
+
+Map<String, dynamic> serializeBrandCreateRequest(BrandCreateRequest value) =>
+    value.toJson();
+
+Map<String, dynamic> serializeBrandUpdateRequest(BrandUpdateRequest value) =>
+    value.toJson();
 
 /// Mirrors the backend `Speed`.
 enum SponsorModelSpeed { BULLET, BLITZ, RAPID, CLASSICAL, UNKNOWN }
@@ -162,4 +178,122 @@ abstract class SponsorPackageModel with _$SponsorPackageModel {
 
   factory SponsorPackageModel.fromJson(Map<String, dynamic> json) =>
       _$SponsorPackageModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class BrandSummaryModel with _$BrandSummaryModel {
+  const factory BrandSummaryModel({
+    required String slug,
+    required String name,
+    String? logoUrl,
+    String? accent,
+    @JsonKey(unknownEnumValue: SponsorModelStatus.UNKNOWN)
+    required SponsorModelStatus status,
+    @JsonKey(unknownEnumValue: SponsorModelRole.UNKNOWN)
+    required SponsorModelRole myRole,
+    @Default(false) bool canSpend,
+  }) = _BrandSummaryModel;
+
+  factory BrandSummaryModel.fromJson(Map<String, dynamic> json) =>
+      _$BrandSummaryModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class BrandMemberModel with _$BrandMemberModel {
+  const factory BrandMemberModel({
+    required int userId,
+    required String nickname,
+    String? avatarUrl,
+    @JsonKey(unknownEnumValue: SponsorModelRole.UNKNOWN)
+    required SponsorModelRole role,
+    @Default(false) bool isBilling,
+    int? acceptedAt,
+  }) = _BrandMemberModel;
+
+  factory BrandMemberModel.fromJson(Map<String, dynamic> json) =>
+      _$BrandMemberModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class BrandModel with _$BrandModel {
+  const factory BrandModel({
+    required String slug,
+    required String name,
+    String? legalName,
+    String? about,
+    @Default('') String category,
+    @Default('') String categoryLabel,
+    @JsonKey(unknownEnumValue: SponsorModelCategoryPolicy.UNKNOWN)
+    required SponsorModelCategoryPolicy categoryPolicy,
+    @JsonKey(unknownEnumValue: SponsorModelStatus.UNKNOWN)
+    required SponsorModelStatus status,
+    String? logoUrl,
+    String? accent,
+    String? website,
+    String? headquarters,
+    String? perkCode,
+    String? perkDescription,
+    int? perkValidUntil,
+    int? verifiedAt,
+    int? sponsorSince,
+    @Default(false) bool canSpend,
+    @JsonKey(unknownEnumValue: SponsorModelRole.UNKNOWN)
+    required SponsorModelRole myRole,
+    @Default(<BrandMemberModel>[]) List<BrandMemberModel> members,
+  }) = _BrandModel;
+
+  factory BrandModel.fromJson(Map<String, dynamic> json) =>
+      _$BrandModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class BrandBudgetModel with _$BrandBudgetModel {
+  const factory BrandBudgetModel({
+    @Default(0) double reserved,
+    @Default(0) double spent,
+    @Default(0) double refunded,
+    String? heldBy,
+    @Default(false) bool moneyEnabled,
+    @Default(0) double maxEventBoost,
+    @Default(0) double minEventBoost,
+  }) = _BrandBudgetModel;
+
+  factory BrandBudgetModel.fromJson(Map<String, dynamic> json) =>
+      _$BrandBudgetModelFromJson(json);
+}
+
+/// Registering a brand. The address is derived from the name, never chosen.
+@Freezed(copyWith: false, equal: false)
+abstract class BrandCreateRequest with _$BrandCreateRequest {
+  const factory BrandCreateRequest({
+    required String name,
+    String? legalName,
+    String? about,
+    required String category,
+    String? website,
+    String? headquarters,
+  }) = _BrandCreateRequest;
+
+  factory BrandCreateRequest.fromJson(Map<String, dynamic> json) =>
+      _$BrandCreateRequestFromJson(json);
+}
+
+/// Editing a brand. A null field is "not shown on this form", never "clear it".
+@Freezed(copyWith: false, equal: false)
+abstract class BrandUpdateRequest with _$BrandUpdateRequest {
+  const factory BrandUpdateRequest({
+    String? name,
+    String? legalName,
+    String? about,
+    String? category,
+    String? website,
+    String? headquarters,
+    String? accent,
+    String? perkCode,
+    String? perkDescription,
+    int? perkValidUntil,
+  }) = _BrandUpdateRequest;
+
+  factory BrandUpdateRequest.fromJson(Map<String, dynamic> json) =>
+      _$BrandUpdateRequestFromJson(json);
 }

@@ -96,11 +96,15 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // The public brand directory. A literal single segment, so it must precede
     // the catch-all `/:id` for the same reason [AppealRoute] does.
     TypedGoRoute<SponsorsRoute>(path: '/sponsors'),
+    // The brand's own workspace. Also a literal single segment, so it must
+    // precede the catch-all below.
+    TypedGoRoute<BrandsRoute>(path: '/brand'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
     // Two segments, so it cannot collide with the game catch-all above.
     TypedGoRoute<SponsorRoute>(path: '/sponsor/:slug'),
+    TypedGoRoute<BrandRoute>(path: '/brand/:slug'),
   ],
 )
 class RootShellRouteData extends ShellRouteData {
@@ -536,6 +540,34 @@ class SponsorRoute extends GoRouteData with $SponsorRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return SponsorPage(slug: slug);
+  }
+}
+
+/// The brands the viewer acts for. Authenticated, and never indexed.
+class BrandsRoute extends GoRouteData with $BrandsRoute {
+  const BrandsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const BrandsPage();
+  }
+}
+
+/// One brand's own dashboard.
+class BrandRoute extends GoRouteData with $BrandRoute {
+  const BrandRoute(this.slug);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String slug;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return BrandPage(slug: slug);
   }
 }
 

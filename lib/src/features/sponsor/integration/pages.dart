@@ -1,4 +1,7 @@
 // Public sponsor pages exposed for routing.
-// Consumer: the app router (`/sponsor/:slug`, `/sponsors`).
+// Consumer: the app router (`/sponsor/:slug`, `/sponsors`, `/brand`,
+// `/brand/:slug`).
+export 'package:playchess2earn/src/features/sponsor/presentation/pages/brand_page.dart';
+export 'package:playchess2earn/src/features/sponsor/presentation/pages/brands_page.dart';
 export 'package:playchess2earn/src/features/sponsor/presentation/pages/sponsor_page.dart';
 export 'package:playchess2earn/src/features/sponsor/presentation/pages/sponsors_page.dart';

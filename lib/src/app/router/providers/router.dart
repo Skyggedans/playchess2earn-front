@@ -22,7 +22,11 @@ bool _requiresAuth(String location) =>
     location == '/puzzles' ||
     location.startsWith('/puzzles/') ||
     // Somebody else's inbox is not a thing there is a signed-out view of.
-    location == const NotificationsRoute().location;
+    location == const NotificationsRoute().location ||
+    // A brand's own workspace. Its public half lives at /sponsor/{slug} and
+    // stays reachable signed out; everything under /brand is the team's.
+    location == '/brand' ||
+    location.startsWith('/brand/');
 
 /// Auth / full-bleed flow pages the onboarding gate must never interrupt, so a
 /// mid-onboarding user can still confirm an e-mail, reset a password or sign out.

@@ -1,4 +1,5 @@
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
 
 /// Records what was asked for, and answers with whatever the test set up.
@@ -43,6 +44,78 @@ class FakeSponsorRepository implements SponsorRepository {
     _maybeFail();
 
     return nextPackages;
+  }
+
+  // ---- the brand's own side -------------------------------------------
+
+  final List<String> brandCalls = [];
+
+  List<BrandSummary> nextMyBrands = const [];
+  Brand? nextBrand;
+  BrandBudget nextBudget = const BrandBudget();
+  BrandEdit? lastEdit;
+  List<int>? lastLogoBytes;
+
+  @override
+  Future<List<BrandSummary>> myBrands() async {
+    _maybeFail();
+
+    return nextMyBrands;
+  }
+
+  @override
+  Future<Brand> brand(String slug) async {
+    brandCalls.add(slug);
+
+    _maybeFail();
+
+    return nextBrand ?? brandFixture();
+  }
+
+  @override
+  Future<Brand> register({
+    required String name,
+    required String category,
+    String? legalName,
+    String? about,
+    String? website,
+    String? headquarters,
+  }) async {
+    _maybeFail();
+
+    return nextBrand ?? brandFixture(name: name);
+  }
+
+  @override
+  Future<Brand> update(String slug, BrandEdit edit) async {
+    lastEdit = edit;
+
+    _maybeFail();
+
+    return nextBrand ?? brandFixture();
+  }
+
+  @override
+  Future<Brand> submitForReview(String slug) async {
+    _maybeFail();
+
+    return nextBrand ?? brandFixture(status: .pendingReview);
+  }
+
+  @override
+  Future<BrandBudget> budget(String slug) async {
+    _maybeFail();
+
+    return nextBudget;
+  }
+
+  @override
+  Future<Brand> uploadLogo(String slug, List<int> bytes) async {
+    lastLogoBytes = bytes;
+
+    _maybeFail();
+
+    return nextBrand ?? brandFixture();
   }
 
   void _maybeFail() {
@@ -113,4 +186,49 @@ SponsorEvent sponsorEventFixture({
   pool: pool,
   sponsorBoost: 500,
   winnerNickname: winnerNickname,
+);
+
+/// A verified brand with one owner who also holds the budget.
+Brand brandFixture({
+  String name = 'NORDWING',
+  SponsorStatus status = SponsorStatus.verified,
+  SponsorRole myRole = SponsorRole.owner,
+  List<BrandMember>? members,
+}) => Brand(
+  slug: 'nordwing',
+  name: name,
+  legalName: 'Nordwing Aviation AB',
+  category: 'AVIATION_TRAVEL',
+  categoryLabel: 'Aviation · travel',
+  categoryPolicy: .allowed,
+  status: status,
+  accent: '#c9d645',
+  website: 'https://nordwing.example.com',
+  headquarters: 'Stockholm, Sweden',
+  canSpend: status.canSpend,
+  myRole: myRole,
+  members:
+      members ??
+      const [
+        BrandMember(
+          userId: 1,
+          nickname: 'm.lindqvist',
+          role: SponsorRole.owner,
+          isBilling: true,
+        ),
+      ],
+);
+
+BrandSummary brandSummaryFixture({
+  String slug = 'nordwing',
+  String name = 'NORDWING',
+  SponsorStatus status = SponsorStatus.verified,
+  SponsorRole myRole = SponsorRole.owner,
+}) => BrandSummary(
+  slug: slug,
+  name: name,
+  accent: '#c9d645',
+  status: status,
+  myRole: myRole,
+  canSpend: status.canSpend,
 );
