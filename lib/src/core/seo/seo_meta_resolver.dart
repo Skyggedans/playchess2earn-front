@@ -26,6 +26,10 @@ const _reservedTopLevel = {
   'settings',
   'tournament',
   'tournaments',
+  'sponsor',
+  'sponsors',
+  // The brand's own workspace. Never a game id, and never indexed.
+  'brand',
   // The `/t/{code}` invite link's first segment.
   't',
   '404',
@@ -96,6 +100,35 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
     );
   }
 
+  if (path == '/sponsors') {
+    return SeoMeta(
+      title: 'Sponsor a chess tournament — $_siteName',
+      description:
+          'Put your brand on a chess tournament: a branded header, a badge in '
+          'the lobby and a page of your own. Prize contributions sit in escrow '
+          'and unspent budget comes back.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (segments.length == 2 && segments.first == 'sponsor') {
+    // The slug is all this resolver has — it is pure and never calls the
+    // server. The authoritative head, with the brand's real name and its
+    // JSON-LD, is the SSI fragment the backend renders for a crawler; this is
+    // what a browser shows once Flutter has booted.
+    final slug = segments[1];
+
+    return SeoMeta(
+      title: '${_titleise(slug)} — Chess sponsor — $_siteName',
+      description:
+          'Tournaments sponsored by ${_titleise(slug)} on $_siteName — prize '
+          'pools, results and the brand behind them.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
   if (path == '/players') {
     return SeoMeta(
       title: 'Players & Leaderboard — $_siteName',
@@ -143,6 +176,14 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
 
 /// The public nickname for a `/@nickname` route, or null when the path is not a
 /// public profile (the own-profile alias `/@me` is private).
+/// `nordwing-aviation` reads as `Nordwing Aviation` until the real name
+/// arrives from the server.
+String _titleise(String slug) => slug
+    .split('-')
+    .where((word) => word.isNotEmpty)
+    .map((word) => word[0].toUpperCase() + word.substring(1))
+    .join(' ');
+
 String? _profileNickname(List<String> segments) {
   if (segments.isEmpty) return null;
 

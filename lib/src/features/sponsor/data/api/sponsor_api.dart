@@ -1,0 +1,33 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:playchess2earn/src/features/sponsor/data/models/sponsor.dart';
+import 'package:retrofit/retrofit.dart';
+
+part 'sponsor_api.g.dart';
+
+/// The public read side of a brand.
+///
+/// Every path here is served unauthenticated — a brand page has to render for a
+/// signed-out visitor and be crawlable — so this one goes through the plain
+/// `dio`, not the authorized one.
+@RestApi(parser: .FlutterCompute)
+abstract class SponsorApi {
+  factory SponsorApi(Dio dio, {String baseUrl}) = _SponsorApi;
+
+  @GET('/sponsors')
+  Future<List<SponsorListingModel>> directory({
+    @Query('page') int page = 0,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/sponsors/packages')
+  Future<List<SponsorPackageModel>> packages({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/sponsors/{slug}')
+  Future<SponsorProfileModel> page({
+    @Path() required String slug,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+}

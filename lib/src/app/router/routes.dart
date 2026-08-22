@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/settings/integration/pages.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/pages.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/pages.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
@@ -92,9 +93,14 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // The fair-play appeal screen. A literal single segment, so it must precede
     // the catch-all `/:id`, which would otherwise resolve it as a game id.
     TypedGoRoute<AppealRoute>(path: '/appeal'),
+    // The public brand directory. A literal single segment, so it must precede
+    // the catch-all `/:id` for the same reason [AppealRoute] does.
+    TypedGoRoute<SponsorsRoute>(path: '/sponsors'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
+    // Two segments, so it cannot collide with the game catch-all above.
+    TypedGoRoute<SponsorRoute>(path: '/sponsor/:slug'),
   ],
 )
 class RootShellRouteData extends ShellRouteData {
@@ -498,6 +504,38 @@ class AppealRoute extends GoRouteData with $AppealRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const AppealPage();
+  }
+}
+
+/// The public brand directory and the partnership pitch.
+///
+/// Public, indexed and reachable signed-out: this is where a tournament's brand
+/// band and the footer both lead, and it is the crawl path to every sponsor
+/// page.
+class SponsorsRoute extends GoRouteData with $SponsorsRoute {
+  const SponsorsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const SponsorsPage();
+  }
+}
+
+/// One brand's public page.
+class SponsorRoute extends GoRouteData with $SponsorRoute {
+  const SponsorRoute(this.slug);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String slug;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return SponsorPage(slug: slug);
   }
 }
 

@@ -1,0 +1,106 @@
+{
+  "page": {
+    "breadcrumbTournaments": "Tournaments",
+    "breadcrumbSponsors": "Sponsors",
+    "verified": "Verified",
+    "verifiedTooltip": "Verified by PlayChess2Earn",
+    "sponsorSince": "Sponsor since {date}",
+    "becomeSponsor": "Become a sponsor",
+    "fromPerEvent": "From {amount} per event",
+    "notFoundTitle": "No such sponsor",
+    "notFoundBody": "This brand does not have a page here.",
+    "loadFailed": "Could not load this sponsor page."
+  },
+  "stats": {
+    "addedToPrizePools": "Added to prize pools",
+    "tournamentsSponsored": "Tournaments sponsored",
+    "playersReached": "Players reached",
+    "biggestPrizePool": "Biggest prize pool"
+  },
+  "events": {
+    "title": "Sponsored tournaments",
+    "total": "{count} total",
+    "live": "Live",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "players": "{count} players",
+    "wonBy": "won by {nickname}",
+    "empty": "No tournaments yet.",
+    "emptyHint": "The first event this brand funds will appear here."
+  },
+  "company": {
+    "title": "Company",
+    "legalName": "Legal name",
+    "industry": "Industry",
+    "headquarters": "Headquarters",
+    "website": "Website",
+    "status": "Status",
+    "verifiedValue": "Verified by PlayChess2Earn"
+  },
+  "person": {
+    "title": "Behind the sponsor",
+    "role": "Organizer",
+    "description": "Runs this brand's events, and holds its budget."
+  },
+  "perk": {
+    "title": "Player perk",
+    "tag": "Promo",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "validUntil": "Valid until {date}"
+  },
+  "cta": {
+    "title": "Want your brand here?",
+    "body": "Fund a prize pool from {amount} per event — a branded header, a badge in the lobby, and a page like this one.",
+    "action": "Become a sponsor"
+  },
+  "directory": {
+    "title": "Sponsors",
+    "subtitle": "Brands backing chess on PlayChess2Earn.",
+    "empty": "No sponsors yet."
+  },
+  "packages": {
+    "title": "Partnership packages — self-serve",
+    "subtitle": "Launch a sponsorship without a single call: pick, brand, schedule, fund. Prize money sits in escrow; unused budget comes back.",
+    "mostPopular": "Most popular",
+    "from": "from",
+    "custom": "Custom",
+    "perEvent": "/ event",
+    "perMonth": "/ month",
+    "startNow": "Start now",
+    "talkToUs": "Talk to us",
+    "notSelfServeHint": "Not self-serve yet — these placements are still being built."
+  },
+  "flow": {
+    "pick": "Pick a package",
+    "pickHint": "Fixed pricing, no calls",
+    "brand": "Upload logo & accent",
+    "brandHint": "Live preview of every placement",
+    "events": "Choose events",
+    "eventsHint": "Calendar of upcoming arenas",
+    "fund": "Fund in escrow",
+    "fundHint": "Unused budget comes back",
+    "live": "Go live & track",
+    "liveHint": "Page opens, joins, code copies"
+  },
+  "placements": {
+    "title": "Brand placements",
+    "subtitle": "Where a brand shows up, and what is live today.",
+    "live": "live",
+    "planned": "planned",
+    "tournamentBranding": "Tournament branding",
+    "tournamentBrandingBody": "Header, lobby badge and the pinned sponsored table.",
+    "sponsorPage": "Sponsor page",
+    "sponsorPageBody": "A public page of your own, listing every event you funded.",
+    "dashboard": "Sponsor dashboard",
+    "dashboardBody": "Players reached, page opens, tournament joins and code copies — per event and per month.",
+    "boardWatermark": "Board watermark",
+    "boardWatermarkBody": "A subtle logo on the board in sponsored games.",
+    "winnerBadge": "Winner profile badge",
+    "winnerBadgeBody": "A permanent champion badge on winners' profiles.",
+    "puzzle": "Puzzle of the Day",
+    "puzzleBody": "A daily branded puzzle, with streak prizes you fund.",
+    "broadcast": "Broadcast overlay",
+    "broadcastBody": "Featured games and streams carry a \"presented by\" bar."
+  }
+}
