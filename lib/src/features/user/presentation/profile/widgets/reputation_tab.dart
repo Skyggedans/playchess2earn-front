@@ -93,6 +93,17 @@ class _ReputationView extends StatelessWidget {
         final main = Column(
           crossAxisAlignment: .stretch,
           children: [
+            // Own profile only, and only when something is actually limited.
+            // A visitor reading somebody else's page is not the person under
+            // the restriction, and telling them about it would be gossip.
+            ?switch (isOwn &&
+                reputation.band.isAtOrBelow(ReputationBand.warning)) {
+              true => Padding(
+                padding: const EdgeInsets.only(bottom: 18),
+                child: _RestrictionBanner(reputation: reputation),
+              ),
+              false => null,
+            },
             _ReputationCard(reputation: reputation, isOwn: isOwn),
             const SizedBox(height: 18),
             _HistoryCard(events: events, userId: userId, isOwn: isOwn),
@@ -645,6 +656,71 @@ class _Status extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 60),
       child: Center(child: child),
+    );
+  }
+}
+
+/// What a low band actually costs, on the page of the person it costs it.
+///
+/// The band ladder in the rail lists every tier's perks as a reference table.
+/// This says "these are the limits you are under right now", which is a
+/// different sentence and the only one somebody in the warning band needs.
+///
+/// It states the recovery too. A restriction with no way out reads as a
+/// punishment; this one lifts itself as the score climbs, and saying so is the
+/// difference between a limit and a sentence.
+class _RestrictionBanner extends StatelessWidget {
+  const _RestrictionBanner({required this.reputation});
+
+  final Reputation reputation;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.profile.reputation;
+    final band = reputation.band;
+    final color = band.color;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: AppRadii.brLg,
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.info_outline_rounded, size: 17, color: color),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  band.isAtOrBelow(ReputationBand.restricted)
+                      ? t.bannerRestrictedTitle
+                      : t.bannerWarningTitle,
+                  style: AppText.bodyStrong.copyWith(color: color),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            t.bannerBody(score: reputation.score),
+            style: AppText.caption.copyWith(fontSize: 13, height: 1.5),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            band.perks(context),
+            style: AppText.captionStrong.copyWith(fontSize: 13, height: 1.5),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            t.bannerHow,
+            style: AppText.captionFaint.copyWith(fontSize: 12.5, height: 1.5),
+          ),
+        ],
+      ),
     );
   }
 }

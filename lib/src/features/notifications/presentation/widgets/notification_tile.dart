@@ -81,6 +81,8 @@ abstract class NotificationTile extends ConsumerWidget {
       .tournamentStarting ||
       .tribunalVerdict ||
       .tribunalCaseOpened ||
+      .tribunalAppealDecided ||
+      .fairPlayRefundPaid ||
       .unknown => _InfoNotificationTile(
         notification: notification,
         onNavigated: onNavigated,
@@ -499,6 +501,8 @@ class _InfoNotificationTile extends NotificationTile {
       .tournamentStarting => t.tournamentStarting,
       .tribunalVerdict => t.tribunalVerdict,
       .tribunalCaseOpened => t.tribunalCaseOpened,
+      .tribunalAppealDecided => t.tribunalAppealDecided,
+      .fairPlayRefundPaid => t.fairPlayRefundPaid,
       _ => t.unknown,
     };
   }

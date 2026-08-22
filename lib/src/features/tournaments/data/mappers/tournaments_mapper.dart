@@ -247,6 +247,7 @@ TournamentRequirementKey decodeTournamentRequirementKey(
   .RECORDING_CONSENT => .recordingConsent,
   .BALANCE => .balance,
   .ACCOUNT_NOT_LOCKED => .accountNotLocked,
+  .REPUTATION_BAND => .reputationBand,
   .UNKNOWN => .unknown,
 };
 

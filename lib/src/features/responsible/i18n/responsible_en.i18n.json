@@ -143,9 +143,11 @@
   },
   "createGame": {
     "capNotice": "{cap} is your per-game stake cap. Lowering it is instant; raising takes 24 h.",
+    "capNoticePlatform": "{cap} is the most you can stake while your reputation is low. This one isn't yours to change — it lifts on its own as your score recovers.",
     "stakeInstead": "Stake {cap} instead",
     "reviewLimits": "Review limits",
     "aboveCap": "Above your {cap} stake limit",
+    "aboveCapPlatform": "Above the {cap} cap your reputation sets",
     "lossTitle": "You've hit your loss limit",
     "lossBody": "Down {amount} this period — the cap you set for yourself. Money games open again in {left}.",
     "lossNote": "Your balance and rating are untouched. Casual chess and puzzles don't count toward the limit.",

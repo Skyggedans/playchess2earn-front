@@ -92,6 +92,7 @@ enum TournamentRequirementKey {
   recordingConsent,
   balance,
   accountNotLocked,
+  reputationBand,
   unknown,
 }
 

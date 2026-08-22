@@ -251,7 +251,20 @@ typedef RecentGame = ({
   String date,
   String? tournament,
   bool isBookmarked,
+
+  /// What a Tribunal put back after confirming the opponent cheated in this
+  /// game, or null — which is every ordinary game.
+  ///
+  /// One nullable field rather than three, because the three values are
+  /// all-or-nothing: a refund has an amount and a case, or there was no refund.
+  FairPlayRefundRow? fairPlay,
 });
+
+/// The fair-play refund on one game row.
+///
+/// [ratingRestored] is null when there was nothing to work from — a casual
+/// game, or one with no rating history behind it. The money still moved.
+typedef FairPlayRefundRow = ({double amount, int caseId, int? ratingRestored});
 
 enum GameKind { casual, rated, tournament }
 
@@ -547,6 +560,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 10, 18:42',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g1',
@@ -562,6 +576,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 9, 20:02',
     tournament: 'Monthly of Prize',
     isBookmarked: true,
+    fairPlay: null,
   ),
   (
     id: 'g2',
@@ -577,6 +592,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 9, 19:31',
     tournament: 'Monthly of Prize',
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g3',
@@ -592,6 +608,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 9, 21:13',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g4',
@@ -607,6 +624,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 5, 19:21',
     tournament: null,
     isBookmarked: true,
+    fairPlay: null,
   ),
   (
     id: 'g5',
@@ -622,6 +640,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 4, 23:05',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g6',
@@ -637,6 +656,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 4, 22:40',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g7',
@@ -652,6 +672,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 3, 21:18',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g8',
@@ -667,6 +688,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 1, 18:12',
     tournament: 'PNWCC Bullet WC',
     isBookmarked: true,
+    fairPlay: null,
   ),
   (
     id: 'g9',
@@ -682,6 +704,7 @@ const List<RecentGame> fullGames = [
     date: 'Jun 1, 17:48',
     tournament: 'PNWCC Bullet WC',
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g10',
@@ -697,6 +720,7 @@ const List<RecentGame> fullGames = [
     date: 'May 30, 20:55',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g11',
@@ -712,6 +736,7 @@ const List<RecentGame> fullGames = [
     date: 'May 29, 22:33',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g12',
@@ -727,6 +752,7 @@ const List<RecentGame> fullGames = [
     date: 'May 28, 19:04',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g13',
@@ -742,6 +768,7 @@ const List<RecentGame> fullGames = [
     date: 'May 27, 21:47',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g14',
@@ -757,6 +784,7 @@ const List<RecentGame> fullGames = [
     date: 'May 25, 17:30',
     tournament: 'Levitov Chess',
     isBookmarked: true,
+    fairPlay: null,
   ),
   (
     id: 'g15',
@@ -772,6 +800,7 @@ const List<RecentGame> fullGames = [
     date: 'May 25, 15:10',
     tournament: 'Levitov Chess',
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g16',
@@ -787,6 +816,7 @@ const List<RecentGame> fullGames = [
     date: 'May 23, 22:15',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g17',
@@ -802,6 +832,7 @@ const List<RecentGame> fullGames = [
     date: 'May 22, 20:38',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g18',
@@ -817,6 +848,7 @@ const List<RecentGame> fullGames = [
     date: 'May 20, 18:52',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
   (
     id: 'g19',
@@ -832,6 +864,7 @@ const List<RecentGame> fullGames = [
     date: 'May 19, 21:26',
     tournament: null,
     isBookmarked: false,
+    fairPlay: null,
   ),
 ];
 

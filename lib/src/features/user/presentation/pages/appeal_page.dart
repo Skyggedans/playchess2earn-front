@@ -1,0 +1,930 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/domain/errors/appeal_exception.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/lockout_shell.dart';
+
+/// The appeal against a Tribunal verdict — the mockup's `FpbAppeal`,
+/// `FpbStatus`, `FpbUpheld` and `FpbRejected`, as ONE page.
+///
+/// Four mockup screens, one URL, because there is exactly one appeal object per
+/// case: which of them a player sees is a property of that object, not of where
+/// they clicked. That is also what makes the notification's deep link work —
+/// `/appeal` means "my appeal", whatever stage it is at, before it exists and
+/// after it is decided.
+///
+/// The case comes from the signed-in player's lock rather than the URL: they
+/// have at most one, and a case id in the path would invite people to type
+/// somebody else's (the server 403s that, but the screen should not ask).
+///
+/// Full-bleed and outside [MainScaffold] — see `_isFullBleed` in the router for
+/// why it has to be, in both directions.
+class AppealPage extends ConsumerWidget {
+  const AppealPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout.appeal;
+
+    return ref
+        .watch(_appealProvider)
+        .when(
+          loading: () =>
+              const LockoutShell(children: [PfCard(child: PfCardSpinner())]),
+          error: (_, _) =>
+              LockoutShell(children: [PfCard(child: PfMuted(t.loadError))]),
+          data: (state) => state == null
+              ? LockoutShell(
+                  children: [
+                    PfCard(title: t.noCaseTitle, child: PfMuted(t.noCaseBody)),
+                  ],
+                )
+              : _AppealBody(state: state),
+        );
+  }
+}
+
+/// The one appeal this player has, at whatever stage it is at — or null when
+/// there is genuinely nothing to show.
+///
+/// Three sources, in order of cheapness. A standing lock names its case, which
+/// covers everybody who is still locked. The appeal filed in this session
+/// remembers its own case, which covers the moments right after filing. And
+/// when neither holds — a player who WON, so the lock that named the case is
+/// gone, arriving from the e-mail on a fresh session — the server answers
+/// "your latest appeal" directly. Without that third source the decision would
+/// disappear at the exact moment it took effect.
+final _appealProvider = FutureProvider.autoDispose<AppealState?>((ref) async {
+  final caseId =
+      ref.watch(currentUserProvider).value?.lock?.caseId ??
+      ref.watch(filedAppealStatementProvider)?.caseId;
+
+  if (caseId != null) return ref.watch(appealStateProvider(caseId).future);
+
+  return ref.watch(myAppealProvider.future);
+});
+
+/// Which of the three states the one appeal object is in.
+///
+/// A filed appeal outranks [AppealState.canAppeal]: filing one flips `canAppeal`
+/// to false with `blockedBy: ALREADY_APPEALED`, and reading that as a refusal
+/// would answer "where is my appeal?" with "you may not appeal".
+class _AppealBody extends StatelessWidget {
+  const _AppealBody({required this.state});
+
+  final AppealState state;
+
+  /// The column cap for the two states that carry a rail. The decision screens
+  /// are a single narrow column, like the lockout page they follow from.
+  static const double _wide = 1080;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.hasAppeal) {
+      // A resolved appeal with no outcome recorded is not a decision anybody
+      // can be told — it reads as still pending rather than as a blank verdict.
+      if (state.isDecided && state.appealOutcome != null) {
+        return LockoutShell(children: [_Decision(state: state)]);
+      }
+
+      return LockoutShell(
+        maxWidth: _wide,
+        children: [_InReview(state: state)],
+      );
+    }
+
+    if (state.canAppeal) {
+      return LockoutShell(
+        maxWidth: _wide,
+        children: [_AppealForm(state: state)],
+      );
+    }
+
+    return LockoutShell(children: [_Blocked(reason: state.blockedBy)]);
+  }
+}
+
+// ---- shared chrome ----------------------------------------------------------
+
+/// The mockup's `pf-layout`: a main column beside a 320px rail, stacking when
+/// the window can no longer hold both. Same breakpoint as the profile tabs.
+class _MainAndRail extends StatelessWidget {
+  const _MainAndRail({required this.main, required this.rail});
+
+  final List<Widget> main;
+  final List<Widget> rail;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isStacked = constraints.maxWidth <= 980;
+
+        final mainColumn = Column(
+          crossAxisAlignment: .stretch,
+          spacing: 18,
+          children: main,
+        );
+
+        final railColumn = Column(
+          crossAxisAlignment: .stretch,
+          spacing: 18,
+          children: rail,
+        );
+
+        if (isStacked) {
+          return Column(
+            crossAxisAlignment: .stretch,
+            spacing: 18,
+            children: [mainColumn, railColumn],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: .start,
+          children: [
+            Expanded(child: mainColumn),
+            const SizedBox(width: 22),
+            SizedBox(width: 320, child: railColumn),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The page headline (the mockup's `fpb-hero`): a tinted round badge over a
+/// title and a paragraph.
+class _Hero extends StatelessWidget {
+  const _Hero({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.body,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: 74,
+          height: 74,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.16),
+            shape: .circle,
+            border: Border.all(color: color.withValues(alpha: 0.35)),
+          ),
+          child: Icon(icon, size: 32, color: color),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          title,
+          textAlign: .center,
+          style: AppText.display.copyWith(fontSize: 30),
+        ),
+        const SizedBox(height: 12),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: Text(
+            body,
+            textAlign: .center,
+            style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.6),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One entry of a rail list (the mockup's `pf-modreq li`): a small badge and a
+/// line of copy.
+class _RuleRow extends StatelessWidget {
+  const _RuleRow({required this.badge, required this.text});
+
+  final Widget badge;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: .start,
+      children: [
+        badge,
+        const SizedBox(width: 11),
+        Expanded(
+          child: Text(
+            text,
+            style: AppText.caption.copyWith(fontSize: 13, height: 1.45),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A numbered rail badge — the ordered steps of "who reviews your appeal".
+class _NumberBadge extends StatelessWidget {
+  const _NumberBadge({required this.number});
+
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: Palette.yellowFill16,
+        shape: .circle,
+      ),
+      child: Text(
+        '$number',
+        style: AppText.badge.copyWith(color: Palette.yellow, fontSize: 11),
+      ),
+    );
+  }
+}
+
+/// A tick rail badge — a promise that already holds, rather than a step.
+class _TickBadge extends StatelessWidget {
+  const _TickBadge({this.color = Palette.green});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        shape: .circle,
+      ),
+      child: Icon(Icons.check, size: 12, color: color),
+    );
+  }
+}
+
+/// "While you wait" — true at every stage of an appeal, so it rides along with
+/// both the form and the review timeline.
+class _WhileYouWaitCard extends StatelessWidget {
+  const _WhileYouWaitCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.lockout.appeal.wait;
+
+    return PfCard(
+      title: t.title,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 10,
+        children: [
+          for (final line in [t.w1, t.w2, t.w3])
+            _RuleRow(badge: const _TickBadge(), text: line),
+        ],
+      ),
+    );
+  }
+}
+
+// ---- (a) the form -----------------------------------------------------------
+
+/// The appeal form: a statement, a confirmation, and nothing else.
+///
+/// **There is no file upload.** The mockup draws a dropzone and a file list;
+/// the wire carries a single `statement` string and the backend stores no
+/// attachments, so a dropzone here would accept evidence that goes nowhere —
+/// the worst possible lie to tell somebody assembling a defence. The copy says
+/// text-only instead, so the statement carries the whole case.
+///
+/// The mockup's "← Back to the case" link is also dropped: back is the browser
+/// button and the app bar arrow, never a second in-page navigation model.
+class _AppealForm extends HookConsumerWidget {
+  const _AppealForm({required this.state});
+
+  final AppealState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout.appeal;
+
+    final controller = useTextEditingController();
+    final field = useValueListenable(controller);
+    final isConfirmed = useState(false);
+    final isSending = useState(false);
+    final error = useState<String?>(null);
+
+    final length = field.text.trim().length;
+    final isLongEnough = length >= state.minStatementChars;
+    final isReady = isLongEnough && isConfirmed.value;
+
+    Future<void> submit() async {
+      isSending.value = true;
+      error.value = null;
+
+      try {
+        await ref
+            .read(tribunalActionsProvider.notifier)
+            .submitAppeal(
+              caseId: state.originalCaseId,
+              statement: controller.text.trim(),
+            );
+      } on AppealNoReviewersException {
+        // NOT a rejection: the window is untouched and the appeal was never
+        // spent. Saying "couldn't send" here would read as "you have used your
+        // one appeal" to the person least able to risk that.
+        if (context.mounted) error.value = t.form.noReviewers;
+      } catch (_) {
+        if (context.mounted) error.value = t.form.failed;
+      }
+
+      // On success this widget is already being replaced by the review view, so
+      // its hooks are gone — only a still-mounted form needs its button back.
+      if (context.mounted) isSending.value = false;
+    }
+
+    return _MainAndRail(
+      main: [
+        PfCard(
+          title: t.form.title(id: state.originalCaseId),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Text(t.form.statementLabel, style: AppText.fieldLabel),
+              const SizedBox(height: 6),
+              Text(
+                t.form.statementHint,
+                style: AppText.caption.copyWith(fontSize: 12.5, height: 1.5),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: controller,
+                minLines: 6,
+                maxLines: 14,
+                keyboardType: .multiline,
+                style: AppText.body.copyWith(fontSize: 13.5, height: 1.5),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Palette.navy1,
+                  hintText: t.form.placeholder,
+                  hintStyle: AppText.caption.copyWith(
+                    fontSize: 12.5,
+                    color: Palette.inkFaint,
+                  ),
+                  contentPadding: const EdgeInsets.all(12),
+                  border: OutlineInputBorder(
+                    borderRadius: AppRadii.brMd,
+                    borderSide: const BorderSide(color: Palette.line),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              // The minimum is the server's number, rendered rather than
+              // hardcoded: a form that demands a different length than the
+              // endpoint enforces rejects people for no stated reason.
+              Text(
+                t.form.counter(count: length, min: state.minStatementChars),
+                style: AppText.captionStrong.copyWith(
+                  fontSize: 12.5,
+                  color: isLongEnough ? Palette.green : Palette.inkFaint,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                t.form.textOnlyNote,
+                style: AppText.captionFaint.copyWith(
+                  fontSize: 12.5,
+                  height: 1.5,
+                ),
+              ),
+              ?switch (state.appealDeadline) {
+                final deadline? => Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    t.form.deadline(date: _dateTime(deadline)),
+                    style: AppText.captionMedium.copyWith(fontSize: 12.5),
+                  ),
+                ),
+                _ => null,
+              },
+              const SizedBox(height: 16),
+              _ConfirmCheck(
+                isChecked: isConfirmed.value,
+                label: t.form.confirm,
+                onChanged: (value) => isConfirmed.value = value,
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 12,
+                runSpacing: 10,
+                crossAxisAlignment: .center,
+                children: [
+                  GoldButton(
+                    onPressed: isReady && !isSending.value ? submit : null,
+                    child: Text(
+                      isSending.value ? t.form.sending : t.form.submit,
+                      style: AppText.actionStrong,
+                    ),
+                  ),
+                  // Which condition is unmet, next to the button that is
+                  // waiting on it — never a disabled control with no reason.
+                  ?switch (isReady) {
+                    false => Text(
+                      isLongEnough ? t.form.needConfirm : t.form.needLonger,
+                      style: AppText.captionMedium.copyWith(fontSize: 12.5),
+                    ),
+                    true => null,
+                  },
+                ],
+              ),
+              ?switch (error.value) {
+                final message? => Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    message,
+                    style: AppText.captionStrong.copyWith(
+                      fontSize: 12.5,
+                      height: 1.5,
+                      color: Palette.red,
+                    ),
+                  ),
+                ),
+                _ => null,
+              },
+            ],
+          ),
+        ),
+      ],
+      rail: const [_WhoReviewsCard(), _WhileYouWaitCard()],
+    );
+  }
+}
+
+/// The "I understand" gate on the submit button (the mockup's `fpb-check`).
+///
+/// Hand-rolled rather than a [Checkbox] so the tick sits in the page's own
+/// palette without a local theme override, and so the whole row — box and
+/// sentence together — is the tap target.
+class _ConfirmCheck extends StatelessWidget {
+  const _ConfirmCheck({
+    required this.isChecked,
+    required this.label,
+    required this.onChanged,
+  });
+
+  final bool isChecked;
+  final String label;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: .opaque,
+      onTap: () => onChanged(!isChecked),
+      child: Row(
+        crossAxisAlignment: .start,
+        children: [
+          Container(
+            width: 20,
+            height: 20,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isChecked ? Palette.yellowFill16 : Palette.navy1,
+              borderRadius: AppRadii.brSm,
+              border: Border.all(
+                color: isChecked ? Palette.lineStrong : Palette.line,
+              ),
+            ),
+            child: isChecked
+                ? const Icon(Icons.check, size: 13, color: Palette.yellow)
+                : null,
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Text(
+              label,
+              style: AppText.caption.copyWith(fontSize: 13, height: 1.45),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WhoReviewsCard extends StatelessWidget {
+  const _WhoReviewsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.lockout.appeal.who;
+
+    return PfCard(
+      title: t.title,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 10,
+        children: [
+          for (final (i, rule) in [t.r1, t.r2, t.r3, t.r4].indexed)
+            _RuleRow(
+              badge: _NumberBadge(number: i + 1),
+              text: rule,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---- (b) in review ----------------------------------------------------------
+
+/// Where a filed appeal stands: a three-step timeline and the statement that
+/// was sent.
+///
+/// The two dates are printed absolutely rather than counted down. A ticking
+/// "2 d 14 h left" on the screen of somebody waiting to hear whether they get
+/// their account back turns the wait into the content; a date they can put in a
+/// calendar does not, and it cannot go stale on a backgrounded tab.
+class _InReview extends ConsumerWidget {
+  const _InReview({required this.state});
+
+  final AppealState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout.appeal;
+    final filed = ref.watch(filedAppealStatementProvider);
+
+    // Watched as a value, not through the notifier: the notifier instance never
+    // changes, so selecting off it would read the statement once and never see
+    // the one that was just filed.
+    final statement = filed?.caseId == state.originalCaseId
+        ? filed?.statement
+        : null;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        _Hero(
+          icon: Icons.gavel_rounded,
+          color: Palette.yellow,
+          title: t.review.title,
+          body: t.review.sub(id: state.originalCaseId),
+        ),
+        const SizedBox(height: 22),
+        _MainAndRail(
+          main: [
+            PfCard(
+              title: t.review.whereTitle,
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  _TimelineStep(
+                    status: .done,
+                    number: 1,
+                    title: t.review.step1Title,
+                    when: switch (state.appealFiledAt) {
+                      final filed? => t.review.step1When(
+                        date: _dateTime(filed),
+                      ),
+                      null => t.review.step1WhenUnknown,
+                    },
+                    body: t.review.step1Body(id: state.originalCaseId),
+                  ),
+                  _TimelineStep(
+                    status: .current,
+                    number: 2,
+                    title: t.review.step2Title,
+                    when: switch ((
+                      state.appealVotesIn,
+                      state.appealVotesNeeded,
+                    )) {
+                      // Blind: counts only, never who voted which way, until
+                      // every vote is in — exactly like the original panel.
+                      (final votesIn?, final needed?) => t.review.step2When(
+                        count: votesIn,
+                        needed: needed,
+                      ),
+                      _ => t.review.step2WhenUnknown,
+                    },
+                    body: t.review.step2Body,
+                  ),
+                  _TimelineStep(
+                    status: .next,
+                    number: 3,
+                    title: t.review.step3Title,
+                    when: switch (state.appealClosesAt) {
+                      final closes? => t.review.step3When(
+                        date: _dateTime(closes),
+                      ),
+                      null => t.review.step3WhenUnknown,
+                    },
+                    body: t.review.step3Body,
+                    isLast: true,
+                  ),
+                ],
+              ),
+            ),
+            PfCard(
+              title: t.review.sentTitle,
+              action: switch (state.appealFiledAt) {
+                final filed? => Text(
+                  t.filedAt(date: _dateTime(filed)),
+                  style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+                ),
+                null => null,
+              },
+              child: statement == null
+                  // The wire does not send the statement back and the appeal
+                  // case is still open, so it is not in the public archive
+                  // either. Rather than quote something invented, say where it
+                  // is.
+                  ? PfMuted(t.review.sentUnavailable)
+                  : Text(
+                      '“$statement”',
+                      style: AppText.body.copyWith(fontSize: 13.5, height: 1.6),
+                    ),
+            ),
+          ],
+          rail: const [_WhileYouWaitCard()],
+        ),
+      ],
+    );
+  }
+}
+
+enum _StepStatus { done, current, next }
+
+/// One rung of the review timeline (the mockup's `fpb-tl-step`).
+class _TimelineStep extends StatelessWidget {
+  const _TimelineStep({
+    required this.status,
+    required this.number,
+    required this.title,
+    required this.when,
+    required this.body,
+    this.isLast = false,
+  });
+
+  final _StepStatus status;
+  final int number;
+  final String title;
+  final String when;
+  final String body;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (status) {
+      .done => Palette.green,
+      .current => Palette.yellow,
+      .next => Palette.inkFaint,
+    };
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 16),
+      child: Row(
+        crossAxisAlignment: .start,
+        children: [
+          Column(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.16),
+                  shape: .circle,
+                  border: Border.all(color: color.withValues(alpha: 0.35)),
+                ),
+                child: status == .done
+                    ? Icon(Icons.check, size: 14, color: color)
+                    : Text(
+                        '$number',
+                        style: AppText.badge.copyWith(
+                          color: color,
+                          fontSize: 12,
+                        ),
+                      ),
+              ),
+              // The thread between the rungs, so the three read as one run
+              // rather than as three unrelated cards.
+              if (!isLast) Container(width: 2, height: 26, color: Palette.line),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                Wrap(
+                  crossAxisAlignment: .center,
+                  spacing: 9,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.bodyStrong.copyWith(fontSize: 14),
+                    ),
+                    Text(
+                      when,
+                      style: AppText.captionStrong.copyWith(
+                        fontSize: 12.5,
+                        color: color,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  body,
+                  style: AppText.caption.copyWith(fontSize: 12.5, height: 1.5),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---- (c) decided ------------------------------------------------------------
+
+/// The decision, either way.
+///
+/// One widget rather than two screens: the shape is identical — a hero, a list
+/// of consequences, and the fresh panel's votes — and only the colour, the
+/// words and the direction differ. Splitting them invited the two halves to
+/// drift, and the rejected half is the one nobody would keep polished.
+class _Decision extends StatelessWidget {
+  const _Decision({required this.state});
+
+  final AppealState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.lockout.appeal;
+    final isUpheld = state.isUpheld;
+    final color = isUpheld ? Palette.green : Palette.red;
+
+    final lines = isUpheld
+        ? [t.upheld.r1, t.upheld.r2, t.upheld.r3(id: state.originalCaseId)]
+        : [t.rejected.m1, t.rejected.m2, t.rejected.m3];
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        _Hero(
+          icon: isUpheld ? Icons.check_rounded : Icons.gavel_rounded,
+          color: color,
+          title: isUpheld ? t.upheld.title : t.rejected.title,
+          body: isUpheld ? t.upheld.sub : t.rejected.sub,
+        ),
+        const SizedBox(height: 22),
+        PfCard(
+          title: isUpheld ? t.upheld.restoredTitle : t.rejected.meansTitle,
+          action: switch (state.overturnedAt) {
+            final overturned? when isUpheld => Text(
+              t.upheld.overturnedAt(date: _dateTime(overturned)),
+              style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+            ),
+            _ => null,
+          },
+          child: Column(
+            crossAxisAlignment: .stretch,
+            spacing: 12,
+            children: [
+              for (final line in lines)
+                _RuleRow(
+                  badge: isUpheld
+                      ? const _TickBadge()
+                      : const _TickBadge(color: Palette.red),
+                  text: line,
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        ?switch (state.appealCaseId) {
+          final appealCaseId? => _FreshPanelCard(caseId: appealCaseId),
+          null => null,
+        },
+      ],
+    );
+  }
+}
+
+/// The fresh panel's votes, read from the public archive.
+///
+/// A decided appeal is a resolved case like any other, so its full panel —
+/// names, votes and written reasoning — is already public and comes back from
+/// the endpoint the Tribunal tab and the lockout screen both use. Rendering it
+/// with [PanelistRow] rather than a second implementation keeps the appeal's
+/// panel and the original's looking like what they are: the same thing, twice.
+class _FreshPanelCard extends ConsumerWidget {
+  const _FreshPanelCard({required this.caseId});
+
+  final int caseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout.appeal.panel;
+
+    return ref
+        .watch(archivedCaseProvider(caseId))
+        .when(
+          loading: () => PfCard(title: t.title, child: const PfCardSpinner()),
+          // The decision above still stands on its own; a missing panel must
+          // not take the answer down with it.
+          error: (_, _) => PfCard(title: t.title, child: PfMuted(t.cantLoad)),
+          data: (resolved) => PfCard(
+            title: t.title,
+            action: Text(
+              context.t.user.lockout.happened.confirmed(
+                agree: resolved.agree,
+                total: resolved.total,
+              ),
+              style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+            ),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                for (final panelist in resolved.panel)
+                  PanelistRow(
+                    nickname: panelist.nickname,
+                    accuracyPct: panelist.accuracyPct,
+                    isGuilty: panelist.vote == .guilty,
+                    rationale: panelist.rationale,
+                  ),
+              ],
+            ),
+          ),
+        );
+  }
+}
+
+// ---- blocked ----------------------------------------------------------------
+
+/// Why this case cannot be appealed — one sentence per reason.
+///
+/// Every value gets its own explanation because they are genuinely different
+/// answers: "not yet" and "never again" and "you already won" are not the same
+/// news, and collapsing them into a single "you can't appeal" would be the
+/// screen refusing to say why on the screen whose whole job is saying why.
+class _Blocked extends StatelessWidget {
+  const _Blocked({required this.reason});
+
+  final AppealBlockReason? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.lockout.appeal.blocked;
+
+    final explanation = switch (reason) {
+      .notTheAccused => t.notTheAccused,
+      .notResolved => t.notResolved,
+      .notGuiltyVerdict => t.notGuiltyVerdict,
+      .windowClosed => t.windowClosed,
+      .alreadyAppealed => t.alreadyAppealed,
+      .isAnAppeal => t.isAnAppeal,
+      // The server said no without naming a reason. Better a bare "no" than an
+      // invented cause the player might act on.
+      null => t.title,
+    };
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        _Hero(
+          icon: Icons.lock_outline,
+          color: Palette.inkFaint,
+          title: t.title,
+          body: explanation,
+        ),
+      ],
+    );
+  }
+}
+
+String _dateTime(DateTime value) => DateFormat.yMMMd().add_Hm().format(value);

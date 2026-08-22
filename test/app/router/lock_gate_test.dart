@@ -128,6 +128,34 @@ void main() {
     expect(find.text('page body'), findsOneWidget);
   });
 
+  /// The one action the lockout screen offers must not be the one page the
+  /// lockout screen swallows.
+  testWidgets('the appeal screen is reachable while locked', (tester) async {
+    await _pump(
+      tester,
+      location: '/appeal',
+      auth: AsyncData<User?>(_lockedUser),
+    );
+
+    expect(find.byType(LockoutPage), findsNothing);
+    expect(find.text('page body'), findsOneWidget);
+  });
+
+  /// And after the lock is lifted: winning an appeal removes the lock, and the
+  /// decision that gave the account back still has to be readable.
+  testWidgets('the appeal screen stays reachable once unlocked', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      location: '/appeal',
+      auth: AsyncData<User?>(_unlockedUser),
+    );
+
+    expect(find.byType(LockoutPage), findsNothing);
+    expect(find.text('page body'), findsOneWidget);
+  });
+
   // The cold-start flash is DELIBERATE. Gating on isLoading instead would
   // spinner-block every route on every cold start for every user, including
   // anonymous visitors and SEO crawls. Pinned so nobody "fixes" it.

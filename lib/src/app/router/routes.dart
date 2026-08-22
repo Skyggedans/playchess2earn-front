@@ -89,6 +89,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // `/settings/:section` selects a section (bare `/settings` shows Profile).
     TypedGoRoute<SettingsRoute>(path: '/settings'),
     TypedGoRoute<SettingsSectionRoute>(path: '/settings/:section'),
+    // The fair-play appeal screen. A literal single segment, so it must precede
+    // the catch-all `/:id`, which would otherwise resolve it as a game id.
+    TypedGoRoute<AppealRoute>(path: '/appeal'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
@@ -110,6 +113,15 @@ class RootShellRouteData extends ShellRouteData {
       location == '/signup' ||
       location == '/forgot-password' ||
       location == '/onboarding' ||
+      // The appeal screen, for two reasons that pull the same way. [LockGate]
+      // replaces every non-full-bleed route with [LockoutPage], so a locked
+      // player could never reach the appeal at all if it were not listed here —
+      // the one action the lockout screen offers would be the one page the
+      // lockout screen swallows. And it must stay reachable AFTER the lock is
+      // lifted: somebody who WON their appeal has no lock left, and still has
+      // to be able to read the decision that gave them their account back.
+      // It brings its own chrome ([LockoutShell]) either way.
+      location == '/appeal' ||
       location.startsWith('/reset-password/') ||
       location.startsWith('/emailconfirm/');
 
@@ -468,6 +480,24 @@ class SettingsSectionRoute extends GoRouteData with $SettingsSectionRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return SettingsPage(sectionSlug: section);
+  }
+}
+
+/// The fair-play appeal (`/appeal`).
+///
+/// Carries no case id: a player has at most one lock and the lock names the
+/// case, so the screen asks "which case am I appealing?" rather than being
+/// told — which is what makes the notification's deep link a single stable URL
+/// and a reload resume rather than 404.
+class AppealRoute extends GoRouteData with $AppealRoute {
+  const AppealRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AppealPage();
   }
 }
 

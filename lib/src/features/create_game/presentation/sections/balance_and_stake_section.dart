@@ -20,6 +20,7 @@ class BalanceAndStakeSection extends HookWidget {
     required this._onAddFunds,
     this._isFreePlayOnly = false,
     this._stakeCapUsd,
+    this._isStakeCapPlatform = false,
     this._onReviewLimits,
   });
 
@@ -33,10 +34,14 @@ class BalanceAndStakeSection extends HookWidget {
   /// rather than left live and refused by the server.
   final bool _isFreePlayOnly;
 
-  /// The player's own per-game cap, or null when they have set none. Presets
-  /// above it are drawn locked rather than hidden: the point of a cap you set
-  /// yourself is seeing it hold.
+  /// The per-game cap in force, or null when there is none — the LOWER of the
+  /// player's own limit and any their reputation band imposes. Presets above it
+  /// are drawn locked rather than hidden: the point of a cap is seeing it hold.
   final double? _stakeCapUsd;
+
+  /// Whether that cap is the platform's rather than the player's own. The two
+  /// need different copy — one they can go and change, one they cannot.
+  final bool _isStakeCapPlatform;
 
   final VoidCallback? _onReviewLimits;
 
@@ -72,6 +77,7 @@ class BalanceAndStakeSection extends HookWidget {
           const SizedBox(height: 10),
           RgStakeCapNotice(
             capUsd: cap,
+            isPlatform: _isStakeCapPlatform,
             onUseCap: () => setAmount(cap.round()),
             onReviewLimits: _onReviewLimits ?? () {},
           ),
@@ -179,6 +185,7 @@ class BalanceAndStakeSection extends HookWidget {
                                 selected: amount == b,
                                 isLocked: cap != null && b > cap,
                                 capUsd: cap,
+                                isCapPlatform: _isStakeCapPlatform,
                                 onTap: () => setAmount(b),
                               ),
                             ),
@@ -247,6 +254,7 @@ class _StakePreset extends StatelessWidget {
     required this._onTap,
     this._isLocked = false,
     this._capUsd,
+    this._isCapPlatform = false,
   });
 
   final int _value;
@@ -255,13 +263,21 @@ class _StakePreset extends StatelessWidget {
   final bool _isLocked;
   final double? _capUsd;
 
+  /// Whether the cap is the platform's. "Above YOUR stake limit" is the wrong
+  /// sentence for a ceiling the player never set.
+  final bool _isCapPlatform;
+
   @override
   Widget build(BuildContext context) {
     if (_isLocked) {
       return Tooltip(
-        message: context.t.responsible.createGame.aboveCap(
-          cap: '\$${_capUsd!.round()}',
-        ),
+        message: _isCapPlatform
+            ? context.t.responsible.createGame.aboveCapPlatform(
+                cap: '\$${_capUsd!.round()}',
+              )
+            : context.t.responsible.createGame.aboveCap(
+                cap: '\$${_capUsd!.round()}',
+              ),
         child: Opacity(opacity: 0.45, child: _chip(context, isEnabled: false)),
       );
     }

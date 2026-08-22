@@ -1,0 +1,295 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/presentation/pages/appeal_page.dart';
+
+const _caseId = 1531;
+
+User _lockedUser({int? caseId = _caseId}) => User(
+  id: 7,
+  email: 'a@example.com',
+  nickname: 'winged004',
+  lock: AccountLock(
+    reason: 'Engine assistance confirmed by Tribunal',
+    lockedAt: DateTime(2026, 6, 12, 21, 40),
+    caseId: caseId,
+  ),
+);
+
+User _unlockedUser() =>
+    const User(id: 7, email: 'a@example.com', nickname: 'winged004');
+
+/// Nothing filed yet, and nothing in the way.
+AppealState _canAppeal() => AppealState(
+  originalCaseId: _caseId,
+  canAppeal: true,
+  minStatementChars: 40,
+  appealDeadline: DateTime(2026, 6, 26, 21, 40),
+);
+
+AppealState _blocked(AppealBlockReason reason) => AppealState(
+  originalCaseId: _caseId,
+  canAppeal: false,
+  blockedBy: reason,
+  minStatementChars: 40,
+);
+
+AppealState _inReview() => AppealState(
+  originalCaseId: _caseId,
+  // Filing flips this to false with ALREADY_APPEALED; the screen must read the
+  // filed appeal, not the refusal.
+  canAppeal: false,
+  blockedBy: AppealBlockReason.alreadyAppealed,
+  minStatementChars: 40,
+  appealCaseId: 1600,
+  appealStatus: TribunalCaseStatus.open,
+  appealFiledAt: DateTime(2026, 6, 13, 14, 2),
+  appealVotesIn: 3,
+  appealVotesNeeded: 5,
+  appealClosesAt: DateTime(2026, 6, 16, 14, 2),
+);
+
+AppealState _decided(Verdict outcome) => AppealState(
+  originalCaseId: _caseId,
+  canAppeal: false,
+  blockedBy: AppealBlockReason.alreadyAppealed,
+  minStatementChars: 40,
+  appealCaseId: 1600,
+  appealStatus: TribunalCaseStatus.resolved,
+  appealFiledAt: DateTime(2026, 6, 13, 14, 2),
+  appealOutcome: outcome,
+  overturnedAt: outcome == Verdict.notGuilty ? DateTime(2026, 6, 16, 9, 12) : null,
+);
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required User user,
+  AppealState? state,
+  Object? error,
+  AppealState? mine,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        currentUserProvider.overrideWith((ref) => Future.value(user)),
+        appealStateProvider(_caseId).overrideWith(
+          (ref) => error != null
+              ? Future<AppealState>.error(error)
+              : Future.value(state ?? _canAppeal()),
+        ),
+        // The fallback the page falls back to when no lock names a case — which
+        // is exactly the state a WON appeal leaves the player in.
+        myAppealProvider.overrideWith((ref) => Future.value(mine)),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const AppealPage(),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+}
+
+/// The kit renders a disabled [GoldButton] as a dimmed [Opacity] over a
+/// [GestureDetector] with no handler; `onPressed` itself is private.
+bool _isEnabled(WidgetTester tester, String label) {
+  final gesture = tester.widget<GestureDetector>(
+    find
+        .ancestor(of: find.text(label), matching: find.byType(GestureDetector))
+        .first,
+  );
+
+  return gesture.onTap != null;
+}
+
+Future<void> _writeStatement(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(TextField), text);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tickConfirm(WidgetTester tester) async {
+  await tester.tap(
+    find.textContaining('this is the one appeal this case gets'),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  const submit = 'Send to a fresh panel →';
+  const longEnough =
+      'The flagged games followed my prepared King’s Gambit lines exactly.';
+
+  group('the form', () {
+    testWidgets('is offered when the case can still be appealed', (
+      tester,
+    ) async {
+      await _pump(tester, user: _lockedUser());
+
+      expect(find.text('Your appeal — case #1531'), findsOneWidget);
+      expect(find.text(submit), findsOneWidget);
+    });
+
+    /// Both conditions, and the reason the button is waiting — never a disabled
+    /// control with nothing said about it.
+    testWidgets('stays disabled until the statement is long enough', (
+      tester,
+    ) async {
+      await _pump(tester, user: _lockedUser());
+
+      expect(_isEnabled(tester, submit), isFalse);
+      expect(find.text('Write at least a few sentences first.'), findsOneWidget);
+
+      await _writeStatement(tester, 'wasn’t me');
+
+      expect(_isEnabled(tester, submit), isFalse);
+    });
+
+    testWidgets('stays disabled until the checkbox is ticked', (tester) async {
+      await _pump(tester, user: _lockedUser());
+      await _writeStatement(tester, longEnough);
+
+      expect(_isEnabled(tester, submit), isFalse);
+      expect(find.text('Confirm the checkbox to send.'), findsOneWidget);
+    });
+
+    testWidgets('sends once both conditions are met', (tester) async {
+      await _pump(tester, user: _lockedUser());
+      await _writeStatement(tester, longEnough);
+      await _tickConfirm(tester);
+
+      expect(_isEnabled(tester, submit), isTrue);
+    });
+
+    /// The minimum is a backend knob. A form demanding a different number than
+    /// the server enforces refuses people for no stated reason.
+    testWidgets('counts against the minimum the server sent', (tester) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: _canAppeal().copyWith(minStatementChars: 120),
+      );
+
+      expect(find.textContaining('/ 120 characters minimum'), findsOneWidget);
+
+      await _writeStatement(tester, longEnough);
+
+      expect(_isEnabled(tester, submit), isFalse);
+    });
+
+    /// The mockup offers a dropzone for PGN, video and PDF. None of it has a
+    /// store, a size limit or a scanner behind it, so the affordance is dropped
+    /// and the copy says so instead of implying otherwise.
+    testWidgets('offers no attachments and says why', (tester) async {
+      await _pump(tester, user: _lockedUser());
+
+      expect(find.textContaining('Text only'), findsOneWidget);
+      expect(find.textContaining('Drop files'), findsNothing);
+    });
+  });
+
+  group('in review', () {
+    testWidgets('shows the timeline with blind vote counts', (tester) async {
+      await _pump(tester, user: _lockedUser(), state: _inReview());
+
+      expect(find.text('Your appeal is in review'), findsOneWidget);
+      expect(find.text('3 of 5 votes sealed'), findsOneWidget);
+      // Blind: the counts, never who voted which way.
+      expect(find.textContaining('NOT GUILTY'), findsNothing);
+    });
+
+    /// Filing flips `canAppeal` to false with ALREADY_APPEALED. Reading that as
+    /// a refusal would answer "where is my appeal?" with "you may not appeal".
+    testWidgets('a filed appeal outranks the refusal that filing caused', (
+      tester,
+    ) async {
+      await _pump(tester, user: _lockedUser(), state: _inReview());
+
+      expect(find.text('You can’t appeal this case'), findsNothing);
+      expect(find.text(submit), findsNothing);
+    });
+  });
+
+  group('the decision', () {
+    testWidgets('an upheld appeal says what was restored', (tester) async {
+      // No lock at all: winning removed it. The case id therefore cannot come
+      // from the lock, and the server's "your latest appeal" is what keeps the
+      // decision readable — which is the point of the whole route being
+      // reachable after the lock is lifted.
+      await _pump(
+        tester,
+        user: _unlockedUser(),
+        mine: _decided(Verdict.notGuilty),
+      );
+
+      expect(find.text('The panel agreed with you'), findsOneWidget);
+      expect(find.textContaining('unlocked'), findsWidgets);
+    });
+
+    testWidgets('a rejected appeal says the verdict stands and is final', (
+      tester,
+    ) async {
+      await _pump(tester, user: _lockedUser(), state: _decided(Verdict.guilty));
+
+      expect(find.text('Your appeal was not upheld'), findsOneWidget);
+      expect(find.textContaining('one appeal'), findsWidgets);
+    });
+  });
+
+  group('when there is nothing to appeal', () {
+    for (final (reason, fragment) in const [
+      (AppealBlockReason.notResolved, 'hasn’t decided yet'),
+      (AppealBlockReason.notGuiltyVerdict, 'cleared you'),
+      (AppealBlockReason.windowClosed, 'window on this case has closed'),
+      (AppealBlockReason.alreadyAppealed, 'already been appealed'),
+      (AppealBlockReason.isAnAppeal, 'IS an appeal'),
+      (AppealBlockReason.notTheAccused, 'isn’t yours'),
+    ]) {
+      testWidgets('$reason is explained rather than shown as a form', (
+        tester,
+      ) async {
+        await _pump(tester, user: _lockedUser(), state: _blocked(reason));
+
+        expect(find.text(submit), findsNothing);
+        expect(find.textContaining(fragment), findsOneWidget);
+      });
+    }
+
+    /// An unlocked visitor with no filed appeal has no case to point at. The
+    /// page says so rather than guessing at one.
+    testWidgets('no lock and no filed appeal degrades honestly', (
+      tester,
+    ) async {
+      await _pump(tester, user: _unlockedUser());
+
+      expect(find.text('There’s no case to appeal'), findsOneWidget);
+    });
+
+    testWidgets('a lock with no case id degrades honestly', (tester) async {
+      await _pump(tester, user: _lockedUser(caseId: null));
+
+      expect(find.text('There’s no case to appeal'), findsOneWidget);
+    });
+
+    /// The shell still renders: somebody whose appeal will not load must still
+    /// be told something.
+    testWidgets('a failed load still renders the page', (tester) async {
+      await _pump(tester, user: _lockedUser(), error: Exception('boom'));
+
+      expect(find.text('Couldn’t load your appeal.'), findsOneWidget);
+    });
+  });
+}

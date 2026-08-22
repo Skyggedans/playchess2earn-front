@@ -14,6 +14,14 @@ import 'tribunal_mapper.auto_mappr.dart';
   ),
   MapType<EligibilityModel, TribunalEligibility>(),
   MapType<TribunalModeratorStatusModel, TribunalModeratorStatus>(),
+  MapType<AppealStateModel, AppealState>(
+    fields: [
+      Field('appealDeadline', custom: TribunalMapper.appealDeadline),
+      Field('appealFiledAt', custom: TribunalMapper.appealFiledAt),
+      Field('appealClosesAt', custom: TribunalMapper.appealClosesAt),
+      Field('overturnedAt', custom: TribunalMapper.overturnedAt),
+    ],
+  ),
 ], converters: _tribunalConverters)
 class TribunalMapper extends $TribunalMapper {
   static DateTime closesAt(TribunalCaseModel model) =>
@@ -21,6 +29,24 @@ class TribunalMapper extends $TribunalMapper {
 
   static DateTime resolvedAt(TribunalResolvedCaseModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.resolvedAt);
+
+  /// Null survives as null throughout: every appeal timestamp is absent until
+  /// the step it belongs to has happened, and a missing one must not become
+  /// the epoch.
+  static DateTime? appealDeadline(AppealStateModel model) =>
+      _epochOrNull(model.appealDeadline);
+
+  static DateTime? appealFiledAt(AppealStateModel model) =>
+      _epochOrNull(model.appealFiledAt);
+
+  static DateTime? appealClosesAt(AppealStateModel model) =>
+      _epochOrNull(model.appealClosesAt);
+
+  static DateTime? overturnedAt(AppealStateModel model) =>
+      _epochOrNull(model.overturnedAt);
+
+  static DateTime? _epochOrNull(int? millis) =>
+      millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
 }
 
 const _tribunalConverters = [
@@ -29,6 +55,12 @@ const _tribunalConverters = [
   ),
   TypeConverter<TribunalResolvedCaseModelVerdict, Verdict>(decodeVerdict),
   TypeConverter<TribunalModelVoteChoice, VoteChoice>(decodeVoteChoice),
+  TypeConverter<TribunalCaseModelStatus, TribunalCaseStatus>(
+    decodeTribunalCaseStatus,
+  ),
+  TypeConverter<AppealBlockReasonModel, AppealBlockReason>(
+    decodeAppealBlockReason,
+  ),
 ];
 
 TribunalCaseType decodeTribunalCaseType(TribunalCaseModelType wire) =>
@@ -51,6 +83,23 @@ VoteChoice decodeVoteChoice(TribunalModelVoteChoice wire) => switch (wire) {
   .ABSTAIN => .abstain,
 };
 
+TribunalCaseStatus decodeTribunalCaseStatus(TribunalCaseModelStatus wire) =>
+    switch (wire) {
+      .OPEN => .open,
+      .RESOLVED => .resolved,
+      .ESCALATED => .escalated,
+    };
+
+AppealBlockReason decodeAppealBlockReason(AppealBlockReasonModel wire) =>
+    switch (wire) {
+      .NOT_THE_ACCUSED => .notTheAccused,
+      .NOT_RESOLVED => .notResolved,
+      .NOT_GUILTY_VERDICT => .notGuiltyVerdict,
+      .WINDOW_CLOSED => .windowClosed,
+      .ALREADY_APPEALED => .alreadyAppealed,
+      .IS_AN_APPEAL => .isAnAppeal,
+    };
+
 /// Encode a domain vote for the cast-vote request body.
 TribunalModelVoteChoice voteChoiceToModel(VoteChoice choice) =>
     switch (choice) {
@@ -72,3 +121,6 @@ TribunalModeratorStatus tribunalModeratorStatusModelToEntity(
   TribunalModeratorStatusModel source,
 ) => TribunalMapper()
     .convert<TribunalModeratorStatusModel, TribunalModeratorStatus>(source);
+
+AppealState appealStateModelToEntity(AppealStateModel source) =>
+    TribunalMapper().convert<AppealStateModel, AppealState>(source);

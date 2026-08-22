@@ -23,5 +23,19 @@ abstract class ProfileGame with _$ProfileGame {
     required double stake,
     required double money,
     required DateTime playedAt,
+
+    /// What a Tribunal put back after confirming the opponent cheated in this
+    /// game: the stake plus the service fee the platform took on it.
+    ///
+    /// Nullable rather than zero, because absent and "nothing was returned" are
+    /// different claims and only the first is true of an ordinary game.
+    double? fairPlayRefund,
+    int? fairPlayCaseId,
+
+    /// Rating points credited back, when there were any.
+    ///
+    /// "Credited back", never "corrected" — rd, volatility, games played and
+    /// every game since are untouched. The copy has to say the same.
+    int? fairPlayRatingRestored,
   }) = _ProfileGame;
 }

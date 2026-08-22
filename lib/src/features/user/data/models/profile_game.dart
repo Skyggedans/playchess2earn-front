@@ -24,6 +24,13 @@ abstract class ProfileGameModel with _$ProfileGameModel {
     required double stake,
     required double money,
     required int playedAt,
+
+    /// Set only when a Tribunal confirmed the opponent cheated in THIS game and
+    /// the stake plus the platform's fee were paid back. Null for essentially
+    /// every game ever played.
+    double? fairPlayRefund,
+    int? fairPlayCaseId,
+    int? fairPlayRatingRestored,
   }) = _ProfileGameModel;
 
   factory ProfileGameModel.fromJson(Map<String, dynamic> json) =>

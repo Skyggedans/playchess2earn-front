@@ -47,6 +47,7 @@ enum TournamentModelRequirementKey {
   RECORDING_CONSENT,
   BALANCE,
   ACCOUNT_NOT_LOCKED,
+  REPUTATION_BAND,
   UNKNOWN,
 }
 

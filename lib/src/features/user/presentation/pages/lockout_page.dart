@@ -4,10 +4,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/auth/integration/auth_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
@@ -15,6 +14,7 @@ import 'package:playchess2earn/src/features/user/presentation/dialogs/fair_play_
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/lockout_shell.dart';
 
 /// What a locked player sees instead of the app (the mockup's `FpbLockout`):
 /// why the account is locked, for how long, where their money stands, and the
@@ -33,9 +33,9 @@ class LockoutPage extends ConsumerWidget {
     // The gate only mounts this page when a lock stands; a null here means the
     // session settled to unlocked mid-frame, and the gate is about to swap us
     // out anyway.
-    if (lock == null) return const _LockoutShell(children: []);
+    if (lock == null) return const LockoutShell(children: []);
 
-    return _LockoutShell(
+    return LockoutShell(
       children: [
         _Hero(lock: lock),
         const SizedBox(height: 14),
@@ -45,60 +45,8 @@ class LockoutPage extends ConsumerWidget {
         ],
         const _MoneyCard(),
         const SizedBox(height: 14),
-        const _ActionsCard(),
+        _ActionsCard(caseId: lock.caseId),
       ],
-    );
-  }
-}
-
-/// The page frame (the mockup's `FpbShell`): brand bar with a Log out button
-/// over a 760px-wide single column. Modelled on the auth pages' scaffold — not
-/// imported from it, since that one hardcodes the auth rail and legal note.
-class _LockoutShell extends ConsumerWidget {
-  const _LockoutShell({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      backgroundColor: Palette.navy1,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 60),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    Row(
-                      children: [
-                        const MainLogo(),
-                        const Spacer(),
-                        GhostButton(
-                          onPressed: () => signOutCurrentUserFromWidget(ref),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 9,
-                          ),
-                          child: Text(
-                            context.t.user.lockout.logOut,
-                            style: AppText.captionStrong,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 26),
-                    ...children,
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -417,17 +365,23 @@ class _ConfirmedBadge extends StatelessWidget {
 /// The lock's money policy, in plain words (the mockup's `FpbMoneyCard`), minus
 /// every number.
 ///
-/// Static copy, because there is NO wallet: `MoneyService` on the backend is a
-/// stub whose balance check returns a hardcoded true and whose reserve bodies
-/// are empty. Every figure in the mockup (total 86.50 · available 69.50 · frozen
-/// 17.00) is a fixture, and rendering invented numbers about a player's real
-/// money on the one screen whose job is telling them where their money is would
-/// be a worse lie than any missing feature. So this states the RULE for each
-/// bucket and shows NO amounts: no header total, no per-row figure, no withdraw
-/// button.
+/// **No amounts, and the buckets are rules rather than balances.** The mockup
+/// splits the balance into deposits, clean winnings and frozen winnings, and
+/// only the first two of those are things the ledger can actually tell apart:
+/// `UserBalance` has `available` and `pending`, and "which of your dollars came
+/// from the games in the case" is not a question it can answer.
 ///
-/// TODO(wallet): render real per-bucket balances once a money module exists.
-/// The copy keys already exist and do not change.
+/// The frozen bucket is worse than unanswerable — it does not exist. Nothing is
+/// held back while a case is appealable: a convicted player can spend or
+/// withdraw those winnings, and if the verdict stands the platform recovers what
+/// it can from the balance and covers the rest itself (see `FairPlayRefundService`).
+/// So the copy says that plainly instead of promising a freeze the system does
+/// not perform.
+///
+/// TODO(wallet): show the real available balance here. `MoneyService` is a full
+/// ledger now, so the total and the withdrawable figure are both available — it
+/// is the per-bucket split that is not, and inventing one on the screen whose
+/// job is telling somebody where their money is would be the wrong trade.
 class _MoneyCard extends StatelessWidget {
   const _MoneyCard();
 
@@ -517,7 +471,10 @@ class _MoneyRow extends StatelessWidget {
 /// promise it carried ("a lock never traps what's yours") already lives in the
 /// money card's copy.
 class _ActionsCard extends StatelessWidget {
-  const _ActionsCard();
+  const _ActionsCard({required this.caseId});
+
+  /// The case the lock points at, or null for a lock with no case on it.
+  final int? caseId;
 
   @override
   Widget build(BuildContext context) {
@@ -531,14 +488,7 @@ class _ActionsCard extends StatelessWidget {
           _ActionRow(
             title: t.appealTitle,
             body: t.appealBody,
-            // TODO(appeal): wire to the appeal flow (the mockup's FpbAppeal ->
-            // FpbStatus -> decision screens) — a separate task. Deliberately
-            // disabled rather than routed to the Tribunal tab: the lockout
-            // replaces every page, so that link would be a dead end.
-            action: GoldButton(
-              onPressed: null,
-              child: Text(t.appealCta, style: AppText.actionStrong),
-            ),
+            action: _AppealAction(caseId: caseId),
           ),
           _ActionRow(
             title: t.rulesTitle,
@@ -553,6 +503,40 @@ class _ActionsCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The appeal call to action, which changes wording once an appeal exists: the
+/// same page then reads as a status screen rather than a form, so promising "an
+/// appeal" a second time would be a lie.
+///
+/// A lock with no case id has nothing to appeal — the button leads to the
+/// appeal screen anyway, which says so honestly rather than dead-ending here.
+/// Never disabled: a locked player must always have somewhere to go.
+class _AppealAction extends ConsumerWidget {
+  const _AppealAction({required this.caseId});
+
+  final int? caseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout.actions;
+    final id = caseId;
+
+    // `.value` rather than `.when`: while the appeal state resolves (or if it
+    // fails) the button still works and still reads "Submit an appeal" — the
+    // screen it opens is the authority on which of the two it really is.
+    final hasAppeal =
+        id != null &&
+        (ref.watch(appealStateProvider(id)).value?.hasAppeal ?? false);
+
+    return GoldButton(
+      onPressed: () => const AppealRoute().go(context),
+      child: Text(
+        hasAppeal ? t.appealStatusCta : t.appealCta,
+        style: AppText.actionStrong,
       ),
     );
   }

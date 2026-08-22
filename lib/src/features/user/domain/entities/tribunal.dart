@@ -17,6 +17,20 @@ enum Verdict { guilty, notGuilty }
 /// A reviewer's sealed vote.
 enum VoteChoice { guilty, notGuilty, abstain }
 
+/// Where a case stands.
+enum TribunalCaseStatus { open, resolved, escalated }
+
+/// Why the appeal window is shut. Present only when the appeal is refused, and
+/// each value is a different sentence to the player — never a generic "no".
+enum AppealBlockReason {
+  notTheAccused,
+  notResolved,
+  notGuiltyVerdict,
+  windowClosed,
+  alreadyAppealed,
+  isAnAppeal,
+}
+
 /// An open case: accused masked, blind (only sealed-vote counts), with
 /// per-viewer review flags.
 @Freezed(fromJson: false, toJson: false)
@@ -71,6 +85,55 @@ abstract class TribunalResolvedCase with _$TribunalResolvedCase {
     required int total,
     required List<TribunalPanelist> panel,
   }) = _TribunalResolvedCase;
+}
+
+/// The appeal window on one case, and — once filed — where the appeal stands.
+///
+/// A single entity rather than three, because the backend keeps exactly one
+/// appeal per case: the same payload answers "can I appeal?", "is my appeal
+/// being read?" and "what did they decide?". Which of those it is falls out of
+/// [canAppeal] and [appealStatus] rather than out of a separate fetch.
+@Freezed(fromJson: false, toJson: false)
+abstract class AppealState with _$AppealState {
+  const factory AppealState({
+    required int originalCaseId,
+    required bool canAppeal,
+    AppealBlockReason? blockedBy,
+    DateTime? appealDeadline,
+
+    /// The shortest statement the server will accept. Rendered, never
+    /// hardcoded: it is a backend knob, and a form that demands a different
+    /// number than the server enforces rejects people for no stated reason.
+    required int minStatementChars,
+    int? appealCaseId,
+    TribunalCaseStatus? appealStatus,
+    DateTime? appealFiledAt,
+
+    /// Blind, like the original panel: counts only, never who voted which way,
+    /// until every vote is in.
+    int? appealVotesIn,
+    int? appealVotesNeeded,
+    DateTime? appealClosesAt,
+
+    /// The fresh panel's decision. `notGuilty` means overturned; `guilty` means
+    /// the original verdict stands.
+    Verdict? appealOutcome,
+    DateTime? overturnedAt,
+  }) = _AppealState;
+
+  const AppealState._();
+
+  /// Whether an appeal has been filed at all.
+  bool get hasAppeal => appealCaseId != null;
+
+  /// A fresh panel is reading it right now.
+  bool get isInReview => appealStatus == .open;
+
+  /// The fresh panel has finished — [appealOutcome] says which way.
+  bool get isDecided => appealStatus == .resolved;
+
+  /// The appeal was upheld: the original verdict is overturned.
+  bool get isUpheld => appealOutcome == .notGuilty;
 }
 
 /// The current user's have/need standing against the moderator requirements.

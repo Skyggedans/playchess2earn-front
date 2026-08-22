@@ -11,6 +11,8 @@ enum NotificationType {
   followed,
   tribunalVerdict,
   tribunalCaseOpened,
+  tribunalAppealDecided,
+  fairPlayRefundPaid,
   tournamentGameReady,
   tournamentPrizeWon,
   autoWithdrawalFiled,

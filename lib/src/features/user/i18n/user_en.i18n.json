@@ -111,7 +111,15 @@
       "footnoteRatedLead": "Rated",
       "footnoteRatedRest": " games move rating and money. ",
       "footnoteTournamentLead": "Tournament",
-      "footnoteTournamentRest": " games link to their event — prizes are paid from the tournament pool, so the per-game money column shows the entry round only."
+      "footnoteTournamentRest": " games link to their event — prizes are paid from the tournament pool, so the per-game money column shows the entry round only.",
+      "fairPlay": {
+        "badge": "Fair play — resolved in your favour",
+        "caseRef": "case #{id}",
+        "lead": "A Tribunal panel confirmed your opponent had help in this game. It is already put right — nothing is needed from you.",
+        "money": "${amount} is back on your balance — your stake plus the service fee.",
+        "rating": "The {points} rating points that loss cost you have been credited back.",
+        "archive": "The full verdict — every reviewer's vote and reason — is public in the Tribunal archive."
+      }
     },
     "result": {
       "draw": "Draw",
@@ -126,7 +134,7 @@
       "cantLoad": "Couldn't load reputation",
       "reportPlayer": "Report player",
       "reportedSnack": "Report submitted — our team will review it.",
-      "description": "Reputation is a public 0–100 trust score. It starts at 80, grows with clean play and drops when violations are confirmed — small ones automatically, serious ones only after a public Tribunal review. The score decides fees, withdrawal speed and access to stakes, so opponents always know who they're playing for money.",
+      "description": "Reputation is a public 0–100 trust score. It starts at 80, grows with clean play and drops when violations are confirmed — small ones automatically, serious ones only after a public Tribunal review. The score decides how much you can stake and how fast payouts clear, so opponents always know who they're playing for money.",
       "currentBandLabel": "Current band:",
       "historyTitleOwn": "Your reputation history",
       "historyTitlePublic": "Public reputation record",
@@ -147,17 +155,21 @@
       "bandWarning": "Warning",
       "bandRestricted": "Restricted",
       "bandSuspended": "Suspended",
-      "perksExcellent": "Priority matchmaking · −20% service fee · instant withdrawals · tribunal eligibility",
+      "perksExcellent": "Full access to every stake and tournament · eligible to sit on Tribunal panels",
       "perksGood": "Standard access to all stakes and tournaments",
-      "perksWarning": "Stake capped at $10 · withdrawals held 48 h · warning shown to opponents",
-      "perksRestricted": "No tournaments · escrow-only payouts · profile flagged · re-verification required",
+      "perksWarning": "Stake capped at $10 · payouts held 48 hours · score shown to opponents",
+      "perksRestricted": "No tournaments · payouts reviewed before release · e-mail re-confirmation before staking · score shown to opponents",
       "perksSuspended": "Lowest trust tier · a confirmed serious case at this level locks the account · appeal via Tribunal",
       "dueTitle": "Due process",
       "due1": "Automated flags and player reports open a case — nothing is a hidden penalty.",
       "due2": "Serious penalties require a 4-of-5 verdict from a randomized Tribunal panel.",
       "due3": "Every verdict is published with each reviewer's vote and written reasoning.",
-      "due4": "You can appeal once; a fresh panel re-reviews with your statement attached.",
-      "openTribunal": "Open the Tribunal →"
+      "due4": "You can appeal once; a fresh panel re-reviews the case with your written statement.",
+      "openTribunal": "Open the Tribunal →",
+      "bannerWarningTitle": "Your account is limited",
+      "bannerRestrictedTitle": "Your account is restricted",
+      "bannerBody": "Your reputation is {score}. Until it recovers:",
+      "bannerHow": "Play clean rated games. The score recovers on its own; nothing here is permanent."
     },
     "trophies": {
       "cantLoad": "Couldn't load trophies",
@@ -482,24 +494,108 @@
     "money": {
       "title": "Where your money is",
       "free": "Withdraw any time",
-      "frozen": "Frozen",
+      "frozen": "At stake",
       "depositsLabel": "Your deposits",
       "depositsNote": "Money you put in is always yours. Withdraw it any time — lock or no lock.",
       "cleanLabel": "Winnings from games outside the case",
       "cleanNote": "Games that were never in question. These winnings stay yours.",
       "flaggedLabel": "Winnings from the games in the case",
-      "flaggedNote": "On hold while the case can still be appealed. If the verdict is overturned this unfreezes; if it stands, it goes back to your opponents.",
-      "closingNote": "Frozen money is never the platform’s to keep: it either returns to you (successful appeal) or goes to the opponents of the games in the case (verdict stands)."
+      "flaggedNote": "Yours to spend or withdraw right now — nothing is frozen. But if the verdict stands, this much is recovered from your balance and paid to the opponents you took it from.",
+      "closingNote": "Either way it is never the platform's to keep: win your appeal and it stays yours, lose it and it goes to the players in those games."
     },
     "actions": {
       "title": "What you can do now",
       "appealTitle": "Appeal the verdict",
-      "appealBody": "A fresh panel — nobody from the original one — re-checks the evidence with your statement and files attached. One appeal per case.",
+      "appealBody": "A fresh panel — nobody from the original one — re-checks the evidence with your written statement. One appeal per case.",
       "appealCta": "Submit an appeal →",
-      "appealSoon": "Appeals are coming soon.",
+      "appealStatusCta": "Appeal status →",
       "rulesTitle": "Read the fair-play rules",
       "rulesBody": "How reputation works, what a Tribunal case is, and how panels vote.",
       "rulesCta": "Open the rules →"
+    },
+    "appeal": {
+      "loadError": "Couldn’t load your appeal.",
+      "filedAt": "Filed {date}",
+      "panel": {
+        "title": "How the fresh panel voted",
+        "cantLoad": "The fresh panel’s votes aren’t readable here yet. Like every verdict, they are published in full — reviewer names, votes and written reasoning — in the Tribunal archive."
+      },
+      "noCaseTitle": "There’s no case to appeal",
+      "noCaseBody": "Your account isn’t under a Tribunal case right now, so there is nothing here to appeal. If a lock was just lifted, that is why.",
+      "form": {
+        "title": "Your appeal — case #{id}",
+        "statementLabel": "Your statement",
+        "statementHint": "Tell the new panel what actually happened, in your own words. The strongest appeals are concrete: openings you had prepared, similar games you have played before, where and how you were playing those evenings.",
+        "placeholder": "e.g. The flagged games followed my King’s Gambit preparation move for move — the same lines I have played on this account for months…",
+        "counter": "{count} / {min} characters minimum",
+        "textOnlyNote": "Text only — an appeal carries no attachments, so put everything that matters into the statement itself.",
+        "deadline": "The appeal window closes {date}.",
+        "confirm": "Everything in my statement is true, and I understand this is the one appeal this case gets.",
+        "submit": "Send to a fresh panel →",
+        "sending": "Sending…",
+        "needLonger": "Write at least a few sentences first.",
+        "needConfirm": "Confirm the checkbox to send.",
+        "noReviewers": "Not enough independent reviewers are free right now. Nothing was filed and your one appeal is untouched — try again in a little while.",
+        "failed": "Couldn’t send your appeal. Nothing was filed; try again."
+      },
+      "who": {
+        "title": "Who reviews your appeal",
+        "r1": "Five fresh reviewers — nobody from the original panel, drawn at random.",
+        "r2": "They see the original evidence plus your statement.",
+        "r3": "It takes 4 of 5 votes to overturn the verdict.",
+        "r4": "Answer within 72 hours. One appeal per case — make it count."
+      },
+      "wait": {
+        "title": "While you wait",
+        "w1": "Your deposits and winnings from games outside the case stay withdrawable the whole time.",
+        "w2": "You’ll get the decision by e-mail and on this page.",
+        "w3": "Whatever the outcome, every vote and written reason is published."
+      },
+      "review": {
+        "title": "Your appeal is in review",
+        "sub": "A fresh panel is re-checking case #{id} with your statement in hand. The decision arrives within 72 hours of filing — most cases close sooner.",
+        "whereTitle": "Where it stands",
+        "step1Title": "Appeal received",
+        "step1When": "{date}",
+        "step1WhenUnknown": "filed",
+        "step1Body": "Your statement is attached to case #{id}. The original panel’s votes are sealed away from the new reviewers, so they start from scratch.",
+        "step2Title": "Fresh panel is reviewing",
+        "step2When": "{count} of {needed} votes sealed",
+        "step2WhenUnknown": "votes are being sealed",
+        "step2Body": "Reviewers who had nothing to do with the original verdict vote blind — nobody sees the others’ votes until every one is in.",
+        "step3Title": "Decision",
+        "step3When": "expected by {date}",
+        "step3WhenUnknown": "expected within 72 hours of filing",
+        "step3Body": "It takes 4 of 5 to overturn. Whatever the outcome, every vote and the reasoning behind it is published — you’ll see exactly why.",
+        "sentTitle": "What you sent",
+        "sentUnavailable": "Your statement is with the panel. It isn’t mirrored back to this page after a reload — the copy the reviewers read is the one you sent."
+      },
+      "upheld": {
+        "title": "The panel agreed with you",
+        "sub": "A fresh panel found the original verdict was wrong. This is exactly the mistake the appeal exists to catch, and the public record now says so.",
+        "restoredTitle": "What was restored",
+        "r1": "Your account is unlocked — you can play right now.",
+        "r2": "Your reputation is restored, as if the verdict had never happened.",
+        "r3": "Case #{id} is marked “Overturned on appeal” in the public Tribunal archive.",
+        "overturnedAt": "Overturned {date}"
+      },
+      "rejected": {
+        "title": "Your appeal was not upheld",
+        "sub": "A fresh panel re-checked the case with your statement in hand and voted to keep the verdict.",
+        "meansTitle": "What this means",
+        "m1": "The verdict stands, and so does the lock — a successful appeal was the one thing that could have lifted it early.",
+        "m2": "This was the case’s one appeal, so the decision is final.",
+        "m3": "Both panels’ full reasoning stays public in the Tribunal archive, and your game history stays viewable."
+      },
+      "blocked": {
+        "title": "You can’t appeal this case",
+        "notTheAccused": "This case isn’t yours. Only the player a case is about can appeal it.",
+        "notResolved": "The panel hasn’t decided yet. An appeal is only possible once a verdict is in — you’ll be told the moment that happens.",
+        "notGuiltyVerdict": "The panel cleared you. There is nothing to appeal: the case was decided in your favour.",
+        "windowClosed": "The appeal window on this case has closed. Appeals run for a fixed period after the verdict so the fresh panel reviews while the games are still recent.",
+        "alreadyAppealed": "This case has already been appealed. Each case gets exactly one — that is what makes seating a fresh panel worth doing.",
+        "isAnAppeal": "This case IS an appeal. An appeal is decided by a fresh panel once, and that decision is final."
+      }
     }
   }
 }

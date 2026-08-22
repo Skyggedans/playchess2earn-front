@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/profile_de
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/fair_play_refund_card.dart';
 
 const int _pageSize = 8;
 
@@ -188,13 +189,22 @@ class _GamesView extends HookWidget {
                   ),
                 )
               else
-                ...slice.indexed.map(
-                  (e) => _GameRow(
-                    game: e.$2,
-                    me: user.name,
-                    myRating: user.rating,
-                    isStriped: e.$1.isOdd,
-                  ),
+                // The fair-play card sits UNDER the game it is about, not in a
+                // separate list: the row and the correction to it are one
+                // story, and splitting them makes the reader match ids by eye.
+                ...slice.indexed.expand(
+                  (e) => [
+                    _GameRow(
+                      game: e.$2,
+                      me: user.name,
+                      myRating: user.rating,
+                      isStriped: e.$1.isOdd,
+                    ),
+                    ?switch (e.$2.fairPlay) {
+                      final refund? => FairPlayRefundCard(refund: refund),
+                      _ => null,
+                    },
+                  ],
                 ),
               _Pager(
                 current: current,

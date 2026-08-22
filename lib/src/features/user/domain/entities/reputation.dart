@@ -33,6 +33,13 @@ enum ReputationBand {
   /// [Reputation.band] instead of re-deriving it.
   static ReputationBand of(int score) =>
       values.firstWhere((band) => score >= band.min);
+
+  /// True when this band is [other] or worse.
+  ///
+  /// Bands are declared best-first, so this is an index comparison — spelled out
+  /// here rather than at each call site, because `index >=` reads as the
+  /// opposite of what it means. Mirrors the backend's `ReputationBand.isAtOrBelow`.
+  bool isAtOrBelow(ReputationBand other) => index >= other.index;
 }
 
 /// A user's current reputation standing: the 0–100 [score], the [band] the

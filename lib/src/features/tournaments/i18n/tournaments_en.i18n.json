@@ -148,7 +148,9 @@
       "balance": "Balance covers the entry fee",
       "balanceFix": "Top up to enter",
       "accountNotLocked": "Account in good standing",
+      "reputationBand": "Reputation above the restricted band",
       "accountNotLockedFix": "Your account is locked",
+      "reputationBandFix": "Your reputation is in the restricted band. It recovers on its own with clean rated games — tournaments open again with it.",
       "unknown": "An entry condition this app does not know"
     }
   },

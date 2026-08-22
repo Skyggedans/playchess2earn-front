@@ -108,6 +108,14 @@ abstract class ResponsibleState with _$ResponsibleState {
     /// so the limit cannot fire. The screen says so rather than promising an
     /// enforcement that is not happening.
     @Default(false) bool isLossLimitAdvisory,
+
+    /// A per-game ceiling the platform imposes because of the account's
+    /// reputation band, or null when none applies.
+    ///
+    /// Kept apart from [limits] on purpose: those are the player's own and the
+    /// responsible-play screen lets them be edited, and a cap they cannot move
+    /// must not appear among them.
+    double? platformStakeCapUsd,
   }) = _ResponsibleState;
 
   const ResponsibleState._();
@@ -115,8 +123,35 @@ abstract class ResponsibleState with _$ResponsibleState {
   ResponsibleLimit? limitFor(ResponsibleLimitField field) =>
       limits.where((limit) => limit.field == field).firstOrNull;
 
-  /// The per-game stake cap, or null when there is none.
-  double? get stakeCapUsd => limitFor(.stakePerGame)?.capUsd;
+  /// The per-game stake cap actually in force — the lower of the player's own
+  /// and the one their reputation band imposes, or null when neither applies.
+  ///
+  /// One number, because the staking form has one field to constrain and the
+  /// player has one ceiling. Which of the two is binding is [isStakeCapPlatform]'s
+  /// question, and only the copy needs to care.
+  double? get stakeCapUsd {
+    final own = limitFor(.stakePerGame)?.capUsd;
+    final platform = platformStakeCapUsd;
+
+    if (own == null) return platform;
+    if (platform == null) return own;
+
+    return own < platform ? own : platform;
+  }
+
+  /// Whether the binding cap is the platform's rather than the player's own.
+  ///
+  /// The two need different copy: "the limit you set" is something they can go
+  /// and change, and "your reputation caps this" is not.
+  bool get isStakeCapPlatform {
+    final platform = platformStakeCapUsd;
+
+    if (platform == null) return false;
+
+    final own = limitFor(.stakePerGame)?.capUsd;
+
+    return own == null || platform <= own;
+  }
 
   /// The loss limit that has actually been reached, if any.
   ///

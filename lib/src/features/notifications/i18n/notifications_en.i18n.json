@@ -43,6 +43,12 @@
     "tournamentStarting": "Tournament starting",
     "tribunalVerdict": "Tribunal verdict",
     "tribunalCaseOpened": "New Tribunal case to review",
+    "tribunalAppealDecided": "Your appeal has been decided",
+    "fairPlayRefundPaid": "Fair play — your stake is back",
     "unknown": "New notification"
+  },
+  "fairPlayToast": {
+    "title": "Fair play — your stake is back",
+    "cta": "See the game →"
   }
 }

@@ -52,6 +52,22 @@ extension NotificationTypeVisuals on NotificationType {
       background: Palette.yellowFill16,
       color: Palette.yellow,
     ),
+    // Gold, not the Tribunal blue below: a decision on YOUR appeal is the one
+    // Tribunal event that is about the reader rather than about the queue, and
+    // it is the last word on whether their account comes back.
+    .tribunalAppealDecided => (
+      icon: Icons.gavel_rounded,
+      background: Palette.yellowFill16,
+      color: Palette.yellow,
+    ),
+
+    // Green and money-shaped, not gavel-shaped: for the person receiving it
+    // this is a refund landing, and the case behind it was somebody else's.
+    .fairPlayRefundPaid => (
+      icon: Icons.savings_outlined,
+      background: Palette.greenFill16,
+      color: Palette.green,
+    ),
 
     // Red — something went against you, or was refused.
     .gameStakeLost => (

@@ -110,6 +110,11 @@ abstract class ResponsibleStatusModel with _$ResponsibleStatusModel {
     @Default(<int>[]) List<int> selfExclusionMonths,
     ResponsibleBreakModel? activeBreak,
     @Default(false) bool lossLimitsAdvisory,
+
+    /// A per-game ceiling the PLATFORM imposes because of the account's
+    /// reputation band, or null when none applies. Beside the limits rather
+    /// than among them: the player cannot move this one.
+    double? platformStakeCapUsd,
   }) = _ResponsibleStatusModel;
 
   factory ResponsibleStatusModel.fromJson(Map<String, dynamic> json) =>

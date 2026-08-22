@@ -129,6 +129,7 @@ class _RequirementRow extends StatelessWidget {
       .recordingConsent => t.recordingConsent,
       .balance => t.balance,
       .accountNotLocked => t.accountNotLocked,
+      .reputationBand => t.reputationBand,
       .unknown => t.unknown,
     };
   }
@@ -147,6 +148,7 @@ class _RequirementRow extends StatelessWidget {
       .recordingConsent => t.recordingConsentFix,
       .balance => t.balanceFix,
       .accountNotLocked => t.accountNotLockedFix,
+      .reputationBand => t.reputationBandFix,
       .clubMember || .unknown => null,
     };
   }

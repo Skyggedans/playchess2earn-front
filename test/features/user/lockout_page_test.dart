@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -72,6 +73,54 @@ Future<void> _pump(
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
           home: const LockoutPage(),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+}
+
+/// As [_pump], but behind a real router: the appeal CTA navigates, and a plain
+/// [MaterialApp] has no [GoRouter] for it to navigate with.
+Future<void> _pumpRouted(
+  WidgetTester tester, {
+  required User user,
+  bool hasAppeal = false,
+}) async {
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const LockoutPage()),
+      GoRoute(path: '/appeal', builder: (_, _) => const Text('appeal screen')),
+    ],
+  );
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        currentUserProvider.overrideWith((ref) => Future.value(user)),
+        archivedCaseProvider(_caseId).overrideWith(
+          (ref) => Future.value(_resolved()),
+        ),
+        appealStateProvider(_caseId).overrideWith(
+          (ref) => Future.value(
+            AppealState(
+              originalCaseId: _caseId,
+              canAppeal: !hasAppeal,
+              minStatementChars: 40,
+              appealCaseId: hasAppeal ? 1600 : null,
+              appealStatus: hasAppeal ? TribunalCaseStatus.open : null,
+            ),
+          ),
+        ),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          routerConfig: router,
         ),
       ),
     ),
@@ -171,10 +220,26 @@ void main() {
     await _pump(tester, user: _lockedUser());
 
     expect(find.text('Where your money is'), findsOneWidget);
-    expect(find.text('FROZEN'), findsOneWidget);
+    expect(find.text('AT STAKE'), findsOneWidget);
     expect(find.text('WITHDRAW ANY TIME'), findsNWidgets(2));
     expect(find.byType(CoinAmount), findsNothing);
     expect(find.textContaining(RegExp(r'\d+\.\d\d')), findsNothing);
+  });
+
+  /// The card used to say the disputed winnings were "Frozen" and "on hold".
+  /// Nothing is frozen: `UserBalance` has available and pending, and a convicted
+  /// player can spend those winnings while the case is appealable — the platform
+  /// recovers what it can afterwards and covers the rest. Pinned, because a
+  /// promise of a freeze on the one screen about somebody's money is the worst
+  /// place to be wrong.
+  testWidgets('the money card claims no freeze it does not perform', (
+    tester,
+  ) async {
+    await _pump(tester, user: _lockedUser());
+
+    expect(find.textContaining('nothing is frozen'), findsOneWidget);
+    expect(find.text('FROZEN'), findsNothing);
+    expect(find.textContaining('unfreezes'), findsNothing);
   });
 
   // penaltySummary lies ("7-day chat mute" -- no mute exists; "winnings
@@ -189,25 +254,43 @@ void main() {
     );
   });
 
-  // The appeal flow is a separate task, so the CTA is visibly disabled rather
-  // than routed anywhere: under the takeover every destination is unreachable.
-  testWidgets('the appeal button is present but inert', (tester) async {
-    await _pump(tester, user: _lockedUser());
+  // The CTA used to be deliberately inert, because the appeal flow did not
+  // exist and every destination under the takeover was unreachable. It exists
+  // now, and `/appeal` is full-bleed precisely so the gate lets it through.
+  testWidgets('the appeal button opens the appeal flow', (tester) async {
+    await _pumpRouted(tester, user: _lockedUser());
 
-    expect(find.text('Submit an appeal →'), findsOneWidget);
+    final cta = find.text('Submit an appeal →');
 
-    // GoldButton's onPressed is a private field; the disabled state shows up as
-    // the kit's dimmed opacity and a null tap handler.
-    final opacity = tester.widget<Opacity>(
-      find
-          .ancestor(
-            of: find.text('Submit an appeal →'),
-            matching: find.byType(Opacity),
-          )
-          .first,
-    );
+    expect(cta, findsOneWidget);
 
-    expect(opacity.opacity, 0.45);
+    // The actions card sits at the bottom of a long scroll, like the rules
+    // button below.
+    await tester.ensureVisible(cta);
+    await tester.pumpAndSettle();
+    await tester.tap(cta);
+    await tester.pumpAndSettle();
+
+    expect(find.text('appeal screen'), findsOneWidget);
+  });
+
+  /// The same page reads as a status screen once an appeal exists, so offering
+  /// "an appeal" a second time would be a lie.
+  testWidgets('the CTA becomes a status link once an appeal is filed', (
+    tester,
+  ) async {
+    await _pumpRouted(tester, user: _lockedUser(), hasAppeal: true);
+
+    expect(find.text('Appeal status →'), findsOneWidget);
+    expect(find.text('Submit an appeal →'), findsNothing);
+  });
+
+  /// A locked player must always have somewhere to go. The appeal screen is the
+  /// honest place to say "there is no case here", not this button.
+  testWidgets('a lock with no case still offers the appeal route', (
+    tester,
+  ) async {
+    await _pumpRouted(tester, user: _lockedUser(caseId: null));
 
     final gesture = tester.widget<GestureDetector>(
       find
@@ -218,7 +301,7 @@ void main() {
           .first,
     );
 
-    expect(gesture.onTap, isNull);
+    expect(gesture.onTap, isNotNull);
   });
 
   testWidgets('the rules button opens the fair-play dialog', (tester) async {

@@ -16,6 +16,7 @@ import 'package:playchess2earn/src/features/shell/presentation/widgets/main_icon
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_logo.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
+import 'package:playchess2earn/src/features/notifications/presentation/widgets/fair_play_refund_toast.dart';
 
 class MainScaffold extends ConsumerWidget {
   const MainScaffold({super.key, required this.child});
@@ -97,7 +98,14 @@ class MainScaffold extends ConsumerWidget {
             ],
           ),
         ),
-        child: child,
+        // The refund toast floats over whatever the player is doing, because
+        // that is the only surface that reaches somebody who is simply playing
+        // — the bell waits to be opened and the history card has to be gone
+        // looking for. It renders nothing at all when there is no unread
+        // refund, which is almost always.
+        child: Stack(
+          children: [child, const FairPlayRefundToast()],
+        ),
       ),
     );
   }

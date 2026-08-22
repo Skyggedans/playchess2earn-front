@@ -20,6 +20,20 @@ enum TribunalResolvedCaseModelVerdict { GUILTY, NOT_GUILTY }
 /// A reviewer's sealed vote — mirrors the backend `VoteChoice`.
 enum TribunalModelVoteChoice { GUILTY, NOT_GUILTY, ABSTAIN }
 
+/// Where a case stands — mirrors the backend `CaseStatus`.
+enum TribunalCaseModelStatus { OPEN, RESOLVED, ESCALATED }
+
+/// Why the appeal window is shut — mirrors the backend `AppealBlockReason`.
+/// Only ever present when `canAppeal` is false.
+enum AppealBlockReasonModel {
+  NOT_THE_ACCUSED,
+  NOT_RESOLVED,
+  NOT_GUILTY_VERDICT,
+  WINDOW_CLOSED,
+  ALREADY_APPEALED,
+  IS_AN_APPEAL,
+}
+
 /// Wire model for an open case — mirrors the backend `TribunalCaseDto`.
 /// `closesAt` is epoch ms; the accused is masked; only sealed-vote counts.
 @Freezed(copyWith: false, equal: false)
@@ -108,6 +122,45 @@ abstract class TribunalModeratorStatusModel
 
   factory TribunalModeratorStatusModel.fromJson(Map<String, dynamic> json) =>
       _$TribunalModeratorStatusModelFromJson(json);
+}
+
+/// Wire model for the appeal window on one case — mirrors `AppealStateDto`.
+///
+/// One payload drives all three appeal states, because there is exactly one
+/// appeal object per case: `canAppeal` opens the form, an `appealStatus` of
+/// `OPEN` means a fresh panel is voting, and `RESOLVED` carries the outcome.
+/// Every timestamp is epoch ms.
+@Freezed(copyWith: false, equal: false)
+abstract class AppealStateModel with _$AppealStateModel {
+  const factory AppealStateModel({
+    required int originalCaseId,
+    required bool canAppeal,
+    AppealBlockReasonModel? blockedBy,
+    int? appealDeadline,
+    required int minStatementChars,
+    int? appealCaseId,
+    TribunalCaseModelStatus? appealStatus,
+    int? appealFiledAt,
+    int? appealVotesIn,
+    int? appealVotesNeeded,
+    int? appealClosesAt,
+    TribunalResolvedCaseModelVerdict? appealOutcome,
+    int? overturnedAt,
+  }) = _AppealStateModel;
+
+  factory AppealStateModel.fromJson(Map<String, dynamic> json) =>
+      _$AppealStateModelFromJson(json);
+}
+
+/// POST body for filing an appeal — mirrors the backend `AppealRequest`.
+/// Text only: the appeal carries no attachments.
+@Freezed(copyWith: false, equal: false)
+abstract class AppealRequestModel with _$AppealRequestModel {
+  const factory AppealRequestModel({required String statement}) =
+      _AppealRequestModel;
+
+  factory AppealRequestModel.fromJson(Map<String, dynamic> json) =>
+      _$AppealRequestModelFromJson(json);
 }
 
 /// POST body for sealing a vote — mirrors the backend `CastVoteRequest`.

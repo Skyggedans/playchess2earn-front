@@ -6,11 +6,14 @@ import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_repository.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/become_moderator_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/cast_vote_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/get_appeal_state_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_archived_case_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_moderator_status_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/get_my_appeal_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_open_case_count_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_open_cases_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_verdict_archive_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/submit_appeal_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'tribunal_provider.g.dart';
@@ -51,6 +54,18 @@ CastVoteUseCase castVoteUseCase(Ref ref) =>
 BecomeModeratorUseCase becomeModeratorUseCase(Ref ref) =>
     BecomeModeratorUseCase(repository: ref.read(tribunalRepositoryProvider));
 
+@riverpod
+GetAppealStateUseCase getAppealStateUseCase(Ref ref) =>
+    GetAppealStateUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+@riverpod
+GetMyAppealUseCase getMyAppealUseCase(Ref ref) =>
+    GetMyAppealUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+@riverpod
+SubmitAppealUseCase submitAppealUseCase(Ref ref) =>
+    SubmitAppealUseCase(repository: ref.read(tribunalRepositoryProvider));
+
 /// Open cases awaiting review.
 @riverpod
 Future<List<TribunalCase>> openCases(Ref ref) =>
@@ -76,9 +91,42 @@ Future<int> openCaseCount(Ref ref) =>
 Future<TribunalModeratorStatus> moderatorStatus(Ref ref) =>
     ref.read(getModeratorStatusUseCaseProvider).call();
 
-/// Tribunal mutations (cast vote / become moderator); each refreshes the
-/// affected reads. keepAlive so the notifier outlives the fire-and-forget call
-/// (see FriendActions).
+/// The appeal window on one case — the appeal screen's whole state, and what
+/// the lockout page reads to decide which call to action to draw.
+///
+/// Authenticated and accused-only: the server 403s anyone else, so this is
+/// never watched for a case that isn't the viewer's own.
+@riverpod
+Future<AppealState> appealState(Ref ref, int caseId) =>
+    ref.read(getAppealStateUseCaseProvider).call(caseId: caseId);
+
+/// The viewer's own most recent appeal, whichever case it was against.
+///
+/// Only reached when there is no standing lock to read a case id from — which
+/// is precisely the state a successful appeal leaves the player in.
+@riverpod
+Future<AppealState?> myAppeal(Ref ref) =>
+    ref.read(getMyAppealUseCaseProvider).call();
+
+/// The statement this session filed, kept so the in-review screen can show the
+/// player what they sent.
+///
+/// `AppealStateDto` does not carry the statement back — the appeal case is
+/// still open, so it is not in the public archive either. Rather than invent a
+/// quote or leave the card blank, this remembers the real text for as long as
+/// the app is running; a reload says so honestly instead.
+@Riverpod(keepAlive: true)
+class FiledAppealStatement extends _$FiledAppealStatement {
+  @override
+  ({int caseId, String statement})? build() => null;
+
+  void remember({required int caseId, required String statement}) =>
+      state = (caseId: caseId, statement: statement);
+}
+
+/// Tribunal mutations (cast vote / become moderator / file an appeal); each
+/// refreshes the affected reads. keepAlive so the notifier outlives the
+/// fire-and-forget call (see FriendActions).
 @Riverpod(keepAlive: true)
 class TribunalActions extends _$TribunalActions {
   @override
@@ -100,6 +148,27 @@ class TribunalActions extends _$TribunalActions {
     await ref.read(becomeModeratorUseCaseProvider).call();
 
     _invalidate();
+  }
+
+  /// File the one appeal [caseId] gets.
+  ///
+  /// Rethrows whatever the repository raised — including
+  /// `AppealNoReviewersException`, which the screen must tell apart from a
+  /// rejection. The statement is remembered BEFORE the state refreshes, so the
+  /// in-review view that replaces the form already has it.
+  Future<void> submitAppeal({
+    required int caseId,
+    required String statement,
+  }) async {
+    await ref
+        .read(submitAppealUseCaseProvider)
+        .call(caseId: caseId, statement: statement);
+
+    ref
+        .read(filedAppealStatementProvider.notifier)
+        .remember(caseId: caseId, statement: statement);
+
+    ref.invalidate(appealStateProvider(caseId));
   }
 
   void _invalidate() {

@@ -22,6 +22,24 @@ RecentGame recentGameFromProfile(ProfileGame game) {
     date: _formatDate(game.playedAt),
     tournament: null,
     isBookmarked: false,
+    fairPlay: _fairPlay(game),
+  );
+}
+
+/// The refund a Tribunal paid on this game, or null.
+///
+/// Both halves must be present: an amount with no case cannot be explained to
+/// the player, and a case with no amount is not a refund.
+FairPlayRefundRow? _fairPlay(ProfileGame game) {
+  final amount = game.fairPlayRefund;
+  final caseId = game.fairPlayCaseId;
+
+  if (amount == null || caseId == null) return null;
+
+  return (
+    amount: amount,
+    caseId: caseId,
+    ratingRestored: game.fairPlayRatingRestored,
   );
 }
 

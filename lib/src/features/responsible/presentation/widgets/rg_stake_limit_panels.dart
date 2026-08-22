@@ -13,11 +13,20 @@ class RgStakeCapNotice extends StatelessWidget {
     required this.capUsd,
     required this.onUseCap,
     required this.onReviewLimits,
+    this.isPlatform = false,
   });
 
   final double capUsd;
   final VoidCallback onUseCap;
   final VoidCallback onReviewLimits;
+
+  /// Whether the binding cap is the platform's, set by the account's reputation
+  /// band, rather than one the player set for themselves.
+  ///
+  /// Changes the copy and drops the "Review limits" link: there is nothing to
+  /// review, and sending somebody to a screen that cannot lift the cap they just
+  /// hit is worse than saying plainly that it is not theirs to move.
+  final bool isPlatform;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +39,9 @@ class RgStakeCapNotice extends StatelessWidget {
         crossAxisAlignment: .start,
         children: [
           Text(
-            t.capNotice(cap: rgAmount(capUsd)),
+            isPlatform
+                ? t.capNoticePlatform(cap: rgAmount(capUsd))
+                : t.capNotice(cap: rgAmount(capUsd)),
             style: AppText.caption.copyWith(color: Palette.ink, height: 1.45),
           ),
           const SizedBox(height: 8),
@@ -52,13 +63,16 @@ class RgStakeCapNotice extends StatelessWidget {
                   style: AppText.captionStrong,
                 ),
               ),
-              GestureDetector(
-                onTap: onReviewLimits,
-                child: Text(
-                  t.reviewLimits,
-                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
+              ?switch (isPlatform) {
+                false => GestureDetector(
+                  onTap: onReviewLimits,
+                  child: Text(
+                    t.reviewLimits,
+                    style: AppText.captionStrong.copyWith(color: Palette.yellow),
+                  ),
                 ),
-              ),
+                true => null,
+              },
             ],
           ),
         ],

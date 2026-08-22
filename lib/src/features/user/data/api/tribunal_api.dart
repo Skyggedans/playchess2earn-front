@@ -39,6 +39,35 @@ abstract class TribunalApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// The appeal window on one case. Authenticated, and the server 403s anyone
+  /// but the accused — nobody else may learn whether a case was appealed.
+  @GET('/tribunal/cases/{caseId}/appeal')
+  Future<AppealStateModel> getAppealState({
+    @Path() required int caseId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// File the appeal. Returns the same state the GET does, so the caller lands
+  /// straight on the in-review view without a second round trip.
+  @POST('/tribunal/cases/{caseId}/appeal')
+  Future<AppealStateModel> submitAppeal({
+    @Path() required int caseId,
+    @Body() required AppealRequestModel request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// The caller's own most recent appeal, whichever case it was against, or
+  /// null (204) if they have never filed one.
+  ///
+  /// The counterpart to [getAppealState], which needs a case id the client can
+  /// only read off a standing lock. Winning an appeal LIFTS that lock, so
+  /// without this the decision would become unreadable at the exact moment it
+  /// took effect — and that is when the e-mail announcing it arrives.
+  @GET('/tribunal/appeal/me')
+  Future<AppealStateModel?> getMyAppeal({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/tribunal/moderator')
   Future<TribunalModeratorStatusModel> becomeModerator({
     @CancelRequest() CancelToken? cancelToken,
