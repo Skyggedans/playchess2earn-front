@@ -36,6 +36,7 @@ Future<void> _pump(
   WidgetTester tester,
   LiveCardDensity density, {
   int? viewers,
+  GameState? live,
 }) async {
   final snapshot = _snapshot.copyWith(viewers: viewers);
 
@@ -48,7 +49,7 @@ Future<void> _pump(
       overrides: [
         liveGameStateProvider(
           _gameId,
-        ).overrideWith((ref) => Stream.value(snapshot)),
+        ).overrideWith((ref) => Stream.value(live ?? snapshot)),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -85,6 +86,17 @@ void main() {
     await _pump(tester, .grid);
 
     expect(find.text('Live →'), findsOneWidget);
+  });
+
+  testWidgets('the count survives a per-game frame that does not carry one', (
+    tester,
+  ) async {
+    // The regression: only the hub's snapshot carries a headcount, and the
+    // per-game topic overwrote it with nothing the moment a move landed — so
+    // the count appeared and then vanished.
+    await _pump(tester, .grid, viewers: 1843, live: _snapshot);
+
+    expect(find.text('1.8k'), findsOneWidget);
   });
 
   testWidgets('the feed card keeps the live marker even when counted', (

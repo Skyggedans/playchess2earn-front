@@ -45,6 +45,11 @@ GetWatchHighlightsUseCase getWatchHighlightsUseCase(Ref ref) =>
 /// The hub's side rail, refreshed while the page is open.
 @riverpod
 Future<WatchHighlights> watchHighlights(Ref ref) {
+  // Watched, not read: the repository owns a CancelToken it cancels on dispose,
+  // and a repository nobody is listening to is disposed the moment it has been
+  // handed over — cancelling the very request it was created for.
+  ref.watch(watchRepositoryProvider);
+
   final timer = Timer(_railRefresh, ref.invalidateSelf);
 
   ref.onDispose(timer.cancel);
@@ -63,6 +68,10 @@ GetLiveGamesUseCase getLiveGamesUseCase(Ref ref) =>
 /// on screen while the next one loads.
 @riverpod
 Future<List<GameState>> watchLiveGames(Ref ref, WatchQuery query) {
+  // Keeps the repository — and its CancelToken — alive for the request's own
+  // lifetime; see [watchHighlights].
+  ref.watch(watchRepositoryProvider);
+
   final timer = Timer(_gridRefresh, ref.invalidateSelf);
 
   ref.onDispose(timer.cancel);

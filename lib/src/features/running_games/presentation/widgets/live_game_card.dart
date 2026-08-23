@@ -77,7 +77,10 @@ class LiveGameCard extends ConsumerWidget {
             _CardHead(
               variant: variant,
               stake: stake,
-              viewers: state.viewers,
+              // The per-game topic carries no headcount — only the hub's
+              // snapshot does — so fall back to it the way the lobby does,
+              // rather than dropping the count the moment a move lands.
+              viewers: state.viewers ?? _snapshot.viewers,
               isDense: isDense,
               accent: _accent,
             ),
