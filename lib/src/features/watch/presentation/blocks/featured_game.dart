@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/watch/presentation/blocks/featured_chat.dart';
 
 String _fmtClock(Duration d) {
   final minutes = d.inMinutes;
@@ -125,6 +126,8 @@ class _SidePanel extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _PrizePool(prize: stake * 2, label: t.prizeLabel, note: t.prizeNote),
+        const SizedBox(height: 18),
+        FeaturedChat(gameId: state.id!),
         const SizedBox(height: 18),
         GoldButton(
           expand: true,

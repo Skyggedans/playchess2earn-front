@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
+import 'package:playchess2earn/src/features/watch/domain/featured_pick.dart';
 import 'package:playchess2earn/src/features/watch/domain/watch_filter.dart';
 import 'package:playchess2earn/src/features/watch/presentation/blocks/blocks.dart';
 
@@ -20,6 +21,7 @@ class WatchPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filters = useState(watchFiltersNone);
+    final pinnedFeatured = useState<String?>(null);
     final liveAsync = ref.watch(liveGamesProvider);
     final all = liveAsync.value ?? const IListConst<GameState>([]);
 
@@ -30,7 +32,19 @@ class WatchPage extends HookConsumerWidget {
     final byPool = [...renderable]
       ..sort((a, b) => gamePool(b).compareTo(gamePool(a)));
 
-    final featured = byPool.isEmpty ? null : byPool.first;
+    final featuredId = pickFeaturedId(byPool, pinnedFeatured.value);
+
+    final featured = featuredId == null
+        ? null
+        : byPool.firstWhere((g) => g.id == featuredId);
+
+    // Written back out of build: the pick only moves when the pinned board
+    // leaves the feed, and the next frame resolves to the same id.
+    useEffect(() {
+      pinnedFeatured.value = featuredId;
+
+      return null;
+    }, [featuredId]);
 
     final gridGames = shown.where((g) => g.id != featured?.id).toList();
 
@@ -158,7 +172,7 @@ class _MainColumn extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        FeaturedGame(state: _featured),
+        FeaturedGame(key: ValueKey(_featured.id), state: _featured),
         const SizedBox(height: 22),
         if (_gridGames.isEmpty)
           _GridEmpty(onReset: _onResetFilters)
