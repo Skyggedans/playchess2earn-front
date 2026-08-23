@@ -90,6 +90,8 @@
     "planned": "planned",
     "tournamentBranding": "Tournament branding",
     "tournamentBrandingBody": "Header, lobby badge and the pinned sponsored table.",
+    "tournamentSidebar": "Sponsor card in the rail",
+    "tournamentSidebarBody": "A card of the brand's own beside the arena chat, in the brand's accent, linking to its page.",
     "sponsorPage": "Sponsor page",
     "sponsorPageBody": "A public page of your own, listing every event you funded.",
     "dashboard": "Sponsor dashboard",

@@ -5,7 +5,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// Where a brand shows up — and, honestly, what of it exists today.
 ///
-/// The design draws seven placements as though all seven were built. Three are;
+/// The design draws eight placements as though all eight were built. Four are;
 /// four are not. They ship as one grid with a `planned` chip on the four,
 /// rather than being quietly dropped: a brand deciding whether to sponsor
 /// deserves to see the roadmap, and it must not mistake it for the product.
@@ -24,6 +24,11 @@ class PlacementsBlock extends StatelessWidget {
       _Placement(
         title: t.tournamentBranding,
         body: t.tournamentBrandingBody,
+        isLive: true,
+      ),
+      _Placement(
+        title: t.tournamentSidebar,
+        body: t.tournamentSidebarBody,
         isLive: true,
       ),
       _Placement(title: t.sponsorPage, body: t.sponsorPageBody, isLive: true),

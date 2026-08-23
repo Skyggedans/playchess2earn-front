@@ -110,7 +110,7 @@ class _SponsorRibbon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.hero;
-    final accent = _accent(tournament.sponsorAccent) ?? Palette.yellow;
+    final accent = sponsorAccent(tournament.sponsorAccent);
 
     final slug = tournament.sponsorSlug;
 
@@ -149,16 +149,6 @@ class _SponsorRibbon extends StatelessWidget {
     if (slug == null) return band;
 
     return InkWell(onTap: () => SponsorRoute(slug).go(context), child: band);
-  }
-
-  /// The brand accent arrives as a `#rrggbb` string; anything else is ignored
-  /// rather than rendered as a broken colour.
-  static Color? _accent(String? hex) {
-    if (hex == null || !hex.startsWith('#') || hex.length != 7) return null;
-
-    final value = int.tryParse(hex.substring(1), radix: 16);
-
-    return value == null ? null : Color(0xFF000000 | value);
   }
 }
 

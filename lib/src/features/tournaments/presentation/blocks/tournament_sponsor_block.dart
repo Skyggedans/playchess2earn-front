@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+
+/// The brand's card in the rail, next to the chat.
+///
+/// The header already names the sponsor in passing; this is the placement the
+/// design sells — a card of the brand's own, in the brand's own accent, with
+/// the way through to its page. It is the second of the two surfaces a
+/// sponsorship actually buys on an event, and the reason the pre-flight's
+/// visibility map can claim more than a badge.
+///
+/// A credit-only sponsor — a name the organizer typed, with no account here —
+/// gets the card and no link. The distinction is the whole point: money came
+/// from one and not the other, and a link leading nowhere would blur it.
+class TournamentSponsorBlock extends StatelessWidget {
+  const TournamentSponsorBlock({super.key, required this._tournament});
+
+  final Tournament _tournament;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.sponsorCard;
+    final name = _tournament.sponsorName;
+
+    if (name == null) return const SizedBox.shrink();
+
+    final accent = sponsorAccent(_tournament.sponsorAccent);
+    final slug = _tournament.sponsorSlug;
+    final boost = _tournament.prize.sponsorBoost;
+
+    final card = SurfaceCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(t.title.toUpperCase(), style: AppText.label),
+              ),
+              Pill(child: Text(context.t.tournaments.row.sponsored)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            name.toUpperCase(),
+            style: AppText.h3.copyWith(color: accent, letterSpacing: 1.6),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            boost > 0 ? t.adds(amount: formatMoney(boost)) : t.creditOnly,
+            style: AppText.caption,
+          ),
+          if (slug != null) ...[
+            const SizedBox(height: 14),
+            Align(
+              alignment: .centerLeft,
+              child: Text(
+                t.about,
+                style: AppText.captionStrong.copyWith(color: accent),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    if (slug == null) return card;
+
+    return InkWell(
+      borderRadius: AppRadii.brLg,
+      onTap: () => SponsorRoute(slug).go(context),
+      child: card,
+    );
+  }
+}

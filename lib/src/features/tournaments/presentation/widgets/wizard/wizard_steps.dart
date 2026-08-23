@@ -495,7 +495,7 @@ class _BrandChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.wizard.sponsor;
-    final accent = _accentOf(brand.accent);
+    final accent = sponsorAccent(brand.accent);
 
     return Tooltip(
       message: brand.canSpend ? '' : t.brandCannotSpend(brand: brand.name),
@@ -586,16 +586,6 @@ class _CreditOnly extends StatelessWidget {
       ],
     );
   }
-}
-
-Color _accentOf(String? hex) {
-  if (hex == null || !hex.startsWith('#') || hex.length != 7) {
-    return Palette.yellow;
-  }
-
-  final value = int.tryParse(hex.substring(1), radix: 16);
-
-  return value == null ? Palette.yellow : Color(0xFF000000 | value);
 }
 
 /// Step 4 — the schedule, the size, and who is allowed in.

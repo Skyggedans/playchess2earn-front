@@ -91,6 +91,12 @@
     "create": "Could not create the tournament",
     "notFound": "This tournament no longer exists"
   },
+  "sponsorCard": {
+    "title": "Official sponsor",
+    "adds": "Adds {amount} to this tournament's prize pool.",
+    "creditOnly": "Credited by the organizer — no prize money attached.",
+    "about": "About the sponsor →"
+  },
   "hero": {
     "by": "by {nickname}",
     "rated": "Rated",

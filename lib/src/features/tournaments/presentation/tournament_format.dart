@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 
@@ -149,3 +150,7 @@ String? formatRatingWindow(BuildContext context, int? min, int? max) {
 
   return null;
 }
+
+/// A sponsor's accent, or the house gold when the brand has not chosen one —
+/// or chose something we cannot parse.
+Color sponsorAccent(String? hex) => parseHexColor(hex) ?? Palette.yellow;

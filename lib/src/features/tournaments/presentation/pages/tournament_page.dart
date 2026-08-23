@@ -16,6 +16,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invi
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/organizer_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_chat_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_sponsor_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_hero_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_join_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eligibility_panel.dart';
@@ -192,8 +193,9 @@ class _PageFrame extends HookWidget {
   }
 }
 
-/// The rail needs the tournament's phase to decide whether board channels mean
-/// anything, and reads it itself so the frame stays layout-only.
+/// The rail needs the tournament itself — its phase decides whether board
+/// channels mean anything, and its brand decides whether the sponsor card
+/// belongs — and reads it itself so the frame stays layout-only.
 class _Rail extends ConsumerWidget {
   const _Rail({required this.tournamentId});
 
@@ -201,11 +203,26 @@ class _Rail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isLive =
-        ref.watch(tournamentProvider(tournamentId)).value?.status.isLive ??
-        false;
+    final tournament = ref.watch(tournamentProvider(tournamentId)).value;
+    final isLive = tournament?.status.isLive ?? false;
 
-    return TournamentChatBlock(tournamentId: tournamentId, isLive: isLive);
+    final chat = TournamentChatBlock(
+      tournamentId: tournamentId,
+      isLive: isLive,
+    );
+
+    if (tournament == null || tournament.sponsorName == null) return chat;
+
+    // Above the chat, not below it: the card is a placement the brand paid
+    // for, and a chat that fills the rail would push it off the bottom.
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        TournamentSponsorBlock(tournament: tournament),
+        const SizedBox(height: 12),
+        Expanded(child: chat),
+      ],
+    );
   }
 }
 

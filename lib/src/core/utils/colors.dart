@@ -60,3 +60,17 @@ MaterialColor lerpMaterialColor(
 
   return MaterialColor(color.value, shades);
 }
+
+/// Parses a `#rrggbb` colour — a brand accent, a theme override, anything
+/// stored as text.
+///
+/// Anything malformed returns null rather than a broken colour: a half-parsed
+/// hex paints a worse surface than no colour at all, and the caller always has
+/// a house default to fall back on.
+Color? parseHexColor(String? hex) {
+  if (hex == null || !hex.startsWith('#') || hex.length != 7) return null;
+
+  final value = int.tryParse(hex.substring(1), radix: 16);
+
+  return value == null ? null : Color(0xFF000000 | value);
+}

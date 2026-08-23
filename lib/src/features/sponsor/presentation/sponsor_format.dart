@@ -1,23 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 
 /// Parses a `#rrggbb` brand accent.
 ///
 /// Anything else returns null rather than a broken colour — a brand kit is
 /// stored as text, and a half-parsed hex is a worse header than no accent at
-/// all. A deliberate copy of `_accent` in `tournament_hero_block.dart`, which
-/// answers the same question for the ribbon on a tournament page; the two are
-/// in different features and a cross-feature import for eight lines would be a
-/// dependency that means nothing.
-Color? parseAccent(String? hex) {
-  if (hex == null || !hex.startsWith('#') || hex.length != 7) return null;
-
-  final value = int.tryParse(hex.substring(1), radix: 16);
-
-  if (value == null) return null;
-
-  return Color(0xFF000000 | value);
-}
+/// all.
+Color? parseAccent(String? hex) => parseHexColor(hex);
 
 /// The brand accent, or the house gold when the brand has not chosen one.
 Color accentOf(String? hex) => parseAccent(hex) ?? Palette.yellow;
