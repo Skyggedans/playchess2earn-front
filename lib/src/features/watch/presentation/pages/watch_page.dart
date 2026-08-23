@@ -9,12 +9,15 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 import 'package:playchess2earn/src/features/watch/application/providers.dart';
+import 'package:playchess2earn/src/features/watch/application/watch_tweaks_controller.dart';
 import 'package:playchess2earn/src/features/watch/domain/entities/watch_query.dart';
 import 'package:playchess2earn/src/features/watch/domain/featured_pick.dart';
+import 'package:playchess2earn/src/features/watch/domain/entities/watch_tweaks.dart';
 import 'package:playchess2earn/src/features/watch/domain/live_merge.dart';
 import 'package:playchess2earn/src/features/watch/domain/watch_filter.dart';
 import 'package:playchess2earn/src/features/watch/domain/watch_mode.dart';
 import 'package:playchess2earn/src/features/watch/presentation/blocks/blocks.dart';
+import 'package:playchess2earn/src/features/watch/presentation/dialogs/watch_tweaks_dialog.dart';
 
 /// The Watch Hub (`/watch`): every live money game, streamed board-first, fed by
 /// the public live-games snapshot. Guests can spectate. Rendered inside the app
@@ -28,6 +31,7 @@ class WatchPage extends HookConsumerWidget {
     final pinnedFeatured = useState<String?>(null);
     final liveAsync = ref.watch(liveGamesProvider);
     final pulse = ref.watch(watchPulseProvider).value;
+    final tweaks = ref.watch(watchTweaksControllerProvider);
     final all = liveAsync.value ?? const IListConst<GameState>([]);
 
     final renderable = all.where((g) => g.id != null && g.fen != null).toList();
@@ -73,7 +77,8 @@ class WatchPage extends HookConsumerWidget {
     // Only a board actually rendered above the grid is left out of it: in quiet
     // hours the schedule takes the lead instead, and the board it would have
     // featured is one of the two games there are.
-    final isLedByFeatured = mode == .peak && featured != null;
+    final isLedByFeatured =
+        mode == .peak && featured != null && tweaks.hasFeatured;
 
     final gridGames = shown
         .where((g) => !isLedByFeatured || g.id != featured.id)
@@ -102,6 +107,8 @@ class WatchPage extends HookConsumerWidget {
                     // many boards it is showing — the pulse says how many exist.
                     liveCount: pulse?.boards ?? renderable.length,
                     watching: pulse?.watching,
+                    accent: tweaks.accent.color,
+                    onTweaks: () => showWatchTweaksDialog(context),
                   ),
                   const SizedBox(height: 22),
                   WatchFilterBar(
@@ -131,8 +138,9 @@ class WatchPage extends HookConsumerWidget {
                     isLoading: liveAsync.isLoading,
                     mode: mode,
                     liveCount: renderable.length,
-                    featured: featured,
+                    featured: isLedByFeatured ? featured : null,
                     gridGames: gridGames,
+                    tweaks: tweaks,
                     onResetFilters: () => filters.value = watchFiltersNone,
                   ),
                 ],
@@ -154,14 +162,19 @@ class _WatchBody extends StatelessWidget {
     required this._liveCount,
     required this._featured,
     required this._gridGames,
+    required this._tweaks,
     required this._onResetFilters,
   });
 
   final bool _isLoading;
   final WatchMode _mode;
   final int _liveCount;
+
+  /// Null when nothing leads the page above the grid — quiet hours, or the
+  /// viewer having turned the featured board off.
   final GameState? _featured;
   final List<GameState> _gridGames;
+  final WatchTweaks _tweaks;
   final VoidCallback _onResetFilters;
 
   @override
@@ -175,10 +188,13 @@ class _WatchBody extends StatelessWidget {
       liveCount: _liveCount,
       featured: _featured,
       gridGames: _gridGames,
+      tweaks: _tweaks,
       onResetFilters: _onResetFilters,
     );
 
-    const rail = WatchRail();
+    if (!_tweaks.hasRail) return main;
+
+    final rail = WatchRail(accent: _tweaks.accent.color);
 
     return Adaptive(
       compact: (_) => Column(
@@ -206,6 +222,7 @@ class _MainColumn extends StatelessWidget {
     required this._liveCount,
     required this._featured,
     required this._gridGames,
+    required this._tweaks,
     required this._onResetFilters,
   });
 
@@ -213,6 +230,7 @@ class _MainColumn extends StatelessWidget {
   final int _liveCount;
   final GameState? _featured;
   final List<GameState> _gridGames;
+  final WatchTweaks _tweaks;
   final VoidCallback _onResetFilters;
 
   @override
@@ -220,13 +238,17 @@ class _MainColumn extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        if (_mode == .quiet || _featured == null)
-          QuietPanel(liveCount: _liveCount)
-        else
-          FeaturedGame(key: ValueKey(_featured.id), state: _featured),
-        const SizedBox(height: 22),
+        if (_mode == .quiet)
+          QuietPanel(liveCount: _liveCount, accent: _tweaks.accent.color)
+        else if (_featured != null)
+          FeaturedGame(
+            key: ValueKey(_featured.id),
+            state: _featured,
+            accent: _tweaks.accent.color,
+          ),
+        if (_mode == .quiet || _featured != null) const SizedBox(height: 22),
         if (_gridGames.isEmpty)
-          _GridEmpty(onReset: _onResetFilters)
+          _GridEmpty(accent: _tweaks.accent.color, onReset: _onResetFilters)
         else
           AdaptiveColumns(
             minItemWidth: 300,
@@ -244,8 +266,9 @@ class _MainColumn extends StatelessWidget {
 }
 
 class _GridEmpty extends StatelessWidget {
-  const _GridEmpty({required this._onReset});
+  const _GridEmpty({required this._accent, required this._onReset});
 
+  final Color _accent;
   final VoidCallback _onReset;
 
   @override
@@ -269,7 +292,7 @@ class _GridEmpty extends StatelessWidget {
             onTap: _onReset,
             child: Text(
               t.reset,
-              style: AppText.captionStrong.copyWith(color: Palette.yellow),
+              style: AppText.captionStrong.copyWith(color: _accent),
             ),
           ),
         ],

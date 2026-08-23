@@ -21,18 +21,27 @@ String _fmtClock(Duration d) {
 /// now, shown board-first with a prize-pool panel and a spectate CTA. Tapping
 /// opens the game as a spectator.
 class FeaturedGame extends StatelessWidget {
-  const FeaturedGame({super.key, required this._state});
+  const FeaturedGame({
+    super.key,
+    required this._state,
+    this._accent = Palette.yellow,
+  });
 
   final GameState _state;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
     final id = _state.id!;
     final isStacked = MediaQuery.sizeOf(context).width <= 900;
 
-    final board = _BoardColumn(state: _state);
+    final board = _BoardColumn(state: _state, accent: _accent);
 
-    final side = _SidePanel(state: _state, onWatch: () => context.go('/$id'));
+    final side = _SidePanel(
+      state: _state,
+      accent: _accent,
+      onWatch: () => context.go('/$id'),
+    );
 
     return SurfaceCard(
       padding: const EdgeInsets.all(16),
@@ -54,9 +63,10 @@ class FeaturedGame extends StatelessWidget {
 }
 
 class _BoardColumn extends StatelessWidget {
-  const _BoardColumn({required this.state});
+  const _BoardColumn({required this.state, required this.accent});
 
   final GameState state;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +75,7 @@ class _BoardColumn extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        _FeaturedFlag(label: context.t.watch.featured.flag),
+        _FeaturedFlag(label: context.t.watch.featured.flag, accent: accent),
         const SizedBox(height: 12),
         _PlayerLine(
           name: state.blackPlayerNickname ?? '—',
@@ -93,9 +103,14 @@ class _BoardColumn extends StatelessWidget {
 }
 
 class _SidePanel extends StatelessWidget {
-  const _SidePanel({required this.state, required this.onWatch});
+  const _SidePanel({
+    required this.state,
+    required this.accent,
+    required this.onWatch,
+  });
 
   final GameState state;
+  final Color accent;
   final VoidCallback onWatch;
 
   @override
@@ -144,7 +159,12 @@ class _SidePanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        _PrizePool(prize: stake * 2, label: t.prizeLabel, note: t.prizeNote),
+        _PrizePool(
+          prize: stake * 2,
+          label: t.prizeLabel,
+          note: t.prizeNote,
+          accent: accent,
+        ),
         const SizedBox(height: 18),
         FeaturedChat(gameId: state.id!),
         const SizedBox(height: 18),
@@ -171,21 +191,23 @@ class _PrizePool extends StatelessWidget {
     required this._prize,
     required this._label,
     required this._note,
+    required this._accent,
   });
 
   final int _prize;
   final String _label;
   final String _note;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Palette.yellowFill12, Palette.navy2],
+          colors: [_accent.withValues(alpha: 0.12), Palette.navy2],
         ),
         borderRadius: AppRadii.brLg,
         border: Border.all(color: Palette.lineStrong),
@@ -201,10 +223,7 @@ class _PrizePool extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 '$_prize',
-                style: AppText.display.copyWith(
-                  fontSize: 30,
-                  color: Palette.yellow,
-                ),
+                style: AppText.display.copyWith(fontSize: 30, color: _accent),
               ),
             ],
           ),
@@ -217,9 +236,10 @@ class _PrizePool extends StatelessWidget {
 }
 
 class _FeaturedFlag extends StatelessWidget {
-  const _FeaturedFlag({required this._label});
+  const _FeaturedFlag({required this._label, required this._accent});
 
   final String _label;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +257,7 @@ class _FeaturedFlag extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           _label.toUpperCase(),
-          style: AppText.label.copyWith(color: Palette.yellow),
+          style: AppText.label.copyWith(color: _accent),
         ),
       ],
     );

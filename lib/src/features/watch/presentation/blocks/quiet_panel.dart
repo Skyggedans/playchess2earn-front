@@ -15,9 +15,14 @@ import 'package:playchess2earn/src/features/watch/application/tournaments_adapte
 /// It replaces the featured board rather than the grid — whatever boards are
 /// live still render below, because two of them are still two real games.
 class QuietPanel extends ConsumerWidget {
-  const QuietPanel({super.key, required this._liveCount});
+  const QuietPanel({
+    super.key,
+    required this._liveCount,
+    this._accent = Palette.yellow,
+  });
 
   final int _liveCount;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +41,7 @@ class QuietPanel extends ConsumerWidget {
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
-          _Masthead(liveCount: _liveCount),
+          _Masthead(liveCount: _liveCount, accent: _accent),
           const SizedBox(height: 18),
           switch (next) {
             AsyncData(value: final rows) when rows.isEmpty => Text(
@@ -46,7 +51,10 @@ class QuietPanel extends ConsumerWidget {
             AsyncData(value: final rows) => Column(
               crossAxisAlignment: .stretch,
               mainAxisSize: .min,
-              children: [for (final row in rows) _ScheduleRow(tournament: row)],
+              children: [
+                for (final row in rows)
+                  _ScheduleRow(tournament: row, accent: _accent),
+              ],
             ),
             AsyncError() => Text(t.unavailable, style: AppText.captionFaint),
             _ => const _ScheduleSkeleton(),
@@ -59,9 +67,10 @@ class QuietPanel extends ConsumerWidget {
 
 /// `wq-top` — the clock glyph and the explanation of why the page is quiet.
 class _Masthead extends StatelessWidget {
-  const _Masthead({required this._liveCount});
+  const _Masthead({required this._liveCount, required this._accent});
 
   final int _liveCount;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +83,7 @@ class _Masthead extends StatelessWidget {
           icon: Icons.schedule,
           boxSize: 52,
           iconSize: 26,
-          foreground: Palette.yellow,
+          foreground: _accent,
           radius: AppRadii.brMd,
         ),
         const SizedBox(width: 16),
@@ -97,9 +106,10 @@ class _Masthead extends StatelessWidget {
 /// `wq-row` — one scheduled tournament: when, what, for how much, and a way to
 /// be told when it starts.
 class _ScheduleRow extends ConsumerWidget {
-  const _ScheduleRow({required this._tournament});
+  const _ScheduleRow({required this._tournament, required this._accent});
 
   final TournamentCard _tournament;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -115,7 +125,7 @@ class _ScheduleRow extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
-            _StartTime(at: startsAt),
+            _StartTime(at: startsAt, accent: _accent),
             const SizedBox(width: 16),
             Expanded(
               child: GestureDetector(
@@ -144,7 +154,7 @@ class _ScheduleRow extends ConsumerWidget {
               CoinAmount(
                 amount: '${_tournament.prizePool.round()}',
                 size: 12,
-                style: AppText.captionStrong,
+                style: AppText.captionStrong.copyWith(color: _accent),
               ),
               const SizedBox(width: 14),
               const Icon(
@@ -156,7 +166,7 @@ class _ScheduleRow extends ConsumerWidget {
               Text('${_tournament.playerCount}', style: AppText.captionFaint),
             ],
             const SizedBox(width: 14),
-            _RemindButton(tournament: _tournament),
+            _RemindButton(tournament: _tournament, accent: _accent),
           ],
         ),
       ),
@@ -167,9 +177,10 @@ class _ScheduleRow extends ConsumerWidget {
 /// `wq-time` — the start in UTC, because the schedule is quoted in UTC and a
 /// device clock two zones away would make the copy above it wrong.
 class _StartTime extends StatelessWidget {
-  const _StartTime({required this._at});
+  const _StartTime({required this._at, required this._accent});
 
   final DateTime _at;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +196,7 @@ class _StartTime extends StatelessWidget {
       children: [
         Text(
           '$hh:$mm',
-          style: AppText.display.copyWith(fontSize: 22, color: Palette.yellow),
+          style: AppText.display.copyWith(fontSize: 22, color: _accent),
         ),
         const SizedBox(width: 4),
         Padding(
@@ -231,9 +242,10 @@ class _Format extends StatelessWidget {
 
 /// The toggle. A guest is invited to sign in rather than silently ignored.
 class _RemindButton extends ConsumerWidget {
-  const _RemindButton({required this._tournament});
+  const _RemindButton({required this._tournament, required this._accent});
 
   final TournamentCard _tournament;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -272,7 +284,7 @@ class _RemindButton extends ConsumerWidget {
         mainAxisSize: .min,
         children: [
           if (isReminded) ...[
-            const Icon(Icons.check, size: 12, color: Palette.yellow),
+            Icon(Icons.check, size: 12, color: _accent),
             const SizedBox(width: 6),
           ],
           Text(isReminded ? t.reminded : t.remind),

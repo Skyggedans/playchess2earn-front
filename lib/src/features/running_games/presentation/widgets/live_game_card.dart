@@ -44,10 +44,15 @@ class LiveGameCard extends ConsumerWidget {
     super.key,
     required this._snapshot,
     this._density = .feed,
+    this._accent = Palette.yellow,
   });
 
   final GameState _snapshot;
   final LiveCardDensity _density;
+
+  /// What the card picks out with. Only the Watch hub passes anything else —
+  /// see its layout controls.
+  final Color _accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,6 +79,7 @@ class LiveGameCard extends ConsumerWidget {
               stake: stake,
               viewers: state.viewers,
               isDense: isDense,
+              accent: _accent,
             ),
             SizedBox(height: gap),
             _PlayerRow(
@@ -103,7 +109,12 @@ class LiveGameCard extends ConsumerWidget {
             SizedBox(height: gap),
             const Divider(height: 1, color: Palette.line),
             SizedBox(height: gap),
-            _CardFoot(gameId: id, stake: stake, isDense: isDense),
+            _CardFoot(
+              gameId: id,
+              stake: stake,
+              isDense: isDense,
+              accent: _accent,
+            ),
           ],
         ),
       ),
@@ -118,6 +129,7 @@ class _CardHead extends StatelessWidget {
     required this._stake,
     required this._viewers,
     required this._isDense,
+    required this._accent,
   });
 
   final GameVariant? _variant;
@@ -127,6 +139,7 @@ class _CardHead extends StatelessWidget {
   /// does, so the feed card keeps its "Live →" marker instead.
   final int? _viewers;
   final bool _isDense;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +149,7 @@ class _CardHead extends StatelessWidget {
           icon: Icons.grid_view_rounded,
           boxSize: _isDense ? 22 : 26,
           iconSize: _isDense ? 14 : 16,
-          foreground: _modeDot[_variant] ?? Palette.yellow,
+          foreground: _modeDot[_variant] ?? _accent,
           radius: const BorderRadius.all(Radius.circular(8)),
         ),
         const SizedBox(width: 7),
@@ -160,7 +173,7 @@ class _CardHead extends StatelessWidget {
         ] else
           Text(
             '${context.t.home.live.liveBadge} →',
-            style: AppText.captionStrong.copyWith(color: Palette.yellow),
+            style: AppText.captionStrong.copyWith(color: _accent),
           ),
       ],
     );
@@ -176,11 +189,13 @@ class _CardFoot extends StatelessWidget {
     required this._gameId,
     required this._stake,
     required this._isDense,
+    required this._accent,
   });
 
   final String _gameId;
   final int _stake;
   final bool _isDense;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -195,7 +210,7 @@ class _CardFoot extends StatelessWidget {
           '${_stake * 2}',
           style: AppText.bodyStrong.copyWith(
             fontSize: _isDense ? 13 : 15,
-            color: Palette.yellow,
+            color: _accent,
           ),
         ),
         if (_isDense) Text(' ${t.pool}', style: AppText.caption),

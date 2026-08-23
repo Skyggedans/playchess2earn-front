@@ -17,8 +17,20 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/tournaments/integration/providers.dart';
 import 'package:playchess2earn/src/features/watch/application/providers.dart';
 import 'package:playchess2earn/src/features/watch/application/tournaments_adapter.dart';
+import 'package:playchess2earn/src/features/watch/application/watch_tweaks_controller.dart';
+import 'package:playchess2earn/src/features/watch/domain/entities/watch_tweaks.dart';
 import 'package:playchess2earn/src/features/watch/domain/entities/watch_highlights.dart';
 import 'package:playchess2earn/src/features/watch/presentation/pages/watch_page.dart';
+
+/// A fixed layout, so a test does not depend on what is on the device.
+class _StubTweaks extends WatchTweaksController {
+  _StubTweaks(this._tweaks);
+
+  final WatchTweaks _tweaks;
+
+  @override
+  WatchTweaks build() => _tweaks;
+}
 
 /// The spectators' room without a socket behind it.
 class _StubChatController extends ChatController {
@@ -45,6 +57,7 @@ Future<void> _pump(
   WatchPulse? pulse,
   List<GameState> seeded = const [],
   List<GameState>? serverFiltered,
+  WatchTweaks tweaks = const WatchTweaks(),
 }) async {
   tester.view.physicalSize = const Size(1400, 2400);
   tester.view.devicePixelRatio = 1;
@@ -75,6 +88,7 @@ Future<void> _pump(
           watchLiveGamesProvider.overrideWith(
             (ref, query) => Future.value(serverFiltered),
           ),
+        watchTweaksControllerProvider.overrideWith(() => _StubTweaks(tweaks)),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -134,6 +148,47 @@ void main() {
     // Both boards are in the grid: the quiet panel replaces the featured
     // board, not the grid under it.
     expect(find.text('Live →'), findsNWidgets(2));
+  });
+
+  testWidgets('turning the featured board off puts it back in the grid', (
+    tester,
+  ) async {
+    final boards = [
+      _board('g1', stake: 100),
+      _board('g2', stake: 50),
+      _board('g3', stake: 10),
+    ];
+
+    await _pump(
+      tester,
+      live: Stream.value(IList(boards)),
+      seeded: boards,
+      tweaks: const WatchTweaks(hasFeatured: false),
+    );
+
+    expect(find.text('Featured board · live'.toUpperCase()), findsNothing);
+    // All three are cards now, not two and a hero.
+    expect(find.text('Live →'), findsNWidgets(3));
+  });
+
+  testWidgets('turning the rail off leaves the page one column', (
+    tester,
+  ) async {
+    final boards = [
+      _board('g1', stake: 100),
+      _board('g2', stake: 50),
+      _board('g3', stake: 10),
+    ];
+
+    await _pump(
+      tester,
+      live: Stream.value(IList(boards)),
+      seeded: boards,
+      tweaks: const WatchTweaks(hasRail: false),
+    );
+
+    expect(find.text('Top pools today'), findsNothing);
+    expect(find.text('Top earners today'), findsNothing);
   });
 
   testWidgets('narrowing the filters asks the server, not the snapshot', (

@@ -7,9 +7,17 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 /// is going on — boards live platform-wide and, when the pulse frame has
 /// arrived, how many people are watching them.
 class WatchHeader extends StatelessWidget {
-  const WatchHeader({super.key, required this._liveCount, this._watching});
+  const WatchHeader({
+    super.key,
+    required this._liveCount,
+    required this._accent,
+    required this._onTweaks,
+    this._watching,
+  });
 
   final int _liveCount;
+  final Color _accent;
+  final VoidCallback _onTweaks;
 
   /// Null until the pulse arrives: no watcher count is honest then, and a zero
   /// would read as an empty hub.
@@ -26,7 +34,7 @@ class WatchHeader extends StatelessWidget {
           TextSpan(text: '${t.titleLead} '),
           TextSpan(
             text: t.titleAccent,
-            style: const TextStyle(color: Palette.yellow),
+            style: TextStyle(color: _accent),
           ),
         ],
       ),
@@ -46,7 +54,7 @@ class WatchHeader extends StatelessWidget {
       child: Row(
         mainAxisSize: .min,
         children: [
-          const _LiveDot(),
+          _LiveDot(color: _accent),
           const SizedBox(width: 10),
           Text(t.liveCount(count: _liveCount), style: AppText.captionStrong),
           if (_watching case final watching?) ...[
@@ -56,6 +64,8 @@ class WatchHeader extends StatelessWidget {
               style: AppText.captionStrong.copyWith(color: Palette.inkFaint),
             ),
           ],
+          const SizedBox(width: 12),
+          _TweaksButton(accent: _accent, onPressed: _onTweaks),
         ],
       ),
     );
@@ -83,19 +93,44 @@ class WatchHeader extends StatelessWidget {
   }
 }
 
+/// The way into the layout controls, next to the live count because that is
+/// where the eye already is when the page feels wrong.
+class _TweaksButton extends StatelessWidget {
+  const _TweaksButton({required this._accent, required this._onPressed});
+
+  final Color _accent;
+  final VoidCallback _onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: _onPressed,
+      tooltip: context.t.watch.tweaks.open,
+      visualDensity: VisualDensity.compact,
+      // Without this the 48px tap target inflates the masthead's pill row.
+      style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      icon: Icon(Icons.tune, size: 16, color: _accent),
+    );
+  }
+}
+
+/// The live marker. Green whatever the accent is: it means "in progress", not
+/// "this is the hub's colour".
 class _LiveDot extends StatelessWidget {
-  const _LiveDot();
+  const _LiveDot({required this._color});
+
+  final Color _color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 8,
       height: 8,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Palette.green,
         shape: BoxShape.circle,
         boxShadow: [
-          BoxShadow(color: Color(0x2E38CC5D), blurRadius: 0, spreadRadius: 4),
+          BoxShadow(color: _color.withValues(alpha: 0.18), spreadRadius: 4),
         ],
       ),
     );

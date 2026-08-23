@@ -24,7 +24,9 @@ const _avatarSwatches = [
 /// winners, both from the backend's own aggregates rather than from whatever
 /// the live snapshot happened to carry.
 class WatchRail extends ConsumerWidget {
-  const WatchRail({super.key});
+  const WatchRail({super.key, this._accent = Palette.yellow});
+
+  final Color _accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,9 +36,9 @@ class WatchRail extends ConsumerWidget {
       crossAxisAlignment: .stretch,
       mainAxisSize: .min,
       children: [
-        TopPoolsCard(highlights: highlights),
+        TopPoolsCard(highlights: highlights, accent: _accent),
         const SizedBox(height: 14),
-        TopEarnersCard(highlights: highlights),
+        TopEarnersCard(highlights: highlights, accent: _accent),
       ],
     );
   }
@@ -44,9 +46,14 @@ class WatchRail extends ConsumerWidget {
 
 /// The biggest prize pools of the last 24 hours, live boards included.
 class TopPoolsCard extends StatelessWidget {
-  const TopPoolsCard({super.key, required this._highlights});
+  const TopPoolsCard({
+    super.key,
+    required this._highlights,
+    this._accent = Palette.yellow,
+  });
 
   final AsyncValue<WatchHighlights> _highlights;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +61,7 @@ class TopPoolsCard extends StatelessWidget {
 
     return _RailCard(
       icon: Icons.emoji_events_outlined,
+      accent: _accent,
       title: t.poolsTitle,
       sub: t.poolsSub,
       child: switch (_highlights) {
@@ -63,7 +71,10 @@ class TopPoolsCard extends StatelessWidget {
         AsyncData(value: final data) => Column(
           crossAxisAlignment: .stretch,
           mainAxisSize: .min,
-          children: [for (final row in data.topPools) _PoolRow(row: row)],
+          children: [
+            for (final row in data.topPools)
+              _PoolRow(row: row, accent: _accent),
+          ],
         ),
         AsyncError() => _RailNote(note: t.unavailable),
         _ => const _RailSkeleton(),
@@ -74,9 +85,14 @@ class TopPoolsCard extends StatelessWidget {
 
 /// Who is up the most on money games since midnight UTC.
 class TopEarnersCard extends StatelessWidget {
-  const TopEarnersCard({super.key, required this._highlights});
+  const TopEarnersCard({
+    super.key,
+    required this._highlights,
+    this._accent = Palette.yellow,
+  });
 
   final AsyncValue<WatchHighlights> _highlights;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +100,7 @@ class TopEarnersCard extends StatelessWidget {
 
     return _RailCard(
       icon: Icons.bolt_outlined,
+      accent: _accent,
       title: t.earnersTitle,
       sub: t.earnersSub,
       child: switch (_highlights) {
@@ -106,12 +123,14 @@ class TopEarnersCard extends StatelessWidget {
 class _RailCard extends StatelessWidget {
   const _RailCard({
     required this._icon,
+    required this._accent,
     required this._title,
     required this._sub,
     required this._child,
   });
 
   final IconData _icon;
+  final Color _accent;
   final String _title;
   final String _sub;
   final Widget _child;
@@ -131,7 +150,7 @@ class _RailCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(_icon, size: 16, color: Palette.yellow),
+              Icon(_icon, size: 16, color: _accent),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
@@ -152,9 +171,10 @@ class _RailCard extends StatelessWidget {
 }
 
 class _PoolRow extends StatelessWidget {
-  const _PoolRow({required this._row});
+  const _PoolRow({required this._row, required this._accent});
 
   final WatchPoolRow _row;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +224,7 @@ class _PoolRow extends StatelessWidget {
           CoinAmount(
             amount: '${_row.pool.round()}',
             size: 12,
-            style: AppText.captionStrong,
+            style: AppText.captionStrong.copyWith(color: _accent),
           ),
         ],
       ),

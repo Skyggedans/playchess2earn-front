@@ -56,5 +56,17 @@
     "liveNow": "live now",
     "finished": "finished",
     "unavailable": "Standings are catching up."
+  },
+  "tweaks": {
+    "title": "Layout",
+    "open": "Layout",
+    "densityLabel": "Card density",
+    "densityGrid": "Compact",
+    "densityFeed": "Roomy",
+    "layoutLabel": "Layout",
+    "featured": "Featured board",
+    "rail": "Right rail",
+    "brandLabel": "Accent",
+    "done": "Done"
   }
 }
