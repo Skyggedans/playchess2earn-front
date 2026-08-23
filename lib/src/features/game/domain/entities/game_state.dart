@@ -61,6 +61,10 @@ abstract class GameState with _$GameState {
     @Default(false) bool checkmate,
     @Default(false) bool stalemate,
     @Default(true) bool isSpectator,
+
+    /// Watchers on this board right now, guests included. Null means the frame
+    /// did not say — which is not the same as nobody being here.
+    int? viewers,
     String? fen,
     GameSide? ownSide,
   }) = _GameState;

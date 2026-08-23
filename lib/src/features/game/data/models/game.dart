@@ -162,6 +162,10 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'stl') bool? isSettled,
     @JsonKey(name: 'dg') int? disconnectGraceSeconds,
     @JsonKey(name: 'rkb') int? settlementRakeBps,
+
+    /// How many people have this board open, guests included. Only the live
+    /// snapshot carries it — elsewhere the key is absent rather than zero.
+    @JsonKey(name: 'vw') int? viewers,
   }) = _StompGameStateModel;
 
   factory StompGameStateModel.fromJson(Map<String, dynamic> json) =>

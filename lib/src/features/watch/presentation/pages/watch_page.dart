@@ -23,6 +23,7 @@ class WatchPage extends HookConsumerWidget {
     final filters = useState(watchFiltersNone);
     final pinnedFeatured = useState<String?>(null);
     final liveAsync = ref.watch(liveGamesProvider);
+    final pulse = ref.watch(watchPulseProvider).value;
     final all = liveAsync.value ?? const IListConst<GameState>([]);
 
     final renderable = all.where((g) => g.id != null && g.fen != null).toList();
@@ -68,7 +69,12 @@ class WatchPage extends HookConsumerWidget {
               child: Column(
                 crossAxisAlignment: .stretch,
                 children: [
-                  WatchHeader(liveCount: renderable.length),
+                  WatchHeader(
+                    // The snapshot is capped at thirty, so it can only say how
+                    // many boards it is showing — the pulse says how many exist.
+                    liveCount: pulse?.boards ?? renderable.length,
+                    watching: pulse?.watching,
+                  ),
                   const SizedBox(height: 22),
                   WatchFilterBar(
                     filters: filters.value,

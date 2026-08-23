@@ -3,6 +3,7 @@
   "titleAccent": "live",
   "subtitle": "Live money games, streamed board-first. Follow the rated boards that matter — every game is a real-stakes battle for the pot.",
   "liveCount": "{count} live boards",
+  "watching": "{count} watching",
   "filters": {
     "all": "All",
     "poolLabel": "Pool",
@@ -20,6 +21,7 @@
     "flag": "Featured board · live",
     "move": "move {count}",
     "stake": "{amount} stake",
+    "viewers": "{count} watching",
     "prizeLabel": "Prize pool",
     "prizeNote": "Winner takes all · rated money game",
     "chatTitle": "Live chat",

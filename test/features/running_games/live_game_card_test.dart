@@ -32,7 +32,13 @@ final _snapshot = GameState(
   ),
 );
 
-Future<void> _pump(WidgetTester tester, LiveCardDensity density) async {
+Future<void> _pump(
+  WidgetTester tester,
+  LiveCardDensity density, {
+  int? viewers,
+}) async {
+  final snapshot = _snapshot.copyWith(viewers: viewers);
+
   tester.view.physicalSize = const Size(420, 1200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -42,7 +48,7 @@ Future<void> _pump(WidgetTester tester, LiveCardDensity density) async {
       overrides: [
         liveGameStateProvider(
           _gameId,
-        ).overrideWith((ref) => Stream.value(_snapshot)),
+        ).overrideWith((ref) => Stream.value(snapshot)),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -52,7 +58,7 @@ Future<void> _pump(WidgetTester tester, LiveCardDensity density) async {
           home: Scaffold(
             body: SizedBox(
               width: 320,
-              child: LiveGameCard(snapshot: _snapshot, density: density),
+              child: LiveGameCard(snapshot: snapshot, density: density),
             ),
           ),
         ),
@@ -64,6 +70,32 @@ Future<void> _pump(WidgetTester tester, LiveCardDensity density) async {
 }
 
 void main() {
+  testWidgets('the grid card trades the live marker for the headcount', (
+    tester,
+  ) async {
+    await _pump(tester, .grid, viewers: 1843);
+
+    expect(find.text('1.8k'), findsOneWidget);
+    expect(find.text('Live →'), findsNothing);
+  });
+
+  testWidgets('a frame with no headcount keeps the live marker', (
+    tester,
+  ) async {
+    await _pump(tester, .grid);
+
+    expect(find.text('Live →'), findsOneWidget);
+  });
+
+  testWidgets('the feed card keeps the live marker even when counted', (
+    tester,
+  ) async {
+    await _pump(tester, .feed, viewers: 1843);
+
+    expect(find.text('Live →'), findsOneWidget);
+    expect(find.text('1.8k'), findsNothing);
+  });
+
   testWidgets('the feed card spells the prize out', (tester) async {
     await _pump(tester, .feed);
 

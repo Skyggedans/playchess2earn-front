@@ -4,6 +4,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/network/converters.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
@@ -122,6 +123,24 @@ class _SidePanel extends StatelessWidget {
               size: 13,
               style: AppText.captionStrong,
             ),
+            if (state.viewers case final viewers?)
+              Row(
+                mainAxisSize: .min,
+                children: [
+                  const Icon(
+                    Icons.person_outline,
+                    size: 13,
+                    color: Palette.inkFaint,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    t.viewers(count: formatCompactCount(viewers)),
+                    style: AppText.captionStrong.copyWith(
+                      color: Palette.inkDim,
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
         const SizedBox(height: 16),

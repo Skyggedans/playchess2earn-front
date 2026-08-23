@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/network/converters.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
@@ -68,7 +69,12 @@ class LiveGameCard extends ConsumerWidget {
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
           children: [
-            _CardHead(variant: variant, stake: stake, isDense: isDense),
+            _CardHead(
+              variant: variant,
+              stake: stake,
+              viewers: state.viewers,
+              isDense: isDense,
+            ),
             SizedBox(height: gap),
             _PlayerRow(
               name: state.blackPlayerNickname ?? '—',
@@ -110,11 +116,16 @@ class _CardHead extends StatelessWidget {
   const _CardHead({
     required this._variant,
     required this._stake,
+    required this._viewers,
     required this._isDense,
   });
 
   final GameVariant? _variant;
   final int _stake;
+
+  /// Null when the frame did not carry a headcount — only the hub's snapshot
+  /// does, so the feed card keeps its "Live →" marker instead.
+  final int? _viewers;
   final bool _isDense;
 
   @override
@@ -139,10 +150,18 @@ class _CardHead extends StatelessWidget {
         const SizedBox(width: 9),
         CoinAmount(amount: '$_stake', size: 13, style: AppText.bodyStrong),
         const Spacer(),
-        Text(
-          '${context.t.home.live.liveBadge} →',
-          style: AppText.captionStrong.copyWith(color: Palette.yellow),
-        ),
+        if (_isDense && _viewers != null) ...[
+          const Icon(Icons.person_outline, size: 12, color: Palette.inkFaint),
+          const SizedBox(width: 5),
+          Text(
+            formatCompactCount(_viewers),
+            style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+          ),
+        ] else
+          Text(
+            '${context.t.home.live.liveBadge} →',
+            style: AppText.captionStrong.copyWith(color: Palette.yellow),
+          ),
       ],
     );
   }
