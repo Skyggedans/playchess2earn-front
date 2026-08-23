@@ -2,19 +2,81 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/pages/brand_launch_page.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/launch_stepper.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
 
 import 'sponsor_fakes.dart';
+
+/// Answers the wizard's one write without a repository behind it, and keeps the
+/// draft it was handed so a test can assert what the brand actually sent.
+class _FakeCreateTournament implements CreateTournamentUseCase {
+  TournamentDraft? lastDraft;
+
+  @override
+  Future<Tournament> call(TournamentDraft draft) async {
+    lastDraft = draft;
+
+    return _created(draft);
+  }
+}
+
+Tournament _created(TournamentDraft draft) {
+  final now = DateTime.utc(2026, 8, 23, 18);
+
+  return Tournament(
+    id: 'tourney000001',
+    name: draft.name,
+    slug: 'fnb9xk2',
+    visibility: draft.visibility,
+    status: .scheduled,
+    source: .community,
+    organizer: const TournamentOrganizer(nickname: 'organizer'),
+    variant: draft.variant,
+    speed: .blitz,
+    timeBaseMs: draft.timeBaseMs,
+    timeIncrementMs: draft.timeIncrementMs,
+    startsAt: now.add(const Duration(hours: 1)),
+    endsAt: now.add(const Duration(hours: 2)),
+    durationMins: draft.durationMins,
+    playerCount: 0,
+    maxPlayers: draft.maxPlayers,
+    minPlayers: draft.minPlayers,
+    boardsLive: 0,
+    isRated: true,
+    allowsVoice: draft.allowsVoice,
+    recordingMode: draft.recordingMode,
+    isClubOnly: draft.isClubOnly,
+    minGamesPlayed: draft.minGamesPlayed,
+    minReputation: draft.minReputation,
+    prize: TournamentPrizePool(
+      model: draft.prizeModel,
+      pool: draft.sponsorAmount,
+      entryFee: draft.entryFee,
+      rakeBps: 1200,
+      places: const [],
+      sponsorBoost: draft.sponsorAmount,
+      isEscrowed: true,
+      isPaidOut: false,
+    ),
+    serverNow: now,
+  );
+}
 
 Future<void> _pump(
   WidgetTester tester,
   FakeSponsorRepository repository, {
   Size surface = const Size(1000, 2400),
+  CreateTournamentUseCase? createUseCase,
 }) async {
   tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
@@ -22,7 +84,15 @@ Future<void> _pump(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [sponsorRepositoryProvider.overrideWith((ref) => repository)],
+      overrides: [
+        sponsorRepositoryProvider.overrideWith((ref) => repository),
+        // The wizard's sponsor step asks who is signed in before it lists the
+        // viewer's brands. Nobody, here: the launch flow attached the brand
+        // before the wizard opened, so the picker has nothing left to ask.
+        currentUserProvider.overrideWith((ref) async => null),
+        if (createUseCase != null)
+          createTournamentUseCaseProvider.overrideWith((ref) => createUseCase),
+      ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
@@ -36,6 +106,36 @@ Future<void> _pump(
 
   await tester.pumpAndSettle();
 }
+
+/// Drives the five wizard steps the launch page brackets, and creates.
+Future<void> _runWizard(WidgetTester tester) async {
+  final name = find
+      .descendant(
+        of: find.byType(TournamentCreateDialog),
+        matching: find.byType(TextFormField),
+      )
+      .first;
+
+  await tester.enterText(name, 'Friday Night Blitz');
+  await tester.pumpAndSettle();
+
+  for (final _ in Iterable<int>.generate(4)) {
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+  }
+
+  // By button, not by text: the rail's own heading reads the same words.
+  await tester.tap(find.widgetWithText(GoldButton, 'Create tournament'));
+  await tester.pumpAndSettle();
+}
+
+/// The pre-flight with a billing member and room to spend.
+BrandBudget _spendable() => const BrandBudget(
+  heldBy: 'm.lindqvist',
+  isMoneyEnabled: true,
+  minEventBoost: 50,
+  maxEventBoost: 25000,
+);
 
 void main() {
   testWidgets('the rail shows all seven steps, starting on the brand', (
@@ -56,6 +156,72 @@ void main() {
     expect(find.byType(LaunchStepper), findsOneWidget);
     expect(find.text('Brand & budget'), findsOneWidget);
     expect(find.text('Live'), findsOneWidget);
+  });
+
+  testWidgets('the launch ends on the live card, not back on the pre-flight', (
+    tester,
+  ) async {
+    // The bug this pins: the wizard's returned id was thrown away and the
+    // route pushed again, so the seventh step could never light and the brand
+    // was shown the pre-flight it had just finished.
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    final create = _FakeCreateTournament();
+
+    await _pump(tester, repository, createUseCase: create);
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    await _runWizard(tester);
+
+    // The wizard hands the id back rather than drawing a second confirmation
+    // or walking off to the tournament by itself.
+    expect(find.byType(TournamentCreateDialog), findsNothing);
+    expect(find.text('It is live'), findsOneWidget);
+    expect(find.text('Open the tournament'), findsOneWidget);
+    expect(find.text('Continue to the wizard'), findsNothing);
+
+    // The brand and its money went with it.
+    expect(create.lastDraft?.sponsorId, 42);
+    expect(create.lastDraft?.sponsorAmount, 500);
+  });
+
+  testWidgets('the rail lights its seventh step once the event exists', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    await _pump(tester, repository, createUseCase: _FakeCreateTournament());
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    await _runWizard(tester);
+
+    final stepper = tester.widget<LaunchStepper>(find.byType(LaunchStepper));
+
+    expect(stepper.current, LaunchStep.live);
+  });
+
+  testWidgets('backing out of the wizard leaves the pre-flight standing', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    await _pump(tester, repository, createUseCase: _FakeCreateTournament());
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('It is live'), findsNothing);
+    expect(find.text('Continue to the wizard'), findsOneWidget);
   });
 
   testWidgets(

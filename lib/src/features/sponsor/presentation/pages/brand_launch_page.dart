@@ -64,7 +64,10 @@ class BrandLaunchPage extends HookConsumerWidget {
                       style: AppText.h3,
                     ),
                     data: (data) => createdId.value == null
-                        ? _Preflight(brand: data)
+                        ? _Preflight(
+                            brand: data,
+                            onCreated: (id) => createdId.value = id,
+                          )
                         : _Live(brand: data, tournamentId: createdId.value!),
                   ),
                 ],
@@ -78,9 +81,12 @@ class BrandLaunchPage extends HookConsumerWidget {
 }
 
 class _Preflight extends HookConsumerWidget {
-  const _Preflight({required this.brand});
+  const _Preflight({required this.brand, required this.onCreated});
 
   final Brand brand;
+
+  /// Handed the new tournament's id so the page can light its last step.
+  final ValueChanged<String> onCreated;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,6 +94,14 @@ class _Preflight extends HookConsumerWidget {
     final budget = ref.watch(brandBudgetProvider(brand.slug));
     final amount = useState<double>(0);
     final error = useState<String?>(null);
+
+    // Watched, not read, and watched here rather than inside `go`: the draft is
+    // an autoDispose provider, so presetting it through a bare `read` with
+    // nothing listening throws the brand and its contribution away before the
+    // wizard ever opens — and the launch quietly creates an unsponsored event.
+    // Watching the notifier keeps it alive for as long as the pre-flight is on
+    // screen without rebuilding on every keystroke inside the wizard.
+    ref.watch(tournamentCreateControllerProvider.notifier);
 
     final data = budget.value;
     final billing = brand.billingMember;
@@ -130,11 +144,14 @@ class _Preflight extends HookConsumerWidget {
           .read(tournamentCreateControllerProvider.notifier)
           .setSponsorAmount(wanted);
 
-      final created = await showTournamentCreateDialog(context);
+      final created = await showTournamentCreateDialog(
+        context,
+        closesOnCreate: true,
+      );
 
-      if (created == null || !context.mounted) return;
+      if (created == null) return;
 
-      BrandLaunchRoute(brand.slug).go(context);
+      onCreated(created);
     }
 
     final message = error.value;
@@ -231,18 +248,12 @@ class _Live extends StatelessWidget {
           const SizedBox(height: 8),
           Text(t.body(brand: brand.name), style: AppText.caption),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              GoldButton(
-                onPressed: () => TournamentRoute(tournamentId).go(context),
-                child: Text(t.openTournament),
-              ),
-              const SizedBox(width: 10),
-              GhostButton(
-                onPressed: () => BrandRoute(brand.slug).go(context),
-                child: Text(t.backToBrand(brand: brand.name)),
-              ),
-            ],
+          Align(
+            alignment: .centerLeft,
+            child: GoldButton(
+              onPressed: () => TournamentRoute(tournamentId).go(context),
+              child: Text(t.openTournament),
+            ),
           ),
         ],
       ),

@@ -17,12 +17,20 @@ import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wiz
 /// The brand launch flow needs to know — it draws a confirmation step of its
 /// own afterwards, and it must not draw it for a tournament that was never
 /// created.
-Future<String?> showTournamentCreateDialog(BuildContext context) =>
-    showDialog<String>(
-      context: context,
-      barrierColor: Palette.overlayScrim,
-      builder: (_) => const TournamentCreateDialog(),
-    );
+///
+/// [closesOnCreate] hands that flow the wizard's last step as well: the dialog
+/// pops the moment the tournament exists instead of drawing its own
+/// confirmation, so the caller decides where the organizer lands. Two
+/// confirmations for one event would be one too many, and the storyboard's
+/// seventh step belongs to the page that drew the first six.
+Future<String?> showTournamentCreateDialog(
+  BuildContext context, {
+  bool closesOnCreate = false,
+}) => showDialog<String>(
+  context: context,
+  barrierColor: Palette.overlayScrim,
+  builder: (_) => TournamentCreateDialog(closesOnCreate: closesOnCreate),
+);
 
 /// Format → prizes → sponsorship → rules → review, then the created event.
 ///
@@ -30,7 +38,10 @@ Future<String?> showTournamentCreateDialog(BuildContext context) =>
 /// decide the next thing: the field cannot be priced before the format is
 /// chosen, and nothing can be reviewed until it is.
 class TournamentCreateDialog extends HookConsumerWidget {
-  const TournamentCreateDialog({super.key});
+  const TournamentCreateDialog({super.key, this.closesOnCreate = false});
+
+  /// Pop with the new tournament's id instead of drawing the created step.
+  final bool closesOnCreate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,6 +62,13 @@ class TournamentCreateDialog extends HookConsumerWidget {
             .call(draft);
 
         created.value = tournament;
+
+        if (closesOnCreate) {
+          if (context.mounted) Navigator.of(context).pop(tournament.id);
+
+          return;
+        }
+
         step.value = .done;
       } catch (_) {
         if (context.mounted) {
@@ -59,7 +77,7 @@ class TournamentCreateDialog extends HookConsumerWidget {
           );
         }
       } finally {
-        isBusy.value = false;
+        if (context.mounted) isBusy.value = false;
       }
     }
 

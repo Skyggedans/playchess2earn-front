@@ -9,3 +9,7 @@ tool/check_feature_boundaries.sh
 # 2. Staged .dart changes vs .claude/skills/dart-style rules — reviewed by the
 #    local Ollama model via local_ai.py (the local-ollama-ai MCP server script).
 tool/check_dart_style.sh
+
+# 3. Advisory review of the staged diff by the local Ollama model. Never blocks
+#    (this repo has core.hooksPath=.githooks, so the global hook is bypassed).
+"$HOME/.local/bin/local-ai-precommit-review"

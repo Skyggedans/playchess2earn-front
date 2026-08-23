@@ -55,11 +55,16 @@ class WizardField extends StatelessWidget {
         children: [
           if (_label.isNotEmpty) ...[
             Row(
+              crossAxisAlignment: .baseline,
+              textBaseline: .alphabetic,
               children: [
                 Text(_label, style: AppText.fieldLabel),
                 if (_hint != null) ...[
                   const SizedBox(width: 8),
-                  Text(_hint, style: AppText.captionFaint),
+                  // Flexible, not bare: the longest hints are wider than the
+                  // dialog's own column at its maximum width, and a label row
+                  // that overflows hides the very sentence it exists to say.
+                  Flexible(child: Text(_hint, style: AppText.captionFaint)),
                 ],
               ],
             ),
