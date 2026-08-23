@@ -45,7 +45,11 @@ abstract class ChatMuteModel with _$ChatMuteModel {
 abstract class UserModel with _$UserModel {
   const factory UserModel({
     required int id,
-    required String email,
+
+    /// Only ever your own: the backend fills it in on the `/user/@me` paths and
+    /// leaves it out everywhere else, because this same model is a public
+    /// profile and both players nested on a lobby row.
+    String? email,
     required String nickname,
     List<Role>? roles,
     String? country,
