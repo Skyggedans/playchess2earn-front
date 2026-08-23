@@ -24,6 +24,35 @@ void main() {
       );
     });
 
+    test('a reminder set without entering survives the crossing', () {
+      final page = tournamentPageModelToEntity(
+        TournamentPageModel(
+          items: [_card(reminded: true)],
+          total: 1,
+          page: 0,
+          size: 50,
+        ),
+      );
+
+      // Independent of `joined`, which is false on this fixture: an entrant is
+      // reminded either way, so the two are not alternatives.
+      expect(page.items.single.isReminded, isTrue);
+      expect(page.items.single.isJoined, isFalse);
+    });
+
+    test('a server that predates reminders reads as not reminded', () {
+      final page = tournamentPageModelToEntity(
+        TournamentPageModel(
+          items: [TournamentCardModel.fromJson(_cardJsonWithoutReminded())],
+          total: 1,
+          page: 0,
+          size: 50,
+        ),
+      );
+
+      expect(page.items.single.isReminded, isFalse);
+    });
+
     test('a status this build does not know decodes rather than throwing', () {
       final page = tournamentPageModelToEntity(
         TournamentPageModel(
@@ -125,23 +154,26 @@ void main() {
   });
 
   group('draft arithmetic', () {
-    test('the organizer deposits the fund, and the brand its own contribution', () {
-      // This used to be one number: the organizer fronted the brand's money as
-      // well as their own. A registered brand is charged against its billing
-      // member now, so the two are separate holds under one reference.
-      final draft = TournamentDraft(
-        name: 'x',
-        startsAt: DateTime.utc(2026),
-        prizeModel: TournamentPrizeModel.funded,
-        prizeFund: const [500, 250, 100],
-        sponsorId: 42,
-        sponsorName: 'NORDWING',
-        sponsorAmount: 500,
-      );
+    test(
+      'the organizer deposits the fund, and the brand its own contribution',
+      () {
+        // This used to be one number: the organizer fronted the brand's money as
+        // well as their own. A registered brand is charged against its billing
+        // member now, so the two are separate holds under one reference.
+        final draft = TournamentDraft(
+          name: 'x',
+          startsAt: DateTime.utc(2026),
+          prizeModel: TournamentPrizeModel.funded,
+          prizeFund: const [500, 250, 100],
+          sponsorId: 42,
+          sponsorName: 'NORDWING',
+          sponsorAmount: 500,
+        );
 
-      expect(draft.deposit, 850);
-      expect(draft.sponsorDeposit, 500);
-    });
+        expect(draft.deposit, 850);
+        expect(draft.sponsorDeposit, 500);
+      },
+    );
 
     test('a credited brand with no account costs the organizer nothing', () {
       final draft = TournamentDraft(
@@ -175,6 +207,7 @@ TournamentCardModel _card({
   int startsAt = 1_700_000_000_000,
   TournamentModelStatus status = TournamentModelStatus.SCHEDULED,
   TournamentModelRecordingMode recordingMode = TournamentModelRecordingMode.OFF,
+  bool? reminded,
 }) => TournamentCardModel(
   id: 'tourney000001',
   name: 'Friday Night Blitz',
@@ -199,5 +232,34 @@ TournamentCardModel _card({
   recordingMode: recordingMode,
   rated: true,
   joined: false,
+  reminded: reminded ?? false,
   serverNow: startsAt,
 );
+
+/// A card as an older server sends it — no `reminded` key at all.
+Map<String, dynamic> _cardJsonWithoutReminded() => {
+  'id': 'tourney000001',
+  'name': 'Friday Night Blitz',
+  'slug': 'fnb9xk2',
+  'visibility': 'PUBLIC',
+  'status': 'SCHEDULED',
+  'source': 'COMMUNITY',
+  'variant': 'CLASSIC',
+  'speed': 'BLITZ',
+  'timeBaseMs': 180000,
+  'timeIncrementMs': 0,
+  'startsAt': 1700000000000,
+  'endsAt': 1700003600000,
+  'durationMins': 60,
+  'playerCount': 12,
+  'maxPlayers': 100,
+  'prizeModel': 'FREE',
+  'entryFee': 0,
+  'prizePool': 0,
+  'prizes': <double>[],
+  'minReputation': 0,
+  'recordingMode': 'OFF',
+  'rated': true,
+  'joined': false,
+  'serverNow': 1700000000000,
+};
