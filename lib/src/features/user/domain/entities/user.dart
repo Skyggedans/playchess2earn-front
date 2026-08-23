@@ -9,7 +9,7 @@ part 'user.freezed.dart';
 abstract class User with _$User {
   const factory User({
     required int id,
-    required String email,
+    String? email,
     required String nickname,
     // required List<Role> roles,
     String? country,

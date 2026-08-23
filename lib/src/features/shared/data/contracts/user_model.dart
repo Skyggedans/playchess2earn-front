@@ -83,7 +83,11 @@ abstract class UserModel with _$UserModel {
 abstract class StompUserModel with _$StompUserModel {
   const factory StompUserModel({
     required int id,
-    @JsonKey(name: 'e') required String email,
+
+    /// Absent from every realtime frame: the backend broadcasts these on the
+    /// public, anonymously-subscribable topics, so it stopped populating the
+    /// address. Nullable rather than removed so an old frame still decodes.
+    @JsonKey(name: 'e') String? email,
     @JsonKey(name: 'n') required String nickname,
     @JsonKey(name: 'r') List<Role>? roles,
     @JsonKey(name: 'c') String? country,
