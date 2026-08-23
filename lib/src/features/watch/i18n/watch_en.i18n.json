@@ -36,8 +36,16 @@
     "body": "Most of the action runs 12:00–02:00 UTC, and boards fill back up as players come online. Check back soon."
   },
   "rail": {
-    "poolsTitle": "Top pools live",
-    "poolsSub": "The biggest prize pools on the board right now",
-    "live": "LIVE"
+    "poolsTitle": "Top pools today",
+    "poolsSub": "Biggest money-game prize pools in the last 24h",
+    "poolsEmpty": "No money boards yet today.",
+    "earnersTitle": "Top earners today",
+    "earnersSub": "Players with the biggest money-game winnings since 00:00 UTC",
+    "earnersEmpty": "Nobody is up on the day yet.",
+    "record": "{count} games · {percent}% win",
+    "live": "LIVE",
+    "liveNow": "live now",
+    "finished": "finished",
+    "unavailable": "Standings are catching up."
   }
 }

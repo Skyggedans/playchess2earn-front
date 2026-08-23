@@ -49,8 +49,6 @@ class WatchPage extends HookConsumerWidget {
 
     final gridGames = shown.where((g) => g.id != featured?.id).toList();
 
-    final topPools = byPool.take(5).toList();
-
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
@@ -101,7 +99,6 @@ class WatchPage extends HookConsumerWidget {
                     isLoading: liveAsync.isLoading,
                     featured: featured,
                     gridGames: gridGames,
-                    topPools: topPools,
                     onResetFilters: () => filters.value = watchFiltersNone,
                   ),
                 ],
@@ -121,14 +118,12 @@ class _WatchBody extends StatelessWidget {
     required this._isLoading,
     required this._featured,
     required this._gridGames,
-    required this._topPools,
     required this._onResetFilters,
   });
 
   final bool _isLoading;
   final GameState? _featured;
   final List<GameState> _gridGames;
-  final List<GameState> _topPools;
   final VoidCallback _onResetFilters;
 
   @override
@@ -143,7 +138,7 @@ class _WatchBody extends StatelessWidget {
       onResetFilters: _onResetFilters,
     );
 
-    final rail = WatchRail(games: _topPools);
+    const rail = WatchRail();
 
     return Adaptive(
       compact: (_) => Column(
