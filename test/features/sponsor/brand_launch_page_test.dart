@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_visibility_map_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/pages/brand_launch_page.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/launch_stepper.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
@@ -186,6 +187,57 @@ void main() {
     // The brand and its money went with it.
     expect(create.lastDraft?.sponsorId, 42);
     expect(create.lastDraft?.sponsorAmount, 500);
+  });
+
+  testWidgets('the pre-flight maps where the brand will show up', (
+    tester,
+  ) async {
+    // The map is placements, not reach: it claims four surfaces that exist and
+    // labels the two that do not, and it names none of the impressions the
+    // design's dashboard drew.
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    await _pump(tester, repository);
+
+    expect(find.byType(BrandVisibilityMap), findsOneWidget);
+    expect(find.textContaining('Where NORDWING will show up'), findsOneWidget);
+    expect(find.text('LOBBY ROW'), findsOneWidget);
+    expect(find.text('CARD IN THE RAIL'), findsOneWidget);
+    expect(find.text('BOARD WATERMARK'), findsOneWidget);
+    expect(find.text('planned'), findsNWidgets(2));
+    expect(find.text('live'), findsNWidgets(4));
+  });
+
+  testWidgets('once it is live the map points at the event itself', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    await _pump(tester, repository, createUseCase: _FakeCreateTournament());
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    await _runWizard(tester);
+
+    final map = tester.widget<BrandVisibilityMap>(
+      find.byType(BrandVisibilityMap),
+    );
+
+    expect(map.tournamentId, 'tourney000001');
+    expect(find.textContaining('Where NORDWING shows up now'), findsOneWidget);
+  });
+
+  testWidgets('the map folds to one column on a phone without overflowing', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    await _pump(tester, repository, surface: const Size(420, 3200));
+
+    expect(find.byType(BrandVisibilityMap), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the rail lights its seventh step once the event exists', (

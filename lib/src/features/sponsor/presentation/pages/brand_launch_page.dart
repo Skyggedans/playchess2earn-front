@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_visibility_map_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/launch_stepper.dart';
@@ -221,6 +222,8 @@ class _Preflight extends HookConsumerWidget {
               child: Text(t.continueLabel),
             ),
           ),
+          const SizedBox(height: 26),
+          BrandVisibilityMap(brand: brand),
         ],
       ),
     );
@@ -241,7 +244,7 @@ class _Live extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       color: Palette.navy2,
       child: Column(
-        crossAxisAlignment: .start,
+        crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
           Text(t.title, style: AppText.h2),
@@ -255,6 +258,8 @@ class _Live extends StatelessWidget {
               child: Text(t.openTournament),
             ),
           ),
+          const SizedBox(height: 26),
+          BrandVisibilityMap(brand: brand, tournamentId: tournamentId),
         ],
       ),
     );

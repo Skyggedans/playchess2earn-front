@@ -212,6 +212,23 @@
       "moneyOff": "Brand money is switched off here, so the brand will be named but nothing is escrowed.",
       "continueLabel": "Continue to the wizard"
     },
+    "visibility": {
+      "title": "Where {brand} will show up",
+      "titleLive": "Where {brand} shows up now",
+      "subtitle": "Placements, not impressions — nothing here counts a render, so nothing here claims one.",
+      "lobby": "Lobby row",
+      "lobbyBody": "The event's row in the lobby carries a Sponsored badge in your accent.",
+      "header": "Tournament header",
+      "headerBody": "A band across the top of the event: badge, wordmark, accent.",
+      "rail": "Card in the rail",
+      "railBody": "A card of your own beside the arena chat, linking back to your page.",
+      "hub": "Your brand page",
+      "hubBody": "The public hub every other placement points at, listing each event you funded.",
+      "watermark": "Board watermark",
+      "watermarkBody": "A subtle mark on the board in sponsored games.",
+      "winnerBadge": "Winner badge",
+      "winnerBadgeBody": "A permanent champion badge on the winners' profiles."
+    },
     "live": {
       "title": "It is live",
       "body": "{brand} is on the header, the lobby row carries a Sponsored badge, and the contribution is held until the event settles.",
