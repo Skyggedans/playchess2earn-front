@@ -84,6 +84,7 @@ abstract class TournamentCardModel with _$TournamentCardModel {
     required bool rated,
     required bool joined,
     required int serverNow,
+    @Default(false) bool reminded,
     int? ratingMin,
     int? ratingMax,
     String? sponsorName,

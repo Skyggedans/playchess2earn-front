@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/running_games/application/providers.
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 import 'package:playchess2earn/src/features/watch/domain/featured_pick.dart';
 import 'package:playchess2earn/src/features/watch/domain/watch_filter.dart';
+import 'package:playchess2earn/src/features/watch/domain/watch_mode.dart';
 import 'package:playchess2earn/src/features/watch/presentation/blocks/blocks.dart';
 
 /// The Watch Hub (`/watch`): every live money game, streamed board-first, fed by
@@ -33,6 +34,8 @@ class WatchPage extends HookConsumerWidget {
     final byPool = [...renderable]
       ..sort((a, b) => gamePool(b).compareTo(gamePool(a)));
 
+    final mode = watchModeFor(renderable.length);
+
     final featuredId = pickFeaturedId(byPool, pinnedFeatured.value);
 
     final featured = featuredId == null
@@ -47,7 +50,14 @@ class WatchPage extends HookConsumerWidget {
       return null;
     }, [featuredId]);
 
-    final gridGames = shown.where((g) => g.id != featured?.id).toList();
+    // Only a board actually rendered above the grid is left out of it: in quiet
+    // hours the schedule takes the lead instead, and the board it would have
+    // featured is one of the two games there are.
+    final isLedByFeatured = mode == .peak && featured != null;
+
+    final gridGames = shown
+        .where((g) => !isLedByFeatured || g.id != featured.id)
+        .toList();
 
     return ColoredBox(
       color: Palette.navy1,
@@ -97,6 +107,8 @@ class WatchPage extends HookConsumerWidget {
                   const SizedBox(height: 22),
                   _WatchBody(
                     isLoading: liveAsync.isLoading,
+                    mode: mode,
+                    liveCount: renderable.length,
                     featured: featured,
                     gridGames: gridGames,
                     onResetFilters: () => filters.value = watchFiltersNone,
@@ -116,23 +128,29 @@ class WatchPage extends HookConsumerWidget {
 class _WatchBody extends StatelessWidget {
   const _WatchBody({
     required this._isLoading,
+    required this._mode,
+    required this._liveCount,
     required this._featured,
     required this._gridGames,
     required this._onResetFilters,
   });
 
   final bool _isLoading;
+  final WatchMode _mode;
+  final int _liveCount;
   final GameState? _featured;
   final List<GameState> _gridGames;
   final VoidCallback _onResetFilters;
 
   @override
   Widget build(BuildContext context) {
-    if (_featured == null) {
-      return _isLoading ? const _Connecting() : const _QuietState();
-    }
+    // Nothing has arrived yet: a quiet panel here would announce a lull that
+    // may not exist.
+    if (_isLoading && _featured == null) return const _Connecting();
 
     final main = _MainColumn(
+      mode: _mode,
+      liveCount: _liveCount,
       featured: _featured,
       gridGames: _gridGames,
       onResetFilters: _onResetFilters,
@@ -157,14 +175,21 @@ class _WatchBody extends StatelessWidget {
   }
 }
 
+/// Lead, then grid. Which lead depends on how much is actually live: a
+/// featured board in prime time, the schedule when there is barely anything to
+/// feature — and in both cases whatever boards there are still render below.
 class _MainColumn extends StatelessWidget {
   const _MainColumn({
+    required this._mode,
+    required this._liveCount,
     required this._featured,
     required this._gridGames,
     required this._onResetFilters,
   });
 
-  final GameState _featured;
+  final WatchMode _mode;
+  final int _liveCount;
+  final GameState? _featured;
   final List<GameState> _gridGames;
   final VoidCallback _onResetFilters;
 
@@ -173,7 +198,10 @@ class _MainColumn extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        FeaturedGame(key: ValueKey(_featured.id), state: _featured),
+        if (_mode == .quiet || _featured == null)
+          QuietPanel(liveCount: _liveCount)
+        else
+          FeaturedGame(key: ValueKey(_featured.id), state: _featured),
         const SizedBox(height: 22),
         if (_gridGames.isEmpty)
           _GridEmpty(onReset: _onResetFilters)
@@ -220,42 +248,6 @@ class _GridEmpty extends StatelessWidget {
             child: Text(
               t.reset,
               style: AppText.captionStrong.copyWith(color: Palette.yellow),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _QuietState extends StatelessWidget {
-  const _QuietState();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.watch.quiet;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 56, horizontal: 24),
-      decoration: BoxDecoration(
-        color: Palette.navy2,
-        borderRadius: AppRadii.brXl,
-        border: Border.all(color: Palette.line),
-      ),
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          const Icon(Icons.schedule, size: 30, color: Palette.yellow),
-          const SizedBox(height: 16),
-          Text(t.title, textAlign: TextAlign.center, style: AppText.h3),
-          const SizedBox(height: 10),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Text(
-              t.body,
-              textAlign: TextAlign.center,
-              style: AppText.bodyDim.copyWith(height: 1.6),
             ),
           ),
         ],

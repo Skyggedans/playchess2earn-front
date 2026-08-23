@@ -124,6 +124,11 @@ abstract class TournamentCard with _$TournamentCard {
     required bool isRated,
     required bool isJoined,
     required DateTime serverNow,
+
+    /// Whether the viewer asked to be reminded without entering. Independent of
+    /// [isJoined] — an entrant is reminded either way, so the two are not
+    /// alternatives.
+    @Default(false) bool isReminded,
     int? ratingMin,
     int? ratingMax,
     String? sponsorName,

@@ -6,16 +6,49 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:money2/money2.dart';
+import 'package:playchess2earn/src/features/chat/application/providers.dart';
+import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
+import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/domain/entities/watch_pulse.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/providers.dart';
+import 'package:playchess2earn/src/features/watch/application/providers.dart';
+import 'package:playchess2earn/src/features/watch/application/tournaments_adapter.dart';
+import 'package:playchess2earn/src/features/watch/domain/entities/watch_highlights.dart';
 import 'package:playchess2earn/src/features/watch/presentation/pages/watch_page.dart';
+
+/// The spectators' room without a socket behind it.
+class _StubChatController extends ChatController {
+  @override
+  Stream<IList<ChatMessage>> build(ChatRoom room) =>
+      Stream.value(const IListConst<ChatMessage>([]));
+}
+
+GameState _board(String id, {required int stake}) => GameState(
+  id: id,
+  receivedAt: DateTime(2026, 8, 23),
+  fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  whitePlayerNickname: 'angryswan732',
+  blackPlayerNickname: 'kingslayer_x',
+  lobbyGame: Game.defaults().copyWith(
+    timeLimit: .limited,
+    bet: Money.fromNum(stake, isoCode: 'USDT'),
+  ),
+);
 
 Future<void> _pump(
   WidgetTester tester, {
   required Stream<IList<GameState>> live,
   WatchPulse? pulse,
+  List<GameState> seeded = const [],
 }) async {
+  tester.view.physicalSize = const Size(1400, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -24,13 +57,27 @@ Future<void> _pump(
         watchPulseProvider.overrideWith(
           (ref) => pulse == null ? const Stream.empty() : Stream.value(pulse),
         ),
+        // The hub composes three other features; none of them should reach the
+        // network from a page test.
+        nextTournamentsProvider.overrideWith(
+          (ref) => Future.value(const <TournamentCard>[]),
+        ),
+        watchHighlightsProvider.overrideWith(
+          (ref) => Future.value(const WatchHighlights()),
+        ),
+        chatControllerProvider.overrideWith(_StubChatController.new),
+        for (final game in seeded)
+          liveGameStateProvider(
+            game.id!,
+          ).overrideWith((ref) => Stream.value(game)),
       ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const WatchPage(),
+          // The hub renders inside the app shell, which supplies the Material.
+          home: const Scaffold(body: WatchPage()),
         ),
       ),
     ),
@@ -70,5 +117,32 @@ void main() {
     await _pump(tester, live: Stream.value(const IListConst<GameState>([])));
 
     expect(find.textContaining('watching'), findsNothing);
+  });
+
+  testWidgets('with barely anything live, the schedule takes the lead — and '
+      'the boards that are live still render', (tester) async {
+    final boards = [_board('g1', stake: 50), _board('g2', stake: 10)];
+
+    await _pump(tester, live: Stream.value(IList(boards)), seeded: boards);
+
+    expect(find.text('Quiet hours — only 2 money boards live'), findsOneWidget);
+    // Both boards are in the grid: the quiet panel replaces the featured
+    // board, not the grid under it.
+    expect(find.text('Live →'), findsNWidgets(2));
+  });
+
+  testWidgets('once enough boards are live, one of them leads', (tester) async {
+    final boards = [
+      _board('g1', stake: 100),
+      _board('g2', stake: 50),
+      _board('g3', stake: 10),
+    ];
+
+    await _pump(tester, live: Stream.value(IList(boards)), seeded: boards);
+
+    expect(find.textContaining('Quiet hours'), findsNothing);
+    expect(find.text('Featured board · live'.toUpperCase()), findsOneWidget);
+    // The featured board is the biggest pool, and is not repeated in the grid.
+    expect(find.text('Live →'), findsNWidgets(2));
   });
 }

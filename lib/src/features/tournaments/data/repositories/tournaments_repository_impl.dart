@@ -137,6 +137,20 @@ class TournamentsRepositoryImpl implements TournamentsRepository {
   }
 
   @override
+  Future<Tournament> remind(String tournamentId) async {
+    final model = await _api.remind(tournamentId);
+
+    return tournamentModelToEntity(model);
+  }
+
+  @override
+  Future<Tournament> forget(String tournamentId) async {
+    final model = await _api.forget(tournamentId);
+
+    return tournamentModelToEntity(model);
+  }
+
+  @override
   Future<Tournament> pause(String tournamentId) async {
     final model = await _api.pause(tournamentId);
 

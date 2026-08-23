@@ -17,11 +17,13 @@ import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tour
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_schedule_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_standings_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/clear_tournament_reminder_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/join_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/leave_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/pause_tournament_entry_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/resolve_tournament_code_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/resume_tournament_entry_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/set_tournament_reminder_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'tournaments_provider.g.dart';
@@ -102,6 +104,18 @@ CreateTournamentUseCase createTournamentUseCase(Ref ref) =>
 @riverpod
 JoinTournamentUseCase joinTournamentUseCase(Ref ref) =>
     JoinTournamentUseCase(repository: ref.read(tournamentsRepositoryProvider));
+
+@riverpod
+SetTournamentReminderUseCase setTournamentReminderUseCase(Ref ref) =>
+    SetTournamentReminderUseCase(
+      repository: ref.read(tournamentsRepositoryProvider),
+    );
+
+@riverpod
+ClearTournamentReminderUseCase clearTournamentReminderUseCase(Ref ref) =>
+    ClearTournamentReminderUseCase(
+      repository: ref.read(tournamentsRepositoryProvider),
+    );
 
 @riverpod
 LeaveTournamentUseCase leaveTournamentUseCase(Ref ref) =>

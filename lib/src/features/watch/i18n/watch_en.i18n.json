@@ -32,8 +32,17 @@
     "reset": "Reset filters"
   },
   "quiet": {
-    "title": "Quiet hours — no live money boards right now",
-    "body": "Most of the action runs 12:00–02:00 UTC, and boards fill back up as players come online. Check back soon."
+    "title": "Quiet hours — only {count} money boards live",
+    "body": "Most of the action runs 12:00–02:00 UTC, and boards fill back up as players come online. Meanwhile, here's what's scheduled next — set a reminder and we'll ping you.",
+    "utc": "UTC",
+    "buyIn": "buy-in",
+    "remind": "Remind me",
+    "reminded": "Set",
+    "reminderSet": "Reminder set — we'll ping you 10 minutes before {name}",
+    "reminderFailed": "Couldn't change that reminder. Try again in a moment.",
+    "remindSignIn": "Sign in and we'll ping you before it starts.",
+    "nothingScheduled": "Nothing else is scheduled in the next 24 hours.",
+    "unavailable": "The schedule is catching up."
   },
   "rail": {
     "poolsTitle": "Top pools today",

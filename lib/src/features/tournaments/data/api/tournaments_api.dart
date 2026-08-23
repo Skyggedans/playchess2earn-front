@@ -100,6 +100,18 @@ abstract class TournamentsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @POST('/tournaments/{tournamentId}/remind')
+  Future<TournamentDetailModel> remind(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/tournaments/{tournamentId}/remind')
+  Future<TournamentDetailModel> forget(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/tournaments/{tournamentId}/pause')
   Future<TournamentDetailModel> pause(
     @Path('tournamentId') String tournamentId, {

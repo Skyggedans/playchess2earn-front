@@ -38,6 +38,11 @@ abstract interface class TournamentsRepository {
 
   Future<Tournament> leave(String tournamentId);
 
+  /// Ask to be told when it starts, without entering — and the other way back.
+  Future<Tournament> remind(String tournamentId);
+
+  Future<Tournament> forget(String tournamentId);
+
   Future<Tournament> pause(String tournamentId);
 
   Future<Tournament> resume(String tournamentId);

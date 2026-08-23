@@ -15,6 +15,7 @@ import 'tournaments_mapper.auto_mappr.dart';
       Field('serverNow', custom: TournamentsMapper.cardServerNow),
       Field('isRated', from: 'rated'),
       Field('isJoined', from: 'joined'),
+      Field('isReminded', from: 'reminded'),
     ],
   ),
   MapType<TournamentPageModel, TournamentPage>(),

@@ -22,9 +22,11 @@ class FeaturedChat extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final mute = user.value?.mute;
 
-    // A settled null is a guest; a null that is still loading is nobody yet, and
-    // telling them to sign in for a frame would be a lie that flashes.
-    final isGuest = !user.isLoading && user.value == null;
+    // Nobody known yet counts as a guest. The alternative — waiting for the
+    // session to resolve before deciding — offers a live input to someone who
+    // may not be able to post, and a field that fails on send is worse than a
+    // line of copy that corrects itself a frame later.
+    final isGuest = user.value == null;
 
     return Container(
       clipBehavior: .antiAlias,
