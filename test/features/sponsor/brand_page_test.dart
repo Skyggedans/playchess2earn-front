@@ -63,6 +63,59 @@ void main() {
     expect(find.byType(BrandMembersBlock), findsOneWidget);
   });
 
+  testWidgets('the reach card counts from the brand\'s own dashboard', (
+    tester,
+  ) async {
+    // The public page's summary knows about prize pools and nothing else. Page
+    // opens, code copies and cost per player only exist on the private
+    // endpoint — and only that one answers for a brand still in review.
+    final repository = FakeSponsorRepository()
+      ..nextBudget = const BrandBudget(
+        heldBy: 'm.lindqvist',
+        isMoneyEnabled: true,
+      )
+      ..nextDashboard = const BrandDashboard(
+        pageOpens: 940,
+        perkCopies: 61,
+        playersReached: 8420,
+        tournamentJoins: 11300,
+        tournamentsFunded: 12,
+        spent: 24500,
+        costPerPlayer: 2.91,
+        dailyOpens: [4, 0, 19, 22, 8, 0, 31],
+        reasonNoRate: 'Nothing here counts a render.',
+      );
+
+    await _pump(tester, repository);
+
+    expect(find.text('8420'), findsOneWidget);
+    expect(find.text('11300'), findsOneWidget);
+    expect(find.text('940'), findsOneWidget);
+    expect(find.text('61'), findsOneWidget);
+    expect(find.text('2.91'), findsOneWidget);
+
+    // The server's own sentence, so the reason and the missing number cannot
+    // drift apart.
+    expect(find.text('Nothing here counts a render.'), findsOneWidget);
+  });
+
+  testWidgets('a cost per player nobody can compute is a dash, not a zero', (
+    tester,
+  ) async {
+    // 0.00 reads as "free". The brand has spent nothing yet, which is a
+    // different claim entirely.
+    final repository = FakeSponsorRepository()
+      ..nextBudget = const BrandBudget(
+        heldBy: 'm.lindqvist',
+        isMoneyEnabled: true,
+      )
+      ..nextDashboard = const BrandDashboard(playersReached: 40);
+
+    await _pump(tester, repository);
+
+    expect(find.text('—'), findsOneWidget);
+  });
+
   testWidgets('the budget names the human whose balance is carrying it', (
     tester,
   ) async {

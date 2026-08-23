@@ -87,6 +87,10 @@ class SponsorRepositoryImpl implements SponsorRepository {
       brandBudgetModelToEntity(await _brandApi.budget(slug: slug));
 
   @override
+  Future<BrandDashboard> dashboard(String slug) async =>
+      brandDashboardModelToEntity(await _brandApi.dashboard(slug: slug));
+
+  @override
   Future<Brand> uploadLogo(String slug, List<int> bytes) async =>
       brandModelToEntity(await _brandApi.uploadLogo(slug: slug, file: bytes));
 }

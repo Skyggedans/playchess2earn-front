@@ -169,6 +169,13 @@
       "title": "Reach",
       "playersReached": "Players reached",
       "tournaments": "Tournaments funded",
+      "joins": "Tournament entries",
+      "pageOpens": "Page opens",
+      "perkCopies": "Codes copied",
+      "spent": "Spent on prizes",
+      "costPerPlayer": "Cost per player",
+      "noFigureYet": "—",
+      "opensWeek": "Page opens · last 7 days",
       "noImpressions": "There is no impressions figure and no click-through rate here: nothing on the platform counts a render, so a rate would have no denominator. Everything above is a count of something that actually happened."
     },
     "register": {

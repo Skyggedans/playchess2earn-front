@@ -31,6 +31,8 @@ abstract interface class SponsorRepository {
 
   Future<BrandBudget> budget(String slug);
 
+  Future<BrandDashboard> dashboard(String slug);
+
   Future<Brand> uploadLogo(String slug, List<int> bytes);
 }
 

@@ -61,7 +61,7 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.sponsor.brand;
     final budget = ref.watch(brandBudgetProvider(brand.slug));
-    final publicPage = ref.watch(sponsorPageProvider(brand.slug));
+    final dashboard = ref.watch(brandDashboardProvider(brand.slug));
     final hint = statusHint(context, brand.status);
 
     return Column(
@@ -148,14 +148,14 @@ class _Body extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 20),
-        publicPage.when(
+        dashboard.when(
           loading: () => const SizedBox.shrink(),
-          // A brand that is not public yet has no page to read; the dashboard
-          // still has everything else to show.
+          // Nothing to say yet is better than an error box on a page whose
+          // other half — the budget, the kit, the team — is perfectly fine.
           error: (_, _) => const SizedBox.shrink(),
-          data: (page) => Padding(
+          data: (data) => Padding(
             padding: const EdgeInsets.only(bottom: 20),
-            child: BrandReachBlock(stats: page.stats),
+            child: BrandReachBlock(dashboard: data),
           ),
         ),
         BrandKitBlock(brand: brand),

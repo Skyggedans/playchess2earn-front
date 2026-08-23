@@ -19,6 +19,9 @@ BrandModel deserializeBrandModel(Map<String, dynamic> json) =>
 BrandBudgetModel deserializeBrandBudgetModel(Map<String, dynamic> json) =>
     BrandBudgetModel.fromJson(json);
 
+BrandDashboardModel deserializeBrandDashboardModel(Map<String, dynamic> json) =>
+    BrandDashboardModel.fromJson(json);
+
 List<BrandSummaryModel> deserializeBrandSummaryModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(BrandSummaryModel.fromJson).toList();
@@ -262,6 +265,30 @@ abstract class BrandBudgetModel with _$BrandBudgetModel {
 
   factory BrandBudgetModel.fromJson(Map<String, dynamic> json) =>
       _$BrandBudgetModelFromJson(json);
+}
+
+/// The brand's private dashboard.
+///
+/// No impressions field and no click-through rate: the server does not count a
+/// render, so the denominator for a rate does not exist. [reasonNoRate] carries
+/// that sentence across so the absence is explained on the card where a brand
+/// notices it rather than in a changelog.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class BrandDashboardModel with _$BrandDashboardModel {
+  const factory BrandDashboardModel({
+    @Default(0) int pageOpens,
+    @Default(0) int perkCopies,
+    @Default(0) int playersReached,
+    @Default(0) int tournamentJoins,
+    @Default(0) int tournamentsFunded,
+    @Default(0) double spent,
+    double? costPerPlayer,
+    @Default(<int>[]) List<int> dailyOpens,
+    @Default('') String reasonNoRate,
+  }) = _BrandDashboardModel;
+
+  factory BrandDashboardModel.fromJson(Map<String, dynamic> json) =>
+      _$BrandDashboardModelFromJson(json);
 }
 
 /// Registering a brand. The address is derived from the name, never chosen.

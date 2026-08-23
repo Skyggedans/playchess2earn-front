@@ -62,6 +62,46 @@ void main() {
       expect(event.winnerNickname, isNull);
     },
   );
+
+  test('the dashboard decodes under the names the server actually sends', () {
+    // The keys are the `@param:JsonProperty` names on `SponsorDashboardDto`.
+    // A rename on either side fails here rather than showing a brand a card of
+    // zeroes.
+    final model = BrandDashboardModel.fromJson(const {
+      'pageOpens': 940,
+      'perkCopies': 61,
+      'playersReached': 8420,
+      'tournamentJoins': 11300,
+      'tournamentsFunded': 12,
+      'spent': 24500.0,
+      'costPerPlayer': 2.91,
+      'dailyOpens': [4, 0, 19, 22, 8, 0, 31],
+      'reasonNoRate': 'Nothing here counts a render.',
+    });
+
+    final dashboard = brandDashboardModelToEntity(model);
+
+    expect(dashboard.pageOpens, 940);
+    expect(dashboard.perkCopies, 61);
+    expect(dashboard.playersReached, 8420);
+    expect(dashboard.tournamentJoins, 11300);
+    expect(dashboard.tournamentsFunded, 12);
+    expect(dashboard.spent, 24500);
+    expect(dashboard.costPerPlayer, 2.91);
+    expect(dashboard.dailyOpens, [4, 0, 19, 22, 8, 0, 31]);
+    expect(dashboard.reasonNoRate, 'Nothing here counts a render.');
+  });
+
+  test('a dashboard with nothing to divide keeps the cost per player null', () {
+    // The server sends null rather than 0.00 on purpose; the mapper must not
+    // helpfully turn it into a number.
+    final dashboard = brandDashboardModelToEntity(
+      BrandDashboardModel.fromJson(const {'playersReached': 40}),
+    );
+
+    expect(dashboard.costPerPlayer, isNull);
+    expect(dashboard.dailyOpens, isEmpty);
+  });
 }
 
 /// The converter is registered on the mapper; this reaches it by name so the

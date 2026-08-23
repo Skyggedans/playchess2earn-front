@@ -44,6 +44,12 @@ abstract class BrandApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/brands/{slug}/dashboard')
+  Future<BrandDashboardModel> dashboard({
+    @Path() required String slug,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/brands/{slug}/budget')
   Future<BrandBudgetModel> budget({
     @Path() required String slug,

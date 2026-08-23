@@ -63,6 +63,15 @@ class FakeSponsorRepository implements SponsorRepository {
     return nextMyBrands;
   }
 
+  BrandDashboard nextDashboard = const BrandDashboard();
+
+  @override
+  Future<BrandDashboard> dashboard(String slug) async {
+    _maybeFail();
+
+    return nextDashboard;
+  }
+
   @override
   Future<Brand> brand(String slug) async {
     brandCalls.add(slug);

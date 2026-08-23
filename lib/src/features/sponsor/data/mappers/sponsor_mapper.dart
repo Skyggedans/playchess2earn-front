@@ -53,6 +53,7 @@ import 'sponsor_mapper.auto_mappr.dart';
   MapType<BrandBudgetModel, BrandBudget>(
     fields: [Field('isMoneyEnabled', from: 'moneyEnabled')],
   ),
+  MapType<BrandDashboardModel, BrandDashboard>(),
 ], converters: _sponsorConverters)
 class SponsorMapper extends $SponsorMapper {
   const SponsorMapper();
@@ -107,3 +108,6 @@ Brand brandModelToEntity(BrandModel source) =>
 
 BrandBudget brandBudgetModelToEntity(BrandBudgetModel source) =>
     const SponsorMapper().convert<BrandBudgetModel, BrandBudget>(source);
+
+BrandDashboard brandDashboardModelToEntity(BrandDashboardModel source) =>
+    const SponsorMapper().convert<BrandDashboardModel, BrandDashboard>(source);

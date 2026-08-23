@@ -253,3 +253,36 @@ abstract class BrandBudget with _$BrandBudget {
     @Default(0) double minEventBoost,
   }) = _BrandBudget;
 }
+
+/// What a brand actually got, counted rather than estimated.
+///
+/// Every figure is a count of a discrete event that happened. There is no
+/// impressions cell and no click-through rate — nothing counts a render, so a
+/// rate would have no denominator — and [reasonNoRate] is the server's own
+/// sentence saying so, printed where the gap is noticed.
+@Freezed(toJson: false, fromJson: false)
+abstract class BrandDashboard with _$BrandDashboard {
+  const factory BrandDashboard({
+    /// Deduplicated per device per day. Inflatable, and gates nothing.
+    @Default(0) int pageOpens,
+
+    /// Copies of the promo code. Never redemptions — those happen elsewhere.
+    @Default(0) int perkCopies,
+
+    /// Distinct people who played one of the brand's events. Exact.
+    @Default(0) int playersReached,
+
+    /// Every entry; the same person in three events counts three times.
+    @Default(0) int tournamentJoins,
+    @Default(0) int tournamentsFunded,
+    @Default(0) double spent,
+
+    /// Spend divided by distinct entrants. Null until either is non-zero — a
+    /// cost per player of zero reads as "free", not as "nothing yet".
+    double? costPerPlayer,
+
+    /// Page opens per day for the last seven days, oldest first.
+    @Default(<int>[]) List<int> dailyOpens,
+    @Default('') String reasonNoRate,
+  }) = _BrandDashboard;
+}

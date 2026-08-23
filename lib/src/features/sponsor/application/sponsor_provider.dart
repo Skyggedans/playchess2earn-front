@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_budget_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_dashboard_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_my_brands_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_directory_use_case.dart';
@@ -76,6 +77,10 @@ GetBrandUseCase getBrandUseCase(Ref ref) =>
     GetBrandUseCase(repository: ref.read(sponsorRepositoryProvider));
 
 @riverpod
+GetBrandDashboardUseCase getBrandDashboardUseCase(Ref ref) =>
+    GetBrandDashboardUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
 GetBrandBudgetUseCase getBrandBudgetUseCase(Ref ref) =>
     GetBrandBudgetUseCase(repository: ref.read(sponsorRepositoryProvider));
 
@@ -122,3 +127,13 @@ Future<Brand> brand(Ref ref, String slug) =>
 @riverpod
 Future<BrandBudget> brandBudget(Ref ref, String slug) =>
     ref.read(getBrandBudgetUseCaseProvider)(slug);
+
+/// What the brand actually reached.
+///
+/// The private endpoint, not the public page's stats: it answers for a brand
+/// that is still in review as well as one that is live, and it counts things
+/// the public page has no business knowing — page opens, code copies, cost per
+/// player.
+@riverpod
+Future<BrandDashboard> brandDashboard(Ref ref, String slug) =>
+    ref.read(getBrandDashboardUseCaseProvider)(slug);
