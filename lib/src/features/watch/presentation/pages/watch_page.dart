@@ -184,7 +184,7 @@ class _MainColumn extends StatelessWidget {
             runSpacing: 16,
             children: [
               for (final g in _gridGames)
-                LiveGameCard(key: ValueKey(g.id), snapshot: g),
+                LiveGameCard(key: ValueKey(g.id), snapshot: g, density: .grid),
             ],
           ),
       ],

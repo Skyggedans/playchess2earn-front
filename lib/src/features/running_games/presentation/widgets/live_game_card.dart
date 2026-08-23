@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
+import 'package:playchess2earn/src/features/running_games/domain/enums/live_card_density.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
@@ -34,10 +35,18 @@ String _fmtClock(Duration d) {
 /// One live game preview: the snapshot state, kept realtime by the game's own
 /// public topic while the card is visible. Tapping opens the game as a
 /// spectator.
+///
+/// Two densities, one card — see [LiveCardDensity]. The default is the home
+/// feed's, so a host that says nothing gets exactly what it had.
 class LiveGameCard extends ConsumerWidget {
-  const LiveGameCard({super.key, required this._snapshot});
+  const LiveGameCard({
+    super.key,
+    required this._snapshot,
+    this._density = .feed,
+  });
 
   final GameState _snapshot;
+  final LiveCardDensity _density;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,53 +56,28 @@ class LiveGameCard extends ConsumerWidget {
     final variant = lobby?.variant;
     final stake = lobby == null ? 0 : moneyToDouble(lobby.bet).round();
 
+    final isDense = _density == .grid;
+    final gap = isDense ? 8.0 : 11.0;
+
     return GestureDetector(
       onTap: () => context.go('/$id'),
       child: SurfaceCard(
         radius: const BorderRadius.all(Radius.circular(16)),
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(isDense ? 11 : 14),
         child: Column(
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
           children: [
-            Row(
-              children: [
-                GlyphBadge(
-                  icon: Icons.grid_view_rounded,
-                  boxSize: 26,
-                  iconSize: 16,
-                  foreground: _modeDot[variant] ?? Palette.yellow,
-                  radius: const BorderRadius.all(Radius.circular(8)),
-                ),
-                const SizedBox(width: 7),
-                Flexible(
-                  child: Text(
-                    variant?.label(context) ?? '',
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.bodyStrong,
-                  ),
-                ),
-                const SizedBox(width: 9),
-                CoinAmount(
-                  amount: '$stake',
-                  size: 13,
-                  style: AppText.bodyStrong,
-                ),
-                const Spacer(),
-                Text(
-                  '${context.t.home.live.liveBadge} →',
-                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
-                ),
-              ],
-            ),
-            const SizedBox(height: 11),
+            _CardHead(variant: variant, stake: stake, isDense: isDense),
+            SizedBox(height: gap),
             _PlayerRow(
               name: state.blackPlayerNickname ?? '—',
               rating: lobby?.blackPlayer?.rating,
               reputation: lobby?.blackPlayer?.reputation,
               time: state.blackPlayerTime,
-              white: false,
-              toMove: state.currentSide == .black,
+              isWhite: false,
+              isToMove: state.currentSide == .black,
+              isDense: isDense,
             ),
             const SizedBox(height: 4),
             AspectRatio(
@@ -106,45 +90,113 @@ class LiveGameCard extends ConsumerWidget {
               rating: lobby?.whitePlayer?.rating,
               reputation: lobby?.whitePlayer?.reputation,
               time: state.whitePlayerTime,
-              white: true,
-              toMove: state.currentSide == .white,
+              isWhite: true,
+              isToMove: state.currentSide == .white,
+              isDense: isDense,
             ),
-            const SizedBox(height: 11),
+            SizedBox(height: gap),
             const Divider(height: 1, color: Palette.line),
-            const SizedBox(height: 11),
-            Row(
-              children: [
-                Coin(size: 14),
-                const SizedBox(width: 6),
-                Text('${context.t.home.live.win} ', style: AppText.caption),
-                Text(
-                  '${stake * 2}',
-                  style: AppText.bodyStrong.copyWith(
-                    fontSize: 15,
-                    color: Palette.yellow,
-                  ),
-                ),
-                const Spacer(),
-                GoldButton(
-                  onPressed: () => context.go('/$id'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    mainAxisSize: .min,
-                    children: [
-                      Icon(Icons.visibility_outlined, size: 13),
-                      const SizedBox(width: 6),
-                      Text(context.t.home.live.watch),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            SizedBox(height: gap),
+            _CardFoot(gameId: id, stake: stake, isDense: isDense),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// `lc-head` — the variant glyph, its label and the stake.
+class _CardHead extends StatelessWidget {
+  const _CardHead({
+    required this._variant,
+    required this._stake,
+    required this._isDense,
+  });
+
+  final GameVariant? _variant;
+  final int _stake;
+  final bool _isDense;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        GlyphBadge(
+          icon: Icons.grid_view_rounded,
+          boxSize: _isDense ? 22 : 26,
+          iconSize: _isDense ? 14 : 16,
+          foreground: _modeDot[_variant] ?? Palette.yellow,
+          radius: const BorderRadius.all(Radius.circular(8)),
+        ),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            _variant?.label(context) ?? '',
+            overflow: TextOverflow.ellipsis,
+            style: AppText.bodyStrong,
+          ),
+        ),
+        const SizedBox(width: 9),
+        CoinAmount(amount: '$_stake', size: 13, style: AppText.bodyStrong),
+        const Spacer(),
+        Text(
+          '${context.t.home.live.liveBadge} →',
+          style: AppText.captionStrong.copyWith(color: Palette.yellow),
+        ),
+      ],
+    );
+  }
+}
+
+/// `lc-foot` — what the board is playing for, and the way in.
+///
+/// The feed spells the prize out ("Win 200"); the grid, which has three of
+/// these to a row, says the same thing in the mockup's shorter "200 pool".
+class _CardFoot extends StatelessWidget {
+  const _CardFoot({
+    required this._gameId,
+    required this._stake,
+    required this._isDense,
+  });
+
+  final String _gameId;
+  final int _stake;
+  final bool _isDense;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.home.live;
+
+    return Row(
+      children: [
+        Coin(size: _isDense ? 12 : 14),
+        const SizedBox(width: 6),
+        if (!_isDense) Text('${t.win} ', style: AppText.caption),
+        Text(
+          '${_stake * 2}',
+          style: AppText.bodyStrong.copyWith(
+            fontSize: _isDense ? 13 : 15,
+            color: Palette.yellow,
+          ),
+        ),
+        if (_isDense) Text(' ${t.pool}', style: AppText.caption),
+        const Spacer(),
+        GoldButton(
+          onPressed: () => context.go('/$_gameId'),
+          padding: EdgeInsets.symmetric(
+            horizontal: _isDense ? 12 : 18,
+            vertical: _isDense ? 7 : 10,
+          ),
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              Icon(Icons.visibility_outlined, size: _isDense ? 12 : 13),
+              const SizedBox(width: 6),
+              Text(t.watch),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -155,8 +207,9 @@ class _PlayerRow extends StatelessWidget {
     required this._rating,
     required this._reputation,
     required this._time,
-    required this._white,
-    required this._toMove,
+    required this._isWhite,
+    required this._isToMove,
+    required this._isDense,
   });
 
   final String _name;
@@ -167,22 +220,27 @@ class _PlayerRow extends StatelessWidget {
   /// unchanged rather than claiming a score the frame did not carry.
   final int? _reputation;
   final Duration _time;
-  final bool _white;
-  final bool _toMove;
+  final bool _isWhite;
+  final bool _isToMove;
+
+  /// The grid card is 300 px wide at its narrowest, where the reputation pill
+  /// pushes the clock off the row — so the dense form drops it rather than
+  /// letting the line overflow.
+  final bool _isDense;
 
   @override
   Widget build(BuildContext context) {
-    final danger = _toMove && _time < _dangerTime;
+    final isDanger = _isToMove && _time < _dangerTime;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+      padding: EdgeInsets.symmetric(vertical: _isDense ? 2 : 6, horizontal: 2),
       child: Row(
         children: [
           Container(
             width: 12,
             height: 12,
             decoration: BoxDecoration(
-              color: _white ? Palette.pieceWhite : Palette.pieceBlack,
+              color: _isWhite ? Palette.pieceWhite : Palette.pieceBlack,
               borderRadius: const BorderRadius.all(Radius.circular(4)),
               border: Border.all(color: const Color(0x4DF8EFE9)),
             ),
@@ -217,7 +275,7 @@ class _PlayerRow extends StatelessWidget {
               child: Text('$_rating', style: AppText.statusLabel),
             ),
           ],
-          if (_reputation != null) ...[
+          if (_reputation != null && !_isDense) ...[
             const SizedBox(width: 6),
             ReputationPill(reputation: _reputation, isDense: true),
           ],
@@ -225,13 +283,13 @@ class _PlayerRow extends StatelessWidget {
           Icon(
             Icons.schedule,
             size: 12,
-            color: danger ? Palette.redSoft : Palette.inkDim,
+            color: isDanger ? Palette.redSoft : Palette.inkDim,
           ),
           const SizedBox(width: 5),
           Text(
             _fmtClock(_time),
             style: AppText.bodyStrong.copyWith(
-              color: danger ? Palette.redSoft : Palette.ink,
+              color: isDanger ? Palette.redSoft : Palette.ink,
             ),
           ),
         ],

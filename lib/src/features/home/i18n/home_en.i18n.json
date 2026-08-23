@@ -72,6 +72,7 @@
     "liveBadge": "Live",
     "watch": "Watch",
     "win": "Win",
+    "pool": "pool",
     "inProgress": "{count} money games in progress",
     "loading": "Looking for live games…",
     "empty": "No live games right now — check back in a moment.",

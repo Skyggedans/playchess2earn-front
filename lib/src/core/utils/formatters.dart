@@ -25,3 +25,19 @@ String formatDurationInFractionalMins(Duration value) => switch (value) {
 
 String formatMoneyNoTrailingZeroes(Money value) =>
     value.format(value.decimalPart == BigInt.zero ? '0' : '0.00');
+
+/// A viewer/participant count in the mockups' shorthand: `1843` reads as
+/// `1.8k`, `8400` as `8.4k`.
+///
+/// Not `NumberFormat.compact`: that renders an uppercase `K` and rounds
+/// `1000` to `1K`, where the design uses a lowercase `k` throughout and only
+/// shortens once a count actually reaches four digits.
+String formatCompactCount(int value) {
+  if (value < 1000) return '$value';
+
+  final thousands = value / 1000;
+
+  return thousands >= 10
+      ? '${thousands.round()}k'
+      : '${thousands.toStringAsFixed(1)}k';
+}
