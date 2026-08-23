@@ -56,6 +56,48 @@ abstract class BrandApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/brands/{slug}/campaigns')
+  Future<List<SponsorCampaignModel>> campaigns({
+    @Path() required String slug,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/brands/{slug}/campaigns/{campaignId}')
+  Future<SponsorCampaignModel> campaign({
+    @Path() required String slug,
+    @Path() required int campaignId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/brands/{slug}/campaigns')
+  Future<SponsorCampaignModel> createCampaign({
+    @Path() required String slug,
+    @Body() required SponsorCampaignRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @PUT('/brands/{slug}/campaigns/{campaignId}')
+  Future<SponsorCampaignModel> updateCampaign({
+    @Path() required String slug,
+    @Path() required int campaignId,
+    @Body() required SponsorCampaignRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/brands/{slug}/campaigns/{campaignId}/launch')
+  Future<SponsorCampaignModel> launchCampaign({
+    @Path() required String slug,
+    @Path() required int campaignId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/brands/{slug}/campaigns/{campaignId}/cancel')
+  Future<SponsorCampaignModel> cancelCampaign({
+    @Path() required String slug,
+    @Path() required int campaignId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   /// Multipart, like the avatar endpoint. Bytes rather than a `File` because
   /// `dart:io` does not exist on the web, which is where most of this runs.
   @POST('/brands/{slug}/logo')

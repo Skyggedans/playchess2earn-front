@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_budget_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_campaigns_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_kit_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_members_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_reach_block.dart';
@@ -147,6 +148,8 @@ class _Body extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: 20),
+        BrandCampaignsBlock(brand: brand),
         const SizedBox(height: 20),
         dashboard.when(
           loading: () => const SizedBox.shrink(),

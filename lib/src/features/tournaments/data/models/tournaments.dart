@@ -349,6 +349,7 @@ abstract class TournamentCreateModel with _$TournamentCreateModel {
     required List<double> prizeFund,
     required double sponsorAmount,
     int? sponsorId,
+    int? campaignId,
     int? lateJoinMins,
     int? ratingMin,
     int? ratingMax,

@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
+
+/// Opens or edits a campaign. Returns the saved campaign, or null on dismiss.
+///
+/// One dialog for both because the two forms are the same two fields, and a
+/// separate "edit" that drifted from "create" is how a budget ends up meaning
+/// something different depending on which door it came through.
+Future<SponsorCampaign?> showCampaignEditDialog(
+  BuildContext context, {
+  required String slug,
+  SponsorCampaign? campaign,
+}) => showDialog<SponsorCampaign>(
+  context: context,
+  builder: (_) => _CampaignEditDialog(slug: slug, campaign: campaign),
+);
+
+class _CampaignEditDialog extends HookConsumerWidget {
+  const _CampaignEditDialog({required this.slug, this.campaign});
+
+  final String slug;
+  final SponsorCampaign? campaign;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.sponsor.brand.campaigns;
+    final existing = campaign;
+
+    final name = useTextEditingController(text: existing?.name ?? '');
+
+    final budget = useTextEditingController(
+      text: existing == null
+          ? ''
+          : formatSponsorMoney(existing.prizeBoostBudget),
+    );
+
+    final isBusy = useState(false);
+    final error = useState<String?>(null);
+
+    Future<void> submit() async {
+      final typed = name.text.trim();
+      final amount = double.tryParse(budget.text.trim()) ?? 0;
+
+      if (isBusy.value || typed.length < 2) return;
+
+      isBusy.value = true;
+      error.value = null;
+
+      try {
+        final saved = existing == null
+            ? await ref.read(createCampaignUseCaseProvider)(
+                slug,
+                name: typed,
+                prizeBoostBudget: amount,
+              )
+            : await ref.read(updateCampaignUseCaseProvider)(
+                slug,
+                existing.id,
+                name: typed,
+                prizeBoostBudget: amount,
+              );
+
+        ref.invalidate(brandCampaignsProvider(slug));
+
+        if (context.mounted) Navigator.of(context).pop(saved);
+      } catch (_) {
+        error.value = t.saveFailed;
+      } finally {
+        isBusy.value = false;
+      }
+    }
+
+    final message = error.value;
+
+    return AlertDialog(
+      title: Text(existing == null ? t.newTitle : t.editTitle),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          mainAxisSize: .min,
+          children: [
+            TextField(
+              controller: name,
+              decoration: InputDecoration(labelText: t.name),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: budget,
+              keyboardType: .number,
+              decoration: InputDecoration(labelText: t.budget),
+            ),
+            const SizedBox(height: 4),
+            Text(t.budgetHint, style: AppText.captionFaint),
+            if (message != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                message,
+                style: AppText.caption.copyWith(color: Palette.red),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        GhostButton(
+          // The dialog lands on the root navigator, so this pops the builder's
+          // context — popping the page's would take the page with it.
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(t.cancel),
+        ),
+        GoldButton(
+          onPressed: isBusy.value ? null : submit,
+          child: Text(t.save),
+        ),
+      ],
+    );
+  }
+}

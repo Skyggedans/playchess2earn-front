@@ -108,6 +108,15 @@ class TournamentCreateController extends _$TournamentCreateController {
   void setSponsorAmount(double amount) =>
       state = state.copyWith(sponsorAmount: amount < 0 ? 0 : amount);
 
+  /// Books the event against one of the brand's campaigns, or none.
+  ///
+  /// Separate from [selectSponsorBrand] because the two are chosen at different
+  /// moments — the brand before the wizard opens, the campaign on the same
+  /// screen but after the budget is known — and folding them into one call
+  /// would make picking a brand clear the campaign.
+  void setSponsorCampaign(int? campaignId) =>
+      state = state.copyWith(campaignId: campaignId);
+
   /// A thank-you rather than a payer: a brand with no account here.
   ///
   /// The amount is forced to zero because prize money needs somebody to
@@ -120,6 +129,7 @@ class TournamentCreateController extends _$TournamentCreateController {
     sponsorLogoUrl: null,
     sponsorAccent: null,
     sponsorAmount: 0,
+    campaignId: null,
   );
 
   /// Drops the sponsor wholesale rather than leaving a name with no money or
@@ -134,6 +144,7 @@ class TournamentCreateController extends _$TournamentCreateController {
     sponsorLogoUrl: null,
     sponsorAccent: null,
     sponsorAmount: 0,
+    campaignId: null,
   );
 
   /// Whether the draft is complete enough to leave [step].

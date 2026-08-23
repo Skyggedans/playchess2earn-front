@@ -65,6 +65,108 @@ class FakeSponsorRepository implements SponsorRepository {
 
   BrandDashboard nextDashboard = const BrandDashboard();
 
+  // ---- campaigns -------------------------------------------------------
+
+  /// Kept as a list rather than a canned answer per call: the block launches a
+  /// campaign and then re-reads the list, and a stub answering the same thing
+  /// twice would let a broken write pass.
+  List<SponsorCampaign> nextCampaigns = const [];
+
+  final List<int> launched = [];
+  final List<int> cancelled = [];
+  SponsorCampaignRequestLog? lastCampaignWrite;
+
+  @override
+  Future<List<SponsorCampaign>> campaigns(String slug) async {
+    _maybeFail();
+
+    return nextCampaigns;
+  }
+
+  @override
+  Future<SponsorCampaign> campaign(String slug, int campaignId) async {
+    _maybeFail();
+
+    return nextCampaigns.firstWhere((row) => row.id == campaignId);
+  }
+
+  @override
+  Future<SponsorCampaign> createCampaign(
+    String slug, {
+    required String name,
+    required double prizeBoostBudget,
+  }) async {
+    _maybeFail();
+
+    lastCampaignWrite = SponsorCampaignRequestLog(
+      name: name,
+      prizeBoostBudget: prizeBoostBudget,
+    );
+
+    final created = SponsorCampaign(
+      id: nextCampaigns.length + 1,
+      name: name,
+      status: .draft,
+      prizeBoostBudget: prizeBoostBudget,
+      remainingBudget: prizeBoostBudget,
+    );
+
+    nextCampaigns = [created, ...nextCampaigns];
+
+    return created;
+  }
+
+  @override
+  Future<SponsorCampaign> updateCampaign(
+    String slug,
+    int campaignId, {
+    required String name,
+    required double prizeBoostBudget,
+  }) async {
+    _maybeFail();
+
+    lastCampaignWrite = SponsorCampaignRequestLog(
+      name: name,
+      prizeBoostBudget: prizeBoostBudget,
+    );
+
+    return _replace(
+      campaignId,
+      (row) => row.copyWith(name: name, prizeBoostBudget: prizeBoostBudget),
+    );
+  }
+
+  @override
+  Future<SponsorCampaign> launchCampaign(String slug, int campaignId) async {
+    _maybeFail();
+
+    launched.add(campaignId);
+
+    return _replace(campaignId, (row) => row.copyWith(status: .live));
+  }
+
+  @override
+  Future<SponsorCampaign> cancelCampaign(String slug, int campaignId) async {
+    _maybeFail();
+
+    cancelled.add(campaignId);
+
+    return _replace(campaignId, (row) => row.copyWith(status: .cancelled));
+  }
+
+  SponsorCampaign _replace(
+    int campaignId,
+    SponsorCampaign Function(SponsorCampaign) change,
+  ) {
+    final updated = nextCampaigns
+        .map((row) => row.id == campaignId ? change(row) : row)
+        .toList();
+
+    nextCampaigns = updated;
+
+    return updated.firstWhere((row) => row.id == campaignId);
+  }
+
   @override
   Future<BrandDashboard> dashboard(String slug) async {
     _maybeFail();
@@ -243,3 +345,15 @@ BrandSummary brandSummaryFixture({
   myRole: myRole,
   canSpend: status.canSpend,
 );
+
+/// What the fake was asked to write, so a test can assert the sum that left
+/// the dialog rather than the sum it typed.
+class SponsorCampaignRequestLog {
+  const SponsorCampaignRequestLog({
+    required this.name,
+    required this.prizeBoostBudget,
+  });
+
+  final String name;
+  final double prizeBoostBudget;
+}

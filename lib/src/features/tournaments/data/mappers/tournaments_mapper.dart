@@ -340,6 +340,9 @@ TournamentCreateModel tournamentDraftToModel(TournamentDraft draft) {
     // server refuses a non-zero amount outright, so sending one would turn a
     // credit-only sponsorship into a 400 rather than a thank-you.
     sponsorAmount: brandId == null ? 0 : draft.sponsorAmount,
+    // Dropped with the brand, for the same reason: a campaign id with no brand
+    // names a plan nobody is being charged against.
+    campaignId: brandId == null ? null : draft.campaignId,
   );
 }
 

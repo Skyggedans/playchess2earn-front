@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
 import 'package:playchess2earn/src/features/sponsor/data/mappers/sponsor_mapper.dart';
 import 'package:playchess2earn/src/features/sponsor/data/models/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 
 void main() {
   test('epoch millis become a DateTime on the way in', () {
@@ -101,6 +102,58 @@ void main() {
 
     expect(dashboard.costPerPlayer, isNull);
     expect(dashboard.dailyOpens, isEmpty);
+  });
+
+  test('a campaign decodes under the names the server sends', () {
+    // The keys are the `@param:JsonProperty` names on `SponsorCampaignDto`;
+    // `settled` is renamed to `isSettled` on the way in, because a bare
+    // adjective reads as a predicate in Dart only once it is prefixed.
+    final campaign = sponsorCampaignModelToEntity(
+      SponsorCampaignModel.fromJson(const {
+        'id': 7,
+        'name': 'Spring arenas',
+        'status': 'LIVE',
+        'prizeBoostBudget': 20000.0,
+        'committedBoost': 4800.0,
+        'spentBoost': 3000.0,
+        'refundedBoost': 200.0,
+        'remainingBudget': 15200.0,
+        'feeAmount': 2000.0,
+        'editable': false,
+        'fundedAt': 1780000000000,
+        'events': [
+          {
+            'tournamentId': 'tourney000001',
+            'boost': 500.0,
+            'paidAmount': 500.0,
+            'refundedAmount': 0.0,
+            'settled': true,
+          },
+        ],
+      }),
+    );
+
+    expect(campaign.id, 7);
+    expect(campaign.status, SponsorCampaignStatus.live);
+    expect(campaign.remainingBudget, 15200);
+    expect(campaign.fundedAt?.millisecondsSinceEpoch, 1780000000000);
+    expect(campaign.settledAt, isNull);
+    expect(campaign.events.single.tournamentId, 'tourney000001');
+    expect(campaign.events.single.isSettled, isTrue);
+  });
+
+  test('a campaign state this build predates renders rather than throwing', () {
+    final campaign = sponsorCampaignModelToEntity(
+      SponsorCampaignModel.fromJson(const {
+        'id': 7,
+        'name': 'Spring arenas',
+        'status': 'PAUSED_PENDING_REVIEW',
+      }),
+    );
+
+    expect(campaign.status, SponsorCampaignStatus.unknown);
+    expect(campaign.status.takesEvents, isFalse);
+    expect(campaign.status.isEditable, isFalse);
   });
 }
 

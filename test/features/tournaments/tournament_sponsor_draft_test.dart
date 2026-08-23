@@ -42,6 +42,30 @@ void main() {
     expect(result.sponsorAmount, 300);
   });
 
+  test('the campaign travels with the brand and dies with it', () {
+    selectNordwing();
+    controller().setSponsorCampaign(7);
+
+    expect(draft().campaignId, 7);
+    expect(tournamentDraftToModel(draft()).campaignId, 7);
+
+    // A campaign id with no brand names a plan nobody is being charged
+    // against, so clearing the sponsor has to take it too.
+    controller().clearSponsor();
+
+    expect(draft().campaignId, isNull);
+    expect(tournamentDraftToModel(draft()).campaignId, isNull);
+  });
+
+  test('crediting a brand drops the campaign along with the money', () {
+    selectNordwing();
+    controller().setSponsorCampaign(7);
+
+    controller().setSponsorCredit('NORDWING');
+
+    expect(draft().campaignId, isNull);
+  });
+
   test('a negative contribution is floored rather than sent', () {
     selectNordwing();
 

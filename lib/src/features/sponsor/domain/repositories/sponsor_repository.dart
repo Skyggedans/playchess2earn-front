@@ -33,6 +33,27 @@ abstract interface class SponsorRepository {
 
   Future<BrandDashboard> dashboard(String slug);
 
+  Future<List<SponsorCampaign>> campaigns(String slug);
+
+  Future<SponsorCampaign> campaign(String slug, int campaignId);
+
+  Future<SponsorCampaign> createCampaign(
+    String slug, {
+    required String name,
+    required double prizeBoostBudget,
+  });
+
+  Future<SponsorCampaign> updateCampaign(
+    String slug,
+    int campaignId, {
+    required String name,
+    required double prizeBoostBudget,
+  });
+
+  Future<SponsorCampaign> launchCampaign(String slug, int campaignId);
+
+  Future<SponsorCampaign> cancelCampaign(String slug, int campaignId);
+
   Future<Brand> uploadLogo(String slug, List<int> bytes);
 }
 

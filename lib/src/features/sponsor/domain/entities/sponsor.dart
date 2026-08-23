@@ -286,3 +286,44 @@ abstract class BrandDashboard with _$BrandDashboard {
     @Default('') String reasonNoRate,
   }) = _BrandDashboard;
 }
+
+/// A run of sponsorship: what the brand promised, and what became of it.
+///
+/// The four money figures travel separately rather than netted into one, for
+/// the reason the backend entity gives — a brand reconciles against what it
+/// promised, what it has committed, what reached a winner and what came back,
+/// and one number answers none of those.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorCampaign with _$SponsorCampaign {
+  const factory SponsorCampaign({
+    required int id,
+    required String name,
+    required SponsorCampaignStatus status,
+    @Default(0) double prizeBoostBudget,
+    @Default(0) double committedBoost,
+    @Default(0) double spentBoost,
+    @Default(0) double refundedBoost,
+
+    /// Budget minus what is already committed. Never negative.
+    @Default(0) double remainingBudget,
+
+    /// The platform's fee on the budget, held while the campaign runs.
+    @Default(0) double feeAmount,
+    DateTime? fundedAt,
+    DateTime? settledAt,
+
+    /// Empty on the list endpoint; filled on the detail one.
+    @Default(<SponsorCampaignEvent>[]) List<SponsorCampaignEvent> events,
+  }) = _SponsorCampaign;
+}
+
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorCampaignEvent with _$SponsorCampaignEvent {
+  const factory SponsorCampaignEvent({
+    required String tournamentId,
+    @Default(0) double boost,
+    @Default(0) double paidAmount,
+    @Default(0) double refundedAmount,
+    @Default(false) bool isSettled,
+  }) = _SponsorCampaignEvent;
+}

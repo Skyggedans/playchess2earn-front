@@ -240,6 +240,97 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a live campaign can fund the event, and caps what it costs', (
+    tester,
+  ) async {
+    // Two ceilings, two sentences: "more than the brand allows" and "more than
+    // this campaign has left" are different problems with different fixes.
+    final repository = FakeSponsorRepository()
+      ..nextBudget = _spendable()
+      ..nextCampaigns = const [
+        SponsorCampaign(
+          id: 7,
+          name: 'Spring arenas',
+          status: .live,
+          prizeBoostBudget: 5000,
+          committedBoost: 4800,
+          remainingBudget: 200,
+        ),
+      ];
+
+    final create = _FakeCreateTournament();
+
+    await _pump(tester, repository, createUseCase: create);
+
+    await tester.tap(find.byType(DropdownButtonFormField<int?>));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Spring arenas').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('200 left to commit'), findsOneWidget);
+    expect(find.byType(TournamentCreateDialog), findsNothing);
+
+    // Inside the campaign's remaining budget, it goes through and the plan
+    // travels with the request.
+    await tester.enterText(find.byType(TextFormField), '150');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    await _runWizard(tester);
+
+    expect(create.lastDraft?.campaignId, 7);
+    expect(create.lastDraft?.sponsorAmount, 150);
+  });
+
+  testWidgets('a draft campaign is not offered — it holds nothing yet', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextBudget = _spendable()
+      ..nextCampaigns = const [
+        SponsorCampaign(id: 7, name: 'Spring arenas', status: .draft),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.byType(DropdownButtonFormField<int?>), findsNothing);
+    expect(find.text('Start a campaign instead'), findsOneWidget);
+  });
+
+  testWidgets('with no campaign chosen the event is funded on its own', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextBudget = _spendable()
+      ..nextCampaigns = const [
+        SponsorCampaign(
+          id: 7,
+          name: 'Spring arenas',
+          status: .live,
+          prizeBoostBudget: 5000,
+          remainingBudget: 5000,
+        ),
+      ];
+
+    final create = _FakeCreateTournament();
+
+    await _pump(tester, repository, createUseCase: create);
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    await _runWizard(tester);
+
+    expect(create.lastDraft?.campaignId, isNull);
+    expect(create.lastDraft?.sponsorId, 42);
+  });
+
   testWidgets('the rail lights its seventh step once the event exists', (
     tester,
   ) async {

@@ -51,3 +51,32 @@ enum SponsorRole {
 
   bool get canManageMembers => this == owner;
 }
+
+/// A campaign's life.
+///
+/// Only [live] is funded, and that is the whole point of the state: escrow has
+/// to cover what a campaign promises before any of it is advertised to a
+/// player.
+enum SponsorCampaignStatus {
+  /// Being composed. Nothing is held; the name and the budget are editable.
+  draft,
+
+  /// Funded and running. Events attach while budget remains.
+  live,
+
+  /// Every attached event has settled.
+  completed,
+
+  /// Withdrawn. Whatever was held has been released.
+  cancelled,
+
+  /// A state this build predates. Rendered neutrally rather than crashing.
+  unknown;
+
+  bool get isEditable => this == draft;
+
+  bool get isTerminal => this == completed || this == cancelled;
+
+  /// Whether a tournament may be funded from it right now.
+  bool get takesEvents => this == live;
+}

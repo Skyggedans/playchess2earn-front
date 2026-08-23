@@ -91,6 +91,62 @@ class SponsorRepositoryImpl implements SponsorRepository {
       brandDashboardModelToEntity(await _brandApi.dashboard(slug: slug));
 
   @override
+  Future<List<SponsorCampaign>> campaigns(String slug) async =>
+      (await _brandApi.campaigns(
+        slug: slug,
+      )).map(sponsorCampaignModelToEntity).toList();
+
+  @override
+  Future<SponsorCampaign> campaign(String slug, int campaignId) async =>
+      sponsorCampaignModelToEntity(
+        await _brandApi.campaign(slug: slug, campaignId: campaignId),
+      );
+
+  @override
+  Future<SponsorCampaign> createCampaign(
+    String slug, {
+    required String name,
+    required double prizeBoostBudget,
+  }) async => sponsorCampaignModelToEntity(
+    await _brandApi.createCampaign(
+      slug: slug,
+      request: SponsorCampaignRequest(
+        name: name,
+        prizeBoostBudget: prizeBoostBudget,
+      ),
+    ),
+  );
+
+  @override
+  Future<SponsorCampaign> updateCampaign(
+    String slug,
+    int campaignId, {
+    required String name,
+    required double prizeBoostBudget,
+  }) async => sponsorCampaignModelToEntity(
+    await _brandApi.updateCampaign(
+      slug: slug,
+      campaignId: campaignId,
+      request: SponsorCampaignRequest(
+        name: name,
+        prizeBoostBudget: prizeBoostBudget,
+      ),
+    ),
+  );
+
+  @override
+  Future<SponsorCampaign> launchCampaign(String slug, int campaignId) async =>
+      sponsorCampaignModelToEntity(
+        await _brandApi.launchCampaign(slug: slug, campaignId: campaignId),
+      );
+
+  @override
+  Future<SponsorCampaign> cancelCampaign(String slug, int campaignId) async =>
+      sponsorCampaignModelToEntity(
+        await _brandApi.cancelCampaign(slug: slug, campaignId: campaignId),
+      );
+
+  @override
   Future<Brand> uploadLogo(String slug, List<int> bytes) async =>
       brandModelToEntity(await _brandApi.uploadLogo(slug: slug, file: bytes));
 }

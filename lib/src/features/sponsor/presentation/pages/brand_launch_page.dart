@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/campaign_edit_dialog.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_visibility_map_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
@@ -107,6 +108,20 @@ class _Preflight extends HookConsumerWidget {
     final data = budget.value;
     final billing = brand.billingMember;
 
+    // Only a running campaign can take an event: a draft holds nothing, so a
+    // boost booked against one would advertise a prize nobody is carrying.
+    final campaigns =
+        (ref.watch(brandCampaignsProvider(brand.slug)).value ??
+                const <SponsorCampaign>[])
+            .where((row) => row.status.takesEvents)
+            .toList();
+
+    final campaignId = useState<int?>(null);
+
+    final chosen = campaigns
+        .where((row) => row.id == campaignId.value)
+        .firstOrNull;
+
     Future<void> go() async {
       final min = data?.minEventBoost ?? 0;
       final max = data?.maxEventBoost ?? double.infinity;
@@ -122,6 +137,18 @@ class _Preflight extends HookConsumerWidget {
         error.value = t.aboveMax(
           brand: brand.name,
           max: formatSponsorMoney(max),
+        );
+
+        return;
+      }
+
+      // The campaign's remaining budget is the second ceiling, and it gets its
+      // own sentence: "more than the brand allows" and "more than this campaign
+      // has left" are different problems with different fixes.
+      if (chosen != null && wanted > chosen.remainingBudget) {
+        error.value = t.aboveCampaign(
+          campaign: chosen.name,
+          remaining: formatSponsorMoney(chosen.remainingBudget),
         );
 
         return;
@@ -144,6 +171,10 @@ class _Preflight extends HookConsumerWidget {
       ref
           .read(tournamentCreateControllerProvider.notifier)
           .setSponsorAmount(wanted);
+
+      ref
+          .read(tournamentCreateControllerProvider.notifier)
+          .setSponsorCampaign(campaignId.value);
 
       final created = await showTournamentCreateDialog(
         context,
@@ -210,6 +241,43 @@ class _Preflight extends HookConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(t.amountHint, style: AppText.captionFaint),
+          if (campaigns.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text(t.campaign, style: AppText.fieldLabel),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: 320,
+              child: DropdownButtonFormField<int?>(
+                initialValue: campaignId.value,
+                items: [
+                  DropdownMenuItem(value: null, child: Text(t.noCampaign)),
+                  for (final row in campaigns)
+                    DropdownMenuItem(
+                      value: row.id,
+                      child: Text(
+                        t.campaignOption(
+                          name: row.name,
+                          remaining: formatSponsorMoney(row.remainingBudget),
+                        ),
+                      ),
+                    ),
+                ],
+                onChanged: (value) => campaignId.value = value,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(t.campaignHint, style: AppText.captionFaint),
+          ] else ...[
+            const SizedBox(height: 18),
+            Align(
+              alignment: .centerLeft,
+              child: GhostButton(
+                onPressed: () =>
+                    showCampaignEditDialog(context, slug: brand.slug),
+                child: Text(t.startCampaign),
+              ),
+            ),
+          ],
           if (message != null) ...[
             const SizedBox(height: 10),
             Text(message, style: AppText.caption.copyWith(color: Palette.red)),

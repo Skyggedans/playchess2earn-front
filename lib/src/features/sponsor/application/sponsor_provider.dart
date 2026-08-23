@@ -7,7 +7,13 @@ import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/cancel_campaign_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/create_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_budget_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaign_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaigns_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/launch_campaign_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/update_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_dashboard_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_my_brands_use_case.dart';
@@ -77,6 +83,30 @@ GetBrandUseCase getBrandUseCase(Ref ref) =>
     GetBrandUseCase(repository: ref.read(sponsorRepositoryProvider));
 
 @riverpod
+GetBrandCampaignsUseCase getBrandCampaignsUseCase(Ref ref) =>
+    GetBrandCampaignsUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GetBrandCampaignUseCase getBrandCampaignUseCase(Ref ref) =>
+    GetBrandCampaignUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+CreateCampaignUseCase createCampaignUseCase(Ref ref) =>
+    CreateCampaignUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+UpdateCampaignUseCase updateCampaignUseCase(Ref ref) =>
+    UpdateCampaignUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+LaunchCampaignUseCase launchCampaignUseCase(Ref ref) =>
+    LaunchCampaignUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+CancelCampaignUseCase cancelCampaignUseCase(Ref ref) =>
+    CancelCampaignUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
 GetBrandDashboardUseCase getBrandDashboardUseCase(Ref ref) =>
     GetBrandDashboardUseCase(repository: ref.read(sponsorRepositoryProvider));
 
@@ -137,3 +167,17 @@ Future<BrandBudget> brandBudget(Ref ref, String slug) =>
 @riverpod
 Future<BrandDashboard> brandDashboard(Ref ref, String slug) =>
     ref.read(getBrandDashboardUseCaseProvider)(slug);
+
+/// The brand's campaigns, newest first.
+///
+/// `keepAlive` for the same reason [myBrands] is: the launch pre-flight reads
+/// it to draw its picker, and a picker that refetches every time the page is
+/// revisited would blink.
+@Riverpod(keepAlive: true)
+Future<List<SponsorCampaign>> brandCampaigns(Ref ref, String slug) =>
+    ref.read(getBrandCampaignsUseCaseProvider)(slug);
+
+/// One campaign, with the events it paid for.
+@riverpod
+Future<SponsorCampaign> brandCampaign(Ref ref, String slug, int campaignId) =>
+    ref.read(getBrandCampaignUseCaseProvider)(slug, campaignId);

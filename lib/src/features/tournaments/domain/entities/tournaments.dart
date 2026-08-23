@@ -598,6 +598,14 @@ abstract class TournamentDraft with _$TournamentDraft {
     String? sponsorName,
     String? sponsorLogoUrl,
     String? sponsorAccent,
+
+    /// The brand's campaign this event is funded from, when it runs one.
+    ///
+    /// Only meaningful with [sponsorId] set. The server refuses a campaign that
+    /// is not that brand's or is not running, rather than funding outside it —
+    /// money quietly booked against no plan is money the brand cannot
+    /// reconcile.
+    int? campaignId,
   }) = _TournamentDraft;
 
   const TournamentDraft._();

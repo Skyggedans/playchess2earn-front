@@ -45,3 +45,13 @@ SponsorRole roleFromModel(SponsorModelRole source) => switch (source) {
   .ANALYST => .analyst,
   .UNKNOWN => .unknown,
 };
+
+SponsorCampaignStatus campaignStatusFromModel(
+  SponsorModelCampaignStatus source,
+) => switch (source) {
+  .DRAFT => .draft,
+  .LIVE => .live,
+  .COMPLETED => .completed,
+  .CANCELLED => .cancelled,
+  .UNKNOWN => .unknown,
+};

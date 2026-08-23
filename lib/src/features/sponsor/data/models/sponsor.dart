@@ -22,6 +22,18 @@ BrandBudgetModel deserializeBrandBudgetModel(Map<String, dynamic> json) =>
 BrandDashboardModel deserializeBrandDashboardModel(Map<String, dynamic> json) =>
     BrandDashboardModel.fromJson(json);
 
+SponsorCampaignModel deserializeSponsorCampaignModel(
+  Map<String, dynamic> json,
+) => SponsorCampaignModel.fromJson(json);
+
+List<SponsorCampaignModel> deserializeSponsorCampaignModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(SponsorCampaignModel.fromJson).toList();
+
+Map<String, dynamic> serializeSponsorCampaignRequest(
+  SponsorCampaignRequest value,
+) => value.toJson();
+
 List<BrandSummaryModel> deserializeBrandSummaryModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(BrandSummaryModel.fromJson).toList();
@@ -55,6 +67,9 @@ enum SponsorModelStatus {
 
 /// Mirrors the backend `SponsorRole`.
 enum SponsorModelRole { OWNER, MANAGER, FINANCE, ANALYST, UNKNOWN }
+
+/// Mirrors the backend `SponsorCampaignStatus`.
+enum SponsorModelCampaignStatus { DRAFT, LIVE, COMPLETED, CANCELLED, UNKNOWN }
 
 @Freezed(copyWith: false, equal: false, toJson: false)
 abstract class SponsorCompanyModel with _$SponsorCompanyModel {
@@ -289,6 +304,58 @@ abstract class BrandDashboardModel with _$BrandDashboardModel {
 
   factory BrandDashboardModel.fromJson(Map<String, dynamic> json) =>
       _$BrandDashboardModelFromJson(json);
+}
+
+/// A run of sponsorship: a budget, and the events it paid for.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorCampaignModel with _$SponsorCampaignModel {
+  const factory SponsorCampaignModel({
+    required int id,
+    required String name,
+    @JsonKey(unknownEnumValue: SponsorModelCampaignStatus.UNKNOWN)
+    required SponsorModelCampaignStatus status,
+    @Default(0) double prizeBoostBudget,
+    @Default(0) double committedBoost,
+    @Default(0) double spentBoost,
+    @Default(0) double refundedBoost,
+    @Default(0) double remainingBudget,
+    @Default(0) double feeAmount,
+    @Default(false) bool editable,
+    int? fundedAt,
+    int? settledAt,
+    @Default(<SponsorCampaignEventModel>[])
+    List<SponsorCampaignEventModel> events,
+  }) = _SponsorCampaignModel;
+
+  factory SponsorCampaignModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorCampaignModelFromJson(json);
+}
+
+/// One tournament inside a campaign, and what the boost did there.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorCampaignEventModel with _$SponsorCampaignEventModel {
+  const factory SponsorCampaignEventModel({
+    required String tournamentId,
+    @Default(0) double boost,
+    @Default(0) double paidAmount,
+    @Default(0) double refundedAmount,
+    @Default(false) bool settled,
+  }) = _SponsorCampaignEventModel;
+
+  factory SponsorCampaignEventModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorCampaignEventModelFromJson(json);
+}
+
+/// Opening or editing a campaign. The budget is a promise, not a payment.
+@Freezed(copyWith: false, equal: false)
+abstract class SponsorCampaignRequest with _$SponsorCampaignRequest {
+  const factory SponsorCampaignRequest({
+    required String name,
+    required double prizeBoostBudget,
+  }) = _SponsorCampaignRequest;
+
+  factory SponsorCampaignRequest.fromJson(Map<String, dynamic> json) =>
+      _$SponsorCampaignRequestFromJson(json);
 }
 
 /// Registering a brand. The address is derived from the name, never chosen.
