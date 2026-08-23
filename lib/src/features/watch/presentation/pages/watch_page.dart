@@ -8,7 +8,10 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
+import 'package:playchess2earn/src/features/watch/application/providers.dart';
+import 'package:playchess2earn/src/features/watch/domain/entities/watch_query.dart';
 import 'package:playchess2earn/src/features/watch/domain/featured_pick.dart';
+import 'package:playchess2earn/src/features/watch/domain/live_merge.dart';
 import 'package:playchess2earn/src/features/watch/domain/watch_filter.dart';
 import 'package:playchess2earn/src/features/watch/domain/watch_mode.dart';
 import 'package:playchess2earn/src/features/watch/presentation/blocks/blocks.dart';
@@ -29,7 +32,24 @@ class WatchPage extends HookConsumerWidget {
 
     final renderable = all.where((g) => g.id != null && g.fen != null).toList();
 
-    final shown = applyWatchFilters(all, filters.value).toList();
+    final query = WatchQuery(
+      variant: filters.value.variant,
+      pool: filters.value.pool,
+      rating: filters.value.rating,
+    );
+
+    // The default view rides the snapshot: already open, no request, and
+    // fresher than any page. A filter goes to the server, because the snapshot
+    // is a capped top-30 and narrowing it here can only search inside those.
+    final listed = query.isDefault
+        ? null
+        : ref.watch(watchLiveGamesProvider(query)).value;
+
+    // No page yet — or one that failed — falls back to filtering what is on
+    // hand rather than showing an empty hub.
+    final shown = listed == null
+        ? applyWatchFilters(all, filters.value).toList()
+        : mergeLive(all, listed);
 
     final byPool = [...renderable]
       ..sort((a, b) => gamePool(b).compareTo(gamePool(a)));
@@ -87,7 +107,9 @@ class WatchPage extends HookConsumerWidget {
                   WatchFilterBar(
                     filters: filters.value,
                     shownCount: shown.length,
-                    totalCount: renderable.length,
+                    // Of everything live, not of the thirty the snapshot
+                    // happens to carry — the filters now search past them.
+                    totalCount: pulse?.boards ?? renderable.length,
                     onVariant: (v) => filters.value = (
                       variant: v,
                       pool: filters.value.pool,

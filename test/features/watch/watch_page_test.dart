@@ -44,6 +44,7 @@ Future<void> _pump(
   required Stream<IList<GameState>> live,
   WatchPulse? pulse,
   List<GameState> seeded = const [],
+  List<GameState>? serverFiltered,
 }) async {
   tester.view.physicalSize = const Size(1400, 2400);
   tester.view.devicePixelRatio = 1;
@@ -70,6 +71,10 @@ Future<void> _pump(
           liveGameStateProvider(
             game.id!,
           ).overrideWith((ref) => Stream.value(game)),
+        if (serverFiltered != null)
+          watchLiveGamesProvider.overrideWith(
+            (ref, query) => Future.value(serverFiltered),
+          ),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -129,6 +134,35 @@ void main() {
     // Both boards are in the grid: the quiet panel replaces the featured
     // board, not the grid under it.
     expect(find.text('Live →'), findsNWidgets(2));
+  });
+
+  testWidgets('narrowing the filters asks the server, not the snapshot', (
+    tester,
+  ) async {
+    final onHand = [
+      _board('g1', stake: 100),
+      _board('g2', stake: 50),
+      _board('g3', stake: 10),
+    ];
+
+    // A board the snapshot never carried: it is past the broadcast's cap, and
+    // only a server-side filter can reach it.
+    final beyondTheCap = _board('g9', stake: 400);
+
+    await _pump(
+      tester,
+      live: Stream.value(IList(onHand)),
+      seeded: [...onHand, beyondTheCap],
+      serverFiltered: [beyondTheCap],
+      pulse: const WatchPulse(boards: 1284, watching: 8400),
+    );
+
+    await tester.tap(find.text('Atomic'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Showing 1 of 1284 boards'), findsOneWidget);
+    // One card, and it is the one only the server could find.
+    expect(find.text('Live →'), findsOneWidget);
   });
 
   testWidgets('once enough boards are live, one of them leads', (tester) async {
