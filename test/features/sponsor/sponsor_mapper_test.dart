@@ -155,6 +155,75 @@ void main() {
     expect(campaign.status.takesEvents, isFalse);
     expect(campaign.status.isEditable, isFalse);
   });
+
+  test('a campaign event carries its tournament across, status and all', () {
+    final campaign = sponsorCampaignModelToEntity(
+      SponsorCampaignModel.fromJson(const {
+        'id': 7,
+        'name': 'Spring arenas',
+        'status': 'LIVE',
+        'launchBlockers': ['NOT_DRAFT'],
+        'closeBlockers': ['EVENTS_STILL_RUNNING', 'A_REFUSAL_FROM_THE_FUTURE'],
+        'blockingTournamentIds': ['tourney000001'],
+        'events': [
+          {
+            'tournamentId': 'tourney000001',
+            'boost': 500.0,
+            'paidAmount': 0.0,
+            'refundedAmount': 0.0,
+            'settled': false,
+            'tournament': {
+              'id': 'tourney000001',
+              'name': 'Nordwing Weekly #12',
+              'slug': 'nw12',
+              'speed': 'BLITZ',
+              'timeBaseMs': 180000,
+              'timeIncrementMs': 0,
+              'startsAt': 1780000000000,
+              'status': 'RUNNING',
+              'players': 118,
+              'pool': 1350.0,
+              'sponsorBoost': 500.0,
+            },
+          },
+        ],
+      }),
+    );
+
+    final event = campaign.events.single;
+
+    expect(event.tournament?.name, 'Nordwing Weekly #12');
+    expect(event.tournament?.status, SponsorEventStatus.running);
+    expect(event.tournament?.status.isLive, isTrue);
+    expect(event.tournament?.startsAt.millisecondsSinceEpoch, 1780000000000);
+
+    expect(campaign.launchBlockers, [CampaignBlocker.notDraft]);
+    expect(campaign.blockingTournamentIds, ['tourney000001']);
+
+    // A refusal this build predates still says "not right now" rather than
+    // leaving the button enabled.
+    expect(campaign.closeBlockers, [
+      CampaignBlocker.eventsStillRunning,
+      CampaignBlocker.unknown,
+    ]);
+  });
+
+  test('an event whose tournament is gone maps to a null, not a crash', () {
+    final campaign = sponsorCampaignModelToEntity(
+      SponsorCampaignModel.fromJson(const {
+        'id': 7,
+        'name': 'Spring arenas',
+        'status': 'COMPLETED',
+        'events': [
+          {'tournamentId': 'gone01', 'boost': 300.0, 'settled': true},
+        ],
+      }),
+    );
+
+    expect(campaign.events.single.tournament, isNull);
+    expect(campaign.events.single.boost, 300);
+    expect(campaign.launchBlockers, isEmpty);
+  });
 }
 
 /// The converter is registered on the mapper; this reaches it by name so the

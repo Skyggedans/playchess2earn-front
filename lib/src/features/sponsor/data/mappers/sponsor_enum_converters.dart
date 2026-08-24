@@ -55,3 +55,28 @@ SponsorCampaignStatus campaignStatusFromModel(
   .CANCELLED => .cancelled,
   .UNKNOWN => .unknown,
 };
+
+SponsorEventStatus eventStatusFromModel(SponsorModelEventStatus source) =>
+    switch (source) {
+      .SCHEDULED => .scheduled,
+      .RUNNING => .running,
+      .FINISHING => .finishing,
+      .COMPLETED => .completed,
+      .CANCELED => .canceled,
+      .UNKNOWN => .unknown,
+    };
+
+/// The wire sends blocker names; anything this build does not know becomes
+/// [CampaignBlocker.unknown], which the screen renders as a plain "not right
+/// now" rather than pretending the action is available.
+CampaignBlocker blockerFromName(String source) => switch (source) {
+  'NOT_DRAFT' => .notDraft,
+  'BRAND_CANNOT_SPEND' => .brandCannotSpend,
+  'NO_BUDGET' => .noBudget,
+  'BUDGET_ABOVE_MAX' => .budgetAboveMax,
+  'NO_BILLING_MEMBER' => .noBillingMember,
+  'FEE_NOT_COVERED' => .feeNotCovered,
+  'ALREADY_CLOSED' => .alreadyClosed,
+  'EVENTS_STILL_RUNNING' => .eventsStillRunning,
+  _ => .unknown,
+};

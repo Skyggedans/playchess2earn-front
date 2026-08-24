@@ -71,6 +71,16 @@ enum SponsorModelRole { OWNER, MANAGER, FINANCE, ANALYST, UNKNOWN }
 /// Mirrors the backend `SponsorCampaignStatus`.
 enum SponsorModelCampaignStatus { DRAFT, LIVE, COMPLETED, CANCELLED, UNKNOWN }
 
+/// Mirrors the backend `TournamentStatus`.
+enum SponsorModelEventStatus {
+  SCHEDULED,
+  RUNNING,
+  FINISHING,
+  COMPLETED,
+  CANCELED,
+  UNKNOWN,
+}
+
 @Freezed(copyWith: false, equal: false, toJson: false)
 abstract class SponsorCompanyModel with _$SponsorCompanyModel {
   const factory SponsorCompanyModel({
@@ -121,6 +131,12 @@ abstract class SponsorEventModel with _$SponsorEventModel {
     @Default(0) int timeBaseMs,
     @Default(0) int timeIncrementMs,
     required int startsAt,
+    // Sent all along and discarded until now: the public page receives events
+    // already sorted into live / upcoming / past and never needed it. A
+    // campaign's events arrive as one flat list, which does.
+    @JsonKey(unknownEnumValue: SponsorModelEventStatus.UNKNOWN)
+    @Default(SponsorModelEventStatus.UNKNOWN)
+    SponsorModelEventStatus status,
     @Default(0) int players,
     @Default(0) double pool,
     @Default(0) double sponsorBoost,
@@ -325,6 +341,9 @@ abstract class SponsorCampaignModel with _$SponsorCampaignModel {
     int? settledAt,
     @Default(<SponsorCampaignEventModel>[])
     List<SponsorCampaignEventModel> events,
+    @Default(<String>[]) List<String> launchBlockers,
+    @Default(<String>[]) List<String> closeBlockers,
+    @Default(<String>[]) List<String> blockingTournamentIds,
   }) = _SponsorCampaignModel;
 
   factory SponsorCampaignModel.fromJson(Map<String, dynamic> json) =>
@@ -340,6 +359,7 @@ abstract class SponsorCampaignEventModel with _$SponsorCampaignEventModel {
     @Default(0) double paidAmount,
     @Default(0) double refundedAmount,
     @Default(false) bool settled,
+    SponsorEventModel? tournament,
   }) = _SponsorCampaignEventModel;
 
   factory SponsorCampaignEventModel.fromJson(Map<String, dynamic> json) =>

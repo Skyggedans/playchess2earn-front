@@ -54,3 +54,51 @@ String roleLabel(BuildContext context, SponsorRole role) {
     .unknown => t.roleUnknown,
   };
 }
+
+/// What a campaign's status is called. Shared by the list row and the detail
+/// header, so the two cannot drift.
+String campaignStatusLabel(BuildContext context, SponsorCampaignStatus status) {
+  final t = context.t.sponsor.brand.campaigns.status;
+
+  return switch (status) {
+    .draft => t.draft,
+    .live => t.live,
+    .completed => t.completed,
+    .cancelled => t.cancelled,
+    .unknown => t.unknown,
+  };
+}
+
+Color campaignStatusTone(SponsorCampaignStatus status) => switch (status) {
+  .draft => Palette.inkDim,
+  .live => Palette.green,
+  .completed => Palette.yellow,
+  .cancelled || .unknown => Palette.inkFaint,
+};
+
+/// Why an action is unavailable, in the client's own words.
+///
+/// [event] names the tournament holding a close up, when the screen knows it —
+/// "still running" is a worse sentence than "still running: Nordwing Weekly".
+String blockerLabel(
+  BuildContext context,
+  CampaignBlocker blocker, {
+  String? event,
+}) {
+  final t = context.t.sponsor.brand.campaigns.blocked;
+
+  return switch (blocker) {
+    .notDraft => t.notDraft,
+    .brandCannotSpend => t.brandCannotSpend,
+    .noBudget => t.noBudget,
+    .budgetAboveMax => t.budgetAboveMax,
+    .noBillingMember => t.noBillingMember,
+    .feeNotCovered => t.feeNotCovered,
+    .alreadyClosed => t.alreadyClosed,
+    .eventsStillRunning =>
+      event == null
+          ? t.eventsStillRunning
+          : t.eventsStillRunningNamed(event: event),
+    .unknown => t.unknown,
+  };
+}

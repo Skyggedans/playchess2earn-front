@@ -61,6 +61,8 @@ import 'sponsor_mapper.auto_mappr.dart';
     fields: [
       Field('fundedAt', custom: SponsorMapper.campaignFundedAt),
       Field('settledAt', custom: SponsorMapper.campaignSettledAt),
+      Field('launchBlockers', custom: SponsorMapper.launchBlockers),
+      Field('closeBlockers', custom: SponsorMapper.closeBlockers),
     ],
   ),
 ], converters: _sponsorConverters)
@@ -85,6 +87,12 @@ class SponsorMapper extends $SponsorMapper {
   static DateTime? brandSponsorSince(BrandModel model) =>
       _at(model.sponsorSince);
 
+  static List<CampaignBlocker> launchBlockers(SponsorCampaignModel model) =>
+      model.launchBlockers.map(blockerFromName).toList();
+
+  static List<CampaignBlocker> closeBlockers(SponsorCampaignModel model) =>
+      model.closeBlockers.map(blockerFromName).toList();
+
   static DateTime? campaignFundedAt(SponsorCampaignModel model) =>
       _at(model.fundedAt);
 
@@ -102,6 +110,9 @@ const _sponsorConverters = [
   TypeConverter<SponsorModelRole, SponsorRole>(roleFromModel),
   TypeConverter<SponsorModelCampaignStatus, SponsorCampaignStatus>(
     campaignStatusFromModel,
+  ),
+  TypeConverter<SponsorModelEventStatus, SponsorEventStatus>(
+    eventStatusFromModel,
   ),
   TypeConverter<SponsorModelCategoryPolicy, SponsorCategoryPolicy>(
     categoryPolicyFromModel,

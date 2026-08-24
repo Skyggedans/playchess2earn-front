@@ -80,3 +80,41 @@ enum SponsorCampaignStatus {
   /// Whether a tournament may be funded from it right now.
   bool get takesEvents => this == live;
 }
+
+/// Where one of the brand's events is in its life.
+///
+/// Mirrored here rather than imported from the tournaments feature: `sponsor`
+/// already keeps its own copy of every backend enum it needs, and one status
+/// is not worth a dependency on another feature's domain.
+enum SponsorEventStatus {
+  scheduled,
+  running,
+  finishing,
+  completed,
+  canceled,
+
+  /// A state this build predates. Rendered neutrally rather than crashing.
+  unknown;
+
+  bool get isLive => this == running || this == finishing;
+
+  bool get isTerminal => this == completed || this == canceled;
+}
+
+/// Why a campaign cannot be launched or closed right now.
+///
+/// The server sends the reason, the client owns the sentence — so wording and
+/// server rules cannot drift apart across a release.
+enum CampaignBlocker {
+  notDraft,
+  brandCannotSpend,
+  noBudget,
+  budgetAboveMax,
+  noBillingMember,
+  feeNotCovered,
+  alreadyClosed,
+  eventsStillRunning,
+
+  /// A refusal this build predates. Says "not right now" and no more.
+  unknown,
+}

@@ -106,6 +106,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<SponsorRoute>(path: '/sponsor/:slug'),
     TypedGoRoute<BrandRoute>(path: '/brand/:slug'),
     TypedGoRoute<BrandLaunchRoute>(path: '/brand/:slug/launch'),
+    TypedGoRoute<BrandCampaignRoute>(
+      path: '/brand/:slug/campaigns/:campaignId',
+    ),
   ],
 )
 class RootShellRouteData extends ShellRouteData {
@@ -574,16 +577,51 @@ class BrandRoute extends GoRouteData with $BrandRoute {
 
 /// Launching a sponsored tournament, brand-first.
 class BrandLaunchRoute extends GoRouteData with $BrandLaunchRoute {
-  const BrandLaunchRoute(this.slug);
+  const BrandLaunchRoute(this.slug, {this.campaign});
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
   final String slug;
 
+  /// Which campaign funds the event, when the organizer arrived from one.
+  ///
+  /// A query parameter rather than a preset on the create draft: the pre-flight
+  /// keeps its choice in local state and writes it into the draft on continue,
+  /// so anything set beforehand would be silently overwritten.
+  final String? campaign;
+
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return BrandLaunchPage(slug: slug);
+    return BrandLaunchPage(
+      slug: slug,
+      campaignId: int.tryParse(campaign ?? ''),
+    );
+  }
+}
+
+/// One campaign of a brand: its budget, and the events it paid for.
+class BrandCampaignRoute extends GoRouteData with $BrandCampaignRoute {
+  const BrandCampaignRoute(this.slug, this.campaignId);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final String slug;
+
+  /// A `String`, like every other path parameter here, and parsed at this
+  /// boundary. A generated `int` parser throws inside the router on a junk
+  /// segment, where this renders the not-found page the same as any other bad
+  /// address would.
+  final String campaignId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    final id = int.tryParse(campaignId);
+
+    if (id == null) return const NotFoundPage();
+
+    return BrandCampaignPage(slug: slug, campaignId: id);
   }
 }
 

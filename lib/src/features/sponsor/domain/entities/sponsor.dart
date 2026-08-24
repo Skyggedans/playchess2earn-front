@@ -97,6 +97,7 @@ abstract class SponsorEvent with _$SponsorEvent {
     required int timeBaseMs,
     required int timeIncrementMs,
     required DateTime startsAt,
+    @Default(SponsorEventStatus.unknown) SponsorEventStatus status,
     @Default(0) int players,
     @Default(0) double pool,
     @Default(0) double sponsorBoost,
@@ -314,6 +315,15 @@ abstract class SponsorCampaign with _$SponsorCampaign {
 
     /// Empty on the list endpoint; filled on the detail one.
     @Default(<SponsorCampaignEvent>[]) List<SponsorCampaignEvent> events,
+
+    /// Why Launch is unavailable. Empty means it is available. Detail only.
+    @Default(<CampaignBlocker>[]) List<CampaignBlocker> launchBlockers,
+
+    /// The same, for Close.
+    @Default(<CampaignBlocker>[]) List<CampaignBlocker> closeBlockers,
+
+    /// The events holding Close up, so the screen can name them.
+    @Default(<String>[]) List<String> blockingTournamentIds,
   }) = _SponsorCampaign;
 }
 
@@ -325,5 +335,9 @@ abstract class SponsorCampaignEvent with _$SponsorCampaignEvent {
     @Default(0) double paidAmount,
     @Default(0) double refundedAmount,
     @Default(false) bool isSettled,
+
+    /// The tournament itself. Null when its row is gone — the money above is
+    /// still true and is still worth showing.
+    SponsorEvent? tournament,
   }) = _SponsorCampaignEvent;
 }

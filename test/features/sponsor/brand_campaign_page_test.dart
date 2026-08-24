@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/pages/brand_campaign_page.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/campaign_budget_bar.dart';
+
+import 'sponsor_fakes.dart';
+
+/// One campaign, and the tournaments it paid for.
+///
+/// The screen exists because the list can only show aggregates. What it owes
+/// beyond them: events that read as events, a refusal that names what is
+/// holding it up, and a way to fund the next one without picking the campaign
+/// again.
+void main() {
+  testWidgets('an event reads as a tournament, not as an identifier', (
+    tester,
+  ) async {
+    await _pump(tester, _repository());
+
+    expect(find.text('Nordwing Weekly #12'), findsOneWidget);
+
+    // The campaign's own money, not the event's prize pool — a different
+    // number about a different thing.
+    expect(find.text('PROMISED'), findsOneWidget);
+    expect(find.text('PAID OUT'), findsOneWidget);
+  });
+
+  testWidgets('tapping an event opens that tournament', (tester) async {
+    final router = await _pump(tester, _repository());
+
+    await tester.tap(find.text('Nordwing Weekly #12'));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/tournament/tourney000001',
+    );
+  });
+
+  testWidgets('funding the next event carries the campaign with it', (
+    tester,
+  ) async {
+    final router = await _pump(tester, _repository());
+
+    await tester.tap(find.text('Fund a tournament from this campaign'));
+    await tester.pumpAndSettle();
+
+    final uri = router.routerDelegate.currentConfiguration.uri;
+
+    expect(uri.path, '/brand/nordwing/launch');
+    expect(uri.queryParameters['campaign'], '7');
+  });
+
+  testWidgets('a close held up by an event names the event', (tester) async {
+    // The list row could only ever say "some event"; this screen has the
+    // tournament on hand, so it says which one — before the click, not as a
+    // 409 after it.
+    await _pump(tester, _repository());
+
+    expect(
+      find.textContaining('Nordwing Weekly #12 is still running'),
+      findsOneWidget,
+    );
+    expect(_isEnabled(tester, 'Close'), isFalse);
+  });
+
+  testWidgets('an event whose tournament is gone still shows its money', (
+    tester,
+  ) async {
+    final repository = _repository(
+      events: const [
+        SponsorCampaignEvent(
+          tournamentId: 'gone01',
+          boost: 300,
+          isSettled: true,
+        ),
+      ],
+      blocking: const [],
+    );
+
+    await _pump(tester, repository);
+
+    expect(find.textContaining('Tournament gone01'), findsOneWidget);
+    expect(find.textContaining('no longer on the platform'), findsOneWidget);
+    expect(find.text('PROMISED'), findsOneWidget);
+  });
+
+  testWidgets('a campaign that promised nothing draws an empty track', (
+    tester,
+  ) async {
+    // Four zero-width segments would be four invisible slivers and a crash
+    // waiting on the flex maths; an empty track says "nothing yet" instead.
+    final repository = _repository(budget: 0, committed: 0, events: const []);
+
+    await _pump(tester, repository);
+
+    expect(find.byType(CampaignBudgetBar), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+final DateTime _startsAt = DateTime.utc(2026, 8, 24, 18);
+
+/// The ui-kit buttons keep their callback private, so a disabled one is read
+/// off the gesture detector underneath — the same way the tournament CTA tests
+/// do it.
+bool _isEnabled(WidgetTester tester, String label) {
+  final button = tester.widget<GestureDetector>(
+    find
+        .ancestor(of: find.text(label), matching: find.byType(GestureDetector))
+        .first,
+  );
+
+  return button.onTap != null;
+}
+
+FakeSponsorRepository _repository({
+  double budget = 5000,
+  double committed = 800,
+  List<SponsorCampaignEvent>? events,
+  List<String>? blocking,
+}) => FakeSponsorRepository()
+  ..nextCampaigns = [
+    SponsorCampaign(
+      id: 7,
+      name: 'Spring arenas',
+      status: .live,
+      prizeBoostBudget: budget,
+      committedBoost: committed,
+      spentBoost: 300,
+      refundedBoost: 100,
+      remainingBudget: budget - committed,
+      feeAmount: 500,
+      fundedAt: DateTime.utc(2026, 3, 12),
+      events:
+          events ??
+          [
+            SponsorCampaignEvent(
+              tournamentId: 'tourney000001',
+              boost: 500,
+              paidAmount: 300,
+              refundedAmount: 100,
+              tournament: SponsorEvent(
+                id: 'tourney000001',
+                name: 'Nordwing Weekly #12',
+                slug: 'nw12',
+                speed: .blitz,
+                timeBaseMs: 180000,
+                timeIncrementMs: 0,
+                startsAt: _startsAt,
+                status: .running,
+                players: 118,
+                pool: 1350,
+                sponsorBoost: 500,
+              ),
+            ),
+          ],
+      closeBlockers: blocking == null || blocking.isNotEmpty
+          ? const [CampaignBlocker.eventsStillRunning]
+          : const <CampaignBlocker>[],
+      blockingTournamentIds: blocking ?? const ['tourney000001'],
+    ),
+  ];
+
+Future<GoRouter> _pump(
+  WidgetTester tester,
+  FakeSponsorRepository repository,
+) async {
+  tester.view.physicalSize = const Size(1000, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  final router = GoRouter(
+    initialLocation: '/brand/nordwing/campaigns/7',
+    routes: [
+      GoRoute(
+        path: '/brand/nordwing/campaigns/7',
+        builder: (_, _) => const Scaffold(
+          body: BrandCampaignPage(slug: 'nordwing', campaignId: 7),
+        ),
+      ),
+      GoRoute(
+        path: '/tournament/:id',
+        builder: (_, _) => const Scaffold(body: Text('the tournament')),
+      ),
+      GoRoute(
+        path: '/brand/:slug/launch',
+        builder: (_, _) => const Scaffold(body: Text('the launch flow')),
+      ),
+    ],
+  );
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [sponsorRepositoryProvider.overrideWith((ref) => repository)],
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+
+  return router;
+}

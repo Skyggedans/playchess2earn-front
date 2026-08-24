@@ -78,6 +78,7 @@ Future<void> _pump(
   FakeSponsorRepository repository, {
   Size surface = const Size(1000, 2400),
   CreateTournamentUseCase? createUseCase,
+  int? campaignId,
 }) async {
   tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
@@ -99,7 +100,9 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: BrandLaunchPage(slug: 'nordwing')),
+          home: Scaffold(
+            body: BrandLaunchPage(slug: 'nordwing', campaignId: campaignId),
+          ),
         ),
       ),
     ),
@@ -285,6 +288,44 @@ void main() {
 
     expect(create.lastDraft?.campaignId, 7);
     expect(create.lastDraft?.sponsorAmount, 150);
+  });
+
+  testWidgets('arriving from a campaign preselects it and takes its ceiling', (
+    tester,
+  ) async {
+    // The organizer picked the campaign on its own screen; asking again on the
+    // pre-flight would be asking twice.
+    final repository = FakeSponsorRepository()
+      ..nextBudget = _spendable()
+      ..nextCampaigns = const [
+        SponsorCampaign(
+          id: 7,
+          name: 'Spring arenas',
+          status: .live,
+          prizeBoostBudget: 5000,
+          committedBoost: 4800,
+          remainingBudget: 200,
+        ),
+      ];
+
+    final create = _FakeCreateTournament();
+
+    await _pump(tester, repository, createUseCase: create, campaignId: 7);
+
+    // Its ceiling applies without anybody touching the dropdown.
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('200 left to commit'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), '150');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    await _runWizard(tester);
+
+    expect(create.lastDraft?.campaignId, 7);
   });
 
   testWidgets('a draft campaign is not offered — it holds nothing yet', (

@@ -24,9 +24,12 @@ import 'package:playchess2earn/src/features/tournaments/integration/dialogs.dart
 /// two extra wizard steps to match the drawing would have been the wrong way to
 /// make the picture true.
 class BrandLaunchPage extends HookConsumerWidget {
-  const BrandLaunchPage({super.key, required this.slug});
+  const BrandLaunchPage({super.key, required this.slug, this.campaignId});
 
   final String slug;
+
+  /// Preselected when the organizer arrived from a campaign's own screen.
+  final int? campaignId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,6 +71,7 @@ class BrandLaunchPage extends HookConsumerWidget {
                     data: (data) => createdId.value == null
                         ? _Preflight(
                             brand: data,
+                            initialCampaignId: campaignId,
                             onCreated: (id) => createdId.value = id,
                           )
                         : _Live(brand: data, tournamentId: createdId.value!),
@@ -83,9 +87,16 @@ class BrandLaunchPage extends HookConsumerWidget {
 }
 
 class _Preflight extends HookConsumerWidget {
-  const _Preflight({required this.brand, required this.onCreated});
+  const _Preflight({
+    required this.brand,
+    required this.onCreated,
+    this.initialCampaignId,
+  });
 
   final Brand brand;
+
+  /// Seeds the picker when the flow was entered from a campaign's own screen.
+  final int? initialCampaignId;
 
   /// Handed the new tournament's id so the page can light its last step.
   final ValueChanged<String> onCreated;
@@ -116,7 +127,7 @@ class _Preflight extends HookConsumerWidget {
             .where((row) => row.status.takesEvents)
             .toList();
 
-    final campaignId = useState<int?>(null);
+    final campaignId = useState<int?>(initialCampaignId);
 
     final chosen = campaigns
         .where((row) => row.id == campaignId.value)
