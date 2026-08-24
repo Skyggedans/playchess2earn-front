@@ -93,6 +93,70 @@ void main() {
     expect(find.text('PROMISED'), findsOneWidget);
   });
 
+  testWidgets('a draft campaign can be given missions; a live one cannot', (
+    tester,
+  ) async {
+    // A live campaign has already had its mission budget escrowed. Adding to it
+    // afterwards would advertise money nobody is holding.
+    final draft = _repository(status: .draft, missionBudget: 400)
+      ..nextMissions = const [
+        SponsorMission(
+          id: 1,
+          template: .finishEvent,
+          status: .draft,
+          rewardAmount: 2,
+          totalBudget: 400,
+          minReputation: 60,
+          minAccountAgeDays: 7,
+        ),
+      ];
+
+    await _pump(tester, draft);
+
+    expect(find.text('Join and finish the tournament'), findsOneWidget);
+    expect(find.text('Add a mission'), findsOneWidget);
+    expect(find.text('Remove'), findsOneWidget);
+    expect(find.textContaining('Reputation 60+'), findsOneWidget);
+  });
+
+  testWidgets('a campaign with no mission budget says so before offering one', (
+    tester,
+  ) async {
+    await _pump(tester, _repository(status: .draft));
+
+    expect(
+      find.textContaining('set nothing aside for missions'),
+      findsOneWidget,
+    );
+    expect(find.text('Add a mission'), findsNothing);
+  });
+
+  testWidgets('a running campaign shows its missions read-only', (
+    tester,
+  ) async {
+    final repository = _repository(missionBudget: 400)
+      ..nextMissions = const [
+        SponsorMission(
+          id: 1,
+          template: .playGames,
+          status: .active,
+          threshold: 3,
+          rewardAmount: 2,
+          totalBudget: 400,
+          paid: 40,
+          claimsReached: 30,
+          claimsPaid: 20,
+        ),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.text('Play 3 games in the tournament'), findsOneWidget);
+    expect(find.text('30 reached · 20 paid'), findsOneWidget);
+    expect(find.text('Remove'), findsNothing);
+    expect(find.text('Add a mission'), findsNothing);
+  });
+
   testWidgets('a campaign that promised nothing draws an empty track', (
     tester,
   ) async {
@@ -125,6 +189,8 @@ bool _isEnabled(WidgetTester tester, String label) {
 FakeSponsorRepository _repository({
   double budget = 5000,
   double committed = 800,
+  double missionBudget = 0,
+  SponsorCampaignStatus status = SponsorCampaignStatus.live,
   List<SponsorCampaignEvent>? events,
   List<String>? blocking,
 }) => FakeSponsorRepository()
@@ -132,7 +198,8 @@ FakeSponsorRepository _repository({
     SponsorCampaign(
       id: 7,
       name: 'Spring arenas',
-      status: .live,
+      status: status,
+      missionBudget: missionBudget,
       prizeBoostBudget: budget,
       committedBoost: committed,
       spentBoost: 300,

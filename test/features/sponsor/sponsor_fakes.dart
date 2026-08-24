@@ -154,6 +154,106 @@ class FakeSponsorRepository implements SponsorRepository {
     return _replace(campaignId, (row) => row.copyWith(status: .cancelled));
   }
 
+  // ---- missions --------------------------------------------------------
+
+  List<MissionTemplateOption> nextTemplates = const [
+    MissionTemplateOption(
+      template: .finishEvent,
+      category: 'PRESENCE',
+      integrity: 'NON_PLAY',
+      isEventScoped: true,
+      isAvailable: true,
+    ),
+    MissionTemplateOption(
+      template: .playGames,
+      category: 'PRESENCE',
+      integrity: 'NON_PLAY',
+      isEventScoped: true,
+      defaultThreshold: 3,
+      isThresholdSettable: true,
+      isAvailable: true,
+    ),
+  ];
+
+  List<SponsorMission> nextMissions = const [];
+  List<MissionClaim> nextClaims = const [];
+  final List<int> claimed = [];
+  final List<int> deletedMissions = [];
+
+  @override
+  Future<List<MissionTemplateOption>> missionTemplates() async {
+    _maybeFail();
+
+    return nextTemplates;
+  }
+
+  @override
+  Future<List<SponsorMission>> missions(String slug, int campaignId) async {
+    _maybeFail();
+
+    return nextMissions;
+  }
+
+  @override
+  Future<SponsorMission> createMission(
+    String slug,
+    int campaignId, {
+    required MissionTemplateKind template,
+    String? tournamentId,
+    required double rewardAmount,
+    required double totalBudget,
+    int threshold = 1,
+    int capPerPlayer = 1,
+    int? capPerDay,
+    bool requiresJoinedEvent = false,
+  }) async {
+    _maybeFail();
+
+    final created = SponsorMission(
+      id: nextMissions.length + 1,
+      template: template,
+      status: .draft,
+      tournamentId: tournamentId,
+      rewardAmount: rewardAmount,
+      totalBudget: totalBudget,
+      threshold: threshold,
+    );
+
+    nextMissions = [...nextMissions, created];
+
+    return created;
+  }
+
+  @override
+  Future<void> deleteMission(String slug, int campaignId, int missionId) async {
+    _maybeFail();
+
+    deletedMissions.add(missionId);
+    nextMissions = nextMissions.where((row) => row.id != missionId).toList();
+  }
+
+  @override
+  Future<List<MissionClaim>> myClaims() async {
+    _maybeFail();
+
+    return nextClaims;
+  }
+
+  @override
+  Future<MissionClaim> claimMission(int claimId) async {
+    _maybeFail();
+
+    claimed.add(claimId);
+
+    final updated = nextClaims
+        .map((row) => row.claimId == claimId ? row.copyWith(state: .paid) : row)
+        .toList();
+
+    nextClaims = updated;
+
+    return updated.firstWhere((row) => row.claimId == claimId);
+  }
+
   SponsorCampaign _replace(
     int campaignId,
     SponsorCampaign Function(SponsorCampaign) change,

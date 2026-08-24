@@ -1,4 +1,5 @@
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 
 abstract interface class SponsorRepository {
   /// The public brand page at [slug].
@@ -53,6 +54,32 @@ abstract interface class SponsorRepository {
   Future<SponsorCampaign> launchCampaign(String slug, int campaignId);
 
   Future<SponsorCampaign> cancelCampaign(String slug, int campaignId);
+
+  // ---- missions --------------------------------------------------------
+
+  Future<List<MissionTemplateOption>> missionTemplates();
+
+  Future<List<SponsorMission>> missions(String slug, int campaignId);
+
+  Future<SponsorMission> createMission(
+    String slug,
+    int campaignId, {
+    required MissionTemplateKind template,
+    String? tournamentId,
+    required double rewardAmount,
+    required double totalBudget,
+    int threshold,
+    int capPerPlayer,
+    int? capPerDay,
+    bool requiresJoinedEvent,
+  });
+
+  Future<void> deleteMission(String slug, int campaignId, int missionId);
+
+  /// What this player can see and collect right now.
+  Future<List<MissionClaim>> myClaims();
+
+  Future<MissionClaim> claimMission(int claimId);
 
   Future<Brand> uploadLogo(String slug, List<int> bytes);
 }

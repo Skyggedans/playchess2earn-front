@@ -1,0 +1,187 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/mission_labels.dart';
+
+/// Buys a mission for a draft campaign.
+///
+/// The template list comes from the server, not from a constant here: the
+/// catalog is closed on that side and carries whether each entry's signal
+/// actually exists in this deployment. A brand must not be able to buy a
+/// mission that can never complete, and the client is the wrong place to know
+/// which those are.
+Future<SponsorMission?> showMissionAddDialog(
+  BuildContext context, {
+  required String slug,
+  required int campaignId,
+  required List<SponsorCampaignEvent> events,
+}) => showDialog<SponsorMission>(
+  context: context,
+  builder: (_) =>
+      _MissionAddDialog(slug: slug, campaignId: campaignId, events: events),
+);
+
+class _MissionAddDialog extends HookConsumerWidget {
+  const _MissionAddDialog({
+    required this.slug,
+    required this.campaignId,
+    required this.events,
+  });
+
+  final String slug;
+  final int campaignId;
+  final List<SponsorCampaignEvent> events;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.sponsor.brand.campaigns.missions;
+    final catalog = ref.watch(missionTemplatesProvider).value ?? const [];
+    final offered = catalog.where((option) => option.isAvailable).toList();
+
+    final chosen = useState<MissionTemplateOption?>(null);
+    final reward = useTextEditingController();
+    final budget = useTextEditingController();
+    final threshold = useTextEditingController();
+    final tournamentId = useState<String?>(events.firstOrNull?.tournamentId);
+    final isBusy = useState(false);
+    final error = useState<String?>(null);
+
+    final option = chosen.value ?? offered.firstOrNull;
+
+    Future<void> submit() async {
+      final template = option;
+
+      if (isBusy.value || template == null) return;
+
+      isBusy.value = true;
+      error.value = null;
+
+      try {
+        final created = await ref
+            .read(sponsorRepositoryProvider)
+            .createMission(
+              slug,
+              campaignId,
+              template: template.template,
+              tournamentId: template.isEventScoped ? tournamentId.value : null,
+              rewardAmount: double.tryParse(reward.text.trim()) ?? 0,
+              totalBudget: double.tryParse(budget.text.trim()) ?? 0,
+              threshold: template.isThresholdSettable
+                  ? int.tryParse(threshold.text.trim()) ??
+                        template.defaultThreshold
+                  : template.defaultThreshold,
+            );
+
+        ref.invalidate(campaignMissionsProvider(slug, campaignId));
+        ref.invalidate(brandCampaignProvider(slug, campaignId));
+
+        if (context.mounted) Navigator.of(context).pop(created);
+      } catch (_) {
+        error.value = t.saveFailed;
+      } finally {
+        isBusy.value = false;
+      }
+    }
+
+    final message = error.value;
+
+    return AlertDialog(
+      title: Text(t.newTitle),
+      content: SizedBox(
+        width: 440,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            children: [
+              DropdownButtonFormField<MissionTemplateKind>(
+                initialValue: option?.template,
+                decoration: InputDecoration(labelText: t.template),
+                items: [
+                  for (final entry in offered)
+                    DropdownMenuItem(
+                      value: entry.template,
+                      child: Text(
+                        missionTitle(
+                          context,
+                          entry.template,
+                          threshold: entry.defaultThreshold,
+                        ),
+                      ),
+                    ),
+                ],
+                onChanged: (value) => chosen.value = offered
+                    .where((entry) => entry.template == value)
+                    .firstOrNull,
+              ),
+              if (option?.isEventScoped ?? false) ...[
+                const SizedBox(height: 14),
+                DropdownButtonFormField<String>(
+                  initialValue: tournamentId.value,
+                  decoration: InputDecoration(labelText: t.eventOnly),
+                  items: [
+                    for (final event in events)
+                      DropdownMenuItem(
+                        value: event.tournamentId,
+                        child: Text(
+                          event.tournament?.name ?? event.tournamentId,
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) => tournamentId.value = value,
+                ),
+              ],
+              if (option?.isThresholdSettable ?? false) ...[
+                const SizedBox(height: 14),
+                TextField(
+                  controller: threshold,
+                  keyboardType: .number,
+                  decoration: InputDecoration(labelText: t.target),
+                ),
+              ],
+              const SizedBox(height: 14),
+              TextField(
+                controller: reward,
+                keyboardType: .number,
+                decoration: InputDecoration(labelText: t.reward),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: budget,
+                keyboardType: .number,
+                decoration: InputDecoration(labelText: t.budget),
+              ),
+              const SizedBox(height: 12),
+              Text(t.integrityNote, style: AppText.captionFaint),
+              if (message != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  message,
+                  style: AppText.caption.copyWith(color: Palette.red),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        GhostButton(
+          // The dialog lands on the root navigator, so this pops the builder's
+          // context — popping the page's would take the page with it.
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(t.cancel),
+        ),
+        GoldButton(
+          onPressed: isBusy.value || option == null ? null : submit,
+          child: Text(t.save),
+        ),
+      ],
+    );
+  }
+}

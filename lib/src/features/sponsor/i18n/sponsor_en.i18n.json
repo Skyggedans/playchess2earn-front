@@ -206,6 +206,51 @@
         "goneTitle": "Tournament {id}",
         "goneBody": "This event is no longer on the platform. What the campaign was charged for it is still below."
       },
+      "missions": {
+        "title": "Missions",
+        "subtitle": "What players can earn from this campaign, on top of the prize boosts. Nothing here pays for how somebody plays.",
+        "add": "Add a mission",
+        "empty": "No missions yet.",
+        "emptyLive": "This campaign runs no missions.",
+        "loadFailed": "Could not load this campaign's missions.",
+        "remove": "Remove",
+        "removeFailed": "Could not remove that mission.",
+        "fixedOnceLive": "A launched campaign's missions are fixed.",
+        "budgetLeft": "{amount} of the mission budget left to hand out",
+        "noBudget": "This campaign set nothing aside for missions. Add a mission budget to it first.",
+        "reward": "Reward each",
+        "fund": "Mission fund",
+        "claims": "{reached} reached · {paid} paid",
+        "eachPlayer": "Once per player",
+        "eachDay": "Once a day",
+        "floor": "Reputation {reputation}+ · account {days}+ days",
+        "entrantsOnly": "Entrants only",
+        "newTitle": "Add a mission",
+        "template": "What players do",
+        "target": "How many",
+        "budget": "Mission budget",
+        "eventOnly": "Which tournament",
+        "save": "Add",
+        "cancel": "Cancel",
+        "saveFailed": "Could not add that mission.",
+        "integrityNote": "Missions never pay for moves, results or placings — that is a fair-play rule, not a setting.",
+        "templates": {
+          "finishEvent": "Join and finish the tournament",
+          "playGames": "Play {count} games in the tournament",
+          "solvePuzzle": "Solve a free puzzle today",
+          "puzzleStreak": "Reach a {count}-day puzzle streak",
+          "bringAFriend": "Bring a friend who plays a staked game",
+          "unknown": "A mission this version does not know"
+        },
+        "status": {
+          "draft": "Draft",
+          "active": "Running",
+          "exhausted": "Budget used up",
+          "ended": "Ended",
+          "refunded": "Closed",
+          "unknown": "Unknown"
+        }
+      },
       "blocked": {
         "notDraft": "Already launched.",
         "brandCannotSpend": "This brand cannot fund a campaign yet.",
@@ -255,6 +300,39 @@
       "blockedHint": "We do not carry brands in this industry."
     },
     "launch": "Launch a tournament"
+  },
+  "missions": {
+    "title": "Sponsor missions",
+    "fund": "Mission fund",
+    "fundLeft": "{left} of {total} left · in escrow",
+    "claim": "Claim",
+    "claimed": "Paid",
+    "ended": "Ended",
+    "progress": "{done}/{total}",
+    "footer": "Verified server-side and paid from sponsor escrow. Missions never pay for moves or results — that is a fair-play rule.",
+    "claimFailed": "That reward could not be collected. Try again.",
+    "templates": {
+      "finishEvent": "Finish the tournament",
+      "playGames": "Play {count} games",
+      "solvePuzzle": "Solve today's free puzzle",
+      "puzzleStreak": "Reach a {count}-day puzzle streak",
+      "bringAFriend": "Bring a friend who plays a staked game",
+      "unknown": "A mission this version does not know"
+    },
+    "subs": {
+      "finishEvent": "Participation only — where you place never matters",
+      "playGames": "Any {count} games in this event",
+      "solvePuzzle": "Off the board, so it cannot touch your rating",
+      "puzzleStreak": "Calendar days in a row, across the platform",
+      "bringAFriend": "Pays once they play a staked game — on top of the referral bonus"
+    },
+    "categories": {
+      "PRESENCE": "Presence",
+      "AUDIENCE": "Audience",
+      "SKILL": "Skill",
+      "BRAND": "Brand",
+      "ADVOCACY": "Advocacy"
+    }
   },
   "launch": {
     "title": "Launch a sponsored tournament",

@@ -98,6 +98,34 @@ abstract class BrandApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/brands/mission-templates')
+  Future<List<SponsorMissionTemplateModel>> missionTemplates({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/brands/{slug}/campaigns/{campaignId}/missions')
+  Future<List<SponsorMissionModel>> missions({
+    @Path() required String slug,
+    @Path() required int campaignId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/brands/{slug}/campaigns/{campaignId}/missions')
+  Future<SponsorMissionModel> createMission({
+    @Path() required String slug,
+    @Path() required int campaignId,
+    @Body() required SponsorMissionRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/brands/{slug}/campaigns/{campaignId}/missions/{missionId}')
+  Future<void> deleteMission({
+    @Path() required String slug,
+    @Path() required int campaignId,
+    @Path() required int missionId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   /// Multipart, like the avatar endpoint. Bytes rather than a `File` because
   /// `dart:io` does not exist on the web, which is where most of this runs.
   @POST('/brands/{slug}/logo')

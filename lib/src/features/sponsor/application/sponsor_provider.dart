@@ -1,6 +1,7 @@
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/brand_api.dart';
+import 'package:playchess2earn/src/features/sponsor/data/api/mission_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/repositories/sponsor_repository_impl.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -37,6 +38,12 @@ part 'sponsor_provider.g.dart';
 SponsorRepository sponsorRepository(Ref ref) => SponsorRepositoryImpl(
   api: SponsorApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
   brandApi: BrandApi(
+    ref.read(authorizedDioProvider),
+    baseUrl: AppConfig.baseurl,
+  ),
+  // Authorized too: a mission pays a named person, so there is nothing here a
+  // signed-out visitor could be shown.
+  missionApi: MissionApi(
     ref.read(authorizedDioProvider),
     baseUrl: AppConfig.baseurl,
   ),
@@ -176,6 +183,36 @@ Future<BrandDashboard> brandDashboard(Ref ref, String slug) =>
 @Riverpod(keepAlive: true)
 Future<List<SponsorCampaign>> brandCampaigns(Ref ref, String slug) =>
     ref.read(getBrandCampaignsUseCaseProvider)(slug);
+
+/// The catalog a brand may buy from.
+///
+/// `keepAlive`: it is a config-shaped list that does not change while somebody
+/// is composing a campaign, and refetching it per dialog would blink.
+@Riverpod(keepAlive: true)
+Future<List<MissionTemplateOption>> missionTemplates(Ref ref) =>
+    ref.read(sponsorRepositoryProvider).missionTemplates();
+
+/// The missions inside one campaign.
+@riverpod
+Future<List<SponsorMission>> campaignMissions(
+  Ref ref,
+  String slug,
+  int campaignId,
+) => ref.read(sponsorRepositoryProvider).missions(slug, campaignId);
+
+/// What the viewer can see and collect right now.
+///
+/// Signed out it is simply empty — the call 401s and this reports no missions
+/// rather than an error, because "you have none" and "you are not signed in"
+/// lead to the same card.
+@riverpod
+Future<List<MissionClaim>> myMissionClaims(Ref ref) async {
+  final user = await ref.watch(currentUserProvider.future);
+
+  if (user == null) return const [];
+
+  return ref.read(sponsorRepositoryProvider).myClaims();
+}
 
 /// One campaign, with the events it paid for.
 @riverpod

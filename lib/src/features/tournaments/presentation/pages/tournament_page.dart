@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pair
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/organizer_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_chat_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_sponsor_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_hero_block.dart';
@@ -213,11 +214,15 @@ class _Rail extends ConsumerWidget {
 
     if (tournament == null || tournament.sponsorName == null) return chat;
 
-    // Above the chat, not below it: the card is a placement the brand paid
-    // for, and a chat that fills the rail would push it off the bottom.
+    // Above the chat, not below it: both are placements the brand paid for, and
+    // a chat that fills the rail would push them off the bottom. The missions
+    // card goes on top of the sponsor card because it is the one with something
+    // to collect — and it draws nothing at all when the viewer has no missions
+    // here, so an unsponsored rail is unchanged.
     return Column(
       crossAxisAlignment: .stretch,
       children: [
+        MissionCardBlock(tournamentId: tournamentId),
         TournamentSponsorBlock(tournament: tournament),
         const SizedBox(height: 12),
         Expanded(child: chat),

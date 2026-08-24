@@ -80,3 +80,49 @@ CampaignBlocker blockerFromName(String source) => switch (source) {
   'EVENTS_STILL_RUNNING' => .eventsStillRunning,
   _ => .unknown,
 };
+
+MissionTemplateKind missionTemplateFromModel(
+  SponsorModelMissionTemplate source,
+) => switch (source) {
+  .FINISH_EVENT => .finishEvent,
+  .PLAY_GAMES => .playGames,
+  .SOLVE_PUZZLE => .solvePuzzle,
+  .PUZZLE_STREAK => .puzzleStreak,
+  .BRING_A_FRIEND => .bringAFriend,
+  .UNKNOWN => .unknown,
+};
+
+MissionStatus missionStatusFromModel(SponsorModelMissionStatus source) =>
+    switch (source) {
+      .DRAFT => .draft,
+      .ACTIVE => .active,
+      .EXHAUSTED => .exhausted,
+      .ENDED => .ended,
+      .REFUNDED => .refunded,
+      .UNKNOWN => .unknown,
+    };
+
+MissionClaimState claimStateFromModel(SponsorModelClaimState source) =>
+    switch (source) {
+      .ACTIVE => .active,
+      .CLAIMABLE => .claimable,
+      .PAID => .paid,
+      .EXPIRED => .expired,
+      .UNKNOWN => .unknown,
+    };
+
+/// The name the server knows a template by.
+///
+/// [MissionTemplateKind.unknown] has no wire name — it exists so an old client
+/// can render a template it predates, never so it can buy one.
+String missionTemplateToWire(MissionTemplateKind template) =>
+    switch (template) {
+      .finishEvent => 'FINISH_EVENT',
+      .playGames => 'PLAY_GAMES',
+      .solvePuzzle => 'SOLVE_PUZZLE',
+      .puzzleStreak => 'PUZZLE_STREAK',
+      .bringAFriend => 'BRING_A_FRIEND',
+      .unknown => throw ArgumentError(
+        'A template this build does not know cannot be bought',
+      ),
+    };

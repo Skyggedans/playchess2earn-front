@@ -54,6 +54,17 @@ import 'sponsor_mapper.auto_mappr.dart';
     fields: [Field('isMoneyEnabled', from: 'moneyEnabled')],
   ),
   MapType<BrandDashboardModel, BrandDashboard>(),
+  MapType<SponsorMissionModel, SponsorMission>(),
+  MapType<SponsorMissionTemplateModel, MissionTemplateOption>(
+    fields: [
+      Field('isEventScoped', from: 'eventScoped'),
+      Field('isThresholdSettable', from: 'thresholdSettable'),
+      Field('isAvailable', from: 'available'),
+    ],
+  ),
+  MapType<MissionClaimModel, MissionClaim>(
+    fields: [Field('isExhausted', from: 'exhausted')],
+  ),
   MapType<SponsorCampaignEventModel, SponsorCampaignEvent>(
     fields: [Field('isSettled', from: 'settled')],
   ),
@@ -114,6 +125,13 @@ const _sponsorConverters = [
   TypeConverter<SponsorModelEventStatus, SponsorEventStatus>(
     eventStatusFromModel,
   ),
+  TypeConverter<SponsorModelMissionTemplate, MissionTemplateKind>(
+    missionTemplateFromModel,
+  ),
+  TypeConverter<SponsorModelMissionStatus, MissionStatus>(
+    missionStatusFromModel,
+  ),
+  TypeConverter<SponsorModelClaimState, MissionClaimState>(claimStateFromModel),
   TypeConverter<SponsorModelCategoryPolicy, SponsorCategoryPolicy>(
     categoryPolicyFromModel,
   ),
@@ -145,3 +163,14 @@ SponsorCampaign sponsorCampaignModelToEntity(SponsorCampaignModel source) =>
     const SponsorMapper().convert<SponsorCampaignModel, SponsorCampaign>(
       source,
     );
+
+SponsorMission sponsorMissionModelToEntity(SponsorMissionModel source) =>
+    const SponsorMapper().convert<SponsorMissionModel, SponsorMission>(source);
+
+MissionTemplateOption missionTemplateModelToEntity(
+  SponsorMissionTemplateModel source,
+) => const SponsorMapper()
+    .convert<SponsorMissionTemplateModel, MissionTemplateOption>(source);
+
+MissionClaim missionClaimModelToEntity(MissionClaimModel source) =>
+    const SponsorMapper().convert<MissionClaimModel, MissionClaim>(source);

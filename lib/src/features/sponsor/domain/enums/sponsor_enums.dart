@@ -118,3 +118,42 @@ enum CampaignBlocker {
   /// A refusal this build predates. Says "not right now" and no more.
   unknown,
 }
+
+/// What a sponsor can actually buy.
+///
+/// A closed set on the server too — the catalog is a Kotlin enum, not a table a
+/// brand writes — so an [unknown] here means this build predates a template,
+/// never that somebody invented one.
+enum MissionTemplateKind {
+  finishEvent,
+  playGames,
+  solvePuzzle,
+  puzzleStreak,
+  bringAFriend,
+  unknown,
+}
+
+/// A mission's life inside its campaign.
+enum MissionStatus {
+  draft,
+  active,
+  exhausted,
+  ended,
+  refunded,
+  unknown;
+
+  bool get isOpen => this == active;
+
+  bool get isTerminal => this == ended || this == refunded;
+}
+
+/// Where one player stands on one mission.
+enum MissionClaimState {
+  active,
+  claimable,
+  paid,
+  expired,
+  unknown;
+
+  bool get isTerminal => this == paid || this == expired;
+}

@@ -34,6 +34,28 @@ Map<String, dynamic> serializeSponsorCampaignRequest(
   SponsorCampaignRequest value,
 ) => value.toJson();
 
+List<SponsorMissionModel> deserializeSponsorMissionModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(SponsorMissionModel.fromJson).toList();
+
+SponsorMissionModel deserializeSponsorMissionModel(Map<String, dynamic> json) =>
+    SponsorMissionModel.fromJson(json);
+
+List<SponsorMissionTemplateModel> deserializeSponsorMissionTemplateModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(SponsorMissionTemplateModel.fromJson).toList();
+
+List<MissionClaimModel> deserializeMissionClaimModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(MissionClaimModel.fromJson).toList();
+
+MissionClaimModel deserializeMissionClaimModel(Map<String, dynamic> json) =>
+    MissionClaimModel.fromJson(json);
+
+Map<String, dynamic> serializeSponsorMissionRequest(
+  SponsorMissionRequest value,
+) => value.toJson();
+
 List<BrandSummaryModel> deserializeBrandSummaryModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(BrandSummaryModel.fromJson).toList();
@@ -70,6 +92,31 @@ enum SponsorModelRole { OWNER, MANAGER, FINANCE, ANALYST, UNKNOWN }
 
 /// Mirrors the backend `SponsorCampaignStatus`.
 enum SponsorModelCampaignStatus { DRAFT, LIVE, COMPLETED, CANCELLED, UNKNOWN }
+
+/// Mirrors the backend `MissionTemplate`. The catalog is closed on the server;
+/// an unknown value here means this build predates a template, not that a brand
+/// invented one.
+enum SponsorModelMissionTemplate {
+  FINISH_EVENT,
+  PLAY_GAMES,
+  SOLVE_PUZZLE,
+  PUZZLE_STREAK,
+  BRING_A_FRIEND,
+  UNKNOWN,
+}
+
+/// Mirrors the backend `SponsorMissionStatus`.
+enum SponsorModelMissionStatus {
+  DRAFT,
+  ACTIVE,
+  EXHAUSTED,
+  ENDED,
+  REFUNDED,
+  UNKNOWN,
+}
+
+/// Mirrors the backend `MissionClaimState`.
+enum SponsorModelClaimState { ACTIVE, CLAIMABLE, PAID, EXPIRED, UNKNOWN }
 
 /// Mirrors the backend `TournamentStatus`.
 enum SponsorModelEventStatus {
@@ -331,6 +378,8 @@ abstract class SponsorCampaignModel with _$SponsorCampaignModel {
     @JsonKey(unknownEnumValue: SponsorModelCampaignStatus.UNKNOWN)
     required SponsorModelCampaignStatus status,
     @Default(0) double prizeBoostBudget,
+    @Default(0) double missionBudget,
+    @Default(0) double committedMissions,
     @Default(0) double committedBoost,
     @Default(0) double spentBoost,
     @Default(0) double refundedBoost,
@@ -376,6 +425,102 @@ abstract class SponsorCampaignRequest with _$SponsorCampaignRequest {
 
   factory SponsorCampaignRequest.fromJson(Map<String, dynamic> json) =>
       _$SponsorCampaignRequestFromJson(json);
+}
+
+/// One mission a brand bought, as its own dashboard shows it.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorMissionModel with _$SponsorMissionModel {
+  const factory SponsorMissionModel({
+    required int id,
+    @JsonKey(unknownEnumValue: SponsorModelMissionTemplate.UNKNOWN)
+    required SponsorModelMissionTemplate template,
+    @Default('') String category,
+    @Default('') String integrity,
+    @JsonKey(unknownEnumValue: SponsorModelMissionStatus.UNKNOWN)
+    required SponsorModelMissionStatus status,
+    String? tournamentId,
+    @Default('CASH') String rewardType,
+    @Default(0) double rewardAmount,
+    @Default(1) int threshold,
+    @Default(1) int capPerPlayer,
+    int? capPerDay,
+    @Default(0) double totalBudget,
+    @Default(0) double paid,
+    @Default(0) double committed,
+    @Default(0) double refunded,
+    @Default(0) int minReputation,
+    @Default(0) int minAccountAgeDays,
+    @Default(false) bool requiresJoinedEvent,
+    @Default(0) int claimsReached,
+    @Default(0) int claimsPaid,
+  }) = _SponsorMissionModel;
+
+  factory SponsorMissionModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorMissionModelFromJson(json);
+}
+
+/// What a brand may buy, and whether this deployment can measure it.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorMissionTemplateModel with _$SponsorMissionTemplateModel {
+  const factory SponsorMissionTemplateModel({
+    @JsonKey(unknownEnumValue: SponsorModelMissionTemplate.UNKNOWN)
+    required SponsorModelMissionTemplate template,
+    @Default('') String category,
+    @Default('') String integrity,
+    @Default('') String verify,
+    @Default(false) bool eventScoped,
+    @Default(1) int defaultThreshold,
+    @Default(false) bool thresholdSettable,
+    @Default(false) bool available,
+  }) = _SponsorMissionTemplateModel;
+
+  factory SponsorMissionTemplateModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorMissionTemplateModelFromJson(json);
+}
+
+/// One player's standing on one mission.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class MissionClaimModel with _$MissionClaimModel {
+  const factory MissionClaimModel({
+    required int claimId,
+    required int missionId,
+    @JsonKey(unknownEnumValue: SponsorModelMissionTemplate.UNKNOWN)
+    required SponsorModelMissionTemplate template,
+    @Default('') String category,
+    String? tournamentId,
+    @JsonKey(unknownEnumValue: SponsorModelClaimState.UNKNOWN)
+    required SponsorModelClaimState state,
+    @Default(0) int progress,
+    @Default(1) int threshold,
+    @Default('CASH') String rewardType,
+    @Default(0) double rewardAmount,
+    @Default(0) double fundLeft,
+    @Default(0) double fundTotal,
+    @Default(false) bool exhausted,
+  }) = _MissionClaimModel;
+
+  factory MissionClaimModel.fromJson(Map<String, dynamic> json) =>
+      _$MissionClaimModelFromJson(json);
+}
+
+/// Buying a mission.
+@Freezed(copyWith: false, equal: false)
+abstract class SponsorMissionRequest with _$SponsorMissionRequest {
+  const factory SponsorMissionRequest({
+    required String template,
+    String? tournamentId,
+    required double rewardAmount,
+    required double totalBudget,
+    @Default(1) int threshold,
+    @Default(1) int capPerPlayer,
+    int? capPerDay,
+    int? minReputation,
+    int? minAccountAgeDays,
+    @Default(false) bool requiresJoinedEvent,
+  }) = _SponsorMissionRequest;
+
+  factory SponsorMissionRequest.fromJson(Map<String, dynamic> json) =>
+      _$SponsorMissionRequestFromJson(json);
 }
 
 /// Registering a brand. The address is derived from the name, never chosen.

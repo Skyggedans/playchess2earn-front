@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_budget_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_events_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_header_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_missions_block.dart';
 
 /// One campaign: what it promised, what it spent, and on what.
 ///
@@ -84,6 +85,12 @@ class _Body extends ConsumerWidget {
         ),
         const SizedBox(height: 20),
         CampaignBudgetBlock(campaign: campaign),
+        const SizedBox(height: 20),
+        CampaignMissionsBlock(
+          slug: slug,
+          campaign: campaign,
+          canSpend: canSpend,
+        ),
         const SizedBox(height: 20),
         CampaignEventsBlock(campaign: campaign),
       ],

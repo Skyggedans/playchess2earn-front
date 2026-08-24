@@ -301,6 +301,10 @@ abstract class SponsorCampaign with _$SponsorCampaign {
     required String name,
     required SponsorCampaignStatus status,
     @Default(0) double prizeBoostBudget,
+
+    /// Set aside for missions, on top of the prize boosts.
+    @Default(0) double missionBudget,
+    @Default(0) double committedMissions,
     @Default(0) double committedBoost,
     @Default(0) double spentBoost,
     @Default(0) double refundedBoost,
@@ -340,4 +344,69 @@ abstract class SponsorCampaignEvent with _$SponsorCampaignEvent {
     /// still true and is still worth showing.
     SponsorEvent? tournament,
   }) = _SponsorCampaignEvent;
+}
+
+/// One mission a brand bought, as its own dashboard shows it.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorMission with _$SponsorMission {
+  const factory SponsorMission({
+    required int id,
+    required MissionTemplateKind template,
+    required MissionStatus status,
+    @Default('') String category,
+    @Default('') String integrity,
+    String? tournamentId,
+    @Default(0) double rewardAmount,
+    @Default(1) int threshold,
+    @Default(1) int capPerPlayer,
+    int? capPerDay,
+    @Default(0) double totalBudget,
+    @Default(0) double paid,
+    @Default(0) double committed,
+    @Default(0) double refunded,
+    @Default(0) int minReputation,
+    @Default(0) int minAccountAgeDays,
+    @Default(false) bool requiresJoinedEvent,
+
+    /// How many players reached the bar, and how many collected.
+    @Default(0) int claimsReached,
+    @Default(0) int claimsPaid,
+  }) = _SponsorMission;
+}
+
+/// A template on offer, and whether this deployment can measure it.
+@Freezed(toJson: false, fromJson: false)
+abstract class MissionTemplateOption with _$MissionTemplateOption {
+  const factory MissionTemplateOption({
+    required MissionTemplateKind template,
+    @Default('') String category,
+    @Default('') String integrity,
+    @Default(false) bool isEventScoped,
+    @Default(1) int defaultThreshold,
+    @Default(false) bool isThresholdSettable,
+    @Default(false) bool isAvailable,
+  }) = _MissionTemplateOption;
+}
+
+/// One player's standing on one mission.
+@Freezed(toJson: false, fromJson: false)
+abstract class MissionClaim with _$MissionClaim {
+  const factory MissionClaim({
+    required int claimId,
+    required int missionId,
+    required MissionTemplateKind template,
+    required MissionClaimState state,
+    @Default('') String category,
+    String? tournamentId,
+    @Default(0) int progress,
+    @Default(1) int threshold,
+    @Default(0) double rewardAmount,
+
+    /// What is left in the mission's fund, for the card's escrow meter.
+    @Default(0) double fundLeft,
+    @Default(0) double fundTotal,
+
+    /// True when the mission ran out before this player could collect.
+    @Default(false) bool isExhausted,
+  }) = _MissionClaim;
 }

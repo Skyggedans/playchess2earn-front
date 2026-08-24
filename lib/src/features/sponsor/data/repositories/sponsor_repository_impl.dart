@@ -1,20 +1,30 @@
 import 'package:playchess2earn/src/features/sponsor/data/api/brand_api.dart';
+import 'package:playchess2earn/src/features/sponsor/data/api/mission_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
+import 'package:playchess2earn/src/features/sponsor/data/mappers/sponsor_enum_converters.dart';
 import 'package:playchess2earn/src/features/sponsor/data/mappers/sponsor_mapper.dart';
 import 'package:playchess2earn/src/features/sponsor/data/models/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
 
 /// Two APIs behind one repository: the public read side and the brand's own.
 ///
 /// They are separate clients because they sit on different sides of the auth
 /// line — one goes through the plain `dio` so a signed-out visitor can read a
-/// brand page, the other through the authorized one.
+/// brand page, the other through the authorized one. Missions are a third,
+/// because they are not the brand's workspace at all — they are a person
+/// collecting what they earned.
 class SponsorRepositoryImpl implements SponsorRepository {
-  const SponsorRepositoryImpl({required this._api, required this._brandApi});
+  const SponsorRepositoryImpl({
+    required this._api,
+    required this._brandApi,
+    required this._missionApi,
+  });
 
   final SponsorApi _api;
   final BrandApi _brandApi;
+  final MissionApi _missionApi;
 
   @override
   Future<SponsorProfile> page(String slug) async =>
@@ -145,6 +155,64 @@ class SponsorRepositoryImpl implements SponsorRepository {
       sponsorCampaignModelToEntity(
         await _brandApi.cancelCampaign(slug: slug, campaignId: campaignId),
       );
+
+  @override
+  Future<List<MissionTemplateOption>> missionTemplates() async =>
+      (await _brandApi.missionTemplates())
+          .map(missionTemplateModelToEntity)
+          .toList();
+
+  @override
+  Future<List<SponsorMission>> missions(String slug, int campaignId) async =>
+      (await _brandApi.missions(
+        slug: slug,
+        campaignId: campaignId,
+      )).map(sponsorMissionModelToEntity).toList();
+
+  @override
+  Future<SponsorMission> createMission(
+    String slug,
+    int campaignId, {
+    required MissionTemplateKind template,
+    String? tournamentId,
+    required double rewardAmount,
+    required double totalBudget,
+    int threshold = 1,
+    int capPerPlayer = 1,
+    int? capPerDay,
+    bool requiresJoinedEvent = false,
+  }) async => sponsorMissionModelToEntity(
+    await _brandApi.createMission(
+      slug: slug,
+      campaignId: campaignId,
+      request: SponsorMissionRequest(
+        template: missionTemplateToWire(template),
+        tournamentId: tournamentId,
+        rewardAmount: rewardAmount,
+        totalBudget: totalBudget,
+        threshold: threshold,
+        capPerPlayer: capPerPlayer,
+        capPerDay: capPerDay,
+        requiresJoinedEvent: requiresJoinedEvent,
+      ),
+    ),
+  );
+
+  @override
+  Future<void> deleteMission(String slug, int campaignId, int missionId) =>
+      _brandApi.deleteMission(
+        slug: slug,
+        campaignId: campaignId,
+        missionId: missionId,
+      );
+
+  @override
+  Future<List<MissionClaim>> myClaims() async =>
+      (await _missionApi.mine()).map(missionClaimModelToEntity).toList();
+
+  @override
+  Future<MissionClaim> claimMission(int claimId) async =>
+      missionClaimModelToEntity(await _missionApi.claim(claimId: claimId));
 
   @override
   Future<Brand> uploadLogo(String slug, List<int> bytes) async =>
