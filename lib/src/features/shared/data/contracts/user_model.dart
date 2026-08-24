@@ -68,6 +68,10 @@ abstract class UserModel with _$UserModel {
     bool? enabled,
     String? avatarUrl,
     int? rating,
+
+    /// Tier badge derived from [rating] server-side (GM/IM/FM/CM), absent below
+    /// CM. Sent only on the full `UserDto`, never on the STOMP contract.
+    String? title,
     int? reputation,
     int? createdAt,
     int? onboardingCompletedAt,

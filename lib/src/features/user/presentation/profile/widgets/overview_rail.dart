@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -13,10 +14,13 @@ import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
+import 'package:playchess2earn/src/features/user/application/profile_activity_provider.dart';
 import 'package:playchess2earn/src/features/user/application/referral_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/profile_activity.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/identity_links.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/referral_format.dart';
@@ -233,37 +237,89 @@ class _FriendTile extends StatelessWidget {
   };
 }
 
-/// The "Latest activity" rail card: a list of dated events with a green delta.
-class ActivityCard extends StatelessWidget {
-  const ActivityCard({super.key});
+/// The "Latest activity" rail card: a dated list of what this player has been
+/// doing, composed server-side from the ledger, reputation events and a day's
+/// play.
+///
+/// A visitor and the owner get different rows from the same endpoint — money
+/// arrives absent, not zeroed, for anyone who may not see it — so this widget
+/// renders whatever it is handed and never decides who may see what.
+class ActivityCard extends ConsumerWidget {
+  const ActivityCard({super.key, required this.userId});
+
+  final int? userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.profile.overview;
+    final id = userId;
+
+    if (id == null) {
+      return PfCard(
+        isPadded: false,
+        title: t.latestActivity,
+        child: _ActivityNote(text: t.activityEmpty),
+      );
+    }
+
+    return PfCard(
+      isPadded: false,
+      title: t.latestActivity,
+      child: ref
+          .watch(profileActivityProvider(id))
+          .when(
+            data: (activity) => activity.isEmpty
+                ? _ActivityNote(text: t.activityEmpty)
+                : Column(
+                    children: activity.indexed
+                        .map(
+                          (entry) => _ActivityRow(
+                            activity: entry.$2,
+                            hasDivider: entry.$1 < activity.length - 1,
+                          ),
+                        )
+                        .toList(),
+                  ),
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 22),
+              child: Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            ),
+            error: (_, _) => _ActivityNote(text: t.activityCantLoad),
+          ),
+    );
+  }
+}
+
+class _ActivityNote extends StatelessWidget {
+  const _ActivityNote({required this.text});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return PfCard(
-      isPadded: false,
-      title: context.t.user.profile.overview.latestActivity,
-      child: Column(
-        children: activityItems.indexed
-            .map(
-              (entry) => _ActivityRow(
-                item: entry.$2,
-                hasDivider: entry.$1 < activityItems.length - 1,
-              ),
-            )
-            .toList(),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      child: Text(text, style: AppText.caption.copyWith(color: Palette.inkDim)),
     );
   }
 }
 
 class _ActivityRow extends StatelessWidget {
-  const _ActivityRow({required this.item, required this.hasDivider});
+  const _ActivityRow({required this.activity, required this.hasDivider});
 
-  final ActivityItem item;
+  final ProfileActivity activity;
   final bool hasDivider;
 
   @override
   Widget build(BuildContext context) {
+    final delta = _delta(context);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       decoration: BoxDecoration(
@@ -279,28 +335,113 @@ class _ActivityRow extends StatelessWidget {
           SizedBox(
             width: 44,
             child: Text(
-              item.date,
+              DateFormat.MMMd().format(activity.at),
               style: AppText.captionMedium.copyWith(fontSize: 12),
             ),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Text(
-              item.text,
+              _sentence(context),
               style: AppText.body.copyWith(fontSize: 13.5, height: 1.45),
             ),
           ),
-          const SizedBox(width: 10),
-          Text(
-            item.delta,
-            style: AppText.bodyStrong.copyWith(
-              fontSize: 13.5,
-              color: Palette.green,
+          if (delta != null) ...[
+            const SizedBox(width: 10),
+            Text(
+              delta.$1,
+              style: AppText.bodyStrong.copyWith(
+                fontSize: 13.5,
+                color: delta.$2,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
+  }
+
+  /// The sentence is the client's, keyed off the kind — the server sends the
+  /// parts (a name, a count, a delta) and never prose, so translations do not
+  /// need a server-side i18n stack.
+  String _sentence(BuildContext context) {
+    final t = context.t.user.profile.overview;
+    final counts = activity.counts;
+
+    return switch (activity.kind) {
+      // Two keys rather than an ICU plural: slang cannot use one placeholder
+      // both as a value and as the plural selector, and "1 Bullet games" is
+      // the kind of thing a reader notices. The record itself is W/D/L rather
+      // than words, which sidesteps three more plural forms in one line.
+      .gamesPlayed when counts != null =>
+        counts.games == 1
+            ? t.actGamesPlayedOne(
+                speed: speedModeKey(counts.speed),
+                record: t.actGamesRecord(
+                  wins: counts.wins,
+                  draws: counts.draws,
+                  losses: counts.losses,
+                ),
+              )
+            : t.actGamesPlayed(
+                games: counts.games,
+                speed: speedModeKey(counts.speed),
+                record: t.actGamesRecord(
+                  wins: counts.wins,
+                  draws: counts.draws,
+                  losses: counts.losses,
+                ),
+              ),
+      .gamesPlayed => t.activityEmpty,
+      .tournamentPrize =>
+        activity.subjectName == null
+            ? t.actTournamentPrizeUnnamed
+            : t.actTournamentPrize(name: activity.subjectName!),
+      .referralBonus => t.actReferralBonus,
+      .missionReward => t.actMissionReward,
+      .fairPlayRefund => t.actFairPlayRefund,
+      .deposit => t.actDeposit,
+      .reputation => t.actReputation,
+      // Filtered out at the data boundary; a row that reached here anyway
+      // should say nothing rather than render a blank.
+      .unknown => '',
+    };
+  }
+
+  /// The figure on the right, and its colour.
+  ///
+  /// Money first when there is any, then rating, then reputation — one row
+  /// carries at most one number, and money is the one a reader scans for.
+  /// Absent money (a visitor's view) simply drops the column.
+  (String, Color)? _delta(BuildContext context) {
+    final amount = activity.amountUsd;
+    final rating = activity.ratingDelta;
+    final reputation = activity.reputationDelta;
+
+    if (amount != null && amount != 0) {
+      final sign = amount > 0 ? '+' : '-';
+
+      return (
+        '$sign\$${amount.abs().toStringAsFixed(2)}',
+        amount > 0 ? Palette.green : Palette.red,
+      );
+    }
+
+    if (rating != null && rating != 0) {
+      return (
+        rating > 0 ? '+$rating' : '$rating',
+        rating > 0 ? Palette.green : Palette.red,
+      );
+    }
+
+    if (reputation != null && reputation != 0) {
+      return (
+        reputation > 0 ? '+$reputation rep' : '$reputation rep',
+        reputation > 0 ? Palette.green : Palette.red,
+      );
+    }
+
+    return null;
   }
 }
 

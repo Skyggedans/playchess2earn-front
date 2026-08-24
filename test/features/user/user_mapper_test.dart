@@ -44,4 +44,20 @@ void main() {
     expect(entity.x, isNull);
     expect(entity.discord, isNull);
   });
+
+  test('the tier badge rides the wire and is absent below CM', () {
+    const titled = UserModel(
+      id: 1,
+      email: 'a@b.c',
+      nickname: 'gm',
+      rating: 2600,
+      title: 'GM',
+    );
+
+    const untitled = UserModel(id: 2, email: 'c@d.e', nickname: 'club');
+
+    // Null, never '': an empty string would draw an empty chip on the header.
+    expect(userModelToUser(titled).title, 'GM');
+    expect(userModelToUser(untitled).title, isNull);
+  });
 }

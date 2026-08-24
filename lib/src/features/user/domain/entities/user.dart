@@ -28,6 +28,10 @@ abstract class User with _$User {
     bool? enabled,
     String? avatarUrl,
     int? rating,
+
+    /// Tier badge the server derived from [rating] — "GM"/"IM"/"FM"/"CM", or
+    /// null below CM. Null, never "": an empty string would draw an empty chip.
+    String? title,
     int? reputation,
     int? createdAt,
 

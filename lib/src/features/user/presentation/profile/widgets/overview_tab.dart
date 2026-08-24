@@ -41,7 +41,7 @@ class OverviewTab extends StatelessWidget {
       ],
       AboutCard(user: user, aboutUser: aboutUser, isOwn: isOwn),
       FriendsPreviewCard(userId: userId, isOwn: isOwn, onSeeAll: onGoToFriends),
-      const ActivityCard(),
+      ActivityCard(userId: userId),
     ];
 
     return LayoutBuilder(

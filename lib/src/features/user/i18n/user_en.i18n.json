@@ -412,6 +412,17 @@
       "friends": "Friends",
       "noFriends": "No friends yet",
       "latestActivity": "Latest activity",
+      "activityEmpty": "Nothing here yet",
+      "activityCantLoad": "Couldn't load the activity feed",
+      "actGamesPlayed": "Played {games} {speed} games — {record}",
+      "actGamesRecord": "{wins}W · {draws}D · {losses}L",
+      "actTournamentPrize": "Placed in {name}",
+      "actTournamentPrizeUnnamed": "Placed in a tournament",
+      "actReferralBonus": "A referral of yours turned active",
+      "actMissionReward": "Completed a sponsor mission",
+      "actFairPlayRefund": "A fair-play case returned your stake",
+      "actDeposit": "Topped up your balance",
+      "actReputation": "Reputation changed",
       "upcomingChallenges": "Upcoming challenges",
       "collapse": "Collapse",
       "showAll": "Show all",
@@ -421,7 +432,8 @@
       "refInvited": "invited",
       "refActive": "active",
       "refEarned": "earned",
-      "refBlurb": "Bring people you enjoy playing with — track who joins and what you've earned."
+      "refBlurb": "Bring people you enjoy playing with — track who joins and what you've earned.",
+      "actGamesPlayedOne": "Played one {speed} game — {record}"
     },
     "friends": {
       "signInPrompt": "Sign in to see friends.",

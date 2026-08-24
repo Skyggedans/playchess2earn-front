@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
+import 'package:playchess2earn/src/features/user/application/profile_activity_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
@@ -186,10 +187,25 @@ class _ProfileScaffold extends ConsumerWidget {
     // Open-case count is platform-wide (not per-profile).
     final openCasesCount = ref.watch(openCaseCountProvider).value;
 
+    // Lifetime winnings, rounded to whole dollars: the header renders it with
+    // thousands separators and no cents, and a figure this size is a headline
+    // rather than an accounting line.
+    final realEarned = profileUserId == null
+        ? null
+        : ref
+              .watch(userEarningsProvider(profileUserId!))
+              .value
+              ?.totalUsd
+              .round();
+
     final shownUser = user.copyWith(
       games: realGamesCount,
       friendsCount: realFriendsCount,
       followers: realFollowersCount,
+      earned: realEarned,
+      // The server derives the badge from the headline rating; the demo
+      // template's own value is only ever a placeholder.
+      title: aboutUser?.title ?? '',
       reputation: aboutUser?.reputation ?? user.reputation,
     );
 

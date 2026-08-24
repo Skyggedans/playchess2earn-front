@@ -275,9 +275,6 @@ typedef FriendPreview = ({String name, String title, FriendStatus status});
 
 enum FriendStatus { online, playing, off }
 
-/// One entry in the "Latest activity" rail card.
-typedef ActivityItem = ({String date, String text, String delta});
-
 /// The full demo view-model backing the Profile page.
 class ProfileUser {
   const ProfileUser({
@@ -322,11 +319,13 @@ class ProfileUser {
 
   ProfileUser copyWith({
     String? name,
+    String? title,
     int? rating,
     int? reputation,
     int? games,
     int? friendsCount,
     int? followers,
+    int? earned,
     String? country,
     String? member,
     String? active,
@@ -337,7 +336,7 @@ class ProfileUser {
     return ProfileUser(
       name: name ?? this.name,
       realName: realName,
-      title: title,
+      title: title ?? this.title,
       country: country ?? this.country,
       member: member ?? this.member,
       active: active ?? this.active,
@@ -345,7 +344,7 @@ class ProfileUser {
       games: games ?? this.games,
       timePlayed: timePlayed ?? this.timePlayed,
       completed: completed ?? this.completed,
-      earned: earned,
+      earned: earned ?? this.earned,
       followers: followers ?? this.followers,
       friendsCount: friendsCount ?? this.friendsCount,
       rating: rating ?? this.rating,
@@ -882,19 +881,4 @@ const List<FriendPreview> friendPreviews = [
   (name: 'bigbear444', title: '', status: .off),
   (name: 'mate_in_won', title: 'FM', status: .off),
   (name: 'petrov_pranks', title: '', status: .online),
-];
-
-const List<ActivityItem> activityItems = [
-  (date: 'Jun 9', text: 'Won 4th place in Monthly of Prize', delta: '+\$25.00'),
-  (
-    date: 'Jun 8',
-    text: 'pawn_stars99 joined via your referral link',
-    delta: '+\$5.00',
-  ),
-  (
-    date: 'Jun 5',
-    text: 'Played 12 Bullet games — 8 wins, 1 draw',
-    delta: '+17',
-  ),
-  (date: 'Jun 2', text: 'Reputation bonus for clean play', delta: '+2 rep'),
 ];
