@@ -126,6 +126,31 @@ abstract class BrandApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// The quiz behind one mission, as its author sees it — answer key included.
+  @GET('/brands/{slug}/missions/{missionId}/quiz')
+  Future<SponsorQuizModel> quiz({
+    @Path() required String slug,
+    @Path() required int missionId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// Saving sends an approved quiz back to draft, on the server's side: what a
+  /// reviewer read is not what would then be served.
+  @PUT('/brands/{slug}/missions/{missionId}/quiz')
+  Future<SponsorQuizModel> saveQuiz({
+    @Path() required String slug,
+    @Path() required int missionId,
+    @Body() required SponsorQuizSaveRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/brands/{slug}/missions/{missionId}/quiz/submit')
+  Future<SponsorQuizModel> submitQuiz({
+    @Path() required String slug,
+    @Path() required int missionId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   /// Multipart, like the avatar endpoint. Bytes rather than a `File` because
   /// `dart:io` does not exist on the web, which is where most of this runs.
   @POST('/brands/{slug}/logo')

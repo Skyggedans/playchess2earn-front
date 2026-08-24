@@ -213,8 +213,11 @@ class FakeSponsorRepository implements SponsorRepository {
     int capPerPlayer = 1,
     int? capPerDay,
     bool requiresJoinedEvent = false,
+    List<String> promoCodes = const [],
   }) async {
     _maybeFail();
+
+    lastPromoCodes = promoCodes;
 
     final created = SponsorMission(
       id: nextMissions.length + 1,
@@ -325,6 +328,129 @@ class FakeSponsorRepository implements SponsorRepository {
     _maybeFail();
 
     return nextBudget;
+  }
+
+  // ---- quiz and consent ------------------------------------------------
+
+  /// What the last `createMission` was handed as a code pool.
+  List<String> lastPromoCodes = const [];
+
+  SponsorQuiz? nextQuiz;
+  QuizAttempt? nextAttempt;
+  QuizResult nextQuizResult = const QuizResult();
+  ConsentOffer? nextConsentOffer;
+  List<SponsorConsent> nextConsents = const [];
+
+  final List<QuizDraft> savedQuizzes = [];
+  final List<int> submittedQuizzes = [];
+  final List<List<int>> answered = [];
+  final List<int> granted = [];
+  final List<int> withdrawn = [];
+
+  @override
+  Future<SponsorQuiz> brandQuiz(String slug, int missionId) async {
+    _maybeFail();
+
+    return nextQuiz ?? SponsorQuiz(missionId: missionId, status: .draft);
+  }
+
+  @override
+  Future<SponsorQuiz> saveQuiz(
+    String slug,
+    int missionId,
+    QuizDraft draft,
+  ) async {
+    _maybeFail();
+
+    savedQuizzes.add(draft);
+
+    // What the server does with a save, so a test can see it: any edit puts
+    // the quiz back to draft, because approval was of the text that changed.
+    final saved = SponsorQuiz(
+      missionId: missionId,
+      status: .draft,
+      title: draft.title,
+      passScore: draft.passScore,
+      isEditable: true,
+      questions: draft.questions,
+    );
+
+    nextQuiz = saved;
+
+    return saved;
+  }
+
+  @override
+  Future<SponsorQuiz> submitQuiz(String slug, int missionId) async {
+    _maybeFail();
+
+    submittedQuizzes.add(missionId);
+
+    final sent = (nextQuiz ?? SponsorQuiz(missionId: missionId, status: .draft))
+        .copyWith(status: .pendingReview, isEditable: false);
+
+    nextQuiz = sent;
+
+    return sent;
+  }
+
+  @override
+  Future<QuizAttempt> quiz(int missionId) async {
+    _maybeFail();
+
+    return nextAttempt ?? QuizAttempt(missionId: missionId);
+  }
+
+  @override
+  Future<QuizResult> answerQuiz(int missionId, List<int> answers) async {
+    _maybeFail();
+
+    answered.add(answers);
+
+    return nextQuizResult;
+  }
+
+  @override
+  Future<ConsentOffer> consentOffer(int missionId) async {
+    _maybeFail();
+
+    return nextConsentOffer ?? ConsentOffer(missionId: missionId);
+  }
+
+  @override
+  Future<SponsorConsent> grantConsent(int missionId) async {
+    _maybeFail();
+
+    granted.add(missionId);
+
+    return const SponsorConsent(id: 1);
+  }
+
+  @override
+  Future<List<SponsorConsent>> myConsents() async {
+    _maybeFail();
+
+    return nextConsents;
+  }
+
+  @override
+  Future<SponsorConsent> withdrawConsent(int consentId) async {
+    _maybeFail();
+
+    withdrawn.add(consentId);
+
+    // Withdrawn, not deleted: the row stays and the date is what changes.
+    final updated = nextConsents
+        .map(
+          (row) => row.id == consentId
+              ? row.copyWith(withdrawnAt: DateTime(2026, 8, 24))
+              : row,
+        )
+        .toList();
+
+    nextConsents = updated;
+
+    return updated.firstWhere((row) => row.id == consentId);
   }
 
   @override

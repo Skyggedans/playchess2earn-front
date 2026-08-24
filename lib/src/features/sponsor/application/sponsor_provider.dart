@@ -1,30 +1,39 @@
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/brand_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/mission_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/repositories/sponsor_repository_impl.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
-import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/answer_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/cancel_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/create_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_budget_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaigns_use_case.dart';
-import 'package:playchess2earn/src/features/sponsor/domain/usecases/launch_campaign_use_case.dart';
-import 'package:playchess2earn/src/features/sponsor/domain/usecases/update_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_dashboard_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_consent_offer_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_my_brands_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_my_consents_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_directory_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_packages_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_page_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/grant_consent_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/launch_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/register_brand_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/save_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/submit_brand_for_review_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/submit_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/update_brand_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/update_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/upload_brand_logo_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/withdraw_consent_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'sponsor_provider.g.dart';
@@ -218,3 +227,67 @@ Future<List<MissionClaim>> myMissionClaims(Ref ref) async {
 @riverpod
 Future<SponsorCampaign> brandCampaign(Ref ref, String slug, int campaignId) =>
     ref.read(getBrandCampaignUseCaseProvider)(slug, campaignId);
+
+@riverpod
+GetBrandQuizUseCase getBrandQuizUseCase(Ref ref) =>
+    GetBrandQuizUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+SaveQuizUseCase saveQuizUseCase(Ref ref) =>
+    SaveQuizUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+SubmitQuizUseCase submitQuizUseCase(Ref ref) =>
+    SubmitQuizUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GetQuizUseCase getQuizUseCase(Ref ref) =>
+    GetQuizUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+AnswerQuizUseCase answerQuizUseCase(Ref ref) =>
+    AnswerQuizUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GetConsentOfferUseCase getConsentOfferUseCase(Ref ref) =>
+    GetConsentOfferUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GrantConsentUseCase grantConsentUseCase(Ref ref) =>
+    GrantConsentUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GetMyConsentsUseCase getMyConsentsUseCase(Ref ref) =>
+    GetMyConsentsUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+WithdrawConsentUseCase withdrawConsentUseCase(Ref ref) =>
+    WithdrawConsentUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+/// The quiz behind one mission, as the brand that wrote it sees it.
+@riverpod
+Future<SponsorQuiz> brandQuiz(Ref ref, String slug, int missionId) =>
+    ref.read(getBrandQuizUseCaseProvider)(slug, missionId);
+
+/// The quiz as this player is served it, with no answers in it.
+@riverpod
+Future<QuizAttempt> missionQuiz(Ref ref, int missionId) =>
+    ref.read(getQuizUseCaseProvider)(missionId);
+
+/// What a brand is asking this player to agree to.
+@riverpod
+Future<ConsentOffer> consentOffer(Ref ref, int missionId) =>
+    ref.read(getConsentOfferUseCaseProvider)(missionId);
+
+/// What this player has agreed to, withdrawn or not.
+///
+/// Signed out it is simply empty, for the same reason [myMissionClaims] is:
+/// "you have none" and "you are not signed in" render the same.
+@riverpod
+Future<List<SponsorConsent>> myConsents(Ref ref) async {
+  final user = await ref.watch(currentUserProvider.future);
+
+  if (user == null) return const [];
+
+  return ref.read(getMyConsentsUseCaseProvider)();
+}

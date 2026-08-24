@@ -243,7 +243,10 @@
           "solvePuzzle": "Solve a free puzzle today",
           "puzzleStreak": "Reach a {count}-day puzzle streak",
           "bringAFriend": "Bring a friend who plays a staked game",
-          "unknown": "A mission this version does not know"
+          "unknown": "A mission this version does not know",
+          "watchMinutes": "Watch {count} minutes of the tournament",
+          "brandQuiz": "Answer a quiz about your brand",
+          "newsletterOptIn": "Opt in to your newsletter"
         },
         "status": {
           "draft": "Draft",
@@ -252,6 +255,42 @@
           "ended": "Ended",
           "refunded": "Closed",
           "unknown": "Unknown"
+        },
+        "codes": "Your codes",
+        "codesHint": "One per line. The pool is the mission's ceiling, and we never invent a code — an invented one means nothing at your till.",
+        "codesRequired": "Paste at least one code.",
+        "needsReview": "What you write for this one is read by somebody here before any player sees it.",
+        "quiz": {
+          "open": "Quiz",
+          "heading": "Brand quiz",
+          "moderation": "A quiz reaches players only after somebody here has read it, and every edit sends it back to the start.",
+          "quizTitle": "Quiz title",
+          "passScore": "Correct answers needed",
+          "question": "Question {number}",
+          "prompt": "What you are asking",
+          "option": "Option {number}",
+          "correct": "Correct",
+          "addQuestion": "Add a question",
+          "removeQuestion": "Remove",
+          "addOption": "Add an option",
+          "removeOption": "Remove option",
+          "save": "Save",
+          "submit": "Send for review",
+          "cancel": "Close",
+          "reviewNote": "Sent back: {note}",
+          "codes": "{left} of {total} codes left",
+          "needsQuestion": "A quiz needs at least one question.",
+          "needsPrompt": "Every question needs its wording and two options.",
+          "loadFailed": "Could not load that quiz.",
+          "saveFailed": "Could not save that quiz.",
+          "submitFailed": "Could not send that quiz for review.",
+          "status": {
+            "draft": "Draft",
+            "pendingReview": "Waiting to be read",
+            "approved": "Live",
+            "rejected": "Sent back",
+            "unknown": "Unknown"
+          }
         }
       },
       "blocked": {
@@ -320,14 +359,20 @@
       "solvePuzzle": "Solve today's free puzzle",
       "puzzleStreak": "Reach a {count}-day puzzle streak",
       "bringAFriend": "Bring a friend who plays a staked game",
-      "unknown": "A mission this version does not know"
+      "unknown": "A mission this version does not know",
+      "watchMinutes": "Watch {count} minutes of the tournament",
+      "brandQuiz": "Answer the sponsor's quiz",
+      "newsletterOptIn": "Subscribe to the sponsor's newsletter"
     },
     "subs": {
       "finishEvent": "Participation only — where you place never matters",
       "playGames": "Any {count} games in this event",
       "solvePuzzle": "Off the board, so it cannot touch your rating",
       "puzzleStreak": "Calendar days in a row, across the platform",
-      "bringAFriend": "Pays once they play a staked game — on top of the referral bonus"
+      "bringAFriend": "Pays once they play a staked game — on top of the referral bonus",
+      "watchMinutes": "Counted while a game of this event is open on your screen — never what you do on the board",
+      "brandQuiz": "About the brand, not about chess. Retries are free.",
+      "newsletterOptIn": "Your email and nickname go to the sponsor. Withdraw whenever you like and keep the reward."
     },
     "categories": {
       "PRESENCE": "Presence",
@@ -335,7 +380,47 @@
       "SKILL": "Skill",
       "BRAND": "Brand",
       "ADVOCACY": "Advocacy"
-    }
+    },
+    "quiz": {
+      "pass": "Get {count} right to collect",
+      "submit": "Submit answers",
+      "retry": "Try again",
+      "close": "Close",
+      "answerAll": "Answer every question first.",
+      "passed": "Passed — {correct} of {total} right. The reward is yours to collect.",
+      "failed": "{correct} of {total} right, and {need} is the bar.",
+      "failedNote": "Which ones is not shown. Try again whenever you like.",
+      "loadFailed": "This quiz could not be opened.",
+      "sendFailed": "Those answers could not be sent. Try again."
+    },
+    "consent": {
+      "title": "What {brand} is asking for",
+      "shares": "What leaves the platform",
+      "agree": "I agree",
+      "decline": "Not now",
+      "version": "Wording {version}. This exact text is what gets stored with your consent.",
+      "loadFailed": "That could not be opened.",
+      "failed": "That could not be recorded. Try again."
+    },
+    "code": {
+      "title": "Your code",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "consents": {
+      "title": "Sponsor consents",
+      "subtitle": "What you have agreed to share with a brand, and when.",
+      "empty": "You have not agreed to share anything with a sponsor.",
+      "shares": "Shares {shares}",
+      "granted": "Agreed {date}",
+      "withdrawn": "Withdrawn {date}",
+      "withdraw": "Withdraw",
+      "withdrawFailed": "That could not be withdrawn. Try again.",
+      "keepsReward": "Withdrawing takes nothing back that a mission already paid.",
+      "loadFailed": "Could not load your consents."
+    },
+    "takeQuiz": "Take the quiz",
+    "seeOffer": "See what is asked"
   },
   "launch": {
     "title": "Launch a sponsored tournament",

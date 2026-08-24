@@ -56,6 +56,32 @@ Map<String, dynamic> serializeSponsorMissionRequest(
   SponsorMissionRequest value,
 ) => value.toJson();
 
+QuizAttemptModel deserializeQuizAttemptModel(Map<String, dynamic> json) =>
+    QuizAttemptModel.fromJson(json);
+
+QuizResultModel deserializeQuizResultModel(Map<String, dynamic> json) =>
+    QuizResultModel.fromJson(json);
+
+Map<String, dynamic> serializeQuizAnswersRequest(QuizAnswersRequest value) =>
+    value.toJson();
+
+SponsorQuizModel deserializeSponsorQuizModel(Map<String, dynamic> json) =>
+    SponsorQuizModel.fromJson(json);
+
+Map<String, dynamic> serializeSponsorQuizSaveRequest(
+  SponsorQuizSaveRequest value,
+) => value.toJson();
+
+ConsentOfferModel deserializeConsentOfferModel(Map<String, dynamic> json) =>
+    ConsentOfferModel.fromJson(json);
+
+SponsorConsentModel deserializeSponsorConsentModel(Map<String, dynamic> json) =>
+    SponsorConsentModel.fromJson(json);
+
+List<SponsorConsentModel> deserializeSponsorConsentModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(SponsorConsentModel.fromJson).toList();
+
 List<BrandSummaryModel> deserializeBrandSummaryModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(BrandSummaryModel.fromJson).toList();
@@ -102,6 +128,21 @@ enum SponsorModelMissionTemplate {
   SOLVE_PUZZLE,
   PUZZLE_STREAK,
   BRING_A_FRIEND,
+  WATCH_MINUTES,
+  BRAND_QUIZ,
+  NEWSLETTER_OPT_IN,
+  UNKNOWN,
+}
+
+/// Mirrors the backend `MissionRewardType`.
+enum SponsorModelRewardType { CASH, PROMO_CODE, UNKNOWN }
+
+/// Mirrors the backend `SponsorQuizStatus`.
+enum SponsorModelQuizStatus {
+  DRAFT,
+  PENDING_REVIEW,
+  APPROVED,
+  REJECTED,
   UNKNOWN,
 }
 
@@ -440,7 +481,9 @@ abstract class SponsorMissionModel with _$SponsorMissionModel {
     @JsonKey(unknownEnumValue: SponsorModelMissionStatus.UNKNOWN)
     required SponsorModelMissionStatus status,
     String? tournamentId,
-    @Default('CASH') String rewardType,
+    @JsonKey(unknownEnumValue: SponsorModelRewardType.UNKNOWN)
+    @Default(SponsorModelRewardType.CASH)
+    SponsorModelRewardType rewardType,
     @Default(0) double rewardAmount,
     @Default(1) int threshold,
     @Default(1) int capPerPlayer,
@@ -473,6 +516,8 @@ abstract class SponsorMissionTemplateModel with _$SponsorMissionTemplateModel {
     @Default(1) int defaultThreshold,
     @Default(false) bool thresholdSettable,
     @Default(false) bool available,
+    @Default(false) bool paysCode,
+    @Default(false) bool needsReview,
   }) = _SponsorMissionTemplateModel;
 
   factory SponsorMissionTemplateModel.fromJson(Map<String, dynamic> json) =>
@@ -493,11 +538,16 @@ abstract class MissionClaimModel with _$MissionClaimModel {
     required SponsorModelClaimState state,
     @Default(0) int progress,
     @Default(1) int threshold,
-    @Default('CASH') String rewardType,
+    @JsonKey(unknownEnumValue: SponsorModelRewardType.UNKNOWN)
+    @Default(SponsorModelRewardType.CASH)
+    SponsorModelRewardType rewardType,
     @Default(0) double rewardAmount,
     @Default(0) double fundLeft,
     @Default(0) double fundTotal,
     @Default(false) bool exhausted,
+    String? rewardCode,
+    @Default(false) bool needsQuiz,
+    @Default(false) bool needsConsent,
   }) = _MissionClaimModel;
 
   factory MissionClaimModel.fromJson(Map<String, dynamic> json) =>
@@ -518,6 +568,7 @@ abstract class SponsorMissionRequest with _$SponsorMissionRequest {
     int? minReputation,
     int? minAccountAgeDays,
     @Default(false) bool requiresJoinedEvent,
+    @Default(<String>[]) List<String> promoCodes,
   }) = _SponsorMissionRequest;
 
   factory SponsorMissionRequest.fromJson(Map<String, dynamic> json) =>
@@ -558,4 +609,128 @@ abstract class BrandUpdateRequest with _$BrandUpdateRequest {
 
   factory BrandUpdateRequest.fromJson(Map<String, dynamic> json) =>
       _$BrandUpdateRequestFromJson(json);
+}
+
+/// A quiz as the brand composing it sees it — answer key and all.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorQuizModel with _$SponsorQuizModel {
+  const factory SponsorQuizModel({
+    required int missionId,
+    @Default('') String title,
+    @JsonKey(unknownEnumValue: SponsorModelQuizStatus.UNKNOWN)
+    required SponsorModelQuizStatus status,
+    @Default(1) int passScore,
+    @Default(false) bool editable,
+    String? reviewNote,
+    @Default(<SponsorQuizQuestionModel>[])
+    List<SponsorQuizQuestionModel> questions,
+    @Default(0) int codesLeft,
+    @Default(0) int codesTotal,
+  }) = _SponsorQuizModel;
+
+  factory SponsorQuizModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorQuizModelFromJson(json);
+}
+
+/// One question. [correctIndex] is null on everything a player receives — the
+/// answer key never leaves the server.
+@Freezed(copyWith: false, equal: false)
+abstract class SponsorQuizQuestionModel with _$SponsorQuizQuestionModel {
+  const factory SponsorQuizQuestionModel({
+    @Default('') String prompt,
+    @Default(<String>[]) List<String> options,
+    int? correctIndex,
+  }) = _SponsorQuizQuestionModel;
+
+  factory SponsorQuizQuestionModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorQuizQuestionModelFromJson(json);
+}
+
+/// Writing a quiz.
+@Freezed(copyWith: false, equal: false)
+abstract class SponsorQuizSaveRequest with _$SponsorQuizSaveRequest {
+  const factory SponsorQuizSaveRequest({
+    required String title,
+    @Default(1) int passScore,
+    @Default(<SponsorQuizQuestionModel>[])
+    List<SponsorQuizQuestionModel> questions,
+  }) = _SponsorQuizSaveRequest;
+
+  factory SponsorQuizSaveRequest.fromJson(Map<String, dynamic> json) =>
+      _$SponsorQuizSaveRequestFromJson(json);
+}
+
+/// The quiz as a player is served it, with no answers in it.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class QuizAttemptModel with _$QuizAttemptModel {
+  const factory QuizAttemptModel({
+    required int missionId,
+    @Default('') String title,
+    @Default(1) int passScore,
+    @Default(<SponsorQuizQuestionModel>[])
+    List<SponsorQuizQuestionModel> questions,
+  }) = _QuizAttemptModel;
+
+  factory QuizAttemptModel.fromJson(Map<String, dynamic> json) =>
+      _$QuizAttemptModelFromJson(json);
+}
+
+/// The answers, in question order. Graded on the server.
+@Freezed(copyWith: false, equal: false)
+abstract class QuizAnswersRequest with _$QuizAnswersRequest {
+  const factory QuizAnswersRequest({@Default(<int>[]) List<int> answers}) =
+      _QuizAnswersRequest;
+
+  factory QuizAnswersRequest.fromJson(Map<String, dynamic> json) =>
+      _$QuizAnswersRequestFromJson(json);
+}
+
+/// How it went. How many, never which — naming the miss would make the quiz
+/// brute-forceable one question at a time.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class QuizResultModel with _$QuizResultModel {
+  const factory QuizResultModel({
+    @Default(false) bool passed,
+    @Default(0) int correct,
+    @Default(1) int passScore,
+  }) = _QuizResultModel;
+
+  factory QuizResultModel.fromJson(Map<String, dynamic> json) =>
+      _$QuizResultModelFromJson(json);
+}
+
+/// What a brand is asking for, in the words the player would agree to.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class ConsentOfferModel with _$ConsentOfferModel {
+  const factory ConsentOfferModel({
+    required int missionId,
+    @Default('') String sponsorName,
+    @Default('') String purpose,
+    @Default('') String shares,
+    @Default('') String text,
+    @Default('') String textVersion,
+    @Default(false) bool granted,
+  }) = _ConsentOfferModel;
+
+  factory ConsentOfferModel.fromJson(Map<String, dynamic> json) =>
+      _$ConsentOfferModelFromJson(json);
+}
+
+/// One consent on record, withdrawn or not.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorConsentModel with _$SponsorConsentModel {
+  const factory SponsorConsentModel({
+    required int id,
+    String? sponsorSlug,
+    String? sponsorName,
+    @Default('') String purpose,
+    @Default('') String shares,
+    @Default('') String text,
+    @Default('') String textVersion,
+    @Default(0) int grantedAt,
+    int? withdrawnAt,
+  }) = _SponsorConsentModel;
+
+  factory SponsorConsentModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorConsentModelFromJson(json);
 }

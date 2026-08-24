@@ -89,8 +89,27 @@ MissionTemplateKind missionTemplateFromModel(
   .SOLVE_PUZZLE => .solvePuzzle,
   .PUZZLE_STREAK => .puzzleStreak,
   .BRING_A_FRIEND => .bringAFriend,
+  .WATCH_MINUTES => .watchMinutes,
+  .BRAND_QUIZ => .brandQuiz,
+  .NEWSLETTER_OPT_IN => .newsletterOptIn,
   .UNKNOWN => .unknown,
 };
+
+MissionRewardKind rewardKindFromModel(SponsorModelRewardType source) =>
+    switch (source) {
+      .CASH => .cash,
+      .PROMO_CODE => .promoCode,
+      .UNKNOWN => .unknown,
+    };
+
+SponsorQuizStatus quizStatusFromModel(SponsorModelQuizStatus source) =>
+    switch (source) {
+      .DRAFT => .draft,
+      .PENDING_REVIEW => .pendingReview,
+      .APPROVED => .approved,
+      .REJECTED => .rejected,
+      .UNKNOWN => .unknown,
+    };
 
 MissionStatus missionStatusFromModel(SponsorModelMissionStatus source) =>
     switch (source) {
@@ -122,6 +141,9 @@ String missionTemplateToWire(MissionTemplateKind template) =>
       .solvePuzzle => 'SOLVE_PUZZLE',
       .puzzleStreak => 'PUZZLE_STREAK',
       .bringAFriend => 'BRING_A_FRIEND',
+      .watchMinutes => 'WATCH_MINUTES',
+      .brandQuiz => 'BRAND_QUIZ',
+      .newsletterOptIn => 'NEWSLETTER_OPT_IN',
       .unknown => throw ArgumentError(
         'A template this build does not know cannot be bought',
       ),

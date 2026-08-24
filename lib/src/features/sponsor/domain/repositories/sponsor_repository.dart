@@ -74,6 +74,11 @@ abstract interface class SponsorRepository {
     int capPerPlayer,
     int? capPerDay,
     bool requiresJoinedEvent,
+
+    /// The brand's own codes, for a mission that pays one. The pool is the
+    /// mission's ceiling — nothing here invents a code, because an invented one
+    /// means nothing at the brand's till.
+    List<String> promoCodes,
   });
 
   Future<void> deleteMission(String slug, int campaignId, int missionId);
@@ -83,7 +88,46 @@ abstract interface class SponsorRepository {
 
   Future<MissionClaim> claimMission(int claimId);
 
+  /// The quiz behind one mission, as the brand that wrote it sees it.
+  Future<SponsorQuiz> brandQuiz(String slug, int missionId);
+
+  Future<SponsorQuiz> saveQuiz(String slug, int missionId, QuizDraft draft);
+
+  Future<SponsorQuiz> submitQuiz(String slug, int missionId);
+
+  /// The quiz as this player is served it, with no answers in it.
+  Future<QuizAttempt> quiz(int missionId);
+
+  Future<QuizResult> answerQuiz(int missionId, List<int> answers);
+
+  /// What a brand is asking for, in the words this player would agree to.
+  Future<ConsentOffer> consentOffer(int missionId);
+
+  Future<SponsorConsent> grantConsent(int missionId);
+
+  /// Everything this player has agreed to, withdrawn or not.
+  Future<List<SponsorConsent>> myConsents();
+
+  Future<SponsorConsent> withdrawConsent(int consentId);
+
   Future<Brand> uploadLogo(String slug, List<int> bytes);
+}
+
+/// A quiz on its way to the server.
+///
+/// Its own shape rather than the entity's: what a brand is editing has no
+/// status, no review note and no code pool — those are the server's answers,
+/// and a form that carried them could try to set them.
+class QuizDraft {
+  const QuizDraft({
+    required this.title,
+    required this.passScore,
+    required this.questions,
+  });
+
+  final String title;
+  final int passScore;
+  final List<SponsorQuizQuestion> questions;
 }
 
 /// What an edit form carries.

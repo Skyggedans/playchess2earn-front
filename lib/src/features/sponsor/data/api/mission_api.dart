@@ -26,4 +26,49 @@ abstract class MissionApi {
     @Path() required int claimId,
     @CancelRequest() CancelToken? cancelToken,
   });
+
+  /// The quiz, without its answer key.
+  ///
+  /// A 404 covers every reason at once — no such mission, not approved, not
+  /// eligible — because telling a farm account which of those it was is
+  /// telling it what to fix.
+  @GET('/missions/{missionId}/quiz')
+  Future<QuizAttemptModel> quiz({
+    @Path() required int missionId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// Graded on the server. The answers never travelled the other way.
+  @POST('/missions/{missionId}/quiz')
+  Future<QuizResultModel> answer({
+    @Path() required int missionId,
+    @Body() required QuizAnswersRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/missions/{missionId}/consent')
+  Future<ConsentOfferModel> consentOffer({
+    @Path() required int missionId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// No body: what is agreed to is the wording the server just showed, and a
+  /// client that posted its own copy of it could post a different one.
+  @POST('/missions/{missionId}/consent')
+  Future<SponsorConsentModel> grantConsent({
+    @Path() required int missionId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/missions/consents')
+  Future<List<SponsorConsentModel>> consents({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// One click, recorded, and what was already paid stays paid.
+  @DELETE('/missions/consents/{consentId}')
+  Future<SponsorConsentModel> withdrawConsent({
+    @Path() required int consentId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
 }

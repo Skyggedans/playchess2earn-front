@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/mission_add_dialog.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/quiz_edit_dialog.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/mission_labels.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/mission_claims_bar.dart';
@@ -221,13 +222,31 @@ class _Row extends HookConsumerWidget {
                 style: AppText.caption.copyWith(color: Palette.red),
               ),
             ],
-            if (isEditable) ...[
+            // The quiz outlives the draft: a live campaign's missions are
+            // fixed, but its quiz can still be sent back by a reviewer, and a
+            // brand with no way back in could never answer that.
+            if (isEditable || mission.template == .brandQuiz) ...[
               const SizedBox(height: 12),
               Align(
                 alignment: .centerLeft,
-                child: GhostButton(
-                  onPressed: isBusy.value ? null : remove,
-                  child: Text(t.remove),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    if (mission.template == .brandQuiz)
+                      GhostButton(
+                        onPressed: () => showQuizEditDialog(
+                          context,
+                          slug: slug,
+                          missionId: mission.id,
+                        ),
+                        child: Text(t.quiz.open),
+                      ),
+                    if (isEditable)
+                      GhostButton(
+                        onPressed: isBusy.value ? null : remove,
+                        child: Text(t.remove),
+                      ),
+                  ],
                 ),
               ),
             ],

@@ -185,6 +185,7 @@ class SponsorRepositoryImpl implements SponsorRepository {
     int capPerPlayer = 1,
     int? capPerDay,
     bool requiresJoinedEvent = false,
+    List<String> promoCodes = const [],
   }) async => sponsorMissionModelToEntity(
     await _brandApi.createMission(
       slug: slug,
@@ -198,6 +199,7 @@ class SponsorRepositoryImpl implements SponsorRepository {
         capPerPlayer: capPerPlayer,
         capPerDay: capPerDay,
         requiresJoinedEvent: requiresJoinedEvent,
+        promoCodes: promoCodes,
       ),
     ),
   );
@@ -217,6 +219,78 @@ class SponsorRepositoryImpl implements SponsorRepository {
   @override
   Future<MissionClaim> claimMission(int claimId) async =>
       missionClaimModelToEntity(await _missionApi.claim(claimId: claimId));
+
+  @override
+  Future<SponsorQuiz> brandQuiz(String slug, int missionId) async =>
+      sponsorQuizModelToEntity(
+        await _brandApi.quiz(slug: slug, missionId: missionId),
+      );
+
+  @override
+  Future<SponsorQuiz> saveQuiz(
+    String slug,
+    int missionId,
+    QuizDraft draft,
+  ) async => sponsorQuizModelToEntity(
+    await _brandApi.saveQuiz(
+      slug: slug,
+      missionId: missionId,
+      request: SponsorQuizSaveRequest(
+        title: draft.title,
+        passScore: draft.passScore,
+        questions: draft.questions
+            .map(
+              (question) => SponsorQuizQuestionModel(
+                prompt: question.prompt,
+                options: question.options,
+                correctIndex: question.correctIndex ?? 0,
+              ),
+            )
+            .toList(),
+      ),
+    ),
+  );
+
+  @override
+  Future<SponsorQuiz> submitQuiz(String slug, int missionId) async =>
+      sponsorQuizModelToEntity(
+        await _brandApi.submitQuiz(slug: slug, missionId: missionId),
+      );
+
+  @override
+  Future<QuizAttempt> quiz(int missionId) async =>
+      quizAttemptModelToEntity(await _missionApi.quiz(missionId: missionId));
+
+  @override
+  Future<QuizResult> answerQuiz(int missionId, List<int> answers) async =>
+      quizResultModelToEntity(
+        await _missionApi.answer(
+          missionId: missionId,
+          request: QuizAnswersRequest(answers: answers),
+        ),
+      );
+
+  @override
+  Future<ConsentOffer> consentOffer(int missionId) async =>
+      consentOfferModelToEntity(
+        await _missionApi.consentOffer(missionId: missionId),
+      );
+
+  @override
+  Future<SponsorConsent> grantConsent(int missionId) async =>
+      sponsorConsentModelToEntity(
+        await _missionApi.grantConsent(missionId: missionId),
+      );
+
+  @override
+  Future<List<SponsorConsent>> myConsents() async =>
+      (await _missionApi.consents()).map(sponsorConsentModelToEntity).toList();
+
+  @override
+  Future<SponsorConsent> withdrawConsent(int consentId) async =>
+      sponsorConsentModelToEntity(
+        await _missionApi.withdrawConsent(consentId: consentId),
+      );
 
   @override
   Future<Brand> uploadLogo(String slug, List<int> bytes) async =>

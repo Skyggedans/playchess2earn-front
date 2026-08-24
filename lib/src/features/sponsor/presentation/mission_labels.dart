@@ -22,6 +22,9 @@ String missionTitle(
     .solvePuzzle => t.solvePuzzle,
     .puzzleStreak => t.puzzleStreak(count: threshold),
     .bringAFriend => t.bringAFriend,
+    .watchMinutes => t.watchMinutes(count: threshold),
+    .brandQuiz => t.brandQuiz,
+    .newsletterOptIn => t.newsletterOptIn,
     .unknown => t.unknown,
   };
 }
@@ -41,6 +44,9 @@ String missionCardTitle(
     .solvePuzzle => t.solvePuzzle,
     .puzzleStreak => t.puzzleStreak(count: threshold),
     .bringAFriend => t.bringAFriend,
+    .watchMinutes => t.watchMinutes(count: threshold),
+    .brandQuiz => t.brandQuiz,
+    .newsletterOptIn => t.newsletterOptIn,
     .unknown => t.unknown,
   };
 }
@@ -63,9 +69,32 @@ String? missionCardSubtitle(
     .solvePuzzle => t.solvePuzzle,
     .puzzleStreak => t.puzzleStreak,
     .bringAFriend => t.bringAFriend,
+    .watchMinutes => t.watchMinutes,
+    .brandQuiz => t.brandQuiz,
+    .newsletterOptIn => t.newsletterOptIn,
     .unknown => null,
   };
 }
+
+/// Where a brand's quiz stands with a reviewer.
+String quizStatusLabel(BuildContext context, SponsorQuizStatus status) {
+  final t = context.t.sponsor.brand.campaigns.missions.quiz.status;
+
+  return switch (status) {
+    .draft => t.draft,
+    .pendingReview => t.pendingReview,
+    .approved => t.approved,
+    .rejected => t.rejected,
+    .unknown => t.unknown,
+  };
+}
+
+Color quizStatusTone(SponsorQuizStatus status) => switch (status) {
+  .approved => Palette.green,
+  .pendingReview => Palette.caution,
+  .rejected => Palette.red,
+  .draft || .unknown => Palette.inkDim,
+};
 
 String missionStatusLabel(BuildContext context, MissionStatus status) {
   final t = context.t.sponsor.brand.campaigns.missions.status;

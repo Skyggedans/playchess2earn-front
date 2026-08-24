@@ -130,7 +130,47 @@ enum MissionTemplateKind {
   solvePuzzle,
   puzzleStreak,
   bringAFriend,
+  watchMinutes,
+  brandQuiz,
+  newsletterOptIn,
   unknown,
+}
+
+/// Where a brand's quiz is between being written and being playable.
+///
+/// A quiz is the one place on the platform where a sponsor's own words reach a
+/// player attached to money, so it does not go live because the brand pressed
+/// save — [approved] is a person's decision, and every edit drops it back to
+/// [draft].
+enum SponsorQuizStatus {
+  draft,
+  pendingReview,
+  approved,
+  rejected,
+
+  /// A state this build predates. Rendered neutrally rather than crashing.
+  unknown;
+
+  /// Whether players can be served it right now.
+  bool get isLive => this == approved;
+
+  /// Whether it is sitting in somebody's queue.
+  bool get isWaiting => this == pendingReview;
+}
+
+/// What a mission hands over when it pays.
+///
+/// A code mission has no money budget at all — its ceiling is the size of the
+/// pool the brand pasted in — so the two are not two settings of one thing, and
+/// a card that showed a code mission's reward as an amount would show zero.
+enum MissionRewardKind {
+  cash,
+  promoCode,
+
+  /// A kind this build predates. Rendered as neither rather than as cash.
+  unknown;
+
+  bool get isCode => this == promoCode;
 }
 
 /// A mission's life inside its campaign.

@@ -353,6 +353,7 @@ abstract class SponsorMission with _$SponsorMission {
     required int id,
     required MissionTemplateKind template,
     required MissionStatus status,
+    @Default(MissionRewardKind.cash) MissionRewardKind rewardType,
     @Default('') String category,
     @Default('') String integrity,
     String? tournamentId,
@@ -385,6 +386,13 @@ abstract class MissionTemplateOption with _$MissionTemplateOption {
     @Default(1) int defaultThreshold,
     @Default(false) bool isThresholdSettable,
     @Default(false) bool isAvailable,
+
+    /// Buying it means pasting in the brand's own codes rather than setting a
+    /// money budget — a different purchase, so a different form.
+    @Default(false) bool paysCode,
+
+    /// What the brand writes for it waits for a human before it runs.
+    @Default(false) bool needsReview,
   }) = _MissionTemplateOption;
 }
 
@@ -396,6 +404,7 @@ abstract class MissionClaim with _$MissionClaim {
     required int missionId,
     required MissionTemplateKind template,
     required MissionClaimState state,
+    @Default(MissionRewardKind.cash) MissionRewardKind rewardType,
     @Default('') String category,
     String? tournamentId,
     @Default(0) int progress,
@@ -408,5 +417,113 @@ abstract class MissionClaim with _$MissionClaim {
 
     /// True when the mission ran out before this player could collect.
     @Default(false) bool isExhausted,
+
+    /// The code this player was handed, once they have collected it.
+    String? rewardCode,
+
+    /// Whether collecting this one means answering a quiz first.
+    @Default(false) bool needsQuiz,
+
+    /// Whether collecting this one means agreeing to something first.
+    @Default(false) bool needsConsent,
   }) = _MissionClaim;
+}
+
+/// A quiz as the brand composing it sees it — answer key and all.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorQuiz with _$SponsorQuiz {
+  const factory SponsorQuiz({
+    required int missionId,
+    required SponsorQuizStatus status,
+    @Default('') String title,
+    @Default(1) int passScore,
+
+    /// False once it is with a reviewer or live: editing it would change what
+    /// was read, so an edit sends it back to the start instead.
+    @Default(false) bool isEditable,
+
+    /// Why a reviewer sent it back, when they did.
+    String? reviewNote,
+    @Default(<SponsorQuizQuestion>[]) List<SponsorQuizQuestion> questions,
+
+    /// How many of the brand's codes are still in the pool.
+    @Default(0) int codesLeft,
+    @Default(0) int codesTotal,
+  }) = _SponsorQuiz;
+}
+
+/// One question.
+///
+/// [correctIndex] is null on everything a player receives: a quiz that shipped
+/// its own answer key is one anybody passes with the network tab open, and the
+/// reward behind it is real money.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorQuizQuestion with _$SponsorQuizQuestion {
+  const factory SponsorQuizQuestion({
+    @Default('') String prompt,
+    @Default(<String>[]) List<String> options,
+    int? correctIndex,
+  }) = _SponsorQuizQuestion;
+}
+
+/// The quiz as a player is served it.
+@Freezed(toJson: false, fromJson: false)
+abstract class QuizAttempt with _$QuizAttempt {
+  const factory QuizAttempt({
+    required int missionId,
+    @Default('') String title,
+    @Default(1) int passScore,
+    @Default(<SponsorQuizQuestion>[]) List<SponsorQuizQuestion> questions,
+  }) = _QuizAttempt;
+}
+
+/// How an attempt went.
+///
+/// How many were right, never which — naming the miss would let somebody
+/// brute-force the quiz one question at a time.
+@Freezed(toJson: false, fromJson: false)
+abstract class QuizResult with _$QuizResult {
+  const factory QuizResult({
+    @Default(false) bool passed,
+    @Default(0) int correct,
+    @Default(1) int passScore,
+  }) = _QuizResult;
+}
+
+/// What a brand is asking for, in the words a player would agree to.
+@Freezed(toJson: false, fromJson: false)
+abstract class ConsentOffer with _$ConsentOffer {
+  const factory ConsentOffer({
+    required int missionId,
+    @Default('') String sponsorName,
+    @Default('') String purpose,
+
+    /// The exact fields that leave, enumerated. Never "marketing".
+    @Default('') String shares,
+
+    /// The wording itself, which is also what gets stored on the record.
+    @Default('') String text,
+    @Default('') String textVersion,
+    @Default(false) bool isGranted,
+  }) = _ConsentOffer;
+}
+
+/// One consent on record.
+///
+/// A withdrawn one keeps its row and its wording: deleting it would destroy
+/// the evidence that consent was ever given, which is the opposite of what a
+/// record is for.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorConsent with _$SponsorConsent {
+  const factory SponsorConsent({
+    required int id,
+    String? sponsorSlug,
+    String? sponsorName,
+    @Default('') String purpose,
+    @Default('') String shares,
+    @Default('') String text,
+    @Default('') String textVersion,
+    DateTime? grantedAt,
+    DateTime? withdrawnAt,
+  }) = _SponsorConsent;
 }

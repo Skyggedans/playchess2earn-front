@@ -48,6 +48,7 @@ class _MissionAddDialog extends HookConsumerWidget {
     final reward = useTextEditingController();
     final budget = useTextEditingController();
     final threshold = useTextEditingController();
+    final codes = useTextEditingController();
     final tournamentId = useState<String?>(events.firstOrNull?.tournamentId);
     final isBusy = useState(false);
     final error = useState<String?>(null);
@@ -59,10 +60,28 @@ class _MissionAddDialog extends HookConsumerWidget {
     // letting somebody fill the form in and be told at the end.
     final needsEvent = (option?.isEventScoped ?? false) && events.isEmpty;
 
+    // A code mission buys a pool, not a budget: it never touches escrow, so the
+    // form asks for the brand's own codes instead of an amount.
+    final paysCode = option?.paysCode ?? false;
+
+    List<String> typedCodes() => codes.text
+        .split(RegExp(r'[\r\n,]+'))
+        .map((code) => code.trim())
+        .where((code) => code.isNotEmpty)
+        .toList();
+
     Future<void> submit() async {
       final template = option;
 
       if (isBusy.value || template == null) return;
+
+      final pool = paysCode ? typedCodes() : const <String>[];
+
+      if (paysCode && pool.isEmpty) {
+        error.value = t.codesRequired;
+
+        return;
+      }
 
       isBusy.value = true;
       error.value = null;
@@ -75,8 +94,13 @@ class _MissionAddDialog extends HookConsumerWidget {
               campaignId,
               template: template.template,
               tournamentId: template.isEventScoped ? tournamentId.value : null,
-              rewardAmount: double.tryParse(reward.text.trim()) ?? 0,
-              totalBudget: double.tryParse(budget.text.trim()) ?? 0,
+              rewardAmount: paysCode
+                  ? 0
+                  : double.tryParse(reward.text.trim()) ?? 0,
+              totalBudget: paysCode
+                  ? 0
+                  : double.tryParse(budget.text.trim()) ?? 0,
+              promoCodes: pool,
               threshold: template.isThresholdSettable
                   ? int.tryParse(threshold.text.trim()) ??
                         template.defaultThreshold
@@ -162,18 +186,37 @@ class _MissionAddDialog extends HookConsumerWidget {
                   decoration: InputDecoration(labelText: t.target),
                 ),
               ],
-              const SizedBox(height: 14),
-              TextField(
-                controller: reward,
-                keyboardType: .number,
-                decoration: InputDecoration(labelText: t.reward),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: budget,
-                keyboardType: .number,
-                decoration: InputDecoration(labelText: t.budget),
-              ),
+              if (paysCode) ...[
+                const SizedBox(height: 14),
+                TextField(
+                  controller: codes,
+                  minLines: 3,
+                  maxLines: 5,
+                  decoration: InputDecoration(labelText: t.codes),
+                ),
+                const SizedBox(height: 4),
+                Text(t.codesHint, style: AppText.captionFaint),
+              ] else ...[
+                const SizedBox(height: 14),
+                TextField(
+                  controller: reward,
+                  keyboardType: .number,
+                  decoration: InputDecoration(labelText: t.reward),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: budget,
+                  keyboardType: .number,
+                  decoration: InputDecoration(labelText: t.budget),
+                ),
+              ],
+              if (option?.needsReview ?? false) ...[
+                const SizedBox(height: 12),
+                Text(
+                  t.needsReview,
+                  style: AppText.caption.copyWith(color: Palette.caution),
+                ),
+              ],
               const SizedBox(height: 12),
               Text(t.integrityNote, style: AppText.captionFaint),
               if (message != null) ...[

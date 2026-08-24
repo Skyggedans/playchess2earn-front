@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/settings/presentation/widgets/settin
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_segmented.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_status_cards.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
 
 /// Settings → Privacy: who can challenge/message the user, online-status
 /// visibility and public-profile ratings.
@@ -27,51 +28,66 @@ class PrivacySection extends ConsumerWidget {
     void save(UserSettings next) =>
         ref.read(userSettingsProvider.notifier).save(next);
 
-    return ref
-        .watch(userSettingsProvider)
-        .when(
-          data: (settings) => SettingsCard(
-            title: t.title,
-            children: [
-              SettingsRow(
-                label: t.challenge,
-                description: t.challengeDesc,
-                control: SettingsSegmented(
-                  options: audiences,
-                  selected: settings.challengePolicy,
-                  onSelect: (v) => save(settings.copyWith(challengePolicy: v)),
-                ),
+    // The sponsor block sits beside the settings card rather than inside it:
+    // a consent is not a preference. It is a record of something a person
+    // agreed to, and it has to stay readable even while the settings call is
+    // failing.
+    return Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        ref
+            .watch(userSettingsProvider)
+            .when(
+              data: (settings) => SettingsCard(
+                title: t.title,
+                children: [
+                  SettingsRow(
+                    label: t.challenge,
+                    description: t.challengeDesc,
+                    control: SettingsSegmented(
+                      options: audiences,
+                      selected: settings.challengePolicy,
+                      onSelect: (v) =>
+                          save(settings.copyWith(challengePolicy: v)),
+                    ),
+                  ),
+                  SettingsRow(
+                    label: t.message,
+                    control: SettingsSegmented(
+                      options: audiences,
+                      selected: settings.messagePolicy,
+                      onSelect: (v) =>
+                          save(settings.copyWith(messagePolicy: v)),
+                    ),
+                  ),
+                  SettingsRow(
+                    label: t.online,
+                    description: t.onlineDesc,
+                    control: SettingsSegmented(
+                      options: audiences,
+                      selected: settings.onlineVisibility,
+                      onSelect: (v) =>
+                          save(settings.copyWith(onlineVisibility: v)),
+                    ),
+                  ),
+                  SettingsRow(
+                    label: t.showRatings,
+                    description: t.showRatingsDesc,
+                    hasDivider: false,
+                    control: SettingsToggle(
+                      isOn: settings.showRatings,
+                      onChanged: (v) => save(settings.copyWith(showRatings: v)),
+                    ),
+                  ),
+                ],
               ),
-              SettingsRow(
-                label: t.message,
-                control: SettingsSegmented(
-                  options: audiences,
-                  selected: settings.messagePolicy,
-                  onSelect: (v) => save(settings.copyWith(messagePolicy: v)),
-                ),
-              ),
-              SettingsRow(
-                label: t.online,
-                description: t.onlineDesc,
-                control: SettingsSegmented(
-                  options: audiences,
-                  selected: settings.onlineVisibility,
-                  onSelect: (v) => save(settings.copyWith(onlineVisibility: v)),
-                ),
-              ),
-              SettingsRow(
-                label: t.showRatings,
-                description: t.showRatingsDesc,
-                hasDivider: false,
-                control: SettingsToggle(
-                  isOn: settings.showRatings,
-                  onChanged: (v) => save(settings.copyWith(showRatings: v)),
-                ),
-              ),
-            ],
-          ),
-          loading: () => const SettingsLoadingCard(),
-          error: (_, _) => const SettingsErrorCard(),
-        );
+              loading: () => const SettingsLoadingCard(),
+              error: (_, _) => const SettingsErrorCard(),
+            ),
+        const SizedBox(height: 18),
+        const SponsorConsentsBlock(),
+      ],
+    );
   }
 }

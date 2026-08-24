@@ -229,6 +229,37 @@ void main() {
     expect(find.text('Finish the tournament'), findsNothing);
     expect(find.textContaining("Solve today's free puzzle"), findsOneWidget);
   });
+  testWidgets('a watch mission says what it counts, and what it does not', (
+    tester,
+  ) async {
+    // The one mission that pays for having a tab open. The copy has to be
+    // exact about that or it reads as paying for watching well.
+    final repository = FakeSponsorRepository()
+      ..nextClaims = const [
+        MissionClaim(
+          claimId: 1,
+          missionId: 12,
+          template: .watchMinutes,
+          state: .active,
+          category: 'AUDIENCE',
+          progress: 4,
+          threshold: 10,
+          rewardAmount: 2,
+          fundLeft: 60,
+          fundTotal: 60,
+        ),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.text('Watch 10 minutes of the tournament'), findsOneWidget);
+    expect(find.text('Audience'), findsOneWidget);
+    expect(
+      find.textContaining('never what you do on the board'),
+      findsOneWidget,
+    );
+    expect(find.text('4/10'), findsOneWidget);
+  });
 }
 
 Future<void> _pump(

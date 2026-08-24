@@ -65,6 +65,21 @@ import 'sponsor_mapper.auto_mappr.dart';
   MapType<MissionClaimModel, MissionClaim>(
     fields: [Field('isExhausted', from: 'exhausted')],
   ),
+  MapType<SponsorQuizQuestionModel, SponsorQuizQuestion>(),
+  MapType<SponsorQuizModel, SponsorQuiz>(
+    fields: [Field('isEditable', from: 'editable')],
+  ),
+  MapType<QuizAttemptModel, QuizAttempt>(),
+  MapType<QuizResultModel, QuizResult>(),
+  MapType<ConsentOfferModel, ConsentOffer>(
+    fields: [Field('isGranted', from: 'granted')],
+  ),
+  MapType<SponsorConsentModel, SponsorConsent>(
+    fields: [
+      Field('grantedAt', custom: SponsorMapper.consentGrantedAt),
+      Field('withdrawnAt', custom: SponsorMapper.consentWithdrawnAt),
+    ],
+  ),
   MapType<SponsorCampaignEventModel, SponsorCampaignEvent>(
     fields: [Field('isSettled', from: 'settled')],
   ),
@@ -110,6 +125,12 @@ class SponsorMapper extends $SponsorMapper {
   static DateTime? campaignSettledAt(SponsorCampaignModel model) =>
       _at(model.settledAt);
 
+  static DateTime? consentGrantedAt(SponsorConsentModel model) =>
+      _at(model.grantedAt);
+
+  static DateTime? consentWithdrawnAt(SponsorConsentModel model) =>
+      _at(model.withdrawnAt);
+
   static DateTime? _at(int? epochMs) =>
       epochMs == null ? null : DateTime.fromMillisecondsSinceEpoch(epochMs);
 }
@@ -132,6 +153,8 @@ const _sponsorConverters = [
     missionStatusFromModel,
   ),
   TypeConverter<SponsorModelClaimState, MissionClaimState>(claimStateFromModel),
+  TypeConverter<SponsorModelQuizStatus, SponsorQuizStatus>(quizStatusFromModel),
+  TypeConverter<SponsorModelRewardType, MissionRewardKind>(rewardKindFromModel),
   TypeConverter<SponsorModelCategoryPolicy, SponsorCategoryPolicy>(
     categoryPolicyFromModel,
   ),
@@ -174,3 +197,18 @@ MissionTemplateOption missionTemplateModelToEntity(
 
 MissionClaim missionClaimModelToEntity(MissionClaimModel source) =>
     const SponsorMapper().convert<MissionClaimModel, MissionClaim>(source);
+
+SponsorQuiz sponsorQuizModelToEntity(SponsorQuizModel source) =>
+    const SponsorMapper().convert<SponsorQuizModel, SponsorQuiz>(source);
+
+QuizAttempt quizAttemptModelToEntity(QuizAttemptModel source) =>
+    const SponsorMapper().convert<QuizAttemptModel, QuizAttempt>(source);
+
+QuizResult quizResultModelToEntity(QuizResultModel source) =>
+    const SponsorMapper().convert<QuizResultModel, QuizResult>(source);
+
+ConsentOffer consentOfferModelToEntity(ConsentOfferModel source) =>
+    const SponsorMapper().convert<ConsentOfferModel, ConsentOffer>(source);
+
+SponsorConsent sponsorConsentModelToEntity(SponsorConsentModel source) =>
+    const SponsorMapper().convert<SponsorConsentModel, SponsorConsent>(source);
