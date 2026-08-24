@@ -1,3 +1,4 @@
+import 'package:playchess2earn/src/features/user/domain/entities/fair_play_dossier.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/errors/appeal_exception.dart';
 
@@ -34,4 +35,11 @@ abstract interface class TribunalRepository {
 
   /// The viewer's own most recent appeal, or null if they have never filed one.
   Future<AppealState?> getMyAppeal();
+
+  /// The detector's working behind [caseId].
+  ///
+  /// Moderator-only, and panel-only while the case is open. Throws on 403/404
+  /// rather than returning null, because the two are different answers the
+  /// screen has to tell apart: "not for you" and "we measured nothing".
+  Future<FairPlayDossier> getCaseDossier({required int caseId});
 }

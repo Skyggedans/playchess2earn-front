@@ -2,12 +2,14 @@ import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/user/data/api/tribunal_api.dart';
 import 'package:playchess2earn/src/features/user/data/repositories/tribunal_repository_impl.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/fair_play_dossier.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_repository.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/become_moderator_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/cast_vote_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_appeal_state_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_archived_case_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/get_case_dossier_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_moderator_status_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_my_appeal_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_open_case_count_use_case.dart';
@@ -65,6 +67,19 @@ GetMyAppealUseCase getMyAppealUseCase(Ref ref) =>
 @riverpod
 SubmitAppealUseCase submitAppealUseCase(Ref ref) =>
     SubmitAppealUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+@riverpod
+GetCaseDossierUseCase getCaseDossierUseCase(Ref ref) =>
+    GetCaseDossierUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+/// The detector's working behind one case.
+///
+/// Read only when the panel gate already holds — see `_DossierPanel`. Kept out
+/// of the case card's own build so a moderator scrolling ten open cases fires
+/// zero requests instead of ten.
+@riverpod
+Future<FairPlayDossier> caseDossier(Ref ref, int caseId) =>
+    ref.read(getCaseDossierUseCaseProvider).call(caseId: caseId);
 
 /// Open cases awaiting review.
 @riverpod

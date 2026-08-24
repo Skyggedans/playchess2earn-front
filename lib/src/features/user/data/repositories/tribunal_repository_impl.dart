@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/user/data/api/tribunal_api.dart';
+import 'package:playchess2earn/src/features/user/data/mappers/fair_play_dossier_mapper.dart';
 import 'package:playchess2earn/src/features/user/data/mappers/tribunal_mapper.dart';
 import 'package:playchess2earn/src/features/user/data/models/tribunal.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/fair_play_dossier.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/errors/appeal_exception.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_repository.dart';
@@ -93,6 +95,13 @@ class TribunalRepositoryImpl implements TribunalRepository {
     final model = await _api.getMyAppeal();
 
     return model == null ? null : appealStateModelToEntity(model);
+  }
+
+  @override
+  Future<FairPlayDossier> getCaseDossier({required int caseId}) async {
+    final model = await _api.getCaseDossier(caseId: caseId);
+
+    return fairPlayDossierModelToEntity(model);
   }
 
   /// The one 503 that means "later", not "no": the server could not seat a

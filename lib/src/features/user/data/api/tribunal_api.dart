@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:playchess2earn/src/features/user/data/models/fair_play_dossier.dart';
 import 'package:playchess2earn/src/features/user/data/models/tribunal.dart';
 import 'package:retrofit/retrofit.dart';
 
@@ -29,6 +30,18 @@ abstract class TribunalApi {
 
   @GET('/tribunal/moderator/me')
   Future<TribunalModeratorStatusModel> getModeratorStatus({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// The detector's working behind a case.
+  ///
+  /// MODERATOR-only, and while the case is OPEN, only a reviewer actually on
+  /// its panel — the server 403s anyone else, and 404s when the accused has no
+  /// fair-play reports at all. The client asks only when both gates already
+  /// hold, so a 403 here means the two disagree.
+  @GET('/tribunal/cases/{caseId}/dossier')
+  Future<FairPlayDossierModel> getCaseDossier({
+    @Path() required int caseId,
     @CancelRequest() CancelToken? cancelToken,
   });
 

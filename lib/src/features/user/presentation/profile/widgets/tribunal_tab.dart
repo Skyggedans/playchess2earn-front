@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/dossier_panel.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
@@ -214,10 +215,19 @@ class _OpenCaseCard extends HookConsumerWidget {
     final c = tribunalCase;
 
     final isVoting = useState(false);
+    final isDossierOpen = useState(false);
     final choice = useState<VoteChoice?>(null);
     final rationale = useState('');
 
     final canSeal = choice.value != null && rationale.value.trim().length >= 20;
+
+    // Exactly the server's own precondition: MODERATOR, and while the case is
+    // open, holding a vote row on it. `canReview || hasVoted` IS "I have a vote
+    // row here", so a 403 from the dossier means the two gates disagree.
+    final isModerator =
+        ref.watch(moderatorStatusProvider).value?.isModerator ?? false;
+
+    final canSeeDossier = isModerator && (c.canReview || c.hasVoted);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -266,13 +276,37 @@ class _OpenCaseCard extends HookConsumerWidget {
                 style: AppText.captionMedium.copyWith(fontSize: 12.5),
               ),
               const SizedBox(width: 12),
-              _CaseAction(
-                tribunalCase: c,
-                isVoting: isVoting.value,
-                onReview: () => isVoting.value = !isVoting.value,
+              // Flexible: "Your vote is sealed until the panel completes" is
+              // longer than the row has room for on a narrow profile column,
+              // and it wraps rather than being cut off.
+              Flexible(
+                child: _CaseAction(
+                  tribunalCase: c,
+                  isVoting: isVoting.value,
+                  onReview: () => isVoting.value = !isVoting.value,
+                ),
               ),
             ],
           ),
+          if (canSeeDossier)
+            Align(
+              alignment: .centerLeft,
+              child: TextButton(
+                onPressed: () => isDossierOpen.value = !isDossierOpen.value,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  minimumSize: Size.zero,
+                  tapTargetSize: .shrinkWrap,
+                ),
+                child: Text(
+                  isDossierOpen.value ? t.dossierClose : t.dossierOpen,
+                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
+                ),
+              ),
+            ),
+          // Mounted only once opened, so the request is made by the reviewer
+          // who wants it rather than by every card on screen.
+          if (canSeeDossier && isDossierOpen.value) DossierPanel(caseId: c.id),
           if (isVoting.value && c.canReview)
             Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -319,6 +353,7 @@ class _CaseAction extends StatelessWidget {
     if (tribunalCase.hasVoted) {
       return Text(
         t.voteSealed,
+        textAlign: .end,
         style: AppText.captionStrong.copyWith(
           fontSize: 12,
           color: Palette.green,
@@ -337,12 +372,13 @@ class _CaseAction extends StatelessWidget {
       );
     }
 
-    return Flexible(
-      child: Text(
-        t.moderatorsOnly,
-        textAlign: .end,
-        style: AppText.caption.copyWith(fontSize: 12),
-      ),
+    // No Flexible of its own any more: the call site wraps every branch, and
+    // two of them writing FlexParentData to the same render object is an
+    // assertion, not a layout.
+    return Text(
+      t.moderatorsOnly,
+      textAlign: .end,
+      style: AppText.caption.copyWith(fontSize: 12),
     );
   }
 }
