@@ -25,10 +25,18 @@ const double _tableMinWidth = 720;
 const double _railMinWidth = 900;
 
 /// Below this content width the selected player's detail panel moves out of a
-/// right-hand column and into a bottom sheet. Above it there is room for a full
-/// table AND a 300px column; below it the table would start dropping columns to
-/// make space, which is a worse trade than a sheet.
-const double _detailRailMinWidth = 1060;
+/// right-hand column and into a bottom sheet.
+///
+/// The number is not a preference, it is arithmetic. `AppLayout.contentMaxWidth`
+/// is 1320 and the filter rail takes 244 + 24, so this board is handed at most
+/// 1008px — a threshold above that would never be met and the column would be
+/// dead code. [_detailRailWidth] plus its gap plus [_tableMinWidth] has to fit
+/// inside it, or the table starts dropping columns to make room, which is a
+/// worse trade than a sheet.
+const double _detailRailWidth = 260;
+const double _detailRailGap = 16;
+const double _detailRailMinWidth =
+    _tableMinWidth + _detailRailGap + _detailRailWidth;
 
 /// The players leaderboard page (`/players`): a paged, sortable, filterable
 /// catalog of the community with a follow toggle per row.
@@ -525,6 +533,7 @@ class _Board extends ConsumerWidget {
     }
 
     final controller = ref.read(playersControllerProvider.notifier);
+    final hasSelection = ref.watch(selectedPlayerProvider) != null;
     final startRank = page.number * playersPageSize + 1;
     final isCompact =
         ref.watch(playersDensitySelectionProvider) == PlayersDensity.compact;
@@ -583,12 +592,23 @@ class _Board extends ConsumerWidget {
               return _PlayerDetailSheetHost(child: board);
             }
 
+            // And only once a row is actually picked. A permanently-present
+            // "pick somebody" box would cost the identity column ~260px for
+            // the whole time nobody has, which is most of the time — the
+            // nicknames start truncating and the table reads worse for it.
+            if (!hasSelection) {
+              return board;
+            }
+
             return Row(
               crossAxisAlignment: .start,
               children: [
                 Expanded(child: board),
-                const SizedBox(width: 20),
-                const SizedBox(width: 300, child: PlayerDetailRail()),
+                const SizedBox(width: _detailRailGap),
+                const SizedBox(
+                  width: _detailRailWidth,
+                  child: PlayerDetailRail(),
+                ),
               ],
             );
           },

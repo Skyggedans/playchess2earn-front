@@ -61,6 +61,10 @@ class PlayerDetailPanel extends ConsumerWidget {
 }
 
 /// The panel in its own card, for the column beside the table.
+///
+/// Mounted only while a row is selected — the host drops the whole column
+/// otherwise, because an empty "pick somebody" box would cost the identity
+/// column 260px for the whole time nobody has picked anyone.
 class PlayerDetailRail extends ConsumerWidget {
   const PlayerDetailRail({super.key});
 
