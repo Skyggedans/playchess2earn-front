@@ -53,5 +53,20 @@
     "stake": "Stake level",
     "country": "Country",
     "countryHint": "All countries"
+  },
+  "preview": {
+    "wins": "Wins",
+    "draws": "Draws",
+    "losses": "Losses",
+    "games": "Games",
+    "winRate": "Win rate",
+    "rating": "Rating",
+    "noRating": "Unrated in this category",
+    "recentForm": "Recent form",
+    "noForm": "No finished games yet",
+    "joined": "Joined {year}",
+    "viewProfile": "View full profile",
+    "close": "Close",
+    "selectHint": "Pick a player to see their card here"
   }
 }

@@ -298,7 +298,7 @@ class FormCell extends StatelessWidget {
         ],
         if (!isCompact && player.streak.isNotEmpty) ...[
           const SizedBox(height: 7),
-          Center(child: _StreakChips(streak: player.streak)),
+          Center(child: StreakChips(streak: player.streak)),
         ],
       ],
     );
@@ -306,8 +306,8 @@ class FormCell extends StatelessWidget {
 }
 
 /// The last-5 results as small W/D/L chips (oldest → newest, newest rightmost).
-class _StreakChips extends StatelessWidget {
-  const _StreakChips({required this.streak});
+class StreakChips extends StatelessWidget {
+  const StreakChips({super.key, required this.streak});
 
   final List<String> streak;
 

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
+import 'package:playchess2earn/src/features/players/presentation/widgets/player_hover_card.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_cells.dart';
 
 /// Fixed widths for the right-hand columns; the Player column flexes to fill the
@@ -95,7 +98,7 @@ class _HeaderLabel extends StatelessWidget {
   }
 }
 
-class _TableRow extends HookWidget {
+class _TableRow extends HookConsumerWidget {
   const _TableRow({
     required this.player,
     required this.rank,
@@ -107,57 +110,72 @@ class _TableRow extends HookWidget {
   final bool isCompact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Row hover reveals the follow heart (design `.pl-row:hover .ac-icon`).
     final isHovered = useState(false);
+    final isSelected = ref.watch(selectedPlayerProvider)?.id == player.id;
 
     return MouseRegion(
       onEnter: (_) => isHovered.value = true,
       onExit: (_) => isHovered.value = false,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: isCompact ? 7 : 12,
-        ),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Palette.line)),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: _rankWidth,
-              child: Text(
-                '$rank',
-                style: AppText.display.copyWith(
-                  fontSize: 15,
-                  color: Palette.inkDim,
+      child: GestureDetector(
+        // Tapping the row opens the detail panel; the nickname inside the
+        // identity cell is still a link and still wins the hit test, so the
+        // two gestures do not compete.
+        onTap: () => ref.read(selectedPlayerProvider.notifier).toggle(player),
+        behavior: .opaque,
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: isCompact ? 7 : 12,
+          ),
+          decoration: BoxDecoration(
+            color: isSelected ? Palette.yellowFill08 : null,
+            border: const Border(bottom: BorderSide(color: Palette.line)),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: _rankWidth,
+                child: Text(
+                  '$rank',
+                  style: AppText.display.copyWith(
+                    fontSize: 15,
+                    color: Palette.inkDim,
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: PlayerIdentityCell(player: player, isCompact: isCompact),
-            ),
-            const SizedBox(width: _gap),
-            SizedBox(
-              width: _ratingWidth,
-              child: Center(
-                child: RatingCell(rating: player.rating, trend: player.trend),
+              Expanded(
+                child: PlayerHoverCard(
+                  player: player,
+                  child: PlayerIdentityCell(
+                    player: player,
+                    isCompact: isCompact,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: _gap),
-            SizedBox(
-              width: _formWidth,
-              child: FormCell(player: player, isCompact: isCompact),
-            ),
-            const SizedBox(width: _gap),
-            SizedBox(
-              width: _playWidth,
-              child: PlayerActions(
-                player: player,
-                isRowHovered: isHovered.value,
+              const SizedBox(width: _gap),
+              SizedBox(
+                width: _ratingWidth,
+                child: Center(
+                  child: RatingCell(rating: player.rating, trend: player.trend),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(width: _gap),
+              SizedBox(
+                width: _formWidth,
+                child: FormCell(player: player, isCompact: isCompact),
+              ),
+              const SizedBox(width: _gap),
+              SizedBox(
+                width: _playWidth,
+                child: PlayerActions(
+                  player: player,
+                  isRowHovered: isHovered.value,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

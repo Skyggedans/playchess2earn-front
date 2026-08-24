@@ -151,3 +151,27 @@ class PlayersController extends _$PlayersController {
     return _load(0);
   }
 }
+
+/// The row whose detail panel is open, or null.
+///
+/// Holds the whole [Player] rather than an id: everything the panel shows is
+/// already on the row, so a lookup would be a second source of truth for
+/// figures that are refetched together anyway. Cleared whenever the page
+/// changes — the selected row is no longer on screen, and a panel describing
+/// somebody who is not in the list is a ghost.
+@riverpod
+class SelectedPlayer extends _$SelectedPlayer {
+  @override
+  Player? build() {
+    ref.watch(playersControllerProvider);
+
+    return null;
+  }
+
+  void select(Player player) => state = player;
+
+  void clear() => state = null;
+
+  /// Selects [player], or clears the panel if it is already the open one.
+  void toggle(Player player) => state = state?.id == player.id ? null : player;
+}

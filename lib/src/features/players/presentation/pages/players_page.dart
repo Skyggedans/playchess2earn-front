@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/players/domain/entities/player.dart'
 import 'package:playchess2earn/src/features/players/domain/enums/players_density.dart';
 import 'package:playchess2earn/src/features/players/domain/enums/players_sort.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/player_card.dart';
+import 'package:playchess2earn/src/features/players/presentation/widgets/player_detail_panel.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_density_toggle.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_filter_rail.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_pager.dart';
@@ -22,6 +23,12 @@ const double _tableMinWidth = 720;
 /// Below this content width the filter rail moves from a left column into a
 /// bottom sheet opened by a "Filters" button.
 const double _railMinWidth = 900;
+
+/// Below this content width the selected player's detail panel moves out of a
+/// right-hand column and into a bottom sheet. Above it there is room for a full
+/// table AND a 300px column; below it the table would start dropping columns to
+/// make space, which is a worse trade than a sheet.
+const double _detailRailMinWidth = 1060;
 
 /// The players leaderboard page (`/players`): a paged, sortable, filterable
 /// catalog of the community with a follow toggle per row.
@@ -379,6 +386,48 @@ class _FiltersButton extends ConsumerWidget {
   }
 }
 
+/// Opens the selected player's panel as a bottom sheet, on layouts too narrow
+/// for the right-hand column.
+///
+/// A listener rather than a branch in `build`: showing a route during a build
+/// is not allowed, and `ref.listen` fires outside one. Dismissing the sheet
+/// clears the selection, so re-tapping the same row opens it again instead of
+/// looking dead.
+class _PlayerDetailSheetHost extends ConsumerWidget {
+  const _PlayerDetailSheetHost({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(selectedPlayerProvider, (previous, next) {
+      if (next == null || previous?.id == next.id) return;
+
+      _openDetailSheet(context, ref, next);
+    });
+
+    return child;
+  }
+
+  void _openDetailSheet(BuildContext context, WidgetRef ref, Player player) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Palette.navy2,
+      showDragHandle: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: SingleChildScrollView(
+          child: SafeArea(top: false, child: PlayerDetailPanel(player: player)),
+        ),
+      ),
+    ).whenComplete(ref.read(selectedPlayerProvider.notifier).clear);
+  }
+}
+
 /// The sort dropdown (`Sort: <value>`), styled like the project's other popup
 /// menus (navy card, hairline border, gold-highlighted current choice).
 class _SortControl extends ConsumerWidget {
@@ -499,36 +548,50 @@ class _Board extends ConsumerWidget {
             ],
           ),
         ),
-        Container(
-          clipBehavior: .antiAlias,
-          decoration: BoxDecoration(
-            borderRadius: AppRadii.brLg,
-            border: Border.all(color: Palette.line),
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth >= _tableMinWidth) {
-                return PlayersTable(
-                  players: rows,
-                  startRank: startRank,
-                  isCompact: isCompact,
-                );
-              }
-
-              return Column(
-                mainAxisSize: .min,
-                children: rows.indexed
-                    .map(
-                      (entry) => PlayerCard(
-                        player: entry.$2,
-                        rank: startRank + entry.$1,
-                        isCompact: isCompact,
-                      ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final board = Container(
+              clipBehavior: .antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: AppRadii.brLg,
+                border: Border.all(color: Palette.line),
+              ),
+              child: constraints.maxWidth >= _tableMinWidth
+                  ? PlayersTable(
+                      players: rows,
+                      startRank: startRank,
+                      isCompact: isCompact,
                     )
-                    .toList(),
-              );
-            },
-          ),
+                  : Column(
+                      mainAxisSize: .min,
+                      children: rows.indexed
+                          .map(
+                            (entry) => PlayerCard(
+                              player: entry.$2,
+                              rank: startRank + entry.$1,
+                              isCompact: isCompact,
+                            ),
+                          )
+                          .toList(),
+                    ),
+            );
+
+            // The detail column only earns its place where there is room for
+            // it beside a full table; narrower than that, a selected row opens
+            // the same panel in a bottom sheet instead.
+            if (constraints.maxWidth < _detailRailMinWidth) {
+              return _PlayerDetailSheetHost(child: board);
+            }
+
+            return Row(
+              crossAxisAlignment: .start,
+              children: [
+                Expanded(child: board),
+                const SizedBox(width: 20),
+                const SizedBox(width: 300, child: PlayerDetailRail()),
+              ],
+            );
+          },
         ),
         PlayersPager(
           pageNumber: page.number,
