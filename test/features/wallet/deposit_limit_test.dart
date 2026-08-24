@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/responsible/application/responsible_provider.dart';
+import 'package:playchess2earn/src/features/responsible/domain/entities/responsible_state.dart';
 import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
@@ -44,7 +46,11 @@ WalletDepositLimit _limit({
   setAt: DateTime(2026, 6, 2),
 );
 
-Future<void> _pump(WidgetTester tester, {WalletDepositLimit? limit}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  WalletDepositLimit? limit,
+  ResponsibleBreak? activeBreak,
+}) async {
   await tester.binding.setSurfaceSize(const Size(1000, 2000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -57,6 +63,9 @@ Future<void> _pump(WidgetTester tester, {WalletDepositLimit? limit}) async {
         ).overrideWith((ref) async => _address(limit: limit)),
         walletActiveDepositIntentsProvider.overrideWith(
           (ref) async => const [],
+        ),
+        responsibleProvider.overrideWith(
+          () => _StubResponsible(ResponsibleState(activeBreak: activeBreak)),
         ),
       ],
       child: TranslationProvider(
@@ -71,6 +80,17 @@ Future<void> _pump(WidgetTester tester, {WalletDepositLimit? limit}) async {
   );
 
   await tester.pumpAndSettle();
+}
+
+/// Answers the deposit step's break lookup without a repository. The break is
+/// the whole variable here — the limits are covered by the cap tests above.
+class _StubResponsible extends ResponsibleNotifier {
+  _StubResponsible(this._state);
+
+  final ResponsibleState _state;
+
+  @override
+  Future<ResponsibleState> build() async => _state;
 }
 
 Finder get _amountField => find.byType(TextField);
@@ -173,5 +193,31 @@ void main() {
 
     expect(find.textContaining('resets in'), findsOneWidget);
     expect(find.textContaining(r'$500 of $500 deposited'), findsOneWidget);
+  });
+
+  // `ResponsibleEnforcementService.depositRefusal` checks the break before any
+  // cap, so the server 423s this deposit whatever the form does. Saying so up
+  // front is the difference between a refusal and a mystery.
+  testWidgets('a break closes the form outright, cap or no cap', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      activeBreak: ResponsibleBreak(
+        kind: .timeout,
+        startedAt: DateTime.now(),
+        endsAt: DateTime.now().add(const Duration(days: 3)),
+      ),
+    );
+
+    expect(find.byType(RgBreakTakeover), findsOneWidget);
+    expect(_amountField, findsNothing);
+  });
+
+  testWidgets('no break leaves the deposit form alone', (tester) async {
+    await _pump(tester);
+
+    expect(find.byType(RgBreakTakeover), findsNothing);
+    expect(_amountField, findsOneWidget);
   });
 }

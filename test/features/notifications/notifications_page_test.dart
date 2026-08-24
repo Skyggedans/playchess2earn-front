@@ -36,6 +36,17 @@ class _PagedRepository implements NotificationsRepository {
     required int size,
   }) async => (page < pages.length ? pages[page] : <Notification>[]).lock;
 
+  /// What the server would answer, not what the fixture says: once mark-all-read
+  /// has landed there is nothing unread left, and a fake that kept counting the
+  /// fixture would make the badge look broken when it is not.
+  @override
+  Future<int> fetchUnreadCount() async => markAllReadCalls > 0
+      ? 0
+      : pages
+            .expand((page) => page)
+            .where((notification) => !notification.read)
+            .length;
+
   @override
   Future<void> markAllRead() async {
     markAllReadCalls += 1;

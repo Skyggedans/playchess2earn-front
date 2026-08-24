@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
@@ -55,6 +56,7 @@ class ProfileHeader extends StatelessWidget {
                   ? _OwnActions()
                   : _VisitorActions(
                       userId: userId,
+                      nickname: user.name,
                       challengePolicy: challengePolicy,
                     );
 
@@ -299,9 +301,17 @@ class _OwnActions extends StatelessWidget {
 }
 
 class _VisitorActions extends ConsumerWidget {
-  const _VisitorActions({required this.userId, required this.challengePolicy});
+  const _VisitorActions({
+    required this.userId,
+    required this.nickname,
+    required this.challengePolicy,
+  });
 
   final int? userId;
+
+  /// The visited player's nickname — what the challenge is addressed to.
+  final String nickname;
+
   final ChallengePolicy challengePolicy;
 
   @override
@@ -325,7 +335,7 @@ class _VisitorActions extends ConsumerWidget {
           isFriend: relation == FriendshipRelation.friends,
         ))
           GoldButton(
-            onPressed: () {},
+            onPressed: () => showChallengeDialog(context, nickname: nickname),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
             child: Row(
               mainAxisSize: .min,

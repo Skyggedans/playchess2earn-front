@@ -141,14 +141,35 @@ void main() {
     expect(find.text('35.00'), findsOneWidget);
   });
 
-  testWidgets('"Move to wallet" is disabled — there is no wallet yet', (
-    tester,
-  ) async {
+  // `available` is what ReferralPayoutService has ALREADY credited into the
+  // wallet, so there is nothing to withdraw FROM here — the CTA points at where
+  // the money already is. (It was permanently disabled while MoneyService was
+  // still a stub; it no longer is.)
+  testWidgets('rewards that have landed point at the balance', (tester) async {
     await _pump(tester);
 
     final button = tester.widget<FilledButton>(
       find.ancestor(
-        of: find.text('Nothing to withdraw yet'),
+        of: find.text('Open your balance'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+
+    expect(button.enabled, isTrue);
+    expect(find.text('Paid into your balance'.toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('an account with nothing credited says so, and stays inert', (
+    tester,
+  ) async {
+    await _pumpWithSummary(
+      tester,
+      demoReferralSummary.copyWith(available: 0, clearing: 0, earnedTotal: 0),
+    );
+
+    final button = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('No rewards yet'),
         matching: find.byType(FilledButton),
       ),
     );

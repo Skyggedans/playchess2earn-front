@@ -23,5 +23,9 @@ enum NotificationType {
   gameStakeWon,
   gameStakeLost,
   depositCredited,
+  responsibleLimitRaised,
+  responsibleBreakEnded,
+  sponsorInvite,
+  sponsorshipSettled,
   unknown,
 }

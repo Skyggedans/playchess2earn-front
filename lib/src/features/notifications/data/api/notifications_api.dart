@@ -20,6 +20,13 @@ abstract class NotificationsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// The bell badge count: unread rows across the whole inbox, not just the
+  /// page the client happens to hold.
+  @GET('/notification/unread-count')
+  Future<UnreadCountModel> getUnreadCount({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @PUT('/notification/{id}/read')
   Future<void> markRead({
     @Path() required int id,

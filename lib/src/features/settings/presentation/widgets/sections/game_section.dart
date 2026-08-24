@@ -60,6 +60,24 @@ class GameSection extends ConsumerWidget {
                   onChanged: (v) => save(settings.copyWith(moveSounds: v)),
                 ),
               ),
+              SettingsRow(
+                label: t.recordCamera,
+                description: t.recordCameraDesc,
+                control: SettingsToggle(
+                  isOn: settings.recordCameraDefault,
+                  onChanged: (v) =>
+                      save(settings.copyWith(recordCameraDefault: v)),
+                ),
+              ),
+              SettingsRow(
+                label: t.recordScreen,
+                description: t.recordScreenDesc,
+                control: SettingsToggle(
+                  isOn: settings.recordScreenDefault,
+                  onChanged: (v) =>
+                      save(settings.copyWith(recordScreenDefault: v)),
+                ),
+              ),
               const SizedBox(height: 18),
               Center(
                 child: BoardAppearancePreview(

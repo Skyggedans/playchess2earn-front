@@ -35,6 +35,12 @@ abstract class UserSettings with _$UserSettings {
     required bool autoQueen,
     required bool confirmResign,
     required bool moveSounds,
+
+    /// Whether a new game starts with camera / screen recording armed. Set
+    /// during the onboarding fair-play step and editable here; carried through
+    /// every save because the settings PUT replaces the whole row.
+    required bool recordCameraDefault,
+    required bool recordScreenDefault,
     required ChessPieceSet pieceSet,
     required ChessBoardTheme boardTheme,
     required AudiencePolicy challengePolicy,

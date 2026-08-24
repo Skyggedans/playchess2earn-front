@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/referral_provider.dart';
@@ -1274,12 +1275,15 @@ class _RefRewardsCard extends StatelessWidget {
             earnedTotal: summary.earnedTotal,
           ),
           const SizedBox(height: 16),
-          // Permanently disabled: the rewards are a ledger, and there is no
-          // wallet to move them into yet (money/MoneyService is all stubs).
-          // The mockup's own disabled copy is the honest label here.
+          // `available` is the sum of rewards ReferralPayoutService has ALREADY
+          // credited into the wallet, so there is nothing here to withdraw from
+          // — the money is in the balance, and the honest CTA points at it.
+          // (The old copy dated from when MoneyService really was a stub.)
           _DarkButton(
-            label: t.nothingToWithdraw,
-            onPressed: null,
+            label: summary.available > 0 ? t.openBalance : t.nothingToWithdraw,
+            onPressed: summary.available > 0
+                ? () => const MyProfileTabRoute('balance').go(context)
+                : null,
             isExpanded: true,
           ),
           const SizedBox(height: 11),

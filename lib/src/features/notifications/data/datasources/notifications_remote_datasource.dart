@@ -44,6 +44,10 @@ class NotificationsRemoteDataSource {
     );
   }
 
+  Future<UnreadCountModel> fetchUnreadCount() {
+    return _notificationsApi.getUnreadCount(cancelToken: _cancelToken);
+  }
+
   Future<void> markAllRead() {
     return _notificationsApi.markAllRead(cancelToken: _cancelToken);
   }

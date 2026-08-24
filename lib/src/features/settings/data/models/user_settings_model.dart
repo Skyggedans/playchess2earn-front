@@ -48,6 +48,11 @@ abstract class UserSettingsModel with _$UserSettingsModel {
     required bool autoQueen,
     required bool confirmResign,
     required bool moveSounds,
+    // The PUT is a full replace and the server defaults these to false, so a
+    // model that omits them silently revokes the recording consent taken during
+    // onboarding on the next toggle of any unrelated switch.
+    required bool recordCameraDefault,
+    required bool recordScreenDefault,
     required String pieceSet,
     required String boardTheme,
     required SettingsModelAudiencePolicy challengePolicy,

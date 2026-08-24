@@ -45,6 +45,7 @@ class SettingsPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final section = SettingsSection.fromSlug(sectionSlug);
     final isToastVisible = useState(false);
+    final isToastError = useState(false);
     final toastTimer = useRef<Timer?>(null);
 
     useEffect(
@@ -53,14 +54,25 @@ class SettingsPage extends HookConsumerWidget {
       const [],
     );
 
-    ref.listen(settingsSavedTickProvider, (previous, next) {
-      if (previous == next) return;
-
+    void flashToast({required bool isError}) {
+      isToastError.value = isError;
       isToastVisible.value = true;
       toastTimer.value?.cancel();
       toastTimer.value = Timer(_toastDuration, () {
         isToastVisible.value = false;
       });
+    }
+
+    ref.listen(settingsSavedTickProvider, (previous, next) {
+      if (previous == next) return;
+
+      flashToast(isError: false);
+    });
+
+    ref.listen(settingsSaveFailedTickProvider, (previous, next) {
+      if (previous == next) return;
+
+      flashToast(isError: true);
     });
 
     return ColoredBox(
@@ -126,7 +138,10 @@ class SettingsPage extends HookConsumerWidget {
           Positioned(
             right: 18,
             bottom: 18,
-            child: SavedToast(isVisible: isToastVisible.value),
+            child: SavedToast(
+              isVisible: isToastVisible.value,
+              isError: isToastError.value,
+            ),
           ),
         ],
       ),

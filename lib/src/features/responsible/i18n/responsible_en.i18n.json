@@ -155,7 +155,13 @@
     "solvePuzzles": "Solve puzzles"
   },
   "blocked": {
+    "timeoutTitle": "Your timeout is running",
     "timeout": "Money play is paused until your timeout ends.",
-    "selfExcluded": "The money side of this account is closed."
+    "endsIn": "It ends in {left}.",
+    "selfExcludedTitle": "The money side of this account is closed",
+    "selfExcluded": "The money side of this account is closed.",
+    "selfExcludedUntil": "It reopens on {date}, and not before.",
+    "selfExcludedPermanent": "It stays closed until you ask us to reopen it.",
+    "reviewBreak": "See your break"
   }
 }

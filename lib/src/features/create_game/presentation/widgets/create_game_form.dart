@@ -44,6 +44,7 @@ class CreateGameForm extends ConsumerWidget {
     // the sections stay testable without a ProviderScope.
     final responsible = ref.watch(responsibleProvider).value;
     final reachedLossLimit = responsible?.reachedLossLimit;
+    final activeBreak = responsible?.activeBreak;
 
     void reviewLimits() => context.go('/settings/responsible-play');
 
@@ -65,10 +66,22 @@ class CreateGameForm extends ConsumerWidget {
               mainAxisSize: .min,
               spacing: 16,
               children: [
+                // A break outranks the loss limit and is checked first: a
+                // limit pauses one window, a break closes the money side
+                // outright, and drawing "you're down $40 this week" over a
+                // self-exclusion names the wrong reason.
+                if (activeBreak != null)
+                  RgBreakTakeover(
+                    kind: activeBreak.kind,
+                    endsAt: activeBreak.endsAt,
+                    onPlayCasual: () => context.go('/'),
+                    onSolvePuzzles: () => context.go('/puzzles'),
+                    onReviewBreak: reviewLimits,
+                  )
                 // A reached loss limit replaces the form rather than
                 // disabling it: everything below is about how much to stake,
                 // and none of it applies until the window resets.
-                if (reachedLossLimit != null)
+                else if (reachedLossLimit != null)
                   RgLossTakeover(
                     lostUsd: reachedLossLimit.usedUsd ?? 0,
                     resetsAt: reachedLossLimit.resetsAt,

@@ -59,6 +59,10 @@ class _RecordingRepository implements NotificationsRepository {
   Future<void> delete(Notification notification) async {}
 
   @override
+  Future<int> fetchUnreadCount() async =>
+      page.where((notification) => !notification.read).length;
+
+  @override
   Future<void> markAllRead() async {}
 }
 

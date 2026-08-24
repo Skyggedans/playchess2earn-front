@@ -45,6 +45,10 @@
     "tribunalCaseOpened": "New Tribunal case to review",
     "tribunalAppealDecided": "Your appeal has been decided",
     "fairPlayRefundPaid": "Fair play — your stake is back",
+    "responsibleLimitRaised": "Your limit changed",
+    "responsibleBreakEnded": "Your break is over",
+    "sponsorInvite": "You are on a brand's team",
+    "sponsorshipSettled": "A sponsored tournament settled",
     "unknown": "New notification"
   },
   "fairPlayToast": {

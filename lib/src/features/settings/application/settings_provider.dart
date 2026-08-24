@@ -38,6 +38,20 @@ class SettingsSavedTick extends _$SettingsSavedTick {
   void bump() => state++;
 }
 
+/// Bumped after every settings save that failed; the Settings page listens to
+/// it to flash the error toast. Separate from [SettingsSavedTick] rather than a
+/// flag on it so a listener can react to one without re-checking the other.
+///
+/// keepAlive: for the same reason [SettingsSavedTick] is — the bump arrives
+/// from a `ref.read(...notifier)` with no listener at the time of the write.
+@Riverpod(keepAlive: true)
+class SettingsSaveFailedTick extends _$SettingsSaveFailedTick {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
 /// The signed-in user's settings with optimistic autosave: [save] applies the
 /// new value to the UI immediately, then persists the whole object. On
 /// failure the state reloads from the server so the controls never lie about
@@ -61,6 +75,7 @@ class UserSettingsNotifier extends _$UserSettingsNotifier {
 
       ref.read(settingsSavedTickProvider.notifier).bump();
     } catch (_) {
+      ref.read(settingsSaveFailedTickProvider.notifier).bump();
       ref.invalidateSelf();
     }
   }

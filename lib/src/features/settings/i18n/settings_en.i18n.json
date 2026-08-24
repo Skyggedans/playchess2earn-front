@@ -2,6 +2,7 @@
   "title": "Settings",
   "autosaveHint": "changes are saved automatically",
   "savedToast": "Saved",
+  "saveFailedToast": "Couldn't save — try again",
   "loadFailed": "Can't load settings",
   "nav": {
     "profile": "Profile",
@@ -35,6 +36,10 @@
     "confirmResign": "Confirm resign & draw offers",
     "confirmResignDesc": "Adds a second tap — protects your stake from missclicks.",
     "moveSounds": "Move sounds",
+    "recordCamera": "Record camera by default",
+    "recordCameraDesc": "New staked games start with your webcam armed. You can still switch it off per game.",
+    "recordScreen": "Record screen by default",
+    "recordScreenDesc": "New staked games start with screen capture armed — the fair-play evidence a dispute rests on.",
     "pieceSet": "Piece set",
     "boardTheme": "Board theme",
     "boardThemeDesc": "Used everywhere: games, puzzles, previews."

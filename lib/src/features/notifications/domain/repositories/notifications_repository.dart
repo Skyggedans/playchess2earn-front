@@ -16,6 +16,12 @@ abstract interface class NotificationsRepository {
   /// way a notification the user has already seen reaches the client.
   Future<IList<Notification>> fetchPage({required int page, required int size});
 
+  /// Unread rows across the whole inbox.
+  ///
+  /// The loaded feed is only ever a prefix, so counting it locally caps the
+  /// badge at one page — this is the only number that is right past that.
+  Future<int> fetchUnreadCount();
+
   Future<void> markAllRead();
 
   Future<void> markRead(Notification notification);

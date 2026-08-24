@@ -103,6 +103,32 @@ extension NotificationTypeVisuals on NotificationType {
       color: Palette.blue,
     ),
 
+    // Caution — the self-limit band. Neither gold (which would dress a limit
+    // change as a reward) nor red (which would read as a refusal).
+    .responsibleLimitRaised => (
+      icon: Icons.tune_rounded,
+      background: Palette.cautionFill12,
+      color: Palette.caution,
+    ),
+    .responsibleBreakEnded => (
+      icon: Icons.hourglass_bottom_rounded,
+      background: Palette.cautionFill12,
+      color: Palette.caution,
+    ),
+
+    // Blue — a capability you did not have a second ago.
+    .sponsorInvite => (
+      icon: Icons.badge_outlined,
+      background: Palette.blueFill16,
+      color: Palette.blue,
+    ),
+    // Gold — a brand's money actually moved.
+    .sponsorshipSettled => (
+      icon: Icons.receipt_long_outlined,
+      background: Palette.yellowFill16,
+      color: Palette.yellow,
+    ),
+
     // A type this build has never heard of still gets a badge rather than a
     // hole in the row.
     .unknown => (

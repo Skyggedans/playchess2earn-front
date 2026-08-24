@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
@@ -56,6 +57,10 @@ class DepositAmountStep extends HookConsumerWidget {
     // awaits, so the bar and the over-limit banner cost no extra request.
     final limit = addressAsync.asData?.value.responsible;
     final isLimitReached = limit?.isReached ?? false;
+    // A break closes deposits too (`ResponsibleEnforcementService.depositRefusal`
+    // checks it before any cap), so the form has to say so rather than let the
+    // request come back 423.
+    final activeBreak = ref.watch(responsibleProvider).value?.activeBreak;
 
     final amount = double.tryParse(amountController.text.trim()) ?? 0;
     final isBelowMinimum = amount > 0 && amount < minimum;
@@ -88,6 +93,27 @@ class DepositAmountStep extends HookConsumerWidget {
         isSubmitting.value = false;
         error.value = t.deposit.cantOpen;
       }
+    }
+
+    if (activeBreak != null) {
+      return Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          DepositHeading(
+            title: t.deposit.title,
+            subtitle: DepositSubtitle(t.deposit.subtitle),
+          ),
+          const SizedBox(height: 20),
+          // No "play a casual game" here: those belong on the create-game form,
+          // and offering them from inside a deposit dialog is a non-sequitur.
+          RgBreakTakeover(
+            kind: activeBreak.kind,
+            endsAt: activeBreak.endsAt,
+            onReviewBreak: reviewLimits,
+          ),
+        ],
+      );
     }
 
     return Column(

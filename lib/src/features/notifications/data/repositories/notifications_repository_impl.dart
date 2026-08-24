@@ -50,6 +50,13 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   }
 
   @override
+  Future<int> fetchUnreadCount() async {
+    final response = await _remoteDataSource.fetchUnreadCount();
+
+    return response.count;
+  }
+
+  @override
   Future<void> markAllRead() async {
     await _remoteDataSource.markAllRead();
   }

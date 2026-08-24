@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/features/notifications/domain/usecases/clear_
 import 'package:playchess2earn/src/features/notifications/domain/usecases/decline_notification_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/delete_notification_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/fetch_notifications_page_use_case.dart';
+import 'package:playchess2earn/src/features/notifications/domain/usecases/fetch_unread_notifications_count_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/mark_all_notifications_read_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/mark_notification_read_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/watch_notifications_use_case.dart';
@@ -94,6 +95,13 @@ MarkAllNotificationsReadUseCase markAllNotificationsReadUseCase(Ref ref) =>
     MarkAllNotificationsReadUseCase(
       repository: ref.read(notificationsRepositoryProvider),
     );
+
+@riverpod
+FetchUnreadNotificationsCountUseCase fetchUnreadNotificationsCountUseCase(
+  Ref ref,
+) => FetchUnreadNotificationsCountUseCase(
+  repository: ref.read(notificationsRepositoryProvider),
+);
 
 /// How many notifications one page of the inbox feed holds. Matches the
 /// backend's own default.
@@ -448,13 +456,41 @@ class NotificationsController extends _$NotificationsController {
   }
 }
 
+/// The bell badge.
+///
+/// Asks the server rather than counting the loaded list: the feed the client
+/// holds is only ever a prefix (one [notificationsPageSize] page until "load
+/// older" is pressed), so a local count silently caps the badge at 30 no matter
+/// how much is actually outstanding.
+///
+/// Re-derived on every change to the feed — that is what a mark-read, an
+/// accept/decline, a clear and a fresh STOMP arrival all go through, and each
+/// of them moves the number. Riverpod keeps the previous value visible while
+/// the refetch is in flight, so the badge never blanks between the optimistic
+/// list update and the server's answer.
+///
+/// Fails soft to the locally-visible count: a badge that is merely capped is
+/// better than a bell that claims zero because one request did not land.
 @riverpod
 Future<int> unreadNotificationsCount(Ref ref) async {
   final notifications = ref.watch(notificationsControllerProvider);
 
-  return switch (notifications) {
+  final loadedUnread = switch (notifications) {
     AsyncData(value: final notifications) =>
       notifications.where((notification) => !notification.read).length,
     _ => 0,
   };
+
+  // Anonymous viewers never hold a repository, and asking would 401. The feed
+  // yields an empty AsyncData for them too, so signed-in-ness has to be read
+  // from the session rather than inferred from the list.
+  final isSignedIn = ref.watch(currentUserProvider).value != null;
+
+  if (!isSignedIn) return 0;
+
+  try {
+    return await ref.read(fetchUnreadNotificationsCountUseCaseProvider).call();
+  } catch (_) {
+    return loadedUnread;
+  }
 }

@@ -59,6 +59,10 @@ NotificationType notificationModelTypeToNotificationType(
   .GAME_STAKE_WON => .gameStakeWon,
   .GAME_STAKE_LOST => .gameStakeLost,
   .DEPOSIT_CREDITED => .depositCredited,
+  .RESPONSIBLE_LIMIT_RAISED => .responsibleLimitRaised,
+  .RESPONSIBLE_BREAK_ENDED => .responsibleBreakEnded,
+  .SPONSOR_INVITE => .sponsorInvite,
+  .SPONSORSHIP_SETTLED => .sponsorshipSettled,
   .UNKNOWN => .unknown,
 };
 

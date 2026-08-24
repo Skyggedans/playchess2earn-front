@@ -63,6 +63,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<WatchRoute>(path: '/watch'),
     // Literal `/players` before the catch-all `/:id` so it wins the match.
     TypedGoRoute<PlayersRoute>(path: '/players'),
+    // A shareable front door for the invite programme. Also literal, so also
+    // before `/:id`.
+    TypedGoRoute<ReferralsRoute>(path: '/referrals'),
     // The notification centre, on compact windows where the header bell's
     // dropdown does not fit. Literal, so it must precede the catch-all `/:id`.
     TypedGoRoute<NotificationsRoute>(path: '/notifications'),
@@ -441,6 +444,35 @@ class NotificationsRoute extends GoRouteData with $NotificationsRoute {
   Widget build(BuildContext context, GoRouterState state) {
     return const NotificationsPage();
   }
+}
+
+/// A memorable URL for the invite programme, redirecting onto the profile tab
+/// that owns it.
+///
+/// A redirect rather than a second host for the same widget: the invite list,
+/// the funnel and the reward ledger are all private, so the tab is rendered for
+/// the signed-in user only ([ProfilePage] registers it `if (isOwn)`). Sending
+/// `/referrals` to `/@me/referrals` keeps one canonical location, and inherits
+/// that path's auth gate — a signed-out visitor lands on sign-in and is
+/// returned here afterwards, rather than reaching a page with nothing on it.
+class ReferralsRoute extends GoRouteData with $ReferralsRoute {
+  const ReferralsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  /// Where `/referrals` forwards to. Exposed so the redirect can be pinned
+  /// without standing up a router.
+  @visibleForTesting
+  static String get destination =>
+      const MyProfileTabRoute('referrals').location;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) => destination;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const SizedBox.shrink();
 }
 
 class PlayersRoute extends GoRouteData with $PlayersRoute {

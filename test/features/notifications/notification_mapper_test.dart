@@ -46,6 +46,47 @@ void main() {
     }
   });
 
+  test('the responsible-play and sponsor types decode to their own cases', () {
+    // The backend grew these four after the client enum was last touched, so
+    // they all landed on the generic "New notification" tile. Deep-link and
+    // priority still worked (the server composes both), which is exactly why
+    // nothing else caught the drift.
+    const wireToDomain = {
+      'RESPONSIBLE_LIMIT_RAISED': NotificationType.responsibleLimitRaised,
+      'RESPONSIBLE_BREAK_ENDED': NotificationType.responsibleBreakEnded,
+      'SPONSOR_INVITE': NotificationType.sponsorInvite,
+      'SPONSORSHIP_SETTLED': NotificationType.sponsorshipSettled,
+    };
+
+    for (final entry in wireToDomain.entries) {
+      final model = StompNotificationModel.fromJson({
+        'id': 1,
+        't': entry.key,
+        'ca': '2026-08-18T12:00:00Z',
+      });
+
+      expect(
+        notificationModelTypeToNotificationType(model.type),
+        entry.value,
+        reason: '${entry.key} must decode as ${entry.value}, not unknown',
+      );
+    }
+  });
+
+  test('every wire type except UNKNOWN maps to a real domain type', () {
+    // A sweep rather than a list, so the next backend value that lands here
+    // without a mapper arm fails this test instead of shipping as "unknown".
+    for (final wire in NotificationModelType.values) {
+      if (wire == NotificationModelType.UNKNOWN) continue;
+
+      expect(
+        notificationModelTypeToNotificationType(wire),
+        isNot(NotificationType.unknown),
+        reason: '$wire has no mapper arm',
+      );
+    }
+  });
+
   test('an unrecognised notification type name decodes to the unknown case '
       'instead of throwing', () {
     // This is the one that matters: before the unknownEnumValue fallback,

@@ -40,6 +40,9 @@ class _EmptyRepository implements NotificationsRepository {
   Future<void> delete(Notification notification) async {}
 
   @override
+  Future<int> fetchUnreadCount() async => 0;
+
+  @override
   Future<void> markAllRead() async {}
 
   @override
