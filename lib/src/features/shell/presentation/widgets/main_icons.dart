@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:playchess2earn/src/features/messages/integration/widgets.dart';
 import 'package:playchess2earn/src/features/notifications/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 
@@ -18,7 +19,7 @@ class MainIcons extends StatelessWidget {
       child: Row(
         children: [
           const NotificationsButton(),
-          IconButton(icon: const Icon(Icons.mail), onPressed: () {}),
+          const MessagesButton(),
           const RunningGamesButton(),
         ],
       ),

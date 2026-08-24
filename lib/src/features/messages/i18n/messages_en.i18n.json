@@ -1,0 +1,13 @@
+{
+  "title": "Messages",
+  "subtitle": "Your conversations",
+  "empty": "No conversations yet",
+  "emptyBody": "Open somebody's profile and press Message to start one.",
+  "cantLoad": "Couldn't load your messages",
+  "noPreview": "No messages yet",
+  "unread": "{count} unread",
+  "message": "Message",
+  "notAllowed": "This player doesn't accept messages from you.",
+  "cantOpen": "Couldn't open that conversation",
+  "openInbox": "Messages"
+}

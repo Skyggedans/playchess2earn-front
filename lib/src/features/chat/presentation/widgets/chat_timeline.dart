@@ -475,6 +475,7 @@ class _EmptyChat extends StatelessWidget {
             switch (_room) {
               SpectatorChatRoom() => l10n.spectatorsEmpty,
               TournamentChatRoom() => l10n.arenaEmpty,
+              DirectChatRoom() => l10n.directEmpty,
               _ => l10n.wishAGoodGame,
             },
             textAlign: .center,

@@ -26,8 +26,10 @@ class ChatRemoteDataSource {
           tournamentId: tournamentId,
           cancelToken: _cancelToken,
         ),
-      // No endpoint: the private inbox is relayed, never stored.
-      PrivateChatRoom() => const <ChatMessageModel>[],
+      DirectChatRoom(:final conversationId) => await _chatApi.getDirectHistory(
+        conversationId: conversationId,
+        cancelToken: _cancelToken,
+      ),
     };
 
     return messages.lock;

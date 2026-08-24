@@ -23,6 +23,8 @@ bool _requiresAuth(String location) =>
     location.startsWith('/puzzles/') ||
     // Somebody else's inbox is not a thing there is a signed-out view of.
     location == const NotificationsRoute().location ||
+    location == const MessagesRoute().location ||
+    location.startsWith('/messages/') ||
     // A brand's own workspace. Its public half lives at /sponsor/{slug} and
     // stays reachable signed out; everything under /brand is the team's.
     location == '/brand' ||

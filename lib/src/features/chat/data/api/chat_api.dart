@@ -28,6 +28,16 @@ abstract class ChatApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// One page of a direct thread, oldest-first. [before] is epoch ms and
+  /// exclusive; omit it for the newest page. Authenticated — somebody's inbox
+  /// is never a public read.
+  @GET('/messages/conversations/{conversationId}/messages')
+  Future<List<ChatMessageModel>> getDirectHistory({
+    @Path() required int conversationId,
+    @Query('before') int? before,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   /// The arena room's snapshot. Public, like the tournament page it sits on.
   @GET('/chat/tournament/{tournamentId}')
   Future<List<ChatMessageModel>> getTournamentHistory({

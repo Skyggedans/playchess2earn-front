@@ -8,7 +8,8 @@
     "spectatorsEmpty": "Be the first to comment on the game",
     "arenaEmpty": "Say hello to the arena",
     "reply": "Reply",
-    "you": "you"
+    "you": "you",
+    "directEmpty": "No messages yet — say something."
   },
   "chatInput": {
     "startTyping": "Start typing…",
@@ -22,7 +23,8 @@
     "empty": "Write something first",
     "tooLong": "That message is too long",
     "rateLimited": "You're posting too fast — slow down a moment",
-    "muted": "You are muted and cannot post"
+    "muted": "You are muted and cannot post",
+    "dmNotAllowed": "This player doesn't accept messages from you."
   },
   "report": {
     "action": "Report",

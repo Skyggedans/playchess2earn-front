@@ -25,6 +25,16 @@ sealed class ChatRoom with _$ChatRoom {
   /// The arena-wide room on a tournament page.
   const factory ChatRoom.tournament(String tournamentId) = TournamentChatRoom;
 
-  /// The 1:1 inbox, keyed on the signed-in user.
-  const factory ChatRoom.private(int userId) = PrivateChatRoom;
+  /// One 1:1 thread.
+  ///
+  /// Carries the viewer's id as well as the conversation's, because the read
+  /// topic is a per-user subtree — that is what makes it authorized by the
+  /// server's existing own-destination rule instead of needing a new one.
+  ///
+  /// This replaces an earlier `private(userId)` room rather than sitting beside
+  /// it: that one addressed `/user/{id}/chat`, a STOMP prefix `WebSocketConfig`
+  /// says in writing it does not register, so it never worked and leaving it
+  /// there was leaving a working-looking inbox that never had been.
+  const factory ChatRoom.direct(int conversationId, int viewerId) =
+      DirectChatRoom;
 }

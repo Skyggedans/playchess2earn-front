@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
 import 'package:playchess2earn/src/features/landing/integration/pages.dart';
 import 'package:playchess2earn/src/features/matchmaking/integration/pages.dart';
+import 'package:playchess2earn/src/features/messages/integration/pages.dart';
 import 'package:playchess2earn/src/features/notifications/integration/pages.dart';
 import 'package:playchess2earn/src/features/onboarding/integration/pages.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
@@ -69,6 +70,11 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // The notification centre, on compact windows where the header bell's
     // dropdown does not fit. Literal, so it must precede the catch-all `/:id`.
     TypedGoRoute<NotificationsRoute>(path: '/notifications'),
+    // Direct messages. `/messages` is a literal single segment and must precede
+    // the catch-all `/:id`; the thread route is two segments and could sit
+    // anywhere, but is kept beside it so the pair reads together.
+    TypedGoRoute<MessagesRoute>(path: '/messages'),
+    TypedGoRoute<ConversationRoute>(path: '/messages/:conversationId'),
     // Literal single segment before the catch-all `/:id` so it wins the match.
     // Reached from the auth pages' legal footnote and from the geo wall's own
     // "see the list" link — and reachable from BEHIND the wall, because
@@ -443,6 +449,38 @@ class NotificationsRoute extends GoRouteData with $NotificationsRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const NotificationsPage();
+  }
+}
+
+/// The inbox.
+///
+/// The paths match what the server's `NotificationLink` already composes for a
+/// DIRECT_MESSAGE notification, so the bell deep-links into a thread with no
+/// client-side mapping at all.
+class MessagesRoute extends GoRouteData with $MessagesRoute {
+  const MessagesRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const MessagesPage();
+  }
+}
+
+/// One thread.
+class ConversationRoute extends GoRouteData with $ConversationRoute {
+  const ConversationRoute(this.conversationId);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final int conversationId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ConversationPage(conversationId: conversationId);
   }
 }
 

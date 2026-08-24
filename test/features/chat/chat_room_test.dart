@@ -30,11 +30,15 @@ void main() {
       expect(room.sendDestination, '/app/tournament/arena-1/chat');
     });
 
-    test('the private inbox', () {
-      const room = ChatRoom.private(7);
+    test('a direct thread', () {
+      const room = ChatRoom.direct(7, 9);
 
-      expect(room.readTopic, '/user/7/chat');
-      expect(room.sendDestination, '/user/7/chat');
+      // The read topic is a per-user subtree, which is what makes it authorized
+      // by the server's existing own-destination rule. A plain
+      // `/topic/conversation/7` would fall through to "any signed-in user may
+      // subscribe", which is the eavesdropping bug that rule exists to prevent.
+      expect(room.readTopic, '/topic/user/9/conversation/7');
+      expect(room.sendDestination, '/app/conversation/7/chat');
     });
 
     test('no destination carries a literal dollar sign', () {
@@ -42,7 +46,7 @@ void main() {
         ChatRoom.game('g-1'),
         ChatRoom.spectators('g-1'),
         ChatRoom.tournament('arena-1'),
-        ChatRoom.private(7),
+        ChatRoom.direct(7, 9),
       ];
 
       for (final room in rooms) {
@@ -70,15 +74,23 @@ void main() {
       expect(const ChatRoom.tournament('arena-1').isPublicRead, isTrue);
     });
 
-    test('the private inbox is not', () {
+    test('a direct thread is not', () {
       // Subscribing to it over the plain channel would be denied, and a denied
       // SUBSCRIBE closes the whole STOMP connection.
-      expect(const ChatRoom.private(7).isPublicRead, isFalse);
+      expect(const ChatRoom.direct(7, 9).isPublicRead, isFalse);
     });
 
-    test('only the private inbox lacks a history endpoint', () {
-      expect(const ChatRoom.private(7).hasHistory, isFalse);
+    test('every room now has a history endpoint behind it', () {
+      // A direct thread is stored like any other room, so there is no
+      // relay-only room left.
+      expect(const ChatRoom.direct(7, 9).hasHistory, isTrue);
       expect(const ChatRoom.tournament('arena-1').hasHistory, isTrue);
+    });
+
+    test('a thread is keyed by both the conversation and the viewer', () {
+      // The viewer is part of the read topic, so two people looking at the same
+      // thread must not share a subscription key.
+      expect(const ChatRoom.direct(7, 9), isNot(const ChatRoom.direct(7, 10)));
     });
   });
 

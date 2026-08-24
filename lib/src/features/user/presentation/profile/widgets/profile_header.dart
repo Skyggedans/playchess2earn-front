@@ -6,6 +6,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/messages/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
@@ -349,21 +350,10 @@ class _VisitorActions extends ConsumerWidget {
               ],
             ),
           ),
-        GhostButton(
-          onPressed: () {},
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              const Icon(Icons.mail_outline_rounded, size: 16),
-              const SizedBox(width: 8),
-              Text(
-                context.t.user.profile.actions.message,
-                style: AppText.bodyStrong,
-              ),
-            ],
-          ),
-        ),
+        // A widget, not a callback: it owns the open call, the in-flight
+        // spinner and the refusal when the recipient's privacy setting does not
+        // admit the viewer — none of which the header should know about.
+        MessageButton(userId: id),
         _MoreButton(relation: relation, userId: id),
       ],
     );

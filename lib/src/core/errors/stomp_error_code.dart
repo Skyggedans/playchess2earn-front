@@ -13,6 +13,7 @@ enum StompErrorCode {
   chatMessageTooLong('CHAT_MESSAGE_TOO_LONG'),
   chatRateLimited('CHAT_RATE_LIMITED'),
   chatMuted('CHAT_MUTED'),
+  chatDmNotAllowed('CHAT_DM_NOT_ALLOWED'),
 
   /// A code this build does not know.
   ///

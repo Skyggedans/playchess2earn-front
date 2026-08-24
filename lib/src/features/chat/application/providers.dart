@@ -54,9 +54,14 @@ ChatRepository chatRepository(Ref ref, ChatRoom room) {
       sendChannel: sendChannel,
     ),
     remoteDataSource: ChatRemoteDataSource(
-      // Chat history is a public read (like /game/{id}); use the plain dio so
-      // an anonymous viewer doesn't trip the auth token-refresh interceptor.
-      ChatApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+      // A public room's history is an anonymous read (like /game/{id}), so the
+      // plain dio keeps a guest from tripping the token-refresh interceptor. A
+      // direct thread is not public, and the plain dio would send no token and
+      // get a 401.
+      ChatApi(
+        ref.read(room.isPublicRead ? dioProvider : authorizedDioProvider),
+        baseUrl: AppConfig.baseurl,
+      ),
       cancelToken: cancelToken,
     ),
     room: room,
