@@ -8,6 +8,8 @@ import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_repository.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/calibration_sheet.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/dossier_panel.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
@@ -685,7 +687,22 @@ class _ModeratorRail extends ConsumerWidget {
           error: (_, _) =>
               PfCard(title: t.becomeTitle, child: PfMuted(t.cantLoad)),
           data: (status) => status.isModerator
-              ? _ModeratorStatusCard(status: status)
+              ? Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    _ModeratorStatusCard(status: status),
+                    // The bond only appears once there is one: a moderator from
+                    // before it existed has nothing posted, and an empty card
+                    // asking them to retire says nothing useful.
+                    ?switch (status.bond) {
+                      final bond? when bond.state != null => Padding(
+                        padding: const EdgeInsets.only(top: 14),
+                        child: ModeratorBondCard(bond: bond),
+                      ),
+                      _ => null,
+                    },
+                  ],
+                )
               : _BecomeModeratorCard(status: status),
         );
   }
@@ -756,13 +773,16 @@ class _BecomeModeratorCard extends ConsumerWidget {
     final t = context.t.user.profile.tribunal;
     final e = status.eligibility;
 
-    // Three live requirements from the backend + two informational (money-gated).
+    final bondAmount = _money(e.bondRequiredUsd);
+
+    // All five are live now. The last two were hardcoded false while nothing
+    // stood behind them, which left a fully-qualified candidate reading 3/5.
     final reqs = [
       (t.reqGames, e.gamesHave >= e.gamesNeed),
       (t.reqReputation, e.reputationHave >= e.reputationNeed),
       (t.reqAge, e.accountAgeMonthsHave >= e.accountAgeMonthsNeed),
-      (t.reqCalibration, false),
-      (t.reqBond, false),
+      (t.reqCalibration, e.calibrationPassed),
+      (t.reqBond(amount: bondAmount), e.bondHeldUsd >= e.bondRequiredUsd),
     ];
 
     final done = reqs.where((r) => r.$2).length;
@@ -798,20 +818,27 @@ class _BecomeModeratorCard extends ConsumerWidget {
               ),
             ),
           const SizedBox(height: 6),
-          GoldButton(
-            onPressed: e.meetsAll
-                ? () => ref
-                      .read(tribunalActionsProvider.notifier)
-                      .becomeModerator()
-                : null,
-            child: Text(
-              t.takeCalibration,
-              style: AppText.captionStrong.copyWith(color: Palette.onPrimary),
+          _BecomeModeratorAction(status: status),
+          if (status.calibration?.score != null &&
+              !(status.calibration?.passed ?? false)) ...[
+            const SizedBox(height: 8),
+            Text(
+              t.calibrationScore(
+                score: status.calibration!.score!,
+                total: status.calibration!.questionsAsked,
+              ),
+              style: AppText.caption.copyWith(color: Palette.inkDim),
             ),
-          ),
+          ],
           const SizedBox(height: 10),
           Text(
-            t.becomeNote,
+            // Interpolated from the DTO rather than restated: config and
+            // published sentence drifting apart is a failure this codebase has
+            // already had once.
+            t.becomeNote(
+              amount: bondAmount,
+              accuracy: status.bond?.returnAccuracyPct ?? 0,
+            ),
             style: AppText.captionFaint.copyWith(fontSize: 12, height: 1.5),
           ),
         ],
@@ -819,6 +846,173 @@ class _BecomeModeratorCard extends ConsumerWidget {
     );
   }
 }
+
+/// The one button on the become-a-moderator rail, staged.
+///
+/// It always says what pressing it does. A single "Take the calibration test"
+/// that actually granted the role — which is what shipped — is the failure this
+/// replaces: the label promised a test that did not exist, and the button did
+/// something else entirely.
+class _BecomeModeratorAction extends HookConsumerWidget {
+  const _BecomeModeratorAction({required this.status});
+
+  final TribunalModeratorStatus status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.profile.tribunal;
+    final e = status.eligibility;
+    final isBusy = useState(false);
+    final error = useState<String?>(null);
+
+    final retakeAt = status.calibration?.retakeAvailableAt;
+    final isInCooldown =
+        !e.calibrationPassed &&
+        retakeAt != null &&
+        retakeAt.isAfter(DateTime.now());
+
+    Future<void> run(Future<void> Function() action) async {
+      isBusy.value = true;
+      error.value = null;
+
+      try {
+        await action();
+      } on CalibrationNoCasesException {
+        error.value = t.calibrationNoCases;
+      } on BondInsufficientFundsException {
+        error.value = t.bondNoFunds;
+      } catch (_) {
+        error.value = t.calibrationCantStart;
+      } finally {
+        isBusy.value = false;
+      }
+    }
+
+    Future<void> startCalibration() => run(() async {
+      final session = await ref
+          .read(tribunalActionsProvider.notifier)
+          .startCalibration();
+
+      if (!context.mounted) return;
+
+      await showCalibrationSheet(context, session: session);
+    });
+
+    final (label, onPressed) = switch (status) {
+      _ when !e.meetsBaseline => (t.notYetEligible, null),
+      _ when isInCooldown => (
+        t.retakeAvailable(date: _shortDate(retakeAt)),
+        null,
+      ),
+      _ when !e.calibrationPassed => (t.takeCalibration, startCalibration),
+      _ when e.bondHeldUsd < e.bondRequiredUsd => (
+        t.postBond(amount: _money(e.bondRequiredUsd)),
+        () => run(ref.read(tribunalActionsProvider.notifier).postBond),
+      ),
+      _ => (
+        t.becomeModerator,
+        () => run(ref.read(tribunalActionsProvider.notifier).becomeModerator),
+      ),
+    };
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        GoldButton(
+          onPressed: isBusy.value ? null : onPressed,
+          child: Text(
+            label,
+            style: AppText.captionStrong.copyWith(color: Palette.onPrimary),
+          ),
+        ),
+        if (error.value != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            error.value!,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The bond, once it is posted: what is held, and the rule for getting it back.
+class ModeratorBondCard extends HookConsumerWidget {
+  const ModeratorBondCard({super.key, required this.bond});
+
+  final ModeratorBond bond;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.profile.tribunal;
+    final isBusy = useState(false);
+    final error = useState<String?>(null);
+
+    final stateLabel = switch (bond.state) {
+      .held => t.bondHeld(amount: _money(bond.heldUsd)),
+      .returned => t.bondReturned,
+      .slashed => t.bondSlashed,
+      _ => t.bondNotPosted,
+    };
+
+    Future<void> retire() async {
+      isBusy.value = true;
+      error.value = null;
+
+      try {
+        await ref.read(tribunalActionsProvider.notifier).retireAsModerator();
+      } catch (_) {
+        // The one refusal worth naming: retiring mid-panel is exactly how a
+        // case runs out its clock.
+        error.value = t.retireBlocked;
+      } finally {
+        isBusy.value = false;
+      }
+    }
+
+    return PfCard(
+      title: t.bondTitle,
+      action: Text(
+        stateLabel,
+        style: AppText.statusLabel.copyWith(fontSize: 12.5),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Text(
+            t.bondRule(accuracy: bond.returnAccuracyPct),
+            style: AppText.caption.copyWith(color: Palette.inkDim, height: 1.5),
+          ),
+          if (bond.state == ModeratorBondState.held) ...[
+            const SizedBox(height: 12),
+            GhostButton(
+              onPressed: isBusy.value ? null : retire,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              child: Text(t.retire, style: AppText.captionStrong),
+            ),
+          ],
+          if (error.value != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              error.value!,
+              style: AppText.caption.copyWith(color: Palette.red),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Whole dollars when there are no cents to show, which the published copy
+/// ("$20") assumes.
+String _money(double amount) => amount == amount.roundToDouble()
+    ? '\$${amount.round()}'
+    : '\$${amount.toStringAsFixed(2)}';
+
+String _shortDate(DateTime at) =>
+    '${at.day.toString().padLeft(2, '0')}.${at.month.toString().padLeft(2, '0')}.${at.year}';
 
 class _PanelIntegrityCard extends StatelessWidget {
   const _PanelIntegrityCard();

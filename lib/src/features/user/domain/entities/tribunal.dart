@@ -146,8 +146,95 @@ abstract class TribunalEligibility with _$TribunalEligibility {
     required int gamesNeed,
     required int accountAgeMonthsHave,
     required int accountAgeMonthsNeed,
+    @Default(false) bool calibrationPassed,
+    int? calibrationScore,
+    @Default(0) int calibrationPassMark,
+    @Default(0) int calibrationQuestions,
+    @Default(0) double bondHeldUsd,
+    @Default(0) double bondRequiredUsd,
+
+    /// The three earned axes alone — what the "become a moderator" call to
+    /// action is enabled on, because that button is what STARTS the other two.
+    @Default(false) bool meetsBaseline,
     required bool meetsAll,
   }) = _TribunalEligibility;
+}
+
+/// What became of a moderator's bond.
+enum ModeratorBondState { held, returned, slashed, unknown }
+
+/// The good-faith bond, as the moderator rail reads it.
+@Freezed(fromJson: false, toJson: false)
+abstract class ModeratorBond with _$ModeratorBond {
+  const factory ModeratorBond({
+    required double requiredUsd,
+    required double heldUsd,
+    ModeratorBondState? state,
+    DateTime? postedAt,
+    DateTime? settledAt,
+
+    /// The accuracy at which retiring returns it. Carried rather than restated
+    /// in the copy, so config and published sentence cannot drift apart.
+    required int returnAccuracyPct,
+  }) = _ModeratorBond;
+}
+
+/// Where a candidate stands on the calibration test.
+@Freezed(fromJson: false, toJson: false)
+abstract class CalibrationState with _$CalibrationState {
+  const factory CalibrationState({
+    required int attempt,
+    required int questionsAsked,
+    required int passMark,
+    int? score,
+    required bool passed,
+    DateTime? submittedAt,
+
+    /// When another attempt may be started; null when there is nothing to wait
+    /// for (never sat, or already passed).
+    DateTime? retakeAvailableAt,
+
+    /// The sitting still open right now, if any.
+    int? liveSessionId,
+    DateTime? liveExpiresAt,
+  }) = _CalibrationState;
+}
+
+/// One question: the public face of a decided case, and nothing else.
+@Freezed(fromJson: false, toJson: false)
+abstract class CalibrationQuestion with _$CalibrationQuestion {
+  const factory CalibrationQuestion({
+    required int position,
+    required int caseId,
+    required TribunalCaseType type,
+    required String title,
+    String? evidence,
+    double? stake,
+  }) = _CalibrationQuestion;
+}
+
+/// A sitting, handed out at start and again on resume.
+@Freezed(fromJson: false, toJson: false)
+abstract class CalibrationSession with _$CalibrationSession {
+  const factory CalibrationSession({
+    required int sessionId,
+    required DateTime expiresAt,
+    required int passMark,
+    required List<CalibrationQuestion> questions,
+  }) = _CalibrationSession;
+}
+
+/// How a sitting came out.
+@Freezed(fromJson: false, toJson: false)
+abstract class CalibrationResult with _$CalibrationResult {
+  const factory CalibrationResult({
+    required int sessionId,
+    required int score,
+    required int questionsAsked,
+    required int passMark,
+    required bool passed,
+    DateTime? retakeAvailableAt,
+  }) = _CalibrationResult;
 }
 
 /// The current user's moderator status + eligibility.
@@ -158,5 +245,7 @@ abstract class TribunalModeratorStatus with _$TribunalModeratorStatus {
     int? accuracyPct,
     int? reviewedCount,
     required TribunalEligibility eligibility,
+    ModeratorBond? bond,
+    CalibrationState? calibration,
   }) = _TribunalModeratorStatus;
 }

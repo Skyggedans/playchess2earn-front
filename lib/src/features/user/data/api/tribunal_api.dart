@@ -81,6 +81,42 @@ abstract class TribunalApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// Where the caller stands on the calibration test, or null (204) if they
+  /// have never sat it — the same shape as [getMyAppeal].
+  @GET('/tribunal/calibration')
+  Future<CalibrationStateModel?> getCalibrationState({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// Start a sitting, or resume the one already in flight.
+  @POST('/tribunal/calibration')
+  Future<CalibrationSessionModel> startCalibration({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/tribunal/calibration/{sessionId}')
+  Future<CalibrationResultModel> submitCalibration({
+    @Path() required int sessionId,
+    @Body() required SubmitCalibrationRequestModel request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @GET('/tribunal/bond')
+  Future<ModeratorBondModel> getBond({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/tribunal/bond')
+  Future<ModeratorBondModel> postBond({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// Retire: drop the role and settle the bond.
+  @DELETE('/tribunal/bond')
+  Future<ModeratorBondModel> retireAsModerator({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/tribunal/moderator')
   Future<TribunalModeratorStatusModel> becomeModerator({
     @CancelRequest() CancelToken? cancelToken,

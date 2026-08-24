@@ -42,4 +42,37 @@ abstract interface class TribunalRepository {
   /// rather than returning null, because the two are different answers the
   /// screen has to tell apart: "not for you" and "we measured nothing".
   Future<FairPlayDossier> getCaseDossier({required int caseId});
+
+  /// Where the caller stands on the calibration test, or null if never sat.
+  Future<CalibrationState?> getCalibrationState();
+
+  /// Start a sitting, or resume the one already in flight.
+  ///
+  /// Throws [CalibrationNoCasesException] when the Tribunal has not decided
+  /// enough cases unanimously to draw a paper from — transient, nothing spent.
+  Future<CalibrationSession> startCalibration();
+
+  Future<CalibrationResult> submitCalibration({
+    required int sessionId,
+    required Map<int, VoteChoice> answers,
+  });
+
+  Future<ModeratorBond> postBond();
+
+  /// Drop the role and settle the bond.
+  Future<ModeratorBond> retireAsModerator();
+}
+
+/// The Tribunal cannot draw a calibration paper right now.
+///
+/// Transient and nothing is spent — the screen says "try again later", never
+/// "you cannot moderate". Its own type for the same reason
+/// [AppealNoReviewersException] has one.
+class CalibrationNoCasesException implements Exception {
+  const CalibrationNoCasesException();
+}
+
+/// The balance does not cover the bond.
+class BondInsufficientFundsException implements Exception {
+  const BondInsufficientFundsException();
 }

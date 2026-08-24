@@ -9,13 +9,18 @@ import 'package:playchess2earn/src/features/user/domain/usecases/become_moderato
 import 'package:playchess2earn/src/features/user/domain/usecases/cast_vote_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_appeal_state_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_archived_case_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/get_calibration_state_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_case_dossier_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_moderator_status_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_my_appeal_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_open_case_count_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_open_cases_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_verdict_archive_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/post_bond_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/retire_as_moderator_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/start_calibration_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/submit_appeal_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/submit_calibration_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'tribunal_provider.g.dart';
@@ -71,6 +76,28 @@ SubmitAppealUseCase submitAppealUseCase(Ref ref) =>
 @riverpod
 GetCaseDossierUseCase getCaseDossierUseCase(Ref ref) =>
     GetCaseDossierUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+@riverpod
+GetCalibrationStateUseCase getCalibrationStateUseCase(Ref ref) =>
+    GetCalibrationStateUseCase(
+      repository: ref.read(tribunalRepositoryProvider),
+    );
+
+@riverpod
+StartCalibrationUseCase startCalibrationUseCase(Ref ref) =>
+    StartCalibrationUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+@riverpod
+SubmitCalibrationUseCase submitCalibrationUseCase(Ref ref) =>
+    SubmitCalibrationUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+@riverpod
+PostBondUseCase postBondUseCase(Ref ref) =>
+    PostBondUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+@riverpod
+RetireAsModeratorUseCase retireAsModeratorUseCase(Ref ref) =>
+    RetireAsModeratorUseCase(repository: ref.read(tribunalRepositoryProvider));
 
 /// The detector's working behind one case.
 ///
@@ -161,6 +188,38 @@ class TribunalActions extends _$TribunalActions {
 
   Future<void> becomeModerator() async {
     await ref.read(becomeModeratorUseCaseProvider).call();
+
+    _invalidate();
+  }
+
+  /// Starts a sitting, or resumes the one already in flight.
+  ///
+  /// Rethrows [CalibrationNoCasesException] — the screen has to tell "not yet"
+  /// apart from "not you", and only the first is worth trying again later.
+  Future<CalibrationSession> startCalibration() =>
+      ref.read(startCalibrationUseCaseProvider).call();
+
+  Future<CalibrationResult> submitCalibration({
+    required int sessionId,
+    required Map<int, VoteChoice> answers,
+  }) async {
+    final result = await ref
+        .read(submitCalibrationUseCaseProvider)
+        .call(sessionId: sessionId, answers: answers);
+
+    _invalidate();
+
+    return result;
+  }
+
+  Future<void> postBond() async {
+    await ref.read(postBondUseCaseProvider).call();
+
+    _invalidate();
+  }
+
+  Future<void> retireAsModerator() async {
+    await ref.read(retireAsModeratorUseCaseProvider).call();
 
     _invalidate();
   }

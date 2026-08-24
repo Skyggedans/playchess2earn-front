@@ -120,6 +120,8 @@ TribunalPanelist _panelist(
   rationale: p.rationale,
 );
 
+/// The three earned axes met, and neither of the two steps taken yet — which
+/// is what a candidate looking at the rail for the first time actually sees.
 const TribunalEligibility _demoEligibility = TribunalEligibility(
   reputationHave: 92,
   reputationNeed: 90,
@@ -127,17 +129,65 @@ const TribunalEligibility _demoEligibility = TribunalEligibility(
   gamesNeed: 500,
   accountAgeMonthsHave: 60,
   accountAgeMonthsNeed: 6,
+  calibrationPassMark: 6,
+  calibrationQuestions: 8,
+  bondRequiredUsd: 20,
+  meetsBaseline: true,
+  meetsAll: false,
+);
+
+/// Everything done: calibration passed and the bond held.
+const TribunalEligibility demoFullyEligible = TribunalEligibility(
+  reputationHave: 92,
+  reputationNeed: 90,
+  gamesHave: 4101,
+  gamesNeed: 500,
+  accountAgeMonthsHave: 60,
+  accountAgeMonthsNeed: 6,
+  calibrationPassed: true,
+  calibrationScore: 7,
+  calibrationPassMark: 6,
+  calibrationQuestions: 8,
+  bondHeldUsd: 20,
+  bondRequiredUsd: 20,
+  meetsBaseline: true,
   meetsAll: true,
+);
+
+const ModeratorBond demoHeldBond = ModeratorBond(
+  requiredUsd: 20,
+  heldUsd: 20,
+  state: .held,
+  returnAccuracyPct: 70,
+);
+
+const ModeratorBond demoUnpostedBond = ModeratorBond(
+  requiredUsd: 20,
+  heldUsd: 0,
+  returnAccuracyPct: 70,
 );
 
 /// An active moderator (status card with accuracy + reviewed count).
 const TribunalModeratorStatus demoModeratorStatus = TribunalModeratorStatus(
+  bond: demoHeldBond,
   isModerator: true,
   accuracyPct: 94,
   reviewedCount: 117,
   eligibility: _demoEligibility,
 );
 
-/// An eligible player who is not yet a moderator (checklist all ticked).
+/// A candidate who has earned the three axes and taken neither of the two
+/// steps — the state the rail opens in.
 const TribunalModeratorStatus demoEligibleNonModerator =
-    TribunalModeratorStatus(isModerator: false, eligibility: _demoEligibility);
+    TribunalModeratorStatus(
+      isModerator: false,
+      eligibility: _demoEligibility,
+      bond: demoUnpostedBond,
+    );
+
+/// A candidate with nothing left to do but press the button.
+const TribunalModeratorStatus demoReadyNonModerator = TribunalModeratorStatus(
+  isModerator: false,
+  eligibility: demoFullyEligible,
+  bond: demoHeldBond,
+);

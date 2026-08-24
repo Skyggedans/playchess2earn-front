@@ -104,6 +104,75 @@ class TribunalRepositoryImpl implements TribunalRepository {
     return fairPlayDossierModelToEntity(model);
   }
 
+  @override
+  Future<CalibrationState?> getCalibrationState() async {
+    final model = await _api.getCalibrationState();
+
+    return model == null ? null : calibrationStateModelToEntity(model);
+  }
+
+  @override
+  Future<CalibrationSession> startCalibration() async {
+    try {
+      return calibrationSessionModelToEntity(await _api.startCalibration());
+    } on DioException catch (error) {
+      // The one 503 that means "later", not "no" — the Tribunal has not decided
+      // enough cases unanimously to set a paper. Nothing is spent.
+      if (_hasCode(error, _noCalibrationCasesCode)) {
+        throw const CalibrationNoCasesException();
+      }
+
+      rethrow;
+    }
+  }
+
+  @override
+  Future<CalibrationResult> submitCalibration({
+    required int sessionId,
+    required Map<int, VoteChoice> answers,
+  }) async {
+    final model = await _api.submitCalibration(
+      sessionId: sessionId,
+      request: SubmitCalibrationRequestModel(
+        answers: answers.entries
+            .map(
+              (entry) => CalibrationAnswerRequestModel(
+                position: entry.key,
+                choice: voteChoiceToModel(entry.value),
+              ),
+            )
+            .toList(),
+      ),
+    );
+
+    return calibrationResultModelToEntity(model);
+  }
+
+  @override
+  Future<ModeratorBond> postBond() async {
+    try {
+      return moderatorBondModelToEntity(await _api.postBond());
+    } on DioException catch (error) {
+      if (_hasCode(error, _bondInsufficientFundsCode)) {
+        throw const BondInsufficientFundsException();
+      }
+
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ModeratorBond> retireAsModerator() async =>
+      moderatorBondModelToEntity(await _api.retireAsModerator());
+
+  /// The server's machine-readable reason, which the client switches on — the
+  /// message is human copy and is free to change.
+  bool _hasCode(DioException error, String code) {
+    final data = error.response?.data;
+
+    return data is Map<String, dynamic> && data['error'] == code;
+  }
+
   /// The one 503 that means "later", not "no": the server could not seat a
   /// panel of reviewers independent of the original verdict. The appeal window
   /// is untouched, so this must never read as the appeal having been spent.
@@ -117,3 +186,5 @@ class TribunalRepositoryImpl implements TribunalRepository {
 }
 
 const _noReviewersCode = 'APPEAL_NO_REVIEWERS';
+const _noCalibrationCasesCode = 'CALIBRATION_NO_CASES';
+const _bondInsufficientFundsCode = 'BOND_INSUFFICIENT_FUNDS';

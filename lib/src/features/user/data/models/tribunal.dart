@@ -102,6 +102,18 @@ abstract class EligibilityModel with _$EligibilityModel {
     required int gamesNeed,
     required int accountAgeMonthsHave,
     required int accountAgeMonthsNeed,
+    @Default(false) bool calibrationPassed,
+    int? calibrationScore,
+    @Default(0) int calibrationPassMark,
+    @Default(0) int calibrationQuestions,
+    @Default(0) double bondHeldUsd,
+    @Default(0) double bondRequiredUsd,
+
+    /// The three earned axes alone. Defaults to [meetsAll] for a server that
+    /// predates the split — the client's call to action is enabled on this, and
+    /// defaulting it to false would deadlock the whole path against an older
+    /// backend.
+    bool? meetsBaseline,
     required bool meetsAll,
   }) = _EligibilityModel;
 
@@ -118,10 +130,120 @@ abstract class TribunalModeratorStatusModel
     int? accuracyPct,
     int? reviewedCount,
     required EligibilityModel eligibility,
+    ModeratorBondModel? bond,
+    CalibrationStateModel? calibration,
   }) = _TribunalModeratorStatusModel;
 
   factory TribunalModeratorStatusModel.fromJson(Map<String, dynamic> json) =>
       _$TribunalModeratorStatusModelFromJson(json);
+}
+
+/// Mirrors the backend `ModeratorBondState`.
+enum ModeratorBondModelState { HELD, RETURNED, SLASHED }
+
+/// Wire model for the good-faith bond — mirrors `ModeratorBondDto`.
+///
+/// [requiredUsd] and [returnAccuracyPct] ride along so the published copy can
+/// interpolate them rather than restate them.
+@Freezed(copyWith: false, equal: false)
+abstract class ModeratorBondModel with _$ModeratorBondModel {
+  const factory ModeratorBondModel({
+    required double requiredUsd,
+    required double heldUsd,
+    ModeratorBondModelState? state,
+    int? postedAt,
+    int? settledAt,
+    required int returnAccuracyPct,
+  }) = _ModeratorBondModel;
+
+  factory ModeratorBondModel.fromJson(Map<String, dynamic> json) =>
+      _$ModeratorBondModelFromJson(json);
+}
+
+/// Wire model for where a candidate stands on the calibration test.
+@Freezed(copyWith: false, equal: false)
+abstract class CalibrationStateModel with _$CalibrationStateModel {
+  const factory CalibrationStateModel({
+    required int attempt,
+    required int questionsAsked,
+    required int passMark,
+    int? score,
+    required bool passed,
+    int? submittedAt,
+    int? retakeAvailableAt,
+    int? liveSessionId,
+    int? liveExpiresAt,
+  }) = _CalibrationStateModel;
+
+  factory CalibrationStateModel.fromJson(Map<String, dynamic> json) =>
+      _$CalibrationStateModelFromJson(json);
+}
+
+/// Wire model for one question: the public face of a decided case, and
+/// deliberately nothing more — a candidate who could read the verdict is not
+/// being tested.
+@Freezed(copyWith: false, equal: false)
+abstract class CalibrationQuestionModel with _$CalibrationQuestionModel {
+  const factory CalibrationQuestionModel({
+    required int position,
+    required int caseId,
+    required TribunalCaseModelType type,
+    required String title,
+    String? evidence,
+    double? stake,
+  }) = _CalibrationQuestionModel;
+
+  factory CalibrationQuestionModel.fromJson(Map<String, dynamic> json) =>
+      _$CalibrationQuestionModelFromJson(json);
+}
+
+/// Wire model for a sitting, handed out at start and again on resume.
+@Freezed(copyWith: false, equal: false)
+abstract class CalibrationSessionModel with _$CalibrationSessionModel {
+  const factory CalibrationSessionModel({
+    required int sessionId,
+    required int expiresAt,
+    required int passMark,
+    required List<CalibrationQuestionModel> questions,
+  }) = _CalibrationSessionModel;
+
+  factory CalibrationSessionModel.fromJson(Map<String, dynamic> json) =>
+      _$CalibrationSessionModelFromJson(json);
+}
+
+/// Wire model for how a sitting came out.
+@Freezed(copyWith: false, equal: false)
+abstract class CalibrationResultModel with _$CalibrationResultModel {
+  const factory CalibrationResultModel({
+    required int sessionId,
+    required int score,
+    required int questionsAsked,
+    required int passMark,
+    required bool passed,
+    int? retakeAvailableAt,
+  }) = _CalibrationResultModel;
+
+  factory CalibrationResultModel.fromJson(Map<String, dynamic> json) =>
+      _$CalibrationResultModelFromJson(json);
+}
+
+/// Request body for one answer in the submitted paper.
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class CalibrationAnswerRequestModel
+    with _$CalibrationAnswerRequestModel {
+  const factory CalibrationAnswerRequestModel({
+    required int position,
+    required TribunalModelVoteChoice choice,
+  }) = _CalibrationAnswerRequestModel;
+}
+
+/// Request body for submitting a sitting.
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class SubmitCalibrationRequestModel
+    with _$SubmitCalibrationRequestModel {
+  const factory SubmitCalibrationRequestModel({
+    required List<CalibrationAnswerRequestModel> answers,
+  }) = _SubmitCalibrationRequestModel;
 }
 
 /// Wire model for the appeal window on one case — mirrors `AppealStateDto`.

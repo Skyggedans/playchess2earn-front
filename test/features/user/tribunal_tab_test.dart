@@ -66,8 +66,12 @@ void main() {
         find.text('Moderators only — evidence opens after verdict'),
         findsWidgets,
       );
+      // The card title. The button beside it says what pressing it does, which
+      // for a candidate who has earned the three axes is the calibration.
       expect(find.text('Become a moderator'), findsOneWidget);
       expect(find.text('Take the calibration test →'), findsOneWidget);
+      expect(find.text('5/5 requirements'), findsNothing);
+      expect(find.text('3/5 requirements'), findsOneWidget);
     },
   );
 

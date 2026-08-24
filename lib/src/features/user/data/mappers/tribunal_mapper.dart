@@ -12,8 +12,30 @@ import 'tribunal_mapper.auto_mappr.dart';
   MapType<TribunalResolvedCaseModel, TribunalResolvedCase>(
     fields: [Field('resolvedAt', custom: TribunalMapper.resolvedAt)],
   ),
-  MapType<EligibilityModel, TribunalEligibility>(),
+  MapType<EligibilityModel, TribunalEligibility>(
+    fields: [Field('meetsBaseline', custom: TribunalMapper.meetsBaseline)],
+  ),
   MapType<TribunalModeratorStatusModel, TribunalModeratorStatus>(),
+  MapType<ModeratorBondModel, ModeratorBond>(
+    fields: [
+      Field('postedAt', custom: TribunalMapper.bondPostedAt),
+      Field('settledAt', custom: TribunalMapper.bondSettledAt),
+    ],
+  ),
+  MapType<CalibrationStateModel, CalibrationState>(
+    fields: [
+      Field('submittedAt', custom: TribunalMapper.calibrationSubmittedAt),
+      Field('retakeAvailableAt', custom: TribunalMapper.retakeAvailableAt),
+      Field('liveExpiresAt', custom: TribunalMapper.liveExpiresAt),
+    ],
+  ),
+  MapType<CalibrationQuestionModel, CalibrationQuestion>(),
+  MapType<CalibrationSessionModel, CalibrationSession>(
+    fields: [Field('expiresAt', custom: TribunalMapper.sessionExpiresAt)],
+  ),
+  MapType<CalibrationResultModel, CalibrationResult>(
+    fields: [Field('retakeAvailableAt', custom: TribunalMapper.resultRetakeAt)],
+  ),
   MapType<AppealStateModel, AppealState>(
     fields: [
       Field('appealDeadline', custom: TribunalMapper.appealDeadline),
@@ -45,6 +67,33 @@ class TribunalMapper extends $TribunalMapper {
   static DateTime? overturnedAt(AppealStateModel model) =>
       _epochOrNull(model.overturnedAt);
 
+  /// A server that predates the baseline/all split sends only `meetsAll`.
+  /// Falling back to it keeps the call to action pressable — defaulting to
+  /// false would deadlock the very button that starts the calibration.
+  static bool meetsBaseline(EligibilityModel model) =>
+      model.meetsBaseline ?? model.meetsAll;
+
+  static DateTime? bondPostedAt(ModeratorBondModel model) =>
+      _epochOrNull(model.postedAt);
+
+  static DateTime? bondSettledAt(ModeratorBondModel model) =>
+      _epochOrNull(model.settledAt);
+
+  static DateTime? calibrationSubmittedAt(CalibrationStateModel model) =>
+      _epochOrNull(model.submittedAt);
+
+  static DateTime? retakeAvailableAt(CalibrationStateModel model) =>
+      _epochOrNull(model.retakeAvailableAt);
+
+  static DateTime? liveExpiresAt(CalibrationStateModel model) =>
+      _epochOrNull(model.liveExpiresAt);
+
+  static DateTime sessionExpiresAt(CalibrationSessionModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.expiresAt);
+
+  static DateTime? resultRetakeAt(CalibrationResultModel model) =>
+      _epochOrNull(model.retakeAvailableAt);
+
   static DateTime? _epochOrNull(int? millis) =>
       millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
 }
@@ -61,7 +110,21 @@ const _tribunalConverters = [
   TypeConverter<AppealBlockReasonModel, AppealBlockReason>(
     decodeAppealBlockReason,
   ),
+  TypeConverter<ModeratorBondModelState?, ModeratorBondState?>(
+    decodeModeratorBondState,
+  ),
 ];
+
+/// A state this build has never heard of decodes to [ModeratorBondState.unknown]
+/// rather than throwing: the rail renders it as "settled" and the money is not
+/// the client's to decide about anyway.
+ModeratorBondState? decodeModeratorBondState(ModeratorBondModelState? wire) =>
+    switch (wire) {
+      .HELD => .held,
+      .RETURNED => .returned,
+      .SLASHED => .slashed,
+      null => null,
+    };
 
 TribunalCaseType decodeTribunalCaseType(TribunalCaseModelType wire) =>
     switch (wire) {
@@ -124,3 +187,20 @@ TribunalModeratorStatus tribunalModeratorStatusModelToEntity(
 
 AppealState appealStateModelToEntity(AppealStateModel source) =>
     TribunalMapper().convert<AppealStateModel, AppealState>(source);
+
+ModeratorBond moderatorBondModelToEntity(ModeratorBondModel source) =>
+    TribunalMapper().convert<ModeratorBondModel, ModeratorBond>(source);
+
+CalibrationState calibrationStateModelToEntity(CalibrationStateModel source) =>
+    TribunalMapper().convert<CalibrationStateModel, CalibrationState>(source);
+
+CalibrationSession calibrationSessionModelToEntity(
+  CalibrationSessionModel source,
+) => TribunalMapper().convert<CalibrationSessionModel, CalibrationSession>(
+  source,
+);
+
+CalibrationResult calibrationResultModelToEntity(
+  CalibrationResultModel source,
+) =>
+    TribunalMapper().convert<CalibrationResultModel, CalibrationResult>(source);
