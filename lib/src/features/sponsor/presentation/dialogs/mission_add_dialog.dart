@@ -54,6 +54,11 @@ class _MissionAddDialog extends HookConsumerWidget {
 
     final option = chosen.value ?? offered.firstOrNull;
 
+    // An event-scoped mission needs an event. A campaign with none cannot take
+    // one yet, and the server would refuse it — so say that here rather than
+    // letting somebody fill the form in and be told at the end.
+    final needsEvent = (option?.isEventScoped ?? false) && events.isEmpty;
+
     Future<void> submit() async {
       final template = option;
 
@@ -101,6 +106,9 @@ class _MissionAddDialog extends HookConsumerWidget {
             mainAxisSize: .min,
             children: [
               DropdownButtonFormField<MissionTemplateKind>(
+                // Expanded so a long template name ellipsizes instead of
+                // overflowing the dialog's fixed width.
+                isExpanded: true,
                 initialValue: option?.template,
                 decoration: InputDecoration(labelText: t.template),
                 items: [
@@ -113,6 +121,7 @@ class _MissionAddDialog extends HookConsumerWidget {
                           entry.template,
                           threshold: entry.defaultThreshold,
                         ),
+                        overflow: .ellipsis,
                       ),
                     ),
                 ],
@@ -120,9 +129,16 @@ class _MissionAddDialog extends HookConsumerWidget {
                     .where((entry) => entry.template == value)
                     .firstOrNull,
               ),
-              if (option?.isEventScoped ?? false) ...[
+              if (needsEvent) ...[
+                const SizedBox(height: 14),
+                Text(
+                  t.needsEvent,
+                  style: AppText.caption.copyWith(color: Palette.caution),
+                ),
+              ] else if (option?.isEventScoped ?? false) ...[
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: tournamentId.value,
                   decoration: InputDecoration(labelText: t.eventOnly),
                   items: [
@@ -131,6 +147,7 @@ class _MissionAddDialog extends HookConsumerWidget {
                         value: event.tournamentId,
                         child: Text(
                           event.tournament?.name ?? event.tournamentId,
+                          overflow: .ellipsis,
                         ),
                       ),
                   ],
@@ -178,7 +195,9 @@ class _MissionAddDialog extends HookConsumerWidget {
           child: Text(t.cancel),
         ),
         GoldButton(
-          onPressed: isBusy.value || option == null ? null : submit,
+          onPressed: isBusy.value || option == null || needsEvent
+              ? null
+              : submit,
           child: Text(t.save),
         ),
       ],

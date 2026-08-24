@@ -41,12 +41,19 @@ class _CampaignEditDialog extends HookConsumerWidget {
           : formatSponsorMoney(existing.prizeBoostBudget),
     );
 
+    final missions = useTextEditingController(
+      text: existing == null || existing.missionBudget <= 0
+          ? ''
+          : formatSponsorMoney(existing.missionBudget),
+    );
+
     final isBusy = useState(false);
     final error = useState<String?>(null);
 
     Future<void> submit() async {
       final typed = name.text.trim();
       final amount = double.tryParse(budget.text.trim()) ?? 0;
+      final missionAmount = double.tryParse(missions.text.trim()) ?? 0;
 
       if (isBusy.value || typed.length < 2) return;
 
@@ -59,12 +66,14 @@ class _CampaignEditDialog extends HookConsumerWidget {
                 slug,
                 name: typed,
                 prizeBoostBudget: amount,
+                missionBudget: missionAmount,
               )
             : await ref.read(updateCampaignUseCaseProvider)(
                 slug,
                 existing.id,
                 name: typed,
                 prizeBoostBudget: amount,
+                missionBudget: missionAmount,
               );
 
         ref.invalidate(brandCampaignsProvider(slug));
@@ -99,6 +108,14 @@ class _CampaignEditDialog extends HookConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(t.budgetHint, style: AppText.captionFaint),
+            const SizedBox(height: 14),
+            TextField(
+              controller: missions,
+              keyboardType: .number,
+              decoration: InputDecoration(labelText: t.missionBudget),
+            ),
+            const SizedBox(height: 4),
+            Text(t.missionBudgetHint, style: AppText.captionFaint),
             if (message != null) ...[
               const SizedBox(height: 12),
               Text(

@@ -95,6 +95,7 @@ class FakeSponsorRepository implements SponsorRepository {
     String slug, {
     required String name,
     required double prizeBoostBudget,
+    double missionBudget = 0,
   }) async {
     _maybeFail();
 
@@ -108,6 +109,7 @@ class FakeSponsorRepository implements SponsorRepository {
       name: name,
       status: .draft,
       prizeBoostBudget: prizeBoostBudget,
+      missionBudget: missionBudget,
       remainingBudget: prizeBoostBudget,
     );
 
@@ -122,6 +124,7 @@ class FakeSponsorRepository implements SponsorRepository {
     int campaignId, {
     required String name,
     required double prizeBoostBudget,
+    double missionBudget = 0,
   }) async {
     _maybeFail();
 
@@ -132,7 +135,11 @@ class FakeSponsorRepository implements SponsorRepository {
 
     return _replace(
       campaignId,
-      (row) => row.copyWith(name: name, prizeBoostBudget: prizeBoostBudget),
+      (row) => row.copyWith(
+        name: name,
+        prizeBoostBudget: prizeBoostBudget,
+        missionBudget: missionBudget,
+      ),
     );
   }
 

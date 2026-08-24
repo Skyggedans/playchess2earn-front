@@ -46,7 +46,12 @@ class CampaignBudgetBar extends StatelessWidget {
         height: 12,
         child: segments.isEmpty
             ? const ColoredBox(color: Palette.navy3)
+            // Stretched, not centred. A `ColoredBox` with no child takes the
+            // smallest height its constraints allow, and a Row hands its
+            // children loose ones — so the default alignment collapses every
+            // segment to zero and draws a bar nobody can see.
             : Row(
+                crossAxisAlignment: .stretch,
                 children: segments
                     .where((segment) => segment.$1 > 0)
                     .map(

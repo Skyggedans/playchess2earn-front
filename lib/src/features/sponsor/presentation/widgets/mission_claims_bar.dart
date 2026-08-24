@@ -30,7 +30,10 @@ class MissionClaimsBar extends StatelessWidget {
           borderRadius: AppRadii.brSm,
           child: SizedBox(
             height: 8,
+            // Stretched: a childless `ColoredBox` under a Row's loose
+            // constraints collapses to zero height.
             child: Row(
+              crossAxisAlignment: .stretch,
               children: [
                 // Rounded to a whole percent so a mission that has paid a
                 // fraction of a cent does not render a one-pixel sliver.

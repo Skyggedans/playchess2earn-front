@@ -10,9 +10,11 @@ class CreateCampaignUseCase {
     String slug, {
     required String name,
     required double prizeBoostBudget,
+    double missionBudget = 0,
   }) => _repository.createCampaign(
     slug,
     name: name,
     prizeBoostBudget: prizeBoostBudget,
+    missionBudget: missionBudget,
   );
 }

@@ -131,6 +131,43 @@ void main() {
     expect(find.textContaining('248 of 400 left'), findsOneWidget);
   });
 
+  testWidgets('the fund meter and the progress bars have height', (
+    tester,
+  ) async {
+    // Same trap as the campaign budget bar: a childless ColoredBox under a
+    // Row's loose constraints is zero pixels tall and passes every test that
+    // only asks whether it threw.
+    final repository = FakeSponsorRepository()
+      ..nextClaims = const [
+        MissionClaim(
+          claimId: 1,
+          missionId: 10,
+          template: .playGames,
+          state: .active,
+          progress: 2,
+          threshold: 3,
+          rewardAmount: 2,
+          fundLeft: 248,
+          fundTotal: 400,
+        ),
+      ];
+
+    await _pump(tester, repository);
+
+    final boxes = find
+        .descendant(
+          of: find.byType(MissionCardBlock),
+          matching: find.byType(ColoredBox),
+        )
+        .evaluate()
+        .map((element) => tester.getSize(find.byWidget(element.widget)))
+        .where((size) => size.width > 0)
+        .toList();
+
+    expect(boxes, isNotEmpty);
+    expect(boxes.every((size) => size.height > 0), isTrue);
+  });
+
   testWidgets('a player with nothing to earn sees no card at all', (
     tester,
   ) async {

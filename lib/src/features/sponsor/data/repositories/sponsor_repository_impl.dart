@@ -117,12 +117,14 @@ class SponsorRepositoryImpl implements SponsorRepository {
     String slug, {
     required String name,
     required double prizeBoostBudget,
+    double missionBudget = 0,
   }) async => sponsorCampaignModelToEntity(
     await _brandApi.createCampaign(
       slug: slug,
       request: SponsorCampaignRequest(
         name: name,
         prizeBoostBudget: prizeBoostBudget,
+        missionBudget: missionBudget,
       ),
     ),
   );
@@ -133,6 +135,7 @@ class SponsorRepositoryImpl implements SponsorRepository {
     int campaignId, {
     required String name,
     required double prizeBoostBudget,
+    double missionBudget = 0,
   }) async => sponsorCampaignModelToEntity(
     await _brandApi.updateCampaign(
       slug: slug,
@@ -140,6 +143,7 @@ class SponsorRepositoryImpl implements SponsorRepository {
       request: SponsorCampaignRequest(
         name: name,
         prizeBoostBudget: prizeBoostBudget,
+        missionBudget: missionBudget,
       ),
     ),
   );

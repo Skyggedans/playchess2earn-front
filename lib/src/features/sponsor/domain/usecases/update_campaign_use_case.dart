@@ -11,10 +11,12 @@ class UpdateCampaignUseCase {
     int campaignId, {
     required String name,
     required double prizeBoostBudget,
+    double missionBudget = 0,
   }) => _repository.updateCampaign(
     slug,
     campaignId,
     name: name,
     prizeBoostBudget: prizeBoostBudget,
+    missionBudget: missionBudget,
   );
 }

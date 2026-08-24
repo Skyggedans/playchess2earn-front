@@ -95,7 +95,10 @@ class _Progress extends StatelessWidget {
       borderRadius: AppRadii.brSm,
       child: SizedBox(
         height: 5,
+        // Stretched: a childless `ColoredBox` under a Row's loose constraints
+        // collapses to zero height.
         child: Row(
+          crossAxisAlignment: .stretch,
           children: [
             Expanded(
               flex: (done * 100).round().clamp(0, 100),

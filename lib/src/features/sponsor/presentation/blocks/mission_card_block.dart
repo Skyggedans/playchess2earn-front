@@ -135,7 +135,10 @@ class _FundMeter extends StatelessWidget {
           borderRadius: AppRadii.brSm,
           child: SizedBox(
             height: 8,
+            // Stretched: a childless `ColoredBox` under a Row's loose
+            // constraints collapses to zero height.
             child: Row(
+              crossAxisAlignment: .stretch,
               children: [
                 Expanded(
                   flex: (share * 100).round().clamp(0, 100),

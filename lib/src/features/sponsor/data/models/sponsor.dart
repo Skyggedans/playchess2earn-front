@@ -421,6 +421,7 @@ abstract class SponsorCampaignRequest with _$SponsorCampaignRequest {
   const factory SponsorCampaignRequest({
     required String name,
     required double prizeBoostBudget,
+    @Default(0) double missionBudget,
   }) = _SponsorCampaignRequest;
 
   factory SponsorCampaignRequest.fromJson(Map<String, dynamic> json) =>

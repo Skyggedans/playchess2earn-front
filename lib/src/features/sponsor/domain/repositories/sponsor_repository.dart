@@ -42,6 +42,7 @@ abstract interface class SponsorRepository {
     String slug, {
     required String name,
     required double prizeBoostBudget,
+    double missionBudget,
   });
 
   Future<SponsorCampaign> updateCampaign(
@@ -49,6 +50,7 @@ abstract interface class SponsorRepository {
     int campaignId, {
     required String name,
     required double prizeBoostBudget,
+    double missionBudget,
   });
 
   Future<SponsorCampaign> launchCampaign(String slug, int campaignId);

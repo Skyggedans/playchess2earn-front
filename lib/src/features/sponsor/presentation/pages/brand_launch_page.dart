@@ -259,6 +259,9 @@ class _Preflight extends HookConsumerWidget {
             SizedBox(
               width: 320,
               child: DropdownButtonFormField<int?>(
+                // Expanded so a long campaign name ellipsizes rather than
+                // overflowing the field.
+                isExpanded: true,
                 initialValue: campaignId.value,
                 items: [
                   DropdownMenuItem(value: null, child: Text(t.noCampaign)),
@@ -270,6 +273,7 @@ class _Preflight extends HookConsumerWidget {
                           name: row.name,
                           remaining: formatSponsorMoney(row.remainingBudget),
                         ),
+                        overflow: .ellipsis,
                       ),
                     ),
                 ],

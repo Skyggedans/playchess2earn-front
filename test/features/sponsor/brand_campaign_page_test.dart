@@ -119,6 +119,27 @@ void main() {
     expect(find.textContaining('Reputation 60+'), findsOneWidget);
   });
 
+  testWidgets('an event mission on a campaign with no events is refused here', (
+    tester,
+  ) async {
+    // The server refuses it; letting somebody fill the form in and be told at
+    // the end is a worse way to learn.
+    final repository = _repository(
+      status: .draft,
+      missionBudget: 400,
+      events: const [],
+      blocking: const [],
+    );
+
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Add a mission'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('the campaign has none yet'), findsOneWidget);
+    expect(_isEnabled(tester, 'Add'), isFalse);
+  });
+
   testWidgets('a campaign with no mission budget says so before offering one', (
     tester,
   ) async {
@@ -155,6 +176,28 @@ void main() {
     expect(find.text('30 reached · 20 paid'), findsOneWidget);
     expect(find.text('Remove'), findsNothing);
     expect(find.text('Add a mission'), findsNothing);
+  });
+
+  testWidgets('the budget bar draws segments with actual height', (
+    tester,
+  ) async {
+    // "It rendered without throwing" is not the same as "it is visible": a
+    // childless ColoredBox under a Row's loose constraints collapses to zero
+    // height, and the bar shipped invisible until a browser showed it.
+    await _pump(tester, _repository());
+
+    final boxes = find
+        .descendant(
+          of: find.byType(CampaignBudgetBar),
+          matching: find.byType(ColoredBox),
+        )
+        .evaluate()
+        .map((element) => tester.getSize(find.byWidget(element.widget)))
+        .toList();
+
+    expect(boxes, isNotEmpty);
+    expect(boxes.every((size) => size.height > 0), isTrue);
+    expect(boxes.every((size) => size.width > 0), isTrue);
   });
 
   testWidgets('a campaign that promised nothing draws an empty track', (
