@@ -434,6 +434,8 @@
       "calibFailed": "Not this time — {score}/{total}",
       "calibClose": "Close",
       "calibAnswered": "{answered} of {total} answered",
+      "calibSubmitFailed": "Couldn't send your answers — they are still here, try again.",
+      "calibExpired": "This sitting has closed. Start a new one from your profile.",
       "bondTitle": "Good-faith bond",
       "bondHeld": "{amount} held",
       "bondNotPosted": "Not posted",

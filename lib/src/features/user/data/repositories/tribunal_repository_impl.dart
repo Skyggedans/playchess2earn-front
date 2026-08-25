@@ -131,21 +131,32 @@ class TribunalRepositoryImpl implements TribunalRepository {
     required int sessionId,
     required Map<int, VoteChoice> answers,
   }) async {
-    final model = await _api.submitCalibration(
-      sessionId: sessionId,
-      request: SubmitCalibrationRequestModel(
-        answers: answers.entries
-            .map(
-              (entry) => CalibrationAnswerRequestModel(
-                position: entry.key,
-                choice: voteChoiceToModel(entry.value),
-              ),
-            )
-            .toList(),
-      ),
-    );
+    try {
+      final model = await _api.submitCalibration(
+        sessionId: sessionId,
+        request: SubmitCalibrationRequestModel(
+          answers: answers.entries
+              .map(
+                (entry) => CalibrationAnswerRequestModel(
+                  position: entry.key,
+                  choice: voteChoiceToModel(entry.value),
+                ),
+              )
+              .toList(),
+        ),
+      );
 
-    return calibrationResultModelToEntity(model);
+      return calibrationResultModelToEntity(model);
+    } on DioException catch (error) {
+      // A lapsed sitting is not an error — the server scores it zero and
+      // answers with a result. The 409 is the other case: this paper was
+      // already submitted, so there is nothing left to retry.
+      if (error.response?.statusCode == 409) {
+        throw const CalibrationSittingClosedException();
+      }
+
+      rethrow;
+    }
   }
 
   @override

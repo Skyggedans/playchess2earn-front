@@ -76,3 +76,12 @@ class CalibrationNoCasesException implements Exception {
 class BondInsufficientFundsException implements Exception {
   const BondInsufficientFundsException();
 }
+
+/// The sitting was already closed before these answers arrived.
+///
+/// Its own type because it is the one submit failure where retrying cannot
+/// help: the paper is spent, and telling the candidate their answers are
+/// "still here" would be a lie.
+class CalibrationSittingClosedException implements Exception {
+  const CalibrationSittingClosedException();
+}

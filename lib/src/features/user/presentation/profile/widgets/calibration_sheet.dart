@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_repository.dart';
 
 /// The calibration test, one case at a time.
 ///
@@ -25,6 +26,7 @@ class CalibrationSheet extends HookConsumerWidget {
     final answers = useState(<int, VoteChoice>{});
     final result = useState<CalibrationResult?>(null);
     final isSubmitting = useState(false);
+    final error = useState<String?>(null);
 
     final questions = session.questions;
     final outcome = result.value;
@@ -43,6 +45,7 @@ class CalibrationSheet extends HookConsumerWidget {
 
     Future<void> submit() async {
       isSubmitting.value = true;
+      error.value = null;
 
       try {
         result.value = await ref
@@ -51,6 +54,12 @@ class CalibrationSheet extends HookConsumerWidget {
               sessionId: session.sessionId,
               answers: answers.value,
             );
+      } on CalibrationSittingClosedException {
+        // The paper is spent; the answers on screen are worth nothing now, so
+        // this must not read as "try again".
+        error.value = t.calibExpired;
+      } catch (_) {
+        error.value = t.calibSubmitFailed;
       } finally {
         isSubmitting.value = false;
       }
@@ -145,6 +154,13 @@ class CalibrationSheet extends HookConsumerWidget {
             ),
           ],
         ),
+        if (error.value != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            error.value!,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+        ],
       ],
     );
   }

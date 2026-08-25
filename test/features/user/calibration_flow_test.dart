@@ -27,11 +27,13 @@ class _RecordingTribunalRepository implements TribunalRepository {
     this.session,
     this.startFailure,
     this.bondFailure,
+    this.submitFailure,
   });
 
   final CalibrationSession? session;
   final Object? startFailure;
   final Object? bondFailure;
+  final Object? submitFailure;
 
   final List<_SubmitCall> submits = [];
   var startCalls = 0;
@@ -53,6 +55,8 @@ class _RecordingTribunalRepository implements TribunalRepository {
     required Map<int, VoteChoice> answers,
   }) async {
     submits.add((sessionId: sessionId, answers: answers));
+
+    if (submitFailure != null) throw submitFailure!;
 
     final score = answers.values.where((v) => v == VoteChoice.guilty).length;
 
@@ -108,11 +112,13 @@ Future<_RecordingTribunalRepository> _pumpRail(
   CalibrationSession? session,
   Object? startFailure,
   Object? bondFailure,
+  Object? submitFailure,
 }) async {
   final repository = _RecordingTribunalRepository(
     session: session ?? _session(),
     startFailure: startFailure,
     bondFailure: bondFailure,
+    submitFailure: submitFailure,
   );
 
   await tester.binding.setSurfaceSize(const Size(600, 2400));
@@ -268,6 +274,60 @@ void main() {
       2: VoteChoice.guilty,
     });
     expect(find.textContaining('You passed'), findsOneWidget);
+  });
+
+  // The sheet used to have a `try/finally` with no `catch`: the failure
+  // escaped as an unhandled async error and the candidate was returned to the
+  // last question with no idea their paper had not been recorded.
+  testWidgets('a paper that could not be sent says so, and keeps the answers', (
+    tester,
+  ) async {
+    await _pumpRail(
+      tester,
+      status: demoEligibleNonModerator,
+      submitFailure: Exception('offline'),
+    );
+
+    await tester.tap(find.text('Take the calibration test →'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Guilty'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guilty'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit answers'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining("Couldn't send your answers"), findsOneWidget);
+    // Still on the paper, with the count intact — nothing was thrown away.
+    expect(find.text('2 of 2 answered'), findsOneWidget);
+  });
+
+  // The one failure where retrying cannot help, so it must not say "try again".
+  testWidgets('a sitting closed underneath the candidate does not offer a '
+      'retry', (tester) async {
+    await _pumpRail(
+      tester,
+      status: demoEligibleNonModerator,
+      submitFailure: const CalibrationSittingClosedException(),
+    );
+
+    await tester.tap(find.text('Take the calibration test →'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Guilty'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guilty'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit answers'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('This sitting has closed'), findsOneWidget);
+    expect(find.textContaining("Couldn't send"), findsNothing);
   });
 
   testWidgets('a half-answered paper cannot be submitted', (tester) async {
