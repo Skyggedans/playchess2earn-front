@@ -1,0 +1,150 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:money2/money2.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
+import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
+import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+
+const _gameId = 'g1';
+
+/// The game feed without a socket behind it.
+class _StubGameStateFeed extends GameStateFeed {
+  _StubGameStateFeed(this._gameState);
+
+  final GameState _gameState;
+
+  @override
+  Stream<GameState> build(String gameId) => Stream.value(_gameState);
+}
+
+/// No REST snapshot, no STOMP — the layout is what is under test.
+class _StubSpectatorsFeed extends SpectatorsFeed {
+  @override
+  Stream<IList<Spectator>> build(String gameId) =>
+      Stream.value(const IListConst([]));
+}
+
+GameState _liveGame({bool isRecordable = true}) => GameState(
+  id: _gameId,
+  receivedAt: DateTime.now(),
+  timersUpdatedAt: DateTime.now(),
+  ownSide: .white,
+  currentSide: .white,
+  whitePlayerNickname: 'you',
+  blackPlayerNickname: 'qwerty56',
+  whitePlayerTime: const Duration(minutes: 5),
+  blackPlayerTime: const Duration(minutes: 5),
+  status: .inProgress,
+  isSpectator: false,
+  lobbyGame: Game.defaults().copyWith(
+    timeLimit: .limited,
+    recordable: isRecordable,
+    bet: Money.fromNum(10, isoCode: 'USDT'),
+  ),
+);
+
+Future<void> _pumpAt(
+  WidgetTester tester,
+  double width, {
+  bool isRecordable = true,
+}) async {
+  tester.view.physicalSize = Size(width, 1400);
+  tester.view.devicePixelRatio = 1;
+
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        currentUserProvider.overrideWith((ref) async => null),
+        gameStateFeedProvider(_gameId).overrideWith(
+          () => _StubGameStateFeed(_liveGame(isRecordable: isRecordable)),
+        ),
+        gamePresenceFeedProvider(_gameId).overrideWith(
+          (ref) => Stream.value(const GamePresence(gameId: _gameId)),
+        ),
+        spectatorsFeedProvider(
+          _gameId,
+        ).overrideWith(() => _StubSpectatorsFeed()),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const Scaffold(body: GamePage(gameId: _gameId)),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+void main() {
+  testWidgets('the phone keeps the moves with the board', (tester) async {
+    // They used to live under the chat tab, so resigning meant leaving the
+    // board — the mockup puts a compact move bar under it instead.
+    await _pumpAt(tester, 390);
+
+    expect(find.byType(MoveBarBlock), findsOneWidget);
+    expect(find.byType(HistoryBlock), findsNothing);
+    expect(find.byType(ChatBlock), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the phone fits at its narrowest', (tester) async {
+    await _pumpAt(tester, 320);
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tablet gets the rail, with the full move list', (
+    tester,
+  ) async {
+    await _pumpAt(tester, 834);
+
+    expect(find.byType(MoveBarBlock), findsNothing);
+    expect(find.byType(HistoryBlock), findsOneWidget);
+    expect(find.byType(ChatBlock), findsOneWidget);
+    // The standalone video panel is desktop-only; on a tablet the camera
+    // tiles live inside the info bar.
+    expect(find.byType(VideoBlock), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a laptop keeps the rail rather than squeezing three columns', (
+    tester,
+  ) async {
+    // 1025 used to reach the desktop grid: two 300px rails and the wide info
+    // bar overflowed it by 133px, and the board came out narrower than the
+    // tablet tier's.
+    await _pumpAt(tester, 1025);
+
+    expect(find.byType(VideoBlock), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a desktop gets three columns, video panel included', (
+    tester,
+  ) async {
+    // The video panel's LiveKit room is not a layout question, and standing
+    // one up in a widget test buys nothing — the panel's own slot is.
+    await _pumpAt(tester, Breakpoints.wide + 1, isRecordable: false);
+
+    expect(find.byType(VideoBlock), findsOneWidget);
+    expect(find.byType(HistoryBlock), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

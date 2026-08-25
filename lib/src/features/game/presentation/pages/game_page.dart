@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
@@ -30,12 +31,22 @@ bool _isFinished(GameStatus? status) => _finishedStatuses.contains(status);
 /// The game page lays out into three responsive tiers, mirroring the improved
 /// mockup's breakpoints:
 ///
-/// * **desktop** (`> 1024`): a three-column grid (video/waiting · board ·
-///   history/chat), the content capped to the same width as the home page so a
-///   maximised browser doesn't stretch the board edge-to-edge.
-/// * **tablet** (`701–1024`): board on the left, a single side rail on the right
-///   (chat, video, waiting/spectators).
-/// * **mobile** (`≤ 700`): one stacked column.
+/// * **desktop** (above `Breakpoints.wide`): a three-column grid
+///   (video/waiting · board · history/chat), the content capped to the same
+///   width as the home page so a maximised browser doesn't stretch the board
+///   edge-to-edge.
+/// * **tablet** (up to `Breakpoints.wide`): board on the left, a single side
+///   rail on the right (chat, video, waiting/spectators).
+/// * **mobile** (up to `Breakpoints.phone`): one stacked column.
+///
+/// The mockup starts the desktop grid at 1024, but it was drawn at 1440 and
+/// never checked at its own edge: two 300px rails plus the wide info bar do
+/// not fit a 1025px window, and the board they leave is narrower than the
+/// tablet tier's. The grid waits for the room it needs.
+///
+/// The tier is read from the window rather than the page's own area: it is a
+/// question about the device — whether there is a bottom tab bar at all — not
+/// about how much room this particular subtree happens to have.
 class GamePage extends ConsumerWidget {
   const GamePage({super.key, required this._gameId});
 
@@ -113,7 +124,7 @@ class GamePage extends ConsumerWidget {
 
     // The mobile tier owns its own scroll + a pinned bottom tab bar, so it isn't
     // wrapped in the shared scroll view.
-    if (width <= AppBreakpoints.mobile) {
+    if (width <= Breakpoints.phone) {
       body = _MobileLayout(
         gameId: _gameId,
         isWaiting: isWaiting,
@@ -124,7 +135,7 @@ class GamePage extends ConsumerWidget {
         double maxWidth,
         double hPadding,
         Widget layout,
-      ) = width > AppBreakpoints.tablet
+      ) = width > Breakpoints.wide
           ? (
               AppLayout.contentMaxWidth,
               AppLayout.contentSidePadding,
@@ -392,12 +403,15 @@ class _MobileLayout extends HookWidget {
     final tab = useState(_MobileTab.game);
 
     final section = switch (tab.value) {
+      // The mockup keeps the moves with the board — a player should not have
+      // to open the chat tab to see the game or to resign.
       _MobileTab.game => Column(
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.gap,
         children: [
           _InfoBarSection(gameId: gameId),
           _Board(gameId: gameId),
+          if (!isWaiting && !isFinished) MoveBarBlock(gameId: gameId),
           if (isFinished)
             AnalysisBlock(gameId: gameId)
           else if (isWaiting)
@@ -406,14 +420,7 @@ class _MobileLayout extends HookWidget {
             SpectatorsBlock(gameId: gameId),
         ],
       ),
-      _MobileTab.chat => Column(
-        crossAxisAlignment: .stretch,
-        spacing: AppSpacing.gap,
-        children: [
-          ChatBlock(gameId: gameId),
-          if (!isWaiting && !isFinished) HistoryBlock(gameId: gameId),
-        ],
-      ),
+      _MobileTab.chat => ChatBlock(gameId: gameId),
     };
 
     return Column(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
@@ -122,10 +123,12 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phase = _phaseOf(_gameState);
-    final width = MediaQuery.of(context).size.width;
-    // Below the tablet breakpoint the bar restacks into the mockup's three-row
+    final width = MediaQuery.sizeOf(context).width;
+    // Below the wide rung the bar restacks into the mockup's three-row
     // MGameHeader (meta + rec / players with inline tiles & clocks / captures).
-    final isCompact = width <= AppBreakpoints.tablet;
+    // It follows the page tier — same rung, same window — because the single
+    // wide bar only fits beside the desktop grid.
+    final isCompact = width <= Breakpoints.wide;
 
     return Container(
       clipBehavior: .antiAlias,
@@ -183,11 +186,51 @@ class _CompactBar extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final game = _gameState.lobbyGame!;
-    final isWaiting = _phase == .waiting;
     // Local feed visibility — hiding stops the tiles rendering on this screen
     // while recording and publishing keep running.
     final isHidden = useState(false);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // A small phone gets the mockup's tighter header: smaller camera
+        // tiles, less padding, a name that gives way before the clock does.
+        final isTight = constraints.isNarrowerThan(Breakpoints.smallPhone);
+
+        return _CompactRows(
+          gameId: _gameId,
+          gameState: _gameState,
+          phase: _phase,
+          isHidden: isHidden.value,
+          isTight: isTight,
+          onToggleHidden: () => isHidden.value = !isHidden.value,
+        );
+      },
+    );
+  }
+}
+
+/// The three rows themselves, once the bar knows how much room it has.
+class _CompactRows extends StatelessWidget {
+  const _CompactRows({
+    required this._gameId,
+    required this._gameState,
+    required this._phase,
+    required this._isHidden,
+    required this._isTight,
+    required this._onToggleHidden,
+  });
+
+  final String _gameId;
+  final GameState _gameState;
+  final _Phase _phase;
+  final bool _isHidden;
+  final bool _isTight;
+  final VoidCallback _onToggleHidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = _gameState.lobbyGame!;
+    final isWaiting = _phase == .waiting;
 
     return Column(
       mainAxisSize: .min,
@@ -223,17 +266,17 @@ class _CompactBar extends HookWidget {
                   ),
                 ),
               if (game.recordable && !isWaiting)
-                _HideButton(
-                  hidden: isHidden.value,
-                  onTap: () => isHidden.value = !isHidden.value,
-                ),
+                _HideButton(hidden: _isHidden, onTap: _onToggleHidden),
             ],
           ),
         ),
         const Divider(height: 1, color: Palette.line),
         // Row 2 — players with inline camera tiles and clocks.
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          padding: EdgeInsets.symmetric(
+            horizontal: _isTight ? 4 : 6,
+            vertical: _isTight ? 7 : 8,
+          ),
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: .stretch,
@@ -244,7 +287,8 @@ class _CompactBar extends HookWidget {
                     gameState: _gameState,
                     phase: _phase,
                     side: .white,
-                    hidden: isHidden.value,
+                    hidden: _isHidden,
+                    isTight: _isTight,
                   ),
                 ),
                 const VerticalDivider(
@@ -260,7 +304,8 @@ class _CompactBar extends HookWidget {
                     gameState: _gameState,
                     phase: _phase,
                     side: .black,
-                    hidden: isHidden.value,
+                    hidden: _isHidden,
+                    isTight: _isTight,
                   ),
                 ),
               ],
@@ -369,13 +414,19 @@ class _CompactPlayer extends StatelessWidget {
     required this._phase,
     required this._side,
     required this._hidden,
+    required this._isTight,
   });
+
+  /// Camera tile edge: the mockup's 44px, dropping to 32 on a small phone.
+  static const double _tileSize = 44;
+  static const double _tightTileSize = 32;
 
   final String _gameId;
   final GameState _gameState;
   final _Phase _phase;
   final GameSide _side;
   final bool _hidden;
+  final bool _isTight;
 
   @override
   Widget build(BuildContext context) {
@@ -383,6 +434,7 @@ class _CompactPlayer extends StatelessWidget {
     final player = _side == .white ? game.whitePlayer : game.blackPlayer;
     final active = _phase == .live && _gameState.currentSide == _side;
     final won = _phase == .finished && _gameState.winnerSide == _side;
+    final tileSize = _isTight ? _tightTileSize : _tileSize;
 
     if (player == null) {
       final l10n = context.t.game.infoBar;
@@ -390,7 +442,7 @@ class _CompactPlayer extends StatelessWidget {
       return Row(
         spacing: 6,
         children: [
-          const _CompactWaitingTile(),
+          _CompactWaitingTile(size: tileSize),
           Expanded(
             child: Column(
               mainAxisSize: .min,
@@ -441,9 +493,9 @@ class _CompactPlayer extends StatelessWidget {
                   isSpectator: _gameState.isSpectator,
                   isConnectable: _canJoinRecordingRoom(_gameState.status),
                   hidden: _hidden,
-                  size: 44,
+                  size: tileSize,
                 )
-              : TileAvatar(name: player.nickname, size: 44),
+              : TileAvatar(name: player.nickname, size: tileSize),
         ),
         Expanded(
           child: Column(
@@ -499,13 +551,15 @@ class _CompactPlayer extends StatelessWidget {
 
 /// The waiting-opponent camera slot in the compact players row.
 class _CompactWaitingTile extends StatelessWidget {
-  const _CompactWaitingTile();
+  const _CompactWaitingTile({required this._size});
+
+  final double _size;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 44,
-      height: 44,
+      width: _size,
+      height: _size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Palette.navy1,

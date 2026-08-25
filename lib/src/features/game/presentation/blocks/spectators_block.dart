@@ -79,16 +79,25 @@ class _Header extends StatelessWidget {
       child: Row(
         mainAxisAlignment: .spaceBetween,
         children: [
-          Row(
-            spacing: 9,
-            children: [
-              const Icon(
-                Icons.people_alt_outlined,
-                size: 18,
-                color: Palette.ink,
-              ),
-              Text(context.t.game.spectators.title, style: AppText.bodyStrong),
-            ],
+          Flexible(
+            child: Row(
+              spacing: 9,
+              children: [
+                const Icon(
+                  Icons.people_alt_outlined,
+                  size: 18,
+                  color: Palette.ink,
+                ),
+                Flexible(
+                  child: Text(
+                    context.t.game.spectators.title,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: AppText.bodyStrong,
+                  ),
+                ),
+              ],
+            ),
           ),
           Text.rich(
             TextSpan(

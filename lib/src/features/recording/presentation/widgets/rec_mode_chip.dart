@@ -14,6 +14,14 @@ import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 class RecModeChip extends StatelessWidget {
   const RecModeChip({super.key, this.recording = true});
 
+  /// Below this the chip cannot hold both labels beside the glyphs, and the
+  /// steady "ON" gives way — the REC lead is the half that carries news. The
+  /// mockup drops glyphs at the same point; either way something has to go.
+  static const double _bothLabelsMinWidth = 150;
+
+  /// Narrower still and even the REC word goes; the pulsing dot says it.
+  static const double _recLabelMinWidth = 110;
+
   final bool recording;
 
   @override
@@ -27,37 +35,56 @@ class RecModeChip extends StatelessWidget {
         border: Border.all(color: Palette.green.withValues(alpha: 0.32)),
         borderRadius: BorderRadius.circular(9),
       ),
-      child: Row(
-        children: [
-          // Captured channels — always active/green, pinned left.
-          const Icon(Icons.mic_none_outlined, size: 14, color: Palette.green),
-          const SizedBox(width: 7),
-          const Icon(Icons.videocam_outlined, size: 14, color: Palette.green),
-          const SizedBox(width: 8),
-          Text(
-            l10n.on,
-            style: AppText.label.copyWith(
-              fontSize: 10.5,
-              letterSpacing: 0,
-              color: Palette.green,
-            ),
-          ),
-          const Spacer(),
-          // REC lead — red pulsing dot + label, only while recording, pinned
-          // right.
-          if (recording) ...[
-            const PulsingDot(color: Palette.red),
-            const SizedBox(width: 5),
-            Text(
-              l10n.rec,
-              style: AppText.label.copyWith(
-                fontSize: 10,
-                letterSpacing: 1.2,
-                color: Palette.red,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final hasSteadyLabel =
+              !recording || constraints.maxWidth >= _bothLabelsMinWidth;
+
+          return Row(
+            children: [
+              // Captured channels — always active/green, pinned left.
+              const Icon(
+                Icons.mic_none_outlined,
+                size: 14,
+                color: Palette.green,
               ),
-            ),
-          ],
-        ],
+              const SizedBox(width: 7),
+              const Icon(
+                Icons.videocam_outlined,
+                size: 14,
+                color: Palette.green,
+              ),
+              if (hasSteadyLabel) ...[
+                const SizedBox(width: 8),
+                Text(
+                  l10n.on,
+                  style: AppText.label.copyWith(
+                    fontSize: 10.5,
+                    letterSpacing: 0,
+                    color: Palette.green,
+                  ),
+                ),
+              ],
+              const Spacer(),
+              // REC lead — red pulsing dot + label, only while recording,
+              // pinned right.
+              if (recording) ...[
+                const PulsingDot(color: Palette.red),
+                if (constraints.maxWidth >= _recLabelMinWidth) ...[
+                  const SizedBox(width: 5),
+                  Text(
+                    l10n.rec,
+                    style: AppText.label.copyWith(
+                      fontSize: 10,
+                      letterSpacing: 1.2,
+                      color: Palette.red,
+                    ),
+                  ),
+                ],
+              ],
+            ],
+          );
+        },
       ),
     );
   }

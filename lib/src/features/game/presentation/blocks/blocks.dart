@@ -7,6 +7,7 @@ export 'board_block.dart';
 export 'chat_block.dart';
 export 'history_block.dart';
 export 'info_bar_block.dart';
+export 'move_bar_block.dart';
 export 'spectators_block.dart';
 export 'video_block.dart';
 export 'waiting_room_block.dart';

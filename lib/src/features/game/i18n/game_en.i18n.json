@@ -19,7 +19,8 @@
     "youPlayPieces(context = SideContext)": {
       "white": "You play white pieces",
       "black": "You play black pieces"
-    }
+    },
+    "noMovesYet": "No moves yet"
   },
   "gamePage": {
     "gameNotFoundError": "Game not found"
