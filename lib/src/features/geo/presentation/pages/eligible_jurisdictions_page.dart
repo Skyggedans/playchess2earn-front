@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/geo/application/geo_provider.dart';
 import 'package:playchess2earn/src/features/geo/domain/entities/geo_status.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
@@ -107,7 +108,7 @@ class _Lists extends StatelessWidget {
     // An unrestricted deployment says so, rather than showing three empty
     // headings under a page titled "where we are available".
     if (sections.isEmpty) {
-      return Text(t.empty, style: AppText.bodyDim.copyWith(fontSize: 14));
+      return EmptyState.line(t.empty, padding: EdgeInsets.zero);
     }
 
     return Column(crossAxisAlignment: .stretch, children: sections);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -34,7 +35,7 @@ class TopEarnersBlock extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           if (_leaderboard.top.isEmpty)
-            Text(t.empty, style: AppText.bodyDim)
+            EmptyState.line(t.empty)
           else
             for (final row in _leaderboard.top)
               _EarnerRow(key: ValueKey(row.nickname), row: row),

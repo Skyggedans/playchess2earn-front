@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/user/application/trophies_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/trophy.dart';
@@ -261,13 +262,7 @@ class _Cabinet extends StatelessWidget {
           );
 
     if (earned.isEmpty) {
-      return Center(
-        child: Text(
-          t.showcaseEmpty,
-          style: AppText.caption.copyWith(fontSize: 12.5),
-          textAlign: .center,
-        ),
-      );
+      return EmptyState.line(t.showcaseEmpty, padding: EdgeInsets.zero);
     }
 
     return Row(

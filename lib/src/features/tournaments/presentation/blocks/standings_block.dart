@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_live_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
@@ -93,14 +94,9 @@ class StandingsBlock extends ConsumerWidget {
               ),
             ),
             data: (page) => page.items.isEmpty
-                ? Padding(
+                ? EmptyState.line(
+                    isUpcoming ? t.empty : t.emptyLive,
                     padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: Center(
-                      child: Text(
-                        isUpcoming ? t.empty : t.emptyLive,
-                        style: AppText.bodyDim,
-                      ),
-                    ),
                   )
                 : _Rows(
                     page: live == null ? page : _merge(page, live),

@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
@@ -525,9 +526,9 @@ class _Board extends ConsumerWidget {
 
     if (rows.isEmpty) {
       return _Status(
-        child: Text(
+        child: EmptyState.line(
           context.t.players.board.empty,
-          style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+          padding: EdgeInsets.zero,
         ),
       );
     }

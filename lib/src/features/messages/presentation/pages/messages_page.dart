@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/messages/application/messages_provider.dart';
 import 'package:playchess2earn/src/features/messages/presentation/widgets/conversation_tile.dart';
 
@@ -94,18 +95,11 @@ class _Note extends StatelessWidget {
         borderRadius: AppRadii.brLg,
         border: Border.all(color: Palette.line),
       ),
-      child: Column(
-        children: [
-          Text(title, style: AppText.bodyBold, textAlign: .center),
-          if (body.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              body,
-              textAlign: .center,
-              style: AppText.caption.copyWith(color: Palette.inkDim),
-            ),
-          ],
-        ],
+      child: EmptyState(
+        title: title,
+        subtitle: body.isEmpty ? null : body,
+        // The container above already supplies the padding.
+        padding: EdgeInsets.zero,
       ),
     );
   }

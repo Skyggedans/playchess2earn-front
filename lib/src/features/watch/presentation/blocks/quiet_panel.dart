@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/controllers.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/providers.dart';
@@ -44,9 +45,9 @@ class QuietPanel extends ConsumerWidget {
           _Masthead(liveCount: _liveCount, accent: _accent),
           const SizedBox(height: 18),
           switch (next) {
-            AsyncData(value: final rows) when rows.isEmpty => Text(
+            AsyncData(value: final rows) when rows.isEmpty => EmptyState.line(
               t.nothingScheduled,
-              style: AppText.captionFaint,
+              padding: EdgeInsets.zero,
             ),
             AsyncData(value: final rows) => Column(
               crossAxisAlignment: .stretch,

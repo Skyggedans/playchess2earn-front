@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/packages_block.dart';
@@ -70,7 +71,7 @@ class SponsorsPage extends ConsumerWidget {
                     loading: () => const SizedBox.shrink(),
                     error: (_, _) => const SizedBox.shrink(),
                     data: (brands) => brands.isEmpty
-                        ? Text(t.empty, style: AppText.caption)
+                        ? EmptyState.line(t.empty, padding: EdgeInsets.zero)
                         : _Directory(brands: brands),
                   ),
                 ],

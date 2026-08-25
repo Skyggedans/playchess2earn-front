@@ -6,6 +6,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/integration/board_position_adapter.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
@@ -406,15 +407,9 @@ class _DemoEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return EmptyState.line(
+      _label,
       padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Center(
-        child: Text(
-          _label,
-          textAlign: TextAlign.center,
-          style: AppText.caption,
-        ),
-      ),
     );
   }
 }

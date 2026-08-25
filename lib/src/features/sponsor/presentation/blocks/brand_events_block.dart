@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/sponsor_event_row.dart';
 
@@ -41,17 +42,11 @@ class BrandEventsBlock extends StatelessWidget {
             ),
           ),
           if (!page.hasEvents)
-            Padding(
+            EmptyState(
+              title: t.empty,
+              subtitle: t.emptyHint,
+              alignment: .start,
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
-              child: Column(
-                crossAxisAlignment: .start,
-                mainAxisSize: .min,
-                children: [
-                  Text(t.empty, style: AppText.bodyStrong),
-                  const SizedBox(height: 4),
-                  Text(t.emptyHint, style: AppText.caption),
-                ],
-              ),
             ),
           _Group(
             label: t.live,

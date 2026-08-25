@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_schedule_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -198,21 +199,14 @@ class _ScheduleEmpty extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.tournaments.empty;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
-      child: Column(
-        children: [
-          const GlyphBadge(icon: Icons.emoji_events_rounded, boxSize: 52),
-          const SizedBox(height: 16),
-          Text(t.title, style: AppText.h3),
-          const SizedBox(height: 8),
-          Text(t.subtitle, style: AppText.bodyDim, textAlign: .center),
-          const SizedBox(height: 18),
-          GoldButton(
-            onPressed: () => showTournamentCreateDialog(context),
-            child: Text(t.action),
-          ),
-        ],
+    return EmptyState(
+      title: t.title,
+      subtitle: t.subtitle,
+      icon: Icons.emoji_events_rounded,
+      size: .full,
+      action: GoldButton(
+        onPressed: () => showTournamentCreateDialog(context),
+        child: Text(t.action),
       ),
     );
   }

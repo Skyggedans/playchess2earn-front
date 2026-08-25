@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_quote.dart';
@@ -524,26 +525,15 @@ class _EmptyChat extends StatelessWidget {
     final l10n = context.t.chat.chatTimeline;
 
     return Center(
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          Text(
-            l10n.empty,
-            textAlign: .center,
-            style: AppText.h3.copyWith(fontSize: 16, color: Palette.yellow),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            switch (_room) {
-              SpectatorChatRoom() => l10n.spectatorsEmpty,
-              TournamentChatRoom() => l10n.arenaEmpty,
-              DirectChatRoom() => l10n.directEmpty,
-              _ => l10n.wishAGoodGame,
-            },
-            textAlign: .center,
-            style: AppText.caption,
-          ),
-        ],
+      child: EmptyState(
+        title: l10n.empty,
+        subtitle: switch (_room) {
+          SpectatorChatRoom() => l10n.spectatorsEmpty,
+          TournamentChatRoom() => l10n.arenaEmpty,
+          DirectChatRoom() => l10n.directEmpty,
+          _ => l10n.wishAGoodGame,
+        },
+        padding: EdgeInsets.zero,
       ),
     );
   }

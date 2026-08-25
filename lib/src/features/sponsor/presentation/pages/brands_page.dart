@@ -4,6 +4,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/brand_register_dialog.dart';
@@ -90,16 +91,14 @@ class _Empty extends StatelessWidget {
 
     return SurfaceCard(
       padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          Text(t.empty, style: AppText.bodyStrong),
-          const SizedBox(height: 6),
-          Text(t.emptyHint, style: AppText.caption),
-          const SizedBox(height: 14),
-          GoldButton(onPressed: onRegister, child: Text(t.register)),
-        ],
+      child: EmptyState(
+        title: t.empty,
+        subtitle: t.emptyHint,
+        alignment: .start,
+        // The card brings its own padding; the empty state must not add a
+        // second helping of it inside.
+        padding: EdgeInsets.zero,
+        action: GoldButton(onPressed: onRegister, child: Text(t.register)),
       ),
     );
   }

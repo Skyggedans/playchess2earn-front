@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_tile.dart';
@@ -151,36 +152,20 @@ class NotificationsEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.notifications.notificationsCard;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(26, 44, 26, 38),
-      child: Column(
-        mainAxisSize: .min,
-        spacing: 8,
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: Palette.navy3,
-              shape: .circle,
-              border: Border.all(color: Palette.line),
-            ),
-            child: const Icon(
-              Icons.notifications_none_rounded,
-              size: 24,
-              color: Palette.yellow,
-            ),
-          ),
-          Text(t.empty, style: AppText.menuTitle, textAlign: .center),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 250),
-            child: Text(
-              t.emptySub,
-              style: AppText.caption.copyWith(height: 1.55),
-              textAlign: .center,
-            ),
-          ),
-          TextButton(
+    return Center(
+      child: ConstrainedBox(
+        // The panel is narrow; the copy reads better wrapped early than run to
+        // the full width of a dropdown.
+        constraints: const BoxConstraints(maxWidth: 250),
+        child: EmptyState(
+          title: t.empty,
+          subtitle: t.emptySub,
+          // The round badge stays custom. Every other empty state in the app
+          // now uses the square GlyphBadge, and folding this one in with them
+          // would be a visual change to a shipped screen smuggled in under a
+          // refactor — a decision to take on its own, not as a side effect.
+          badge: const _EmptyBadge(),
+          action: TextButton(
             style: TextButton.styleFrom(
               foregroundColor: Palette.yellow,
               textStyle: AppText.captionStrong,
@@ -188,7 +173,31 @@ class NotificationsEmpty extends StatelessWidget {
             onPressed: () => context.go('/'),
             child: Text(t.emptyCta),
           ),
-        ],
+          padding: const EdgeInsets.fromLTRB(26, 44, 26, 38),
+        ),
+      ),
+    );
+  }
+}
+
+/// The inbox's own round mark (`.nf-empty` in the mockup).
+class _EmptyBadge extends StatelessWidget {
+  const _EmptyBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        color: Palette.navy3,
+        shape: .circle,
+        border: Border.all(color: Palette.line),
+      ),
+      child: const Icon(
+        Icons.notifications_none_rounded,
+        size: 24,
+        color: Palette.yellow,
       ),
     );
   }

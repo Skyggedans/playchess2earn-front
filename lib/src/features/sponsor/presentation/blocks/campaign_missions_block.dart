@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/mission_add_dialog.dart';
@@ -85,9 +86,9 @@ class CampaignMissionsBlock extends HookConsumerWidget {
               style: AppText.caption.copyWith(color: Palette.red),
             ),
             data: (rows) => rows.isEmpty
-                ? Text(
+                ? EmptyState.line(
                     _campaign.status.isEditable ? t.empty : t.emptyLive,
-                    style: AppText.captionFaint,
+                    padding: EdgeInsets.zero,
                   )
                 : Column(
                     crossAxisAlignment: .stretch,

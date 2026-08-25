@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/adaptive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
@@ -283,19 +284,18 @@ class _GridEmpty extends StatelessWidget {
         borderRadius: AppRadii.brXl,
         border: Border.all(color: Palette.line),
       ),
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          Text(t.empty, textAlign: TextAlign.center, style: AppText.caption),
-          const SizedBox(height: 12),
-          GestureDetector(
-            onTap: _onReset,
-            child: Text(
-              t.reset,
-              style: AppText.captionStrong.copyWith(color: _accent),
-            ),
+      child: EmptyState(
+        title: t.empty,
+        // The container above already supplies the padding.
+        padding: EdgeInsets.zero,
+        action: TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: _accent,
+            textStyle: AppText.captionStrong,
           ),
-        ],
+          onPressed: _onReset,
+          child: Text(t.reset),
+        ),
       ),
     );
   }

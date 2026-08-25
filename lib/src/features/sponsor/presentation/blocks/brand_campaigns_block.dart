@@ -4,6 +4,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/campaign_edit_dialog.dart';
@@ -57,7 +58,7 @@ class BrandCampaignsBlock extends ConsumerWidget {
               style: AppText.caption.copyWith(color: Palette.red),
             ),
             data: (rows) => rows.isEmpty
-                ? Text(t.empty, style: AppText.captionFaint)
+                ? EmptyState.line(t.empty, padding: EdgeInsets.zero)
                 : Column(
                     crossAxisAlignment: .stretch,
                     mainAxisSize: .min,

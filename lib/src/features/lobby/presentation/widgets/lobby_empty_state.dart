@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 
 /// What the lobby shows when it has no rows to draw, in either layout.
 ///
@@ -20,41 +20,21 @@ class LobbyEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final board = context.t.lobby.board;
     final onClearFilter = _onClearFilter;
+    final isFiltered = onClearFilter != null;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          Icon(
-            onClearFilter == null
-                ? Icons.hourglass_empty_rounded
-                : Icons.filter_alt_off_outlined,
-            size: 28,
-            color: Palette.inkFaint,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            onClearFilter == null ? board.noGames : board.noMatch,
-            textAlign: TextAlign.center,
-            style: AppText.bodyStrong,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            onClearFilter == null ? board.noGamesHint : board.noMatchHint,
-            textAlign: TextAlign.center,
-            style: AppText.caption,
-          ),
-          if (onClearFilter != null) ...[
-            const SizedBox(height: 14),
-            GhostButton(
+    return EmptyState(
+      title: isFiltered ? board.noMatch : board.noGames,
+      subtitle: isFiltered ? board.noMatchHint : board.noGamesHint,
+      icon: isFiltered
+          ? Icons.filter_alt_off_outlined
+          : Icons.hourglass_empty_rounded,
+      action: isFiltered
+          ? GhostButton(
               onPressed: onClearFilter,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               child: Text(board.clearFilter),
-            ),
-          ],
-        ],
-      ),
+            )
+          : null,
     );
   }
 }

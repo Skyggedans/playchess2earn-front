@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 
 /// Small chrome shared by the profile tabs (the mockup's `profile-bits.jsx`),
 /// sitting alongside [PfCard].
 
 /// A centred muted line — the empty / error placeholder inside a card body.
+///
+/// Kept as a name because eight profile call sites read better for it, but the
+/// shape now comes from [EmptyState.line]: this was the app's de-facto shared
+/// empty state, and it should not be a second, quietly diverging definition of
+/// one.
+///
+/// Note what it cannot say. A bare line has no room for a reason or a way out,
+/// which is why several of its call sites use it for BOTH "nothing here" and
+/// "this failed to load". Where that distinction matters, reach for [EmptyState]
+/// directly instead of passing this different words.
 class PfMuted extends StatelessWidget {
   const PfMuted(this.text, {super.key});
 
@@ -12,15 +23,7 @@ class PfMuted extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Center(
-        child: Text(
-          text,
-          style: AppText.bodyBold.copyWith(color: Palette.inkDim),
-        ),
-      ),
-    );
+    return EmptyState.line(text);
   }
 }
 

@@ -6,6 +6,7 @@ import 'package:pc2e_responsive/adaptive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
@@ -96,7 +97,7 @@ class LiveBlock extends HookConsumerWidget {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (shown.isEmpty)
-            Text(context.t.home.live.empty, style: AppText.caption)
+            EmptyState.line(context.t.home.live.empty)
           else
             AdaptiveColumns(
               minItemWidth: 300,

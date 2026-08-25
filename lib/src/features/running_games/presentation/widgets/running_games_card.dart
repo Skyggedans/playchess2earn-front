@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';
 import 'package:playchess2earn/src/features/running_games/presentation/widgets/running_game_tile.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -65,13 +66,9 @@ class _EmptyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return EmptyState.line(
+      context.t.runningGames.runningGamesCard.empty,
       padding: const EdgeInsets.all(26),
-      child: Text(
-        context.t.runningGames.runningGamesCard.empty,
-        textAlign: TextAlign.center,
-        style: AppText.captionMedium,
-      ),
     );
   }
 }

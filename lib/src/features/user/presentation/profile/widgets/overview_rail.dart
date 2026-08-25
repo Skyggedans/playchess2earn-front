@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -167,10 +168,7 @@ class FriendsPreviewCard extends ConsumerWidget {
         onTap: onSeeAll,
       ),
       child: preview.isEmpty
-          ? Text(
-              context.t.user.profile.overview.noFriends,
-              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
-            )
+          ? EmptyState.line(context.t.user.profile.overview.noFriends)
           : GridView.count(
               crossAxisCount: 4,
               mainAxisSpacing: 12,
@@ -303,9 +301,9 @@ class _ActivityNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return EmptyState.line(
+      text,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      child: Text(text, style: AppText.caption.copyWith(color: Palette.inkDim)),
     );
   }
 }
