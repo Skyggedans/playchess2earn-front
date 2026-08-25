@@ -3,6 +3,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:logging/logging.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
+import 'package:playchess2earn/src/features/messages/integration/messages_adapter.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/notifications_api.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_remote_datasource.dart';
@@ -379,6 +380,10 @@ class NotificationsController extends _$NotificationsController {
       (notification) => notification.type == .friendshipDeclined,
     )) {
       refreshFriendStatus(ref);
+    }
+
+    if (arrivals.any((notification) => notification.type == .directMessage)) {
+      refreshMessages(ref);
     }
 
     if (arrivals.any(
