@@ -1,5 +1,6 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
@@ -138,8 +139,40 @@ class _DemoFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTight = MediaQuery.sizeOf(context).width <= 560;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isTight = constraints.isNarrowerThan(Breakpoints.smallPhone);
 
+        return _Frame(
+          title: _title,
+          subtitle: _subtitle,
+          badge: _badge,
+          isTight: isTight,
+          child: _child,
+        );
+      },
+    );
+  }
+}
+
+/// The frame itself, once it knows how much room it has.
+class _Frame extends StatelessWidget {
+  const _Frame({
+    required this._title,
+    required this._subtitle,
+    required this._badge,
+    required this._isTight,
+    required this._child,
+  });
+
+  final String _title;
+  final String _subtitle;
+  final String _badge;
+  final bool _isTight;
+  final Widget _child;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: Palette.navy1,
@@ -166,7 +199,7 @@ class _DemoFrame extends StatelessWidget {
                         _title,
                         style: AppText.bodyStrong.copyWith(fontSize: 15),
                       ),
-                      if (!isTight) ...[
+                      if (!_isTight) ...[
                         const SizedBox(height: 2),
                         Text(_subtitle, style: AppText.captionFaint),
                       ],

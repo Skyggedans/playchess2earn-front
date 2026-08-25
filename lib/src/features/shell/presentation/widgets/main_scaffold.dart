@@ -24,10 +24,6 @@ class MainScaffold extends ConsumerWidget {
 
   final Widget child;
 
-  /// Below this width the wordmark (pawn + label) is dropped so it can't collide
-  /// with the balance pill / action icons on a phone.
-  static const double _logoCollapseWidth = 650;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
@@ -38,7 +34,11 @@ class MainScaffold extends ConsumerWidget {
     // At or below the tablet breakpoint the inline nav links collapse into a
     // burger that opens a drawer.
     final isCompact = width <= Breakpoints.desktop;
-    final showLogo = width > _logoCollapseWidth;
+    // The mark never leaves — only the word beside it, and only on the
+    // smallest phones, which is where the mockup drops it too. It used to go
+    // at 650, taking the mark with it and leaving the bar unbranded on every
+    // phone and small tablet.
+    final hasWordmark = width > Breakpoints.tinyPhone;
 
     return Scaffold(
       drawer: isCompact ? const _MainDrawer() : null,
@@ -65,7 +65,7 @@ class MainScaffold extends ConsumerWidget {
             mainAxisSize: .min,
             spacing: 24,
             children: [
-              if (showLogo) const MainLogo(),
+              MainLogo(hasWordmark: hasWordmark),
               if (!isCompact) const MainMenu(),
             ],
           ),

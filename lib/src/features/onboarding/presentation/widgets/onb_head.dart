@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
@@ -25,40 +26,45 @@ class OnbHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.onboarding.shell;
-    final isNarrow = MediaQuery.sizeOf(context).width < 820;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        isNarrow ? 24 : 56,
-        22,
-        isNarrow ? 24 : 56,
-        6,
-      ),
-      child: Row(
-        children: [
-          const Expanded(
-            child: Align(alignment: .centerLeft, child: _Wordmark()),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.isNarrowerThan(Breakpoints.tablet);
+
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            isNarrow ? 24 : 56,
+            22,
+            isNarrow ? 24 : 56,
+            6,
           ),
-          _Progress(step: step, total: total),
-          Expanded(
-            child: Align(
-              alignment: .centerRight,
-              child: Opacity(
-                opacity: showSkip ? 1 : 0,
-                child: TextButton(
-                  onPressed: showSkip ? onSkip : null,
-                  child: Text(
-                    t.skip,
-                    style: AppText.captionMedium.copyWith(
-                      color: Palette.inkFaint,
+          child: Row(
+            children: [
+              const Expanded(
+                child: Align(alignment: .centerLeft, child: _Wordmark()),
+              ),
+              _Progress(step: step, total: total),
+              Expanded(
+                child: Align(
+                  alignment: .centerRight,
+                  child: Opacity(
+                    opacity: showSkip ? 1 : 0,
+                    child: TextButton(
+                      onPressed: showSkip ? onSkip : null,
+                      child: Text(
+                        t.skip,
+                        style: AppText.captionMedium.copyWith(
+                          color: Palette.inkFaint,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

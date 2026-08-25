@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -116,61 +117,69 @@ class _ScheduleRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.watch.quiet;
     final startsAt = _tournament.startsAt.toUtc();
-    final isCompact = MediaQuery.sizeOf(context).width <= 720;
 
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Palette.line)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            _StartTime(at: startsAt, accent: _accent),
-            const SizedBox(width: 16),
-            Expanded(
-              child: GestureDetector(
-                onTap: () => context.go('/tournament/${_tournament.id}'),
-                behavior: .opaque,
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    mainAxisSize: .min,
-                    children: [
-                      Text(
-                        _tournament.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.bodyBold,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.isNarrowerThan(Breakpoints.phone);
+
+        return DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Palette.line)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              children: [
+                _StartTime(at: startsAt, accent: _accent),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => context.go('/tournament/${_tournament.id}'),
+                    behavior: .opaque,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        mainAxisSize: .min,
+                        children: [
+                          Text(
+                            _tournament.name,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.bodyBold,
+                          ),
+                          const SizedBox(height: 3),
+                          _Format(tournament: _tournament, buyInLabel: t.buyIn),
+                        ],
                       ),
-                      const SizedBox(height: 3),
-                      _Format(tournament: _tournament, buyInLabel: t.buyIn),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                if (!isCompact) ...[
+                  const SizedBox(width: 14),
+                  CoinAmount(
+                    amount: '${_tournament.prizePool.round()}',
+                    size: 12,
+                    style: AppText.captionStrong.copyWith(color: _accent),
+                  ),
+                  const SizedBox(width: 14),
+                  const Icon(
+                    Icons.person_outline,
+                    size: 12,
+                    color: Palette.inkFaint,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${_tournament.playerCount}',
+                    style: AppText.captionFaint,
+                  ),
+                ],
+                const SizedBox(width: 14),
+                _RemindButton(tournament: _tournament, accent: _accent),
+              ],
             ),
-            if (!isCompact) ...[
-              const SizedBox(width: 14),
-              CoinAmount(
-                amount: '${_tournament.prizePool.round()}',
-                size: 12,
-                style: AppText.captionStrong.copyWith(color: _accent),
-              ),
-              const SizedBox(width: 14),
-              const Icon(
-                Icons.person_outline,
-                size: 12,
-                color: Palette.inkFaint,
-              ),
-              const SizedBox(width: 4),
-              Text('${_tournament.playerCount}', style: AppText.captionFaint),
-            ],
-            const SizedBox(width: 14),
-            _RemindButton(tournament: _tournament, accent: _accent),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

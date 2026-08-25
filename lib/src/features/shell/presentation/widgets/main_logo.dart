@@ -6,7 +6,12 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_pawn.dart';
 
 class MainLogo extends ConsumerWidget {
-  const MainLogo({super.key});
+  const MainLogo({super.key, this.hasWordmark = true});
+
+  /// The mark stays at every width; only the word beside it gives way, as in
+  /// the mockup. Told rather than measured: the app-bar title slot sizes
+  /// itself to this widget, so it has no room of its own to read.
+  final bool hasWordmark;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,21 +34,22 @@ class MainLogo extends ConsumerWidget {
               baselineType: .alphabetic,
               child: BrandPawn(),
             ),
-            Text.rich(
-              accentIndex < 0
-                  ? TextSpan(text: title)
-                  : TextSpan(
-                      children: [
-                        TextSpan(text: title.substring(0, accentIndex)),
-                        TextSpan(
-                          text: title[accentIndex],
-                          style: const TextStyle(color: Palette.yellow),
-                        ),
-                        TextSpan(text: title.substring(accentIndex + 1)),
-                      ],
-                    ),
-              style: AppText.brand,
-            ),
+            if (hasWordmark)
+              Text.rich(
+                accentIndex < 0
+                    ? TextSpan(text: title)
+                    : TextSpan(
+                        children: [
+                          TextSpan(text: title.substring(0, accentIndex)),
+                          TextSpan(
+                            text: title[accentIndex],
+                            style: const TextStyle(color: Palette.yellow),
+                          ),
+                          TextSpan(text: title.substring(accentIndex + 1)),
+                        ],
+                      ),
+                style: AppText.brand,
+              ),
           ],
         ),
       ),

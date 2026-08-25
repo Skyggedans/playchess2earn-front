@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
@@ -26,69 +27,79 @@ class WatchHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.watch;
-    final isStacked = MediaQuery.sizeOf(context).width <= 720;
 
-    final heading = Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: '${t.titleLead} '),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isStacked = constraints.isNarrowerThan(Breakpoints.phone);
+
+        final heading = Text.rich(
           TextSpan(
-            text: t.titleAccent,
-            style: TextStyle(color: _accent),
+            children: [
+              TextSpan(text: '${t.titleLead} '),
+              TextSpan(
+                text: t.titleAccent,
+                style: TextStyle(color: _accent),
+              ),
+            ],
           ),
-        ],
-      ),
-      style: AppText.display.copyWith(fontSize: isStacked ? 34 : 44),
-    );
+          style: AppText.display.copyWith(fontSize: isStacked ? 34 : 44),
+        );
 
-    final subtitle = Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Text(
-        t.subtitle,
-        style: AppText.bodyDim.copyWith(fontSize: 15, height: 1.6),
-      ),
-    );
+        final subtitle = Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(
+            t.subtitle,
+            style: AppText.bodyDim.copyWith(fontSize: 15, height: 1.6),
+          ),
+        );
 
-    final count = Padding(
-      padding: EdgeInsets.only(top: isStacked ? 14 : 0),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          _LiveDot(color: _accent),
-          const SizedBox(width: 10),
-          Text(t.liveCount(count: _liveCount), style: AppText.captionStrong),
-          if (_watching case final watching?) ...[
-            const SizedBox(width: 6),
-            Text(
-              '· ${t.watching(count: formatCompactCount(watching))}',
-              style: AppText.captionStrong.copyWith(color: Palette.inkFaint),
-            ),
-          ],
-          const SizedBox(width: 12),
-          _TweaksButton(accent: _accent, onPressed: _onTweaks),
-        ],
-      ),
-    );
+        final count = Padding(
+          padding: EdgeInsets.only(top: isStacked ? 14 : 0),
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              _LiveDot(color: _accent),
+              const SizedBox(width: 10),
+              Text(
+                t.liveCount(count: _liveCount),
+                style: AppText.captionStrong,
+              ),
+              if (_watching case final watching?) ...[
+                const SizedBox(width: 6),
+                Text(
+                  '· ${t.watching(count: formatCompactCount(watching))}',
+                  style: AppText.captionStrong.copyWith(
+                    color: Palette.inkFaint,
+                  ),
+                ),
+              ],
+              const SizedBox(width: 12),
+              _TweaksButton(accent: _accent, onPressed: _onTweaks),
+            ],
+          ),
+        );
 
-    if (isStacked) {
-      return Column(
-        crossAxisAlignment: .start,
-        children: [heading, subtitle, count],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: .start,
-      children: [
-        Expanded(
-          child: Column(
+        if (isStacked) {
+          return Column(
             crossAxisAlignment: .start,
-            children: [heading, subtitle],
-          ),
-        ),
-        const SizedBox(width: 24),
-        count,
-      ],
+            children: [heading, subtitle, count],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: .start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [heading, subtitle],
+              ),
+            ),
+            const SizedBox(width: 24),
+            count,
+          ],
+        );
+      },
     );
   }
 }

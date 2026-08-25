@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -21,91 +22,96 @@ class PuzzleHeroBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.puzzles.hero;
-    final isStacked = MediaQuery.sizeOf(context).width <= 720;
 
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        Text(
-          t.eyebrow.toUpperCase(),
-          style: AppText.captionStrong.copyWith(
-            color: Palette.yellowDeep,
-            letterSpacing: 1.4,
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: '${t.title} '),
-              TextSpan(
-                text: t.titleAccent,
-                style: const TextStyle(color: Palette.yellow),
-              ),
-            ],
-          ),
-          style: AppText.display.copyWith(fontSize: isStacked ? 34 : 52),
-        ),
-        const SizedBox(height: 16),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 620),
-          child: Text(
-            t.subtitle,
-            style: AppText.bodyDim.copyWith(fontSize: 16, height: 1.5),
-          ),
-        ),
-        const SizedBox(height: 22),
-        Wrap(
-          spacing: 20,
-          runSpacing: 14,
-          crossAxisAlignment: .center,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isStacked = constraints.isNarrowerThan(Breakpoints.phone);
+
+        return Column(
+          crossAxisAlignment: .start,
           children: [
-            _HeroStat(
-              label: t.ratingLabel,
-              value: Text(
-                '$_rating',
-                style: AppText.display.copyWith(
-                  fontSize: 30,
-                  color: Palette.yellow,
-                ),
+            Text(
+              t.eyebrow.toUpperCase(),
+              style: AppText.captionStrong.copyWith(
+                color: Palette.yellowDeep,
+                letterSpacing: 1.4,
               ),
             ),
-            const _HeroDivider(),
-            _HeroStat(
-              label: t.streakLabel,
-              value: Text(
-                '$_dayStreak🔥',
-                style: AppText.display.copyWith(fontSize: 30),
-              ),
-            ),
-            const _HeroDivider(),
-            _HeroStat(
-              label: t.earnedLabel,
-              value: Row(
-                mainAxisSize: .min,
+            const SizedBox(height: 14),
+            Text.rich(
+              TextSpan(
                 children: [
-                  Text(
-                    '+',
-                    style: AppText.display.copyWith(
-                      fontSize: 30,
-                      color: Palette.green,
-                    ),
-                  ),
-                  CoinAmount(
-                    amount: puzzleAmount(_earned7d),
-                    size: 22,
-                    color: Palette.green,
-                    style: AppText.display.copyWith(
-                      fontSize: 30,
-                      color: Palette.green,
-                    ),
+                  TextSpan(text: '${t.title} '),
+                  TextSpan(
+                    text: t.titleAccent,
+                    style: const TextStyle(color: Palette.yellow),
                   ),
                 ],
               ),
+              style: AppText.display.copyWith(fontSize: isStacked ? 34 : 52),
+            ),
+            const SizedBox(height: 16),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 620),
+              child: Text(
+                t.subtitle,
+                style: AppText.bodyDim.copyWith(fontSize: 16, height: 1.5),
+              ),
+            ),
+            const SizedBox(height: 22),
+            Wrap(
+              spacing: 20,
+              runSpacing: 14,
+              crossAxisAlignment: .center,
+              children: [
+                _HeroStat(
+                  label: t.ratingLabel,
+                  value: Text(
+                    '$_rating',
+                    style: AppText.display.copyWith(
+                      fontSize: 30,
+                      color: Palette.yellow,
+                    ),
+                  ),
+                ),
+                const _HeroDivider(),
+                _HeroStat(
+                  label: t.streakLabel,
+                  value: Text(
+                    '$_dayStreak🔥',
+                    style: AppText.display.copyWith(fontSize: 30),
+                  ),
+                ),
+                const _HeroDivider(),
+                _HeroStat(
+                  label: t.earnedLabel,
+                  value: Row(
+                    mainAxisSize: .min,
+                    children: [
+                      Text(
+                        '+',
+                        style: AppText.display.copyWith(
+                          fontSize: 30,
+                          color: Palette.green,
+                        ),
+                      ),
+                      CoinAmount(
+                        amount: puzzleAmount(_earned7d),
+                        size: 22,
+                        color: Palette.green,
+                        style: AppText.display.copyWith(
+                          fontSize: 30,
+                          color: Palette.green,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }

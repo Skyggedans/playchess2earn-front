@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
@@ -26,23 +27,27 @@ class LandingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isStacked = MediaQuery.sizeOf(context).width <= 720;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isStacked = constraints.isNarrowerThan(Breakpoints.phone);
 
-    return Container(
-      width: double.infinity,
-      decoration:
-          _decoration ??
-          BoxDecoration(color: _deep ? Palette.navy0 : Palette.navy1),
-      padding: EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: isStacked ? 72 : 110,
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: _maxWidth),
-          child: _child,
-        ),
-      ),
+        return Container(
+          width: double.infinity,
+          decoration:
+              _decoration ??
+              BoxDecoration(color: _deep ? Palette.navy0 : Palette.navy1),
+          padding: EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: isStacked ? 72 : 110,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: _maxWidth),
+              child: _child,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -113,7 +118,6 @@ class SectionHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isStacked = MediaQuery.sizeOf(context).width <= 720;
     final align = _centered ? TextAlign.center : TextAlign.start;
 
     return Column(
@@ -121,12 +125,14 @@ class SectionHead extends StatelessWidget {
       children: [
         LandingEyebrow(label: _eyebrow, centered: _centered),
         const SizedBox(height: 18),
-        Text.rich(
-          TextSpan(children: _title),
-          textAlign: align,
-          style: AppText.display.copyWith(
-            fontSize: isStacked ? 34 : 52,
-            height: 1.05,
+        LayoutBuilder(
+          builder: (context, constraints) => Text.rich(
+            TextSpan(children: _title),
+            textAlign: align,
+            style: AppText.display.copyWith(
+              fontSize: constraints.isNarrowerThan(Breakpoints.phone) ? 34 : 52,
+              height: 1.05,
+            ),
           ),
         ),
         if (_lede != null) ...[

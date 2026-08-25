@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
@@ -17,7 +18,6 @@ class FinalCtaBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.landing.finalCta;
-    final isStacked = MediaQuery.sizeOf(context).width <= 720;
 
     return LandingSection(
       deep: true,
@@ -32,17 +32,21 @@ class FinalCtaBlock extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: t.titleLead),
-                goldSpan(t.titleAccent),
-              ],
-            ),
-            textAlign: TextAlign.center,
-            style: AppText.display.copyWith(
-              fontSize: isStacked ? 38 : 64,
-              height: 1.05,
+          LayoutBuilder(
+            builder: (context, constraints) => Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: t.titleLead),
+                  goldSpan(t.titleAccent),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              style: AppText.display.copyWith(
+                fontSize: constraints.isNarrowerThan(Breakpoints.phone)
+                    ? 38
+                    : 64,
+                height: 1.05,
+              ),
             ),
           ),
           const SizedBox(height: 18),

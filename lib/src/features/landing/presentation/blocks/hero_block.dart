@@ -1,6 +1,7 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -28,10 +29,6 @@ class HeroBlock extends ConsumerWidget {
         .where((g) => g.id != null && g.fen != null)
         .firstOrNull;
 
-    final isStacked = MediaQuery.sizeOf(context).width <= 980;
-
-    final copy = _HeroCopy(onStart: _onStart, onWatch: _onWatch);
-
     final visual = _HeroBoard(game: featured);
 
     return LandingSection(
@@ -44,42 +41,58 @@ class HeroBlock extends ConsumerWidget {
           stops: [0, .55],
         ),
       ),
-      child: isStacked
-          ? Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                copy,
-                const SizedBox(height: 40),
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: visual,
-                  ),
-                ),
-              ],
-            )
-          : Row(
-              crossAxisAlignment: .center,
-              children: [
-                Expanded(flex: 6, child: copy),
-                const SizedBox(width: 56),
-                SizedBox(width: 420, child: visual),
-              ],
+      child: AdaptiveArea(
+        at: Breakpoints.desktop,
+        narrow: (_) => Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            _HeroCopy(onStart: _onStart, onWatch: _onWatch, isStacked: true),
+            const SizedBox(height: 40),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: visual,
+              ),
             ),
+          ],
+        ),
+        wide: (_) => Row(
+          crossAxisAlignment: .center,
+          children: [
+            Expanded(
+              flex: 6,
+              child: _HeroCopy(
+                onStart: _onStart,
+                onWatch: _onWatch,
+                isStacked: false,
+              ),
+            ),
+            const SizedBox(width: 56),
+            SizedBox(width: 420, child: visual),
+          ],
+        ),
+      ),
     );
   }
 }
 
 class _HeroCopy extends StatelessWidget {
-  const _HeroCopy({required this.onStart, required this.onWatch});
+  const _HeroCopy({
+    required this.onStart,
+    required this.onWatch,
+    required this.isStacked,
+  });
 
   final VoidCallback onStart;
   final VoidCallback onWatch;
 
+  /// Told, not measured: the headline follows the layout the hero chose, and
+  /// the copy column is narrower than the rung even when the hero is wide.
+  final bool isStacked;
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.landing.hero;
-    final isStacked = MediaQuery.sizeOf(context).width <= 980;
 
     return Column(
       crossAxisAlignment: .start,
