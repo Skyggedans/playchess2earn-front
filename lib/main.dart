@@ -9,6 +9,7 @@ import 'package:playchess2earn/firebase_options.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/network/api/maintenance_interceptor.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/currencies.dart';
 import 'package:playchess2earn/src/core/theme/providers/theme_data.dart';
@@ -18,6 +19,7 @@ import 'package:playchess2earn/src/core/utils/platform.dart'
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/push_messaging_provider.dart';
 import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
@@ -44,6 +46,13 @@ void main() async {
       // opened with a non-existent id 404s, and the default backoff would spin
       // for ~10 attempts before settling). Skip retry for those so the error
       // surfaces at once; everything else keeps the default exponential backoff.
+      //
+      // A declared outage is the same kind of pointless: the platform has said
+      // it is down, the maintenance wall is already up saying so, and every
+      // provider behind it would otherwise sit in an exponential backoff loop
+      // hammering a server that has told us not to. Only the DECLARED case is
+      // skipped — an ordinary 5xx still retries, because that is a hiccup and a
+      // repeat may well work.
       retry: (retryCount, error) {
         if (error is DioException) {
           final status = error.response?.statusCode;
@@ -51,11 +60,21 @@ void main() async {
           if (status != null && status >= 400 && status < 500) {
             return null;
           }
+
+          if (isDeclaredMaintenanceError(error)) {
+            return null;
+          }
         }
 
         return ProviderContainer.defaultRetry(retryCount, error);
       },
       overrides: [
+        // Wire the network layer's neutral outage contract to the maintenance
+        // feature's notifier. Same shape as the session wiring below, and the
+        // only place `core/network` and the maintenance feature meet.
+        maintenanceReporterProvider.overrideWith(
+          (ref) => ref.watch(maintenanceSignalProvider.notifier),
+        ),
         // Wire the neutral session contract to the auth feature's implementation.
         // This is the only place auth and shared/infrastructure meet.
         sessionGatewayProvider.overrideWith(
@@ -183,6 +202,9 @@ class _EagerInitialization extends ConsumerWidget {
     ref.watch(pushMessagingProvider);
     ref.watch(runningGamesProvider);
     ref.watch(referralClaimProvider);
+    // Asked once at startup so a session that BEGINS inside a maintenance
+    // window sees the wall immediately, rather than after four requests fail.
+    ref.watch(maintenanceStatusProvider);
 
     return _child;
   }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:playchess2earn/src/core/network/api/maintenance_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/redirect_interceptor.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,6 +12,29 @@ part 'api.g.dart';
 
 @riverpod
 Dio dio(Ref ref) => createDio(ref);
+
+/// Where [MaintenanceInterceptor] reports what it saw.
+///
+/// Silent by default and overridden in `main()` with the maintenance feature's
+/// notifier — the same shape as `sessionGatewayProvider`, so the network layer
+/// never imports a feature. A widget test that has no opinion about outages gets
+/// the silent one, which is the right answer for it.
+@Riverpod(keepAlive: true)
+MaintenanceReporter maintenanceReporter(Ref ref) =>
+    const _SilentMaintenanceReporter();
+
+class _SilentMaintenanceReporter implements MaintenanceReporter {
+  const _SilentMaintenanceReporter();
+
+  @override
+  void reportDeclared() {}
+
+  @override
+  void reportFailure() {}
+
+  @override
+  void reportSuccess() {}
+}
 
 Dio createDio(Ref ref, {Iterable<Interceptor> interceptors = const []}) {
   final dio = Dio(
@@ -28,6 +52,12 @@ Dio createDio(Ref ref, {Iterable<Interceptor> interceptors = const []}) {
   );
 
   dio.interceptors.add(RedirectInterceptor(ref));
+  // Registered here rather than per-caller so it sees traffic from BOTH the
+  // plain and the authorized client: an outage is not something a feature opts
+  // into noticing.
+  dio.interceptors.add(
+    MaintenanceInterceptor(ref.read(maintenanceReporterProvider)),
+  );
   dio.interceptors.addAll(interceptors);
 
   // if (!kIsWeb) {

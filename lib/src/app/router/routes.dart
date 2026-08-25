@@ -9,6 +9,8 @@ import 'package:playchess2earn/src/features/geo/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
 import 'package:playchess2earn/src/features/landing/integration/pages.dart';
+import 'package:playchess2earn/src/features/maintenance/integration/pages.dart';
+import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
 import 'package:playchess2earn/src/features/matchmaking/integration/pages.dart';
 import 'package:playchess2earn/src/features/messages/integration/pages.dart';
 import 'package:playchess2earn/src/features/notifications/integration/pages.dart';
@@ -162,11 +164,75 @@ class RootShellRouteData extends ShellRouteData {
 
   @override
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
-      GeoGate(
+      MaintenanceGate(
         location: state.uri.path,
-        child: LockGate(location: state.uri.path, navigator: navigator),
+        child: GeoGate(
+          location: state.uri.path,
+          child: LockGate(location: state.uri.path, navigator: navigator),
+        ),
       );
 }
+
+/// Replaces the whole app with [MaintenancePage] while the platform is down.
+///
+/// Outermost of the three gates. A jurisdiction wall and a Tribunal lock are
+/// both statements about a working product; this one is the product not being
+/// there, and it outranks anything the app might otherwise have to say.
+///
+/// The URL is left alone, exactly as [GeoGate] and [LockGate] leave it: Back
+/// keeps working, and the address the player was on is still the address they
+/// return to when the platform comes back.
+///
+/// **Fails CLOSED, and that is a deliberate inversion of [GeoGate].** The geo
+/// wall is documented as failing open so a backend hiccup can never hide a
+/// working product, and that is right for a policy question the client is
+/// merely relaying. This is not that question. Here the trade runs the other
+/// way: an app that spins forever against a platform that is plainly gone is
+/// worse than a wall shown a few seconds too eagerly, and it never explains
+/// itself. So the wall goes up on evidence — the server saying so, or four
+/// requests in a row producing no answer at all — and comes down again the
+/// moment one request succeeds.
+@visibleForTesting
+class MaintenanceGate extends ConsumerWidget {
+  const MaintenanceGate({
+    super.key,
+    required this._location,
+    required this._child,
+  });
+
+  final String _location;
+  final Widget _child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final signal = ref.watch(maintenanceSignalProvider);
+    // The startup answer, for a session that BEGINS inside a maintenance window
+    // — otherwise the wall would wait for four requests to fail first.
+    final declared = ref.watch(maintenanceStatusProvider).value;
+
+    final kind = switch (signal.kind) {
+      MaintenanceKind.none when declared?.enabled ?? false =>
+        MaintenanceKind.scheduled,
+      final other => other,
+    };
+
+    if (kind == MaintenanceKind.none || _isMaintenanceExempt(_location)) {
+      return _child;
+    }
+
+    return MaintenancePage(kind: kind, status: signal.status ?? declared);
+  }
+}
+
+/// What stays reachable behind the maintenance wall.
+///
+/// Empty, and deliberately still here. Both neighbouring gates carry an
+/// allowlist, and the rule they follow — leave reachable whatever the BACKEND
+/// leaves open — has an unambiguous answer for an outage: nothing, because the
+/// backend is not answering anything. A page kept "reachable" here would be a
+/// page of spinners. The hook exists so the next exemption has an obvious home
+/// and a stated rule, rather than being wedged into the gate's condition.
+bool _isMaintenanceExempt(String location) => false;
 
 /// Replaces the whole app with [GeoBlockPage] for a visitor whose region we do
 /// not serve.

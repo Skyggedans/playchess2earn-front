@@ -1,0 +1,41 @@
+{
+  "scheduled": {
+    "tag": "Scheduled maintenance",
+    "backAt": "Back at {time}",
+    "backSoon": "Back as soon as we can",
+    "eta": " — about {minutes} min",
+    "etaImminent": " — any moment now"
+  },
+  "unreachable": {
+    "tag": "Service unavailable",
+    "title": "We can't reach PlayChess2Earn",
+    "body": "Several requests in a row got no answer. This may be our servers or your connection — either way, nothing below has changed.",
+    "retry": "Try again"
+  },
+  "money": {
+    "title": "Your money is untouched.",
+    "body": "Balances, escrowed stakes and pending withdrawals live on separate infrastructure and are not affected by this work."
+  },
+  "games": {
+    "title": "What happens to active games",
+    "pausedTitle": "Paused, not lost.",
+    "pausedBody": "Every live game froze at the second we went offline — position and clocks are stored on the server.",
+    "resumesTitle": "Resumes exactly where it stopped.",
+    "resumesBody": "When we're back, your game reopens with the same position and the same time on both clocks.",
+    "guaranteeTitle": "24-hour guarantee.",
+    "guaranteeBody": "If a game can't resume within 24 hours it is voided: both stakes refunded in full, no rating change. Spectator bets on voided games are refunded too."
+  },
+  "yourGame": {
+    "versus": "Your game vs {opponent}",
+    "versusUnknown": "Your game",
+    "pausedAtMove": " — paused at move {move}",
+    "clocks": "clocks frozen at {white} / {black}",
+    "stake": "in escrow",
+    "separator": " · "
+  },
+  "footer": {
+    "updates": "Live updates:",
+    "status": "status.playchess2earn.com",
+    "support": "support@playchess2earn.com"
+  }
+}
