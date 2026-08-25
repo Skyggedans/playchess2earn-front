@@ -215,6 +215,9 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.maintenance.footer;
 
+    // The mockup also points at a status host. It is not linked here because
+    // nothing in this product serves one, and the single link on the screen that
+    // exists for when nothing else works must not be the one that goes nowhere.
     return Wrap(
       alignment: .center,
       crossAxisAlignment: .center,
@@ -223,8 +226,6 @@ class _Footer extends StatelessWidget {
           '${t.updates} ',
           style: AppText.captionFaint.copyWith(fontSize: 12),
         ),
-        _FooterLink(label: t.status, uri: Uri.https(t.status)),
-        Text(' · ', style: AppText.captionFaint.copyWith(fontSize: 12)),
         _FooterLink(
           label: t.support,
           uri: Uri(scheme: 'mailto', path: t.support),

@@ -4,6 +4,8 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
+import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_budget_block.dart';
@@ -39,10 +41,15 @@ class BrandPage extends ConsumerWidget {
               ),
               child: brand.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Text(
-                  context.t.sponsor.page.notFoundTitle,
-                  style: AppText.h3,
-                ),
+                // An unknown slug already SAID "not found" — in a bare line of
+                // text, on a page that otherwise looks broken. It is the same
+                // dead link every other one is, so it gets the same screen.
+                error: (error, _) => isNotFoundError(error)
+                    ? const NotFoundPage()
+                    : Text(
+                        context.t.sponsor.page.notFoundTitle,
+                        style: AppText.h3,
+                      ),
                 data: (data) => _Body(brand: data),
               ),
             ),

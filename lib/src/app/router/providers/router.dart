@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/app/router/seo_route_observer.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
@@ -125,11 +126,21 @@ GoRouter router(Ref ref) {
         needsOnboarding: user != null && user.onboardingCompletedAt == null,
       );
     },
-    // Any URL that matches no route (e.g. an unknown multi-segment path) lands
-    // on the global not-found page. Single-segment unknowns instead match the
+    // Any URL that matches no route (e.g. an unknown multi-segment path) renders
+    // the global not-found page. Single-segment unknowns instead match the
     // `/:id` game route and 404 at data-load, which GamePage funnels here too.
-    onException: (context, state, router) =>
-        router.go(const NotFoundRoute().location),
+    //
+    // `errorBuilder`, not `onException` + `go('/404')`: the address bar keeps the
+    // URL that was actually asked for. Rewriting it took away the only copy of
+    // the typo somebody might want to correct, and it is what the three gates
+    // already refuse to do for the same reason. It also puts the 404 at the
+    // requested path rather than moving every dead link to one address, which is
+    // what a crawler expects to find.
+    //
+    // Wrapped in the shell composition so the not-found page is not the one page
+    // in the app that renders with no gates in front of it.
+    errorBuilder: (context, state) =>
+        RootShellRouteData.wrapGates(state.uri.path, const NotFoundPage()),
   );
 
   // Keep the document head (title/meta/canonical) in sync with the active

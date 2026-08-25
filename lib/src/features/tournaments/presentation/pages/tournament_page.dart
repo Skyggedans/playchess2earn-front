@@ -4,6 +4,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
+import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -80,7 +82,12 @@ class TournamentPage extends HookConsumerWidget {
           ),
           child: detail.when(
             loading: () => const _PageLoading(),
-            error: (_, _) => _PageError(message: t.errors.loadTournament),
+            // A tournament id that does not exist is not a broken page — it
+            // is the same "this square is off the board" every other dead link
+            // gets. Only a genuine failure keeps the retry-shaped message.
+            error: (error, _) => isNotFoundError(error)
+                ? const NotFoundPage()
+                : _PageError(message: t.errors.loadTournament),
             data: (tournament) => _Body(
               tournament: tournament,
               viewerId: viewer?.id,

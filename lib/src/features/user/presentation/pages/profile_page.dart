@@ -4,6 +4,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
+import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
@@ -115,12 +117,15 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
           ),
-          error: (_, _) => _ProfileStatus(
-            child: Text(
-              context.t.user.profile.status.cantLoadProfile,
-              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
-            ),
-          ),
+          // An unknown @nickname is a dead link, not a broken profile.
+          error: (error, _) => isNotFoundError(error)
+              ? const NotFoundPage()
+              : _ProfileStatus(
+                  child: Text(
+                    context.t.user.profile.status.cantLoadProfile,
+                    style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+                  ),
+                ),
         );
   }
 

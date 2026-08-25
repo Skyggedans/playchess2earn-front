@@ -23,7 +23,7 @@
     "resumesTitle": "Resumes exactly where it stopped.",
     "resumesBody": "When we're back, your game reopens with the same position and the same time on both clocks.",
     "guaranteeTitle": "24-hour guarantee.",
-    "guaranteeBody": "If a game can't resume within 24 hours it is voided: both stakes refunded in full, no rating change. Spectator bets on voided games are refunded too."
+    "guaranteeBody": "If a game can't resume within 24 hours it is voided: both stakes refunded in full, and the game is not rated."
   },
   "yourGame": {
     "versus": "Your game vs {opponent}",
@@ -34,8 +34,7 @@
     "separator": " · "
   },
   "footer": {
-    "updates": "Live updates:",
-    "status": "status.playchess2earn.com",
+    "updates": "Questions:",
     "support": "support@playchess2earn.com"
   }
 }

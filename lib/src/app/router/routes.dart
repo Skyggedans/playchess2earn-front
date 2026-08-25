@@ -166,13 +166,15 @@ class RootShellRouteData extends ShellRouteData {
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
       wrapGates(state.uri.path, navigator);
 
-  /// The three gates, in the order that decides which one wins.
+  /// The three gates and the app chrome, in the order that decides which wins.
   ///
-  /// Factored out of [builder] so the ORDER is testable. Everything below is
-  /// covered by a gate's own test, but nothing was asserting that the gates are
-  /// mounted at all — a regression that deleted a line here would have passed
-  /// the whole suite while quietly removing a wall.
-  @visibleForTesting
+  /// Factored out of [builder] for two reasons. The ORDER becomes testable —
+  /// everything below is covered by a gate's own test, but nothing was asserting
+  /// the gates are mounted at all, so a regression deleting a line here would
+  /// have passed the whole suite while quietly removing a wall. And the router's
+  /// `errorBuilder` needs exactly this composition: a page rendered outside the
+  /// shell would otherwise be the one page in the app with no walls in front
+  /// of it.
   static Widget wrapGates(String location, Widget navigator) => MaintenanceGate(
     location: location,
     child: GeoGate(
