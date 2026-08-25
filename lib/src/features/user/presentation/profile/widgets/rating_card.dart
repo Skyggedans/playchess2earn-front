@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
@@ -619,17 +620,16 @@ class _StatsPanel extends StatelessWidget {
         children: [
           Text(title, style: AppText.bodyStrong),
           const SizedBox(height: 12),
-          Row(
-            children: cells.indexed
-                .expand(
-                  (e) => [
-                    if (e.$1 > 0) const SizedBox(width: 10),
-                    Expanded(
-                      child: _StatTile(label: e.$2.$1, value: e.$2.$2),
-                    ),
-                  ],
-                )
-                .toList(),
+          // Four tiles across a phone left every label broken mid-word.
+          SteppedColumns(
+            columns: 4,
+            narrower: {Breakpoints.smallPhone: 2},
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final cell in cells)
+                _StatTile(label: cell.$1, value: cell.$2),
+            ],
           ),
         ],
       ),

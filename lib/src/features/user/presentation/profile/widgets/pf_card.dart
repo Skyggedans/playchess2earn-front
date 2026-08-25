@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// The titled surface card used throughout the Profile page (`.pf-card`): a
@@ -74,16 +75,30 @@ class _PfCardHeader extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
-      // Note that [action] is laid out with an unbounded main axis and so takes
-      // its full natural width, leaving the title whatever remains. That suits
-      // the short links and counts an action normally holds; a wordy one must
-      // bound itself (see the Referrals invites card) rather than have a cap
-      // imposed here, which would squeeze the legitimately-short ones.
-      child: Row(
-        children: [
-          Expanded(child: title),
-          ?action,
-        ],
+      // [action] is laid out with an unbounded main axis and so takes its full
+      // natural width, leaving the title whatever remains. That suits the short
+      // links and counts an action normally holds; a wordy one must bound
+      // itself (see the Referrals invites card) rather than have a cap imposed
+      // here, which would squeeze the legitimately-short ones.
+      //
+      // On a phone even a modest action leaves the title nothing — the rating
+      // card's four range chips squeezed "Rating" down to one letter per line
+      // — so there the action moves under it instead.
+      child: AdaptiveArea(
+        at: Breakpoints.smallPhone,
+        narrow: (_) => Column(
+          crossAxisAlignment: .start,
+          children: [
+            title,
+            if (action != null) ...[const SizedBox(height: 10), action!],
+          ],
+        ),
+        wide: (_) => Row(
+          children: [
+            Expanded(child: title),
+            ?action,
+          ],
+        ),
       ),
     );
   }

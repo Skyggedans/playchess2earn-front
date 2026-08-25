@@ -237,6 +237,9 @@ class _ChartPainter extends CustomPainter {
     }
   }
 
+  /// Narrowest a date label may sit before the axis drops one.
+  static const double _minLabelSpacing = 64;
+
   void _paintXLabels(
     Canvas canvas,
     Size size,
@@ -245,7 +248,10 @@ class _ChartPainter extends CustomPainter {
   ) {
     if (dates.isEmpty) return;
 
-    final every = ((n - 1) / 6).ceil().clamp(1, n);
+    // One date per _minLabelSpacing of chart, up to the seven the design
+    // draws: a phone-width chart drew all seven into an unreadable smear.
+    final maxLabels = (size.width / _minLabelSpacing).floor().clamp(2, 7);
+    final every = ((n - 1) / (maxLabels - 1)).ceil().clamp(1, n);
     final indices = List.generate(
       (n - 1) ~/ every + 1,
       (k) => (n - 1) - k * every,
