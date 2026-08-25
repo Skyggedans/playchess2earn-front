@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/responsible/domain/entities/responsible_state.dart';
@@ -154,7 +155,7 @@ class _Columns extends StatelessWidget {
 
   final List<Widget> children;
 
-  static const _breakpoint = 560.0;
+  static const _breakpoint = Breakpoints.smallPhone;
 
   @override
   Widget build(BuildContext context) {

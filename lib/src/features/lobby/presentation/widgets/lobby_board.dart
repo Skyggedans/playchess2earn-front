@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -577,7 +578,7 @@ class _YourPositionStrip extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, c) {
           // Stack the rank+boost under the info when the strip is tight.
-          if (c.maxWidth < 520) {
+          if (c.isNarrowerThan(Breakpoints.smallPhone)) {
             return Column(
               crossAxisAlignment: .start,
               children: [info, const SizedBox(height: 8), rankBoost],

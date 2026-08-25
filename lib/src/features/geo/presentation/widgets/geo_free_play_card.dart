@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -49,7 +50,7 @@ class GeoFreePlayCard extends StatelessWidget {
           builder: (context, constraints) {
             // Below the mockup's phone breakpoint the row stacks and the button
             // goes full width, rather than squeezing the copy to a sliver.
-            if (constraints.maxWidth < 420) {
+            if (constraints.isNarrowerThan(Breakpoints.tinyPhone)) {
               return Column(
                 crossAxisAlignment: .stretch,
                 mainAxisSize: .min,

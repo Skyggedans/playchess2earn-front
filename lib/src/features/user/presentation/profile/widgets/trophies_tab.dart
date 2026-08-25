@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
@@ -14,10 +15,10 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/me
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 
 /// Below this the hero's three columns stack.
-const double _heroStackBreakpoint = 820;
+const double _heroStackBreakpoint = Breakpoints.tablet;
 
 /// Below this the trophy grid drops to a single column.
-const double _gridStackBreakpoint = 760;
+const double _gridStackBreakpoint = Breakpoints.phone;
 
 /// The Trophies tab: a level dial and trophy cabinet, category filters and the
 /// tiered trophy grid. Unlike the other tabs it has no right rail — the grid

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
@@ -19,11 +20,15 @@ import 'package:playchess2earn/src/features/players/presentation/widgets/players
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_type_bar.dart';
 
 /// Below this content width the table collapses to stacked cards.
-const double _tableMinWidth = 720;
+const double _tableMinWidth = Breakpoints.phone;
 
 /// Below this content width the filter rail moves from a left column into a
 /// bottom sheet opened by a "Filters" button.
-const double _railMinWidth = 900;
+const double _railMinWidth = Breakpoints.tablet;
+
+/// The header's counts panel needs its own half before it can sit beside the
+/// title. Between the phone and tablet rungs, hence its own number.
+const double _headerSideBySideWidth = 640;
 
 /// Below this content width the selected player's detail panel moves out of a
 /// right-hand column and into a bottom sheet.
@@ -111,7 +116,7 @@ class _Hero extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth >= 640) {
+        if (constraints.maxWidth >= _headerSideBySideWidth) {
           return Row(
             children: [
               Expanded(child: text),

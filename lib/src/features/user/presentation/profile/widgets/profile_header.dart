@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -64,7 +65,7 @@ class ProfileHeader extends StatelessWidget {
               // Mockup: `.pf-id { flex: 1 }` + `.pf-actions { margin-left:
               // auto }` — the identity absorbs the free space so the actions
               // sit at the right edge; narrow layouts wrap instead.
-              if (constraints.maxWidth > 860) {
+              if (!constraints.isNarrowerThan(Breakpoints.tablet)) {
                 return Row(
                   crossAxisAlignment: .start,
                   children: [
@@ -563,9 +564,9 @@ class _StatsStrip extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth <= 460
+        final columns = constraints.isNarrowerThan(Breakpoints.tinyPhone)
             ? 2
-            : constraints.maxWidth <= 860
+            : constraints.isNarrowerThan(Breakpoints.tablet)
             ? 3
             : 5;
 

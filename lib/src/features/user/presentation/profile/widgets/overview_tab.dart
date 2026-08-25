@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/overview_rail.dart';
@@ -46,7 +47,7 @@ class OverviewTab extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isStacked = constraints.maxWidth <= 980;
+        final isStacked = constraints.isNarrowerThan(Breakpoints.laptop);
 
         if (isStacked) {
           return Column(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -40,7 +41,9 @@ class GeoBlockPage extends ConsumerWidget {
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final horizontal = constraints.maxWidth <= 1020 ? 28.0 : 56.0;
+              final horizontal = constraints.isNarrowerThan(Breakpoints.desktop)
+                  ? 28.0
+                  : 56.0;
 
               return Column(
                 children: [

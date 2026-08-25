@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -579,7 +580,7 @@ class _ActionRow extends StatelessWidget {
         builder: (context, constraints) {
           // Below the mockup's phone breakpoint the row stacks and the button
           // goes full-width, rather than squeezing the copy to a sliver.
-          if (constraints.maxWidth < 520) {
+          if (constraints.isNarrowerThan(Breakpoints.smallPhone)) {
             return Column(
               crossAxisAlignment: .stretch,
               children: [content, const SizedBox(height: 10), action],

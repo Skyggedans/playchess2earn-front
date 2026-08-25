@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
@@ -88,7 +89,7 @@ class _ReputationView extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isStacked = constraints.maxWidth <= 980;
+        final isStacked = constraints.isNarrowerThan(Breakpoints.laptop);
 
         final main = Column(
           crossAxisAlignment: .stretch,
@@ -191,7 +192,7 @@ class _ReputationCard extends StatelessWidget {
 
                 final blurb = _Explainer(band: band);
 
-                if (c.maxWidth < 460) {
+                if (c.isNarrowerThan(Breakpoints.tinyPhone)) {
                   return Column(
                     children: [dial, const SizedBox(height: 18), blurb],
                   );

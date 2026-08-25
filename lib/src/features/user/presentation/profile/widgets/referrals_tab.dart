@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -72,7 +73,7 @@ class _ReferralsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isStacked = constraints.maxWidth <= 980;
+        final isStacked = constraints.isNarrowerThan(Breakpoints.laptop);
 
         final main = Column(
           crossAxisAlignment: .stretch,
@@ -213,7 +214,7 @@ class _RefInviteHero extends HookWidget {
           // The QR sits beside the copy until the panel is too narrow to hold
           // both, then goes rather than shrinks — a 132px code that no longer
           // scans is worse than none (the mockup drops it at 620px too).
-          if (constraints.maxWidth < 560) {
+          if (constraints.isNarrowerThan(Breakpoints.smallPhone)) {
             return main;
           }
 
@@ -667,7 +668,7 @@ class _RefStepsGrid extends StatelessWidget {
         // The mockup's 720px media query is on the viewport; this measures the
         // column, which the rail has already narrowed — so the threshold is
         // what three cards actually need, not what the window has.
-        if (constraints.maxWidth < 560) {
+        if (constraints.isNarrowerThan(Breakpoints.smallPhone)) {
           return Column(
             crossAxisAlignment: .stretch,
             children: [
@@ -1115,7 +1116,7 @@ class _RefInviteRow extends StatelessWidget {
         builder: (context, constraints) {
           // Below the mockup's 600px the joined date and reward drop; the
           // nickname and its status are what the row is for.
-          final isNarrow = constraints.maxWidth < 460;
+          final isNarrow = constraints.isNarrowerThan(Breakpoints.tinyPhone);
 
           return Row(
             children: [

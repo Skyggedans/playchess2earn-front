@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_step_header.dart';
@@ -52,7 +53,7 @@ class StepStart extends StatelessWidget {
         OnbStepHeader(title: t.title, subtitle: t.subtitle),
         LayoutBuilder(
           builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 560;
+            final isWide = !constraints.isNarrowerThan(Breakpoints.smallPhone);
 
             if (isWide) {
               return IntrinsicHeight(

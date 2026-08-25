@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -16,7 +17,7 @@ import 'package:playchess2earn/src/features/game/presentation/game_deadline.dart
 
 /// Below this the card drops the rule paragraph — on a phone-sized board there
 /// is no room for it above the fold, and the countdown is the urgent part.
-const double _compactWidth = 420;
+const double _compactWidth = Breakpoints.tinyPhone;
 
 /// The board cover shown while this player's realtime connection is down.
 ///

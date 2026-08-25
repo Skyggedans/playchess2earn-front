@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
@@ -26,7 +27,7 @@ const double _pageMaxWidth = 1100;
 const double _navWidth = 230;
 
 /// Below this content width the sidebar collapses to a horizontal strip.
-const double _compactBreakpoint = 860;
+const double _compactBreakpoint = Breakpoints.tablet;
 
 /// How long the "Saved" toast stays visible after an autosave.
 const Duration _toastDuration = Duration(milliseconds: 1800);

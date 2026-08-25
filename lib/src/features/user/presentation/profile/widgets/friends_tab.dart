@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -36,7 +37,7 @@ class FriendsTab extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isStacked = constraints.maxWidth <= 980;
+        final isStacked = constraints.isNarrowerThan(Breakpoints.laptop);
 
         final main = Column(
           crossAxisAlignment: .stretch,

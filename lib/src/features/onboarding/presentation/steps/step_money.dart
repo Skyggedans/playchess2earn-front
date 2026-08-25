@@ -3,6 +3,10 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_step_header.dart';
 
+/// Two panes of money copy need more than a phone and less than a tablet —
+/// a rung of its own, between `Breakpoints.smallPhone` and `.phone`.
+const double _sideBySideWidth = 640;
+
 /// Step 2 — a plain explainer of the stake → escrow → payout flow (mockup
 /// `StepMoney`). Informational only; nothing is persisted here.
 class StepMoney extends StatelessWidget {
@@ -56,7 +60,7 @@ class _MoneyFlow extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 640;
+        final isWide = constraints.maxWidth >= _sideBySideWidth;
 
         if (!isWide) {
           return Column(
@@ -218,7 +222,7 @@ class _MoneyPoints extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 640;
+        final isWide = constraints.maxWidth >= _sideBySideWidth;
 
         if (!isWide) {
           return Column(
