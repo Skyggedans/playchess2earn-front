@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
@@ -41,11 +43,22 @@ class RecentGamesCard extends ConsumerWidget {
             onSeeAll: onSeeAll,
           ),
           loading: () => _Card.placeholder(onSeeAll, const _Loading()),
+          // An empty history and a history that would not load used to look
+          // identical here — same words' worth of grey text — so a broken
+          // request confidently told people they had never played. They are
+          // different states and now say so, and only one of them is worth
+          // offering a retry for.
           error: (_, _) => _Card.placeholder(
             onSeeAll,
-            Text(
-              context.t.user.profile.recentGames.cantLoad,
-              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+            EmptyState(
+              title: context.t.user.profile.recentGames.cantLoad,
+              subtitle: context.t.user.profile.recentGames.cantLoadSub,
+              icon: Icons.cloud_off_rounded,
+              action: GhostButton(
+                onPressed: () => ref.invalidate(profileGamesProvider(id)),
+                child: Text(context.t.user.profile.recentGames.retry),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
             ),
           ),
         );
@@ -80,14 +93,15 @@ class _Card extends StatelessWidget {
               child: Center(child: placeholderChild),
             )
           : games.isEmpty
-          ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: 28),
-              child: Center(
-                child: Text(
-                  context.t.user.profile.recentGames.empty,
-                  style: AppText.bodyBold.copyWith(color: Palette.inkDim),
-                ),
+          ? EmptyState(
+              title: context.t.user.profile.recentGames.empty,
+              subtitle: context.t.user.profile.recentGames.emptySub,
+              icon: Icons.history_rounded,
+              action: GhostButton(
+                onPressed: () => context.go('/'),
+                child: Text(context.t.user.profile.recentGames.emptyCta),
               ),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
             )
           : Column(
               children: games.indexed

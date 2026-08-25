@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
@@ -42,9 +44,14 @@ class GamesTab extends ConsumerWidget {
           ),
           loading: () => const _GamesPlaceholder(child: _Loading()),
           error: (_, _) => _GamesPlaceholder(
-            child: Text(
-              context.t.user.profile.games.cantLoad,
-              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+            child: EmptyState(
+              title: context.t.user.profile.games.cantLoad,
+              icon: Icons.cloud_off_rounded,
+              action: GhostButton(
+                onPressed: () => ref.invalidate(profileGamesProvider(id)),
+                child: Text(context.t.user.profile.recentGames.retry),
+              ),
+              padding: EdgeInsets.zero,
             ),
           ),
         );
@@ -122,6 +129,14 @@ class _GamesView extends HookWidget {
 
     void resetPage() => page.value = 1;
 
+    void clearFilters() {
+      mode.value = allModeKey;
+      stat.value = 'games';
+      query.value = '';
+      isSearchOpen.value = false;
+      resetPage();
+    }
+
     void onSort(_Sort s) {
       if (sort.value == s) {
         isAscending.value = !isAscending.value;
@@ -131,6 +146,29 @@ class _GamesView extends HookWidget {
       }
 
       resetPage();
+    }
+
+    // Nothing has ever been played, which is NOT the same as "no game matches
+    // these filters" — and it used to say exactly that, so a brand-new account
+    // was told its own empty history was the fault of filters it had never
+    // touched. There is also nothing here to filter, sort, search, page through
+    // or export, so none of that chrome is drawn: a toolbar over an empty table
+    // is furniture, not function.
+    if (games.isEmpty) {
+      return PfCard(
+        isPadded: false,
+        title: context.t.user.profile.games.history,
+        child: EmptyState(
+          title: context.t.user.profile.games.empty,
+          subtitle: context.t.user.profile.games.emptySub,
+          icon: Icons.history_rounded,
+          size: .full,
+          action: GoldButton(
+            onPressed: () => context.go('/'),
+            child: Text(context.t.user.profile.games.emptyCta),
+          ),
+        ),
+      );
     }
 
     return Column(
@@ -180,12 +218,20 @@ class _GamesView extends HookWidget {
                 onSort: onSort,
               ),
               if (slice.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 28),
-                  child: Text(
-                    context.t.user.profile.games.noMatch,
-                    textAlign: .center,
-                    style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+                // The filters hid everything. The chrome above stays, because
+                // it is what the viewer has to undo — and the way to undo it is
+                // offered here rather than left as a hunt.
+                EmptyState(
+                  title: context.t.user.profile.games.noMatch,
+                  subtitle: context.t.user.profile.games.noMatchHint,
+                  icon: Icons.filter_alt_off_outlined,
+                  action: GhostButton(
+                    onPressed: clearFilters,
+                    child: Text(context.t.user.profile.games.clearFilters),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 28,
                   ),
                 )
               else
@@ -710,10 +756,18 @@ class _SortLabel extends StatelessWidget {
       behavior: .opaque,
       child: Row(
         mainAxisAlignment: align == .right ? .end : .start,
+        mainAxisSize: .min,
         children: [
-          Text(
-            label.toUpperCase(),
-            style: AppText.label.copyWith(letterSpacing: .5, color: color),
+          // Flexible, because the narrow columns (72px) do not fit every label
+          // plus its arrow: the header was clipping the sort control by a few
+          // pixels, which is the half you have to hit to use it.
+          Flexible(
+            child: Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: AppText.label.copyWith(letterSpacing: .5, color: color),
+            ),
           ),
           const SizedBox(width: 4),
           Text(

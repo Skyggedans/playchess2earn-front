@@ -86,12 +86,21 @@
     "recentGames": {
       "title": "Recent games",
       "cantLoad": "Couldn't load games",
-      "empty": "No games yet"
+      "cantLoadSub": "Your history is safe — this is the list failing to load, not the games.",
+      "retry": "Try again",
+      "empty": "No games yet",
+      "emptySub": "Finished games land here, with the stake and the rating change for each.",
+      "emptyCta": "Find a game"
     },
     "games": {
       "history": "Game history",
       "cantLoad": "Couldn't load games. Pull to retry.",
+      "empty": "No games yet",
+      "emptySub": "Play your first game and the full history appears here — opponent, result, stake and rating change.",
+      "emptyCta": "Find a game",
       "noMatch": "No games match these filters",
+      "noMatchHint": "Widen the filters, or clear them to see the whole history.",
+      "clearFilters": "Clear filters",
       "searchHint": "Search by opponent…",
       "filterGames": "Games",
       "filterWins": "Wins",
