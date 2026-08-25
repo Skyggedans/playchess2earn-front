@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_right_rail.dart';
@@ -18,7 +19,7 @@ class AuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCompact = MediaQuery.sizeOf(context).width <= AppBreakpoints.tablet;
+    final isCompact = MediaQuery.sizeOf(context).width <= Breakpoints.desktop;
 
     return Scaffold(
       backgroundColor: Palette.navy1,

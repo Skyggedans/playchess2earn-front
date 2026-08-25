@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -61,7 +62,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width > AppBreakpoints.tablet;
+    final isWide = MediaQuery.sizeOf(context).width > Breakpoints.desktop;
     final perk = page.perk;
     final person = page.person;
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -15,10 +16,6 @@ class PlacementsBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.sponsor.placements;
-    final width = MediaQuery.sizeOf(context).width;
-    final columns = width > AppBreakpoints.tablet
-        ? 3
-        : (width > AppBreakpoints.mobile ? 2 : 1);
 
     final tiles = [
       _Placement(
@@ -50,14 +47,24 @@ class PlacementsBlock extends StatelessWidget {
         const SizedBox(height: 8),
         Text(t.subtitle, style: AppText.caption),
         const SizedBox(height: 20),
-        GridView.count(
-          crossAxisCount: columns,
-          childAspectRatio: 1.9,
-          crossAxisSpacing: 18,
-          mainAxisSpacing: 18,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: tiles,
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.isNarrowerThan(Breakpoints.phone)
+                ? 1
+                : constraints.isNarrowerThan(Breakpoints.desktop)
+                ? 2
+                : 3;
+
+            return GridView.count(
+              crossAxisCount: columns,
+              childAspectRatio: 1.9,
+              crossAxisSpacing: 18,
+              mainAxisSpacing: 18,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: tiles,
+            );
+          },
         ),
       ],
     );

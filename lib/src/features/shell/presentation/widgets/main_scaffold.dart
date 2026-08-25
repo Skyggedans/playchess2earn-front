@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
@@ -36,7 +37,7 @@ class MainScaffold extends ConsumerWidget {
     final width = MediaQuery.sizeOf(context).width;
     // At or below the tablet breakpoint the inline nav links collapse into a
     // burger that opens a drawer.
-    final isCompact = width <= AppBreakpoints.tablet;
+    final isCompact = width <= Breakpoints.desktop;
     final showLogo = width > _logoCollapseWidth;
 
     return Scaffold(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -35,7 +36,7 @@ class SponsorEventRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.sponsor.events;
     final winner = event.winnerNickname;
-    final isPhone = MediaQuery.sizeOf(context).width <= AppBreakpoints.mobile;
+    final isPhone = MediaQuery.sizeOf(context).width <= Breakpoints.phone;
 
     return InkWell(
       onTap: onTap,

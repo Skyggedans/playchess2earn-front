@@ -1,26 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
-import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_faq_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_progress_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boards_block.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pairing_banner_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/organizer_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pairing_banner_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
-import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_chat_block.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_sponsor_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_hero_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_sponsor_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_join_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eligibility_panel.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_cta.dart';
@@ -65,7 +66,7 @@ class TournamentPage extends HookConsumerWidget {
     }
 
     final width = MediaQuery.sizeOf(context).width;
-    final isPhone = width <= AppBreakpoints.mobile;
+    final isPhone = width <= Breakpoints.phone;
 
     return ColoredBox(
       color: Palette.navy1,
@@ -167,7 +168,7 @@ class _PageFrame extends HookWidget {
       );
     }
 
-    final isWide = width > AppBreakpoints.tablet;
+    final isWide = width > Breakpoints.desktop;
 
     return Row(
       crossAxisAlignment: .start,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -85,9 +86,7 @@ class BrandVisibilityMap extends StatelessWidget {
         // longest. A run is as tall as its tallest tile and no taller.
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth > AppBreakpoints.mobile
-                ? 2
-                : 1;
+            final columns = constraints.maxWidth > Breakpoints.phone ? 2 : 1;
 
             final tileWidth =
                 (constraints.maxWidth - _gap * (columns - 1)) / columns;

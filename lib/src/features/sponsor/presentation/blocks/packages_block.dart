@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -27,7 +28,7 @@ class PackagesBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.sponsor.packages;
-    final isWide = MediaQuery.sizeOf(context).width > AppBreakpoints.tablet;
+    final isWide = MediaQuery.sizeOf(context).width > Breakpoints.desktop;
 
     final tiers = [
       for (final tier in packages)

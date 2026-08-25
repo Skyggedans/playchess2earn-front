@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
@@ -40,7 +41,7 @@ class LaunchStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPhone = MediaQuery.sizeOf(context).width <= AppBreakpoints.mobile;
+    final isPhone = MediaQuery.sizeOf(context).width <= Breakpoints.phone;
 
     return Wrap(
       spacing: 10,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -30,7 +31,7 @@ class BrandHeroBlock extends StatelessWidget {
     final t = context.t.sponsor.page;
     final accent = accentOf(page.accent);
     final ink = onAccent(accent);
-    final isWide = MediaQuery.sizeOf(context).width > AppBreakpoints.tablet;
+    final isWide = MediaQuery.sizeOf(context).width > Breakpoints.desktop;
 
     final info = _HeroInfo(page: page, accent: accent);
 
