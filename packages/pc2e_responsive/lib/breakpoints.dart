@@ -16,6 +16,12 @@
 ///   `AdaptiveColumns`), so a block nested in a narrow pane behaves by its
 ///   place rather than by the window around it.
 ///
+/// The rungs are stated in viewport terms, the way the mockups' media queries
+/// are. Comparing one against a content area shifts it by the page gutter — a
+/// deliberate trade: behaving by your own room is worth more than matching the
+/// mockup's arithmetic to the pixel, and the shift is smaller than the snapping
+/// tolerance below.
+///
 /// Mockup values that fall between two rungs (640, 820, 880, 1080, 1100…) snap
 /// to the nearest one. Where snapping would visibly hurt, keep a documented
 /// local constant instead of bending the ladder.

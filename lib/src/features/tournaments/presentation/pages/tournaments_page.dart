@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -96,8 +96,9 @@ class TournamentsPage extends ConsumerWidget {
                   // Side by side on a wide window, stacked when there is no
                   // room — neither is the reason anyone opened the lobby, so
                   // both give way to the schedule above them.
-                  Adaptive(
-                    compact: (_) => const Column(
+                  AdaptiveArea(
+                    at: Breakpoints.desktop,
+                    narrow: (_) => const Column(
                       crossAxisAlignment: .stretch,
                       children: [
                         TopPlayersBlock(),
@@ -105,7 +106,7 @@ class TournamentsPage extends ConsumerWidget {
                         MyRecordBlock(),
                       ],
                     ),
-                    large: (_) => const Row(
+                    wide: (_) => const Row(
                       crossAxisAlignment: .start,
                       children: [
                         Expanded(child: TopPlayersBlock()),
@@ -142,14 +143,16 @@ class _SchedulePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     // A timeline needs horizontal room it does not have on a phone, so the
     // narrow layout always reads as a list. Losing the clash view is better
-    // than a grid nobody can read.
-    return Adaptive(
-      compact: (_) => ScheduleListBlock(
+    // than a grid nobody can read — but a tablet has the room, and the mockup
+    // keeps the calendar there rather than falling back this early.
+    return AdaptiveArea(
+      at: Breakpoints.phone,
+      narrow: (_) => ScheduleListBlock(
         items: items,
         isGroupedByDay: state.view != .day,
         onOpen: onOpen,
       ),
-      large: (_) => switch ((state.view, state.layout)) {
+      wide: (_) => switch ((state.view, state.layout)) {
         (_, TournamentScheduleLayout.list) => ScheduleListBlock(
           items: items,
           isGroupedByDay: state.view != .day,

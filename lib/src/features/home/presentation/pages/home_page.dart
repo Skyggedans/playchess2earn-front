@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/home/application/home_marketing_provider.dart';
@@ -48,11 +48,12 @@ class HomePage extends ConsumerWidget {
                     AppLayout.contentSidePadding,
                     AppLayout.contentBottomPadding,
                   ),
-                  // Stack the hero + form/lobby into one column on compact and
-                  // medium windows; lay them out side by side once we have room
-                  // (expanded and up).
-                  child: Adaptive(
-                    compact: (_) => _HomeContent(
+                  // The mockup stacks the hero + form/lobby into one column
+                  // all the way up to a laptop and only then puts the form
+                  // beside the lobby — a tablet gets the stack, by design.
+                  child: AdaptiveArea(
+                    at: Breakpoints.laptop,
+                    narrow: (_) => _HomeContent(
                       nickname: nickname,
                       isStacked: true,
                       balance: balance,
@@ -62,7 +63,7 @@ class HomePage extends ConsumerWidget {
                           .read(marketingSectionsExpandedProvider.notifier)
                           .toggle,
                     ),
-                    expanded: (_) => _HomeContent(
+                    wide: (_) => _HomeContent(
                       nickname: nickname,
                       isStacked: false,
                       balance: balance,

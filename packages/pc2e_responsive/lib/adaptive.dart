@@ -1,11 +1,10 @@
 import 'package:flutter/widgets.dart';
-import 'package:pc2e_responsive/window_size_class.dart';
 
 /// Picks between two layouts by the width of the area the widget occupies.
 ///
 /// This is the default tool for structural layout decisions: it measures its
 /// own constraints, so a block nested in a narrow pane stacks even on a wide
-/// window. Reach for [WindowSizeContext] instead only when the decision is
+/// window. Reach for `context.windowSize` instead only when the decision is
 /// genuinely about the device (shell navigation, page tiers).
 ///
 /// [at] follows the CSS `max-width` convention — an area exactly [at] wide
@@ -48,45 +47,6 @@ extension AdaptiveConstraints on BoxConstraints {
   /// Whether this area is at or below [breakpoint], i.e. gets the narrower
   /// treatment. Mirrors CSS `@media (max-width: breakpoint)`.
   bool isNarrowerThan(double breakpoint) => maxWidth <= breakpoint;
-}
-
-/// Picks a builder based on the current [WindowSizeClass].
-///
-/// Only [compact] is required; coarser builders fall back to the nearest
-/// smaller one that is provided. This keeps call sites terse — supply just the
-/// breakpoints where the layout actually changes.
-///
-/// ```dart
-/// Adaptive(
-///   compact: (context) => const _MobileLayout(),
-///   expanded: (context) => const _DesktopLayout(),
-/// );
-/// ```
-class Adaptive extends StatelessWidget {
-  const Adaptive({
-    super.key,
-    required this.compact,
-    this.medium,
-    this.expanded,
-    this.large,
-  });
-
-  final WidgetBuilder compact;
-  final WidgetBuilder? medium;
-  final WidgetBuilder? expanded;
-  final WidgetBuilder? large;
-
-  @override
-  Widget build(BuildContext context) {
-    final builder = switch (context.windowSize) {
-      WindowSizeClass.large => large ?? expanded ?? medium ?? compact,
-      WindowSizeClass.expanded => expanded ?? medium ?? compact,
-      WindowSizeClass.medium => medium ?? compact,
-      WindowSizeClass.compact => compact,
-    };
-
-    return builder(context);
-  }
 }
 
 /// Lays children out in as many columns as the *available width* allows,

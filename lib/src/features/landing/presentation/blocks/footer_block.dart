@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -37,12 +37,16 @@ class FooterBlock extends StatelessWidget {
           child: Column(
             crossAxisAlignment: .start,
             children: [
-              Adaptive(
-                compact: (_) => Column(
+              // Brand beside the link columns down to a small phone — the
+              // footer is the one band that stays wide, so stacking it early
+              // just adds scroll.
+              AdaptiveArea(
+                at: Breakpoints.smallPhone,
+                narrow: (_) => Column(
                   crossAxisAlignment: .start,
                   children: [brand, const SizedBox(height: 40), columns],
                 ),
-                large: (_) => Row(
+                wide: (_) => Row(
                   crossAxisAlignment: .start,
                   children: [
                     Expanded(flex: 3, child: brand),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -231,12 +231,13 @@ class _SolveBody extends ConsumerWidget {
       );
     }
 
-    return Adaptive(
-      compact: (_) => Column(
+    return AdaptiveArea(
+      at: Breakpoints.laptop,
+      narrow: (_) => Column(
         crossAxisAlignment: .stretch,
         children: [board, const SizedBox(height: 20), rail],
       ),
-      large: (_) => Row(
+      wide: (_) => Row(
         crossAxisAlignment: .start,
         children: [
           Expanded(child: board),

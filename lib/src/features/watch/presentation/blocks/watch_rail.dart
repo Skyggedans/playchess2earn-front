@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -33,12 +34,16 @@ class WatchRail extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final highlights = ref.watch(watchHighlightsProvider);
 
-    return Column(
-      crossAxisAlignment: .stretch,
-      mainAxisSize: .min,
+    // Stacked under the boards there is room for both cards abreast; in the
+    // 320px side rail the very same widget measures its own area and stays a
+    // single column without being told which layout it is in.
+    return SteppedColumns(
+      columns: 2,
+      narrower: {Breakpoints.phone: 1},
+      spacing: 14,
+      runSpacing: 14,
       children: [
         TopPoolsCard(highlights: highlights, accent: _accent),
-        const SizedBox(height: 14),
         TopEarnersCard(highlights: highlights, accent: _accent),
       ],
     );

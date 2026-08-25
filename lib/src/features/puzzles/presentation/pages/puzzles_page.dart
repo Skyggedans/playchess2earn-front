@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
@@ -106,12 +106,13 @@ class _HubBody extends StatelessWidget {
     // The free card is a peer of the headline on a wide window and drops below
     // it when there is no room, which keeps the primary action above the fold
     // on a phone.
-    final masthead = Adaptive(
-      compact: (_) => Column(
+    final masthead = AdaptiveArea(
+      at: Breakpoints.laptop,
+      narrow: (_) => Column(
         crossAxisAlignment: .stretch,
         children: [hero, const SizedBox(height: 22), free],
       ),
-      large: (_) => Row(
+      wide: (_) => Row(
         crossAxisAlignment: .start,
         children: [
           Expanded(child: hero),
@@ -167,8 +168,9 @@ class _HubBody extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 22),
-        Adaptive(
-          compact: (_) => Column(
+        AdaptiveArea(
+          at: Breakpoints.laptop,
+          narrow: (_) => Column(
             crossAxisAlignment: .stretch,
             children: [
               MyPuzzleStatsBlock(stats: hub.stats),
@@ -176,7 +178,7 @@ class _HubBody extends StatelessWidget {
               TopEarnersBlock(leaderboard: hub.leaderboard),
             ],
           ),
-          large: (_) => Row(
+          wide: (_) => Row(
             crossAxisAlignment: .start,
             children: [
               Expanded(child: MyPuzzleStatsBlock(stats: hub.stats)),

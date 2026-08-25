@@ -2,7 +2,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
@@ -197,12 +197,15 @@ class _WatchBody extends StatelessWidget {
 
     final rail = WatchRail(accent: _tweaks.accent.color);
 
-    return Adaptive(
-      compact: (_) => Column(
+    // The mockup keeps the rail beside the boards on a desktop window and
+    // drops it underneath below that, where it reflows into two cards abreast.
+    return AdaptiveArea(
+      at: Breakpoints.desktop,
+      narrow: (_) => Column(
         crossAxisAlignment: .stretch,
         children: [main, const SizedBox(height: 22), rail],
       ),
-      large: (_) => Row(
+      wide: (_) => Row(
         crossAxisAlignment: .start,
         children: [
           Expanded(child: main),

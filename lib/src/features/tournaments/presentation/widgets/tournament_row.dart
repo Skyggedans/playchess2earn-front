@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -44,9 +44,10 @@ class TournamentRow extends StatelessWidget {
           ),
           // On a phone the eight columns do not fit and never will, so the row
           // becomes a card: name and status first, the numbers underneath.
-          child: Adaptive(
-            compact: (_) => _CompactBody(card: _card, isOpen: _isOpen),
-            large: (_) => Row(
+          child: AdaptiveArea(
+            at: Breakpoints.phone,
+            narrow: (_) => _CompactBody(card: _card, isOpen: _isOpen),
+            wide: (_) => Row(
               children: [
                 SizedBox(
                   width: 108,
@@ -208,22 +209,33 @@ class _CompactBody extends StatelessWidget {
         const SizedBox(height: 6),
         Row(
           children: [
-            _MetaCell(
-              icon: Icons.sports_esports_rounded,
-              label: formatTimeControl(card.timeBaseMs, card.timeIncrementMs),
+            // Three meta cells and a call to action do not fit a 390px phone
+            // in one line, so the numbers wrap and the CTA keeps its corner.
+            Expanded(
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  _MetaCell(
+                    icon: Icons.sports_esports_rounded,
+                    label: formatTimeControl(
+                      card.timeBaseMs,
+                      card.timeIncrementMs,
+                    ),
+                  ),
+                  _MetaCell(
+                    icon: Icons.schedule_rounded,
+                    label: formatDuration(Duration(minutes: card.durationMins)),
+                  ),
+                  _MetaCell(
+                    icon: Icons.person_rounded,
+                    label: '${card.playerCount}',
+                    isHighlighted: card.isJoined,
+                  ),
+                ],
+              ),
             ),
             const SizedBox(width: 12),
-            _MetaCell(
-              icon: Icons.schedule_rounded,
-              label: formatDuration(Duration(minutes: card.durationMins)),
-            ),
-            const SizedBox(width: 12),
-            _MetaCell(
-              icon: Icons.person_rounded,
-              label: '\${card.playerCount}',
-              isHighlighted: card.isJoined,
-            ),
-            const Spacer(),
             Text(
               TournamentRow._ctaLabel(context, card),
               style: AppText.captionStrong.copyWith(
