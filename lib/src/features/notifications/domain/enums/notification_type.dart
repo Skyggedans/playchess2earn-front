@@ -27,5 +27,6 @@ enum NotificationType {
   responsibleBreakEnded,
   sponsorInvite,
   sponsorshipSettled,
+  directMessage,
   unknown,
 }

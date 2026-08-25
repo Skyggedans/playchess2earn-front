@@ -29,6 +29,7 @@
     "friendRemoved": "is no longer your friend",
     "friendRequested": "sent you a friend request",
     "followed": "started following you",
+    "directMessage": "sent you a message",
     "gameDeclined": "declined your challenge",
     "invited": "invited you to the game",
     "yourMove": "moved — it's your move",

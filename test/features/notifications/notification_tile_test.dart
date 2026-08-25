@@ -94,6 +94,16 @@ Future<void> _pump(
           return const Scaffold(body: Text('destination'));
         },
       ),
+      // Two segments as well: the DM link is `/messages/{conversationId}`, and
+      // a one-segment catch-all silently swallows it instead of navigating.
+      GoRoute(
+        path: '/:rest/:sub',
+        builder: (context, state) {
+          visited?.add(state.uri.path);
+
+          return const Scaffold(body: Text('destination'));
+        },
+      ),
     ],
   );
 
@@ -252,5 +262,46 @@ void main() {
 
     expect(find.text('FYI'), findsNothing);
     expect(find.byType(PriorityPill), findsNothing);
+  });
+
+  // The DM backend shipped a type the client enum never grew, so this row
+  // rendered as "New notification" with the grey fallback glyph and no sender
+  // — the whole content of a message row is who sent it and what it said.
+  testWidgets('a direct message names its sender and shows the line', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _notification(
+        type: .directMessage,
+        fromUser: _sender,
+        message: 'good game earlier',
+        link: '/messages/12',
+      ),
+    );
+
+    expect(find.text('alice'), findsOneWidget);
+    expect(find.text('sent you a message'), findsOneWidget);
+    expect(find.text('good game earlier'), findsOneWidget);
+    expect(find.text('New notification'), findsNothing);
+  });
+
+  testWidgets('a direct-message row opens the thread', (tester) async {
+    final notification = _notification(
+      type: .directMessage,
+      fromUser: _sender,
+      message: 'good game earlier',
+      link: '/messages/12',
+    );
+
+    final repository = _RecordingRepository(page: [notification]);
+    final visited = <String>[];
+
+    await _pump(tester, notification, repository: repository, visited: visited);
+
+    await tester.tap(find.byType(GlyphBadge));
+    await tester.pumpAndSettle();
+
+    expect(visited, ['/messages/12']);
   });
 }

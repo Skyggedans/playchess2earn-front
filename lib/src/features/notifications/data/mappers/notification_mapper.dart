@@ -63,6 +63,7 @@ NotificationType notificationModelTypeToNotificationType(
   .RESPONSIBLE_BREAK_ENDED => .responsibleBreakEnded,
   .SPONSOR_INVITE => .sponsorInvite,
   .SPONSORSHIP_SETTLED => .sponsorshipSettled,
+  .DIRECT_MESSAGE => .directMessage,
   .UNKNOWN => .unknown,
 };
 

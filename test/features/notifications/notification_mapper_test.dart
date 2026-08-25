@@ -87,6 +87,58 @@ void main() {
     }
   });
 
+  test('every value the backend enum can send is decoded, not swallowed', () {
+    // The sweep above walks the CLIENT enum, so a wire value the client has
+    // never heard of passes it vacuously — which is how DIRECT_MESSAGE shipped
+    // as "New notification" after the DM backend landed, and how four
+    // responsible-play and sponsor types did before it. This list is the
+    // backend's `NotificationType`, copied verbatim; adding a value there and
+    // not here is what this test is for.
+    const backendTypes = [
+      'INVITE_TO_GAME',
+      'GAME_ACCEPTED',
+      'GAME_DECLINED',
+      'FRIENDSHIP_REQUESTED',
+      'FRIENDSHIP_ACCEPTED',
+      'FRIENDSHIP_REMOVED',
+      'FRIENDSHIP_DECLINED',
+      'FOLLOWED',
+      'TRIBUNAL_VERDICT',
+      'TRIBUNAL_CASE_OPENED',
+      'TRIBUNAL_APPEAL_DECIDED',
+      'FAIRPLAY_REFUND_PAID',
+      'TOURNAMENT_GAME_READY',
+      'TOURNAMENT_PRIZE_WON',
+      'AUTO_WITHDRAWAL_FILED',
+      'AUTO_WITHDRAWAL_APPROVED',
+      'AUTO_WITHDRAWAL_PAUSED',
+      'YOUR_MOVE',
+      'TOURNAMENT_STARTING',
+      'GAME_STAKE_WON',
+      'GAME_STAKE_LOST',
+      'DEPOSIT_CREDITED',
+      'RESPONSIBLE_LIMIT_RAISED',
+      'RESPONSIBLE_BREAK_ENDED',
+      'SPONSOR_INVITE',
+      'SPONSORSHIP_SETTLED',
+      'DIRECT_MESSAGE',
+    ];
+
+    for (final wire in backendTypes) {
+      final model = StompNotificationModel.fromJson({
+        'id': 1,
+        't': wire,
+        'ca': '2026-08-18T12:00:00Z',
+      });
+
+      expect(
+        notificationModelTypeToNotificationType(model.type),
+        isNot(NotificationType.unknown),
+        reason: '$wire is missing from the client enum',
+      );
+    }
+  });
+
   test('an unrecognised notification type name decodes to the unknown case '
       'instead of throwing', () {
     // This is the one that matters: before the unknownEnumValue fallback,

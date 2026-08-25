@@ -70,6 +70,10 @@ abstract class NotificationTile extends ConsumerWidget {
         notification: notification,
         onNavigated: onNavigated,
       ),
+      .directMessage => _DirectMessageNotificationTile(
+        notification: notification,
+        onNavigated: onNavigated,
+      ),
       .autoWithdrawalFiled ||
       .autoWithdrawalApproved ||
       .autoWithdrawalPaused ||
@@ -451,6 +455,40 @@ class _FollowedNotificationTile extends NotificationTile {
     return _SenderRow(
       notification: notification,
       action: context.t.notifications.notificationTile.followed,
+    );
+  }
+}
+
+/// Who wrote, and what they wrote.
+///
+/// Not the info tile: a message without its sender is the one row where the
+/// generic shape loses the only thing worth reading. The server debounces this
+/// to one notification per unread run, so [Notification.message] is the first
+/// line of the burst, not the last.
+class _DirectMessageNotificationTile extends NotificationTile {
+  const _DirectMessageNotificationTile({
+    required super.notification,
+    super.onNavigated,
+  }) : super(hasFooter: false);
+
+  @override
+  Widget buildContent(BuildContext context, Notification notification) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      spacing: 11,
+      children: [
+        _SenderRow(
+          notification: notification,
+          action: context.t.notifications.notificationTile.directMessage,
+        ),
+        if (notification.message != null)
+          Text(
+            notification.message!,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.body.copyWith(color: Palette.inkDim),
+          ),
+      ],
     );
   }
 }

@@ -128,6 +128,13 @@ extension NotificationTypeVisuals on NotificationType {
       background: Palette.yellowFill16,
       color: Palette.yellow,
     ),
+    // Blue, with the header's own mail glyph: the badge and the bell row have
+    // to read as the same thing.
+    .directMessage => (
+      icon: Icons.mail_outline_rounded,
+      background: Palette.blueFill16,
+      color: Palette.blue,
+    ),
 
     // A type this build has never heard of still gets a badge rather than a
     // hole in the row.
