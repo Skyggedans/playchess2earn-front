@@ -164,13 +164,22 @@ class RootShellRouteData extends ShellRouteData {
 
   @override
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
-      MaintenanceGate(
-        location: state.uri.path,
-        child: GeoGate(
-          location: state.uri.path,
-          child: LockGate(location: state.uri.path, navigator: navigator),
-        ),
-      );
+      wrapGates(state.uri.path, navigator);
+
+  /// The three gates, in the order that decides which one wins.
+  ///
+  /// Factored out of [builder] so the ORDER is testable. Everything below is
+  /// covered by a gate's own test, but nothing was asserting that the gates are
+  /// mounted at all — a regression that deleted a line here would have passed
+  /// the whole suite while quietly removing a wall.
+  @visibleForTesting
+  static Widget wrapGates(String location, Widget navigator) => MaintenanceGate(
+    location: location,
+    child: GeoGate(
+      location: location,
+      child: LockGate(location: location, navigator: navigator),
+    ),
+  );
 }
 
 /// Replaces the whole app with [MaintenancePage] while the platform is down.

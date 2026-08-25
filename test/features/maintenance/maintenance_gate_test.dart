@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/maintenance/application/maintenance_provider.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/pages.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// Pins the signal, so the gate is tested without the notifier's networking.
@@ -165,5 +166,55 @@ void main() {
     );
 
     expect(find.byType(MaintenancePage), findsOneWidget);
+  });
+
+  /// Every test above builds the gate directly, which proves the gate works and
+  /// nothing about it being mounted. This asserts the composition the shell
+  /// actually uses — a regression that deleted the wall would otherwise pass the
+  /// whole suite.
+  group('the shell composition', () {
+    testWidgets('puts the maintenance wall outside the other two gates', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserProvider.overrideWith((ref) => Future.value(null)),
+            geoStatusProvider.overrideWith(
+              (ref) => Completer<GeoStatus>().future,
+            ),
+            maintenanceStatusProvider.overrideWith(
+              (ref) => Completer<MaintenanceStatus>().future,
+            ),
+          ],
+          child: TranslationProvider(
+            child: MaterialApp(
+              theme: darkTheme,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              home: RootShellRouteData.wrapGates('/', const Text('page body')),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pump();
+
+      expect(find.byType(MaintenanceGate), findsOneWidget);
+      expect(find.byType(GeoGate), findsOneWidget);
+      expect(find.byType(LockGate), findsOneWidget);
+
+      // Outermost: an outage outranks a jurisdiction wall and a lock, both of
+      // which are statements about a product that is actually there.
+      expect(
+        find
+            .ancestor(
+              of: find.byType(GeoGate),
+              matching: find.byType(MaintenanceGate),
+            )
+            .evaluate(),
+        isNotEmpty,
+      );
+    });
   });
 }

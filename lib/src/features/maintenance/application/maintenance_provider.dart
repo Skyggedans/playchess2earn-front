@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/api/maintenance_interceptor.dart';
@@ -62,6 +63,16 @@ class MaintenanceSignalNotifier extends _$MaintenanceSignalNotifier
 
   /// How often the wall asks whether it can come down.
   static const Duration _recheckInterval = Duration(seconds: 15);
+
+  /// Spread added to each re-check, picked afresh every time.
+  ///
+  /// Without it every client walled off by the same outage would come back in
+  /// lockstep, at the same second, against the one endpoint that has to survive
+  /// the outage — and again 15 seconds later. The wall would become a load
+  /// generator pointed at the thing keeping it informed.
+  static const Duration _recheckJitter = Duration(seconds: 10);
+
+  final Random _random = Random();
 
   Timer? _recheck;
   int _consecutiveFailures = 0;
@@ -148,8 +159,27 @@ class MaintenanceSignalNotifier extends _$MaintenanceSignalNotifier
     }
   }
 
-  void _startRecheck() =>
-      _recheck ??= Timer.periodic(_recheckInterval, (_) => unawaited(_retry()));
+  /// Self-rescheduling rather than periodic, so each wait gets its own spread.
+  void _startRecheck() {
+    if (_recheck != null) return;
+
+    _recheck = Timer(_nextWait(), _onRecheckDue);
+  }
+
+  void _onRecheckDue() {
+    _recheck = null;
+
+    unawaited(
+      _retry().whenComplete(() {
+        // Only keep asking while the wall is still up.
+        if (state.isDown) _startRecheck();
+      }),
+    );
+  }
+
+  Duration _nextWait() =>
+      _recheckInterval +
+      Duration(milliseconds: _random.nextInt(_recheckJitter.inMilliseconds));
 
   Future<void> _retry() async {
     try {
