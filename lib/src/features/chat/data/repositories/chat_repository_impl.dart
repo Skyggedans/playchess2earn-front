@@ -35,6 +35,13 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Future<IList<ChatMessage>> fetchOlderThan(DateTime before) async {
+    final messages = await _remoteDataSource.getHistory(_room, before: before);
+
+    return messages.map(chatMessageModelToChatMessage).toList().lock;
+  }
+
+  @override
   Stream<IList<ChatMessage>> watchMessages() {
     return _realtimeDataSource.watchMessages().map(
       (messages) => messages.map(chatMessageModelToChatMessage).toList().lock,

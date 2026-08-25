@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart'
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_report_repository.dart';
 import 'package:playchess2earn/src/features/chat/domain/repositories/chat_repository.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/fetch_chat_history_use_case.dart';
+import 'package:playchess2earn/src/features/chat/domain/usecases/fetch_older_chat_history_use_case.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/report_chat_message_use_case.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/send_chat_message_use_case.dart';
 import 'package:playchess2earn/src/features/chat/domain/usecases/watch_chat_messages_use_case.dart';
@@ -94,6 +95,14 @@ FetchChatHistoryUseCase fetchChatHistoryUseCase(Ref ref, ChatRoom room) =>
     FetchChatHistoryUseCase(repository: ref.read(chatRepositoryProvider(room)));
 
 @riverpod
+FetchOlderChatHistoryUseCase fetchOlderChatHistoryUseCase(
+  Ref ref,
+  ChatRoom room,
+) => FetchOlderChatHistoryUseCase(
+  repository: ref.read(chatRepositoryProvider(room)),
+);
+
+@riverpod
 WatchChatMessagesUseCase watchChatMessagesUseCase(Ref ref, ChatRoom room) =>
     WatchChatMessagesUseCase(
       repository: ref.read(chatRepositoryProvider(room)),
@@ -101,6 +110,46 @@ WatchChatMessagesUseCase watchChatMessagesUseCase(Ref ref, ChatRoom room) =>
 
 @riverpod
 class ChatController extends _$ChatController {
+  /// Prepend one page of older messages.
+  ///
+  /// Returns false when there was nothing left, so the caller can retire the
+  /// affordance instead of offering a button that does nothing. Deliberately
+  /// never sets [AsyncLoading]: the timeline is already on screen and blanking
+  /// it to fetch what goes above it is the wrong trade.
+  Future<bool> loadOlder() async {
+    final current = await future;
+    final oldest = current
+        .map((message) => message.createdAt)
+        .whereType<DateTime>()
+        .firstOrNull;
+
+    if (oldest == null) return false;
+
+    final older = await ref
+        .read(fetchOlderChatHistoryUseCaseProvider(room))
+        .call(before: oldest);
+
+    if (older.isEmpty) return false;
+
+    // Deduped by id like the live merge: the cursor is exclusive, but two
+    // messages sharing a millisecond would otherwise arrive twice.
+    final seenIds = current
+        .map((message) => message.id)
+        .whereType<String>()
+        .toSet();
+
+    state = AsyncData(
+      [
+        ...older.where(
+          (message) => message.id == null || !seenIds.contains(message.id),
+        ),
+        ...current,
+      ].lock,
+    );
+
+    return true;
+  }
+
   void send(String text, {String? replyToId}) {
     ref
         .read(sendChatMessageUseCaseProvider(room))

@@ -61,6 +61,12 @@ class ChatTimeline extends HookConsumerWidget {
               for (final message in messages) ?message.fromUser?.nickname,
             },
             onReply: _onReply,
+            // Only a direct thread has a cursor behind it. The public rooms
+            // are a fixed newest-N snapshot, so offering them a "load older"
+            // would be a button that can only ever return nothing.
+            onLoadOlder: _room is DirectChatRoom
+                ? ref.read(chatControllerProvider(_room).notifier).loadOlder
+                : null,
           ),
         AsyncData() || AsyncError() => _EmptyChat(room: _room),
         _ => const Center(
@@ -82,6 +88,7 @@ class _MessageList extends HookWidget {
     required this._currentNickname,
     required this._knownNicknames,
     required this._onReply,
+    this._onLoadOlder,
   });
 
   final IList<ChatMessage> _messages;
@@ -90,11 +97,22 @@ class _MessageList extends HookWidget {
   final Set<String> _knownNicknames;
   final ValueChanged<ChatMessage>? _onReply;
 
+  /// Fetches one page above the top of the list, and answers whether there was
+  /// one. Null in a room with no cursor behind it.
+  final Future<bool> Function()? _onLoadOlder;
+
   @override
   Widget build(BuildContext context) {
     final scrollController = useScrollController();
+    final isLoadingOlder = useState(false);
+    final hasOlder = useState(true);
 
-    // Keep the newest message in view as the conversation grows.
+    final hasHeader = _onLoadOlder != null && hasOlder.value;
+
+    // Keep the newest message in view as the conversation grows — keyed off
+    // the newest message rather than the count, because a prepended older page
+    // changes the count too, and jumping to the bottom is the one thing
+    // somebody who just asked for older messages did not want.
     useEffect(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (scrollController.hasClients) {
@@ -103,15 +121,35 @@ class _MessageList extends HookWidget {
       });
 
       return null;
-    }, [_messages.length]);
+    }, [_messages.lastOrNull?.id ?? _messages.length]);
+
+    Future<void> loadOlder() async {
+      isLoadingOlder.value = true;
+
+      try {
+        hasOlder.value = await _onLoadOlder!();
+      } catch (_) {
+        // Leave the affordance in place: a failed fetch is worth retrying,
+        // unlike an empty one.
+      } finally {
+        isLoadingOlder.value = false;
+      }
+    }
 
     return ListView.separated(
       controller: scrollController,
       shrinkWrap: true,
-      itemCount: _messages.length,
+      itemCount: _messages.length + (hasHeader ? 1 : 0),
       separatorBuilder: (context, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final message = _messages[index];
+        if (hasHeader && index == 0) {
+          return _LoadOlderRow(
+            isLoading: isLoadingOlder.value,
+            onPressed: loadOlder,
+          );
+        }
+
+        final message = _messages[index - (hasHeader ? 1 : 0)];
 
         if (message.type == ChatMessageType.system) {
           return _SystemRow(message: message);
@@ -125,6 +163,30 @@ class _MessageList extends HookWidget {
           onReply: _onReply,
         );
       },
+    );
+  }
+}
+
+/// The way back through a thread longer than one page.
+///
+/// Item zero of the list rather than a floating control, so it scrolls with the
+/// content and costs the rooms that never show it nothing.
+class _LoadOlderRow extends StatelessWidget {
+  const _LoadOlderRow({required this._isLoading, required this._onPressed});
+
+  final bool _isLoading;
+  final Future<void> Function() _onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: TextButton(
+        onPressed: _isLoading ? null : _onPressed,
+        child: Text(
+          context.t.chat.chatTimeline.loadOlder,
+          style: AppText.caption.copyWith(color: Palette.inkDim),
+        ),
+      ),
     );
   }
 }

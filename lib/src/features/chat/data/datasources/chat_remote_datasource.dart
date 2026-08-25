@@ -11,8 +11,19 @@ class ChatRemoteDataSource {
   final CancelToken? _cancelToken;
 
   /// The room's snapshot, or empty for a room with no REST endpoint behind it.
-  Future<IList<ChatMessageModel>> getHistory(ChatRoom room) async {
+  ///
+  /// [before] asks for the page older than that instant. Only a direct thread
+  /// has a cursor behind it; the public rooms are a fixed newest-N snapshot, so
+  /// asking them for an older page is answered here rather than by refetching
+  /// the same snapshot forever.
+  Future<IList<ChatMessageModel>> getHistory(
+    ChatRoom room, {
+    DateTime? before,
+  }) async {
     final messages = switch (room) {
+      GameChatRoom() ||
+      SpectatorChatRoom() ||
+      TournamentChatRoom() when before != null => const <ChatMessageModel>[],
       GameChatRoom(:final gameId) => await _chatApi.getGameHistory(
         gameId: gameId,
         cancelToken: _cancelToken,
@@ -28,6 +39,7 @@ class ChatRemoteDataSource {
         ),
       DirectChatRoom(:final conversationId) => await _chatApi.getDirectHistory(
         conversationId: conversationId,
+        before: before?.millisecondsSinceEpoch,
         cancelToken: _cancelToken,
       ),
     };
