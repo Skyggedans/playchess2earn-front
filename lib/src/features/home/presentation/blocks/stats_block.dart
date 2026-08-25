@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -85,7 +86,6 @@ class StatsBlock extends HookWidget {
   Widget build(BuildContext context) {
     final period = useState('Week');
     final s = _statsByPeriod[period.value]!;
-    final stacked = MediaQuery.sizeOf(context).width <= 980;
 
     final hero = _HeroCard(period: period.value, stats: s);
     final tiles = _Tiles(stats: s);
@@ -97,13 +97,13 @@ class StatsBlock extends HookWidget {
         children: [
           _Head(period: period.value, onPeriod: (p) => period.value = p),
           const SizedBox(height: 16),
-          if (stacked)
-            Column(
+          AdaptiveArea(
+            at: Breakpoints.laptop,
+            narrow: (_) => Column(
               crossAxisAlignment: .stretch,
               children: [hero, const SizedBox(height: 14), tiles],
-            )
-          else
-            Row(
+            ),
+            wide: (_) => Row(
               crossAxisAlignment: .start,
               children: [
                 Expanded(flex: 23, child: hero),
@@ -111,6 +111,7 @@ class StatsBlock extends HookWidget {
                 Expanded(flex: 20, child: tiles),
               ],
             ),
+          ),
         ],
       ),
     );
@@ -455,20 +456,12 @@ class _Tiles extends StatelessWidget {
       ),
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cols = constraints.maxWidth < 320 ? 1 : 2;
-        final spacing = 14.0;
-        final itemW = (constraints.maxWidth - spacing * (cols - 1)) / cols;
-
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: tiles
-              .map((tile) => SizedBox(width: itemW, child: tile))
-              .toList(),
-        );
-      },
+    return SteppedColumns(
+      columns: 2,
+      narrower: {Breakpoints.tinyPhone: 1},
+      spacing: 14,
+      runSpacing: 14,
+      children: tiles,
     );
   }
 

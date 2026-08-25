@@ -2,7 +2,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -99,9 +99,11 @@ class LiveBlock extends HookConsumerWidget {
           else if (shown.isEmpty)
             EmptyState.line(context.t.home.live.empty)
           else
-            AdaptiveColumns(
-              minItemWidth: 300,
-              maxColumns: 3,
+            // 3-up, 2-up, then one — the mockup's ladder, which no single
+            // minimum item width can reproduce.
+            SteppedColumns(
+              columns: 3,
+              narrower: {Breakpoints.tablet: 1, Breakpoints.wide: 2},
               spacing: 16,
               runSpacing: 16,
               children: [

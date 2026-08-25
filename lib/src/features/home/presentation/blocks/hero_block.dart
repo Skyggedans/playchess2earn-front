@@ -4,8 +4,8 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// `.hp-hero` — greeting headline + subtitle.
 ///
-/// Centered when stacked (the design centers the hero once form + lobby
-/// collapse into one column at ≤980px).
+/// Centered when stacked — the design centers the hero once form + lobby
+/// collapse into one column, at `Breakpoints.laptop`.
 class HeroBlock extends StatelessWidget {
   const HeroBlock({super.key, required this._nickname, this._stacked = false});
 

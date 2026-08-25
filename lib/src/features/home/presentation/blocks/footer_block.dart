@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -17,7 +18,6 @@ class FooterBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.t;
-    final stacked = MediaQuery.sizeOf(context).width <= 980;
 
     final cols = <_FooterCol>[
       (
@@ -81,7 +81,7 @@ class FooterBlock extends StatelessWidget {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              _Top(stacked: stacked, cols: cols),
+              _Top(cols: cols),
               const SizedBox(height: 22),
               const Divider(height: 1, color: Palette.line),
               const SizedBox(height: 22),
@@ -95,29 +95,28 @@ class FooterBlock extends StatelessWidget {
 }
 
 class _Top extends StatelessWidget {
-  const _Top({required this._stacked, required this._cols});
+  const _Top({required this._cols});
 
-  final bool _stacked;
   final List<_FooterCol> _cols;
 
   @override
   Widget build(BuildContext context) {
     final columns = _Columns(cols: _cols);
 
-    if (_stacked) {
-      return Column(
+    return AdaptiveArea(
+      at: Breakpoints.laptop,
+      narrow: (_) => Column(
         crossAxisAlignment: .start,
         children: [const _Brand(), const SizedBox(height: 28), columns],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: .start,
-      children: [
-        const Expanded(flex: 13, child: _Brand()),
-        const SizedBox(width: 40),
-        Expanded(flex: 20, child: columns),
-      ],
+      ),
+      wide: (_) => Row(
+        crossAxisAlignment: .start,
+        children: [
+          const Expanded(flex: 13, child: _Brand()),
+          const SizedBox(width: 40),
+          Expanded(flex: 20, child: columns),
+        ],
+      ),
     );
   }
 }
@@ -129,15 +128,16 @@ class _Columns extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
+    // Four link columns all the way down to a tiny phone, where they pair up —
+    // as in the mockup, which never shows three.
+    return SteppedColumns(
+      columns: 4,
+      narrower: {Breakpoints.tinyPhone: 2},
       spacing: 24,
       runSpacing: 24,
       children: [
         for (final col in _cols)
-          SizedBox(
-            width: 150,
-            child: _LinkColumn(title: col.title, links: col.links),
-          ),
+          _LinkColumn(title: col.title, links: col.links),
       ],
     );
   }
@@ -290,23 +290,19 @@ class _Bottom extends StatelessWidget {
       ],
     );
 
-    return LayoutBuilder(
-      builder: (context, c) {
-        if (c.maxWidth < 520) {
-          return Column(
-            crossAxisAlignment: .start,
-            children: [copyright, const SizedBox(height: 10), pay],
-          );
-        }
-
-        return Row(
-          children: [
-            Expanded(child: copyright),
-            const SizedBox(width: 16),
-            pay,
-          ],
-        );
-      },
+    return AdaptiveArea(
+      at: Breakpoints.smallPhone,
+      narrow: (_) => Column(
+        crossAxisAlignment: .start,
+        children: [copyright, const SizedBox(height: 10), pay],
+      ),
+      wide: (_) => Row(
+        children: [
+          Expanded(child: copyright),
+          const SizedBox(width: 16),
+          pay,
+        ],
+      ),
     );
   }
 }

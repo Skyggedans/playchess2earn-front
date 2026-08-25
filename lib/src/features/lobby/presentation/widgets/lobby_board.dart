@@ -53,9 +53,6 @@ String _filterLabel(BuildContext context, _Filter? f) => switch (f) {
   _SpeedFilter(:final speed) => speed.label(context),
 };
 
-/// Min pane width that fits the dense table; below this we reflow to cards.
-const double _tableMinWidth = 720;
-
 GameSpeedClass _speed(String tc) {
   if (tc == '∞') {
     return .classical;
@@ -220,17 +217,20 @@ class LobbyBoard extends HookConsumerWidget {
                         )
                       : null;
 
-                  return c.maxWidth >= _tableMinWidth
-                      ? LobbyTable(
+                  final density = LobbyDensity.forWidth(c.maxWidth);
+
+                  return density == .cards
+                      ? _LobbyCardList(
                           rows: rows,
                           onJoin: join,
                           onClearFilter: clearFilter,
                           boostPanel: boost,
                         )
-                      : _LobbyCardList(
+                      : LobbyTable(
                           rows: rows,
                           onJoin: join,
                           onClearFilter: clearFilter,
+                          density: density,
                           boostPanel: boost,
                         );
                 },

@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/home/presentation/pages/home_page.dart';
+import 'package:playchess2earn/src/features/lobby/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 Future<void> _pumpAt(WidgetTester tester, Size size) async {
@@ -39,6 +41,30 @@ void main() {
   testWidgets('renders at phone width', (tester) async {
     await _pumpAt(tester, const Size(390, 800));
 
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tablet keeps the form above the lobby', (tester) async {
+    // The mockup stacks form + lobby all the way up to a laptop: an iPad in
+    // portrait gets the single column, not a squeezed side-by-side.
+    await _pumpAt(tester, const Size(834, 1100));
+
+    final form = tester.getTopLeft(find.byType(CreateGameForm));
+    final lobby = tester.getTopLeft(find.byType(LobbyBoard));
+
+    expect(form.dx, lobby.dx);
+    expect(lobby.dy, greaterThan(form.dy));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a desktop puts the form beside the lobby', (tester) async {
+    await _pumpAt(tester, const Size(1440, 1100));
+
+    final form = tester.getTopLeft(find.byType(CreateGameForm));
+    final lobby = tester.getTopLeft(find.byType(LobbyBoard));
+
+    expect(form.dy, lobby.dy);
+    expect(lobby.dx, greaterThan(form.dx));
     expect(tester.takeException(), isNull);
   });
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -6,14 +7,13 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 typedef _Point = ({IconData icon, String title, String desc, bool hi});
 
 /// `.mission` — full-width mission band with eyebrow, headline, lede and three
-/// points. Points are 3-up on wide screens and stack on narrow ones (≤980px).
+/// points. Points are 3-up on wide screens and stack at `Breakpoints.laptop`.
 class MissionBlock extends StatelessWidget {
   const MissionBlock({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.t;
-    final stacked = MediaQuery.sizeOf(context).width <= 980;
 
     final points = <_Point>[
       (
@@ -36,11 +36,38 @@ class MissionBlock extends StatelessWidget {
       ),
     ];
 
+    // The band is full-bleed, so its own area is the width to read — and it
+    // stays right if the band is ever nested in something narrower.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isStacked = constraints.isNarrowerThan(Breakpoints.laptop);
+
+        return _Band(isStacked: isStacked, points: points, l10n: l10n);
+      },
+    );
+  }
+}
+
+class _Band extends StatelessWidget {
+  const _Band({
+    required this._isStacked,
+    required this._points,
+    required this._l10n,
+  });
+
+  final bool _isStacked;
+  final List<_Point> _points;
+  final Translations _l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = _l10n;
+
     return Container(
       margin: const EdgeInsets.only(top: 40),
       padding: EdgeInsets.symmetric(
-        horizontal: stacked ? 22 : 26,
-        vertical: stacked ? 52 : 64,
+        horizontal: _isStacked ? 22 : 26,
+        vertical: _isStacked ? 52 : 64,
       ),
       decoration: const BoxDecoration(
         gradient: RadialGradient(
@@ -79,7 +106,7 @@ class MissionBlock extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 34),
-              _Points(stacked: stacked, points: points),
+              _Points(isStacked: _isStacked, points: _points),
             ],
           ),
         ),
@@ -129,9 +156,9 @@ class _Eyebrow extends StatelessWidget {
 }
 
 class _Points extends StatelessWidget {
-  const _Points({required this._stacked, required this._points});
+  const _Points({required this._isStacked, required this._points});
 
-  final bool _stacked;
+  final bool _isStacked;
   final List<_Point> _points;
 
   @override
@@ -147,7 +174,7 @@ class _Points extends StatelessWidget {
         )
         .toList();
 
-    if (_stacked) {
+    if (_isStacked) {
       return Column(
         children: items.indexed
             .expand((e) => [if (e.$1 > 0) const SizedBox(height: 14), e.$2])

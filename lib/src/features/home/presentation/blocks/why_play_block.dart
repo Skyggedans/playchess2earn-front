@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pc2e_responsive/adaptive.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -54,8 +54,9 @@ class WhyPlayBlock extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          AdaptiveColumns(
-            minItemWidth: 220,
+          SteppedColumns(
+            columns: 4,
+            narrower: {Breakpoints.phone: 1, Breakpoints.laptop: 2},
             spacing: 14,
             runSpacing: 14,
             children: [

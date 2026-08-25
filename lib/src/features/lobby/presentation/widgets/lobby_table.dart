@@ -8,6 +8,43 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_emp
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
+/// How much of the dense table a given width can carry.
+///
+/// The table does not have to be all-or-nothing. The mockup drops the
+/// fair-play and video columns before it gives up on rows, and that middle
+/// step is what keeps a readable table in the narrow lobby column of the
+/// two-column home instead of falling straight to cards.
+///
+/// Thresholds are on the board's own area, so the same lobby reads correctly
+/// whether it is full width or sharing the row with the create-game form. The
+/// mockup reflows to cards at an 860px *window*; measuring our own room puts
+/// the same reflow at a narrower number, and buys a table where a
+/// window-driven rule would have shown cards in a 600px column.
+enum LobbyDensity {
+  /// Every column.
+  full,
+
+  /// Reputation and video give way; player, mode, wait, stake and the action
+  /// stay.
+  tight,
+
+  /// One card per game — a table has run out of room.
+  cards;
+
+  static const double _tightBelow = 720;
+  static const double _cardsBelow = 560;
+
+  static LobbyDensity forWidth(double width) {
+    if (width < _cardsBelow) return .cards;
+
+    if (width < _tightBelow) return .tight;
+
+    return .full;
+  }
+
+  bool get hasOptionalColumns => this == .full;
+}
+
 /// The dense, wide-layout lobby table: a header row followed by one row per
 /// game. [boostPanel], when given, is inserted just under the viewer's own row;
 /// [onClearFilter] shapes the empty state (see [LobbyEmptyState]).
@@ -17,12 +54,14 @@ class LobbyTable extends StatelessWidget {
     required this._rows,
     required this._onJoin,
     required this._onClearFilter,
+    this._density = LobbyDensity.full,
     this._boostPanel,
   });
 
   final List<LobbyRow> _rows;
   final ValueChanged<String> _onJoin;
   final VoidCallback? _onClearFilter;
+  final LobbyDensity _density;
   final Widget? _boostPanel;
 
   @override
@@ -30,13 +69,13 @@ class LobbyTable extends StatelessWidget {
     return Column(
       mainAxisSize: .min,
       children: [
-        const _TableHeader(),
+        _TableHeader(density: _density),
         if (_rows.isEmpty)
           LobbyEmptyState(onClearFilter: _onClearFilter)
         else
           ..._rows.expand(
             (game) => [
-              _TableRow(game: game, onJoin: _onJoin),
+              _TableRow(game: game, onJoin: _onJoin, density: _density),
               if (game.mine && _boostPanel != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -50,7 +89,9 @@ class LobbyTable extends StatelessWidget {
 }
 
 class _TableHeader extends StatelessWidget {
-  const _TableHeader();
+  const _TableHeader({required this._density});
+
+  final LobbyDensity _density;
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +106,13 @@ class _TableHeader extends StatelessWidget {
         children: [
           const SizedBox(width: 28),
           _HeaderCell(label: l10n.lobby.board.colPlayer, flex: 30),
-          _HeaderCell(label: l10n.lobby.board.colReputation, flex: 16),
+          if (_density.hasOptionalColumns)
+            _HeaderCell(label: l10n.lobby.board.colReputation, flex: 16),
           _HeaderCell(label: l10n.lobby.board.colMode, flex: 22),
           _HeaderCell(label: l10n.lobby.board.colAwaiting, flex: 16),
           _HeaderCell(label: l10n.lobby.board.colStake, flex: 12),
-          _HeaderCell(label: l10n.lobby.board.colVideo, flex: 12),
+          if (_density.hasOptionalColumns)
+            _HeaderCell(label: l10n.lobby.board.colVideo, flex: 12),
           _HeaderCell(
             label: l10n.lobby.board.colAction,
             flex: 18,
@@ -109,10 +152,15 @@ class _HeaderCell extends StatelessWidget {
 }
 
 class _TableRow extends StatelessWidget {
-  const _TableRow({required this._game, required this._onJoin});
+  const _TableRow({
+    required this._game,
+    required this._onJoin,
+    required this._density,
+  });
 
   final LobbyRow _game;
   final ValueChanged<String> _onJoin;
+  final LobbyDensity _density;
 
   @override
   Widget build(BuildContext context) {
@@ -145,14 +193,15 @@ class _TableRow extends StatelessWidget {
             ),
           ),
           Expanded(flex: 30, child: _PlayerCell(game: _game)),
-          Expanded(
-            flex: 16,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: ReputationPill(reputation: _game.reputation),
+          if (_density.hasOptionalColumns)
+            Expanded(
+              flex: 16,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ReputationPill(reputation: _game.reputation),
+              ),
             ),
-          ),
           Expanded(
             flex: 22,
             child: ModeCell(mode: _game.mode, tc: _game.tc),
@@ -173,13 +222,14 @@ class _TableRow extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ),
-          Expanded(
-            flex: 12,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: VideoCell(rec: _game.rec),
+          if (_density.hasOptionalColumns)
+            Expanded(
+              flex: 12,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: VideoCell(rec: _game.rec),
+              ),
             ),
-          ),
           Expanded(
             flex: 18,
             child: Align(
