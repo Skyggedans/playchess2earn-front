@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -46,29 +47,48 @@ class ModeAndSideSection extends HookWidget {
       _onGameUpdated(_game.copyWith(variant: value));
     }
 
+    final type = Column(
+      crossAxisAlignment: .start,
+      children: [
+        FieldLabel(context.t.home.cg.gameType),
+        _ModeSelect(variant: variant, open: open, onSelect: selectMode),
+      ],
+    );
+
+    final side = Column(
+      crossAxisAlignment: .start,
+      children: [
+        FieldLabel(context.t.home.cg.side),
+        _SidePicker(
+          side: _game.side,
+          onChanged: (s) => _onGameUpdated(_game.copyWith(side: s)),
+        ),
+      ],
+    );
+
+    // On a small phone the side picker drops under the type selector, as in
+    // the mockup. Side by side, the type name had barely a character's width
+    // and wrapped one letter per line.
+    //
+    // The window, not the area, decides this one: the form is ~330px wide
+    // both as a phone's full-width card and as the desktop's side rail, so
+    // its own room cannot tell the two apart — only the device can.
+    final isTinyPhone =
+        MediaQuery.sizeOf(context).width <= Breakpoints.tinyPhone;
+
+    if (isTinyPhone) {
+      return Column(
+        crossAxisAlignment: .stretch,
+        children: [type, const SizedBox(height: 12), side],
+      );
+    }
+
     return Row(
       crossAxisAlignment: .start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              FieldLabel(context.t.home.cg.gameType),
-              _ModeSelect(variant: variant, open: open, onSelect: selectMode),
-            ],
-          ),
-        ),
+        Expanded(child: type),
         const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: .start,
-          children: [
-            FieldLabel(context.t.home.cg.side),
-            _SidePicker(
-              side: _game.side,
-              onChanged: (s) => _onGameUpdated(_game.copyWith(side: s)),
-            ),
-          ],
-        ),
+        side,
       ],
     );
   }

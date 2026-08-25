@@ -2,6 +2,7 @@ import 'package:flexible_dropdown/flexible_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -54,13 +55,22 @@ class _AccountButton extends HookWidget {
           color: isHovered.value ? Palette.navy3 : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
+        // Avatar only below the tablet rung, as in the mockup: the name and
+        // caret were crowding the app bar on a phone hard enough to squeeze
+        // the brand mark out of the title slot entirely.
         child: Row(
           mainAxisSize: .min,
           spacing: 8,
           children: [
             TileAvatar(name: _nickname, size: 32),
-            Text(_nickname, style: AppText.bodyBold),
-            const Icon(Icons.arrow_drop_down, size: 16, color: Palette.inkDim),
+            if (MediaQuery.sizeOf(context).width > Breakpoints.tablet) ...[
+              Text(_nickname, style: AppText.bodyBold),
+              const Icon(
+                Icons.arrow_drop_down,
+                size: 16,
+                color: Palette.inkDim,
+              ),
+            ],
           ],
         ),
       ),
