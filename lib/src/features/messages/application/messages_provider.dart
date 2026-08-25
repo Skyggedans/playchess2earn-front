@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/features/messages/data/api/messages_api.dart';
 import 'package:playchess2earn/src/features/messages/data/repositories/messages_repository_impl.dart';
@@ -44,6 +45,25 @@ GetUnreadMessagesCountUseCase getUnreadMessagesCountUseCase(Ref ref) =>
 @riverpod
 Future<List<ConversationSummary>> conversations(Ref ref) =>
     ref.read(getConversationsUseCaseProvider).call();
+
+/// The inbox row for one thread — where the thread screen learns who it is
+/// with.
+///
+/// Derived from the inbox rather than fetched: the server has no
+/// `GET /messages/conversations/{id}`, and the POST that returns a
+/// [Conversation] is keyed on the other player's id, which a thread opened
+/// from the bell does not have. Null is a real answer, not a failure: a deep
+/// link into a thread past the server's hundred-row inbox window finds nothing
+/// here, and the screen says so with a placeholder rather than an error.
+@riverpod
+Future<ConversationSummary?> conversationSummary(
+  Ref ref,
+  int conversationId,
+) async {
+  final conversations = await ref.watch(conversationsProvider.future);
+
+  return conversations.firstWhereOrNull((row) => row.id == conversationId);
+}
 
 /// The header badge.
 ///
