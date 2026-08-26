@@ -280,12 +280,14 @@ class _ReviewPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.shield_outlined,
-                size: 18,
-                color: Palette.yellow,
+              GlyphBadge(
+                icon: Icons.shield_outlined,
+                boxSize: 34,
+                iconSize: 18,
+                background: Palette.yellowFill16,
+                radius: const BorderRadius.all(Radius.circular(9)),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: .start,
@@ -450,17 +452,39 @@ class _VerifiedLiveCard extends HookWidget {
         mainAxisSize: .min,
         children: [
           Row(
+            crossAxisAlignment: .start,
             children: [
-              const Icon(
-                Icons.videocam_outlined,
-                size: 18,
-                color: Palette.yellow,
+              GlyphBadge(
+                icon: Icons.videocam_outlined,
+                boxSize: 42,
+                iconSize: 20,
+                background: Palette.yellowFill16,
+                radius: const BorderRadius.all(Radius.circular(11)),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  mainAxisSize: .min,
+                  children: [
+                    Wrap(
+                      spacing: 9,
+                      runSpacing: 6,
+                      crossAxisAlignment: .center,
+                      children: [
+                        Text(
+                          t.title,
+                          style: AppText.bodyStrong.copyWith(fontSize: 17),
+                        ),
+                        Pill(child: Text(t.headline)),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(t.subtitle, style: AppText.captionFaint),
+                  ],
+                ),
               ),
               const SizedBox(width: 10),
-              Text(t.title, style: AppText.bodyStrong),
-              const SizedBox(width: 8),
-              Pill(child: Text(t.headline)),
-              const Spacer(),
               MiniSwitch(value: isOn.value, onChanged: (v) => isOn.value = v),
             ],
           ),

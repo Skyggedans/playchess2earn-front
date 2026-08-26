@@ -97,6 +97,7 @@
     "live": {
       "title": "Verified Live mode",
       "headline": "Headline",
+      "subtitle": "Switch it on for a game and both sides open up.",
       "leadOn": "While the game is on, both players must share their screen recording, webcam and microphone — nothing is hidden from review.",
       "leadOff": "Off by default. Turn it on and both players will be required to share screen, webcam and microphone for the whole game.",
       "screen": "Screen recording",

@@ -52,16 +52,44 @@ class AntiCheatBlock extends StatelessWidget {
           AdaptiveColumns(minItemWidth: 280, maxColumns: 3, children: cards),
           const SizedBox(height: 34),
           Center(
-            child: GestureDetector(
-              onTap: _onSeeFairPlay,
-              behavior: .opaque,
-              child: Text(
-                '${t.more} →',
-                style: AppText.captionStrong.copyWith(color: Palette.yellow),
-              ),
-            ),
+            child: _MoreButton(label: t.more, onTap: _onSeeFairPlay),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The jump down to the full fair-play breakdown. A bordered gold CTA, as the
+/// mockup draws it — a bare text link under three cards reads as a footnote.
+class _MoreButton extends StatelessWidget {
+  const _MoreButton({required this._label, required this._onTap});
+
+  final String _label;
+  final VoidCallback _onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: _onTap,
+        behavior: .opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+          decoration: BoxDecoration(
+            color: Palette.yellowFill08,
+            borderRadius: AppRadii.brMd,
+            border: Border.all(color: Palette.lineStrong),
+          ),
+          child: Text(
+            '$_label  →',
+            style: AppText.bodyStrong.copyWith(
+              fontSize: 15,
+              color: Palette.yellow,
+            ),
+          ),
+        ),
       ),
     );
   }
