@@ -98,6 +98,17 @@ Future<void> _pumpFrame(WidgetTester tester, double width) => pumpAtWidth(
   ),
 );
 
+const _statLabels = ['Solved', 'Win rate', 'Best streak', 'Net earned'];
+
+Finder _tile(String label) =>
+    find.ancestor(of: find.text(label), matching: find.byType(Container)).first;
+
+Iterable<double> _tileTops(WidgetTester tester) =>
+    _statLabels.map((label) => tester.getTopLeft(_tile(label)).dy);
+
+double _tileWidth(WidgetTester tester, String label) =>
+    tester.getSize(_tile(label)).width;
+
 double? _headlineSize(WidgetTester tester) =>
     tester.widget<Text>(find.textContaining('Solve sharp')).style?.fontSize;
 
@@ -147,6 +158,15 @@ void main() {
       expect(earners.top, stats.top);
       expect(stats.width / earners.width, closeTo(1.1, .01));
       expect(stats.width + 18 + earners.width, closeTo(_desktopContent, .5));
+    });
+
+    testWidgets('the week reads as four tiles across', (tester) async {
+      await _pumpFrame(tester, 1440);
+
+      expect(_tileTops(tester).toSet(), hasLength(1));
+      // The panel is 694.57 wide less its 20px inset and the 1px border CSS
+      // counts too, so four tiles at a 12 gap come to 154.14 each.
+      expect(_tileWidth(tester, 'Solved'), closeTo(154.14, .1));
     });
 
     testWidgets('the live seats come last, after the week and the leaders', (
@@ -207,6 +227,19 @@ void main() {
 
       expect(earners.left, stats.left);
       expect(earners.top, greaterThan(stats.top));
+    });
+
+    testWidgets('the week folds to two tiles by two', (tester) async {
+      await _pumpFrame(tester, 390);
+
+      final tops = _tileTops(tester).toList();
+
+      expect(tops.toSet(), hasLength(2));
+      expect(tops[1], tops[0]);
+      expect(tops[2], greaterThan(tops[0]));
+      expect(tops[3], tops[2]);
+      // 358 less the 16px inset and the border, two tiles at a 10 gap.
+      expect(_tileWidth(tester, 'Solved'), closeTo(157, .1));
     });
 
     testWidgets('the live seats are still the last thing on the page', (
