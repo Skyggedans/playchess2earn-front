@@ -26,6 +26,7 @@ class PuzzleHeroBlock extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isStacked = constraints.isNarrowerThan(Breakpoints.phone);
+        final numberSize = isStacked ? 26.0 : 30.0;
 
         return Column(
           crossAxisAlignment: .start,
@@ -33,6 +34,7 @@ class PuzzleHeroBlock extends StatelessWidget {
             Text(
               t.eyebrow.toUpperCase(),
               style: AppText.captionStrong.copyWith(
+                fontSize: 12,
                 color: Palette.yellowDeep,
                 letterSpacing: 1.4,
               ),
@@ -48,17 +50,25 @@ class PuzzleHeroBlock extends StatelessWidget {
                   ),
                 ],
               ),
-              style: AppText.display.copyWith(fontSize: isStacked ? 34 : 52),
-            ),
-            const SizedBox(height: 16),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 620),
-              child: Text(
-                t.subtitle,
-                style: AppText.bodyDim.copyWith(fontSize: 16, height: 1.5),
+              style: AppText.display.copyWith(
+                fontSize: isStacked ? 36 : 54,
+                height: isStacked ? 1.05 : 1.02,
               ),
             ),
-            const SizedBox(height: 22),
+            SizedBox(height: isStacked ? 12 : 16),
+            // `max-width: 30em` — an em of the subtitle's own size, so the
+            // measure narrows with the type rather than staying a flat 620.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: isStacked ? 450 : 510),
+              child: Text(
+                t.subtitle,
+                style: AppText.bodyDim.copyWith(
+                  fontSize: isStacked ? 15 : 17,
+                  height: 1.5,
+                ),
+              ),
+            ),
+            SizedBox(height: isStacked ? 18 : 22),
             Wrap(
               spacing: isStacked ? 16 : 20,
               runSpacing: 14,
@@ -69,7 +79,7 @@ class PuzzleHeroBlock extends StatelessWidget {
                   value: Text(
                     '$_rating',
                     style: AppText.display.copyWith(
-                      fontSize: 30,
+                      fontSize: numberSize,
                       color: Palette.yellow,
                     ),
                   ),
@@ -79,7 +89,7 @@ class PuzzleHeroBlock extends StatelessWidget {
                   label: t.streakLabel,
                   value: Text(
                     '$_dayStreak🔥',
-                    style: AppText.display.copyWith(fontSize: 30),
+                    style: AppText.display.copyWith(fontSize: numberSize),
                   ),
                 ),
                 const _HeroDivider(),
@@ -91,7 +101,7 @@ class PuzzleHeroBlock extends StatelessWidget {
                       Text(
                         '+',
                         style: AppText.display.copyWith(
-                          fontSize: 30,
+                          fontSize: numberSize,
                           color: Palette.green,
                         ),
                       ),
@@ -100,7 +110,7 @@ class PuzzleHeroBlock extends StatelessWidget {
                         size: 22,
                         color: Palette.green,
                         style: AppText.display.copyWith(
-                          fontSize: 30,
+                          fontSize: numberSize,
                           color: Palette.green,
                         ),
                       ),
@@ -130,7 +140,7 @@ class _HeroStat extends StatelessWidget {
       children: [
         value,
         const SizedBox(height: 2),
-        Text(label, style: AppText.caption),
+        Text(label, style: AppText.caption.copyWith(fontSize: 12)),
       ],
     );
   }

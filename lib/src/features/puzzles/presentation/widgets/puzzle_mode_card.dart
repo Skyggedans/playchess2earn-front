@@ -64,7 +64,7 @@ class PuzzleModeCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            Text(copy.name, style: AppText.h3),
+            Text(copy.name, style: HubFrame.modeName(context)),
             const SizedBox(height: 4),
             Text(copy.tagline, style: AppText.caption.copyWith(color: accent)),
             const SizedBox(height: 10),

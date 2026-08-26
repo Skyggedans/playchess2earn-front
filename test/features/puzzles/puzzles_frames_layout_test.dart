@@ -98,6 +98,9 @@ Future<void> _pumpFrame(WidgetTester tester, double width) => pumpAtWidth(
   ),
 );
 
+double? _headlineSize(WidgetTester tester) =>
+    tester.widget<Text>(find.textContaining('Solve sharp')).style?.fontSize;
+
 Iterable<double> _tops(WidgetTester tester, Finder finder) =>
     finder.evaluate().map((e) => tester.getTopLeft(find.byWidget(e.widget)).dy);
 
@@ -111,6 +114,14 @@ void main() {
       expect(cards, findsNWidgets(4));
       expect(_tops(tester, cards).toSet(), hasLength(1));
       expect(tester.getSize(cards.first).width, closeTo(324, .5));
+    });
+
+    testWidgets('the headline is the frame\'s 54, not the phone\'s 36', (
+      tester,
+    ) async {
+      await _pumpFrame(tester, 1440);
+
+      expect(_headlineSize(tester), 54);
     });
 
     testWidgets('the masthead splits 1.6fr to 1fr, as the mockup does', (
@@ -167,6 +178,12 @@ void main() {
       expect(cards, findsNWidgets(4));
       expect(_tops(tester, cards).toSet(), hasLength(4));
       expect(tester.getSize(cards.first).width, closeTo(_mobileContent, .5));
+    });
+
+    testWidgets('the headline drops to the frame\'s 36', (tester) async {
+      await _pumpFrame(tester, 390);
+
+      expect(_headlineSize(tester), 36);
     });
 
     testWidgets('the masthead stacks, the free card under the headline', (

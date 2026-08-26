@@ -65,7 +65,7 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppText.display.copyWith(fontSize: 24, color: accent);
+    final style = AppText.display.copyWith(fontSize: 26, color: accent);
 
     return Column(
       crossAxisAlignment: .start,

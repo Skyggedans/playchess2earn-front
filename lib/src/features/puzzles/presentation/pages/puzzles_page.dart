@@ -134,7 +134,7 @@ class _HubBody extends StatelessWidget {
             Expanded(
               child: Text(
                 t.sectionTitle,
-                style: AppText.h2,
+                style: HubFrame.sectionTitle(context),
                 maxLines: 1,
                 overflow: .ellipsis,
               ),

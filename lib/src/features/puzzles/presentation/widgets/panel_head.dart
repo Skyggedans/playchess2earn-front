@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
 
 /// The head of a hub panel: what it is, and the quiet line the mockup pins to
 /// the right of it.
@@ -22,7 +23,7 @@ class PanelHead extends StatelessWidget {
         Expanded(
           child: Text(
             _title,
-            style: AppText.h3,
+            style: HubFrame.panelTitle(context),
             maxLines: 1,
             overflow: .ellipsis,
           ),
