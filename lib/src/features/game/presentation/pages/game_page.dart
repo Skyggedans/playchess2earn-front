@@ -109,6 +109,12 @@ class GamePage extends ConsumerWidget {
     // history is hidden so only the chat remains.
     final isWaiting = status == GameStatus.waitingForOpponent;
 
+    // ...but the waiting room is for the player whose table it is. A visitor
+    // gets the spectators panel as usual, rather than the dead slot they used
+    // to get: the page picked the waiting room, and the waiting room renders
+    // nothing for anyone but a player.
+    final isWaitingRoom = isWaiting && !feed.requireValue.isSpectator;
+
     // Once the game ends the side rail switches to the post-game analysis
     // (result, advantage graph, analysed moves, accuracy).
     final isFinished = _isFinished(status);
@@ -128,6 +134,7 @@ class GamePage extends ConsumerWidget {
       body = _MobileLayout(
         gameId: _gameId,
         isWaiting: isWaiting,
+        isWaitingRoom: isWaitingRoom,
         isFinished: isFinished,
       );
     } else {
@@ -142,6 +149,7 @@ class GamePage extends ConsumerWidget {
               _DesktopLayout(
                 gameId: _gameId,
                 isWaiting: isWaiting,
+                isWaitingRoom: isWaitingRoom,
                 isFinished: isFinished,
               ),
             )
@@ -151,6 +159,7 @@ class GamePage extends ConsumerWidget {
               _TabletLayout(
                 gameId: _gameId,
                 isWaiting: isWaiting,
+                isWaitingRoom: isWaitingRoom,
                 isFinished: isFinished,
               ),
             );
@@ -271,11 +280,13 @@ class _DesktopLayout extends StatelessWidget {
   const _DesktopLayout({
     required this.gameId,
     required this.isWaiting,
+    required this.isWaitingRoom,
     required this.isFinished,
   });
 
   final String gameId;
   final bool isWaiting;
+  final bool isWaitingRoom;
   final bool isFinished;
 
   @override
@@ -295,7 +306,7 @@ class _DesktopLayout extends StatelessWidget {
                 spacing: AppSpacing.gap,
                 children: [
                   VideoBlock(gameId: gameId),
-                  if (isWaiting)
+                  if (isWaitingRoom)
                     WaitingRoomBlock(gameId: gameId)
                   else
                     SpectatorsBlock(gameId: gameId),
@@ -328,11 +339,13 @@ class _TabletLayout extends StatelessWidget {
   const _TabletLayout({
     required this.gameId,
     required this.isWaiting,
+    required this.isWaitingRoom,
     required this.isFinished,
   });
 
   final String gameId;
   final bool isWaiting;
+  final bool isWaitingRoom;
   final bool isFinished;
 
   @override
@@ -368,7 +381,7 @@ class _TabletLayout extends StatelessWidget {
                   if (isFinished) AnalysisBlock(gameId: gameId),
                   ChatBlock(gameId: gameId),
                   if (!isWaiting && !isFinished) HistoryBlock(gameId: gameId),
-                  if (isWaiting)
+                  if (isWaitingRoom)
                     WaitingRoomBlock(gameId: gameId)
                   else if (!isFinished)
                     SpectatorsBlock(gameId: gameId),
@@ -391,11 +404,13 @@ class _MobileLayout extends HookWidget {
   const _MobileLayout({
     required this.gameId,
     required this.isWaiting,
+    required this.isWaitingRoom,
     required this.isFinished,
   });
 
   final String gameId;
   final bool isWaiting;
+  final bool isWaitingRoom;
   final bool isFinished;
 
   @override
@@ -414,7 +429,7 @@ class _MobileLayout extends HookWidget {
           if (!isWaiting && !isFinished) MoveBarBlock(gameId: gameId),
           if (isFinished)
             AnalysisBlock(gameId: gameId)
-          else if (isWaiting)
+          else if (isWaitingRoom)
             WaitingRoomBlock(gameId: gameId)
           else
             SpectatorsBlock(gameId: gameId),

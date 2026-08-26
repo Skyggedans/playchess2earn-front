@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/waiting_room_block.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
@@ -31,6 +33,24 @@ class _StubProbe implements ProbeMediaDevicesUseCase {
   @override
   Future<MicrophoneProbe> microphone() async =>
       (isGranted: isGranted, track: null);
+}
+
+/// A spectator list fixed by the test — no REST snapshot, no STOMP.
+class _StubSpectatorsFeed extends SpectatorsFeed {
+  _StubSpectatorsFeed(this._count);
+
+  final int _count;
+
+  @override
+  Stream<IList<Spectator>> build(String gameId) => Stream.value(
+    IList(
+      List.generate(
+        _count,
+        (index) =>
+            Spectator(userId: index, nickname: 'watcher$index', rating: 1500),
+      ),
+    ),
+  );
 }
 
 /// The game feed without a socket behind it.
@@ -73,6 +93,7 @@ Future<void> _pump(
   WidgetTester tester, {
   GameState? gameState,
   ProbeMediaDevicesUseCase probe = const _StubProbe(),
+  int spectatorCount = 0,
 }) async {
   tester.view.physicalSize = const Size(900, 1400);
   tester.view.devicePixelRatio = 1;
@@ -85,6 +106,9 @@ Future<void> _pump(
           _gameId,
         ).overrideWith(() => _StubGameStateFeed(gameState ?? _waitingGame())),
         probeMediaDevicesUseCaseProvider.overrideWithValue(probe),
+        spectatorsFeedProvider(
+          _gameId,
+        ).overrideWith(() => _StubSpectatorsFeed(spectatorCount)),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -227,6 +251,42 @@ void main() {
 
       expect(find.text(_l10n.recordingOff), findsOneWidget);
       expect(find.text(_l10n.recordingReady), findsNothing);
+    });
+  });
+
+  group('spectators line', () {
+    testWidgets('an empty table keeps the mockup note', (tester) async {
+      await _pump(tester);
+      await _probeSettles(tester);
+
+      expect(find.text(_l10n.spectatorsNote), findsOneWidget);
+    });
+
+    testWidgets('people watching are counted rather than alluded to', (
+      tester,
+    ) async {
+      await _pump(tester, spectatorCount: 3);
+      await _probeSettles(tester);
+
+      expect(find.text(_l10n.spectatorsWatching(count: 3)), findsOneWidget);
+      expect(find.text(_l10n.spectatorsNote), findsNothing);
+    });
+  });
+
+  group('matchmaking line', () {
+    testWidgets('names the seated player rating', (tester) async {
+      await _pump(tester);
+
+      expect(find.textContaining('1163'), findsOneWidget);
+    });
+
+    testWidgets('an unrated player gets no invented number', (tester) async {
+      // It used to fall back to a literal 1500 — a rating the matchmaker is
+      // not using, on the one card whose job is to be honest about matching.
+      await _pump(tester, gameState: _waitingGame(rating: null));
+
+      expect(find.text(_l10n.matchingUnrated), findsOneWidget);
+      expect(find.textContaining('1500'), findsNothing);
     });
   });
 }

@@ -122,6 +122,7 @@
     "title": "Waiting room",
     "tableOpen": "Table open",
     "matching": "Matching an opponent near {rating}…",
+    "matchingUnrated": "Matching an opponent…",
     "inviteLabel": "Invite a friend instead",
     "copy": "Copy",
     "copied": "Copied",
@@ -134,7 +135,8 @@
     "cameraRetry": "Check again",
     "recordingReady": "This game will be recorded",
     "recordingOff": "This game isn't being recorded",
-    "spectatorsNote": "Spectators can watch live once the game starts"
+    "spectatorsNote": "Spectators can watch live once the game starts",
+    "spectatorsWatching": "{count} already watching \u2014 they see the game the moment it starts"
   },
   "welcomeMessage": "Hi {name}. Let's play and win money!",
   "connection": {

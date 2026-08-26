@@ -295,6 +295,13 @@ class _CompactRows extends StatelessWidget {
             ),
           ),
         ),
+        if (isWaiting && !_gameState.isSpectator) ...[
+          const Divider(height: 1, color: Palette.line),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(11, 8, 11, 9),
+            child: _CancelTableButton(gameId: _gameId),
+          ),
+        ],
         if (!isWaiting) ...[
           const Divider(height: 1, color: Palette.line),
           // Row 3 — captured material + score.
@@ -1368,6 +1375,37 @@ class _CenterBadge extends StatelessWidget {
 
 enum _MenuAction { offerDraw, requestMoveBack }
 
+/// Closes an open table and leaves.
+///
+/// Its own widget because the compact bar needs it too: `_Controls` only ever
+/// reaches the wide bar, so on a phone an open table had no exit but the
+/// browser's back button — with the stake already in escrow.
+class _CancelTableButton extends ConsumerWidget {
+  const _CancelTableButton({required this._gameId});
+
+  final String _gameId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Watch (not read) the notifier so the auto-dispose provider stays alive
+    // for this widget's lifetime — otherwise the captured controller's Ref is
+    // disposed before the tap runs.
+    final controller = ref.watch(gameControllerProvider(_gameId).notifier);
+
+    return _DangerButton(
+      icon: Icons.close,
+      label: context.t.game.infoBar.cancel,
+      onPressed: () async {
+        await controller.cancelWaitingGame();
+
+        if (context.mounted) {
+          context.go('/');
+        }
+      },
+    );
+  }
+}
+
 class _Controls extends HookConsumerWidget {
   const _Controls({
     required this._gameId,
@@ -1401,17 +1439,7 @@ class _Controls extends HookConsumerWidget {
               label: context.t.game.rematch,
               onPressed: controller.offerRematch,
             ),
-            .waiting => _DangerButton(
-              icon: Icons.close,
-              label: l10n.cancel,
-              onPressed: () async {
-                await controller.cancelWaitingGame();
-
-                if (context.mounted) {
-                  context.go('/');
-                }
-              },
-            ),
+            .waiting => _CancelTableButton(gameId: _gameId),
             .live =>
               isConfirmingResign.value
                   ? _ResignConfirm(

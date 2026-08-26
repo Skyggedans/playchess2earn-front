@@ -40,6 +40,7 @@ class _StubSpectatorsFeed extends SpectatorsFeed {
 GameState _liveGame({
   bool isRecordable = true,
   GameStatus status = GameStatus.inProgress,
+  bool isSpectator = false,
 }) => GameState(
   id: _gameId,
   receivedAt: DateTime.now(),
@@ -51,7 +52,7 @@ GameState _liveGame({
   whitePlayerTime: const Duration(minutes: 5),
   blackPlayerTime: const Duration(minutes: 5),
   status: status,
-  isSpectator: false,
+  isSpectator: isSpectator,
   lobbyGame: Game.defaults().copyWith(
     timeLimit: .limited,
     recordable: isRecordable,
@@ -64,6 +65,7 @@ Future<void> _pumpAt(
   double width, {
   bool isRecordable = true,
   GameStatus status = GameStatus.inProgress,
+  bool isSpectator = false,
 }) async {
   tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
@@ -76,7 +78,11 @@ Future<void> _pumpAt(
         currentUserProvider.overrideWith((ref) async => null),
         gameStateFeedProvider(_gameId).overrideWith(
           () => _StubGameStateFeed(
-            _liveGame(isRecordable: isRecordable, status: status),
+            _liveGame(
+              isRecordable: isRecordable,
+              status: status,
+              isSpectator: isSpectator,
+            ),
           ),
         ),
         gamePresenceFeedProvider(_gameId).overrideWith(
@@ -162,5 +168,56 @@ void main() {
     await _pumpAt(tester, 1440, isRecordable: false);
 
     expect(find.byType(RecModeChip), findsNothing);
+  });
+
+  testWidgets('a visitor to an open table gets the spectators panel', (
+    tester,
+  ) async {
+    // The page picked the waiting room whenever the table was open, and the
+    // waiting room renders nothing for anyone but a player — so a visitor got
+    // an empty slot where a panel belongs.
+    await _pumpAt(
+      tester,
+      1440,
+      isRecordable: false,
+      status: GameStatus.waitingForOpponent,
+      isSpectator: true,
+    );
+
+    expect(find.byType(WaitingRoomBlock), findsNothing);
+    expect(find.byType(SpectatorsBlock), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the player whose table it is still gets the waiting room', (
+    tester,
+  ) async {
+    await _pumpAt(
+      tester,
+      1440,
+      isRecordable: false,
+      status: GameStatus.waitingForOpponent,
+    );
+
+    expect(find.byType(WaitingRoomBlock), findsOneWidget);
+    expect(find.byType(SpectatorsBlock), findsNothing);
+  });
+
+  testWidgets('an open table can be closed from a phone', (tester) async {
+    // The cancel control only ever reached the wide info bar, so on a phone
+    // the only way out of an open table was the browser's back button — with
+    // the stake already in escrow.
+    await _pumpAt(
+      tester,
+      390,
+      isRecordable: false,
+      status: GameStatus.waitingForOpponent,
+    );
+
+    expect(
+      find.text(AppLocale.en.buildSync().game.infoBar.cancel),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 }
