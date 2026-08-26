@@ -1,7 +1,36 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+
+/// Copy-to-clipboard with a transient "Copied ✓" that falls back after 1.6s.
+///
+/// Returns the flag and the copier. The timer is a real [Timer] so unmounting
+/// mid-countdown cancels it: a `Future.delayed` here only looks equivalent —
+/// `ignore()` suppresses the future's errors, it does not cancel the callback,
+/// so the reset still ran and wrote to a disposed `ValueNotifier`.
+(bool, void Function(String)) useCopied() {
+  final hasCopied = useState(false);
+
+  final copy = useCallback((String text) {
+    unawaited(Clipboard.setData(ClipboardData(text: text)));
+
+    hasCopied.value = true;
+  }, const []);
+
+  useEffect(() {
+    if (!hasCopied.value) return null;
+
+    final timer = Timer(const Duration(milliseconds: 1600), () {
+      hasCopied.value = false;
+    });
+
+    return timer.cancel;
+  }, [hasCopied.value]);
+
+  return (hasCopied.value, copy);
+}
 
 void useInterval(VoidCallback callback, Duration delay) {
   final savedCallback = useRef(callback);

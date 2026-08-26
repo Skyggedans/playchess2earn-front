@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/public_links.dart';
 
 /// The organizer's private-tournament link.
 ///
@@ -19,7 +20,7 @@ class InviteBlock extends HookWidget {
   Widget build(BuildContext context) {
     final t = context.t.tournaments.invite;
     final hasCopied = useState(false);
-    final link = '${_origin()}/t/$_slug';
+    final link = tournamentInviteUri(_slug).toString();
 
     Future<void> copy() async {
       await Clipboard.setData(ClipboardData(text: link));
@@ -90,19 +91,4 @@ class InviteBlock extends HookWidget {
       ),
     );
   }
-
-  /// The site the link should point at.
-  ///
-  /// On the web that is wherever the app is actually served from, so a staging
-  /// build hands out staging links rather than production ones. Off the web
-  /// `Uri.base` is a file path, so fall back to the canonical site.
-  static String _origin() {
-    final base = Uri.base;
-
-    return base.scheme == 'http' || base.scheme == 'https'
-        ? base.origin
-        : _site;
-  }
-
-  static const String _site = 'https://playchess2earn.com';
 }

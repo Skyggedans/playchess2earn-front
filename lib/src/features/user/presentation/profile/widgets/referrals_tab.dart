@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
@@ -7,6 +6,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/referral_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/referral.dart';
@@ -137,29 +137,6 @@ class _ReferralsView extends StatelessWidget {
 // INVITE HERO
 // =====================================================
 
-/// Copy-to-clipboard with a transient "Copied ✓". Returns the flag and the
-/// copier; the flag falls back to false 1.6s after the last copy.
-(bool, void Function(String)) _useCopied() {
-  final isCopied = useState(false);
-
-  final copy = useCallback((String text) {
-    Clipboard.setData(ClipboardData(text: text));
-    isCopied.value = true;
-  }, const []);
-
-  useEffect(() {
-    if (!isCopied.value) return null;
-
-    final timer = Future.delayed(const Duration(milliseconds: 1600), () {
-      isCopied.value = false;
-    });
-
-    return timer.ignore;
-  }, [isCopied.value]);
-
-  return (isCopied.value, copy);
-}
-
 class _RefInviteHero extends HookWidget {
   const _RefInviteHero({required this.summary});
 
@@ -168,7 +145,7 @@ class _RefInviteHero extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.user.profile.referrals;
-    final (isLinkCopied, copyLink) = _useCopied();
+    final (isLinkCopied, copyLink) = useCopied();
 
     final main = Column(
       crossAxisAlignment: .start,
@@ -282,7 +259,7 @@ class _RefCodeChip extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.user.profile.referrals;
-    final (isCopied, copy) = _useCopied();
+    final (isCopied, copy) = useCopied();
 
     return Align(
       alignment: .centerLeft,
@@ -1889,7 +1866,7 @@ class _RefEmptyCard extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.user.profile.referrals;
-    final (isCopied, copy) = _useCopied();
+    final (isCopied, copy) = useCopied();
 
     return PfCard(
       isPadded: false,
