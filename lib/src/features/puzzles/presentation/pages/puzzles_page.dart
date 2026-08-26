@@ -155,6 +155,9 @@ class _HubBody extends StatelessWidget {
           narrower: {Breakpoints.smallPhone: 1, Breakpoints.laptop: 2},
           spacing: isPhone ? 12 : 16,
           runSpacing: isPhone ? 12 : 16,
+          // `1fr` tracks are equal height; a row of cards ending at four
+          // different depths is the giveaway that they were not.
+          isStretched: true,
           children: [
             for (final mode in _arenas(hub))
               PuzzleModeCard(

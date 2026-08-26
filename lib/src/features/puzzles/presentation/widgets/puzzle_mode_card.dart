@@ -40,12 +40,15 @@ class PuzzleModeCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: .start,
-          mainAxisSize: .min,
           children: [
             Row(
               crossAxisAlignment: .start,
               children: [
-                GlyphBadge(icon: _icon(_mode.key), background: accent),
+                GlyphBadge(
+                  icon: _icon(_mode.key),
+                  background: accent.withValues(alpha: .16),
+                  foreground: accent,
+                ),
                 const Spacer(),
                 if (_mode.stakes.isNotEmpty)
                   Column(
@@ -80,7 +83,14 @@ class PuzzleModeCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(copy.tagline, style: AppText.caption.copyWith(color: accent)),
             const SizedBox(height: 12),
-            Text(copy.blurb, style: AppText.bodyDim.copyWith(height: 1.5)),
+            // `.mode-blurb { flex: 1 }` — the blurb takes the slack so the call
+            // to action sits on the same line across the whole row.
+            Expanded(
+              child: Text(
+                copy.blurb,
+                style: AppText.bodyDim.copyWith(height: 1.5),
+              ),
+            ),
             const SizedBox(height: 16),
             if (isEnabled)
               Row(

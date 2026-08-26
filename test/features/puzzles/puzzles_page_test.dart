@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
+
+import '../../support/pump_at.dart';
 
 PuzzleModeInfo _mode(
   PuzzleMode key, {
@@ -60,27 +59,18 @@ PuzzleHub _hub({bool isPaidEnabled = false, bool isFreeAvailable = true}) =>
       ),
     );
 
-Future<void> _pump(WidgetTester tester, PuzzleHub hub) async {
-  tester.view.physicalSize = const Size(1400, 2400);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [puzzleHubProvider.overrideWith((ref) async => hub)],
-      child: TranslationProvider(
-        child: MaterialApp(
-          theme: darkTheme,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: PuzzlesPage()),
-        ),
-      ),
-    ),
-  );
-
-  await tester.pumpAndSettle();
-}
+Future<void> _pump(WidgetTester tester, PuzzleHub hub) => pumpAtWidth(
+  tester,
+  1400,
+  const PuzzlesPage(),
+  height: 2400,
+  settle: const Duration(milliseconds: 200),
+  scope: (shell) => ProviderScope(
+    retry: (_, _) => null,
+    overrides: [puzzleHubProvider.overrideWith((ref) async => hub)],
+    child: shell,
+  ),
+);
 
 void main() {
   testWidgets('the hub shows every arena from the mockup', (tester) async {

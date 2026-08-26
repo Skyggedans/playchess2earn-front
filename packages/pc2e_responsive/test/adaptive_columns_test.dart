@@ -83,4 +83,88 @@ void main() {
       expect(await pumpAndMeasure(tester, 1400, grid(2)), 692);
     });
   });
+
+  group('stretching a row', () {
+    Future<void> pumpRagged(WidgetTester tester, {required bool isStretched}) {
+      tester.view.physicalSize = const Size(600, 2000);
+      tester.view.devicePixelRatio = 1;
+
+      addTearDown(tester.view.reset);
+
+      return tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: Align(
+            alignment: .topLeft,
+            child: SizedBox(
+              width: 600,
+              child: SteppedColumns(
+                columns: 2,
+                narrower: const {},
+                isStretched: isStretched,
+                children: const [
+                  SizedBox(key: ValueKey(0), height: 20),
+                  SizedBox(key: ValueKey(1), height: 80),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('off, every item keeps its own height', (tester) async {
+      await pumpRagged(tester, isStretched: false);
+
+      expect(tester.getSize(find.byKey(const ValueKey(0))).height, 20);
+    });
+
+    testWidgets('on, the short item takes the tall one\'s height', (
+      tester,
+    ) async {
+      await pumpRagged(tester, isStretched: true);
+
+      expect(tester.getSize(find.byKey(const ValueKey(0))).height, 80);
+      expect(tester.getSize(find.byKey(const ValueKey(1))).height, 80);
+    });
+
+    testWidgets('and the columns are still the width they were', (
+      tester,
+    ) async {
+      await pumpRagged(tester, isStretched: true);
+
+      expect(tester.getSize(find.byKey(const ValueKey(0))).width, 292);
+      expect(tester.getTopLeft(find.byKey(const ValueKey(1))).dx, 308);
+    });
+
+    testWidgets('a second row sits a runSpacing below the first', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(600, 2000);
+      tester.view.devicePixelRatio = 1;
+
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: Align(
+            alignment: .topLeft,
+            child: SizedBox(
+              width: 600,
+              child: SteppedColumns(
+                columns: 2,
+                narrower: const {},
+                runSpacing: 10,
+                isStretched: true,
+                children: _items(3),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getTopLeft(find.byKey(const ValueKey(2))).dy, 20);
+    });
+  });
 }

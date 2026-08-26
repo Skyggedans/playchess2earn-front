@@ -68,6 +68,7 @@ class AdaptiveColumns extends StatelessWidget {
     this.spacing = 16,
     this.runSpacing = 16,
     this.maxColumns,
+    this.isStretched = false,
   });
 
   /// The narrowest an item may be before a column is dropped.
@@ -81,6 +82,10 @@ class AdaptiveColumns extends StatelessWidget {
 
   /// Optional hard cap on the number of columns.
   final int? maxColumns;
+
+  /// Whether items in a row share the height of the tallest, the way a CSS
+  /// grid's `1fr` tracks do. See [SteppedColumns.isStretched].
+  final bool isStretched;
 
   final List<Widget> children;
 
@@ -103,6 +108,7 @@ class AdaptiveColumns extends StatelessWidget {
           available: available,
           spacing: spacing,
           runSpacing: runSpacing,
+          isStretched: isStretched,
           children: children,
         );
       },
@@ -131,6 +137,7 @@ class SteppedColumns extends StatelessWidget {
     required this.children,
     this.spacing = 16,
     this.runSpacing = 16,
+    this.isStretched = false,
   });
 
   /// Column count once the area is wider than every rung in [narrower].
@@ -144,6 +151,15 @@ class SteppedColumns extends StatelessWidget {
 
   /// Vertical gap between rows.
   final double runSpacing;
+
+  /// Whether items in a row share the height of the tallest.
+  ///
+  /// Off, items keep their own height and a row of cards comes out ragged at
+  /// the bottom. On, the row is measured once and every item is given that
+  /// height — what a CSS grid does for free, and what a design means when it
+  /// draws a row of equal cards. Costs an extra intrinsic-height pass, so it is
+  /// opt-in rather than the default.
+  final bool isStretched;
 
   final List<Widget> children;
 
@@ -165,6 +181,7 @@ class SteppedColumns extends StatelessWidget {
           available: available,
           spacing: spacing,
           runSpacing: runSpacing,
+          isStretched: isStretched,
           children: children,
         );
       },
@@ -178,6 +195,7 @@ class _ColumnsWrap extends StatelessWidget {
     required this.available,
     required this.spacing,
     required this.runSpacing,
+    required this.isStretched,
     required this.children,
   });
 
@@ -185,17 +203,45 @@ class _ColumnsWrap extends StatelessWidget {
   final double available;
   final double spacing;
   final double runSpacing;
+  final bool isStretched;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final itemWidth = (available - spacing * (columns - 1)) / columns;
 
-    return Wrap(
-      spacing: spacing,
-      runSpacing: runSpacing,
+    if (!isStretched) {
+      return Wrap(
+        spacing: spacing,
+        runSpacing: runSpacing,
+        children: [
+          for (final child in children)
+            SizedBox(width: itemWidth, child: child),
+        ],
+      );
+    }
+
+    final runs = Iterable<int>.generate(
+      (children.length / columns).ceil(),
+    ).map((run) => children.skip(run * columns).take(columns));
+
+    return Column(
+      crossAxisAlignment: .stretch,
       children: [
-        for (final child in children) SizedBox(width: itemWidth, child: child),
+        for (final (index, run) in runs.indexed) ...[
+          if (index > 0) SizedBox(height: runSpacing),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: .stretch,
+              children: [
+                for (final (position, child) in run.indexed) ...[
+                  if (position > 0) SizedBox(width: spacing),
+                  SizedBox(width: itemWidth, child: child),
+                ],
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }

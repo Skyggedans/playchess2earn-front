@@ -76,3 +76,6 @@ config.json
 # web/firebase-config.example.js). Untracked so a deploy can retarget the
 # Firebase project without editing a tracked file.
 web/firebase-config.js
+
+# Per-package build output (flutter test inside packages/)
+packages/*/build/

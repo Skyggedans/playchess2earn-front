@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
+
+import '../support/pump_at.dart';
+
+/// A picture of each frame in `design/Puzzles Frames.html`.
+///
+/// The layout test next door pins the arithmetic — column counts, ratios, which
+/// block sits where. This pins everything that has no number: fills, gradients,
+/// radii, weights, the rhythm between them. It is the only thing in the suite
+/// that would notice a card going flat.
+///
+/// Regenerate with `flutter test test/goldens --update-goldens`, never across
+/// the whole tree. These were rasterised on Linux; a CI host that renders
+/// differently has to either match it or skip them.
+///
+/// The view is set to the full frame height rather than scrolled — the page is
+/// a scroll view, and a shorter viewport would photograph the top of it.
+const _hub = PuzzleHub(
+  rating: 1486,
+  dayStreak: 12,
+  earned7d: 184,
+  isFreeAvailable: true,
+  modes: [
+    PuzzleModeInfo(
+      key: PuzzleMode.duel,
+      seats: 2,
+      stakes: [5, 10, 25, 50],
+      rakeBps: 1000,
+      isAvailable: true,
+    ),
+    PuzzleModeInfo(
+      key: PuzzleMode.tournament,
+      seats: 16,
+      stakes: [3, 5, 10],
+      rakeBps: 1200,
+      isAvailable: true,
+    ),
+    PuzzleModeInfo(
+      key: PuzzleMode.rush,
+      seats: 1,
+      stakes: [5, 10, 20],
+      rakeBps: 0,
+      isAvailable: true,
+    ),
+    PuzzleModeInfo(
+      key: PuzzleMode.race,
+      seats: 8,
+      stakes: [5, 10, 25],
+      rakeBps: 800,
+      isAvailable: true,
+    ),
+  ],
+  stats: PuzzleStats(
+    rating: 1486,
+    solved: 4127,
+    winRatePercent: 63,
+    dayStreak: 12,
+    bestStreak: 31,
+    netEarned: 642,
+  ),
+  leaderboard: PuzzleLeaderboard(
+    top: [
+      PuzzleLeaderboardRow(
+        rank: 1,
+        nickname: 'kingslayer_x',
+        solved: 8421,
+        earned: 12640,
+      ),
+      PuzzleLeaderboardRow(
+        rank: 2,
+        nickname: 'lazymeercat616',
+        solved: 7204,
+        earned: 9310,
+      ),
+      PuzzleLeaderboardRow(
+        rank: 3,
+        nickname: 'angryswan732',
+        solved: 6890,
+        earned: 7455,
+      ),
+    ],
+    you: PuzzleLeaderboardRow(
+      rank: 24,
+      nickname: 'winged004',
+      solved: 4127,
+      earned: 642,
+    ),
+  ),
+  openSeats: [
+    PuzzleOpenSeat(
+      mode: PuzzleMode.duel,
+      stake: 5,
+      pot: 10,
+      seats: 2,
+      seatsTaken: 1,
+      openTables: 3,
+    ),
+    PuzzleOpenSeat(
+      mode: PuzzleMode.race,
+      stake: 10,
+      pot: 40,
+      seats: 8,
+      seatsTaken: 5,
+      openTables: 1,
+    ),
+    PuzzleOpenSeat(
+      mode: PuzzleMode.rush,
+      stake: 20,
+      pot: 20,
+      seats: 1,
+      seatsTaken: 0,
+      openTables: 4,
+    ),
+  ],
+);
+
+Future<void> _shoot(WidgetTester tester, double width, double height) async {
+  await pumpAtWidth(
+    tester,
+    width,
+    const PuzzlesPage(),
+    height: height,
+    settle: const Duration(milliseconds: 200),
+    scope: (shell) => ProviderScope(
+      retry: (_, _) => null,
+      overrides: [puzzleHubProvider.overrideWith((ref) async => _hub)],
+      child: shell,
+    ),
+  );
+
+  // The coin and avatar glyphs are SVGs, parsed off the main thread: they lay
+  // out at the right size on the first frame and only paint on a later one.
+  await tester.pumpAndSettle();
+  await tester.pump();
+}
+
+void main() {
+  testWidgets('desktop 1440', (tester) async {
+    await _shoot(tester, 1440, 2200);
+
+    await expectLater(
+      find.byType(PuzzlesPage),
+      matchesGoldenFile('goldens/puzzles_hub_desktop_1440.png'),
+    );
+  });
+
+  testWidgets('mobile 390', (tester) async {
+    await _shoot(tester, 390, 2900);
+
+    await expectLater(
+      find.byType(PuzzlesPage),
+      matchesGoldenFile('goldens/puzzles_hub_mobile_390.png'),
+    );
+  });
+}

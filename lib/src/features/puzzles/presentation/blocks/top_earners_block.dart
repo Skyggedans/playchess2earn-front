@@ -55,6 +55,7 @@ class _EarnerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.puzzles.leaderboard;
+    final isPhone = HubFrame.isPhone(context);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -92,17 +93,23 @@ class _EarnerRow extends StatelessWidget {
               overflow: .ellipsis,
             ),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            flex: 2,
-            child: Text(
-              t.solved(count: row.solved),
-              style: AppText.caption.copyWith(fontSize: 12),
-              maxLines: 1,
-              overflow: .ellipsis,
-              textAlign: .end,
+          // The mockup's `1fr auto auto` does not fit a 390 frame — its own two
+          // auto columns are wider than the panel there. The solve count is the
+          // one cell carrying neither identity nor money, so it is what gives:
+          // truncated to "8421 sol…" it says less than nothing.
+          if (!isPhone) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              flex: 2,
+              child: Text(
+                t.solved(count: row.solved),
+                style: AppText.caption.copyWith(fontSize: 12),
+                maxLines: 1,
+                overflow: .ellipsis,
+                textAlign: .end,
+              ),
             ),
-          ),
+          ],
           const SizedBox(width: 12),
           CoinAmount(
             amount: puzzleAmount(row.earned),
