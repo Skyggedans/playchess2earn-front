@@ -253,6 +253,14 @@ class WalletActions extends _$WalletActions {
     ref.invalidate(walletTransactionsProvider);
   }
 
+  /// Called when a withdrawal reaches a terminal state while its status screen
+  /// is open: the hold is either gone from the balance or back on it, so the
+  /// buckets the header draws are stale.
+  void withdrawalSettled() {
+    ref.invalidate(walletBalanceProvider);
+    ref.invalidate(walletTransactionsProvider);
+  }
+
   void _invalidate() {
     ref.invalidate(walletBalanceProvider);
     ref.invalidate(walletWithdrawalsProvider);

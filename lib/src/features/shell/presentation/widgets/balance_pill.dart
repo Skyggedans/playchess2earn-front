@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
@@ -19,28 +21,72 @@ class BalancePill extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = useOverlayPortalController();
     final groupId = useMemoized(Object.new);
+    final pillKey = useMemoized(GlobalKey.new);
+
+    // How far left of the pill's right edge the popover hangs. Measured rather
+    // than assumed: the pill sits at a different x on a phone than on a
+    // desktop, and a fixed shift puts the popover off the side of the screen.
+    final shift = useState(0.0);
 
     final balance = ref.watch(walletBalanceProvider).asData?.value;
     final available = balance?.availableUsd;
-    final escrow = balance?.escrowUsd ?? 0;
+
+    // The badge is the first thing to go on a phone: the header already carries
+    // a burger, the mark, three icons and the avatar, and one more number in
+    // the row overflows it. The figure is still one tap away in the popover.
+    final hasRoomForBadge =
+        MediaQuery.sizeOf(context).width > Breakpoints.smallPhone;
+
+    final escrow = hasRoomForBadge ? balance?.escrowUsd ?? 0 : 0.0;
 
     final label = available == null ? '—' : available.toStringAsFixed(2);
+
+    void alignPopover() {
+      final box = pillKey.currentContext?.findRenderObject() as RenderBox?;
+
+      if (box == null) return;
+
+      final rightEdge = box.localToGlobal(Offset(box.size.width, 0)).dx;
+      final width = balancePopoverWidth(context);
+      final room = MediaQuery.sizeOf(context).width - width - 8;
+      final left = (rightEdge - width).clamp(8.0, room < 8 ? 8.0 : room);
+
+      shift.value = left - rightEdge;
+    }
 
     return Center(
       child: RawFlexDropDown(
         controller: controller,
         targetAnchor: Alignment.bottomRight,
-        // The popover hangs from the pill's right edge, so it stays inside the
-        // window on the one side of the screen the header pill lives on.
-        offset: Offset(-balancePopoverWidth(context), 8),
+        // Hangs from the pill's right edge where there is room, and slides back
+        // onto the screen where there is not.
+        offset: Offset(shift.value, 8),
         buttonBuilder: (context, onTap) => TapRegion(
           groupId: groupId,
-          child: _PillBody(label: label, escrowUsd: escrow, onTap: onTap),
+          child: _PillBody(
+            key: pillKey,
+            label: label,
+            escrowUsd: escrow,
+            onTap: () {
+              alignPopover();
+              onTap();
+            },
+          ),
         ),
         menuBuilder: (context, _) => TapRegion(
           groupId: groupId,
           onTapOutside: (_) => controller.hide(),
-          child: BalancePopover(onDismiss: controller.hide),
+          // Escape closes it, the way the design's popover does — a surface
+          // that opens over the page has to be dismissible without aiming.
+          child: CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): controller.hide,
+            },
+            child: Focus(
+              autofocus: true,
+              child: BalancePopover(onDismiss: controller.hide),
+            ),
+          ),
         ),
       ),
     );
@@ -50,6 +96,7 @@ class BalancePill extends HookConsumerWidget {
 /// The pill itself, with no behaviour of its own.
 class _PillBody extends StatelessWidget {
   const _PillBody({
+    super.key,
     required this.label,
     required this.escrowUsd,
     required this.onTap,

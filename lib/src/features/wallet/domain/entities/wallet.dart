@@ -298,7 +298,13 @@ abstract class WalletWithdrawal with _$WalletWithdrawal {
     required WalletWithdrawalFeeMode feeMode,
     required WalletWithdrawalStatus status,
     String? txHash,
+
+    /// Why a person refused the request.
     String? rejectionReason,
+
+    /// Why the chain refused it — a revert, a stuck nonce. Never set alongside
+    /// [rejectionReason]: one is a decision, the other an outcome.
+    String? failureReason,
     DateTime? createdAt,
 
     /// When the transaction was broadcast.

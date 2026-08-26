@@ -235,15 +235,23 @@ class _Bucket extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Text(
-            label.toUpperCase(),
-            style: AppText.captionFaint.copyWith(
-              fontSize: 10,
-              fontWeight: .w800,
-              letterSpacing: 0.8,
+          // Two lines' worth of room whether the label needs them or not:
+          // "PENDING WITHDRAWAL" wraps and "IN ESCROW" does not, and amounts
+          // sitting at different heights read as a broken grid.
+          SizedBox(
+            height: 26,
+            child: Text(
+              label.toUpperCase(),
+              maxLines: 2,
+              style: AppText.captionFaint.copyWith(
+                fontSize: 10,
+                height: 1.25,
+                fontWeight: .w800,
+                letterSpacing: 0.6,
+              ),
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 1),
           Text(
             walletAmount(amountUsd),
             style: AppText.display.copyWith(fontSize: 17),
@@ -270,11 +278,12 @@ class _InFlightRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.wallet;
 
-    final status = switch (withdrawal.status) {
-      .requested => t.withdrawalStatus.requested,
-      .approved => t.withdrawalStatus.approved,
-      _ => t.withdrawalStatus.processing,
-    };
+    // The same two words the status screen's timeline uses, rather than the
+    // wire status: "approved" is a step in our queue, not news to the person
+    // waiting for their money.
+    final status = withdrawal.status == .requested
+        ? t.withdrawStatus.queued
+        : t.withdrawStatus.processingStep;
 
     return Material(
       color: Palette.yellowFill08,

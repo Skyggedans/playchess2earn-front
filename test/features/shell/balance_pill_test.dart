@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -23,9 +24,18 @@ const _clear = WalletBalance(
   currency: 'USD',
 );
 
-Future<void> _pump(WidgetTester tester, {WalletBalance? balance}) async {
-  await tester.binding.setSurfaceSize(const Size(900, 900));
+Future<void> _pump(
+  WidgetTester tester, {
+  WalletBalance? balance,
+  Size size = const Size(900, 900),
+  Alignment alignment = Alignment.topRight,
+}) async {
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
+
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -39,8 +49,8 @@ Future<void> _pump(WidgetTester tester, {WalletBalance? balance}) async {
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(
-            body: Align(alignment: .topRight, child: BalancePill()),
+          home: Scaffold(
+            body: Align(alignment: alignment, child: const BalancePill()),
           ),
         ),
       ),
@@ -75,6 +85,17 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsNothing);
   });
 
+  testWidgets('a phone header drops the badge rather than overflowing', (
+    tester,
+  ) async {
+    // The bar already carries a burger, the mark, three icons and the avatar.
+    // The escrowed figure is still one tap away, inside the popover.
+    await _pump(tester, balance: _staked, size: const Size(390, 844));
+
+    expect(find.byIcon(Icons.lock_outline), findsNothing);
+    expect(find.text('42.50'), findsOneWidget);
+  });
+
   testWidgets('tapping anywhere on the pill opens the popover', (tester) async {
     // The pill is the wallet's front door: one tap answers "how much do I
     // have" as well as "let me top up".
@@ -89,6 +110,44 @@ void main() {
     expect(find.byType(BalancePopover), findsOneWidget);
     expect(find.text('Add funds'), findsOneWidget);
     expect(find.text('Withdraw'), findsOneWidget);
+  });
+
+  testWidgets('the popover stays on screen on a phone', (tester) async {
+    // The popover hangs from the pill's right edge, which on a phone is only a
+    // popover's width from the left of the screen — unclamped, it drew off it.
+    // Pinned left, which is where a phone header puts it once the nav
+    // collapses: the pill's right edge is barely a popover's width from the
+    // left of the screen.
+    await _pump(
+      tester,
+      balance: _staked,
+      size: const Size(390, 844),
+      alignment: Alignment.topLeft,
+    );
+
+    await tester.tap(find.text('42.50'));
+    await tester.pump();
+    await tester.pump();
+
+    final popover = tester.getRect(find.byType(BalancePopover));
+
+    expect(popover.left, greaterThanOrEqualTo(0));
+    expect(popover.right, lessThanOrEqualTo(390));
+  });
+
+  testWidgets('escape closes the popover', (tester) async {
+    await _pump(tester, balance: _staked);
+
+    await tester.tap(find.text('42.50'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(BalancePopover), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+
+    expect(find.byType(BalancePopover), findsNothing);
   });
 
   testWidgets('a balance that has not arrived yet reads as a dash', (

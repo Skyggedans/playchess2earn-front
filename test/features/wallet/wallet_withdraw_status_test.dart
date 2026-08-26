@@ -24,6 +24,7 @@ WalletWithdrawal _withdrawal({
   WalletWithdrawalStatus status = .requested,
   String? txHash,
   String? rejectionReason,
+  String? failureReason,
   DateTime? submittedAt,
   bool isUnderReview = false,
   DateTime? heldUntil,
@@ -40,6 +41,7 @@ WalletWithdrawal _withdrawal({
   status: status,
   txHash: txHash,
   rejectionReason: rejectionReason,
+  failureReason: failureReason,
   createdAt: DateTime(2026, 6, 13, 14, 2),
   submittedAt: submittedAt,
   isUnderReview: isUnderReview,
@@ -174,6 +176,25 @@ void main() {
     );
     // A refused request never pretends to still be on its way.
     expect(find.text('Arrived'), findsNothing);
+  });
+
+  testWidgets('a payout the chain refused says what the chain said', (
+    tester,
+  ) async {
+    // A failure records failureReason, never rejectionReason — reading only
+    // the latter had this screen claiming nothing was recorded.
+    await _pump(
+      tester,
+      withdrawals: [
+        _withdrawal(
+          status: .failed,
+          failureReason: 'On-chain transaction reverted',
+        ),
+      ],
+    );
+
+    expect(find.text("Couldn't be sent"), findsOneWidget);
+    expect(find.text('On-chain transaction reverted'), findsOneWidget);
   });
 
   testWidgets('a refusal with no recorded reason still says one is missing', (

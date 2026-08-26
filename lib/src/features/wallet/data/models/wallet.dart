@@ -196,6 +196,7 @@ abstract class WalletWithdrawalModel with _$WalletWithdrawalModel {
     required WalletWithdrawalModelStatus status,
     String? txHash,
     String? rejectionReason,
+    String? failureReason,
     int? createdAt,
     int? submittedAt,
     @Default(false) bool underReview,

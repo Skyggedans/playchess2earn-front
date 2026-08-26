@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -43,6 +44,16 @@ class WalletWithdrawStatusDialog extends HookConsumerWidget {
 
       ref.invalidate(walletWithdrawalsProvider);
     }, _pollInterval);
+
+    // The moment it settles the hold has either left the balance or come back
+    // to it, so the header's buckets are stale.
+    useEffect(() {
+      if (!isSettled) return null;
+
+      ref.read(walletActionsProvider.notifier).withdrawalSettled();
+
+      return null;
+    }, [isSettled]);
 
     if (withdrawal == null) {
       return withdrawalsAsync.isLoading
@@ -230,7 +241,11 @@ List<_Step> _stepsOf(
       _Step(
         state: .refused,
         title: status == .rejected ? t.rejectedStep : t.failedStep,
-        note: withdrawal.rejectionReason ?? t.noReason,
+        // A refusal by a person and a refusal by the chain are recorded in
+        // different fields; the reader only cares that they are told which
+        // happened and why.
+        note:
+            withdrawal.rejectionReason ?? withdrawal.failureReason ?? t.noReason,
       )
     else ...[
       _Step(
