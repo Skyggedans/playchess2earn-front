@@ -35,9 +35,9 @@ class TopEarnersBlock extends StatelessWidget {
             for (final row in _leaderboard.top)
               _EarnerRow(key: ValueKey(row.nickname), row: row),
           if (you != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             const Divider(height: 1, color: Palette.line),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             _EarnerRow(row: you, isYou: true),
           ],
         ],
@@ -56,20 +56,29 @@ class _EarnerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.puzzles.leaderboard;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      margin: const EdgeInsets.symmetric(vertical: 2),
+      decoration: isYou
+          ? const BoxDecoration(
+              color: Palette.yellowFill08,
+              borderRadius: AppRadii.brSm,
+            )
+          : null,
       child: Row(
         children: [
           SizedBox(
-            width: 24,
+            width: 26,
             child: Text(
               '${row.rank}',
+              textAlign: .center,
               style: AppText.captionStrong.copyWith(
-                color: isYou ? Palette.yellow : Palette.inkDim,
+                color: isYou ? Palette.yellow : Palette.inkFaint,
               ),
             ),
           ),
-          UserAvatar(avatarUrl: row.avatarUrl, size: 28),
+          const SizedBox(width: 10),
+          UserAvatar(avatarUrl: row.avatarUrl, size: 30),
           const SizedBox(width: 10),
           // `1fr auto auto` in the mockup, and on a phone the two auto columns
           // together are wider than the panel. Both give way under pressure,
@@ -88,7 +97,7 @@ class _EarnerRow extends StatelessWidget {
             flex: 2,
             child: Text(
               t.solved(count: row.solved),
-              style: AppText.caption,
+              style: AppText.caption.copyWith(fontSize: 12),
               maxLines: 1,
               overflow: .ellipsis,
               textAlign: .end,

@@ -41,17 +41,23 @@ class LiveSeatsBlock extends StatelessWidget {
             subtitle: t.subtitle(count: open),
           ),
           const SizedBox(height: 14),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final seat in _seats)
-                _SeatCard(
-                  key: ValueKey('${seat.mode}-${seat.stake}'),
-                  seat: seat,
-                  onJoin: () => _onJoin(seat),
-                ),
-            ],
+          // `.live-row` is a scroller, not a wrap: the seats are a rail you
+          // push sideways, so a phone keeps them one row deep instead of
+          // stacking a card per line and pushing the page down.
+          SingleChildScrollView(
+            scrollDirection: .horizontal,
+            child: Row(
+              children: [
+                for (final seat in _seats) ...[
+                  if (seat != _seats.first) const SizedBox(width: 12),
+                  _SeatCard(
+                    key: ValueKey('${seat.mode}-${seat.stake}'),
+                    seat: seat,
+                    onJoin: () => _onJoin(seat),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
@@ -70,12 +76,12 @@ class _SeatCard extends StatelessWidget {
     final t = context.t.puzzles;
 
     return SizedBox(
-      width: 200,
+      width: 180,
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Palette.navy1,
-          borderRadius: AppRadii.brMd,
+          color: Palette.navy3,
+          borderRadius: AppRadii.brLg,
           border: Border.all(color: Palette.line),
         ),
         child: Column(
@@ -83,8 +89,10 @@ class _SeatCard extends StatelessWidget {
           mainAxisSize: .min,
           children: [
             Text(
-              _modeName(context, seat.mode),
-              style: AppText.captionStrong.copyWith(color: Palette.yellow),
+              _modeName(context, seat.mode).toUpperCase(),
+              style: AppText.label.copyWith(letterSpacing: .6),
+              maxLines: 1,
+              overflow: .ellipsis,
             ),
             const SizedBox(height: 6),
             Text(

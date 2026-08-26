@@ -17,11 +17,18 @@ class FairPlayBanner extends StatelessWidget {
     final t = context.t.puzzles.fairPlay;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
       decoration: BoxDecoration(
-        color: Palette.navy2,
+        // `linear-gradient(180deg, green@8%, navy2@40%)` over the page — the
+        // banner is the one green thing on a gold-and-navy screen, and a flat
+        // navy fill was throwing that away.
+        gradient: const LinearGradient(
+          begin: .topCenter,
+          end: .bottomCenter,
+          colors: [Palette.greenFill08, Palette.navy2],
+        ),
         borderRadius: AppRadii.brLg,
-        border: Border.all(color: Palette.line),
+        border: Border.all(color: Palette.greenBorder),
       ),
       child: Row(
         crossAxisAlignment: .center,

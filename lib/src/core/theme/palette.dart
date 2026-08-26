@@ -60,7 +60,10 @@ abstract final class Palette {
   static const yellowFill16 = Color(0x29E3B172);
   static const yellowFill20 = Color(0x33E3B172);
 
+  static const greenFill08 = Color(0x1438CC5D);
   static const greenFill16 = Color(0x2938CC5D);
+  static const greenBorder = Color(0x4038CC5D); // green @ 25%
+  static const redFill12 = Color(0x1FFD6746);
   static const redFill16 = Color(0x29FD6746);
   static const blueFill16 = Color(0x295B6CF0);
   static const cautionFill12 = Color(0x1FF0A13B);

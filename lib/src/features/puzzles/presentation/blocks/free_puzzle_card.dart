@@ -27,8 +27,20 @@ class FreePuzzleCard extends StatelessWidget {
     final t = context.t.puzzles.free;
     final hasStreak = _dayStreak > 0;
 
-    return SurfaceCard(
+    // `.raised` under a `160deg` gradient — the card is lifted off the page
+    // rather than being another flat panel, which is what makes it read as the
+    // one thing on the masthead you can act on.
+    return Container(
       padding: HubFrame.panelPadding(context),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: .topLeft,
+          end: .bottomRight,
+          colors: [Palette.navy3, Palette.navy2],
+        ),
+        borderRadius: AppRadii.brLg,
+        border: Border.all(color: Palette.line),
+      ),
       child: Column(
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
@@ -51,7 +63,13 @@ class FreePuzzleCard extends StatelessWidget {
                   crossAxisAlignment: .start,
                   mainAxisSize: .min,
                   children: [
-                    Text(t.title, style: AppText.bodyBold),
+                    Text(
+                      t.title,
+                      style: AppText.bodyBold.copyWith(
+                        fontSize: 16,
+                        fontWeight: .w800,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(t.subtitle, style: AppText.caption),
                   ],
@@ -62,9 +80,10 @@ class FreePuzzleCard extends StatelessWidget {
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: Palette.yellowFill08,
-              borderRadius: AppRadii.brMd,
+            decoration: const BoxDecoration(
+              // The streak is a fire chip, not a gold one — `rgba(253,103,70,.12)`.
+              color: Palette.redFill12,
+              borderRadius: AppRadii.brSm,
             ),
             child: Row(
               children: [

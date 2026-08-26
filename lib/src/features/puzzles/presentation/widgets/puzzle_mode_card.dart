@@ -27,8 +27,17 @@ class PuzzleModeCard extends StatelessWidget {
 
     final card = Opacity(
       opacity: isEnabled ? 1 : 0.55,
-      child: SurfaceCard(
+      child: Container(
         padding: HubFrame.panelPadding(context),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: .topLeft,
+            end: .bottomRight,
+            colors: [Palette.navy2, Palette.navy1],
+          ),
+          borderRadius: AppRadii.brXl,
+          border: Border.all(color: Palette.line),
+        ),
         child: Column(
           crossAxisAlignment: .start,
           mainAxisSize: .min,
@@ -43,7 +52,10 @@ class PuzzleModeCard extends StatelessWidget {
                     crossAxisAlignment: .end,
                     mainAxisSize: .min,
                     children: [
-                      Text(t.stakes.toUpperCase(), style: AppText.captionFaint),
+                      Text(
+                        t.stakes.toUpperCase(),
+                        style: AppText.label.copyWith(letterSpacing: .6),
+                      ),
                       const SizedBox(height: 2),
                       Row(
                         mainAxisSize: .min,
@@ -63,11 +75,11 @@ class PuzzleModeCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             Text(copy.name, style: HubFrame.modeName(context)),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Text(copy.tagline, style: AppText.caption.copyWith(color: accent)),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(copy.blurb, style: AppText.bodyDim.copyWith(height: 1.5)),
             const SizedBox(height: 16),
             if (isEnabled)
