@@ -4,6 +4,8 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
 
 /// "How fair play is enforced." The anchor of the `#fair` jump link: the
@@ -65,6 +67,17 @@ class FairPlayBlock extends StatelessWidget {
   }
 }
 
+/// One glyph per enforcement point, in the order the copy lists them: what is
+/// analysed, the optional camera, the held review, the returned stake, the
+/// appeal.
+const List<IconData> _fairPointIcons = [
+  Icons.search,
+  Icons.videocam_outlined,
+  Icons.shield_outlined,
+  Icons.check_circle_outline,
+  Icons.flag_outlined,
+];
+
 class _FairPoints extends StatelessWidget {
   const _FairPoints({
     required this._titles,
@@ -87,6 +100,7 @@ class _FairPoints extends StatelessWidget {
       children: [
         for (final (index, title) in _titles.indexed)
           _FairPoint(
+            icon: _fairPointIcons[index % _fairPointIcons.length],
             title: title,
             body: _bodies[index],
             optionalLabel: index == 1 ? _optionalLabel : null,
@@ -101,12 +115,14 @@ class _FairPoints extends StatelessWidget {
 
 class _FairPoint extends StatelessWidget {
   const _FairPoint({
+    required this._icon,
     required this._title,
     required this._body,
     required this._optionalLabel,
     required this._hasDivider,
   });
 
+  final IconData _icon;
   final String _title;
   final String _body;
   final String? _optionalLabel;
@@ -125,7 +141,7 @@ class _FairPoint extends StatelessWidget {
         crossAxisAlignment: .start,
         children: [
           GlyphBadge(
-            icon: Icons.verified_user_outlined,
+            icon: _icon,
             boxSize: 44,
             iconSize: 21,
             background: Palette.yellowFill14,
@@ -212,8 +228,38 @@ class _FairNote extends StatelessWidget {
   }
 }
 
-/// The static "Game review" trust panel: a cleared verdict and three signal
-/// bars from a screened game.
+/// The position the review panel shows: a quiet Italian Game, the same one the
+/// mockup screens. Nothing here is a real game — the panel is a trust visual,
+/// so the board is a still, not a feed.
+const String _reviewedFen =
+    'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 w - - 0 1';
+
+/// Below this the board stops sitting beside the signal bars and stacks over
+/// them, as the mockup does at its own 980px page breakpoint.
+const double _reviewBodyRowMinWidth = 320;
+
+/// The reviewed board, rendered as a still.
+class _ReviewBoard extends StatelessWidget {
+  const _ReviewBoard();
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: RawBoard(
+        gameState: GameState(
+          receivedAt: DateTime.fromMillisecondsSinceEpoch(0),
+          fen: _reviewedFen,
+          isSpectator: true,
+        ),
+        isPreview: true,
+      ),
+    );
+  }
+}
+
+/// The static "Game review" trust panel: a cleared verdict, the screened
+/// position and three signal bars.
 class _ReviewPanel extends StatelessWidget {
   const _ReviewPanel();
 
@@ -258,19 +304,56 @@ class _ReviewPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          _SignalBar(label: t.engineLabel, value: t.engineValue, fill: .11),
-          const SizedBox(height: 12),
-          _SignalBar(
-            label: t.timeLabel,
-            value: t.timeValue,
-            fill: .34,
-            gold: true,
-          ),
-          const SizedBox(height: 12),
-          _SignalBar(
-            label: t.behaviourLabel,
-            value: t.behaviourValue,
-            fill: .22,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final signals = Column(
+                crossAxisAlignment: .start,
+                mainAxisSize: .min,
+                children: [
+                  _SignalBar(
+                    label: t.engineLabel,
+                    value: t.engineValue,
+                    fill: .11,
+                  ),
+                  const SizedBox(height: 12),
+                  _SignalBar(
+                    label: t.timeLabel,
+                    value: t.timeValue,
+                    fill: .34,
+                    gold: true,
+                  ),
+                  const SizedBox(height: 12),
+                  _SignalBar(
+                    label: t.behaviourLabel,
+                    value: t.behaviourValue,
+                    fill: .22,
+                  ),
+                ],
+              );
+
+              if (constraints.maxWidth < _reviewBodyRowMinWidth) {
+                return Column(
+                  crossAxisAlignment: .stretch,
+                  mainAxisSize: .min,
+                  children: [
+                    const Center(
+                      child: SizedBox(width: 220, child: _ReviewBoard()),
+                    ),
+                    const SizedBox(height: 16),
+                    signals,
+                  ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: .start,
+                children: [
+                  const SizedBox(width: 132, child: _ReviewBoard()),
+                  const SizedBox(width: 16),
+                  Expanded(child: signals),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 16),
           Row(
@@ -407,6 +490,28 @@ class _VerifiedLiveCard extends HookWidget {
           ),
           const SizedBox(height: 14),
           Row(
+            children: [
+              Expanded(
+                child: _LiveCamTile(
+                  name: t.camYou,
+                  isOn: isOn.value,
+                  onLabel: t.camLive,
+                  offLabel: t.off,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _LiveCamTile(
+                  name: t.camOpponent,
+                  isOn: isOn.value,
+                  onLabel: t.camLive,
+                  offLabel: t.off,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
             crossAxisAlignment: .start,
             children: [
               Icon(
@@ -465,4 +570,165 @@ class _Requirement extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One of the two "both sides open up" camera tiles. A still: the mockup pulses
+/// the LIVE dot and animates the waveform, but a promo page that never settles
+/// would keep every widget test spinning, so the same shape is drawn at rest.
+class _LiveCamTile extends StatelessWidget {
+  const _LiveCamTile({
+    required this._name,
+    required this._isOn,
+    required this._onLabel,
+    required this._offLabel,
+  });
+
+  final String _name;
+  final bool _isOn;
+  final String _onLabel;
+  final String _offLabel;
+
+  /// The waveform's bar heights, taken from the mockup.
+  static const List<double> _waveHeights = [6, 12, 8, 16, 9, 13, 7];
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = _isOn ? Palette.yellow : Palette.inkFaint;
+
+    return AspectRatio(
+      aspectRatio: 16 / 10,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Palette.navy1,
+          borderRadius: AppRadii.brMd,
+          border: Border.all(color: _isOn ? Palette.lineStrong : Palette.line),
+        ),
+        child: CustomPaint(
+          painter: _HatchPainter(
+            color: _isOn ? Palette.yellowFill08 : Palette.line,
+          ),
+          child: Stack(
+            children: [
+              Center(
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    Icon(Icons.videocam_outlined, size: 22, color: tint),
+                    const SizedBox(height: 6),
+                    Text(_name, style: AppText.label.copyWith(color: tint)),
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 8,
+                left: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: Palette.overlayBadge,
+                    borderRadius: AppRadii.brSm,
+                  ),
+                  child: Row(
+                    mainAxisSize: .min,
+                    children: [
+                      if (_isOn) ...[
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: Palette.red,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                      ] else ...[
+                        const Icon(
+                          Icons.videocam_off_outlined,
+                          size: 10,
+                          color: Palette.inkFaint,
+                        ),
+                        const SizedBox(width: 5),
+                      ],
+                      Text(
+                        (_isOn ? _onLabel : _offLabel).toUpperCase(),
+                        style: AppText.label.copyWith(
+                          fontSize: 9.5,
+                          color: _isOn ? Palette.red : Palette.inkFaint,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_isOn)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 8,
+                  child: Row(
+                    mainAxisAlignment: .center,
+                    crossAxisAlignment: .end,
+                    children: [
+                      for (final height in _waveHeights)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 1),
+                          child: Container(
+                            width: 2.5,
+                            height: height,
+                            decoration: const BoxDecoration(
+                              color: Palette.yellow,
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(2),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The diagonal "no signal" hatch behind a camera tile.
+class _HatchPainter extends CustomPainter {
+  const _HatchPainter({required this._color});
+
+  final Color _color;
+
+  static const double _step = 16;
+  static const double _band = 8;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = _color
+      ..strokeWidth = _band
+      ..style = .stroke;
+
+    final span = size.width + size.height;
+
+    for (final offset in Iterable<double>.generate(
+      (span / _step).ceil(),
+      (index) => index * _step,
+    )) {
+      canvas.drawLine(
+        Offset(offset - size.height, size.height),
+        Offset(offset, 0),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HatchPainter oldDelegate) => oldDelegate._color != _color;
 }

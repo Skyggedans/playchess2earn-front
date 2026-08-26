@@ -3,12 +3,16 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/landing/presentation/blocks/anti_cheat_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/faq_block.dart';
+import 'package:playchess2earn/src/features/landing/presentation/blocks/fair_play_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/public_nav_block.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
@@ -89,4 +93,52 @@ void main() {
       expect(bar.height, AppLayout.appBarHeight);
     },
   );
+
+  testWidgets('each anti-cheat card names the layer it stands for', (
+    tester,
+  ) async {
+    await _pump(tester, AntiCheatBlock(onSeeFairPlay: () {}));
+
+    // The section head promises three layers; without these kickers the cards
+    // never say which layer each one is.
+    expect(find.text('AI DETECTION'), findsOneWidget);
+    expect(find.text('COMMUNITY'), findsOneWidget);
+    expect(find.text('REVIEW & APPEAL'), findsOneWidget);
+  });
+
+  testWidgets('every fair-play point carries its own glyph', (tester) async {
+    await _pump(tester, const FairPlayBlock());
+
+    // One icon per point, not the same shield five times over.
+    for (final icon in const [
+      Icons.search,
+      Icons.videocam_outlined,
+      Icons.check_circle_outline,
+      Icons.flag_outlined,
+    ]) {
+      expect(find.byIcon(icon), findsWidgets, reason: '$icon is missing');
+    }
+  });
+
+  testWidgets('the game-review panel shows the position it screened', (
+    tester,
+  ) async {
+    await _pump(tester, const FairPlayBlock());
+
+    // A verdict with no board is a claim; the board is the evidence.
+    expect(find.byType(RawBoard), findsOneWidget);
+  });
+
+  testWidgets('the Verified Live tiles follow the switch', (tester) async {
+    await _pump(tester, const FairPlayBlock());
+
+    // On by default: both sides are live.
+    expect(find.text('LIVE'), findsNWidgets(2));
+
+    await tester.tap(find.byType(MiniSwitch));
+    await tester.pumpAndSettle();
+
+    expect(find.text('LIVE'), findsNothing);
+    expect(find.text('OFF'), findsNWidgets(2));
+  });
 }

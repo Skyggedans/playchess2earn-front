@@ -22,10 +22,13 @@
     "eyebrow": "How we fight cheating",
     "title": "Three layers keep every game honest.",
     "lede": "Real money raises the stakes for cheating too. AI detection, community moderation, and human review work together — so the board, not a bot, decides who wins.",
+    "aiTag": "AI detection",
     "aiTitle": "AI flags strange patterns",
     "aiBody": "Models score every staked game in real time — engine-matching moves, impossible move-times, and play that drifts from your own history get flagged automatically.",
+    "communityTag": "Community",
     "communityTitle": "Moderation by the community",
     "communityBody": "Players can report suspicious games. Reports feed a community review queue that works alongside our detection — the people who play also help police it.",
+    "reviewTag": "Review & appeal",
     "reviewTitle": "Held, reviewed, appealable",
     "reviewBody": "Flagged games are paused before payout and checked. Confirmed cheating returns the stake to the honest player, and every decision can be appealed.",
     "more": "See the full fair-play breakdown"
@@ -101,6 +104,9 @@
       "mic": "Microphone",
       "required": "Required",
       "off": "Off",
+      "camYou": "You",
+      "camOpponent": "Opponent",
+      "camLive": "Live",
       "talkOn": "Voice & video are on — talk to your opponent in real time, face to face, while you play.",
       "talkOff": "Play face-to-face: live voice and video with your opponent in real time."
     }

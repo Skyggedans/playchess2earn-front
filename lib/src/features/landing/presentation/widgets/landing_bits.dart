@@ -206,7 +206,8 @@ class LandingCtaButtons extends StatelessWidget {
 }
 
 /// The recurring "gold icon tile + title + body" feature card. [tag] is the
-/// small uppercase chip some sections carry at the bottom.
+/// small uppercase chip some sections carry at the bottom; [topTag] is the bare
+/// gold kicker the anti-cheat cards carry above the title instead.
 class LandingInfoCard extends StatelessWidget {
   const LandingInfoCard({
     super.key,
@@ -214,6 +215,7 @@ class LandingInfoCard extends StatelessWidget {
     required this._title,
     required this._body,
     this._tag,
+    this._topTag,
     this._tagMuted = false,
     this._highlight = false,
     this._accentBar = false,
@@ -223,6 +225,7 @@ class LandingInfoCard extends StatelessWidget {
   final String _title;
   final String _body;
   final String? _tag;
+  final String? _topTag;
   final bool _tagMuted;
   final bool _highlight;
   final bool _accentBar;
@@ -270,6 +273,13 @@ class LandingInfoCard extends StatelessWidget {
             radius: const BorderRadius.all(Radius.circular(13)),
           ),
           const SizedBox(height: 16),
+          if (_topTag != null) ...[
+            Text(
+              _topTag.toUpperCase(),
+              style: AppText.label.copyWith(color: Palette.yellow),
+            ),
+            const SizedBox(height: 9),
+          ],
           Text(_title, style: AppText.h3.copyWith(fontSize: 19, height: 1.2)),
           const SizedBox(height: 10),
           Text(

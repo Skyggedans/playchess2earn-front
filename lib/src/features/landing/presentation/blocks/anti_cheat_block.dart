@@ -20,18 +20,21 @@ class AntiCheatBlock extends StatelessWidget {
         icon: Icons.auto_awesome_outlined,
         title: t.aiTitle,
         body: t.aiBody,
+        topTag: t.aiTag,
         accentBar: true,
       ),
       LandingInfoCard(
         icon: Icons.groups_outlined,
         title: t.communityTitle,
         body: t.communityBody,
+        topTag: t.communityTag,
         accentBar: true,
       ),
       LandingInfoCard(
         icon: Icons.gavel_outlined,
         title: t.reviewTitle,
         body: t.reviewBody,
+        topTag: t.reviewTag,
         accentBar: true,
       ),
     ];
