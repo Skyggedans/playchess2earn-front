@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Notification;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications_header.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications_list.dart';
 
@@ -24,21 +25,12 @@ class NotificationsPage extends ConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: const Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                18,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
-              ),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [NotificationsHeader(), NotificationsList()],
-              ),
-            ),
+        child: const PageContent(
+          top: 18,
+          maxWidth: 640,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [NotificationsHeader(), NotificationsList()],
           ),
         ),
       ),

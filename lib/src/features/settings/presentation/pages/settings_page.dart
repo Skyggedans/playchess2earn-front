@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -81,58 +82,49 @@ class SettingsPage extends HookConsumerWidget {
       child: Stack(
         children: [
           SingleChildScrollView(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _pageMaxWidth),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppLayout.contentSidePadding,
-                    0,
-                    AppLayout.contentSidePadding,
-                    AppLayout.contentBottomPadding,
+            child: PageContent(
+              top: 0,
+              maxWidth: _pageMaxWidth,
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  const _Hero(),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isCompact =
+                          constraints.maxWidth <= _compactBreakpoint;
+
+                      final nav = SettingsNav(
+                        selected: section,
+                        onSelect: (s) => context.go('/settings/${s.slug}'),
+                        isCompact: isCompact,
+                      );
+
+                      final body = _SectionBody(
+                        section: section,
+                        onOpenResponsiblePlay: () => context.go(
+                          '/settings/${SettingsSection.responsiblePlay.slug}',
+                        ),
+                      );
+
+                      if (isCompact) {
+                        return Column(
+                          crossAxisAlignment: .stretch,
+                          children: [nav, const SizedBox(height: 18), body],
+                        );
+                      }
+
+                      return Row(
+                        crossAxisAlignment: .start,
+                        children: [
+                          SizedBox(width: _navWidth, child: nav),
+                          const SizedBox(width: 22),
+                          Expanded(child: body),
+                        ],
+                      );
+                    },
                   ),
-                  child: Column(
-                    crossAxisAlignment: .stretch,
-                    children: [
-                      const _Hero(),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final isCompact =
-                              constraints.maxWidth <= _compactBreakpoint;
-
-                          final nav = SettingsNav(
-                            selected: section,
-                            onSelect: (s) => context.go('/settings/${s.slug}'),
-                            isCompact: isCompact,
-                          );
-
-                          final body = _SectionBody(
-                            section: section,
-                            onOpenResponsiblePlay: () => context.go(
-                              '/settings/${SettingsSection.responsiblePlay.slug}',
-                            ),
-                          );
-
-                          if (isCompact) {
-                            return Column(
-                              crossAxisAlignment: .stretch,
-                              children: [nav, const SizedBox(height: 18), body],
-                            );
-                          }
-
-                          return Row(
-                            crossAxisAlignment: .start,
-                            children: [
-                              SizedBox(width: _navWidth, child: nav),
-                              const SizedBox(width: 22),
-                              Expanded(child: body),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+                ],
               ),
             ),
           ),

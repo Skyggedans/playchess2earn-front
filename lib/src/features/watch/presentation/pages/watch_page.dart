@@ -6,14 +6,15 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 import 'package:playchess2earn/src/features/watch/application/providers.dart';
 import 'package:playchess2earn/src/features/watch/application/watch_tweaks_controller.dart';
 import 'package:playchess2earn/src/features/watch/domain/entities/watch_query.dart';
-import 'package:playchess2earn/src/features/watch/domain/featured_pick.dart';
 import 'package:playchess2earn/src/features/watch/domain/entities/watch_tweaks.dart';
+import 'package:playchess2earn/src/features/watch/domain/featured_pick.dart';
 import 'package:playchess2earn/src/features/watch/domain/live_merge.dart';
 import 'package:playchess2earn/src/features/watch/domain/watch_filter.dart';
 import 'package:playchess2earn/src/features/watch/domain/watch_mode.dart';
@@ -88,65 +89,52 @@ class WatchPage extends HookConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                24,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
+        child: PageContent(
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              WatchHeader(
+                // The snapshot is capped at thirty, so it can only say how
+                // many boards it is showing — the pulse says how many exist.
+                liveCount: pulse?.boards ?? renderable.length,
+                watching: pulse?.watching,
+                accent: tweaks.accent.color,
+                onTweaks: () => showWatchTweaksDialog(context),
               ),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  WatchHeader(
-                    // The snapshot is capped at thirty, so it can only say how
-                    // many boards it is showing — the pulse says how many exist.
-                    liveCount: pulse?.boards ?? renderable.length,
-                    watching: pulse?.watching,
-                    accent: tweaks.accent.color,
-                    onTweaks: () => showWatchTweaksDialog(context),
-                  ),
-                  const SizedBox(height: 22),
-                  WatchFilterBar(
-                    filters: filters.value,
-                    shownCount: shown.length,
-                    // Of everything live, not of the thirty the snapshot
-                    // happens to carry — the filters now search past them.
-                    totalCount: pulse?.boards ?? renderable.length,
-                    onVariant: (v) => filters.value = (
-                      variant: v,
-                      pool: filters.value.pool,
-                      rating: filters.value.rating,
-                    ),
-                    onPool: (p) => filters.value = (
-                      variant: filters.value.variant,
-                      pool: p,
-                      rating: filters.value.rating,
-                    ),
-                    onRating: (r) => filters.value = (
-                      variant: filters.value.variant,
-                      pool: filters.value.pool,
-                      rating: r,
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  _WatchBody(
-                    isLoading: liveAsync.isLoading,
-                    mode: mode,
-                    liveCount: renderable.length,
-                    featured: isLedByFeatured ? featured : null,
-                    gridGames: gridGames,
-                    tweaks: tweaks,
-                    onResetFilters: () => filters.value = watchFiltersNone,
-                  ),
-                ],
+              const SizedBox(height: 22),
+              WatchFilterBar(
+                filters: filters.value,
+                shownCount: shown.length,
+                // Of everything live, not of the thirty the snapshot
+                // happens to carry — the filters now search past them.
+                totalCount: pulse?.boards ?? renderable.length,
+                onVariant: (v) => filters.value = (
+                  variant: v,
+                  pool: filters.value.pool,
+                  rating: filters.value.rating,
+                ),
+                onPool: (p) => filters.value = (
+                  variant: filters.value.variant,
+                  pool: p,
+                  rating: filters.value.rating,
+                ),
+                onRating: (r) => filters.value = (
+                  variant: filters.value.variant,
+                  pool: filters.value.pool,
+                  rating: r,
+                ),
               ),
-            ),
+              const SizedBox(height: 22),
+              _WatchBody(
+                isLoading: liveAsync.isLoading,
+                mode: mode,
+                liveCount: renderable.length,
+                featured: isLedByFeatured ? featured : null,
+                gridGames: gridGames,
+                tweaks: tweaks,
+                onResetFilters: () => filters.value = watchFiltersNone,
+              ),
+            ],
           ),
         ),
       ),

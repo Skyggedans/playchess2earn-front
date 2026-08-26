@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/players/domain/enums/players_density.dart';
@@ -34,8 +35,8 @@ const double _headerSideBySideWidth = 640;
 /// right-hand column and into a bottom sheet.
 ///
 /// The number is not a preference, it is arithmetic. `AppLayout.contentMaxWidth`
-/// is 1320 and the filter rail takes 244 + 24, so this board is handed at most
-/// 1008px — a threshold above that would never be met and the column would be
+/// is 1344 and the filter rail takes 244 + 24, so this board is handed at most
+/// 1076px — a threshold above that would never be met and the column would be
 /// dead code. [_detailRailWidth] plus its gap plus [_tableMinWidth] has to fit
 /// inside it, or the table starts dropping columns to make room, which is a
 /// worse trade than a sheet.
@@ -54,42 +55,30 @@ class PlayersPage extends StatelessWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                34,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
-              ),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  const _Hero(),
-                  const SizedBox(height: 18),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      if (constraints.maxWidth >= _railMinWidth) {
-                        return const Row(
-                          crossAxisAlignment: .start,
-                          children: [
-                            SizedBox(width: 244, child: PlayersFilterRail()),
-                            SizedBox(width: 24),
-                            Expanded(child: _Main(hasFiltersButton: false)),
-                          ],
-                        );
-                      }
+        child: PageContent(
+          top: 34,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              const _Hero(),
+              const SizedBox(height: 18),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth >= _railMinWidth) {
+                    return const Row(
+                      crossAxisAlignment: .start,
+                      children: [
+                        SizedBox(width: 244, child: PlayersFilterRail()),
+                        SizedBox(width: 24),
+                        Expanded(child: _Main(hasFiltersButton: false)),
+                      ],
+                    );
+                  }
 
-                      return const _Main(hasFiltersButton: true);
-                    },
-                  ),
-                ],
+                  return const _Main(hasFiltersButton: true);
+                },
               ),
-            ),
+            ],
           ),
         ),
       ),

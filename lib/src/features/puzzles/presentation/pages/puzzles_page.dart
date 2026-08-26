@@ -3,10 +3,11 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
-import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/dialogs/puzzle_entry_dialog.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
@@ -46,27 +47,14 @@ class PuzzlesPage extends HookConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                24,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
-              ),
-              child: hub.when(
-                loading: () => const _HubLoading(),
-                error: (_, _) => const _HubError(),
-                data: (data) => _HubBody(
-                  hub: data,
-                  isBusy: isBusy.value,
-                  onSolveFree: startFree,
-                ),
-              ),
+        child: PageContent(
+          child: hub.when(
+            loading: () => const _HubLoading(),
+            error: (_, _) => const _HubError(),
+            data: (data) => _HubBody(
+              hub: data,
+              isBusy: isBusy.value,
+              onSolveFree: startFree,
             ),
           ),
         ),

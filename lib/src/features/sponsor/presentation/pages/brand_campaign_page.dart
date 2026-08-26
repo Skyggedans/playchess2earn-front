@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_actions_block.dart';
@@ -32,25 +33,14 @@ class BrandCampaignPage extends ConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 900),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                28,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
-              ),
-              child: campaign.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Text(
-                  context.t.sponsor.page.notFoundTitle,
-                  style: AppText.h3,
-                ),
-                data: (data) => _Body(slug: slug, campaign: data),
-              ),
-            ),
+        child: PageContent(
+          top: 28,
+          maxWidth: 900,
+          child: campaign.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) =>
+                Text(context.t.sponsor.page.notFoundTitle, style: AppText.h3),
+            data: (data) => _Body(slug: slug, campaign: data),
           ),
         ),
       ),

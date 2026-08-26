@@ -3,10 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_activity_provider.dart';
@@ -237,45 +238,29 @@ class _ProfileScaffold extends ConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                0,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
+        child: PageContent(
+          top: 0,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              ProfileHeader(
+                user: shownUser,
+                userId: profileUserId,
+                isOwn: isOwn,
+                onReputationTap: () => goToTab('reputation'),
+                challengePolicy:
+                    aboutUser?.challengePolicy ?? ChallengePolicy.everyone,
               ),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  ProfileHeader(
-                    user: shownUser,
-                    userId: profileUserId,
-                    isOwn: isOwn,
-                    onReputationTap: () => goToTab('reputation'),
-                    challengePolicy:
-                        aboutUser?.challengePolicy ?? ChallengePolicy.everyone,
-                  ),
-                  ProfileTabs(
-                    tabs: tabs,
-                    selected: selected,
-                    onSelect: goToTab,
-                  ),
-                  _TabBody(
-                    tab: selected,
-                    user: shownUser,
-                    aboutUser: aboutUser,
-                    userId: profileUserId,
-                    isOwn: isOwn,
-                    onSelectTab: goToTab,
-                  ),
-                ],
+              ProfileTabs(tabs: tabs, selected: selected, onSelect: goToTab),
+              _TabBody(
+                tab: selected,
+                user: shownUser,
+                aboutUser: aboutUser,
+                userId: profileUserId,
+                isOwn: isOwn,
+                onSelectTab: goToTab,
               ),
-            ),
+            ],
           ),
         ),
       ),

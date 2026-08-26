@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/chat/integration/providers.dart';
 import 'package:playchess2earn/src/features/chat/integration/widgets.dart';
 import 'package:playchess2earn/src/features/messages/application/messages_provider.dart';
@@ -89,25 +90,16 @@ class ConversationPage extends HookConsumerWidget {
 
     return ColoredBox(
       color: Palette.navy1,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppLayout.contentSidePadding,
-              20,
-              AppLayout.contentSidePadding,
-              AppLayout.contentBottomPadding,
-            ),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                _RecipientHeader(user: other),
-                const SizedBox(height: 14),
-                Expanded(child: ChatConversation(room: room, isFilling: true)),
-              ],
-            ),
-          ),
+      child: PageContent(
+        top: 20,
+        maxWidth: 640,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            _RecipientHeader(user: other),
+            const SizedBox(height: 14),
+            Expanded(child: ChatConversation(room: room, isFilling: true)),
+          ],
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/packages_block.dart';
@@ -32,51 +33,38 @@ class SponsorsPage extends ConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                28,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
+        child: PageContent(
+          top: 28,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              packages.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => const SizedBox.shrink(),
+                data: (tiers) => PackagesBlock(
+                  packages: tiers,
+                  // The only self-serve tier is a sponsored event, and
+                  // buying it *is* creating one — there is no separate
+                  // checkout to send anybody to.
+                  onStart: (_) => const TournamentsRoute().go(context),
+                  onTalk: () => launchUrl(_contact),
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  packages.when(
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (_, _) => const SizedBox.shrink(),
-                    data: (tiers) => PackagesBlock(
-                      packages: tiers,
-                      // The only self-serve tier is a sponsored event, and
-                      // buying it *is* creating one — there is no separate
-                      // checkout to send anybody to.
-                      onStart: (_) => const TournamentsRoute().go(context),
-                      onTalk: () => launchUrl(_contact),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                  const PlacementsBlock(),
-                  const SizedBox(height: 40),
-                  Text(t.title, style: AppText.h3),
-                  const SizedBox(height: 8),
-                  Text(t.subtitle, style: AppText.caption),
-                  const SizedBox(height: 20),
-                  directory.when(
-                    loading: () => const SizedBox.shrink(),
-                    error: (_, _) => const SizedBox.shrink(),
-                    data: (brands) => brands.isEmpty
-                        ? EmptyState.line(t.empty, padding: EdgeInsets.zero)
-                        : _Directory(brands: brands),
-                  ),
-                ],
+              const SizedBox(height: 40),
+              const PlacementsBlock(),
+              const SizedBox(height: 40),
+              Text(t.title, style: AppText.h3),
+              const SizedBox(height: 8),
+              Text(t.subtitle, style: AppText.caption),
+              const SizedBox(height: 20),
+              directory.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
+                data: (brands) => brands.isEmpty
+                    ? EmptyState.line(t.empty, padding: EdgeInsets.zero)
+                    : _Directory(brands: brands),
               ),
-            ),
+            ],
           ),
         ),
       ),

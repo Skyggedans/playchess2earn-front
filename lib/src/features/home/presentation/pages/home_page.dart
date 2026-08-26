@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/home/application/home_marketing_provider.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -36,44 +37,32 @@ class HomePage extends ConsumerWidget {
           crossAxisAlignment: .stretch,
           children: [
             // Centered content column (`.hp`) — the shared content cap + inset.
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppLayout.contentMaxWidth,
+            PageContent(
+              top: 0,
+              // The mockup stacks the hero + form/lobby into one column
+              // all the way up to a laptop and only then puts the form
+              // beside the lobby — a tablet gets the stack, by design.
+              child: AdaptiveArea(
+                at: Breakpoints.laptop,
+                narrow: (_) => _HomeContent(
+                  nickname: nickname,
+                  isStacked: true,
+                  balance: balance,
+                  onAddFunds: addFunds,
+                  isMarketingExpanded: isMarketingExpanded,
+                  onToggleMarketing: ref
+                      .read(marketingSectionsExpandedProvider.notifier)
+                      .toggle,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppLayout.contentSidePadding,
-                    0,
-                    AppLayout.contentSidePadding,
-                    AppLayout.contentBottomPadding,
-                  ),
-                  // The mockup stacks the hero + form/lobby into one column
-                  // all the way up to a laptop and only then puts the form
-                  // beside the lobby — a tablet gets the stack, by design.
-                  child: AdaptiveArea(
-                    at: Breakpoints.laptop,
-                    narrow: (_) => _HomeContent(
-                      nickname: nickname,
-                      isStacked: true,
-                      balance: balance,
-                      onAddFunds: addFunds,
-                      isMarketingExpanded: isMarketingExpanded,
-                      onToggleMarketing: ref
-                          .read(marketingSectionsExpandedProvider.notifier)
-                          .toggle,
-                    ),
-                    wide: (_) => _HomeContent(
-                      nickname: nickname,
-                      isStacked: false,
-                      balance: balance,
-                      onAddFunds: addFunds,
-                      isMarketingExpanded: isMarketingExpanded,
-                      onToggleMarketing: ref
-                          .read(marketingSectionsExpandedProvider.notifier)
-                          .toggle,
-                    ),
-                  ),
+                wide: (_) => _HomeContent(
+                  nickname: nickname,
+                  isStacked: false,
+                  balance: balance,
+                  onAddFunds: addFunds,
+                  isMarketingExpanded: isMarketingExpanded,
+                  onToggleMarketing: ref
+                      .read(marketingSectionsExpandedProvider.notifier)
+                      .toggle,
                 ),
               ),
             ),

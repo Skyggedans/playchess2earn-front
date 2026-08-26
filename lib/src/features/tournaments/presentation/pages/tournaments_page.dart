@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_schedule_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -13,11 +14,11 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/aren
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/day_timeline_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/month_calendar_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_record_block.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/blocks/top_players_block.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/blocks/week_timeline_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_filters_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_list_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_toolbar_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/top_players_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/week_timeline_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
 
 /// The tournaments lobby: what is on today, this week and this month, and the
@@ -34,92 +35,78 @@ class TournamentsPage extends ConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                24,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
-              ),
-              child: Column(
-                crossAxisAlignment: .stretch,
+        child: PageContent(
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Text(t.title, style: AppText.display),
-                      const Spacer(),
-                      GoldButton(
-                        onPressed: () => showTournamentCreateDialog(context),
-                        child: Row(
-                          mainAxisSize: .min,
-                          children: [
-                            const Icon(Icons.add_rounded, size: 17),
-                            const SizedBox(width: 8),
-                            Text(t.create),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  const ScheduleToolbarBlock(),
-                  const SizedBox(height: 14),
-                  const ScheduleFiltersBlock(),
-                  const SizedBox(height: 18),
-                  SurfaceCard(
-                    padding: const EdgeInsets.all(12),
-                    // A month is served by the per-day aggregate rather than
-                    // the schedule itself: a month holds thousands of events,
-                    // and paging them all to draw a count is absurd.
-                    child: state.view == .month
-                        ? MonthCalendarBlock(from: state.from, to: state.to)
-                        : schedule.when(
-                            loading: () => const _ScheduleLoading(),
-                            error: (_, _) =>
-                                _ScheduleError(message: t.errors.load),
-                            data: (page) => page.items.isEmpty
-                                ? const _ScheduleEmpty()
-                                : _SchedulePanel(
-                                    state: state,
-                                    items: page.items,
-                                    onOpen: (card) =>
-                                        TournamentRoute(card.id).go(context),
-                                  ),
-                          ),
-                  ),
-                  const SizedBox(height: 24),
-                  // Side by side on a wide window, stacked when there is no
-                  // room — neither is the reason anyone opened the lobby, so
-                  // both give way to the schedule above them.
-                  AdaptiveArea(
-                    at: Breakpoints.desktop,
-                    narrow: (_) => const Column(
-                      crossAxisAlignment: .stretch,
+                  Text(t.title, style: AppText.display),
+                  const Spacer(),
+                  GoldButton(
+                    onPressed: () => showTournamentCreateDialog(context),
+                    child: Row(
+                      mainAxisSize: .min,
                       children: [
-                        TopPlayersBlock(),
-                        SizedBox(height: 18),
-                        MyRecordBlock(),
-                      ],
-                    ),
-                    wide: (_) => const Row(
-                      crossAxisAlignment: .start,
-                      children: [
-                        Expanded(child: TopPlayersBlock()),
-                        SizedBox(width: 18),
-                        Expanded(child: MyRecordBlock()),
+                        const Icon(Icons.add_rounded, size: 17),
+                        const SizedBox(width: 8),
+                        Text(t.create),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  const ArenaFaqBlock(),
                 ],
               ),
-            ),
+              const SizedBox(height: 20),
+              const ScheduleToolbarBlock(),
+              const SizedBox(height: 14),
+              const ScheduleFiltersBlock(),
+              const SizedBox(height: 18),
+              SurfaceCard(
+                padding: const EdgeInsets.all(12),
+                // A month is served by the per-day aggregate rather than
+                // the schedule itself: a month holds thousands of events,
+                // and paging them all to draw a count is absurd.
+                child: state.view == .month
+                    ? MonthCalendarBlock(from: state.from, to: state.to)
+                    : schedule.when(
+                        loading: () => const _ScheduleLoading(),
+                        error: (_, _) => _ScheduleError(message: t.errors.load),
+                        data: (page) => page.items.isEmpty
+                            ? const _ScheduleEmpty()
+                            : _SchedulePanel(
+                                state: state,
+                                items: page.items,
+                                onOpen: (card) =>
+                                    TournamentRoute(card.id).go(context),
+                              ),
+                      ),
+              ),
+              const SizedBox(height: 24),
+              // Side by side on a wide window, stacked when there is no
+              // room — neither is the reason anyone opened the lobby, so
+              // both give way to the schedule above them.
+              AdaptiveArea(
+                at: Breakpoints.desktop,
+                narrow: (_) => const Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    TopPlayersBlock(),
+                    SizedBox(height: 18),
+                    MyRecordBlock(),
+                  ],
+                ),
+                wide: (_) => const Row(
+                  crossAxisAlignment: .start,
+                  children: [
+                    Expanded(child: TopPlayersBlock()),
+                    SizedBox(width: 18),
+                    Expanded(child: MyRecordBlock()),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              const ArenaFaqBlock(),
+            ],
           ),
         ),
       ),

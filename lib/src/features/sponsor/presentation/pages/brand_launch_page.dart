@@ -5,10 +5,11 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
-import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/campaign_edit_dialog.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_visibility_map_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/campaign_edit_dialog.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/launch_stepper.dart';
@@ -40,45 +41,33 @@ class BrandLaunchPage extends HookConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 900),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                28,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
+        child: PageContent(
+          top: 28,
+          maxWidth: 900,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Text(t.title, style: AppText.h3),
+              const SizedBox(height: 8),
+              Text(t.subtitle, style: AppText.caption),
+              const SizedBox(height: 20),
+              LaunchStepper(current: createdId.value == null ? .brand : .live),
+              const SizedBox(height: 24),
+              brand.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => Text(
+                  context.t.sponsor.page.notFoundTitle,
+                  style: AppText.h3,
+                ),
+                data: (data) => createdId.value == null
+                    ? _Preflight(
+                        brand: data,
+                        initialCampaignId: campaignId,
+                        onCreated: (id) => createdId.value = id,
+                      )
+                    : _Live(brand: data, tournamentId: createdId.value!),
               ),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  Text(t.title, style: AppText.h3),
-                  const SizedBox(height: 8),
-                  Text(t.subtitle, style: AppText.caption),
-                  const SizedBox(height: 20),
-                  LaunchStepper(
-                    current: createdId.value == null ? .brand : .live,
-                  ),
-                  const SizedBox(height: 24),
-                  brand.when(
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (_, _) => Text(
-                      context.t.sponsor.page.notFoundTitle,
-                      style: AppText.h3,
-                    ),
-                    data: (data) => createdId.value == null
-                        ? _Preflight(
-                            brand: data,
-                            initialCampaignId: campaignId,
-                            onCreated: (id) => createdId.value = id,
-                          )
-                        : _Live(brand: data, tournamentId: createdId.value!),
-                  ),
-                ],
-              ),
-            ),
+            ],
           ),
         ),
       ),

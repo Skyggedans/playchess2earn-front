@@ -5,15 +5,16 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzle_session_controller.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_board.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_countdown_veil.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_matching_card.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_result_card.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_foot.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_head.dart';
-import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_countdown_veil.dart';
-import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_matching_card.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/duel_rail.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/rush_rail.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/standings_rail.dart';
@@ -32,24 +33,11 @@ class PuzzleSessionPage extends ConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                24,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
-              ),
-              child: state.when(
-                loading: () => const _SolveLoading(),
-                error: (_, _) => const _SolveError(),
-                data: (data) => _SolveBody(state: data, sessionId: _sessionId),
-              ),
-            ),
+        child: PageContent(
+          child: state.when(
+            loading: () => const _SolveLoading(),
+            error: (_, _) => const _SolveError(),
+            data: (data) => _SolveBody(state: data, sessionId: _sessionId),
           ),
         ),
       ),

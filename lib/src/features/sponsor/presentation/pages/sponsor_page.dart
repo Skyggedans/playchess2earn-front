@@ -62,7 +62,9 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width > Breakpoints.desktop;
+    final width = MediaQuery.sizeOf(context).width;
+    final isWide = width > Breakpoints.desktop;
+    final gutter = AppLayout.sidePaddingFor(width);
     final perk = page.perk;
     final person = page.person;
 
@@ -91,10 +93,10 @@ class _Body extends StatelessWidget {
           onBecomeSponsor: () => context.go('/sponsors'),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppLayout.contentSidePadding,
+          padding: EdgeInsets.fromLTRB(
+            gutter,
             22,
-            AppLayout.contentSidePadding,
+            gutter,
             AppLayout.contentBottomPadding,
           ),
           child: Column(

@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/messages/application/messages_provider.dart';
 import 'package:playchess2earn/src/features/messages/presentation/widgets/conversation_tile.dart';
 
@@ -21,58 +22,49 @@ class MessagesPage extends ConsumerWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppLayout.contentSidePadding,
-                28,
-                AppLayout.contentSidePadding,
-                AppLayout.contentBottomPadding,
+        child: PageContent(
+          top: 28,
+          maxWidth: 640,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Text(t.title, style: AppText.display.copyWith(fontSize: 28)),
+              const SizedBox(height: 6),
+              Text(
+                t.subtitle,
+                style: AppText.body.copyWith(color: Palette.inkDim),
               ),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  Text(t.title, style: AppText.display.copyWith(fontSize: 28)),
-                  const SizedBox(height: 6),
-                  Text(
-                    t.subtitle,
-                    style: AppText.body.copyWith(color: Palette.inkDim),
-                  ),
-                  const SizedBox(height: 18),
-                  ref
-                      .watch(conversationsProvider)
-                      .when(
-                        data: (conversations) => conversations.isEmpty
-                            ? _Note(title: t.empty, body: t.emptyBody)
-                            : Column(
-                                crossAxisAlignment: .stretch,
-                                children: [
-                                  for (final conversation in conversations)
-                                    ConversationTile(
-                                      conversation: conversation,
-                                      onOpen: () => context.go(
-                                        '/messages/${conversation.id}',
-                                      ),
-                                    ),
-                                ],
-                              ),
-                        loading: () => const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 32),
-                          child: Center(
-                            child: SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
+              const SizedBox(height: 18),
+              ref
+                  .watch(conversationsProvider)
+                  .when(
+                    data: (conversations) => conversations.isEmpty
+                        ? _Note(title: t.empty, body: t.emptyBody)
+                        : Column(
+                            crossAxisAlignment: .stretch,
+                            children: [
+                              for (final conversation in conversations)
+                                ConversationTile(
+                                  conversation: conversation,
+                                  onOpen: () => context.go(
+                                    '/messages/${conversation.id}',
+                                  ),
+                                ),
+                            ],
                           ),
+                    loading: () => const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                        error: (_, _) => _Note(title: t.cantLoad, body: ''),
                       ),
-                ],
-              ),
-            ),
+                    ),
+                    error: (_, _) => _Note(title: t.cantLoad, body: ''),
+                  ),
+            ],
           ),
         ),
       ),

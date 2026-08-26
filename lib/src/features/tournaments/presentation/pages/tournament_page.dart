@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
@@ -76,9 +77,9 @@ class TournamentPage extends HookConsumerWidget {
         isPhone: isPhone,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            isPhone ? AppLayout.contentSidePadding : 0,
+            isPhone ? AppLayout.sidePaddingFor(width) : 0,
             24,
-            isPhone ? AppLayout.contentSidePadding : 0,
+            isPhone ? AppLayout.sidePaddingFor(width) : 0,
             AppLayout.contentBottomPadding,
           ),
           child: detail.when(
@@ -175,19 +176,7 @@ class _PageFrame extends HookWidget {
       children: [
         Expanded(
           child: SingleChildScrollView(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppLayout.contentMaxWidth,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppLayout.contentSidePadding,
-                  ),
-                  child: child,
-                ),
-              ),
-            ),
+            child: PageContent(top: 0, bottom: 0, child: child),
           ),
         ),
         Padding(

@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -138,14 +139,16 @@ class GamePage extends ConsumerWidget {
         isFinished: isFinished,
       );
     } else {
+      // The tablet tier runs its own width ladder, so it names its gutter; the
+      // desktop tier takes the page's, like every other screen.
       final (
         double maxWidth,
-        double hPadding,
+        double? hPadding,
         Widget layout,
       ) = width > Breakpoints.wide
           ? (
               AppLayout.contentMaxWidth,
-              AppLayout.contentSidePadding,
+              null,
               _DesktopLayout(
                 gameId: _gameId,
                 isWaiting: isWaiting,
@@ -166,19 +169,11 @@ class GamePage extends ConsumerWidget {
 
       body = SingleChildScrollView(
         scrollDirection: .vertical,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                hPadding,
-                AppSpacing.page,
-                hPadding,
-                AppLayout.contentBottomPadding,
-              ),
-              child: layout,
-            ),
-          ),
+        child: PageContent(
+          top: AppSpacing.page,
+          maxWidth: maxWidth,
+          sidePadding: hPadding,
+          child: layout,
         ),
       );
     }
