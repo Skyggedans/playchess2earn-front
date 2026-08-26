@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/app_colors_theme.dart';
 import 'package:playchess2earn/src/core/theme/app_text_theme.dart';
@@ -21,7 +20,7 @@ final _primarySwatch = getMaterialColor(_primaryColor);
 final _backgroundSwatch = getMaterialColor(_backgroundColor);
 
 final darkTheme = ThemeData(
-  fontFamily: GoogleFonts.lato().fontFamily,
+  fontFamily: uiFontFamily,
   highlightColor: Colors.transparent,
   hoverColor: Colors.transparent,
   splashColor: Colors.transparent,
@@ -263,17 +262,20 @@ final darkTheme = ThemeData(
       fontWeight: FontWeight.w100,
       color: _primarySwatch.shade700,
     ),
-    titleLarge: GoogleFonts.lato(
+    titleLarge: TextStyle(
+      fontFamily: uiFontFamily,
       fontSize: 22,
       fontWeight: FontWeight.bold,
       color: _primarySwatch.shade700,
     ),
-    titleMedium: GoogleFonts.lato(
+    titleMedium: TextStyle(
+      fontFamily: uiFontFamily,
       fontSize: 18,
       fontWeight: FontWeight.bold,
       color: _primarySwatch.shade700,
     ),
-    titleSmall: GoogleFonts.lato(
+    titleSmall: TextStyle(
+      fontFamily: uiFontFamily,
       fontSize: 16,
       fontWeight: FontWeight.bold,
       color: _primarySwatch.shade700,
@@ -283,12 +285,36 @@ final darkTheme = ThemeData(
     // from the background swatch — dark ink on the navy fill — which is why
     // every field that did not override `style:` came out unreadable, and why
     // AuthTextField has always had to set one by hand.
-    bodyLarge: GoogleFonts.lato(fontSize: 15, color: Palette.ink),
-    bodyMedium: GoogleFonts.lato(fontSize: 14, color: _primarySwatch.shade700),
-    bodySmall: GoogleFonts.lato(fontSize: 13, color: _primarySwatch.shade700),
-    labelLarge: GoogleFonts.lato(fontSize: 13, color: _primarySwatch.shade700),
-    labelMedium: GoogleFonts.lato(fontSize: 12, color: _primarySwatch.shade700),
-    labelSmall: GoogleFonts.lato(fontSize: 11, color: _primarySwatch.shade700),
+    bodyLarge: const TextStyle(
+      fontFamily: uiFontFamily,
+      fontSize: 15,
+      color: Palette.ink,
+    ),
+    bodyMedium: TextStyle(
+      fontFamily: uiFontFamily,
+      fontSize: 14,
+      color: _primarySwatch.shade700,
+    ),
+    bodySmall: TextStyle(
+      fontFamily: uiFontFamily,
+      fontSize: 13,
+      color: _primarySwatch.shade700,
+    ),
+    labelLarge: TextStyle(
+      fontFamily: uiFontFamily,
+      fontSize: 13,
+      color: _primarySwatch.shade700,
+    ),
+    labelMedium: TextStyle(
+      fontFamily: uiFontFamily,
+      fontSize: 12,
+      color: _primarySwatch.shade700,
+    ),
+    labelSmall: TextStyle(
+      fontFamily: uiFontFamily,
+      fontSize: 11,
+      color: _primarySwatch.shade700,
+    ),
   ),
   toggleButtonsTheme: ToggleButtonsThemeData(
     borderRadius: BorderRadius.circular(40),
@@ -324,7 +350,11 @@ final darkTheme = ThemeData(
         fontSize: 16,
         color: Colors.white,
       ),
-      badge: GoogleFonts.lato(color: Colors.white, fontSize: 9),
+      badge: const TextStyle(
+        fontFamily: uiFontFamily,
+        fontSize: 9,
+        color: Colors.white,
+      ),
     ),
     // Supplies the UI-kit's tokens from the app palette — this is the only
     // place the kit and the app meet (the kit itself never imports Palette).

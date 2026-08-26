@@ -5,6 +5,15 @@ import 'package:playchess2earn/src/core/theme/palette.dart';
 /// the 'Roboto Vidaloka' family), matching the mockup's --font-display.
 const String displayFontFamily = 'Roboto Vidaloka';
 
+/// Body sans for everything else — the bundled Lato, matching the mockup's
+/// --font-ui. Shipped as an asset rather than fetched at runtime, so the first
+/// frame draws in the real face and a golden renders what production renders.
+///
+/// The family declares 100/300/400/700/900 (plus italics) and no 800, which is
+/// deliberate: the w800 tokens below resolve to Black exactly as the browser
+/// resolves the mockup's `font-weight: 800` against the same five files.
+const String uiFontFamily = 'Lato';
+
 /// Shared heading/body text styles used across screens.
 abstract final class AppText {
   static const TextStyle display = TextStyle(
