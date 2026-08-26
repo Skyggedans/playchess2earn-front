@@ -20,6 +20,7 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/round_history_anchor.dart';
+import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -521,8 +522,12 @@ class _CompactPlayer extends StatelessWidget {
                   _RatingChip(rating: player.rating ?? 1500),
                   if (won)
                     const _WinnerTag()
-                  else if (_phase == .waiting && _side == .white)
-                    const _ReadyTag(),
+                  else if (_phase == .waiting)
+                    _SeatStatusTag(
+                      gameId: _gameId,
+                      gameState: _gameState,
+                      side: _side,
+                    ),
                 ],
               ),
             ],
@@ -1045,7 +1050,11 @@ class _PlayerSide extends StatelessWidget {
                       ? Alignment.centerRight
                       : Alignment.centerLeft,
                   child: _phase == .waiting
-                      ? const _ReadyTag()
+                      ? _SeatStatusTag(
+                          gameId: _gameId,
+                          gameState: _gameState,
+                          side: _side,
+                        )
                       : won
                       ? const _WinnerTag()
                       : active
@@ -1154,19 +1163,51 @@ class _WinnerTag extends StatelessWidget {
   }
 }
 
-class _ReadyTag extends StatelessWidget {
-  const _ReadyTag();
+/// Whether the player at this seat is actually ready to be recorded.
+///
+/// Was a constant green ✓ READY pinned to White, so a creator who took Black
+/// got it drawn on the empty seat opposite them — and it said "ready" whatever
+/// the camera was doing, which before the game starts is the one thing worth
+/// knowing. Only the viewer's own seat can answer: the opponent has not joined
+/// the room yet, so nothing here knows anything about their devices.
+class _SeatStatusTag extends HookConsumerWidget {
+  const _SeatStatusTag({
+    required this._gameId,
+    required this._gameState,
+    required this._side,
+  });
+
+  final String _gameId;
+  final GameState _gameState;
+  final GameSide _side;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (_gameState.isSpectator || _side != _gameState.ownSide) {
+      return const SizedBox.shrink();
+    }
+
+    final l10n = context.t.game.infoBar;
+    final readiness = useMediaReadiness(ref, _gameId);
+
+    final (label, color, icon) = switch (readiness) {
+      MediaReadiness(isDenied: true) => (
+        l10n.noCamera,
+        Palette.red,
+        Icons.error_outline,
+      ),
+      MediaReadiness(isReady: true) => (l10n.ready, Palette.green, Icons.check),
+      _ => (l10n.checkingCamera, Palette.caution, Icons.more_horiz),
+    };
+
     return Row(
       mainAxisSize: .min,
       spacing: 4,
       children: [
-        const Icon(Icons.check, size: 13, color: Palette.green),
+        Icon(icon, size: 13, color: color),
         Text(
-          context.t.game.infoBar.ready.toUpperCase(),
-          style: AppText.label.copyWith(fontSize: 9.5, color: Palette.green),
+          label.toUpperCase(),
+          style: AppText.label.copyWith(fontSize: 9.5, color: color),
         ),
       ],
     );

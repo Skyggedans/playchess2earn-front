@@ -59,6 +59,8 @@
     "proposeMoveBack": "Request move-back",
     "rated": "Rated",
     "ready": "ready",
+    "checkingCamera": "checking\u2026",
+    "noCamera": "no camera",
     "resign": "Resign",
     "resignConfirm": "Resign the game?",
     "resignConfirmYes": "Yes, resign",

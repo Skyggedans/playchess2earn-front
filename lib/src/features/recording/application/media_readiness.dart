@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/domain/entities/media_readiness.dart';
@@ -88,4 +91,27 @@ class MediaReadinessNotifier extends _$MediaReadinessNotifier {
       microphone: microphone.isGranted ? .granted : .denied,
     );
   }
+}
+
+/// Readiness for [gameId], having made sure the devices were actually asked.
+///
+/// Opening a track raises a permission prompt, so it cannot happen during
+/// build; and more than one surface shows this answer (the checklist and the
+/// seat tag), so whoever mounts first drives it — [MediaReadinessNotifier.probe]
+/// is idempotent, the same way the recording room's connect is.
+MediaReadiness useMediaReadiness(WidgetRef ref, String gameId) {
+  final context = useContext();
+  final hasRequestedProbe = useRef(false);
+
+  if (!hasRequestedProbe.value) {
+    hasRequestedProbe.value = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) {
+        unawaited(ref.read(mediaReadinessProvider(gameId).notifier).probe());
+      }
+    });
+  }
+
+  return ref.watch(mediaReadinessProvider(gameId));
 }
