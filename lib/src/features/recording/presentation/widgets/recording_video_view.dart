@@ -23,6 +23,7 @@ class RecordingVideoView extends StatelessWidget {
     required this.blackNickname,
     required this.isSpectator,
     required this.connect,
+    required this.isRecording,
   }) : _isLoading = false;
 
   /// The placeholder shown before the game state is available.
@@ -33,6 +34,7 @@ class RecordingVideoView extends StatelessWidget {
       blackNickname = null,
       isSpectator = true,
       connect = false,
+      isRecording = false,
       _isLoading = true;
 
   final String gameId;
@@ -40,7 +42,15 @@ class RecordingVideoView extends StatelessWidget {
   final String? whiteNickname;
   final String? blackNickname;
   final bool isSpectator;
+
+  /// Whether the client may join the LiveKit room.
   final bool connect;
+
+  /// Whether egress is actually writing this game down. A separate question
+  /// from [connect]: the room is joinable before the game starts, and nothing
+  /// is being recorded then.
+  final bool isRecording;
+
   final bool _isLoading;
 
   @override
@@ -59,6 +69,7 @@ class RecordingVideoView extends StatelessWidget {
       blackNickname: blackNickname,
       isSpectator: isSpectator,
       connect: connect,
+      isRecording: isRecording,
     );
   }
 }
@@ -70,9 +81,11 @@ class _LiveVideo extends HookConsumerWidget {
     required this._blackNickname,
     required this._isSpectator,
     required this._connect,
+    required this._isRecording,
   });
 
   final bool _connect;
+  final bool _isRecording;
   final String _gameId;
   final String? _whiteNickname;
   final String? _blackNickname;
@@ -118,9 +131,7 @@ class _LiveVideo extends HookConsumerWidget {
     return _VideoPanelLayout(
       connectionError: connectionError,
       isConnecting: roomState.isConnecting,
-      // The game is being recorded only inside the connect window (live +
-      // recordable); outside it the chip drops to its muted, no-pulse state.
-      isRecording: _connect,
+      isRecording: _isRecording,
       onVisibilityChanged: (visible) => showVideo.value = visible,
       showVideo: showVideo.value,
       white: CameraTile(

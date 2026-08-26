@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 
@@ -33,22 +34,33 @@ class VideoBlock extends ConsumerWidget {
             gameState.blackPlayerNickname ??
             gameState.lobbyGame?.blackPlayer?.nickname,
         isSpectator: gameState.isSpectator,
-        connect: _canJoinRecordingRoom(gameState.status),
+        connect: canJoinRecordingRoom(gameState.status),
+        isRecording: isBeingRecorded(gameState),
       ),
       orElse: () => const RecordingVideoView.loading(),
     );
   }
-
-  bool _canJoinRecordingRoom(GameStatus? status) {
-    return !const <GameStatus?>[
-      null,
-      .aborted,
-      .drawn,
-      .finished,
-      .forfeited,
-      .resigned,
-      .timedOut,
-      .waitingForOpponent,
-    ].contains(status);
-  }
 }
+
+/// Whether the client may join this game's LiveKit room.
+///
+/// Not the same question as [isBeingRecorded], though the two used to share one
+/// boolean: joining is about whether a room exists to join, recording is about
+/// whether egress is running. Feeding the REC indicator from this one lights it
+/// up over a game nobody is writing down.
+bool canJoinRecordingRoom(GameStatus? status) {
+  return !const <GameStatus?>[
+    null,
+    .aborted,
+    .drawn,
+    .finished,
+    .forfeited,
+    .resigned,
+    .timedOut,
+    .waitingForOpponent,
+  ].contains(status);
+}
+
+/// Whether egress is actually writing this game down.
+bool isBeingRecorded(GameState gameState) =>
+    gameState.status?.isLive == true && gameState.lobbyGame?.recordable == true;

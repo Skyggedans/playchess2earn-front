@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/game/application/game_connection.dar
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/game/presentation/blocks/video_block.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/extensions/game_enum_extensions.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_rating_icon.dart';
@@ -25,22 +26,6 @@ import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 enum _Phase { waiting, live, finished }
-
-/// Whether the game is in a state where joining the recording room is allowed —
-/// mirrors the video block's gate so the in-bar camera tiles connect at the same
-/// time the panel would.
-bool _canJoinRecordingRoom(GameStatus? status) {
-  return !const <GameStatus?>[
-    null,
-    .aborted,
-    .drawn,
-    .finished,
-    .forfeited,
-    .resigned,
-    .timedOut,
-    .waitingForOpponent,
-  ].contains(status);
-}
 
 /// The game's phase in words — "reconnecting…" while this player's realtime
 /// session is down, since nothing else on the bar explains why the board went
@@ -261,9 +246,7 @@ class _CompactRows extends StatelessWidget {
               ),
               if (game.recordable)
                 Expanded(
-                  child: RecModeChip(
-                    recording: _canJoinRecordingRoom(_gameState.status),
-                  ),
+                  child: RecModeChip(recording: isBeingRecorded(_gameState)),
                 ),
               if (game.recordable && !isWaiting)
                 _HideButton(hidden: _isHidden, onTap: _onToggleHidden),
@@ -491,7 +474,7 @@ class _CompactPlayer extends StatelessWidget {
                   gameId: _gameId,
                   nickname: player.nickname,
                   isSpectator: _gameState.isSpectator,
-                  isConnectable: _canJoinRecordingRoom(_gameState.status),
+                  isConnectable: canJoinRecordingRoom(_gameState.status),
                   hidden: _hidden,
                   size: tileSize,
                 )
@@ -1007,7 +990,7 @@ class _PlayerSide extends StatelessWidget {
                     gameId: _gameId,
                     nickname: _player.nickname,
                     isSpectator: _gameState.isSpectator,
-                    isConnectable: _canJoinRecordingRoom(_gameState.status),
+                    isConnectable: canJoinRecordingRoom(_gameState.status),
                   )
                 : TileAvatar(name: _player.nickname, size: 38),
           ),

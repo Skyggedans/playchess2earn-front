@@ -12,8 +12,10 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
+import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 const _gameId = 'g1';
@@ -35,7 +37,10 @@ class _StubSpectatorsFeed extends SpectatorsFeed {
       Stream.value(const IListConst([]));
 }
 
-GameState _liveGame({bool isRecordable = true}) => GameState(
+GameState _liveGame({
+  bool isRecordable = true,
+  GameStatus status = GameStatus.inProgress,
+}) => GameState(
   id: _gameId,
   receivedAt: DateTime.now(),
   timersUpdatedAt: DateTime.now(),
@@ -45,7 +50,7 @@ GameState _liveGame({bool isRecordable = true}) => GameState(
   blackPlayerNickname: 'qwerty56',
   whitePlayerTime: const Duration(minutes: 5),
   blackPlayerTime: const Duration(minutes: 5),
-  status: .inProgress,
+  status: status,
   isSpectator: false,
   lobbyGame: Game.defaults().copyWith(
     timeLimit: .limited,
@@ -58,6 +63,7 @@ Future<void> _pumpAt(
   WidgetTester tester,
   double width, {
   bool isRecordable = true,
+  GameStatus status = GameStatus.inProgress,
 }) async {
   tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
@@ -69,7 +75,9 @@ Future<void> _pumpAt(
       overrides: [
         currentUserProvider.overrideWith((ref) async => null),
         gameStateFeedProvider(_gameId).overrideWith(
-          () => _StubGameStateFeed(_liveGame(isRecordable: isRecordable)),
+          () => _StubGameStateFeed(
+            _liveGame(isRecordable: isRecordable, status: status),
+          ),
         ),
         gamePresenceFeedProvider(_gameId).overrideWith(
           (ref) => Stream.value(const GamePresence(gameId: _gameId)),
@@ -146,5 +154,13 @@ void main() {
     expect(find.byType(VideoBlock), findsOneWidget);
     expect(find.byType(HistoryBlock), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a game nobody records shows no recording chip at all', (
+    tester,
+  ) async {
+    await _pumpAt(tester, 1440, isRecordable: false);
+
+    expect(find.byType(RecModeChip), findsNothing);
   });
 }

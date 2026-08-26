@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/features/recording/data/datasources/recording
 import 'package:playchess2earn/src/features/recording/data/repositories/recording_repository_impl.dart';
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/get_recording_room_token_use_case.dart';
+import 'package:playchess2earn/src/features/recording/domain/usecases/probe_media_devices_use_case.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -29,4 +30,9 @@ GetRecordingRoomTokenUseCase getRecordingRoomTokenUseCase(Ref ref) {
   return GetRecordingRoomTokenUseCase(
     recordingRepository: ref.watch(recordingRepositoryProvider),
   );
+}
+
+@riverpod
+ProbeMediaDevicesUseCase probeMediaDevicesUseCase(Ref ref) {
+  return const ProbeMediaDevicesUseCase();
 }
