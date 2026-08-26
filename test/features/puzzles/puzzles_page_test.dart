@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
 
 PuzzleModeInfo _mode(
   PuzzleMode key, {
@@ -85,11 +86,41 @@ void main() {
   testWidgets('the hub shows every arena from the mockup', (tester) async {
     await _pump(tester, _hub(isPaidEnabled: true));
 
-    expect(find.text('Free puzzle'), findsOneWidget);
     expect(find.text('Rush Bet'), findsOneWidget);
     expect(find.text('Puzzle Duel'), findsOneWidget);
     expect(find.text('Puzzle Race'), findsOneWidget);
     expect(find.text('Puzzle Tournament'), findsOneWidget);
+  });
+
+  testWidgets('and does not repeat the free puzzle it already offers', (
+    tester,
+  ) async {
+    // The free mode comes down the wire like any other, but the masthead card
+    // is where it lives — a fifth tile would offer the same thing twice and
+    // make the section's own "4 ways to earn" a lie.
+    await _pump(tester, _hub(isPaidEnabled: true));
+
+    expect(find.text('Free puzzle'), findsNothing);
+    expect(find.text('4 ways to earn'), findsOneWidget);
+    expect(find.byType(PuzzleModeCard), findsNWidgets(4));
+  });
+
+  testWidgets('the arenas run in the design\'s order, not the enum\'s', (
+    tester,
+  ) async {
+    await _pump(tester, _hub(isPaidEnabled: true));
+
+    final names = tester
+        .widgetList<PuzzleModeCard>(find.byType(PuzzleModeCard))
+        .map((card) => (card.key! as ValueKey<PuzzleMode>).value)
+        .toList();
+
+    expect(names, [
+      PuzzleMode.duel,
+      PuzzleMode.tournament,
+      PuzzleMode.rush,
+      PuzzleMode.race,
+    ]);
   });
 
   testWidgets('a mode the server has not enabled reads as Soon, not Play', (
@@ -100,8 +131,9 @@ void main() {
     await _pump(tester, _hub());
 
     expect(find.text('SOON'), findsNWidgets(4));
-    // Only the free card is playable, so only it offers the call to action.
-    expect(find.text('Play'), findsOneWidget);
+    // Nothing staked is playable, so no tile offers the call to action — the
+    // free puzzle's own button lives in the masthead, not here.
+    expect(find.text('Play'), findsNothing);
   });
 
   testWidgets('the hero reports rating, streak and what the week paid', (

@@ -132,15 +132,11 @@ class _HubBody extends StatelessWidget {
           spacing: 16,
           runSpacing: 16,
           children: [
-            for (final mode in hub.modes.where(
-              (m) => m.key != PuzzleMode.unknown,
-            ))
+            for (final mode in _arenas(hub))
               PuzzleModeCard(
                 key: ValueKey(mode.key),
                 mode: mode,
-                onPlay: (_) => mode.key == PuzzleMode.free
-                    ? onSolveFree()
-                    : showPuzzleEntryDialog(context, mode),
+                onPlay: (_) => showPuzzleEntryDialog(context, mode),
               ),
           ],
         ),
@@ -178,6 +174,32 @@ class _HubBody extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The arenas the grid shows, in the order the design pins them.
+///
+/// Two things the wire does not decide. The free puzzle is left out: it already
+/// owns the masthead card, and a fifth tile would repeat that call to action
+/// while making the section's own "4 ways to earn" untrue. And the order is the
+/// mockup's — duel, tournament, rush, race — not the enum's, which happens to
+/// start at the mode that isn't here. A mode the design has not placed yet still
+/// renders, at the end, rather than disappearing.
+List<PuzzleModeInfo> _arenas(PuzzleHub hub) {
+  const placed = [
+    PuzzleMode.duel,
+    PuzzleMode.tournament,
+    PuzzleMode.rush,
+    PuzzleMode.race,
+  ];
+
+  final arenas = hub.modes.where(
+    (mode) => mode.key != PuzzleMode.free && mode.key != PuzzleMode.unknown,
+  );
+
+  return [
+    ...placed.expand((key) => arenas.where((mode) => mode.key == key)),
+    ...arenas.where((mode) => !placed.contains(mode.key)),
+  ];
 }
 
 class _HubLoading extends StatelessWidget {
