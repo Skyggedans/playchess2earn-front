@@ -78,8 +78,9 @@ Future<void> _pump(
   WidgetTester tester, {
   GameSide ownSide = GameSide.white,
   ProbeMediaDevicesUseCase probe = const _StubProbe(),
+  double width = 1440,
 }) async {
-  tester.view.physicalSize = const Size(1440, 1400);
+  tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -138,6 +139,27 @@ void main() {
     await _pump(tester, ownSide: .black);
 
     expect(find.text(_l10n.ready.toUpperCase()), findsOneWidget);
+  });
+
+  // The compact row puts a rating chip and a status word beside each other in
+  // half a phone's width; the wide bar already scales its tag down.
+  testWidgets('a phone-width bar scales the tag rather than overflowing', (
+    tester,
+  ) async {
+    const phoneWidth = 390.0;
+
+    await _pump(tester, width: phoneWidth);
+
+    // The tag itself must not be what breaks the row: it scales down inside a
+    // FittedBox, so it never asks the row for more than the seat can give.
+    final tag = find.ancestor(
+      of: find.text(_l10n.ready.toUpperCase()),
+      matching: find.byType(FittedBox),
+    );
+
+    expect(tag, findsWidgets);
+    expect(tester.getSize(tag.first).width, lessThan(phoneWidth / 2));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('only the seat with a player in it carries a tag', (

@@ -516,19 +516,28 @@ class _CompactPlayer extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 3),
-              Row(
-                spacing: 6,
-                children: [
-                  _RatingChip(rating: player.rating ?? 1500),
-                  if (won)
-                    const _WinnerTag()
-                  else if (_phase == .waiting)
-                    _SeatStatusTag(
-                      gameId: _gameId,
-                      gameState: _gameState,
-                      side: _side,
-                    ),
-                ],
+              // Scales down rather than overflowing: a rating chip beside a
+              // status word does not fit half a 390px bar at its natural size,
+              // and the seat status is the longer half. The wide bar already
+              // does this with its own tag.
+              FittedBox(
+                fit: .scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: .min,
+                  spacing: 6,
+                  children: [
+                    _RatingChip(rating: player.rating ?? 1500),
+                    if (won)
+                      const _WinnerTag()
+                    else if (_phase == .waiting)
+                      _SeatStatusTag(
+                        gameId: _gameId,
+                        gameState: _gameState,
+                        side: _side,
+                      ),
+                  ],
+                ),
               ),
             ],
           ),
