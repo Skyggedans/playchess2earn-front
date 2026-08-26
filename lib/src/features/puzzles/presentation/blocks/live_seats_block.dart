@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_head.dart';
 
 /// Tables actually waiting for a field right now.
 ///
@@ -34,13 +35,9 @@ class LiveSeatsBlock extends StatelessWidget {
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
-          Row(
-            crossAxisAlignment: .end,
-            children: [
-              Text(t.title, style: AppText.h3),
-              const Spacer(),
-              Text(t.subtitle(count: open), style: AppText.caption),
-            ],
+          PanelHead(
+            title: t.title,
+            subtitle: t.subtitle(count: open),
           ),
           const SizedBox(height: 14),
           Wrap(

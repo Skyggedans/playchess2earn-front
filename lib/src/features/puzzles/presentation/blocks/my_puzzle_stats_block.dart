@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_head.dart';
 
 /// Solved / win rate / best streak / net earned, all time.
 class MyPuzzleStatsBlock extends StatelessWidget {
@@ -21,14 +22,7 @@ class MyPuzzleStatsBlock extends StatelessWidget {
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
-          Row(
-            crossAxisAlignment: .end,
-            children: [
-              Text(t.title, style: AppText.h3),
-              const Spacer(),
-              Text(t.subtitle, style: AppText.caption),
-            ],
-          ),
+          PanelHead(title: t.title, subtitle: t.subtitle),
           const SizedBox(height: 18),
           Wrap(
             spacing: 24,

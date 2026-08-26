@@ -1,0 +1,157 @@
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/blocks/blocks.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
+
+import '../../support/pump_at.dart';
+
+/// The two frames the design hands over: desktop 1440 and mobile 390.
+///
+/// `design/Puzzles Frames.html` renders the hub at hard pixels on exactly these
+/// two widths so Figma and Flutter can be held against each other. What is
+/// pinned here is the geometry that stand asserts — column counts, which blocks
+/// sit beside which, and the ratios the mockup's `fr` units work out to — not
+/// the presence of widgets, which `puzzles_page_test.dart` already covers.
+///
+/// Content width is `AppLayout.contentMaxWidth` (1344) at 1440, and `390 − 32`
+/// at 390.
+const _mobileContent = 358.0;
+
+PuzzleModeInfo _mode(PuzzleMode key) => PuzzleModeInfo(
+  key: key,
+  seats: 1,
+  stakes: key == PuzzleMode.free ? const [] : const [5, 10, 25],
+  rakeBps: 800,
+  isAvailable: true,
+);
+
+const _hub = PuzzleHub(
+  rating: 1486,
+  dayStreak: 12,
+  earned7d: 184,
+  isFreeAvailable: true,
+  modes: [],
+  stats: PuzzleStats(
+    rating: 1486,
+    solved: 4127,
+    winRatePercent: 63,
+    dayStreak: 12,
+    bestStreak: 31,
+    netEarned: 642,
+  ),
+  leaderboard: PuzzleLeaderboard(
+    top: [
+      PuzzleLeaderboardRow(
+        rank: 1,
+        nickname: 'kingslayer_x',
+        solved: 8421,
+        earned: 12640,
+      ),
+    ],
+    you: PuzzleLeaderboardRow(
+      rank: 24,
+      nickname: 'winged004',
+      solved: 4127,
+      earned: 642,
+    ),
+  ),
+  // A seat has to be open or the live block renders nothing at all, and the
+  // assertion that it comes last would pass without ever seeing it.
+  openSeats: [
+    PuzzleOpenSeat(
+      mode: PuzzleMode.duel,
+      stake: 5,
+      pot: 10,
+      seats: 2,
+      seatsTaken: 1,
+      openTables: 3,
+    ),
+  ],
+);
+
+PuzzleHub _hubWithModes() => _hub.copyWith(
+  modes: [
+    _mode(PuzzleMode.free),
+    _mode(PuzzleMode.rush),
+    _mode(PuzzleMode.duel),
+    _mode(PuzzleMode.race),
+    _mode(PuzzleMode.tournament),
+  ],
+);
+
+Future<void> _pumpFrame(WidgetTester tester, double width) => pumpAtWidth(
+  tester,
+  width,
+  const PuzzlesPage(),
+  height: width > 1000 ? 2200 : 2900,
+  settle: const Duration(milliseconds: 200),
+  scope: (shell) => ProviderScope(
+    // Riverpod 3 retries a failed provider, which would hang pumpAndSettle.
+    retry: (_, _) => null,
+    overrides: [puzzleHubProvider.overrideWith((ref) async => _hubWithModes())],
+    child: shell,
+  ),
+);
+
+Iterable<double> _tops(WidgetTester tester, Finder finder) =>
+    finder.evaluate().map((e) => tester.getTopLeft(find.byWidget(e.widget)).dy);
+
+void main() {
+  group('desktop 1440', () {
+    testWidgets('the four arenas fit one row', (tester) async {
+      await _pumpFrame(tester, 1440);
+
+      final cards = find.byType(PuzzleModeCard);
+
+      expect(cards, findsNWidgets(4));
+      expect(_tops(tester, cards).toSet(), hasLength(1));
+      expect(tester.getSize(cards.first).width, closeTo(324, .5));
+    });
+
+    testWidgets('the live seats come last, after the week and the leaders', (
+      tester,
+    ) async {
+      await _pumpFrame(tester, 1440);
+
+      final live = tester.getTopLeft(find.byType(LiveSeatsBlock)).dy;
+
+      expect(
+        live,
+        greaterThan(tester.getTopLeft(find.byType(TopEarnersBlock)).dy),
+      );
+      expect(
+        live,
+        greaterThan(tester.getTopLeft(find.byType(MyPuzzleStatsBlock)).dy),
+      );
+    });
+  });
+
+  group('mobile 390', () {
+    testWidgets('the arenas fall to a single column as wide as the frame', (
+      tester,
+    ) async {
+      await _pumpFrame(tester, 390);
+
+      final cards = find.byType(PuzzleModeCard);
+
+      expect(cards, findsNWidgets(4));
+      expect(_tops(tester, cards).toSet(), hasLength(4));
+      expect(tester.getSize(cards.first).width, closeTo(_mobileContent, .5));
+    });
+
+    testWidgets('the live seats are still the last thing on the page', (
+      tester,
+    ) async {
+      await _pumpFrame(tester, 390);
+
+      expect(
+        tester.getTopLeft(find.byType(LiveSeatsBlock)).dy,
+        greaterThan(tester.getTopLeft(find.byType(TopEarnersBlock)).dy),
+      );
+    });
+  });
+}

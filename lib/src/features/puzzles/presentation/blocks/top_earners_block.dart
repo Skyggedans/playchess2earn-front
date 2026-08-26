@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_head.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// Who made the most from puzzles this week, with the viewer's own row pinned
@@ -25,14 +26,7 @@ class TopEarnersBlock extends StatelessWidget {
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
-          Row(
-            crossAxisAlignment: .end,
-            children: [
-              Text(t.title, style: AppText.h3),
-              const Spacer(),
-              Text(t.subtitle, style: AppText.caption),
-            ],
-          ),
+          PanelHead(title: t.title, subtitle: t.subtitle),
           const SizedBox(height: 14),
           if (_leaderboard.top.isEmpty)
             EmptyState.line(t.empty)
@@ -76,14 +70,29 @@ class _EarnerRow extends StatelessWidget {
           ),
           UserAvatar(avatarUrl: row.avatarUrl, size: 28),
           const SizedBox(width: 10),
+          // `1fr auto auto` in the mockup, and on a phone the two auto columns
+          // together are wider than the panel. Both give way under pressure,
+          // the name later than the count, instead of the row running over.
           Expanded(
+            flex: 3,
             child: Text(
               isYou ? t.you : row.nickname,
               style: isYou ? AppText.bodyBold : AppText.body,
+              maxLines: 1,
               overflow: .ellipsis,
             ),
           ),
-          Text(t.solved(count: row.solved), style: AppText.caption),
+          const SizedBox(width: 8),
+          Flexible(
+            flex: 2,
+            child: Text(
+              t.solved(count: row.solved),
+              style: AppText.caption,
+              maxLines: 1,
+              overflow: .ellipsis,
+              textAlign: .end,
+            ),
+          ),
           const SizedBox(width: 12),
           CoinAmount(
             amount: puzzleAmount(row.earned),

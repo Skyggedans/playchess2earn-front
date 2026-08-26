@@ -115,20 +115,35 @@ class _HubBody extends StatelessWidget {
       children: [
         masthead,
         const SizedBox(height: 34),
+        // `space-between` in the mockup, which on a phone is a promise the
+        // strings have to keep. The lede takes what it needs and the title
+        // takes the rest, so a longer translation truncates instead of
+        // running off the edge.
         Row(
           crossAxisAlignment: .end,
           children: [
-            Text(t.sectionTitle, style: AppText.h2),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                t.sectionTitle,
+                style: AppText.h2,
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
+            ),
+            const SizedBox(width: 12),
             Text(t.sectionLede, style: AppText.caption),
           ],
         ),
         const SizedBox(height: 14),
         const FairPlayBanner(),
         const SizedBox(height: 16),
-        AdaptiveColumns(
-          minItemWidth: 260,
-          maxColumns: 4,
+        // The design pins the column count to widths rather than to a minimum
+        // tile: four arenas, two below a laptop, one on a phone. A minimum
+        // width cannot reproduce that ladder — it puts three across the band
+        // where the mockup has never had anything but two.
+        SteppedColumns(
+          columns: 4,
+          narrower: {Breakpoints.smallPhone: 1, Breakpoints.laptop: 2},
           spacing: 16,
           runSpacing: 16,
           children: [
@@ -140,18 +155,7 @@ class _HubBody extends StatelessWidget {
               ),
           ],
         ),
-        if (hub.openSeats.isNotEmpty) ...[
-          const SizedBox(height: 22),
-          LiveSeatsBlock(
-            seats: hub.openSeats,
-            onJoin: (seat) {
-              final mode = hub.modes.firstWhere((m) => m.key == seat.mode);
-
-              showPuzzleEntryDialog(context, mode);
-            },
-          ),
-        ],
-        const SizedBox(height: 22),
+        const SizedBox(height: 18),
         AdaptiveArea(
           at: Breakpoints.laptop,
           narrow: (_) => Column(
@@ -171,6 +175,17 @@ class _HubBody extends StatelessWidget {
             ],
           ),
         ),
+        if (hub.openSeats.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          LiveSeatsBlock(
+            seats: hub.openSeats,
+            onJoin: (seat) {
+              final mode = hub.modes.firstWhere((m) => m.key == seat.mode);
+
+              showPuzzleEntryDialog(context, mode);
+            },
+          ),
+        ],
       ],
     );
   }
