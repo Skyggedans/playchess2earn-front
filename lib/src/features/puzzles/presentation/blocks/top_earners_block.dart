@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_head.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -21,7 +22,7 @@ class TopEarnersBlock extends StatelessWidget {
     final you = _leaderboard.you;
 
     return SurfaceCard(
-      padding: const EdgeInsets.all(20),
+      padding: HubFrame.panelPadding(context),
       child: Column(
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,

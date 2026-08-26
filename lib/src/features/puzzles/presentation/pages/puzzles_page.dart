@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/dialogs/puzzle_entry_dialog.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
 
 /// The puzzles lobby: who you are at puzzles, the free daily warm-up, the four
@@ -48,6 +49,7 @@ class PuzzlesPage extends HookConsumerWidget {
       color: Palette.navy1,
       child: SingleChildScrollView(
         child: PageContent(
+          top: HubFrame.isPhone(context) ? 18 : 28,
           child: hub.when(
             loading: () => const _HubLoading(),
             error: (_, _) => const _HubError(),
@@ -77,6 +79,7 @@ class _HubBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.puzzles.modes;
+    final isPhone = HubFrame.isPhone(context);
 
     final hero = PuzzleHeroBlock(
       rating: hub.rating,
@@ -98,14 +101,20 @@ class _HubBody extends StatelessWidget {
       at: Breakpoints.laptop,
       narrow: (_) => Column(
         crossAxisAlignment: .stretch,
-        children: [hero, const SizedBox(height: 22), free],
+        children: [
+          hero,
+          SizedBox(height: isPhone ? 18 : 22),
+          free,
+        ],
       ),
+      // `1.6fr 1fr` in the mockup, which is exactly 8:5 — the free card was a
+      // fixed 340 and so kept shrinking away from the design as the column grew.
       wide: (_) => Row(
         crossAxisAlignment: .start,
         children: [
-          Expanded(child: hero),
+          Expanded(flex: 8, child: hero),
           const SizedBox(width: 22),
-          SizedBox(width: 340, child: free),
+          Expanded(flex: 5, child: free),
         ],
       ),
     );
@@ -114,7 +123,7 @@ class _HubBody extends StatelessWidget {
       crossAxisAlignment: .stretch,
       children: [
         masthead,
-        const SizedBox(height: 34),
+        SizedBox(height: isPhone ? 28 : 36),
         // `space-between` in the mockup, which on a phone is a promise the
         // strings have to keep. The lede takes what it needs and the title
         // takes the rest, so a longer translation truncates instead of
@@ -144,8 +153,8 @@ class _HubBody extends StatelessWidget {
         SteppedColumns(
           columns: 4,
           narrower: {Breakpoints.smallPhone: 1, Breakpoints.laptop: 2},
-          spacing: 16,
-          runSpacing: 16,
+          spacing: isPhone ? 12 : 16,
+          runSpacing: isPhone ? 12 : 16,
           children: [
             for (final mode in _arenas(hub))
               PuzzleModeCard(
@@ -156,22 +165,26 @@ class _HubBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 18),
+        // `1.1fr 1fr`, gap 18 — the week's numbers earn the wider half.
         AdaptiveArea(
           at: Breakpoints.laptop,
           narrow: (_) => Column(
             crossAxisAlignment: .stretch,
             children: [
               MyPuzzleStatsBlock(stats: hub.stats),
-              const SizedBox(height: 16),
+              SizedBox(height: isPhone ? 14 : 18),
               TopEarnersBlock(leaderboard: hub.leaderboard),
             ],
           ),
           wide: (_) => Row(
             crossAxisAlignment: .start,
             children: [
-              Expanded(child: MyPuzzleStatsBlock(stats: hub.stats)),
-              const SizedBox(width: 16),
-              Expanded(child: TopEarnersBlock(leaderboard: hub.leaderboard)),
+              Expanded(flex: 11, child: MyPuzzleStatsBlock(stats: hub.stats)),
+              const SizedBox(width: 18),
+              Expanded(
+                flex: 10,
+                child: TopEarnersBlock(leaderboard: hub.leaderboard),
+              ),
             ],
           ),
         ),

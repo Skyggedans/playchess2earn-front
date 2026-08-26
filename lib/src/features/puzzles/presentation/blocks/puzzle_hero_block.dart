@@ -60,7 +60,7 @@ class PuzzleHeroBlock extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             Wrap(
-              spacing: 20,
+              spacing: isStacked ? 16 : 20,
               runSpacing: 14,
               crossAxisAlignment: .center,
               children: [

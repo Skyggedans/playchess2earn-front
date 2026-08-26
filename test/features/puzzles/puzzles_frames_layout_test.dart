@@ -19,6 +19,7 @@ import '../../support/pump_at.dart';
 ///
 /// Content width is `AppLayout.contentMaxWidth` (1344) at 1440, and `390 − 32`
 /// at 390.
+const _desktopContent = 1344.0;
 const _mobileContent = 358.0;
 
 PuzzleModeInfo _mode(PuzzleMode key) => PuzzleModeInfo(
@@ -112,6 +113,31 @@ void main() {
       expect(tester.getSize(cards.first).width, closeTo(324, .5));
     });
 
+    testWidgets('the masthead splits 1.6fr to 1fr, as the mockup does', (
+      tester,
+    ) async {
+      await _pumpFrame(tester, 1440);
+
+      final hero = tester.getRect(find.byType(PuzzleHeroBlock));
+      final free = tester.getRect(find.byType(FreePuzzleCard));
+
+      expect(free.top, hero.top);
+      expect(free.left, greaterThan(hero.left));
+      expect(hero.width / free.width, closeTo(1.6, .01));
+      expect(hero.width + 22 + free.width, closeTo(_desktopContent, .5));
+    });
+
+    testWidgets('the week and the leaders split 1.1fr to 1fr', (tester) async {
+      await _pumpFrame(tester, 1440);
+
+      final stats = tester.getRect(find.byType(MyPuzzleStatsBlock));
+      final earners = tester.getRect(find.byType(TopEarnersBlock));
+
+      expect(earners.top, stats.top);
+      expect(stats.width / earners.width, closeTo(1.1, .01));
+      expect(stats.width + 18 + earners.width, closeTo(_desktopContent, .5));
+    });
+
     testWidgets('the live seats come last, after the week and the leaders', (
       tester,
     ) async {
@@ -141,6 +167,29 @@ void main() {
       expect(cards, findsNWidgets(4));
       expect(_tops(tester, cards).toSet(), hasLength(4));
       expect(tester.getSize(cards.first).width, closeTo(_mobileContent, .5));
+    });
+
+    testWidgets('the masthead stacks, the free card under the headline', (
+      tester,
+    ) async {
+      await _pumpFrame(tester, 390);
+
+      final hero = tester.getRect(find.byType(PuzzleHeroBlock));
+      final free = tester.getRect(find.byType(FreePuzzleCard));
+
+      expect(free.left, hero.left);
+      expect(free.top, greaterThan(hero.top));
+      expect(free.width, closeTo(_mobileContent, .5));
+    });
+
+    testWidgets('the week and the leaders stack too', (tester) async {
+      await _pumpFrame(tester, 390);
+
+      final stats = tester.getRect(find.byType(MyPuzzleStatsBlock));
+      final earners = tester.getRect(find.byType(TopEarnersBlock));
+
+      expect(earners.left, stats.left);
+      expect(earners.top, greaterThan(stats.top));
     });
 
     testWidgets('the live seats are still the last thing on the page', (

@@ -3,6 +3,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
 
 /// One arena in the mode grid.
@@ -27,7 +28,7 @@ class PuzzleModeCard extends StatelessWidget {
     final card = Opacity(
       opacity: isEnabled ? 1 : 0.55,
       child: SurfaceCard(
-        padding: const EdgeInsets.all(20),
+        padding: HubFrame.panelPadding(context),
         child: Column(
           crossAxisAlignment: .start,
           mainAxisSize: .min,
