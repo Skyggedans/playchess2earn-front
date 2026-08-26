@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
@@ -12,25 +13,29 @@ import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.da
 final _trcAddress = RegExp(r'^T[1-9A-HJ-NP-Za-km-z]{25,40}$');
 final _evmAddress = RegExp(r'^0x[0-9a-fA-F]{40}$');
 
-/// Opens the withdrawal form. [availableUsd] gates and previews the amount.
-Future<void> showWalletWithdrawDialog(
-  BuildContext context, {
-  required double availableUsd,
-}) => showDialog<void>(
-  context: context,
-  builder: (_) => WalletWithdrawDialog(availableUsd: availableUsd),
-);
-
+/// The withdrawal form, drawn by `/wallet/withdraw`.
+///
+/// No `Scaffold`: it renders inside a [DialogRoute] and supplies its own modal
+/// chrome, the same as the deposit flow.
+///
+/// [availableUsd] is only a seed for the first frame — the live balance is
+/// watched below and wins as soon as it arrives. Callers that already have it
+/// pass it to spare the form a flash of zero.
 class WalletWithdrawDialog extends ConsumerWidget {
-  const WalletWithdrawDialog({super.key, required this.availableUsd});
+  const WalletWithdrawDialog({super.key, this.availableUsd});
 
-  final double availableUsd;
+  final double? availableUsd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.wallet;
 
     final networksAsync = ref.watch(walletNetworksProvider);
+
+    final available =
+        ref.watch(walletBalanceProvider).asData?.value.availableUsd ??
+        availableUsd ??
+        0;
 
     return Dialog(
       backgroundColor: Palette.navy2,
@@ -60,7 +65,7 @@ class WalletWithdrawDialog extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                t.withdraw.available(amount: walletAmount(availableUsd)),
+                t.withdraw.available(amount: walletAmount(available)),
                 style: AppText.bodyDim.copyWith(fontSize: 13),
               ),
               const SizedBox(height: 18),
@@ -72,7 +77,7 @@ class WalletWithdrawDialog extends ConsumerWidget {
                     ? PfMuted(t.withdraw.noNetworks)
                     : _WithdrawForm(
                         networks: networks,
-                        availableUsd: availableUsd,
+                        availableUsd: available,
                       ),
                 loading: () => const Padding(
                   padding: EdgeInsets.symmetric(vertical: 32),
@@ -88,6 +93,8 @@ class WalletWithdrawDialog extends ConsumerWidget {
   }
 }
 
+/// The form proper. [availableUsd] arrives live from the dialog above, so a
+/// deposit landing while this is open moves the ceiling with it.
 class _WithdrawForm extends HookConsumerWidget {
   const _WithdrawForm({required this.networks, required this.availableUsd});
 
@@ -119,22 +126,17 @@ class _WithdrawForm extends HookConsumerWidget {
     final quoteAsync = ref.watch(walletWithdrawalQuoteProvider(network.value));
     final quote = quoteAsync.asData?.value;
 
-    // The balance the dialog opened with can go stale while it is open.
-    final available =
-        ref.watch(walletBalanceProvider).asData?.value.availableUsd ??
-        availableUsd;
-
     final info = networks.firstWhere((n) => n.network == network.value);
     final fee = quote?.feeUsd ?? info.withdrawalFeeUsd;
     final minimum = quote?.minAmountUsd ?? info.minWithdrawalUsd;
     final dailyRemaining = quote?.dailyRemainingUsd ?? double.infinity;
-    final maximum = quote?.maxAmountUsd ?? available;
+    final maximum = quote?.maxAmountUsd ?? availableUsd;
 
     final amount = double.tryParse(amountController.text.trim()) ?? 0;
     final receive = (amount - fee).clamp(0, double.infinity).toDouble();
 
     final isBelowMinimum = amount > 0 && amount < minimum;
-    final isOverBalance = amount > available;
+    final isOverBalance = amount > availableUsd;
     final isOverDailyLimit = !isOverBalance && amount > dailyRemaining;
 
     final canSubmit =
@@ -167,7 +169,7 @@ class _WithdrawForm extends HookConsumerWidget {
       isSubmitting.value = true;
 
       try {
-        await ref
+        final filed = await ref
             .read(walletActionsProvider.notifier)
             .withdraw(
               network: network.value,
@@ -178,10 +180,10 @@ class _WithdrawForm extends HookConsumerWidget {
 
         if (!context.mounted) return;
 
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(t.withdraw.queued)));
+        // Straight to the request's own screen rather than a snackbar over the
+        // page: a payout takes minutes, and the one thing the user wants next
+        // is to watch it move.
+        WalletWithdrawStatusRoute(filed.id).pushReplacement(context);
       } catch (e) {
         isSubmitting.value = false;
         error.value = t.withdraw.failed(error: _message(e));

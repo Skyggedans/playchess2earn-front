@@ -73,12 +73,20 @@ enum WalletWithdrawalModelStatus {
 }
 
 /// Wire model for `GET /wallet/balance`.
+///
+/// The bucket fields default rather than being required: a deployment running a
+/// backend from before they existed simply omits them, and a balance that
+/// throws is worse than one that reads as "nothing held".
 @Freezed(copyWith: false, equal: false)
 abstract class WalletBalanceModel with _$WalletBalanceModel {
   const factory WalletBalanceModel({
     required double availableUsd,
     required double pendingUsd,
     required String currency,
+    @Default(0) double escrowUsd,
+    @Default(0) int escrowStakeCount,
+    @Default(0) double pendingWithdrawalUsd,
+    @Default(0) int pendingWithdrawalCount,
   }) = _WalletBalanceModel;
 
   factory WalletBalanceModel.fromJson(Map<String, dynamic> json) =>
@@ -189,6 +197,9 @@ abstract class WalletWithdrawalModel with _$WalletWithdrawalModel {
     String? txHash,
     String? rejectionReason,
     int? createdAt,
+    int? submittedAt,
+    @Default(false) bool underReview,
+    int? heldUntil,
   }) = _WalletWithdrawalModel;
 
   factory WalletWithdrawalModel.fromJson(Map<String, dynamic> json) =>

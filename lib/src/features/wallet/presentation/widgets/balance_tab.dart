@@ -10,7 +10,6 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_dialog.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 
 /// The Balance tab: the money ledger — available balance and escrow, a
@@ -123,10 +122,22 @@ class _BalanceHero extends StatelessWidget {
               fontSize: 34,
             ),
           ),
-          if (balance.pendingUsd > 0) ...[
+          // Held money, told apart: "frozen — active stake" was being printed
+          // over a total that also included a filed withdrawal, which is not a
+          // stake and is not coming back.
+          if (balance.escrowUsd > 0) ...[
             const SizedBox(height: 6),
             Text(
-              t.balanceTab.frozen(amount: walletAmount(balance.pendingUsd)),
+              t.balanceTab.frozen(amount: walletAmount(balance.escrowUsd)),
+              style: AppText.caption.copyWith(color: Palette.onPrimary),
+            ),
+          ],
+          if (balance.pendingWithdrawalUsd > 0) ...[
+            const SizedBox(height: 4),
+            Text(
+              t.balanceTab.withdrawing(
+                amount: walletAmount(balance.pendingWithdrawalUsd),
+              ),
               style: AppText.caption.copyWith(color: Palette.onPrimary),
             ),
           ],
@@ -135,10 +146,7 @@ class _BalanceHero extends StatelessWidget {
             spacing: 10,
             children: [
               GhostButton(
-                onPressed: () => showWalletWithdrawDialog(
-                  context,
-                  availableUsd: balance.availableUsd,
-                ),
+                onPressed: () => const WalletWithdrawRoute().push<void>(context),
                 child: Text(t.balanceTab.withdraw),
               ),
               GoldButton(

@@ -281,4 +281,112 @@ void main() {
       expect(entity.toAddress, isNull);
     },
   );
+
+  test('the balance arrives in three buckets that add up to what is held', () {
+    final model = WalletBalanceModel.fromJson(const {
+      'availableUsd': 42.5,
+      'pendingUsd': 54.0,
+      'escrowUsd': 5.0,
+      'escrowStakeCount': 1,
+      'pendingWithdrawalUsd': 49.0,
+      'pendingWithdrawalCount': 1,
+      'currency': 'USD',
+    });
+
+    final entity = walletBalanceModelToEntity(model);
+
+    expect(entity.availableUsd, 42.5);
+    expect(entity.escrowUsd, 5);
+    expect(entity.escrowStakeCount, 1);
+    expect(entity.pendingWithdrawalUsd, 49);
+    expect(entity.pendingWithdrawalCount, 1);
+    expect(entity.escrowUsd + entity.pendingWithdrawalUsd, entity.pendingUsd);
+  });
+
+  test('a balance from a backend without the buckets reads as nothing held', () {
+    // The two original fields are all an older deployment sends. A balance that
+    // throws on the missing keys would take the header pill down with it.
+    final model = WalletBalanceModel.fromJson(const {
+      'availableUsd': 42.5,
+      'pendingUsd': 0.0,
+      'currency': 'USD',
+    });
+
+    final entity = walletBalanceModelToEntity(model);
+
+    expect(entity.availableUsd, 42.5);
+    expect(entity.escrowUsd, 0);
+    expect(entity.escrowStakeCount, 0);
+    expect(entity.pendingWithdrawalUsd, 0);
+    expect(entity.pendingWithdrawalCount, 0);
+  });
+
+  test('a withdrawal carries what its status screen draws a timeline from', () {
+    final model = WalletWithdrawalModel.fromJson(const {
+      'id': 8,
+      'network': 'TRX',
+      'token': 'USDT',
+      'toAddress': 'TQrY8m',
+      'amount': 50.0,
+      'feeUsd': 1.0,
+      'totalChargeUsd': 50.0,
+      'netAmount': 49.0,
+      'feeMode': 'DEDUCTED',
+      'status': 'PROCESSING',
+      'createdAt': 1735689600000,
+      'submittedAt': 1735689900000,
+      'underReview': false,
+      'heldUntil': null,
+    });
+
+    final entity = walletWithdrawalModelToEntity(model);
+
+    expect(
+      entity.submittedAt,
+      DateTime.fromMillisecondsSinceEpoch(1735689900000),
+    );
+    expect(entity.isUnderReview, isFalse);
+    expect(entity.heldUntil, isNull);
+    expect(entity.isSettled, isFalse);
+  });
+
+  test('a held request says it is waiting, and never says why', () {
+    // The wire has no field for the reason, on purpose: a hold can be a
+    // fair-play review, and that is never public.
+    final model = WalletWithdrawalModel.fromJson(const {
+      'id': 9,
+      'network': 'TRX',
+      'token': 'USDT',
+      'toAddress': 'TQrY8m',
+      'amount': 50.0,
+      'feeUsd': 1.0,
+      'totalChargeUsd': 50.0,
+      'netAmount': 49.0,
+      'feeMode': 'DEDUCTED',
+      'status': 'REQUESTED',
+      'underReview': true,
+    });
+
+    final entity = walletWithdrawalModelToEntity(model);
+
+    expect(entity.isUnderReview, isTrue);
+    expect(entity.rejectionReason, isNull);
+  });
+
+  test('a completed withdrawal is done moving', () {
+    const model = WalletWithdrawalModel(
+      id: 10,
+      network: .ETH,
+      token: .USDC,
+      toAddress: '0xdest',
+      amount: 50,
+      feeUsd: 1,
+      totalChargeUsd: 50,
+      netAmount: 49,
+      feeMode: .DEDUCTED,
+      status: .COMPLETED,
+    );
+
+    expect(walletWithdrawalModelToEntity(model).isSettled, isTrue);
+  });
 }

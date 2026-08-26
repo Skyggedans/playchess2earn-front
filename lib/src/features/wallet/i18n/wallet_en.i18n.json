@@ -17,7 +17,8 @@
     "empty": "No transactions yet",
     "cantLoad": "Couldn't load your balance",
     "disclaimer": "Every game stake is frozen in escrow when the game starts and settled the moment it ends. Balance history is private — visitors never see this tab.",
-    "signIn": "Sign in to see your balance"
+    "signIn": "Sign in to see your balance",
+    "withdrawing": "Withdrawing {amount} — reserved until the payout lands"
   },
   "walletTab": {
     "addFunds": "Add funds",
@@ -157,5 +158,48 @@
     "referralBonus": "Referral bonus",
     "adjustment": "Adjustment",
     "unknown": "Other"
+  },
+  "popover": {
+    "available": "Available",
+    "inEscrow": "In escrow",
+    "stakedInOne": "staked in 1 active game",
+    "stakedIn": "staked in {count} active games",
+    "pendingWithdrawal": "Pending withdrawal",
+    "oneProcessing": "1 request processing",
+    "processing": "{count} requests processing",
+    "addFunds": "Add funds",
+    "withdraw": "Withdraw",
+    "inFlight": "Withdrawal {amount} — {status}",
+    "fullHistory": "Full history — Profile → Balance",
+    "cantLoad": "Couldn't load your balance"
+  },
+  "withdrawStatus": {
+    "title": "Withdrawal {amount}",
+    "destination": "{token} · {network} · to {address}",
+    "inProgress": "In progress",
+    "underReview": "Manual review",
+    "queued": "Queued",
+    "queuedNow": "Filed and reserved. It moves as soon as a payout slot opens.",
+    "queuedDone": "Request accepted and reserved.",
+    "reviewStep": "Quick manual check",
+    "reviewNote": "A person is taking a look before this one goes out. Your money stays reserved the whole time, and nothing is needed from you.",
+    "heldStep": "Held until {time}",
+    "heldNote": "A timed hold, not a decision about you. It releases itself when the clock runs out.",
+    "processingStep": "Processing",
+    "processingNow": "Signing and broadcasting the transaction.",
+    "processingDone": "Transaction signed and broadcast.",
+    "sentStep": "Sent",
+    "sentNow": "Waiting for the network to confirm it on the receiving side.",
+    "sentPending": "The transaction hash appears here once it is broadcast.",
+    "creditedStep": "Arrived",
+    "creditedNote": "{amount} sent to {address}.",
+    "rejectedStep": "Rejected",
+    "failedStep": "Couldn't be sent",
+    "returned": "The reserved {amount} is back on your available balance.",
+    "noReason": "No reason was recorded.",
+    "live": "This screen updates on its own — no need to refresh.",
+    "notFound": "We couldn't find that withdrawal.",
+    "history": "View history",
+    "close": "Close"
   }
 }

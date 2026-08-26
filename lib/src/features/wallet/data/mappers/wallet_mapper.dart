@@ -21,7 +21,12 @@ import 'wallet_mapper.auto_mappr.dart';
     fields: [Field('createdAt', custom: WalletMapper.depositCreatedAt)],
   ),
   MapType<WalletWithdrawalModel, WalletWithdrawal>(
-    fields: [Field('createdAt', custom: WalletMapper.withdrawalCreatedAt)],
+    fields: [
+      Field('createdAt', custom: WalletMapper.withdrawalCreatedAt),
+      Field('submittedAt', custom: WalletMapper.withdrawalSubmittedAt),
+      Field('isUnderReview', from: 'underReview'),
+      Field('heldUntil', custom: WalletMapper.withdrawalHeldUntil),
+    ],
   ),
   MapType<WalletDepositIntentModel, WalletDepositIntent>(
     fields: [
@@ -56,6 +61,12 @@ class WalletMapper extends $WalletMapper {
 
   static DateTime? withdrawalCreatedAt(WalletWithdrawalModel model) =>
       _millis(model.createdAt);
+
+  static DateTime? withdrawalSubmittedAt(WalletWithdrawalModel model) =>
+      _millis(model.submittedAt);
+
+  static DateTime? withdrawalHeldUntil(WalletWithdrawalModel model) =>
+      _millis(model.heldUntil);
 
   static DateTime intentExpiresAt(WalletDepositIntentModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.expiresAt);

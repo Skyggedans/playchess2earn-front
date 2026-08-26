@@ -43,6 +43,8 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<ForgotPasswordRoute>(path: '/forgot-password'),
     TypedGoRoute<ResetPasswordRoute>(path: '/reset-password/:token'),
     TypedGoRoute<WalletDepositRoute>(path: '/wallet/deposit'),
+    TypedGoRoute<WalletWithdrawRoute>(path: '/wallet/withdraw'),
+    TypedGoRoute<WalletWithdrawStatusRoute>(path: '/wallet/withdraw/:id'),
     // Post-signup onboarding wizard. Full-bleed (its own chrome) and gated by the
     // router so a signed-in user who hasn't completed it lands here once.
     TypedGoRoute<OnboardingRoute>(path: '/onboarding'),
@@ -865,6 +867,54 @@ class WalletDepositRoute extends GoRouteData with $WalletDepositRoute {
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return DialogPage(
       builder: (_) => WalletDepositDialog(prefillUsd: amount),
+      barrierColor: Palette.overlayScrim,
+      key: state.pageKey,
+    );
+  }
+}
+
+/// The withdrawal form (`/wallet/withdraw`), reached from the balance popover
+/// and the profile's Balance and Wallet tabs.
+///
+/// A modal that is also a real route, for the same reason as
+/// [WalletDepositRoute]: money is a layer over whatever the user was doing, not
+/// a place they have to travel to. Nothing to pre-fill — the amount is the
+/// point of the form, and the balance it is judged against is read live.
+class WalletWithdrawRoute extends GoRouteData with $WalletWithdrawRoute {
+  const WalletWithdrawRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return DialogPage(
+      builder: (_) => const WalletWithdrawDialog(),
+      barrierColor: Palette.overlayScrim,
+      key: state.pageKey,
+    );
+  }
+}
+
+/// One withdrawal's progress (`/wallet/withdraw/:id`).
+///
+/// Where the form goes once it has filed something, and where the popover's
+/// "processing" row points. Its own route rather than a step inside the form:
+/// a payout takes minutes, so the link has to survive a reload, a shared tab
+/// and a mail about the request.
+class WalletWithdrawStatusRoute extends GoRouteData
+    with $WalletWithdrawStatusRoute {
+  const WalletWithdrawStatusRoute(this.id);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final int id;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return DialogPage(
+      builder: (_) => WalletWithdrawStatusDialog(id: id),
       barrierColor: Palette.overlayScrim,
       key: state.pageKey,
     );

@@ -9,7 +9,6 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_dialog.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
 
@@ -53,9 +52,6 @@ class WalletTab extends ConsumerWidget {
     final depositsAsync = ref.watch(walletDepositsProvider);
     final withdrawalsAsync = ref.watch(walletWithdrawalsProvider);
     final networksAsync = ref.watch(walletNetworksProvider);
-    final availableUsd =
-        ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
-
     final isLoading =
         depositsAsync.asData == null &&
         withdrawalsAsync.asData == null &&
@@ -74,10 +70,7 @@ class WalletTab extends ConsumerWidget {
                 child: Text(t.walletTab.addFunds),
               ),
               GhostButton(
-                onPressed: () => showWalletWithdrawDialog(
-                  context,
-                  availableUsd: availableUsd,
-                ),
+                onPressed: () => const WalletWithdrawRoute().push<void>(context),
                 child: Text(t.walletTab.withdraw),
               ),
             ],

@@ -91,14 +91,25 @@ enum WalletWithdrawalStatus {
   failed,
 }
 
-/// The user's off-chain USD balance. [availableUsd] is spendable; [pendingUsd] is
-/// held (an open bet stake or an in-flight withdrawal).
+/// The user's off-chain USD balance, in the buckets the wallet talks about.
+///
+/// [availableUsd] is spendable. [pendingUsd] is held, and held money is two
+/// different things: [escrowUsd] is staked in games that have not finished and
+/// [pendingWithdrawalUsd] is already on its way out. The two add up to
+/// [pendingUsd] — the server derives one from the other so they cannot drift.
+///
+/// The counts say how many stakes and how many requests that money is spread
+/// across, so the popover can say "staked in 2 games" without a second call.
 @Freezed(fromJson: false, toJson: false)
 abstract class WalletBalance with _$WalletBalance {
   const factory WalletBalance({
     required double availableUsd,
     required double pendingUsd,
     required String currency,
+    @Default(0) double escrowUsd,
+    @Default(0) int escrowStakeCount,
+    @Default(0) double pendingWithdrawalUsd,
+    @Default(0) int pendingWithdrawalCount,
   }) = _WalletBalance;
 }
 
@@ -266,6 +277,11 @@ abstract class WalletWithdrawalQuote with _$WalletWithdrawalQuote {
 }
 
 /// One withdrawal request and its progress.
+///
+/// [isUnderReview] and [heldUntil] are the two ways a request can be waiting on
+/// something other than the chain: a person, or a clock. Why a person is
+/// looking is deliberately not part of this — a hold can be a fair-play review,
+/// and that is never public.
 @Freezed(fromJson: false, toJson: false)
 abstract class WalletWithdrawal with _$WalletWithdrawal {
   const factory WalletWithdrawal({
@@ -284,7 +300,23 @@ abstract class WalletWithdrawal with _$WalletWithdrawal {
     String? txHash,
     String? rejectionReason,
     DateTime? createdAt,
+
+    /// When the transaction was broadcast.
+    DateTime? submittedAt,
+    @Default(false) bool isUnderReview,
+
+    /// When a timed hold stops applying.
+    DateTime? heldUntil,
   }) = _WalletWithdrawal;
+
+  const WalletWithdrawal._();
+
+  /// Whether anything further will happen on its own. A settled request is not
+  /// worth polling and its timeline never moves again.
+  bool get isSettled => switch (status) {
+    .requested || .approved || .processing => false,
+    .completed || .rejected || .failed => true,
+  };
 }
 
 /// A destination this user has already been paid out to — the only kind
