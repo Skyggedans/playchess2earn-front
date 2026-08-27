@@ -135,8 +135,8 @@ _RatingStats _modeStats(List<UserRatingSeries> series, String key) {
 
 /// The "Rating" overview card: a range selector, a horizontal strip of
 /// game-mode tabs, the rating line chart, a legend, and a collapsible stats
-/// summary for the selected mode. Renders real per-category ratings when
-/// [userId] is known, falling back to demo data otherwise.
+/// summary for the selected mode, from the profile user's real per-category
+/// ratings.
 class RatingCard extends ConsumerWidget {
   const RatingCard({super.key, required this.rating, required this.userId});
 

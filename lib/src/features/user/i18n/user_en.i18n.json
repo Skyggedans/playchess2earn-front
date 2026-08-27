@@ -107,7 +107,8 @@
       "clearFilters": "Clear filters",
       "searchHint": "Search by opponent…",
       "pgn": {
-        "nothing": "Nothing to export — no game in this view has any moves recorded.",
+        "noMatch": "Nothing to export — no game matches these filters.",
+        "noMoves": "Nothing to export — none of these games has any moves recorded.",
         "failed": "Couldn't build the PGN. Try again.",
         "capped": "Exported the first {sent} games of {requested}. Narrow the filters to get the rest."
       },

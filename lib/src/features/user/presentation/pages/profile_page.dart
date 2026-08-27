@@ -339,7 +339,7 @@ class _TabBody extends StatelessWidget {
     }
 
     if (tab == 'games') {
-      return GamesTab(user: user, userId: userId);
+      return GamesTab(user: user, userId: userId, isOwn: isOwn);
     }
 
     if (tab == 'trophies') {

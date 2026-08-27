@@ -87,6 +87,7 @@ Future<void> _pump(
   required _RecordingRepository repository,
   required _RecordingSaver saver,
   int count = 20,
+  bool isOwn = true,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1500, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -108,7 +109,11 @@ Future<void> _pump(
           supportedLocales: AppLocaleUtils.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
-              child: GamesTab(user: profileUserFixture(), userId: _userId),
+              child: GamesTab(
+                user: profileUserFixture(),
+                userId: _userId,
+                isOwn: isOwn,
+              ),
             ),
           ),
         ),
@@ -125,6 +130,21 @@ Future<void> _tapDownload(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('somebody else\'s history offers no export at all', (
+    tester,
+  ) async {
+    // The export is of the *caller's* games: the server skips every id that is
+    // not theirs, so on another player's history this button could only ever
+    // come back "nothing to export". A control that cannot succeed is not
+    // offered.
+    final repository = _RecordingRepository();
+    final saver = _RecordingSaver();
+
+    await _pump(tester, repository: repository, saver: saver, isOwn: false);
+
+    expect(find.text('⬇ Download PGN'), findsNothing);
+  });
+
   testWidgets('the export is the whole history, not the visible page', (
     tester,
   ) async {
@@ -177,10 +197,12 @@ void main() {
     expect(saver.filename, endsWith('.pgn'));
   });
 
-  testWidgets('an empty export says so and saves nothing', (tester) async {
+  testWidgets('an export the server empties says which emptiness it was', (
+    tester,
+  ) async {
     // The server answers 200 with an empty body when nothing survives — every
-    // requested game gone, or no round with a move in it. A zero-byte file
-    // would be a worse answer than a sentence.
+    // requested game already gone, or no round with a move in it. A zero-byte
+    // file would be a worse answer than a sentence.
     final repository = _RecordingRepository(pgn: '');
     final saver = _RecordingSaver();
 
@@ -190,8 +212,31 @@ void main() {
     expect(saver.filename, isNull);
     expect(
       find.text(
-        'Nothing to export — no game in this view has any moves recorded.',
+        'Nothing to export — none of these games has any moves recorded.',
       ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a filter that matches nothing says that, not something else', (
+    tester,
+  ) async {
+    // The table is already saying "No games match these filters"; a snackbar
+    // blaming missing moves would be answering a question nobody asked.
+    final repository = _RecordingRepository();
+    final saver = _RecordingSaver();
+
+    await _pump(tester, repository: repository, saver: saver);
+
+    // None of the generated games is a draw, so this filter empties the table.
+    await tester.tap(find.text('Draws'));
+    await tester.pumpAndSettle();
+
+    await _tapDownload(tester);
+
+    expect(repository.exported, isNull);
+    expect(
+      find.text('Nothing to export — no game matches these filters.'),
       findsOneWidget,
     );
   });

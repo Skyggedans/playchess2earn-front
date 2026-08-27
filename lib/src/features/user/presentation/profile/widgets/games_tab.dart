@@ -24,10 +24,20 @@ enum _Sort { date, opponent, result, money, kind }
 /// The Games tab: the profile user's real game history, rendered by
 /// [_GamesView].
 class GamesTab extends ConsumerWidget {
-  const GamesTab({super.key, required this.user, required this.userId});
+  const GamesTab({
+    super.key,
+    required this.user,
+    required this.userId,
+    this.isOwn = false,
+  });
 
   final ProfileUser user;
   final int userId;
+
+  /// Whether this is the signed-in user's own profile. The export is of the
+  /// *caller's* games, so on somebody else's history the button could only ever
+  /// come back empty.
+  final bool isOwn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,6 +46,7 @@ class GamesTab extends ConsumerWidget {
         .when(
           data: (games) => _GamesView(
             user: user,
+            isOwn: isOwn,
             games: games.map(recentGameFromProfile).toList(),
           ),
           loading: () => const _GamesPlaceholder(child: _Loading()),
@@ -85,7 +96,14 @@ class _PgnLink extends HookConsumerWidget {
             );
 
         if (export.pgn.trim().isEmpty) {
-          messenger.showSnackBar(SnackBar(content: Text(t.nothing)));
+          // Two different facts, and the table is already showing which one:
+          // nothing got as far as being asked for, or the server found no move
+          // in anything that did.
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(export.requested == 0 ? t.noMatch : t.noMoves),
+            ),
+          );
         } else if (export.sent < export.requested) {
           messenger.showSnackBar(
             SnackBar(
@@ -165,10 +183,15 @@ class _Loading extends StatelessWidget {
 /// The Games tab body: mode-icon tabs, a count-stat filter row, a sortable
 /// header, two-player rows and pagination. Tapping a row opens the game.
 class _GamesView extends HookConsumerWidget {
-  const _GamesView({required this.user, required this.games});
+  const _GamesView({
+    required this.user,
+    required this.games,
+    required this.isOwn,
+  });
 
   final ProfileUser user;
   final List<RecentGame> games;
+  final bool isOwn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -250,7 +273,7 @@ class _GamesView extends HookConsumerWidget {
         PfCard(
           isPadded: false,
           title: context.t.user.profile.games.history,
-          action: _PgnLink(games: list, name: user.name),
+          action: isOwn ? _PgnLink(games: list, name: user.name) : null,
           child: Column(
             crossAxisAlignment: .stretch,
             children: [

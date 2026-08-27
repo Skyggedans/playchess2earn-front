@@ -112,7 +112,7 @@ class _ProfileForm extends HookConsumerWidget {
     /// caller skipping the app. Doing it here as well is about the answer being
     /// useful: "iPhone photos are HEIC, save it as JPEG" is something a person
     /// can act on, and it arrives before a slow upload rather than after one.
-    Future<String?> refuse(Uint8List bytes, String? extension) async {
+    Future<String?> refuse(Uint8List bytes) async {
       if (bytes.length > _avatarMaxBytes) {
         return t.avatarTooBig(
           size: _megabytes(bytes.length),
@@ -126,9 +126,11 @@ class _ProfileForm extends HookConsumerWidget {
 
       if (contentType == 'image/webp') return t.avatarWebp;
 
-      if (contentType == null) {
-        return t.avatarWrongType(type: extension ?? '?');
-      }
+      // Deliberately says nothing about the extension. The picker only offers
+      // jpg/jpeg/png, so the extension is always one of those — and when the
+      // bytes match nothing, the extension is precisely the thing that lied.
+      // Repeating it produced "That file is a png. Choose a JPEG or PNG."
+      if (contentType == null) return t.avatarWrongType;
 
       // Decoding is the dimension check and the "is this really an image"
       // check at once, and a picture under two megabytes decodes in
@@ -163,7 +165,7 @@ class _ProfileForm extends HookConsumerWidget {
 
       if (bytes == null) return;
 
-      final refusal = await refuse(bytes, file?.extension);
+      final refusal = await refuse(bytes);
 
       if (refusal != null) {
         avatarError.value = refusal;
