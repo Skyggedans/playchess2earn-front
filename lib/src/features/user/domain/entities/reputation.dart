@@ -28,9 +28,11 @@ enum ReputationBand {
   final int min;
 
   /// The band for [score]. Mirrors the backend `ReputationBand.of`, and is used
-  /// ONLY where the client holds a bare score and no [Reputation] payload —
-  /// today that is `ReputationChip`. Wherever the payload exists, read its
-  /// [Reputation.band] instead of re-deriving it.
+  /// ONLY where the client holds a bare score and nothing that carries a band —
+  /// today that is `ReputationPill`, whose score arrives on a realtime frame
+  /// that has no room for one. Wherever a band exists on the wire, read it:
+  /// [Reputation.band] on the profile tab, `User.reputationBand` on the header
+  /// chip. Two ladders is how the two disagree.
   static ReputationBand of(int score) =>
       values.firstWhere((band) => score >= band.min);
 

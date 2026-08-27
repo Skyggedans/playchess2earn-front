@@ -173,8 +173,14 @@ class _Identity extends StatelessWidget {
               style: AppText.display.copyWith(fontSize: 38, height: 1),
             ),
             if (user.title.isNotEmpty) TitleBadge(title: user.title),
-            if (user.reputation != null)
-              ReputationChip(score: user.reputation!, onTap: onReputationTap),
+            // Both, or neither: the chip is a number in a band-coloured pill,
+            // and one without the other is half a fact.
+            if (user.reputation != null && user.reputationBand != null)
+              ReputationChip(
+                score: user.reputation!,
+                band: user.reputationBand!,
+                onTap: onReputationTap,
+              ),
           ],
         ),
         const SizedBox(height: 8),
@@ -244,24 +250,32 @@ class TitleBadge extends StatelessWidget {
 
 /// The reputation pill: a band-coloured dot plus `score · band` (`.pf-rep-chip`).
 ///
-/// Takes a bare [score] and mirrors the backend's thresholds via
-/// [ReputationBand.of] rather than consuming the server-sent band: its caller
-/// holds a [ProfileUser], a presentation view-model with an `int` reputation and
-/// no band, and `UserDto` has never carried one. Threading one through would
-/// mean a new DTO field, moving `ReputationBand` into the backend's `user`
-/// module, and changing `ProfileUser` and `ProfilePage` — a cross-module
-/// boundary change riding a 20-line widget. Deferred deliberately;
-/// `reputation_band_test.dart` pins the mirrored thresholds against drift.
+/// Takes the band the server derived rather than deriving one. It used to
+/// mirror the backend's thresholds locally, on the reasoning that `UserDto` had
+/// never carried a band and threading one through meant moving
+/// `ReputationBand` into the backend's `user` module — which turned out not to
+/// be true: that enum already lives in the backend's `shared`, so the profile
+/// payload could say it at no cost to any module boundary.
 class ReputationChip extends StatelessWidget {
-  const ReputationChip({super.key, required this.score, required this.onTap});
+  const ReputationChip({
+    super.key,
+    required this.score,
+    required this.band,
+    required this.onTap,
+  });
 
   final int score;
+
+  /// The server's, never re-derived here. The client used to compute it from
+  /// [score] with its own copy of the ladder, while the Reputation tab on the
+  /// same page read the server's — two answers to one question, disagreeing the
+  /// day a threshold moves.
+  final ReputationBand band;
+
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final band = ReputationBand.of(score);
-
     return GestureDetector(
       onTap: onTap,
       child: Container(

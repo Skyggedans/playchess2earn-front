@@ -1,3 +1,5 @@
+import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
+
 /// What the profile header reads, built once from a real [User] plus the
 /// figures the header fetches for itself.
 ///
@@ -18,6 +20,7 @@ class ProfileUser {
     required this.isOnline,
     required this.rating,
     required this.reputation,
+    required this.reputationBand,
     required this.games,
     required this.timePlayed,
     required this.completed,
@@ -38,6 +41,12 @@ class ProfileUser {
   final bool isOnline;
   final int? rating;
   final int? reputation;
+
+  /// The band the server derived from [reputation]. Null while the profile
+  /// has no reputation to show, or when this build has no name for the band
+  /// the server sent — either way the chip is not drawn, rather than drawn
+  /// in a colour picked by guessing.
+  final ReputationBand? reputationBand;
   final int? games;
 
   /// Already formatted by `formatPlayedTime`; null when the server sent no

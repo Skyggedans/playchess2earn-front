@@ -17,6 +17,11 @@
     },
     "status": {
       "onlineNow": "Online now",
+      "lastSeenJustNow": "Last seen just now",
+      "lastSeenMinutes": "Last seen {minutes} min ago",
+      "lastSeenHours": "Last seen {hours} h ago",
+      "lastSeenDays": "Last seen {days} d ago",
+      "lastSeenOn": "Last seen {date}",
       "cantLoadProfile": "Couldn't load this profile.",
       "comingSoon": "{label} — coming soon",
       "memberSince": "Member since {date}",

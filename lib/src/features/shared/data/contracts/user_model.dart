@@ -41,6 +41,26 @@ abstract class ChatMuteModel with _$ChatMuteModel {
       _$ChatMuteModelFromJson(json);
 }
 
+/// Whether an account is at the board, and when it last was — mirrors the
+/// backend `UserPresenceDto`.
+///
+/// The whole object is absent from a profile whose `onlineVisibility` does not
+/// admit this viewer, which is NOT the same as `online: false`. Absent means
+/// "not yours to see" and is drawn as nothing at all; false means away, and
+/// carries [lastSeenAt].
+///
+/// [lastSeenAt] is epoch ms, null for an account that has never connected, and
+/// deliberately absent while [online] is true — for a connected account the
+/// stamp is when their newest session opened, not now.
+@Freezed(copyWith: false, equal: false)
+abstract class UserPresenceModel with _$UserPresenceModel {
+  const factory UserPresenceModel({required bool online, int? lastSeenAt}) =
+      _UserPresenceModel;
+
+  factory UserPresenceModel.fromJson(Map<String, dynamic> json) =>
+      _$UserPresenceModelFromJson(json);
+}
+
 @Freezed(copyWith: false, equal: false)
 abstract class UserModel with _$UserModel {
   const factory UserModel({
@@ -81,6 +101,14 @@ abstract class UserModel with _$UserModel {
     String? challengePolicy,
     AccountLockModel? lock,
     ChatMuteModel? mute,
+
+    /// The band [reputation] falls into, derived server-side from the same enum
+    /// every other consumer gates on. Absent on the STOMP contract, which
+    /// carries the bare score.
+    String? reputationBand,
+
+    /// Null when this viewer may not see it — see [UserPresenceModel].
+    UserPresenceModel? presence,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>

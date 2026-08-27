@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/chat_mute.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_presence.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 
 part 'user.freezed.dart';
@@ -51,5 +53,17 @@ abstract class User with _$User {
     /// own. Always null for another player's profile. Non-null is what replaces
     /// every composer with an explanation instead of a dead field.
     ChatMute? mute,
+
+    /// The band [reputation] falls into, as the server derived it.
+    ///
+    /// Read this rather than re-deriving it from the score: the server and the
+    /// client each held a copy of the ladder, and the profile chip could
+    /// disagree with the Reputation tab the day a threshold moved. Null on the
+    /// realtime contract, which carries the bare score.
+    ReputationBand? reputationBand,
+
+    /// Whether this account is at the board — null when the viewer may not
+    /// know, which is not the same as being away. See [UserPresence].
+    UserPresence? presence,
   }) = _User;
 }

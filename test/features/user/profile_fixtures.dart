@@ -1,3 +1,4 @@
+import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 
 /// A [ProfileUser] for the widget tests, ported from `design/profile-data.jsx`.
@@ -20,6 +21,7 @@ ProfileUser profileUserFixture({
   bool isOnline = true,
   int? rating = 1263,
   int? reputation = 92,
+  ReputationBand? reputationBand = ReputationBand.excellent,
   int? games = 4101,
   String? timePlayed = '17 d 13 h',
   String completed = '96%',
@@ -34,6 +36,7 @@ ProfileUser profileUserFixture({
   isOnline: isOnline,
   rating: rating,
   reputation: reputation,
+  reputationBand: reputationBand,
   games: games,
   timePlayed: timePlayed,
   completed: completed,

@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/user/application/profile_user_provid
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/presence_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/friends_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/games_tab.dart';
@@ -186,13 +187,16 @@ class _ProfileScaffold extends ConsumerWidget {
       title: profileUser.title ?? '',
       country: profileUser.country ?? '',
       member: _memberSince(profileUser.createdAt),
-      // "Online now" is honest on your own profile — you are here. There is no
-      // last-seen signal for anybody else, so their line carries no such
-      // segment rather than an invented one.
-      active: isOwn ? context.t.user.profile.status.onlineNow : '',
-      isOnline: isOwn,
+      // One code path for everybody now. The server answers this for your own
+      // profile too — it states `online` rather than looking it up, because
+      // whoever is reading that response is demonstrably here — so there is no
+      // `isOwn` branch left to get wrong. An empty string means the account's
+      // privacy setting does not admit this viewer, and draws nothing.
+      active: presenceLabel(context, profileUser.presence),
+      isOnline: profileUser.presence?.isOnline ?? false,
       rating: profileUser.rating,
       reputation: profileUser.reputation,
+      reputationBand: profileUser.reputationBand,
       // From the PUBLIC /user/{nickname}, not the length of the authenticated
       // history list: the backend counts both from GameStatus.FINISHED, so it
       // is the same number — and this one is a real number for a signed-out
