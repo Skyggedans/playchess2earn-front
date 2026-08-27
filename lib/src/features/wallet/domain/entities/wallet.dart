@@ -250,6 +250,9 @@ abstract class WalletDepositIntent with _$WalletDepositIntent {
   }) = _WalletDepositIntent;
 }
 
+/// Where the account stands in identity verification.
+enum WalletVerificationStatus { notStarted, draft, inReview, approved, rejected }
+
 /// What a withdrawal would cost, before one is filed.
 ///
 /// An amount that cannot go through comes back as [isValid] false with a
@@ -273,6 +276,22 @@ abstract class WalletWithdrawalQuote with _$WalletWithdrawalQuote {
     double? amountUsd,
     double? netAmountUsd,
     String? rejectionReason,
+
+    /// The machine-readable refusal. Branch on this, never on
+    /// [rejectionReason] — the sentence is copy and is free to be reworded.
+    String? rejectionCode,
+    @Default(false) bool isVerified,
+    @Default(WalletVerificationStatus.notStarted)
+    WalletVerificationStatus verificationStatus,
+
+    /// True only when THIS amount is refused for want of a verified identity,
+    /// so the form cannot send somebody off to fix the wrong thing.
+    @Default(false) bool isVerificationRequired,
+
+    /// Null while the allowance is not enforced — the absence is the signal.
+    double? unverifiedAllowanceUsd,
+    double? unverifiedUsedUsd,
+    double? unverifiedRemainingUsd,
   }) = _WalletWithdrawalQuote;
 }
 
@@ -350,4 +369,18 @@ abstract class WalletAutoWithdrawal with _$WalletAutoWithdrawal {
     WalletToken? token,
     String? toAddress,
   }) = _WalletAutoWithdrawal;
+}
+
+/// What `POST /wallet/withdrawal-code` answers: a code is on its way.
+@Freezed(fromJson: false, toJson: false)
+abstract class WalletWithdrawalCode with _$WalletWithdrawalCode {
+  const factory WalletWithdrawalCode({
+    /// The masked address of record — enough to recognise, never enough to read
+    /// over somebody's shoulder.
+    required String sentTo,
+    required DateTime expiresAt,
+    required DateTime resendAvailableAt,
+    required int codeLength,
+    required int attemptsAllowed,
+  }) = _WalletWithdrawalCode;
 }

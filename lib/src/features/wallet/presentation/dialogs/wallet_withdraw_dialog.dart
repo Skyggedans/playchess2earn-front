@@ -5,11 +5,13 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_buckets.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_code_field.dart';
 
 final _trcAddress = RegExp(r'^T[1-9A-HJ-NP-Za-km-z]{25,40}$');
 final _evmAddress = RegExp(r'^0x[0-9a-fA-F]{40}$');
@@ -135,6 +137,12 @@ class _WithdrawForm extends HookConsumerWidget {
     final error = useState<String?>(null);
     final step = useState(_WithdrawStep.form);
     final confirmed = useState<WalletWithdrawalQuote?>(null);
+    // Null while the server has not asked for a code. Its absence is how the
+    // client learns the feature is switched off: nothing else announces it.
+    final challenge = useState<WalletWithdrawalCode?>(null);
+    final code = useState('');
+    // The refused quote, when the refusal is one a different screen fixes.
+    final gate = useState<WalletWithdrawalQuote?>(null);
 
     useListenable(amountController);
 
@@ -198,11 +206,38 @@ class _WithdrawForm extends HookConsumerWidget {
         isChecking.value = false;
 
         if (!checked.isValid) {
+          // A refusal with a way out of its own is not an error message: it is
+          // an offer to go and fix the thing, and to take the rest meanwhile.
+          if (checked.isVerificationRequired) {
+            gate.value = checked;
+
+            return;
+          }
+
           error.value = checked.rejectionReason ?? t.withdraw.unavailable;
 
           return;
         }
 
+        gate.value = null;
+
+        // A code, if this deployment asks for one. A server that does not
+        // answers 404 or 503, and the summary simply carries no code field —
+        // which is the same screen this had before the feature existed.
+        try {
+          challenge.value = await ref
+              .read(walletActionsProvider.notifier)
+              .requestWithdrawalCode(
+                network: network.value,
+                token: token.value,
+                toAddress: address,
+                amount: amount,
+              );
+        } catch (_) {
+          challenge.value = null;
+        }
+
+        code.value = '';
         confirmed.value = checked;
         step.value = .confirm;
       } catch (e) {
@@ -225,6 +260,7 @@ class _WithdrawForm extends HookConsumerWidget {
               token: token.value,
               toAddress: address,
               amount: amount,
+              confirmationCode: challenge.value == null ? null : code.value,
             );
 
         if (!context.mounted) return;
@@ -251,6 +287,27 @@ class _WithdrawForm extends HookConsumerWidget {
         receive: quoted.netAmountUsd ?? receive,
         error: error.value,
         isSubmitting: isSubmitting.value,
+        challenge: challenge.value,
+        code: code.value,
+        onCode: (entered) => code.value = entered,
+        onResend: () async {
+          error.value = null;
+
+          try {
+            challenge.value = await ref
+                .read(walletActionsProvider.notifier)
+                .requestWithdrawalCode(
+                  network: network.value,
+                  token: token.value,
+                  toAddress: addressController.text.trim(),
+                  amount: amount,
+                );
+
+            code.value = '';
+          } catch (e) {
+            error.value = t.withdraw.failed(error: _message(e));
+          }
+        },
         onBack: () {
           error.value = null;
           step.value = .form;
@@ -333,6 +390,29 @@ class _WithdrawForm extends HookConsumerWidget {
             ),
           ),
         ],
+        if (quote?.unverifiedRemainingUsd != null && gate.value == null) ...[
+          const SizedBox(height: 10),
+          Text(
+            quote!.verificationStatus == .inReview
+                ? t.withdraw.verifyInReview(
+                    left: walletAmount(quote.unverifiedRemainingUsd!),
+                  )
+                : t.withdraw.verifyLine(
+                    left: walletAmount(quote.unverifiedRemainingUsd!),
+                    allowance: walletAmount(quote.unverifiedAllowanceUsd ?? 0),
+                  ),
+            style: AppText.captionFaint,
+          ),
+        ],
+        if (gate.value != null) ...[
+          const SizedBox(height: 10),
+          _FormNotice(
+            t.withdraw.verifyNeeded(
+              allowance: walletAmount(gate.value!.unverifiedAllowanceUsd ?? 0),
+              left: walletAmount(gate.value!.unverifiedRemainingUsd ?? 0),
+            ),
+          ),
+        ],
         if (quote?.areWithdrawalsEnabled == false) ...[
           const SizedBox(height: 10),
           _FormNotice(t.withdraw.unavailable),
@@ -345,34 +425,44 @@ class _WithdrawForm extends HookConsumerWidget {
           ),
         ],
         const SizedBox(height: 18),
-        Row(
-          spacing: 10,
-          children: [
-            Expanded(
-              child: GhostButton(
-                expand: true,
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(t.withdraw.cancel),
+        if (gate.value != null)
+          _VerifyGateActions(
+            remainingUsd: gate.value!.unverifiedRemainingUsd ?? 0,
+            onWithdrawRemainder: () {
+              amountController.text = (gate.value!.unverifiedRemainingUsd ?? 0)
+                  .toStringAsFixed(2);
+              gate.value = null;
+            },
+          )
+        else
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: GhostButton(
+                  expand: true,
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(t.withdraw.cancel),
+                ),
               ),
-            ),
-            Expanded(
-              child: GoldButton(
-                expand: true,
-                onPressed: canProceed ? proceed : null,
-                child: isChecking.value
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          color: Palette.onPrimary,
-                        ),
-                      )
-                    : Text(t.withdraw.continueToSummary),
+              Expanded(
+                child: GoldButton(
+                  expand: true,
+                  onPressed: canProceed ? proceed : null,
+                  child: isChecking.value
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: Palette.onPrimary,
+                          ),
+                        )
+                      : Text(t.withdraw.continueToSummary),
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }
@@ -402,6 +492,10 @@ class _ConfirmStep extends StatelessWidget {
     required this.receive,
     required this.error,
     required this.isSubmitting,
+    required this.challenge,
+    required this.code,
+    required this.onCode,
+    required this.onResend,
     required this.onBack,
     required this.onConfirm,
   });
@@ -414,8 +508,19 @@ class _ConfirmStep extends StatelessWidget {
   final double receive;
   final String? error;
   final bool isSubmitting;
+
+  /// Null when this deployment does not ask for a code — the confirm step is
+  /// then a summary and nothing more.
+  final WalletWithdrawalCode? challenge;
+  final String code;
+  final ValueChanged<String> onCode;
+  final VoidCallback onResend;
   final VoidCallback onBack;
   final VoidCallback onConfirm;
+
+  /// Whether the button may fire: a code that was asked for has to be finished.
+  bool get isComplete =>
+      challenge == null || code.length == challenge!.codeLength;
 
   @override
   Widget build(BuildContext context) {
@@ -456,9 +561,29 @@ class _ConfirmStep extends StatelessWidget {
             ],
           ),
         ),
+        if (challenge != null) ...[
+          const SizedBox(height: 18),
+          Text(
+            t.codePrompt(email: challenge!.sentTo),
+            textAlign: .center,
+            style: AppText.bodyDim.copyWith(fontSize: 13),
+          ),
+          const SizedBox(height: 12),
+          WithdrawalCodeField(
+            length: challenge!.codeLength,
+            isEnabled: !isSubmitting,
+            onCompleted: onCode,
+          ),
+          const SizedBox(height: 10),
+          _ResendRow(challenge: challenge!, onResend: onResend),
+        ],
         if (error != null) ...[
           const SizedBox(height: 12),
-          Text(error!, style: AppText.caption.copyWith(color: Palette.red)),
+          Text(
+            error!,
+            textAlign: .center,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
         ],
         const SizedBox(height: 16),
         Text(t.confirmWait, textAlign: .center, style: AppText.captionFaint),
@@ -476,7 +601,7 @@ class _ConfirmStep extends StatelessWidget {
             Expanded(
               child: GoldButton(
                 expand: true,
-                onPressed: isSubmitting ? null : onConfirm,
+                onPressed: isSubmitting || !isComplete ? null : onConfirm,
                 child: isSubmitting
                     ? const SizedBox(
                         width: 18,
@@ -492,6 +617,86 @@ class _ConfirmStep extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The two ways out of a withdrawal the allowance refused.
+///
+/// Both are offered rather than only the first: hitting the cap must not freeze
+/// what is under it, and somebody who wants their $80 today should not have to
+/// photograph a passport to get it.
+class _VerifyGateActions extends StatelessWidget {
+  const _VerifyGateActions({
+    required this.remainingUsd,
+    required this.onWithdrawRemainder,
+  });
+
+  final double remainingUsd;
+  final VoidCallback onWithdrawRemainder;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.wallet.withdraw;
+
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        GoldButton(
+          expand: true,
+          onPressed: () => const VerificationRoute().go(context),
+          child: Text(t.verifyCta),
+        ),
+        if (remainingUsd > 0) ...[
+          const SizedBox(height: 10),
+          GhostButton(
+            expand: true,
+            onPressed: onWithdrawRemainder,
+            child: Text(t.verifyWithoutIt(amount: walletAmount(remainingUsd))),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// "Send another code", once the cooldown the server named has run out.
+///
+/// The clock is the server's [WalletWithdrawalCode.resendAvailableAt], not a
+/// timer started here: the throttle is enforced there, and a client counting its
+/// own seconds would offer a button that 429s.
+class _ResendRow extends HookWidget {
+  const _ResendRow({required this.challenge, required this.onResend});
+
+  final WalletWithdrawalCode challenge;
+  final VoidCallback onResend;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.wallet.withdraw;
+    final now = useState(DateTime.now());
+
+    useInterval(() => now.value = DateTime.now(), const Duration(seconds: 1));
+
+    final waiting = challenge.resendAvailableAt.difference(now.value);
+
+    if (waiting.isNegative) {
+      return Center(
+        child: TextButton(
+          onPressed: onResend,
+          child: Text(
+            t.codeResend,
+            style: AppText.captionStrong.copyWith(color: Palette.yellow),
+          ),
+        ),
+      );
+    }
+
+    return Text(
+      t.codeResendIn(seconds: waiting.inSeconds + 1),
+      textAlign: .center,
+      style: AppText.captionFaint,
     );
   }
 }

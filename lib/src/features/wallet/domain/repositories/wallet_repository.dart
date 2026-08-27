@@ -30,11 +30,20 @@ abstract interface class WalletRepository {
     double? amount,
   });
 
+  /// Asks the server to e-mail a code for this exact withdrawal.
+  Future<WalletWithdrawalCode> requestWithdrawalCode({
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+    required double amount,
+  });
+
   Future<WalletWithdrawal> withdraw({
     required WalletNetwork network,
     required WalletToken token,
     required String toAddress,
     required double amount,
+    String? confirmationCode,
   });
 
   Future<WalletAutoWithdrawal> getAutoWithdrawal();

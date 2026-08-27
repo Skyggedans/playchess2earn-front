@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
+import 'package:playchess2earn/src/features/kyc/integration/pages.dart';
 import 'package:playchess2earn/src/features/landing/integration/pages.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/pages.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
@@ -102,6 +103,10 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // Literal `/settings` before the catch-all `/:id` so it wins the match.
     // `/settings/:section` selects a section (bare `/settings` shows Profile).
     TypedGoRoute<SettingsRoute>(path: '/settings'),
+    // Before `/settings/:section`, for the same reason `/settings` is before
+    // `/:id`: verification is its own screen, not a section of the settings
+    // page, and the catch-all would swallow it.
+    TypedGoRoute<VerificationRoute>(path: '/settings/verification'),
     TypedGoRoute<SettingsSectionRoute>(path: '/settings/:section'),
     // The fair-play appeal screen. A literal single segment, so it must precede
     // the catch-all `/:id`, which would otherwise resolve it as a game id.
@@ -629,6 +634,24 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const SettingsPage();
+  }
+}
+
+/// Identity verification (`/settings/verification`).
+///
+/// A route rather than a step inside the withdrawal form: the decision arrives
+/// hours later, and the notification announcing it has to have somewhere to
+/// land. The withdrawal form links here too, which is the other half of why it
+/// cannot live inside that form.
+class VerificationRoute extends GoRouteData with $VerificationRoute {
+  const VerificationRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const KycVerificationPage();
   }
 }
 

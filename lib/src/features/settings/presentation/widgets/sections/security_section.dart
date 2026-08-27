@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/features/kyc/integration/providers.dart';
 import 'package:playchess2earn/src/features/settings/application/sessions_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/entities/active_session.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
@@ -25,6 +27,7 @@ class SecuritySection extends StatelessWidget {
     return SettingsCard(
       title: t.title,
       children: [
+        const _VerificationRow(),
         SettingsRow(
           label: t.twoFa,
           description: t.twoFaDesc,
@@ -37,6 +40,39 @@ class SecuritySection extends StatelessWidget {
         ),
         const _SessionsSection(),
       ],
+    );
+  }
+}
+
+/// Identity verification: where it stands, and the way in.
+///
+/// Unlike the two rows below it, this one has a backend — so it says what is
+/// true of the account rather than "soon".
+class _VerificationRow extends ConsumerWidget {
+  const _VerificationRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.kyc;
+    final status = ref.watch(kycStandingProvider).asData?.value.status;
+
+    final (label, color) = switch (status) {
+      KycStatus.approved => (t.settingsApproved, Palette.green),
+      KycStatus.inReview => (t.settingsInReview, Palette.caution),
+      KycStatus.rejected => (t.settingsRejected, Palette.red),
+      _ => (t.settingsNotStarted, Palette.inkDim),
+    };
+
+    return SettingsRow(
+      label: t.settingsRow,
+      description: label,
+      control: GestureDetector(
+        onTap: () => const VerificationRoute().go(context),
+        child: Text(
+          t.settingsOpen,
+          style: AppText.captionStrong.copyWith(color: color),
+        ),
+      ),
     );
   }
 }

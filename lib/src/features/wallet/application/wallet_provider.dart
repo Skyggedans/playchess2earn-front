@@ -17,6 +17,7 @@ import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_ne
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_transactions_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawal_quote_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawals_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/request_wallet_withdrawal_code_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/save_wallet_auto_withdrawal_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -90,6 +91,12 @@ GetWalletWithdrawalQuoteUseCase getWalletWithdrawalQuoteUseCase(Ref ref) =>
 @riverpod
 CreateWalletWithdrawalUseCase createWalletWithdrawalUseCase(Ref ref) =>
     CreateWalletWithdrawalUseCase(
+      repository: ref.read(walletRepositoryProvider),
+    );
+
+@riverpod
+RequestWalletWithdrawalCodeUseCase requestWalletWithdrawalCodeUseCase(Ref ref) =>
+    RequestWalletWithdrawalCodeUseCase(
       repository: ref.read(walletRepositoryProvider),
     );
 
@@ -173,11 +180,30 @@ class WalletActions extends _$WalletActions {
   @override
   void build() {}
 
+  /// Asks the server to e-mail a code for this exact withdrawal.
+  ///
+  /// Nothing is invalidated: no money has moved and no list has changed —
+  /// something is merely on its way to an inbox.
+  Future<WalletWithdrawalCode> requestWithdrawalCode({
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+    required double amount,
+  }) => ref
+      .read(requestWalletWithdrawalCodeUseCaseProvider)
+      .call(
+        network: network,
+        token: token,
+        toAddress: toAddress,
+        amount: amount,
+      );
+
   Future<WalletWithdrawal> withdraw({
     required WalletNetwork network,
     required WalletToken token,
     required String toAddress,
     required double amount,
+    String? confirmationCode,
   }) async {
     final withdrawal = await ref
         .read(createWalletWithdrawalUseCaseProvider)
@@ -186,6 +212,7 @@ class WalletActions extends _$WalletActions {
           token: token,
           toAddress: toAddress,
           amount: amount,
+          confirmationCode: confirmationCode,
         );
 
     _invalidate();

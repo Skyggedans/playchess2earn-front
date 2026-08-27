@@ -58,6 +58,9 @@ dependencies:
   googleapis_auth: ^2.3.0
   hooks_riverpod: ^3.1.0
   http: ^1.1.0
+  # Declares an upload's content type explicitly: the server checks the claim
+  # against the bytes, so guessing it from a file extension is not enough.
+  http_parser: ^4.1.0
   intl: ^0.20.2
   json_annotation: ^4.11.0
   jwt_decoder: ^2.0.1

@@ -39,6 +39,14 @@ import 'wallet_mapper.auto_mappr.dart';
     fields: [
       Field('areWithdrawalsEnabled', from: 'withdrawalsEnabled'),
       Field('isValid', from: 'valid'),
+      Field('isVerified', from: 'verified'),
+      Field('isVerificationRequired', from: 'verificationRequired'),
+    ],
+  ),
+  MapType<WalletWithdrawalCodeModel, WalletWithdrawalCode>(
+    fields: [
+      Field('expiresAt', custom: WalletMapper.codeExpiresAt),
+      Field('resendAvailableAt', custom: WalletMapper.codeResendAvailableAt),
     ],
   ),
   MapType<WalletPayoutAddressModel, WalletPayoutAddress>(),
@@ -74,6 +82,12 @@ class WalletMapper extends $WalletMapper {
   static DateTime? intentCreatedAt(WalletDepositIntentModel model) =>
       _millis(model.createdAt);
 
+  static DateTime codeExpiresAt(WalletWithdrawalCodeModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.expiresAt);
+
+  static DateTime codeResendAvailableAt(WalletWithdrawalCodeModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.resendAvailableAt);
+
   static DateTime? _millis(int? value) =>
       value == null ? null : DateTime.fromMillisecondsSinceEpoch(value);
 }
@@ -94,7 +108,20 @@ const _walletConverters = [
   TypeConverter<WalletDepositIntentModelState, WalletDepositIntentState>(
     decodeWalletDepositIntentState,
   ),
+  TypeConverter<WalletVerificationModelStatus, WalletVerificationStatus>(
+    decodeWalletVerificationStatus,
+  ),
 ];
+
+WalletVerificationStatus decodeWalletVerificationStatus(
+  WalletVerificationModelStatus wire,
+) => switch (wire) {
+  .NOT_STARTED => .notStarted,
+  .DRAFT => .draft,
+  .IN_REVIEW => .inReview,
+  .APPROVED => .approved,
+  .REJECTED => .rejected,
+};
 
 WalletNetwork decodeWalletNetwork(WalletModelNetwork wire) => switch (wire) {
   .ETH => .eth,
@@ -200,6 +227,12 @@ WalletDeposit walletDepositModelToEntity(WalletDepositModel source) =>
 
 WalletWithdrawal walletWithdrawalModelToEntity(WalletWithdrawalModel source) =>
     WalletMapper().convert<WalletWithdrawalModel, WalletWithdrawal>(source);
+
+WalletWithdrawalCode walletWithdrawalCodeModelToEntity(
+  WalletWithdrawalCodeModel source,
+) => WalletMapper().convert<WalletWithdrawalCodeModel, WalletWithdrawalCode>(
+  source,
+);
 
 WalletDepositIntent walletDepositIntentModelToEntity(
   WalletDepositIntentModel source,

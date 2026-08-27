@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_code_field.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/repositories/wallet_repository.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawal_quote_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/request_wallet_withdrawal_code_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_dialog.dart';
 
 const _networks = [
@@ -54,6 +57,8 @@ Future<void> _pump(
   await tester.binding.setSurfaceSize(surface);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
+  final wallet = repository ?? _QuotingRepository(answer: quote);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -63,9 +68,13 @@ Future<void> _pump(
           WalletNetwork.eth,
         ).overrideWith((ref) async => quote),
         getWalletWithdrawalQuoteUseCaseProvider.overrideWithValue(
-          GetWalletWithdrawalQuoteUseCase(
-            repository: repository ?? _QuotingRepository(answer: quote),
-          ),
+          GetWalletWithdrawalQuoteUseCase(repository: wallet),
+        ),
+        requestWalletWithdrawalCodeUseCaseProvider.overrideWithValue(
+          RequestWalletWithdrawalCodeUseCase(repository: wallet),
+        ),
+        createWalletWithdrawalUseCaseProvider.overrideWithValue(
+          CreateWalletWithdrawalUseCase(repository: wallet),
         ),
       ],
       child: TranslationProvider(
@@ -85,10 +94,16 @@ Future<void> _pump(
 /// Answers the one-shot quote the confirmation step asks for, and records what
 /// it was asked — the amount reaching the server is the thing under test.
 class _QuotingRepository implements WalletRepository {
-  _QuotingRepository({this.answer = _quote});
+  _QuotingRepository({this.answer = _quote, this.code});
 
   final WalletWithdrawalQuote answer;
+
+  /// Null means this deployment does not ask for a confirmation code — the
+  /// server answers the request with an error and the summary carries no boxes.
+  final WalletWithdrawalCode? code;
+
   final List<double?> amountsAsked = [];
+  final List<String?> codesSubmitted = [];
 
   @override
   Future<WalletWithdrawalQuote> getWithdrawalQuote({
@@ -101,7 +116,50 @@ class _QuotingRepository implements WalletRepository {
   }
 
   @override
+  Future<WalletWithdrawalCode> requestWithdrawalCode({
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+    required double amount,
+  }) async {
+    final issued = code;
+
+    if (issued == null) throw Exception('not enabled');
+
+    return issued;
+  }
+
+  @override
+  Future<WalletWithdrawal> withdraw({
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+    required double amount,
+    String? confirmationCode,
+  }) async {
+    codesSubmitted.add(confirmationCode);
+
+    throw Exception('filed');
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+final _code = WalletWithdrawalCode(
+  sentTo: 'a\u2022\u2022\u2022@example.com',
+  expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+  resendAvailableAt: DateTime.now().add(const Duration(seconds: 60)),
+  codeLength: 6,
+  attemptsAllowed: 5,
+);
+
+/// The confirm step's only fields are the code boxes, so index is position.
+Future<void> _enterCode(WidgetTester tester, String code) async {
+  for (final (index, digit) in code.characters.indexed) {
+    await tester.enterText(find.byType(TextField).at(index), digit);
+    await tester.pumpAndSettle();
+  }
 }
 
 /// A well-formed ERC-20 destination — the form refuses to advance without one.
@@ -291,6 +349,160 @@ void main() {
 
     expect(find.text('Confirm withdrawal'), findsNothing);
     expect(find.text('Daily withdrawal limit exceeded'), findsOneWidget);
+  });
+
+  testWidgets('a deployment that asks for no code shows no boxes', (
+    tester,
+  ) async {
+    // The state every client is in until the flag is flipped: the summary is a
+    // summary, and the button fires.
+    final repository = _QuotingRepository();
+
+    await _pump(tester, repository: repository);
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    expect(find.text('Confirm withdrawal'), findsOneWidget);
+    expect(find.byType(WithdrawalCodeField), findsNothing);
+
+    await tester.tap(find.text(r'Withdraw $49.00'));
+    await tester.pumpAndSettle();
+
+    expect(repository.codesSubmitted, [null]);
+  });
+
+  testWidgets('a code is asked for, and nothing goes until it is finished', (
+    tester,
+  ) async {
+    final repository = _QuotingRepository(code: _code);
+
+    await _pump(tester, repository: repository);
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    expect(find.byType(WithdrawalCodeField), findsOneWidget);
+    expect(
+      find.textContaining('a\u2022\u2022\u2022@example.com'),
+      findsOneWidget,
+    );
+
+    // Half a code is not a code.
+    await _enterCode(tester, '123');
+
+    final dimmed = tester.widget<Opacity>(
+      find
+          .ancestor(
+            of: find.text(r'Withdraw $49.00'),
+            matching: find.byType(Opacity),
+          )
+          .first,
+    );
+
+    expect(dimmed.opacity, lessThan(1));
+    expect(repository.codesSubmitted, isEmpty);
+  });
+
+  testWidgets('the finished code is what reaches the server', (tester) async {
+    final repository = _QuotingRepository(code: _code);
+
+    await _pump(tester, repository: repository);
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+    await _enterCode(tester, '123456');
+
+    await tester.tap(find.text(r'Withdraw $49.00'));
+    await tester.pumpAndSettle();
+
+    expect(repository.codesSubmitted, ['123456']);
+  });
+
+  testWidgets('a pasted code fills the whole row', (tester) async {
+    // People paste these. A row that ate all but the first digit would be
+    // unusable for the commonest thing anybody does with it.
+    final repository = _QuotingRepository(code: _code);
+
+    await _pump(tester, repository: repository);
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    await tester.enterText(find.byType(TextField).at(0), '654321');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(r'Withdraw $49.00'));
+    await tester.pumpAndSettle();
+
+    expect(repository.codesSubmitted, ['654321']);
+  });
+
+  testWidgets('an allowance that is not enforced draws no line at all', (
+    tester,
+  ) async {
+    // The absence of the figures IS the "switched off" signal.
+    await _pump(tester);
+
+    expect(find.textContaining('allowance'), findsNothing);
+    expect(find.text('Verify identity'), findsNothing);
+  });
+
+  testWidgets('an allowance with room left says how much', (tester) async {
+    await _pump(
+      tester,
+      quote: _quote.copyWith(
+        unverifiedAllowanceUsd: 500,
+        unverifiedUsedUsd: 420,
+        unverifiedRemainingUsd: 80,
+      ),
+    );
+
+    expect(
+      find.textContaining(r'$80.00 left of your $500.00 allowance'),
+      findsOneWidget,
+    );
+    expect(find.text('Verify identity'), findsNothing);
+  });
+
+  testWidgets('crossing the allowance offers the two ways out', (tester) async {
+    // Hitting the cap must not freeze what is under it.
+    await _pump(
+      tester,
+      quote: _quote.copyWith(
+        isValid: false,
+        isVerificationRequired: true,
+        rejectionCode: 'KYC_ALLOWANCE_EXCEEDED',
+        rejectionReason: 'Verify your identity to withdraw more',
+        unverifiedAllowanceUsd: 500,
+        unverifiedUsedUsd: 420,
+        unverifiedRemainingUsd: 80,
+      ),
+    );
+    await _enterAmount(tester, '100');
+    await _continueToSummary(tester);
+
+    expect(find.text('Confirm withdrawal'), findsNothing);
+    expect(find.text('Verify identity'), findsOneWidget);
+    expect(find.text(r'Withdraw $80.00 without it'), findsOneWidget);
+  });
+
+  testWidgets('taking the remainder puts it in the amount field', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      quote: _quote.copyWith(
+        isValid: false,
+        isVerificationRequired: true,
+        unverifiedAllowanceUsd: 500,
+        unverifiedRemainingUsd: 80,
+      ),
+    );
+    await _enterAmount(tester, '100');
+    await _continueToSummary(tester);
+
+    await tester.tap(find.text(r'Withdraw $80.00 without it'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('80.00'), findsOneWidget);
+    expect(find.text('Verify identity'), findsNothing);
   });
 
   testWidgets('an amount below the minimum cannot be submitted', (

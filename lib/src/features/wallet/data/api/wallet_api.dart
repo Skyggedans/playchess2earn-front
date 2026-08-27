@@ -69,6 +69,16 @@ abstract class WalletApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// Asks the server to e-mail a code for this exact withdrawal.
+  ///
+  /// The body is the withdrawal itself because the code is bound to it: a code
+  /// issued for one amount and address does not open another.
+  @POST('/wallet/withdrawal-code')
+  Future<WalletWithdrawalCodeModel> requestWithdrawalCode(
+    @Body() WalletWithdrawRequestModel body, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/wallet/withdraw')
   Future<WalletWithdrawalModel> withdraw({
     @Body() required WalletWithdrawRequestModel request,

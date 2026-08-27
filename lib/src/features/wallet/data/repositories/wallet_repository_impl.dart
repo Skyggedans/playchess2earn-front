@@ -105,11 +105,31 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
+  Future<WalletWithdrawalCode> requestWithdrawalCode({
+    required WalletNetwork network,
+    required WalletToken token,
+    required String toAddress,
+    required double amount,
+  }) async {
+    final model = await _api.requestWithdrawalCode(
+      WalletWithdrawRequestModel(
+        network: encodeWalletNetwork(network),
+        token: encodeWalletToken(token),
+        toAddress: toAddress,
+        amount: amount,
+      ),
+    );
+
+    return walletWithdrawalCodeModelToEntity(model);
+  }
+
+  @override
   Future<WalletWithdrawal> withdraw({
     required WalletNetwork network,
     required WalletToken token,
     required String toAddress,
     required double amount,
+    String? confirmationCode,
   }) async {
     final model = await _api.withdraw(
       request: WalletWithdrawRequestModel(
@@ -117,6 +137,7 @@ class WalletRepositoryImpl implements WalletRepository {
         token: encodeWalletToken(token),
         toAddress: toAddress,
         amount: amount,
+        confirmationCode: confirmationCode,
       ),
     );
 

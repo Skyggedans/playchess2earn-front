@@ -249,6 +249,15 @@ abstract class WalletDepositIntentModel with _$WalletDepositIntentModel {
       _$WalletDepositIntentModelFromJson(json);
 }
 
+/// Where an account stands in identity verification, over the wire.
+enum WalletVerificationModelStatus {
+  NOT_STARTED,
+  DRAFT,
+  IN_REVIEW,
+  APPROVED,
+  REJECTED,
+}
+
 /// Wire model for `GET /wallet/withdrawal-quote` — what a withdrawal would cost.
 @Freezed(copyWith: false, equal: false)
 abstract class WalletWithdrawalQuoteModel with _$WalletWithdrawalQuoteModel {
@@ -265,6 +274,17 @@ abstract class WalletWithdrawalQuoteModel with _$WalletWithdrawalQuoteModel {
     double? amountUsd,
     double? netAmountUsd,
     String? rejectionReason,
+    /// The machine-readable refusal, where the server sent one.
+    String? rejectionCode,
+    @Default(false) bool verified,
+    @Default(WalletVerificationModelStatus.NOT_STARTED)
+    WalletVerificationModelStatus verificationStatus,
+    @Default(false) bool verificationRequired,
+    /// Absent — not null — while the allowance is not enforced. Their absence
+    /// is what tells the client the rule is switched off.
+    double? unverifiedAllowanceUsd,
+    double? unverifiedUsedUsd,
+    double? unverifiedRemainingUsd,
   }) = _WalletWithdrawalQuoteModel;
 
   factory WalletWithdrawalQuoteModel.fromJson(Map<String, dynamic> json) =>
@@ -279,6 +299,8 @@ abstract class WalletWithdrawRequestModel with _$WalletWithdrawRequestModel {
     required WalletModelToken token,
     required String toAddress,
     required double amount,
+    /// Omitted entirely when the server is not asking for one.
+    @JsonKey(includeIfNull: false) String? confirmationCode,
   }) = _WalletWithdrawRequestModel;
 
   factory WalletWithdrawRequestModel.fromJson(Map<String, dynamic> json) =>
@@ -331,4 +353,19 @@ abstract class WalletAutoWithdrawalRequestModel
   factory WalletAutoWithdrawalRequestModel.fromJson(
     Map<String, dynamic> json,
   ) => _$WalletAutoWithdrawalRequestModelFromJson(json);
+}
+
+/// Response of `POST /wallet/withdrawal-code`.
+@Freezed(copyWith: false, equal: false)
+abstract class WalletWithdrawalCodeModel with _$WalletWithdrawalCodeModel {
+  const factory WalletWithdrawalCodeModel({
+    required String sentTo,
+    required int expiresAt,
+    required int resendAvailableAt,
+    required int codeLength,
+    required int attemptsAllowed,
+  }) = _WalletWithdrawalCodeModel;
+
+  factory WalletWithdrawalCodeModel.fromJson(Map<String, dynamic> json) =>
+      _$WalletWithdrawalCodeModelFromJson(json);
 }
