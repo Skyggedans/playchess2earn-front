@@ -1,30 +1,100 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/user/data/api/profile_games_api.dart';
-import 'package:playchess2earn/src/features/user/data/mappers/profile_game_mapper.dart';
+import 'package:playchess2earn/src/features/user/data/repositories/profile_games_repository_impl.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
+import 'package:playchess2earn/src/features/user/domain/repositories/profile_games_repository.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/export_games_pgn_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/get_profile_games_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'profile_games_provider.g.dart';
 
-/// A profile user's finished-game history, newest first. The `/game/**`
-/// endpoints require auth, so this uses the authorized Dio.
+/// The server caps one export at 500 games and rejects anything larger.
+///
+/// Mirrored here so a long history produces a file rather than a 400, and the
+/// caller is told what it got instead of being handed a quietly short one.
+const int pgnExportLimit = 500;
+
+/// One export: the document, and what the numbers behind it were.
+///
+/// [requested] and [sent] differ only when a filter matched more games than one
+/// export can carry. [pgn] is empty when nothing survived on the server — every
+/// requested game was already gone, or none of its rounds had a move in it.
+typedef GamesPgnExport = ({String pgn, int requested, int sent});
+
+/// The `/game/**` endpoints require auth, so this uses the authorized Dio.
 @riverpod
-Future<List<ProfileGame>> profileGames(Ref ref, int userId) async {
+ProfileGamesRepository profileGamesRepository(Ref ref) {
   final cancelToken = CancelToken();
 
   ref.onDispose(cancelToken.cancel);
 
-  final api = ProfileGamesApi(
-    ref.read(authorizedDioProvider),
-    baseUrl: AppConfig.baseurl,
+  return ProfileGamesRepositoryImpl(
+    api: ProfileGamesApi(
+      ref.read(authorizedDioProvider),
+      baseUrl: AppConfig.baseurl,
+    ),
   );
+}
 
-  final models = await api.getUserGames(
-    userId: userId,
-    cancelToken: cancelToken,
-  );
+@riverpod
+GetProfileGamesUseCase getProfileGamesUseCase(Ref ref) =>
+    GetProfileGamesUseCase(
+      repository: ref.read(profileGamesRepositoryProvider),
+    );
 
-  return models.map(profileGameModelToEntity).toList();
+@riverpod
+ExportGamesPgnUseCase exportGamesPgnUseCase(Ref ref) =>
+    ExportGamesPgnUseCase(repository: ref.read(profileGamesRepositoryProvider));
+
+/// A profile user's finished-game history, newest first.
+@riverpod
+Future<List<ProfileGame>> profileGames(Ref ref, int userId) =>
+    ref.read(getProfileGamesUseCaseProvider).call(userId: userId);
+
+/// Downloading a history as PGN.
+///
+/// keepAlive for the same reason as `ProfileActions`: this is fired from
+/// `ref.read(...notifier)` with nothing listening, and an autoDispose notifier
+/// would be disposed while the request was still in flight.
+@Riverpod(keepAlive: true)
+class GamesPgn extends _$GamesPgn {
+  @override
+  void build() {}
+
+  /// Exports [gameIds], newest-relevant first, and hands the file to the
+  /// platform.
+  ///
+  /// The ids are the rows the table is *showing* — filtered, sorted, and across
+  /// every page, not just the visible one. Over [pgnExportLimit] the leading
+  /// slice is taken rather than the request refused: the order is the one the
+  /// user chose, so the front of it is the part they were looking at, and the
+  /// returned counts let the caller say so out loud.
+  Future<GamesPgnExport> export({
+    required List<String> gameIds,
+    required String filename,
+  }) async {
+    final sending = gameIds.take(pgnExportLimit).toList();
+
+    if (sending.isEmpty) {
+      return (pgn: '', requested: 0, sent: 0);
+    }
+
+    final pgn = await ref
+        .read(exportGamesPgnUseCaseProvider)
+        .call(gameIds: sending);
+
+    if (pgn.trim().isNotEmpty) {
+      await ref.read(fileSaverProvider)(
+        filename: filename,
+        text: pgn,
+        mimeType: 'application/x-chess-pgn',
+      );
+    }
+
+    return (pgn: pgn, requested: gameIds.length, sent: sending.length);
+  }
 }

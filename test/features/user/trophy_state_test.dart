@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/trophy.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/trophy_catalog.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/trophy_state.dart';
 
 import 'trophy_fixtures.dart';

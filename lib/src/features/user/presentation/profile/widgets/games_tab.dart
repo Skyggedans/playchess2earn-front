@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -20,8 +21,8 @@ const int _pageSize = 8;
 /// How the games list is currently sorted.
 enum _Sort { date, opponent, result, money, kind }
 
-/// The Games tab. Loads the profile user's real game history (when [userId] is
-/// known), falling back to demo data otherwise, then renders [_GamesView].
+/// The Games tab: the profile user's real game history, rendered by
+/// [_GamesView].
 class GamesTab extends ConsumerWidget {
   const GamesTab({super.key, required this.user, required this.userId});
 
@@ -51,6 +52,83 @@ class GamesTab extends ConsumerWidget {
           ),
         );
   }
+}
+
+/// The "Download PGN" link over the history table.
+///
+/// It exports what the table is *showing*: filtered, sorted, and every page of
+/// it — not the eight visible rows. The heading it sits in is the whole card,
+/// so a button that quietly exported one page would be answering a different
+/// question from the one it appears to ask.
+class _PgnLink extends HookConsumerWidget {
+  const _PgnLink({required this.games, required this.name});
+
+  final List<RecentGame> games;
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isBusy = useState(false);
+
+    Future<void> download() async {
+      final messenger = ScaffoldMessenger.of(context);
+      final t = context.t.user.profile.games.pgn;
+
+      isBusy.value = true;
+
+      try {
+        final export = await ref
+            .read(gamesPgnProvider.notifier)
+            .export(
+              gameIds: games.map((g) => g.id).toList(),
+              filename: _pgnFilename(name),
+            );
+
+        if (export.pgn.trim().isEmpty) {
+          messenger.showSnackBar(SnackBar(content: Text(t.nothing)));
+        } else if (export.sent < export.requested) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                t.capped(sent: export.sent, requested: export.requested),
+              ),
+            ),
+          );
+        }
+      } on Object {
+        // Every failure reads the same to the person pressing it: no file. The
+        // distinction between a 400, a dropped connection and a browser that
+        // refused the download is not one they can act on differently.
+        messenger.showSnackBar(SnackBar(content: Text(t.failed)));
+      } finally {
+        if (context.mounted) isBusy.value = false;
+      }
+    }
+
+    return Opacity(
+      opacity: isBusy.value ? 0.5 : 1,
+      child: PfCardLink(
+        label: context.t.user.profile.actions.downloadPgn,
+        onTap: isBusy.value ? () {} : download,
+      ),
+    );
+  }
+}
+
+/// `playchess2earn-<name>-<date>.pgn`, in characters a file system will take.
+///
+/// The server names its own attachment, but the web half saves from bytes it
+/// already holds rather than from a navigation, so the name is chosen here.
+String _pgnFilename(String name) {
+  final safe = name
+      .replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')
+      .split('_')
+      .where((part) => part.isNotEmpty)
+      .join('_');
+
+  final stamp = DateFormat('yyyyMMdd').format(DateTime.now());
+
+  return 'playchess2earn-${safe.isEmpty ? 'games' : safe}-$stamp.pgn';
 }
 
 /// A card-height placeholder for the Games tab while loading or on error.
@@ -86,14 +164,14 @@ class _Loading extends StatelessWidget {
 
 /// The Games tab body: mode-icon tabs, a count-stat filter row, a sortable
 /// header, two-player rows and pagination. Tapping a row opens the game.
-class _GamesView extends HookWidget {
+class _GamesView extends HookConsumerWidget {
   const _GamesView({required this.user, required this.games});
 
   final ProfileUser user;
   final List<RecentGame> games;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final mode = useState(allModeKey);
     final stat = useState('games');
     final page = useState(1);
@@ -172,10 +250,7 @@ class _GamesView extends HookWidget {
         PfCard(
           isPadded: false,
           title: context.t.user.profile.games.history,
-          action: PfCardLink(
-            label: context.t.user.profile.actions.downloadPgn,
-            onTap: () {},
-          ),
+          action: _PgnLink(games: list, name: user.name),
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
@@ -948,16 +1023,21 @@ class _Pager extends StatelessWidget {
             onTap: () => onSelect(current - 1),
           ),
           Row(
+            // Named so a test can tell a page number from the many other digits
+            // on a table of games.
+            key: const Key('games-pager'),
             mainAxisSize: .min,
-            children: List.generate(pages, (i) {
-              final n = i + 1;
-
-              return _PageNumber(
-                number: n,
-                isSelected: n == current,
-                onTap: () => onSelect(n),
-              );
-            }),
+            children: _pageWindow(current, pages)
+                .map(
+                  (n) => n == null
+                      ? const _PageGap()
+                      : _PageNumber(
+                          number: n,
+                          isSelected: n == current,
+                          onTap: () => onSelect(n),
+                        ),
+                )
+                .toList(),
           ),
           _Arrow(
             icon: Icons.chevron_right,
@@ -965,6 +1045,61 @@ class _Pager extends StatelessWidget {
             onTap: () => onSelect(current + 1),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The page numbers to draw, with null for an elided run.
+///
+/// Every page used to be drawn, which is fine for the eight games most accounts
+/// have and overflows the row at around thirty pages — a history of 520 games
+/// pushed it 1072 pixels off the right edge. The ends are always reachable and
+/// the current page always has its neighbours, which is the whole job of a
+/// pager that cannot show everything.
+List<int?> _pageWindow(int current, int pages) {
+  if (pages <= 7) {
+    return List.generate(pages, (i) => i + 1);
+  }
+
+  final near = <int>{
+    1,
+    pages,
+    ...[current - 1, current, current + 1].where((n) => n > 1 && n < pages),
+  }.toList()..sort();
+
+  final window = <int?>[];
+
+  for (final n in near) {
+    // A single skipped page is drawn rather than elided: "1 … 3" hides less
+    // than it costs.
+    if (window.isNotEmpty) {
+      final previous = window.last!;
+
+      if (n - previous == 2) {
+        window.add(previous + 1);
+      } else if (n - previous > 2) {
+        window.add(null);
+      }
+    }
+
+    window.add(n);
+  }
+
+  return window;
+}
+
+/// The "…" between two runs of page numbers.
+class _PageGap extends StatelessWidget {
+  const _PageGap();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Text(
+        '…',
+        style: AppText.bodyStrong.copyWith(color: Palette.inkFaint),
       ),
     );
   }

@@ -10,7 +10,6 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 import 'profile_fixtures.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/games_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/recent_games_card.dart';
