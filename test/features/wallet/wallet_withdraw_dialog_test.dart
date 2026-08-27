@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
 import 'package:playchess2earn/src/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawal_quote_use_case.dart';
@@ -129,6 +130,9 @@ class _QuotingRepository implements WalletRepository {
     return issued;
   }
 
+  /// What the server refuses this submission with, if anything.
+  WithdrawalCodeRefusal? refuseWith;
+
   @override
   Future<WalletWithdrawal> withdraw({
     required WalletNetwork network,
@@ -138,6 +142,10 @@ class _QuotingRepository implements WalletRepository {
     String? confirmationCode,
   }) async {
     codesSubmitted.add(confirmationCode);
+
+    final refusal = refuseWith;
+
+    if (refusal != null) throw WithdrawalCodeException(refusal);
 
     throw Exception('filed');
   }
@@ -433,6 +441,38 @@ void main() {
 
     expect(repository.codesSubmitted, ['654321']);
   });
+
+  // They share a status and a screen but not a remedy: an expired code has a
+  // button, a wrong one has another try, and a throttled one has a clock. So
+  // each says its own thing, and the summary stays put either way.
+  for (final (refusal, message) in [
+    (WithdrawalCodeRefusal.invalid, 'That code is not right.'),
+    (
+      WithdrawalCodeRefusal.expired,
+      'That code has expired. Ask for a new one.',
+    ),
+    (
+      WithdrawalCodeRefusal.throttled,
+      'Too many codes asked for. Wait a moment.',
+    ),
+  ]) {
+    testWidgets('a ${refusal.name} code says so, and keeps the summary', (
+      tester,
+    ) async {
+      final repository = _QuotingRepository(code: _code)..refuseWith = refusal;
+
+      await _pump(tester, repository: repository);
+      await _enterAmount(tester, '50');
+      await _continueToSummary(tester);
+      await _enterCode(tester, '123456');
+
+      await tester.tap(find.text(r'Withdraw $49.00'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(message), findsOneWidget);
+      expect(find.text('Confirm withdrawal'), findsOneWidget);
+    });
+  }
 
   testWidgets('an allowance that is not enforced draws no line at all', (
     tester,

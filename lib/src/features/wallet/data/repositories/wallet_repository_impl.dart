@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/wallet/data/api/wallet_api.dart';
 import 'package:playchess2earn/src/features/wallet/data/mappers/wallet_mapper.dart';
 import 'package:playchess2earn/src/features/wallet/data/models/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
 import 'package:playchess2earn/src/features/wallet/domain/repositories/wallet_repository.dart';
 
 class WalletRepositoryImpl implements WalletRepository {
@@ -131,17 +133,43 @@ class WalletRepositoryImpl implements WalletRepository {
     required double amount,
     String? confirmationCode,
   }) async {
-    final model = await _api.withdraw(
-      request: WalletWithdrawRequestModel(
-        network: encodeWalletNetwork(network),
-        token: encodeWalletToken(token),
-        toAddress: toAddress,
-        amount: amount,
-        confirmationCode: confirmationCode,
-      ),
-    );
+    try {
+      final model = await _api.withdraw(
+        request: WalletWithdrawRequestModel(
+          network: encodeWalletNetwork(network),
+          token: encodeWalletToken(token),
+          toAddress: toAddress,
+          amount: amount,
+          confirmationCode: confirmationCode,
+        ),
+      );
 
-    return walletWithdrawalModelToEntity(model);
+      return walletWithdrawalModelToEntity(model);
+    } on DioException catch (error) {
+      final refusal = _codeRefusal(error);
+
+      if (refusal != null) throw WithdrawalCodeException(refusal);
+
+      rethrow;
+    }
+  }
+
+  /// The server's machine-readable refusal, when it is one about the code.
+  ///
+  /// Read from the code and never from the message: each of these has its own
+  /// way out, and matching on English would break on a reword.
+  WithdrawalCodeRefusal? _codeRefusal(DioException error) {
+    final data = error.response?.data;
+
+    if (data is! Map<String, dynamic>) return null;
+
+    return switch (data['error']) {
+      'WITHDRAWAL_CODE_REQUIRED' => WithdrawalCodeRefusal.required,
+      'WITHDRAWAL_CODE_INVALID' => WithdrawalCodeRefusal.invalid,
+      'WITHDRAWAL_CODE_EXPIRED' => WithdrawalCodeRefusal.expired,
+      'WITHDRAWAL_CODE_THROTTLED' => WithdrawalCodeRefusal.throttled,
+      _ => null,
+    };
   }
 
   @override

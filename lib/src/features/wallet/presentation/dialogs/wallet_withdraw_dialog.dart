@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_buckets.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_code_field.dart';
@@ -269,6 +270,15 @@ class _WithdrawForm extends HookConsumerWidget {
         // page: a payout takes minutes, and the one thing the user wants next
         // is to watch it move.
         WalletWithdrawStatusRoute(filed.id).pushReplacement(context);
+      } on WithdrawalCodeException catch (refusal) {
+        isSubmitting.value = false;
+        // Each of these has its own way out, so each says its own thing rather
+        // than sharing one "that didn't work".
+        error.value = switch (refusal.reason) {
+          .required || .invalid => t.withdraw.codeInvalid,
+          .expired => t.withdraw.codeExpired,
+          .throttled => t.withdraw.codeThrottled,
+        };
       } catch (e) {
         isSubmitting.value = false;
         error.value = t.withdraw.failed(error: _message(e));

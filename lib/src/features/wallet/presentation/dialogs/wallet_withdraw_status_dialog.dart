@@ -245,7 +245,9 @@ List<_Step> _stepsOf(
         // different fields; the reader only cares that they are told which
         // happened and why.
         note:
-            withdrawal.rejectionReason ?? withdrawal.failureReason ?? t.noReason,
+            withdrawal.rejectionReason ??
+            withdrawal.failureReason ??
+            t.noReason,
       )
     else ...[
       _Step(

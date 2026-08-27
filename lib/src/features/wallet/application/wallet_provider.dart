@@ -95,10 +95,11 @@ CreateWalletWithdrawalUseCase createWalletWithdrawalUseCase(Ref ref) =>
     );
 
 @riverpod
-RequestWalletWithdrawalCodeUseCase requestWalletWithdrawalCodeUseCase(Ref ref) =>
-    RequestWalletWithdrawalCodeUseCase(
-      repository: ref.read(walletRepositoryProvider),
-    );
+RequestWalletWithdrawalCodeUseCase requestWalletWithdrawalCodeUseCase(
+  Ref ref,
+) => RequestWalletWithdrawalCodeUseCase(
+  repository: ref.read(walletRepositoryProvider),
+);
 
 @riverpod
 GetWalletAutoWithdrawalUseCase getWalletAutoWithdrawalUseCase(Ref ref) =>

@@ -251,7 +251,13 @@ abstract class WalletDepositIntent with _$WalletDepositIntent {
 }
 
 /// Where the account stands in identity verification.
-enum WalletVerificationStatus { notStarted, draft, inReview, approved, rejected }
+enum WalletVerificationStatus {
+  notStarted,
+  draft,
+  inReview,
+  approved,
+  rejected,
+}
 
 /// What a withdrawal would cost, before one is filed.
 ///

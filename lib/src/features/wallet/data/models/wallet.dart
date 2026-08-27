@@ -274,12 +274,14 @@ abstract class WalletWithdrawalQuoteModel with _$WalletWithdrawalQuoteModel {
     double? amountUsd,
     double? netAmountUsd,
     String? rejectionReason,
+
     /// The machine-readable refusal, where the server sent one.
     String? rejectionCode,
     @Default(false) bool verified,
     @Default(WalletVerificationModelStatus.NOT_STARTED)
     WalletVerificationModelStatus verificationStatus,
     @Default(false) bool verificationRequired,
+
     /// Absent — not null — while the allowance is not enforced. Their absence
     /// is what tells the client the rule is switched off.
     double? unverifiedAllowanceUsd,
@@ -299,6 +301,7 @@ abstract class WalletWithdrawRequestModel with _$WalletWithdrawRequestModel {
     required WalletModelToken token,
     required String toAddress,
     required double amount,
+
     /// Omitted entirely when the server is not asking for one.
     @JsonKey(includeIfNull: false) String? confirmationCode,
   }) = _WalletWithdrawRequestModel;

@@ -124,8 +124,6 @@
     "codeDigit": "Digit {position}",
     "codeResend": "Send another code",
     "codeResendIn": "You can ask for another code in {seconds}s",
-    "codeAttemptsLeft": "{count} attempts left",
-    "codeOneAttemptLeft": "1 attempt left \u2014 the next wrong code has to be replaced",
     "codeExpired": "That code has expired. Ask for a new one.",
     "codeInvalid": "That code is not right.",
     "codeThrottled": "Too many codes asked for. Wait a moment.",
