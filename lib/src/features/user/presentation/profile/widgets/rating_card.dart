@@ -696,6 +696,9 @@ class _StatsToggle extends StatelessWidget {
   }
 }
 
+/// A figure the card does not have is a dash, never the word "null".
+String _figure(int? value) => value == null ? unknownStat : '$value';
+
 class _StatsPanel extends StatelessWidget {
   const _StatsPanel({required this.title, required this.stats});
 
@@ -706,11 +709,15 @@ class _StatsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.user.profile.rating;
 
+    // Every one of these is nullable, and three of them used to be interpolated
+    // straight into a string — so a mode nobody has played printed the literal
+    // word "null" three times. That is the same lie as the flat 1500 it
+    // replaced, just less convincing.
     final cells = <(String, String)>[
-      (t.current, '${stats.current}'),
-      (t.peak, '${stats.peak}'),
-      (t.lowest, '${stats.lowest}'),
-      (t.games, stats.games == null ? '—' : '${stats.games}'),
+      (t.current, _figure(stats.current)),
+      (t.peak, _figure(stats.peak)),
+      (t.lowest, _figure(stats.lowest)),
+      (t.games, _figure(stats.games)),
     ];
 
     return Container(

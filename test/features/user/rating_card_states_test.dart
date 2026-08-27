@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/user/application/ratings_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 
@@ -124,6 +125,30 @@ void main() {
     expect(find.text('No rated games yet'), findsOneWidget);
     expect(find.byType(RatingChart), findsNothing);
     expect(find.textContaining('1500'), findsNothing);
+  });
+
+  testWidgets('a mode nobody has played reads as dashes, not as the word null', (
+    tester,
+  ) async {
+    // The stats panel interpolated three nullable ints straight into strings,
+    // so selecting a tab for a mode with no games printed "null" three times
+    // over — the same lie as the flat 1500 it replaced, only less convincing.
+    await _pump(
+      tester,
+      (ref) async => [_series(speed: GameSpeedClass.blitz, games: 42)],
+    );
+
+    // Bullet is in the tab strip and this account has no bullet series at all.
+    await tester.ensureVisible(find.text('Bullet'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bullet'));
+    await tester.pumpAndSettle();
+
+    // Current, peak and lowest have no answer for a mode with no games; the
+    // game count legitimately does, and it is 0.
+    expect(find.textContaining('null'), findsNothing);
+    expect(find.text(unknownStat), findsNWidgets(3));
   });
 
   testWidgets('a real history is charted, and names no mode nobody can play', (
