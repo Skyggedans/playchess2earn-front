@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/features/shared/domain/image_kind.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -25,7 +26,9 @@ class BrandKitBlock extends HookConsumerWidget {
   /// 512 KiB, matching `SponsorProperties.logoMaxBytes`.
   static const int _maxBytes = 524288;
 
-  static const List<String> _extensions = ['png', 'jpg', 'jpeg', 'webp'];
+  // No WebP: the server has no reader for it, so one was sniffed as genuine
+  // and then refused as unreadable.
+  static const List<String> _extensions = ['png', 'jpg', 'jpeg'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,11 +56,24 @@ class BrandKitBlock extends HookConsumerWidget {
         return;
       }
 
+      final contentType = sniffImageContentType(bytes);
+
+      if (contentType == null || contentType == 'image/webp') {
+        error.value = t.logoWrongType;
+
+        return;
+      }
+
       isBusy.value = true;
       error.value = null;
 
       try {
-        await ref.read(uploadBrandLogoUseCaseProvider)(brand.slug, bytes);
+        await ref.read(uploadBrandLogoUseCaseProvider)(
+          brand.slug,
+          bytes,
+          filename: file?.name ?? 'logo',
+          contentType: contentType,
+        );
 
         ref.invalidate(brandProvider(brand.slug));
         ref.invalidate(sponsorPageProvider(brand.slug));

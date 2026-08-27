@@ -1,3 +1,5 @@
+import 'package:http_parser/http_parser.dart';
+import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/brand_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/mission_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
@@ -293,6 +295,19 @@ class SponsorRepositoryImpl implements SponsorRepository {
       );
 
   @override
-  Future<Brand> uploadLogo(String slug, List<int> bytes) async =>
-      brandModelToEntity(await _brandApi.uploadLogo(slug: slug, file: bytes));
+  Future<Brand> uploadLogo(
+    String slug,
+    List<int> bytes, {
+    required String filename,
+    required String contentType,
+  }) async => brandModelToEntity(
+    await _brandApi.uploadLogo(
+      slug: slug,
+      file: MultipartFile.fromBytes(
+        bytes,
+        filename: filename,
+        contentType: MediaType.parse(contentType),
+      ),
+    ),
+  );
 }

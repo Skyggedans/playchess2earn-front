@@ -41,6 +41,7 @@ class PlayerIdentityCell extends StatelessWidget {
       children: [
         _StatusAvatar(
           name: player.nickname,
+          imageUrl: player.avatarUrl,
           statusColor: statusColor,
           size: isCompact ? 30 : 40,
         ),
@@ -118,11 +119,13 @@ class _StatusAvatar extends StatelessWidget {
   const _StatusAvatar({
     required this.name,
     required this.statusColor,
+    this.imageUrl,
     this.size = 40,
   });
 
   final String name;
   final Color statusColor;
+  final String? imageUrl;
   final double size;
 
   @override
@@ -135,7 +138,7 @@ class _StatusAvatar extends StatelessWidget {
       child: Stack(
         clipBehavior: .none,
         children: [
-          TileAvatar(name: name, size: size),
+          TileAvatar(name: name, imageUrl: imageUrl, size: size),
           Positioned(
             right: -2,
             bottom: -2,

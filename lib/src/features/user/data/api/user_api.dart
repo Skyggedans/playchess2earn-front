@@ -67,8 +67,16 @@ abstract class UserApi {
   @GET('/user/@me/avatar')
   Future<UserAvatar> getAvatar({@CancelRequest() CancelToken? cancelToken});
 
+  /// The part MUST carry a filename and a content type. Declared as raw bytes
+  /// it generates `MultipartFile.fromBytes(file, filename: null)`, Dio then
+  /// sends `application/octet-stream`, and the server refuses it — which is
+  /// what has been wrong with the brand-logo binding all along.
   @POST('/user/@me/avatar')
-  Future<UserAvatar> uploadAvatar({@CancelRequest() CancelToken? cancelToken});
+  @MultiPart()
+  Future<UserAvatar> uploadAvatar({
+    @Part(name: 'file') required MultipartFile file,
+    @CancelRequest() CancelToken? cancelToken,
+  });
 
   @DELETE('/user/@me/avatar')
   Future<void> deleteAvatar({@CancelRequest() CancelToken? cancelToken});

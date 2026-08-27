@@ -200,7 +200,11 @@ class _FriendTile extends StatelessWidget {
           Stack(
             clipBehavior: .none,
             children: [
-              TileAvatar(name: friend.nickname, size: 46),
+              TileAvatar(
+                name: friend.nickname,
+                imageUrl: friend.avatarUrl,
+                size: 46,
+              ),
               Positioned(
                 right: -2,
                 bottom: -2,

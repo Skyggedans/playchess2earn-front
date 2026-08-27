@@ -1,6 +1,8 @@
 import 'package:playchess2earn/src/features/auth/integration/auth_adapter.dart';
 import 'package:playchess2earn/src/features/user/application/providers.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/delete_account_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/remove_avatar_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/upload_avatar_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/update_profile_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -13,6 +15,14 @@ UpdateProfileUseCase updateProfileUseCase(Ref ref) =>
 @riverpod
 DeleteAccountUseCase deleteAccountUseCase(Ref ref) =>
     DeleteAccountUseCase(repository: ref.read(userUserRepositoryProvider));
+
+@riverpod
+UploadAvatarUseCase uploadAvatarUseCase(Ref ref) =>
+    UploadAvatarUseCase(repository: ref.read(userUserRepositoryProvider));
+
+@riverpod
+RemoveAvatarUseCase removeAvatarUseCase(Ref ref) =>
+    RemoveAvatarUseCase(repository: ref.read(userUserRepositoryProvider));
 
 /// Profile mutations fired from the Settings screen.
 ///
@@ -41,6 +51,29 @@ class ProfileActions extends _$ProfileActions {
           firstName: firstName,
           lastName: lastName,
         );
+
+    refreshCurrentUser(ref);
+  }
+
+  /// Stores a new avatar, then re-fetches the signed-in user.
+  ///
+  /// One refresh covers all three places the picture shows: the settings tile
+  /// reads `currentUserProvider`, the app-bar button reads the auth controller
+  /// underneath it, and the profile header is handed the same user.
+  Future<void> uploadAvatar({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  }) async {
+    await ref
+        .read(uploadAvatarUseCaseProvider)
+        .call(bytes: bytes, filename: filename, contentType: contentType);
+
+    refreshCurrentUser(ref);
+  }
+
+  Future<void> removeAvatar() async {
+    await ref.read(removeAvatarUseCaseProvider).call();
 
     refreshCurrentUser(ref);
   }

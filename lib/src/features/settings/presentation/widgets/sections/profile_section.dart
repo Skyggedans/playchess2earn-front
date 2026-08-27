@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:file_picker/file_picker.dart';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +18,7 @@ import 'package:playchess2earn/src/features/settings/presentation/widgets/settin
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_status_cards.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/country_codes.dart';
+import 'package:playchess2earn/src/features/shared/domain/image_kind.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/profile.dart';
@@ -48,6 +53,8 @@ class _ProfileForm extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.settings.profile;
+    final isUploadingAvatar = useState(false);
+    final avatarError = useState<String?>(null);
     final usernameController = useTextEditingController(text: user.nickname);
 
     final firstNameController = useTextEditingController(
@@ -99,6 +106,105 @@ class _ProfileForm extends HookConsumerWidget {
         countryCodes.map((code) => (code, countries[code] ?? code)).toList()
           ..sort((a, b) => a.$2.compareTo(b.$2));
 
+    /// Everything the client can tell before spending an upload on it.
+    ///
+    /// The server checks all of this too — it has to, since nothing stops a
+    /// caller skipping the app. Doing it here as well is about the answer being
+    /// useful: "iPhone photos are HEIC, save it as JPEG" is something a person
+    /// can act on, and it arrives before a slow upload rather than after one.
+    Future<String?> refuse(Uint8List bytes, String? extension) async {
+      if (bytes.length > _avatarMaxBytes) {
+        return t.avatarTooBig(
+          size: _megabytes(bytes.length),
+          limit: _megabytes(_avatarMaxBytes),
+        );
+      }
+
+      final contentType = sniffImageContentType(bytes);
+
+      if (contentType == 'image/heic') return t.avatarHeic;
+
+      if (contentType == 'image/webp') return t.avatarWebp;
+
+      if (contentType == null) {
+        return t.avatarWrongType(type: extension ?? '?');
+      }
+
+      // Decoding is the dimension check and the "is this really an image"
+      // check at once, and a picture under two megabytes decodes in
+      // milliseconds.
+      final image = await ui.instantiateImageCodec(bytes);
+      final frame = await image.getNextFrame();
+      final side = frame.image.width > frame.image.height
+          ? frame.image.width
+          : frame.image.height;
+
+      frame.image.dispose();
+      image.dispose();
+
+      if (side > _avatarMaxDimension) {
+        return t.avatarTooLarge(limit: _avatarMaxDimension);
+      }
+
+      return null;
+    }
+
+    Future<void> pickAvatar() async {
+      avatarError.value = null;
+
+      final picked = await FilePicker.platform.pickFiles(
+        type: .custom,
+        allowedExtensions: const ['jpg', 'jpeg', 'png'],
+        withData: true,
+      );
+
+      final file = picked?.files.firstOrNull;
+      final bytes = file?.bytes;
+
+      if (bytes == null) return;
+
+      final refusal = await refuse(bytes, file?.extension);
+
+      if (refusal != null) {
+        avatarError.value = refusal;
+
+        return;
+      }
+
+      isUploadingAvatar.value = true;
+
+      try {
+        await ref
+            .read(profileActionsProvider.notifier)
+            .uploadAvatar(
+              bytes: bytes,
+              filename: file?.name ?? 'avatar',
+              // Sniffed, never guessed from the extension: the server checks
+              // the declared type against the bytes and refuses a wrong claim.
+              contentType: sniffImageContentType(bytes)!,
+            );
+      } on AvatarRejectedException {
+        avatarError.value = t.avatarRejected;
+      } catch (_) {
+        avatarError.value = t.avatarFailed;
+      } finally {
+        isUploadingAvatar.value = false;
+      }
+    }
+
+    Future<void> removeAvatar() async {
+      avatarError.value = null;
+      isUploadingAvatar.value = true;
+
+      try {
+        await ref.read(profileActionsProvider.notifier).removeAvatar();
+      } catch (_) {
+        avatarError.value = t.avatarFailed;
+      } finally {
+        isUploadingAvatar.value = false;
+      }
+    }
+
     return SettingsCard(
       title: t.title,
       trailing: Text(
@@ -109,28 +215,49 @@ class _ProfileForm extends HookConsumerWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            TileAvatar(name: user.nickname, size: 64),
+            TileAvatar(name: user.nickname, imageUrl: user.avatarUrl, size: 64),
             const SizedBox(width: 16),
             GhostButton(
-              onPressed: () {},
+              onPressed: isUploadingAvatar.value ? null : pickAvatar,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               child: Row(
                 mainAxisSize: .min,
                 children: [
                   const Icon(Icons.photo_camera_outlined, size: 14),
                   const SizedBox(width: 7),
-                  Text(t.changeAvatar, style: AppText.captionStrong),
+                  Text(
+                    isUploadingAvatar.value
+                        ? t.uploadingAvatar
+                        : t.changeAvatar,
+                    style: AppText.captionStrong,
+                  ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            GhostButton(
-              onPressed: () {},
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              child: Text(t.removeAvatar, style: AppText.captionStrong),
-            ),
+            // Hidden when there is nothing to remove: a button that removes
+            // nothing is the same kind of lie as a stat that invents a number.
+            if ((user.avatarUrl ?? '').isNotEmpty) ...[
+              const SizedBox(width: 8),
+              GhostButton(
+                onPressed: isUploadingAvatar.value ? null : removeAvatar,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
+                child: Text(t.removeAvatar, style: AppText.captionStrong),
+              ),
+            ],
           ],
         ),
+        if (avatarError.value != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            avatarError.value!,
+            // Not the page's save toast: "your picture is 9 MB" is not the same
+            // sentence as "couldn't save", and only one of them can be acted on.
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+        ],
         const SizedBox(height: 18),
         _FieldsGrid(
           children: [
@@ -242,3 +369,11 @@ class _FieldsGrid extends StatelessWidget {
     );
   }
 }
+
+/// Mirrors the server's own cap (`UserService.AVATAR_MAX_BYTES`). Named on both
+/// sides rather than shared, because the client's job here is a faster and
+/// friendlier "no", not the authority.
+const int _avatarMaxBytes = 2 * 1024 * 1024;
+const int _avatarMaxDimension = 2048;
+
+String _megabytes(int bytes) => (bytes / (1024 * 1024)).toStringAsFixed(1);

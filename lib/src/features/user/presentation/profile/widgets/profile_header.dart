@@ -28,6 +28,7 @@ class ProfileHeader extends StatelessWidget {
     required this.userId,
     required this.isOwn,
     required this.onReputationTap,
+    this.avatarUrl,
     this.challengePolicy = ChallengePolicy.everyone,
   });
 
@@ -35,6 +36,11 @@ class ProfileHeader extends StatelessWidget {
   final int? userId;
   final bool isOwn;
   final VoidCallback onReputationTap;
+
+  /// The stored picture, straight off the [User] the page holds — not a field
+  /// on [ProfileUser], which is the header's own view model and has no business
+  /// carrying one.
+  final String? avatarUrl;
 
   /// The visited user's challenge-privacy setting — gates the Challenge button.
   final ChallengePolicy challengePolicy;
@@ -48,7 +54,11 @@ class ProfileHeader extends StatelessWidget {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final avatar = _Avatar(isOnline: user.isOnline, name: user.name);
+              final avatar = _Avatar(
+                isOnline: user.isOnline,
+                name: user.name,
+                imageUrl: avatarUrl,
+              );
 
               final identity = _Identity(
                 user: user,
@@ -106,10 +116,11 @@ class ProfileHeader extends StatelessWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.isOnline, required this.name});
+  const _Avatar({required this.isOnline, required this.name, this.imageUrl});
 
   final bool isOnline;
   final String name;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +130,7 @@ class _Avatar extends StatelessWidget {
       child: Stack(
         clipBehavior: .none,
         children: [
-          TileAvatar(name: name, size: 96),
+          TileAvatar(name: name, imageUrl: imageUrl, size: 96),
           if (isOnline)
             Positioned(
               right: -4,

@@ -55,6 +55,7 @@ class FakeSponsorRepository implements SponsorRepository {
   BrandBudget nextBudget = const BrandBudget();
   BrandEdit? lastEdit;
   List<int>? lastLogoBytes;
+  String? lastLogoContentType;
 
   @override
   Future<List<BrandSummary>> myBrands() async {
@@ -454,8 +455,14 @@ class FakeSponsorRepository implements SponsorRepository {
   }
 
   @override
-  Future<Brand> uploadLogo(String slug, List<int> bytes) async {
+  Future<Brand> uploadLogo(
+    String slug,
+    List<int> bytes, {
+    required String filename,
+    required String contentType,
+  }) async {
     lastLogoBytes = bytes;
+    lastLogoContentType = contentType;
 
     _maybeFail();
 

@@ -57,7 +57,11 @@ class _TileBody extends StatelessWidget {
 
     return Row(
       children: [
-        TileAvatar(name: nickname, size: 40),
+        TileAvatar(
+          name: nickname,
+          imageUrl: conversation.otherUser?.avatarUrl,
+          size: 40,
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

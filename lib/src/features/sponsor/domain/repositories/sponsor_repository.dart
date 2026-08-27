@@ -110,7 +110,14 @@ abstract interface class SponsorRepository {
 
   Future<SponsorConsent> withdrawConsent(int consentId);
 
-  Future<Brand> uploadLogo(String slug, List<int> bytes);
+  /// [contentType] must be sniffed from [bytes], not guessed from the name:
+  /// the server checks the declared type against the first bytes.
+  Future<Brand> uploadLogo(
+    String slug,
+    List<int> bytes, {
+    required String filename,
+    required String contentType,
+  });
 }
 
 /// A quiz on its way to the server.

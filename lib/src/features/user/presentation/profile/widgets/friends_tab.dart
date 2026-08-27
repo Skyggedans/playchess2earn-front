@@ -116,7 +116,11 @@ class _RequestRow extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          TileAvatar(name: request.nickname, size: 44),
+          TileAvatar(
+            name: request.nickname,
+            imageUrl: request.avatarUrl,
+            size: 44,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -289,7 +293,11 @@ class _FriendRow extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          _PresenceAvatar(name: friend.nickname, presence: friend.presence),
+          _PresenceAvatar(
+            name: friend.nickname,
+            imageUrl: friend.avatarUrl,
+            presence: friend.presence,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -380,6 +388,7 @@ class _MutualCard extends ConsumerWidget {
               children: [
                 _PresenceAvatar(
                   name: f.nickname,
+                  imageUrl: f.avatarUrl,
                   presence: f.presence,
                   size: 46,
                 ),
@@ -509,10 +518,12 @@ class _PresenceAvatar extends StatelessWidget {
   const _PresenceAvatar({
     required this.name,
     required this.presence,
+    this.imageUrl,
     this.size = 42,
   });
 
   final String name;
+  final String? imageUrl;
   final FriendPresence presence;
   final double size;
 
@@ -521,7 +532,7 @@ class _PresenceAvatar extends StatelessWidget {
     return Stack(
       clipBehavior: .none,
       children: [
-        TileAvatar(name: name, size: size),
+        TileAvatar(name: name, imageUrl: imageUrl, size: size),
         Positioned(
           right: -2,
           bottom: -2,

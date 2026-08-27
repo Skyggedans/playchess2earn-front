@@ -38,7 +38,11 @@ class PlayerPreview extends StatelessWidget {
         Row(
           crossAxisAlignment: .start,
           children: [
-            TileAvatar(name: player.nickname, size: 44),
+            TileAvatar(
+              name: player.nickname,
+              imageUrl: player.avatarUrl,
+              size: 44,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

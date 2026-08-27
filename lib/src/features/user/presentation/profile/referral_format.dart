@@ -1,5 +1,4 @@
 import 'package:intl/intl.dart';
-import 'package:playchess2earn/src/features/user/domain/entities/referral.dart';
 
 /// Dates in the invite list and accrual log — short, month-and-day, matching
 /// the mockup's `Jun 8`.

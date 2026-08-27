@@ -159,7 +159,7 @@
       "uploadLogo": "Upload a logo",
       "logoHint": "PNG, JPEG or WebP, up to 512 KB, between 1:4 and 4:1.",
       "logoTooBig": "That file is over 512 KB.",
-      "logoWrongType": "A logo must be a PNG, JPEG or WebP image.",
+      "logoWrongType": "A logo must be a PNG or JPEG image.",
       "logoFailed": "Could not upload that logo.",
       "accent": "Accent",
       "perkCode": "Player perk code",

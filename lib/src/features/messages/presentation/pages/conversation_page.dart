@@ -125,7 +125,7 @@ class _RecipientHeader extends StatelessWidget {
       nickname: nickname,
       child: Row(
         children: [
-          TileAvatar(name: nickname, size: 36),
+          TileAvatar(name: nickname, imageUrl: _user?.avatarUrl, size: 36),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

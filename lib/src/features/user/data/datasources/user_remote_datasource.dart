@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:http_parser/http_parser.dart';
 import 'package:playchess2earn/src/features/user/data/api/user_api.dart';
 import 'package:playchess2earn/src/features/user/data/models/user.dart';
 
@@ -75,5 +76,24 @@ class UserRemoteDataSource {
       request: ChangePasswordRequest(password: password),
       cancelToken: _cancelToken,
     );
+  }
+
+  Future<UserAvatar> uploadAvatar({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  }) {
+    return _userApi.uploadAvatar(
+      file: MultipartFile.fromBytes(
+        bytes,
+        filename: filename,
+        contentType: MediaType.parse(contentType),
+      ),
+      cancelToken: _cancelToken,
+    );
+  }
+
+  Future<void> deleteAvatar() {
+    return _userApi.deleteAvatar(cancelToken: _cancelToken);
   }
 }

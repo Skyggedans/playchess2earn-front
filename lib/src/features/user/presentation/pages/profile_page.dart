@@ -233,6 +233,7 @@ class _ProfileScaffold extends ConsumerWidget {
               ProfileHeader(
                 user: user,
                 userId: id,
+                avatarUrl: profileUser.avatarUrl,
                 isOwn: isOwn,
                 onReputationTap: () => goToTab('reputation'),
                 challengePolicy: profileUser.challengePolicy,

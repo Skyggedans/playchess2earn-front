@@ -6,6 +6,15 @@ class UploadBrandLogoUseCase {
 
   final SponsorRepository _repository;
 
-  Future<Brand> call(String slug, List<int> bytes) =>
-      _repository.uploadLogo(slug, bytes);
+  Future<Brand> call(
+    String slug,
+    List<int> bytes, {
+    required String filename,
+    required String contentType,
+  }) => _repository.uploadLogo(
+    slug,
+    bytes,
+    filename: filename,
+    contentType: contentType,
+  );
 }

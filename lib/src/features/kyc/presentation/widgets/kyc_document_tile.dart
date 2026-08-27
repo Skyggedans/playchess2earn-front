@@ -7,7 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/kyc/application/kyc_provider.dart';
 import 'package:playchess2earn/src/features/kyc/domain/entities/kyc.dart';
-import 'package:playchess2earn/src/features/kyc/domain/image_kind.dart';
+import 'package:playchess2earn/src/features/shared/domain/image_kind.dart';
 
 /// One of the two photographs: pick, upload, and say where it stands.
 class KycDocumentTile extends HookConsumerWidget {
@@ -35,7 +35,7 @@ class KycDocumentTile extends HookConsumerWidget {
 
       final picked = await FilePicker.platform.pickFiles(
         type: .custom,
-        allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+        allowedExtensions: const ['jpg', 'jpeg', 'png'],
         withData: true,
       );
 
@@ -60,6 +60,15 @@ class KycDocumentTile extends HookConsumerWidget {
       // is not something anybody can act on.
       if (contentType == 'image/heic') {
         error.value = t.heic;
+
+        return;
+      }
+
+      // Named for the same reason HEIC is: the server has no reader for it,
+      // and "that file could not be read as an image" is not something anybody
+      // can act on when the file opens fine everywhere else.
+      if (contentType == 'image/webp') {
+        error.value = t.webp;
 
         return;
       }

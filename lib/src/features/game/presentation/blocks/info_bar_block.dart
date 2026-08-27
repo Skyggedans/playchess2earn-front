@@ -486,7 +486,11 @@ class _CompactPlayer extends StatelessWidget {
                   hidden: _hidden,
                   size: tileSize,
                 )
-              : TileAvatar(name: player.nickname, size: tileSize),
+              : TileAvatar(
+                  name: player.nickname,
+                  imageUrl: player.avatarUrl,
+                  size: tileSize,
+                ),
         ),
         Expanded(
           child: Column(
@@ -1013,7 +1017,11 @@ class _PlayerSide extends StatelessWidget {
                     isSpectator: _gameState.isSpectator,
                     isConnectable: canJoinRecordingRoom(_gameState.status),
                   )
-                : TileAvatar(name: _player.nickname, size: 38),
+                : TileAvatar(
+                    name: _player.nickname,
+                    imageUrl: _player.avatarUrl,
+                    size: 38,
+                  ),
           ),
           Expanded(
             child: Column(

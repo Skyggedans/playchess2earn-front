@@ -151,13 +151,18 @@ abstract class BrandApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
-  /// Multipart, like the avatar endpoint. Bytes rather than a `File` because
-  /// `dart:io` does not exist on the web, which is where most of this runs.
+  /// Multipart, like the avatar endpoint.
+  ///
+  /// A `MultipartFile` and not a byte list: declared as bytes, retrofit
+  /// generates `MultipartFile.fromBytes(file, filename: null)`, and Dio gives a
+  /// part with no filename `application/octet-stream` — which
+  /// `SponsorLogoService` refuses, because it only accepts image types. This
+  /// upload could never have succeeded.
   @POST('/brands/{slug}/logo')
   @MultiPart()
   Future<BrandModel> uploadLogo({
     @Path() required String slug,
-    @Part(name: 'file') required List<int> file,
+    @Part(name: 'file') required MultipartFile file,
     @CancelRequest() CancelToken? cancelToken,
   });
 }

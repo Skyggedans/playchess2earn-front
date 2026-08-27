@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:playchess2earn/src/features/kyc/domain/image_kind.dart';
+import 'package:playchess2earn/src/features/shared/domain/image_kind.dart';
 
 List<int> _padded(List<int> header) => [
   ...header,

@@ -25,6 +25,19 @@ abstract interface class UserRepository {
 
   Future<void> delete();
 
+  /// Stores a new avatar and returns its URL.
+  ///
+  /// [contentType] must be sniffed from [bytes] rather than guessed from the
+  /// filename: the server checks the declared type against the first bytes and
+  /// refuses a claim that does not match.
+  Future<String> uploadAvatar({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  });
+
+  Future<void> removeAvatar();
+
   Future<void> resetPassword(String email);
 
   Future<void> changePassword({

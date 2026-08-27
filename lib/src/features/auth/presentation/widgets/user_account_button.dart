@@ -26,7 +26,10 @@ class UserAccountButton extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12),
               duration: const Duration(milliseconds: 200),
               overlayChild: const _UserMenuCard(),
-              child: _AccountButton(nickname: authUser.nickname),
+              child: _AccountButton(
+                nickname: authUser.nickname,
+                avatarUrl: authUser.avatarUrl,
+              ),
             )
           : _SignInButton(),
       orElse: () => _SignInButton(),
@@ -37,9 +40,10 @@ class UserAccountButton extends ConsumerWidget {
 /// The signed-in trigger — avatar + nickname + caret. Matches the mockup's
 /// `.avatar-btn`: a rounded navy fill (`--bg-3`) fades in while hovered.
 class _AccountButton extends HookWidget {
-  const _AccountButton({required this._nickname});
+  const _AccountButton({required this._nickname, this._avatarUrl});
 
   final String _nickname;
+  final String? _avatarUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +66,7 @@ class _AccountButton extends HookWidget {
           mainAxisSize: .min,
           spacing: 8,
           children: [
-            TileAvatar(name: _nickname, size: 32),
+            TileAvatar(name: _nickname, imageUrl: _avatarUrl, size: 32),
             if (MediaQuery.sizeOf(context).width > Breakpoints.tablet) ...[
               Text(_nickname, style: AppText.bodyBold),
               const Icon(
