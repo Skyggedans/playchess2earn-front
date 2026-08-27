@@ -50,6 +50,8 @@
     "responsibleBreakEnded": "Your break is over",
     "sponsorInvite": "You are on a brand's team",
     "sponsorshipSettled": "A sponsored tournament settled",
+    "kycApproved": "You're verified",
+    "kycRejected": "One of your documents didn't pass",
     "unknown": "New notification"
   },
   "fairPlayToast": {

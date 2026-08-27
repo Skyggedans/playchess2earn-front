@@ -91,6 +91,8 @@ abstract class NotificationTile extends ConsumerWidget {
       .responsibleBreakEnded ||
       .sponsorInvite ||
       .sponsorshipSettled ||
+      .kycApproved ||
+      .kycRejected ||
       .unknown => _InfoNotificationTile(
         notification: notification,
         onNavigated: onNavigated,
@@ -549,6 +551,8 @@ class _InfoNotificationTile extends NotificationTile {
       .responsibleBreakEnded => t.responsibleBreakEnded,
       .sponsorInvite => t.sponsorInvite,
       .sponsorshipSettled => t.sponsorshipSettled,
+      .kycApproved => t.kycApproved,
+      .kycRejected => t.kycRejected,
       _ => t.unknown,
     };
   }

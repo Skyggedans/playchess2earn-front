@@ -10,13 +10,18 @@ import 'package:playchess2earn/src/features/settings/application/sessions_provid
 import 'package:playchess2earn/src/features/settings/domain/entities/active_session.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
 
-/// Settings → Security: 2FA, password and active sessions.
+/// Settings → Security: verification, 2FA, password and active sessions.
 ///
-/// Neither 2FA nor a password change has a backend behind it, so both are
-/// labelled as unbuilt rather than offered: a switch that flips and protects
-/// nothing, or a button that does nothing, reads as a security guarantee the
-/// account does not have. The sessions list below is live via
-/// [activeSessionsProvider].
+/// 2FA has no backend at all — no TOTP, no MFA, nothing — so it is labelled
+/// unbuilt rather than offered: a switch that flips and protects nothing reads
+/// as a guarantee the account does not have.
+///
+/// The password row said the same thing and was wrong about it. The reset flow
+/// exists end to end — `GET /user/password/reset`, `POST /user/password/change`,
+/// and the two pages behind `/forgot-password` and `/reset-password/:token` —
+/// and this row simply never linked to it. What does not exist is a signed-in
+/// change (current password → new one), which is why the row sends people
+/// through the e-mail route rather than opening a form here.
 class SecuritySection extends StatelessWidget {
   const SecuritySection({super.key});
 
@@ -36,7 +41,10 @@ class SecuritySection extends StatelessWidget {
         SettingsRow(
           label: t.password,
           description: t.passwordDesc,
-          control: const _Unbuilt(),
+          control: GhostButton(
+            onPressed: () => const ForgotPasswordRoute().push<void>(context),
+            child: Text(t.changePassword),
+          ),
         ),
         const _SessionsSection(),
       ],

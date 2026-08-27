@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
@@ -16,9 +17,30 @@ import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 /// Settings must not dress an unbuilt feature as a working one: a switch that
 /// flips and protects nothing, or a badge asserting a check that never ran,
 /// is read by the player as a guarantee about their account and their money.
-Future<void> _pump(WidgetTester tester, Widget section) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Widget section, {
+  List<String>? visited,
+}) async {
   await tester.binding.setSurfaceSize(const Size(900, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
+
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => section),
+      GoRoute(
+        path: '/:rest',
+        builder: (context, state) {
+          visited?.add(state.uri.path);
+
+          return const Scaffold(body: Text('destination'));
+        },
+      ),
+    ],
+  );
+
+  addTearDown(router.dispose);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -33,11 +55,11 @@ Future<void> _pump(WidgetTester tester, Widget section) async {
         ),
       ],
       child: TranslationProvider(
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: Scaffold(body: SingleChildScrollView(child: section)),
+          routerConfig: router,
         ),
       ),
     ),
@@ -54,7 +76,8 @@ void main() {
 
     expect(find.byType(SettingsToggle), findsNothing);
     expect(find.text('Two-factor authentication'), findsOneWidget);
-    expect(find.text('Coming soon'), findsNWidgets(2));
+    // One, not two: the password row next to it is no longer unbuilt.
+    expect(find.text('Coming soon'), findsOneWidget);
   });
 
   testWidgets('the security copy claims no rule that is not enforced', (
@@ -66,12 +89,21 @@ void main() {
     expect(find.textContaining('Required for withdrawals'), findsNothing);
   });
 
-  testWidgets('changing a password is not offered by a dead button', (
+  // The inverse of what this used to assert. The row said "Coming soon" on the
+  // strength of a comment claiming there was no backend — while the reset flow
+  // had endpoints, use cases and two pages, and only this row failed to link to
+  // it. Saying a built thing is unbuilt is the same lie as the reverse.
+  testWidgets('changing a password goes to the flow that exists', (
     tester,
   ) async {
-    await _pump(tester, const SecuritySection());
+    final visited = <String>[];
 
-    expect(find.text('Change password'), findsNothing);
+    await _pump(tester, const SecuritySection(), visited: visited);
+
+    await tester.tap(find.text('Change password'));
+    await tester.pumpAndSettle();
+
+    expect(visited, ['/forgot-password']);
   });
 
   testWidgets('payments claims no KYC, because there is no KYC', (

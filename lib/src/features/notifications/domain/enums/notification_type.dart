@@ -28,5 +28,7 @@ enum NotificationType {
   sponsorInvite,
   sponsorshipSettled,
   directMessage,
+  kycApproved,
+  kycRejected,
   unknown,
 }

@@ -92,8 +92,14 @@ void main() {
     // never heard of passes it vacuously — which is how DIRECT_MESSAGE shipped
     // as "New notification" after the DM backend landed, and how four
     // responsible-play and sponsor types did before it. This list is the
-    // backend's `NotificationType`, copied verbatim; adding a value there and
-    // not here is what this test is for.
+    // backend's `NotificationType`, copied verbatim.
+    //
+    // Copied verbatim is also this test's weakness, and it has already been
+    // caught by it: the list sat at twenty-seven while the backend grew KYC_
+    // APPROVED and KYC_REJECTED, so the guard passed and the bug shipped. The
+    // list stays — it is what makes the failure legible here — but the thing
+    // that now forces the edit is a test on the backend side, next to the enum
+    // itself, where somebody adding a value cannot miss it.
     const backendTypes = [
       'INVITE_TO_GAME',
       'GAME_ACCEPTED',
@@ -122,6 +128,8 @@ void main() {
       'SPONSOR_INVITE',
       'SPONSORSHIP_SETTLED',
       'DIRECT_MESSAGE',
+      'KYC_APPROVED',
+      'KYC_REJECTED',
     ];
 
     for (final wire in backendTypes) {

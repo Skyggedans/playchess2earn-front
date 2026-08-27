@@ -64,6 +64,8 @@ NotificationType notificationModelTypeToNotificationType(
   .SPONSOR_INVITE => .sponsorInvite,
   .SPONSORSHIP_SETTLED => .sponsorshipSettled,
   .DIRECT_MESSAGE => .directMessage,
+  .KYC_APPROVED => .kycApproved,
+  .KYC_REJECTED => .kycRejected,
   .UNKNOWN => .unknown,
 };
 

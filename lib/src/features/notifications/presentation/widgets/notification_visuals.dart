@@ -135,6 +135,19 @@ extension NotificationTypeVisuals on NotificationType {
       background: Palette.blueFill16,
       color: Palette.blue,
     ),
+    // Green — a gate that was closed is open.
+    .kycApproved => (
+      icon: Icons.verified_user_outlined,
+      background: Palette.greenFill16,
+      color: Palette.green,
+    ),
+    // Not red: a document that did not pass is something to redo, not a
+    // sanction, and the row should not read as one.
+    .kycRejected => (
+      icon: Icons.assignment_late_outlined,
+      background: Palette.yellowFill16,
+      color: Palette.yellow,
+    ),
 
     // A type this build has never heard of still gets a badge rather than a
     // hole in the row.
