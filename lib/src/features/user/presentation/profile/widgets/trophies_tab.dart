@@ -28,19 +28,13 @@ const double _gridStackBreakpoint = Breakpoints.phone;
 class TrophiesTab extends ConsumerWidget {
   const TrophiesTab({super.key, required this.userId, required this.isOwn});
 
-  final int? userId;
+  final int userId;
   final bool isOwn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = userId;
-
-    if (id == null) {
-      return _TrophiesView(trophies: demoTrophies, isOwn: isOwn);
-    }
-
     return ref
-        .watch(trophiesProvider(id))
+        .watch(trophiesProvider(userId))
         .when(
           data: (trophies) => _TrophiesView(trophies: trophies, isOwn: isOwn),
           loading: () => const _Status(child: PfSpinner()),

@@ -3,7 +3,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 
 /// The stacked two-player block of a game row: my line above the opponent's,
 /// each with a side glyph, name, rating (+ delta) and score.
@@ -17,7 +17,7 @@ class GamePlayers extends StatelessWidget {
 
   final RecentGame game;
   final String me;
-  final int myRating;
+  final int? myRating;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +71,7 @@ class _PlayerLine extends StatelessWidget {
   final bool isWhite;
   final String name;
   final bool isMe;
-  final int rating;
+  final int? rating;
   final int? delta;
   final String score;
   final VoidCallback? onTap;
@@ -102,8 +102,10 @@ class _PlayerLine extends StatelessWidget {
                   ),
                 ),
         ),
-        const SizedBox(width: 7),
-        Text('$rating', style: AppText.captionStrong),
+        if (rating != null) ...[
+          const SizedBox(width: 7),
+          Text('$rating', style: AppText.captionStrong),
+        ],
         if (delta != null) ...[
           const SizedBox(width: 4),
           Text(

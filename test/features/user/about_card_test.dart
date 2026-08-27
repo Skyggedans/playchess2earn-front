@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'profile_fixtures.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/overview_rail.dart';
 
 Future<void> _pump(WidgetTester tester, User? aboutUser) async {
-  final user = profileMe.copyWith(
+  final user = profileUserFixture(
     country: 'Kyiv, Ukraine',
     member: 'May 27, 2026',
   );

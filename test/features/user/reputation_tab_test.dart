@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_tab.dart';
+
+const _userId = 7;
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -14,6 +17,13 @@ Future<void> _pump(
 }) async {
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [
+        reputationProvider(_userId).overrideWith(
+          (ref) async =>
+              const Reputation(score: 92, band: .excellent, trend: []),
+        ),
+        reputationEventsProvider(_userId).overrideWith((ref) async => const []),
+      ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
@@ -26,10 +36,8 @@ Future<void> _pump(
                 // main content and scrolls into view (no horizontal overflow
                 // past the 800px test viewport).
                 width: 420,
-                // userId null -> demo path, no providers touched.
                 child: ReputationTab(
-                  user: profileMe,
-                  userId: null,
+                  userId: _userId,
                   isOwn: isOwn,
                   onSelectTab: onSelectTab ?? (_) {},
                 ),
@@ -41,7 +49,7 @@ Future<void> _pump(
     ),
   );
 
-  await tester.pump();
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -70,7 +78,7 @@ void main() {
     await _pump(tester, isOwn: false);
 
     await tester.tap(find.text('Report player'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(
       find.text('Report submitted — our team will review it.'),
@@ -84,9 +92,9 @@ void main() {
     await _pump(tester, isOwn: true, onSelectTab: (key) => selected = key);
 
     await tester.ensureVisible(find.text('Open the Tribunal →'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Tribunal →'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(selected, 'tribunal');
   });

@@ -6,14 +6,14 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 
 /// The "Recent games" overview card: the five most recent games rendered as
-/// compact two-player rows. Loads real history for [userId] (when known),
-/// falling back to demo data. Tapping a row opens the game.
+/// compact two-player rows. Tapping a row opens the game.
 class RecentGamesCard extends ConsumerWidget {
   const RecentGamesCard({
     super.key,
@@ -23,19 +23,13 @@ class RecentGamesCard extends ConsumerWidget {
   });
 
   final ProfileUser user;
-  final int? userId;
+  final int userId;
   final VoidCallback onSeeAll;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = userId;
-
-    if (id == null) {
-      return _Card(user: user, games: recentGames, onSeeAll: onSeeAll);
-    }
-
     return ref
-        .watch(profileGamesProvider(id))
+        .watch(profileGamesProvider(userId))
         .when(
           data: (games) => _Card(
             user: user,
@@ -55,7 +49,7 @@ class RecentGamesCard extends ConsumerWidget {
               subtitle: context.t.user.profile.recentGames.cantLoadSub,
               icon: Icons.cloud_off_rounded,
               action: GhostButton(
-                onPressed: () => ref.invalidate(profileGamesProvider(id)),
+                onPressed: () => ref.invalidate(profileGamesProvider(userId)),
                 child: Text(context.t.user.profile.recentGames.retry),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -142,7 +136,7 @@ class _GameRow extends StatelessWidget {
 
   final RecentGame game;
   final String me;
-  final int myRating;
+  final int? myRating;
   final bool isStriped;
 
   @override

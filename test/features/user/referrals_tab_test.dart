@@ -6,35 +6,17 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/user/application/referral_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/referral.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/referral_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/referrals_tab.dart';
 
-/// `userId: null` takes the demo path, so nothing here touches a provider or
-/// the network. Width 420 forces the stacked layout, which keeps the rail
-/// inside the 800px test viewport instead of overflowing it horizontally.
-Future<void> _pump(WidgetTester tester) async {
-  await tester.pumpWidget(
-    ProviderScope(
-      child: TranslationProvider(
-        child: MaterialApp(
-          theme: darkTheme,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(
-            body: SingleChildScrollView(
-              child: SizedBox(width: 420, child: ReferralsTab(userId: null)),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
+import 'referral_fixtures.dart';
 
-  await tester.pump();
-}
-
-/// The real provider path, with the reads stubbed — for the states the demo
-/// summary can't express (a first-run account, a privacy mode).
+/// Every read is stubbed: the tab has no fixture branch left, so a test that
+/// does not override its providers is a test against the network.
+///
+/// Width 420 forces the stacked layout, which keeps the rail inside the 800px
+/// test viewport instead of overflowing it horizontally.
+Future<void> _pump(WidgetTester tester) =>
+    _pumpWithSummary(tester, referralSummaryFixture);
 Future<void> _pumpWithSummary(
   WidgetTester tester,
   ReferralSummary summary, {
@@ -47,13 +29,13 @@ Future<void> _pumpWithSummary(
       overrides: [
         referralSummaryProvider.overrideWith((ref) async => summary),
         referralInvitesProvider.overrideWith(
-          (ref) async => invites ?? demoReferralInvites,
+          (ref) async => invites ?? referralInvitesFixture,
         ),
         referralHistoryProvider.overrideWith(
-          (ref) async => history ?? demoReferralHistory,
+          (ref) async => history ?? referralHistoryFixture,
         ),
         referralLeaderboardProvider.overrideWith(
-          (ref) async => leaderboard ?? demoReferralLeaderboard,
+          (ref) async => leaderboard ?? referralLeaderboardFixture,
         ),
       ],
       child: TranslationProvider(
@@ -164,7 +146,11 @@ void main() {
   ) async {
     await _pumpWithSummary(
       tester,
-      demoReferralSummary.copyWith(available: 0, clearing: 0, earnedTotal: 0),
+      referralSummaryFixture.copyWith(
+        available: 0,
+        clearing: 0,
+        earnedTotal: 0,
+      ),
     );
 
     final button = tester.widget<FilledButton>(
@@ -249,7 +235,7 @@ void main() {
     ) async {
       await _pumpWithSummary(
         tester,
-        demoReferralSummary.copyWith(leaderboardPrivacy: .hidden),
+        referralSummaryFixture.copyWith(leaderboardPrivacy: .hidden),
       );
 
       expect(find.text('Join the leaderboard'), findsOneWidget);
@@ -259,7 +245,7 @@ void main() {
     testWidgets('anonymous offers showing the name', (tester) async {
       await _pumpWithSummary(
         tester,
-        demoReferralSummary.copyWith(leaderboardPrivacy: .anon),
+        referralSummaryFixture.copyWith(leaderboardPrivacy: .anon),
         leaderboard: const ReferralLeaderboard(
           privacy: .anon,
           entries: [

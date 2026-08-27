@@ -23,7 +23,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/identity_links.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/referral_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 

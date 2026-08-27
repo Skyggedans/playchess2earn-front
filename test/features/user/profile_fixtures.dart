@@ -1,0 +1,42 @@
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
+
+/// A [ProfileUser] for the widget tests, ported from `design/profile-data.jsx`.
+///
+/// It lives here rather than in `lib/` because the profile widgets no longer
+/// have a branch that renders a fixture: they read their providers, and a
+/// missing figure is drawn as a dash. Nothing in the app can reach these
+/// values any more, which is the point.
+///
+/// A builder rather than `copyWith` on a shared const, deliberately — the
+/// `??`-based `copyWith` this replaces is what let an unanswered request
+/// inherit somebody else's numbers, and reintroducing one here would make the
+/// tests agree with a bug the app no longer has.
+ProfileUser profileUserFixture({
+  String name = 'winged004',
+  String title = 'CM',
+  String country = 'Kyiv, Ukraine',
+  String member = 'Jun 4, 2021',
+  String active = 'Online now',
+  bool isOnline = true,
+  int? rating = 1263,
+  int? reputation = 92,
+  int? games = 4101,
+  String? timePlayed = '17 d 13 h',
+  String completed = '96%',
+  int? earned = 1240,
+  int? followers = 127,
+}) => ProfileUser(
+  name: name,
+  title: title,
+  country: country,
+  member: member,
+  active: active,
+  isOnline: isOnline,
+  rating: rating,
+  reputation: reputation,
+  games: games,
+  timePlayed: timePlayed,
+  completed: completed,
+  earned: earned,
+  followers: followers,
+);

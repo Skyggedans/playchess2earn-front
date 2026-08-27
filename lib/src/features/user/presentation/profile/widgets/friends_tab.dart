@@ -10,7 +10,7 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 
 /// The Friends tab: incoming requests (own), the friends list with search and

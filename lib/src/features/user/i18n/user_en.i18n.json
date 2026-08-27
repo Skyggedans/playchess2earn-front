@@ -81,7 +81,11 @@
       "current": "Current",
       "peak": "Peak",
       "lowest": "Lowest",
-      "games": "Games"
+      "games": "Games",
+      "empty": "No rated games yet",
+      "emptySub": "Play a rated game and your rating line starts here — one line per mode, week by week.",
+      "cantLoad": "Couldn't load ratings",
+      "cantLoadSub": "The rating history didn't come back. Nothing is wrong with your account."
     },
     "recentGames": {
       "title": "Recent games",

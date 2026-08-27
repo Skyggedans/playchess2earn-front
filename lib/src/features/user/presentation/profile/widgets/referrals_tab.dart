@@ -21,23 +21,18 @@ import 'package:url_launcher/url_launcher.dart';
 /// accrual log and the monthly referrer leaderboard.
 ///
 /// Own-profile only (the invite list is private), so it takes no [ProfileUser]:
-/// everything it shows is the signed-in user's. Falls back to demo data when
-/// [userId] is null, which is what a signed-out visitor to `/@me` sees.
+/// everything it shows is the signed-in user's.
 class ReferralsTab extends ConsumerWidget {
   const ReferralsTab({super.key, required this.userId});
 
-  final int? userId;
+  final int userId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (userId == null) {
-      return _ReferralsView(summary: demoReferralSummary, isDemo: true);
-    }
-
     return ref
         .watch(referralSummaryProvider)
         .when(
-          data: (summary) => _ReferralsView(summary: summary, isDemo: false),
+          data: (summary) => _ReferralsView(summary: summary),
           loading: () => const _Status(child: PfSpinner()),
           error: (_, _) => _Status(
             child: Text(
@@ -64,10 +59,9 @@ class _Status extends StatelessWidget {
 }
 
 class _ReferralsView extends StatelessWidget {
-  const _ReferralsView({required this.summary, required this.isDemo});
+  const _ReferralsView({required this.summary});
 
   final ReferralSummary summary;
-  final bool isDemo;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +81,7 @@ class _ReferralsView extends StatelessWidget {
             else ...[
               _RefFunnelCard(summary: summary),
               const SizedBox(height: 18),
-              _RefInvitesCard(isDemo: isDemo),
+              const _RefInvitesCard(),
             ],
           ],
         );
@@ -98,10 +92,10 @@ class _ReferralsView extends StatelessWidget {
             _RefRewardsCard(summary: summary),
             const SizedBox(height: 18),
             if (summary.joinedCount > 0) ...[
-              _RefHistoryCard(isDemo: isDemo),
+              const _RefHistoryCard(),
               const SizedBox(height: 18),
             ],
-            _RefLeaderboardCard(summary: summary, isDemo: isDemo),
+            _RefLeaderboardCard(summary: summary),
             const SizedBox(height: 18),
             const _RefTrustNote(),
           ],
@@ -959,17 +953,11 @@ class _RefFunnelTrack extends StatelessWidget {
 // =====================================================
 
 class _RefInvitesCard extends ConsumerWidget {
-  const _RefInvitesCard({required this.isDemo});
-
-  final bool isDemo;
+  const _RefInvitesCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.user.profile.referrals;
-
-    if (isDemo) {
-      return _RefInvitesList(invites: demoReferralInvites);
-    }
 
     return ref
         .watch(referralInvitesProvider)
@@ -1362,17 +1350,11 @@ class _RefSplitCell extends StatelessWidget {
 // =====================================================
 
 class _RefHistoryCard extends ConsumerWidget {
-  const _RefHistoryCard({required this.isDemo});
-
-  final bool isDemo;
+  const _RefHistoryCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.user.profile.referrals;
-
-    if (isDemo) {
-      return _RefHistoryList(entries: demoReferralHistory);
-    }
 
     return ref
         .watch(referralHistoryProvider)
@@ -1492,10 +1474,9 @@ class _RefHistoryRow extends StatelessWidget {
 // =====================================================
 
 class _RefLeaderboardCard extends ConsumerWidget {
-  const _RefLeaderboardCard({required this.summary, required this.isDemo});
+  const _RefLeaderboardCard({required this.summary});
 
   final ReferralSummary summary;
-  final bool isDemo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1504,21 +1485,13 @@ class _RefLeaderboardCard extends ConsumerWidget {
     // Opting out is a client-side fact — no need to fetch a ranking the user
     // has already said they don't want to be in.
     if (summary.leaderboardPrivacy == .hidden) {
-      return _RefLeaderboardOptIn(isDemo: isDemo);
-    }
-
-    if (isDemo) {
-      return _RefLeaderboardList(
-        leaderboard: demoReferralLeaderboard,
-        isDemo: true,
-      );
+      return const _RefLeaderboardOptIn();
     }
 
     return ref
         .watch(referralLeaderboardProvider)
         .when(
-          data: (leaderboard) =>
-              _RefLeaderboardList(leaderboard: leaderboard, isDemo: false),
+          data: (leaderboard) => _RefLeaderboardList(leaderboard: leaderboard),
           loading: () =>
               PfCard(title: t.leaderboardTitle, child: const PfCardSpinner()),
           error: (_, _) => PfCard(
@@ -1533,9 +1506,7 @@ class _RefLeaderboardCard extends ConsumerWidget {
 /// copy promises the username appears only if you choose to show it, and that
 /// choice is the footer toggle, not this button.
 class _RefLeaderboardOptIn extends ConsumerWidget {
-  const _RefLeaderboardOptIn({required this.isDemo});
-
-  final bool isDemo;
+  const _RefLeaderboardOptIn();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1553,11 +1524,8 @@ class _RefLeaderboardOptIn extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           GhostButton(
-            onPressed: isDemo
-                ? null
-                : () => ref
-                      .read(referralActionsProvider.notifier)
-                      .setPrivacy(.anon),
+            onPressed: () =>
+                ref.read(referralActionsProvider.notifier).setPrivacy(.anon),
             expand: true,
             child: Text(t.leaderboardJoin),
           ),
@@ -1568,10 +1536,9 @@ class _RefLeaderboardOptIn extends ConsumerWidget {
 }
 
 class _RefLeaderboardList extends ConsumerWidget {
-  const _RefLeaderboardList({required this.leaderboard, required this.isDemo});
+  const _RefLeaderboardList({required this.leaderboard});
 
   final ReferralLeaderboard leaderboard;
-  final bool isDemo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1603,7 +1570,7 @@ class _RefLeaderboardList extends ConsumerWidget {
         crossAxisAlignment: .stretch,
         children: [
           for (final entry in rows) _RefLeaderboardRow(entry: entry),
-          _RefLeaderboardFooter(isAnon: isAnon, isDemo: isDemo),
+          _RefLeaderboardFooter(isAnon: isAnon),
         ],
       ),
     );
@@ -1760,10 +1727,9 @@ class _RefYouBadge extends StatelessWidget {
 /// The name toggle: anon ⇄ opted. Leaving the board entirely is not offered
 /// here — the mockup's footer only flips the name.
 class _RefLeaderboardFooter extends ConsumerWidget {
-  const _RefLeaderboardFooter({required this.isAnon, required this.isDemo});
+  const _RefLeaderboardFooter({required this.isAnon});
 
   final bool isAnon;
-  final bool isDemo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1785,11 +1751,9 @@ class _RefLeaderboardFooter extends ConsumerWidget {
           const SizedBox(width: 8),
           PfCardLink(
             label: isAnon ? t.leaderboardShowName : t.leaderboardGoAnon,
-            onTap: isDemo
-                ? () {}
-                : () => ref
-                      .read(referralActionsProvider.notifier)
-                      .setPrivacy(isAnon ? .opted : .anon),
+            onTap: () => ref
+                .read(referralActionsProvider.notifier)
+                .setPrivacy(isAnon ? .opted : .anon),
           ),
         ],
       ),

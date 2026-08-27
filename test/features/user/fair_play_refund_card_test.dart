@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/fair_play_refund_card.dart';
 
 Future<void> _pump(WidgetTester tester, FairPlayRefundRow refund) async {

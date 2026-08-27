@@ -8,7 +8,8 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
@@ -25,18 +26,12 @@ class GamesTab extends ConsumerWidget {
   const GamesTab({super.key, required this.user, required this.userId});
 
   final ProfileUser user;
-  final int? userId;
+  final int userId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = userId;
-
-    if (id == null) {
-      return _GamesView(user: user, games: fullGames);
-    }
-
     return ref
-        .watch(profileGamesProvider(id))
+        .watch(profileGamesProvider(userId))
         .when(
           data: (games) => _GamesView(
             user: user,
@@ -48,7 +43,7 @@ class GamesTab extends ConsumerWidget {
               title: context.t.user.profile.games.cantLoad,
               icon: Icons.cloud_off_rounded,
               action: GhostButton(
-                onPressed: () => ref.invalidate(profileGamesProvider(id)),
+                onPressed: () => ref.invalidate(profileGamesProvider(userId)),
                 child: Text(context.t.user.profile.recentGames.retry),
               ),
               padding: EdgeInsets.zero,
@@ -287,7 +282,8 @@ class _GamesView extends HookWidget {
     int rank(RecentGame g) => switch (sort) {
       // The source list is newest-first, so a lower original index is newer.
       _Sort.date => -(order[g.id] ?? 0),
-      _Sort.opponent => g.opponentRating,
+      // An opponent with no rating sorts as if unrated rather than as 1500.
+      _Sort.opponent => g.opponentRating ?? 0,
       _Sort.result => switch (g.result) {
         .win => 2,
         .draw => 1,
@@ -793,7 +789,7 @@ class _GameRow extends StatelessWidget {
 
   final RecentGame game;
   final String me;
-  final int myRating;
+  final int? myRating;
   final bool isStriped;
 
   @override

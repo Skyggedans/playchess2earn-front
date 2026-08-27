@@ -7,7 +7,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/reputation_rules.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
@@ -22,38 +22,23 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/ra
 class ReputationTab extends ConsumerWidget {
   const ReputationTab({
     super.key,
-    required this.user,
     required this.userId,
     required this.isOwn,
     required this.onSelectTab,
   });
 
-  final ProfileUser user;
-  final int? userId;
+  final int userId;
   final bool isOwn;
   final ValueChanged<String> onSelectTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = userId;
-
-    if (id == null) {
-      return _ReputationView(
-        reputation: demoReputation(isOwn ? repHistoryMe : repHistoryThem),
-        events: isOwn ? repEventsMe : repEventsThem,
-        userId: null,
-        isOwn: isOwn,
-        onSelectTab: onSelectTab,
-      );
-    }
-
     return ref
-        .watch(reputationProvider(id))
+        .watch(reputationProvider(userId))
         .when(
           data: (reputation) => _ReputationView(
             reputation: reputation,
-            events: null,
-            userId: id,
+            userId: userId,
             isOwn: isOwn,
             onSelectTab: onSelectTab,
           ),
@@ -68,20 +53,17 @@ class ReputationTab extends ConsumerWidget {
   }
 }
 
-/// The two-column layout once a [Reputation] is available. [events] is passed
-/// directly for the demo path; when null the history card loads them itself.
+/// The two-column layout once a [Reputation] is available.
 class _ReputationView extends StatelessWidget {
   const _ReputationView({
     required this.reputation,
-    required this.events,
     required this.userId,
     required this.isOwn,
     required this.onSelectTab,
   });
 
   final Reputation reputation;
-  final List<ReputationEvent>? events;
-  final int? userId;
+  final int userId;
   final bool isOwn;
   final ValueChanged<String> onSelectTab;
 
@@ -107,7 +89,7 @@ class _ReputationView extends StatelessWidget {
             },
             _ReputationCard(reputation: reputation, isOwn: isOwn),
             const SizedBox(height: 18),
-            _HistoryCard(events: events, userId: userId, isOwn: isOwn),
+            _HistoryCard(userId: userId, isOwn: isOwn),
             const SizedBox(height: 18),
             const _RulesCard(),
           ],
@@ -312,14 +294,9 @@ class _ReportPlayerLink extends StatelessWidget {
 // ---- history ----------------------------------------------------------------
 
 class _HistoryCard extends ConsumerWidget {
-  const _HistoryCard({
-    required this.events,
-    required this.userId,
-    required this.isOwn,
-  });
+  const _HistoryCard({required this.userId, required this.isOwn});
 
-  final List<ReputationEvent>? events;
-  final int? userId;
+  final int userId;
   final bool isOwn;
 
   @override
@@ -327,14 +304,8 @@ class _HistoryCard extends ConsumerWidget {
     final rep = context.t.user.profile.reputation;
     final title = isOwn ? rep.historyTitleOwn : rep.historyTitlePublic;
 
-    final passed = events;
-
-    if (passed != null) {
-      return _HistoryList(title: title, events: passed);
-    }
-
     return ref
-        .watch(reputationEventsProvider(userId!))
+        .watch(reputationEventsProvider(userId))
         .when(
           data: (list) => _HistoryList(title: title, events: list),
           loading: () => PfCard(title: title, child: const PfCardSpinner()),

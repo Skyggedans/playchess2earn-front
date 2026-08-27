@@ -14,7 +14,8 @@ import 'package:playchess2earn/src/features/user/application/friends_provider.da
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 
 /// The profile header: avatar (with presence dot), identity (name, title badge,
@@ -161,7 +162,8 @@ class _Identity extends StatelessWidget {
               style: AppText.display.copyWith(fontSize: 38, height: 1),
             ),
             if (user.title.isNotEmpty) TitleBadge(title: user.title),
-            ReputationChip(score: user.reputation, onTap: onReputationTap),
+            if (user.reputation != null)
+              ReputationChip(score: user.reputation!, onTap: onReputationTap),
           ],
         ),
         const SizedBox(height: 8),
@@ -541,7 +543,7 @@ class _StatsStrip extends StatelessWidget {
         context.t.user.profile.stats.gamesPlayed,
       ),
       (
-        _StatValue(text: user.timePlayed),
+        _StatValue(text: user.timePlayed ?? unknownStat),
         context.t.user.profile.stats.spentPlaying,
       ),
       (
@@ -557,7 +559,7 @@ class _StatsStrip extends StatelessWidget {
         context.t.user.profile.stats.totalWinnings,
       ),
       (
-        _StatValue(text: '${user.followers}'),
+        _StatValue(text: _thousands(user.followers)),
         context.t.user.profile.stats.followers,
       ),
     ];
@@ -620,7 +622,15 @@ class _StatsStrip extends StatelessWidget {
     );
   }
 
-  static String _thousands(int value) {
+  /// A figure the page does not have is a dash, not a number.
+  ///
+  /// The five tiles resolve at different moments and any of them can fail, so
+  /// there is no single "loading" for the strip to show — and a plausible
+  /// number in a 21px numeral is read as fact. Loading and failure are the same
+  /// statement here: this page does not know.
+  static String _thousands(int? value) {
+    if (value == null) return unknownStat;
+
     final digits = value.toString();
     final buffer = StringBuffer();
 

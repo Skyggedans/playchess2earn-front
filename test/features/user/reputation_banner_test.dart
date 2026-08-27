@@ -6,7 +6,6 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_tab.dart';
 
 const _userId = 7;
@@ -39,7 +38,6 @@ Future<void> _pump(
               child: SizedBox(
                 width: 420,
                 child: ReputationTab(
-                  user: profileMe,
                   userId: _userId,
                   isOwn: isOwn,
                   onSelectTab: (_) {},

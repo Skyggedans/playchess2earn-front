@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 
 /// The mockup's `FpbFairplayCard`: a game a Tribunal put right, slotted into the
 /// history under the row it belongs to.

@@ -3,6 +3,8 @@ import 'package:playchess2earn/src/features/user/domain/entities/trophy.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/trophy_catalog.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/trophy_state.dart';
 
+import 'trophy_fixtures.dart';
+
 Trophy _tiered(int have) => Trophy(
   key: .streak,
   category: .mastery,
@@ -171,7 +173,7 @@ void main() {
     test('the demo set offers 53 tiers, matching the mockup', () {
       // 17 tiered x 3 + 2 single x 1. Counting the single trophies' padded
       // targets would say 57 and quietly disagree with the design.
-      expect(demoTrophies.fold(0, (s, t) => s + tiersOfferedBy(t)), 53);
+      expect(trophyCatalogFixture.fold(0, (s, t) => s + tiersOfferedBy(t)), 53);
     });
   });
 
@@ -185,7 +187,7 @@ void main() {
     });
 
     test('demo data lands mid-ladder, which is what the mockup shows', () {
-      final level = playerLevel(totalEarnedXp(demoTrophies));
+      final level = playerLevel(totalEarnedXp(trophyCatalogFixture));
 
       expect(level.nextNameKey, isNotNull);
     });
@@ -193,11 +195,14 @@ void main() {
 
   group('demo data', () {
     test('covers every trophy key so the demo tab is the real grid', () {
-      expect(demoTrophies.map((t) => t.key).toSet(), TrophyKey.values.toSet());
+      expect(
+        trophyCatalogFixture.map((t) => t.key).toSet(),
+        TrophyKey.values.toSet(),
+      );
     });
 
     test('locks exactly the trophies with no data source yet', () {
-      final locked = demoTrophies
+      final locked = trophyCatalogFixture
           .where((t) => t.lock != null)
           .map((t) => t.key);
 
@@ -216,7 +221,7 @@ void main() {
     });
 
     test('gives every trophy three tiers and three rewards', () {
-      for (final trophy in demoTrophies) {
+      for (final trophy in trophyCatalogFixture) {
         expect(trophy.tiers, hasLength(3), reason: '${trophy.key} tiers');
         expect(trophy.xp, hasLength(3), reason: '${trophy.key} xp');
       }

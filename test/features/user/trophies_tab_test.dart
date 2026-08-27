@@ -4,12 +4,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/user/application/trophies_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/medal.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/trophies_tab.dart';
+
+import 'trophy_fixtures.dart';
+
+const _userId = 7;
 
 Future<void> _pump(WidgetTester tester, {required bool isOwn}) async {
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [
+        trophiesProvider(
+          _userId,
+        ).overrideWith((ref) async => trophyCatalogFixture),
+      ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
@@ -22,8 +32,7 @@ Future<void> _pump(WidgetTester tester, {required bool isOwn}) async {
                 // everything scrolls into view without overflowing the 800px
                 // test viewport.
                 width: 420,
-                // userId null -> demo path, no providers touched.
-                child: TrophiesTab(userId: null, isOwn: isOwn),
+                child: TrophiesTab(userId: _userId, isOwn: isOwn),
               ),
             ),
           ),
@@ -32,7 +41,7 @@ Future<void> _pump(WidgetTester tester, {required bool isOwn}) async {
     ),
   );
 
-  await tester.pump();
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -106,7 +115,7 @@ void main() {
     expect(find.text('Inner Circle'), findsOneWidget);
 
     await tester.tap(find.text('Mastery'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     // Mastery holds Climber, On Fire and Giant Slayer — not Inner Circle.
     expect(find.text('The Climber'), findsOneWidget);

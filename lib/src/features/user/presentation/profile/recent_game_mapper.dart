@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 
 /// Adapts a domain [ProfileGame] to the [RecentGame] row view-model the profile
 /// UI renders. Fields the backend doesn't track yet (rating delta, tournament,
@@ -15,7 +15,7 @@ RecentGame recentGameFromProfile(ProfileGame game) {
     kind: game.stake > 0 ? GameKind.rated : GameKind.casual,
     isWhite: game.side == GameSide.white,
     opponent: game.opponentNickname ?? 'Unknown',
-    opponentRating: game.opponentRating ?? 1500,
+    opponentRating: game.opponentRating,
     result: _result(game),
     money: game.money,
     ratingDelta: game.ratingDelta,

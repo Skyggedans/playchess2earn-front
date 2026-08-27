@@ -11,12 +11,10 @@ import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_activity_provider.dart';
-import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
-import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/friends_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/games_tab.dart';
@@ -30,8 +28,12 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/tr
 import 'package:playchess2earn/src/features/wallet/integration/widgets.dart';
 
 /// The user Profile page. `/@me` renders the signed-in user's own profile;
-/// `/@<userId>` renders another player's, fetched by id. Demo data still fills
-/// the fields the backend doesn't expose yet (see [profile_demo_data.dart]).
+/// `/@<nickname>` renders another player's, fetched by nickname.
+///
+/// Both branches wait for a real [User] before they draw anything. They used to
+/// overlay what they had onto a fixture persona, which meant a cold start on
+/// `/@me` rendered somebody who does not exist — name, country, join date,
+/// 4,101 games and all.
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key, required this.nickname, this.tab = 'overview'});
 
@@ -44,100 +46,65 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(currentUserProvider).value;
+    final name = nickname;
 
-    final isOwn =
-        nickname == null || (current != null && nickname == current.nickname);
-
-    if (isOwn) {
-      // Real identity overlaid on the demo template; empty strings hide a
-      // segment. "Online now" is honest — the signed-in user is here.
-      final user = current == null
-          ? profileMe
-          : profileMe.copyWith(
-              name: current.nickname,
-              rating: current.rating,
-              country: current.country ?? '',
-              member: _memberSince(current.createdAt),
-              active: context.t.user.profile.status.onlineNow,
-              isOnline: true,
-              timePlayed: current.timePlayedMs == null
-                  ? null
-                  : formatPlayedTime(current.timePlayedMs!),
-              completed: current.gamesStarted == null
-                  ? null
-                  : completedPct(current.gamesCompleted, current.gamesStarted),
-            );
-
-      return _ProfileScaffold(
-        user: user,
-        aboutUser: current,
-        isOwn: true,
-        profileUserId: current?.id,
-        nickname: nickname,
-        tab: tab,
-      );
+    if (name == null) {
+      // `/@me` IS the signed-in user, so there is nothing honest to draw until
+      // the session resolves. Waiting here costs no SEO: `/@me` is Disallow'd
+      // in robots.txt and never crawled, unlike the routes the `isLoading`
+      // short-circuit in `resolveRedirect` exists to keep unblocked.
+      return ref
+          .watch(currentUserProvider)
+          .when(
+            // A null user is a guest already being redirected to sign-in, not a
+            // destination — the same spinner, because the next frame is
+            // somewhere else.
+            data: (user) => user == null
+                ? const _ProfileStatus(child: _Spinner())
+                : _ProfileScaffold(
+                    profileUser: user,
+                    isOwn: true,
+                    nickname: null,
+                    tab: tab,
+                  ),
+            loading: () => const _ProfileStatus(child: _Spinner()),
+            error: (_, _) => _ProfileStatus(child: _CantLoad()),
+          );
     }
 
+    final current = ref.watch(currentUserProvider).value;
+
     return ref
-        .watch(profileUserProvider(nickname!))
+        .watch(profileUserProvider(name))
         .when(
           data: (u) {
-            final user = profileThem.copyWith(
-              name: u.nickname,
-              rating: u.rating ?? profileThem.rating,
-              country: u.country ?? '',
-              member: _memberSince(u.createdAt),
-              // No last-seen signal for other players.
-              active: '',
-              isOnline: false,
-              timePlayed: u.timePlayedMs == null
-                  ? null
-                  : formatPlayedTime(u.timePlayedMs!),
-              completed: u.gamesStarted == null
-                  ? null
-                  : completedPct(u.gamesCompleted, u.gamesStarted),
-            );
+            final isOwn = current != null && current.nickname == name;
 
             return _ProfileScaffold(
-              user: user,
-              aboutUser: u,
-              isOwn: false,
-              profileUserId: u.id,
-              nickname: nickname,
+              // On your own @nickname prefer the session's copy: it is the one
+              // that refreshes after a settings save.
+              profileUser: isOwn ? current : u,
+              isOwn: isOwn,
+              nickname: name,
               tab: tab,
             );
           },
-          loading: () => const _ProfileStatus(
-            child: SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.4,
-                color: Palette.yellow,
-              ),
-            ),
-          ),
+          loading: () => const _ProfileStatus(child: _Spinner()),
           // An unknown @nickname is a dead link, not a broken profile.
           error: (error, _) => isNotFoundError(error)
               ? const NotFoundPage()
-              : _ProfileStatus(
-                  child: Text(
-                    context.t.user.profile.status.cantLoadProfile,
-                    style: AppText.bodyBold.copyWith(color: Palette.inkDim),
-                  ),
-                ),
+              : _ProfileStatus(child: _CantLoad()),
         );
   }
+}
 
-  /// Formats an epoch-millis timestamp as `Mon d, yyyy`, or '' when absent.
-  static String _memberSince(int? epochMs) {
-    if (epochMs == null) return '';
+/// Formats an epoch-millis timestamp as `Mon d, yyyy`, or '' when absent.
+String _memberSince(int? epochMs) {
+  if (epochMs == null) return '';
 
-    final d = DateTime.fromMillisecondsSinceEpoch(epochMs);
+  final d = DateTime.fromMillisecondsSinceEpoch(epochMs);
 
-    return DateFormat('MMM d, yyyy').format(d);
-  }
+  return DateFormat('MMM d, yyyy').format(d);
 }
 
 /// A centered status (loading / error) shown in place of the profile body.
@@ -155,74 +122,94 @@ class _ProfileStatus extends StatelessWidget {
   }
 }
 
-/// The profile chrome: header, tab bar and per-tab body. Holds the selected tab
-/// and overlays the real games-played count once the history loads.
+class _Spinner extends StatelessWidget {
+  const _Spinner();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 28,
+      height: 28,
+      child: CircularProgressIndicator(strokeWidth: 2.4, color: Palette.yellow),
+    );
+  }
+}
+
+class _CantLoad extends StatelessWidget {
+  const _CantLoad();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      context.t.user.profile.status.cantLoadProfile,
+      style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+    );
+  }
+}
+
+/// The profile chrome: header, tab bar and per-tab body.
 class _ProfileScaffold extends ConsumerWidget {
   const _ProfileScaffold({
-    required this.user,
-    required this.aboutUser,
+    required this.profileUser,
     required this.isOwn,
-    required this.profileUserId,
     required this.nickname,
     required this.tab,
   });
 
-  final ProfileUser user;
-  final User? aboutUser;
+  /// The real user this page is about. Never null: both branches of
+  /// [ProfilePage] wait for one, so there is no frame in which the page renders
+  /// without it.
+  final User profileUser;
   final bool isOwn;
-  final int? profileUserId;
   final String? nickname;
   final String tab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Games-played and friends counts come from real lists once loaded; demo
-    // values stand in until then.
-    final realGamesCount = profileUserId == null
-        ? null
-        : ref.watch(profileGamesProvider(profileUserId!)).value?.length;
+    final id = profileUser.id;
 
-    final realFriendsCount = profileUserId == null
-        ? null
-        : ref.watch(friendsProvider(profileUserId!)).value?.length;
+    final friendsCount = ref.watch(friendsProvider(id)).value?.length;
+    final followers = ref.watch(followCountsProvider(id)).value?.followers;
 
-    final realFollowersCount = profileUserId == null
-        ? null
-        : ref.watch(followCountsProvider(profileUserId!)).value?.followers;
+    // Lifetime winnings, rounded to whole dollars: the header renders it with
+    // thousands separators and no cents, and a figure this size is a headline
+    // rather than an accounting line. Null while in flight and null on failure
+    // — both mean "this page does not know", and both draw a dash.
+    final earned = ref.watch(userEarningsProvider(id)).value?.totalUsd.round();
 
     // Open-case count is platform-wide (not per-profile).
     final openCasesCount = ref.watch(openCaseCountProvider).value;
 
-    // Lifetime winnings, rounded to whole dollars: the header renders it with
-    // thousands separators and no cents, and a figure this size is a headline
-    // rather than an accounting line.
-    final realEarned = profileUserId == null
-        ? null
-        : ref
-              .watch(userEarningsProvider(profileUserId!))
-              .value
-              ?.totalUsd
-              .round();
-
-    final shownUser = user.copyWith(
-      games: realGamesCount,
-      friendsCount: realFriendsCount,
-      followers: realFollowersCount,
-      earned: realEarned,
-      // The server derives the badge from the headline rating; the demo
-      // template's own value is only ever a placeholder.
-      title: aboutUser?.title ?? '',
-      reputation: aboutUser?.reputation ?? user.reputation,
+    final user = ProfileUser(
+      name: profileUser.nickname,
+      // The server derives the badge from the headline rating.
+      title: profileUser.title ?? '',
+      country: profileUser.country ?? '',
+      member: _memberSince(profileUser.createdAt),
+      // "Online now" is honest on your own profile — you are here. There is no
+      // last-seen signal for anybody else, so their line carries no such
+      // segment rather than an invented one.
+      active: isOwn ? context.t.user.profile.status.onlineNow : '',
+      isOnline: isOwn,
+      rating: profileUser.rating,
+      reputation: profileUser.reputation,
+      // From the PUBLIC /user/{nickname}, not the length of the authenticated
+      // history list: the backend counts both from GameStatus.FINISHED, so it
+      // is the same number — and this one is a real number for a signed-out
+      // visitor, who cannot read /game/history/{id} at all.
+      games: profileUser.gamesCompleted,
+      timePlayed: profileUser.timePlayedMs == null
+          ? null
+          : formatPlayedTime(profileUser.timePlayedMs!),
+      completed: completedPct(
+        profileUser.gamesCompleted,
+        profileUser.gamesStarted,
+      ),
+      earned: earned,
+      followers: followers,
     );
 
-    final tabs = _buildTabs(
-      context,
-      shownUser,
-      isOwn,
-      realGamesCount,
-      realFriendsCount,
-      openCasesCount,
-    );
+    final tabs = _buildTabs(context, user, isOwn, friendsCount, openCasesCount);
 
     // Clamp an unknown URL segment (e.g. /@me/garbage) to Overview.
     final selected = tabs.any((t) => t.key == tab) ? tab : 'overview';
@@ -244,19 +231,18 @@ class _ProfileScaffold extends ConsumerWidget {
             crossAxisAlignment: .stretch,
             children: [
               ProfileHeader(
-                user: shownUser,
-                userId: profileUserId,
+                user: user,
+                userId: id,
                 isOwn: isOwn,
                 onReputationTap: () => goToTab('reputation'),
-                challengePolicy:
-                    aboutUser?.challengePolicy ?? ChallengePolicy.everyone,
+                challengePolicy: profileUser.challengePolicy,
               ),
               ProfileTabs(tabs: tabs, selected: selected, onSelect: goToTab),
               _TabBody(
                 tab: selected,
-                user: shownUser,
-                aboutUser: aboutUser,
-                userId: profileUserId,
+                user: user,
+                aboutUser: profileUser,
+                userId: id,
                 isOwn: isOwn,
                 onSelectTab: goToTab,
               ),
@@ -271,24 +257,27 @@ class _ProfileScaffold extends ConsumerWidget {
     BuildContext context,
     ProfileUser user,
     bool isOwn,
-    int? gamesCount,
     int? friendsCount,
     int? openCasesCount,
   ) {
     final tabs = context.t.user.profile.tabs;
 
-    // Counts that come from real async lists stay blank until loaded — the demo
-    // template must not flash a placeholder number on the tab.
+    // A count the page does not have yet stays blank rather than showing a
+    // number: a pill is small enough that a wrong figure in it reads as fact.
     return [
       (key: 'overview', label: tabs.overview, count: null),
       (
         key: 'games',
         label: tabs.games,
-        count: gamesCount == null ? null : _thousands(gamesCount),
+        count: user.games == null ? null : _thousands(user.games!),
       ),
       (key: 'trophies', label: tabs.trophies, count: null),
       (key: 'friends', label: tabs.friends, count: friendsCount?.toString()),
-      (key: 'reputation', label: tabs.reputation, count: '${user.reputation}'),
+      (
+        key: 'reputation',
+        label: tabs.reputation,
+        count: user.reputation?.toString(),
+      ),
       if (isOwn) ...[
         (key: 'balance', label: tabs.balance, count: null),
         (key: 'wallet', label: tabs.wallet, count: null),
@@ -329,8 +318,8 @@ class _TabBody extends StatelessWidget {
 
   final String tab;
   final ProfileUser user;
-  final User? aboutUser;
-  final int? userId;
+  final User aboutUser;
+  final int userId;
   final bool isOwn;
   final ValueChanged<String> onSelectTab;
 
@@ -362,14 +351,17 @@ class _TabBody extends StatelessWidget {
 
     if (tab == 'reputation') {
       return ReputationTab(
-        user: user,
         userId: userId,
         isOwn: isOwn,
         onSelectTab: onSelectTab,
       );
     }
 
-    if (tab == 'referrals') {
+    // Own-profile only, stated here as well as in the tab list. The list is
+    // what keeps the tab off a stranger's profile today, via the clamp that
+    // rewrites an unknown segment to Overview — a guard by side effect, in a
+    // place nobody reading this method would look.
+    if (tab == 'referrals' && isOwn) {
       return ReferralsTab(userId: userId);
     }
 
@@ -377,11 +369,11 @@ class _TabBody extends StatelessWidget {
       return const TribunalTab();
     }
 
-    if (tab == 'balance') {
+    if (tab == 'balance' && isOwn) {
       return BalanceTab(userId: userId);
     }
 
-    if (tab == 'wallet') {
+    if (tab == 'wallet' && isOwn) {
       return WalletTab(userId: userId);
     }
 

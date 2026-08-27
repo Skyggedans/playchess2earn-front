@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/overview_rail.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/recent_games_card.dart';
@@ -21,8 +21,8 @@ class OverviewTab extends StatelessWidget {
   });
 
   final ProfileUser user;
-  final User? aboutUser;
-  final int? userId;
+  final User aboutUser;
+  final int userId;
   final bool isOwn;
   final VoidCallback onGoToGames;
   final VoidCallback onGoToFriends;
@@ -31,7 +31,7 @@ class OverviewTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final main = [
-      RatingCard(user: user, userId: userId),
+      RatingCard(rating: user.rating, userId: userId),
       RecentGamesCard(user: user, userId: userId, onSeeAll: onGoToGames),
     ];
 

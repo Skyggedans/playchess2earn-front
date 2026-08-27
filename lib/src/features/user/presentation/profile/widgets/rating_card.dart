@@ -5,20 +5,66 @@ import 'package:intl/intl.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/application/ratings_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 
-/// Colours per mode key, sourced from the demo palette so real and fallback
-/// data share the same look.
+/// Line colours, keyed off the same enums the mode keys come from — so a new
+/// variant is a missing switch arm rather than a silently grey line.
+///
+/// Built from a fixture list before, which also carried an `Ultrabullet` tab
+/// that no [GameSpeedClass] can produce: the tab existed only in the fixture,
+/// and it was on screen whenever the real request had not answered.
 final Map<String, Color> _modeColors = {
-  for (final m in ratingModes) m.name: m.color,
+  for (final speed in GameSpeedClass.values)
+    speedModeKey(speed): _speedColor(speed),
+  for (final variant in profileVariantModes)
+    variantModeKey(variant): _variantColor(variant),
 };
+
+Color _speedColor(GameSpeedClass speed) => switch (speed) {
+  .bullet => Palette.yellow,
+  .blitz => Palette.blue,
+  .rapid => Palette.green,
+  .classical => const Color(0xFFB06EF0),
+};
+
+Color _variantColor(GameVariant variant) => switch (variant) {
+  .crazyHouse => Palette.red,
+  .chess960 => const Color(0xFF3FB9D6),
+  .kingOfTheHill => const Color(0xFF4F7DF0),
+  .threeCheck => const Color(0xFFD9C33F),
+  .antiChess => const Color(0xFF46B889),
+  .atomic => const Color(0xFFE08C3A),
+  .horde => const Color(0xFFE85D75),
+  .racingKings => const Color(0xFF6FC3E8),
+  // Collapses into its speed bucket, so it never reaches the tabs as a variant.
+  .classic => Palette.yellow,
+};
+
+/// One line on the chart: a mode tab and the weekly series behind it.
+typedef _ModeLine = ({
+  String name,
+  int games,
+  bool isPlayed,
+  Color color,
+  List<int?> series,
+});
+
+/// The windows the range chips offer, in weekly points.
+const List<({String key, String label, int points})> _ranges = [
+  (key: '30d', label: 'Last 30 days', points: 5),
+  (key: '3m', label: 'Last 3 months', points: 13),
+  (key: '6m', label: 'Last 6 months', points: 26),
+  (key: '1y', label: 'Last year', points: 52),
+];
 
 /// Mode-tab order: the four speed buckets, then the non-classic variants.
 final List<String> _modeOrder = [
@@ -31,7 +77,9 @@ final List<int?> _unplayedSeries = List<int?>.filled(52, 1500);
 
 /// Summary figures for the stats panel — current/peak/lowest and the game
 /// count (`null` renders as an em dash when there is nothing played).
-typedef _RatingStats = ({int current, int peak, int lowest, int? games});
+/// Every figure nullable: a mode nobody has played has no current, peak or
+/// lowest rating, and saying 1500 four times is not the same as saying so.
+typedef _RatingStats = ({int? current, int? peak, int? lowest, int? games});
 
 /// The mode-tab key a category belongs to: classic collapses to its speed
 /// bucket, every other variant maps to itself.
@@ -43,7 +91,7 @@ String _modeKeyForSeries(UserRatingSeries s) =>
 /// Aggregate standing across every played category: the headline (most-played)
 /// rating, the all-time peak/lowest and the total games. [fallback] is used
 /// when nothing has been played yet.
-_RatingStats _overallStats(List<UserRatingSeries> series, int fallback) {
+_RatingStats _overallStats(List<UserRatingSeries> series, int? fallback) {
   final played = series.where((s) => s.rating.gamesCount > 0).toList();
 
   if (played.isEmpty) {
@@ -67,8 +115,10 @@ _RatingStats _overallStats(List<UserRatingSeries> series, int fallback) {
 _RatingStats _modeStats(List<UserRatingSeries> series, String key) {
   final group = series.where((s) => _modeKeyForSeries(s) == key).toList();
 
+  // Nothing played in this bucket: the panel says so with dashes. It used to
+  // answer 1500 four times over, which reads as a measurement of the player.
   if (group.isEmpty) {
-    return (current: 1500, peak: 1500, lowest: 1500, games: 0);
+    return (current: null, peak: null, lowest: null, games: 0);
   }
 
   final representative = group.reduce(
@@ -83,43 +133,99 @@ _RatingStats _modeStats(List<UserRatingSeries> series, String key) {
   );
 }
 
-/// Stats derived from a demo [RatingMode] series (the `userId == null` path).
-_RatingStats _demoStats(RatingMode? mode, int overall) {
-  final values = mode?.series.whereType<int>().toList() ?? const <int>[];
-  final current = mode?.series.last ?? overall;
-
-  return (
-    current: current,
-    peak: values.isEmpty ? current : values.reduce((a, b) => a > b ? a : b),
-    lowest: values.isEmpty ? current : values.reduce((a, b) => a < b ? a : b),
-    games: mode?.games,
-  );
-}
-
 /// The "Rating" overview card: a range selector, a horizontal strip of
 /// game-mode tabs, the rating line chart, a legend, and a collapsible stats
 /// summary for the selected mode. Renders real per-category ratings when
 /// [userId] is known, falling back to demo data otherwise.
-class RatingCard extends HookConsumerWidget {
-  const RatingCard({super.key, required this.user, required this.userId});
+class RatingCard extends ConsumerWidget {
+  const RatingCard({super.key, required this.rating, required this.userId});
 
-  final ProfileUser user;
-  final int? userId;
+  /// The headline rating, for the "All" tab and the overall stats. Null when
+  /// the player has none.
+  final int? rating;
+
+  final int userId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.profile.rating;
+
+    return ref
+        .watch(userRatingSeriesProvider(userId))
+        .when(
+          data: (series) {
+            // Every category unplayed used to draw a full year of flat 1500
+            // lines under named tabs — a rating history for somebody who has
+            // never been rated.
+            if (series.every((s) => s.rating.gamesCount == 0)) {
+              return PfCard(
+                title: t.title,
+                child: EmptyState(
+                  title: t.empty,
+                  subtitle: t.emptySub,
+                  icon: Icons.show_chart_rounded,
+                  padding: EdgeInsets.zero,
+                ),
+              );
+            }
+
+            return _RatingView(series: series, rating: rating);
+          },
+          loading: () => PfCard(
+            title: t.title,
+            child: const SizedBox(
+              height: 120,
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: Palette.yellow,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // A chart that would not load is not the same as never having played,
+          // and both used to render the same invented year of history.
+          error: (_, _) => PfCard(
+            title: t.title,
+            child: EmptyState(
+              title: t.cantLoad,
+              subtitle: t.cantLoadSub,
+              icon: Icons.cloud_off_rounded,
+              action: GhostButton(
+                onPressed: () =>
+                    ref.invalidate(userRatingSeriesProvider(userId)),
+                child: Text(context.t.user.profile.recentGames.retry),
+              ),
+              padding: EdgeInsets.zero,
+            ),
+          ),
+        );
+  }
+}
+
+/// The card's body, once there is a series to draw.
+///
+/// Its own widget because the hooks below cannot live above a `when` whose
+/// branches hold different numbers of them.
+class _RatingView extends HookWidget {
+  const _RatingView({required this.series, required this.rating});
+
+  final List<UserRatingSeries> series;
+  final int? rating;
+
+  @override
+  Widget build(BuildContext context) {
     final mode = useState(allModeKey);
     final range = useState('3m');
     final areStatsShown = useState(true);
     final now = DateTime.now();
-    final id = userId;
 
-    final series = id == null
-        ? null
-        : ref.watch(userRatingSeriesProvider(id)).asData?.value;
-
-    final modes = series == null ? ratingModes : _realModes(series, now);
-    final points = ratingRanges.firstWhere((r) => r.key == range.value).points;
+    final modes = _realModes(series, now);
+    final points = _ranges.firstWhere((r) => r.key == range.value).points;
     final dates = _weeklyDates(points, now);
 
     List<int?> slice(List<int?> arr) => arr.sublist(arr.length - points);
@@ -153,10 +259,8 @@ class RatingCard extends HookConsumerWidget {
             ),
           ];
 
-    final stats = series == null
-        ? _demoStats(selectedMode, user.rating)
-        : isAll
-        ? _overallStats(series, user.rating)
+    final stats = isAll
+        ? _overallStats(series, rating)
         : _modeStats(series, mode.value);
 
     return PfCard(
@@ -172,7 +276,7 @@ class RatingCard extends HookConsumerWidget {
           _ModeTabs(
             modes: modes,
             selected: mode.value,
-            overallRating: user.rating,
+            overallRating: rating,
             onSelect: (m) => mode.value = m,
           ),
           Padding(
@@ -215,7 +319,7 @@ class RatingCard extends HookConsumerWidget {
 /// card shows: classic collapses to its speed bucket, every other variant to
 /// itself. Where several categories share a tab the most-played one drives the
 /// line; games are summed. Unplayed modes render a flat dashed line.
-List<RatingMode> _realModes(List<UserRatingSeries> series, DateTime now) {
+List<_ModeLine> _realModes(List<UserRatingSeries> series, DateTime now) {
   final byMode = <String, List<UserRatingSeries>>{};
 
   for (final s in series) {
@@ -292,7 +396,7 @@ class _RangeChips extends StatelessWidget {
       spacing: 5,
       runSpacing: 5,
       alignment: .end,
-      children: ratingRanges
+      children: _ranges
           .map(
             (r) => _Chip(
               label: r.label.replaceFirst('Last ', ''),
@@ -349,9 +453,9 @@ class _ModeTabs extends StatelessWidget {
     required this.onSelect,
   });
 
-  final List<RatingMode> modes;
+  final List<_ModeLine> modes;
   final String selected;
-  final int overallRating;
+  final int? overallRating;
   final ValueChanged<String> onSelect;
 
   @override
@@ -366,7 +470,7 @@ class _ModeTabs extends StatelessWidget {
           _ModeTab(
             name: allModeKey,
             label: modeNames[allModeKey] ?? allModeKey,
-            rating: '$overallRating',
+            rating: overallRating == null ? unknownStat : '$overallRating',
             sub: context.t.user.profile.rating.overview,
             color: Palette.yellow,
             isSelected: selected == allModeKey,
@@ -475,7 +579,7 @@ class _ModeTab extends StatelessWidget {
 class _Legend extends StatelessWidget {
   const _Legend({required this.modes});
 
-  final List<RatingMode> modes;
+  final List<_ModeLine> modes;
 
   @override
   Widget build(BuildContext context) {

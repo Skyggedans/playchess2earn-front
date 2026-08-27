@@ -10,7 +10,8 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_demo_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
+import 'profile_fixtures.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/games_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/recent_games_card.dart';
 
@@ -21,7 +22,7 @@ ProfileGame _loss() => ProfileGame(
   id: 'g-1',
   variant: GameVariant.classic,
   speed: GameSpeedClass.blitz,
-  timeBase: 300,
+  timeBase: 300000,
   timeIncrement: 0,
   opponentNickname: 'qwerty56',
   opponentRating: 1300,
@@ -83,7 +84,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        const GamesTab(user: profileMe, userId: _userId),
+        GamesTab(user: profileUserFixture(), userId: _userId),
         games: const [],
       );
 
@@ -96,7 +97,7 @@ void main() {
     testWidgets('an empty history draws no filter chrome', (tester) async {
       await _pump(
         tester,
-        const GamesTab(user: profileMe, userId: _userId),
+        GamesTab(user: profileUserFixture(), userId: _userId),
         games: const [],
       );
 
@@ -107,7 +108,7 @@ void main() {
     testWidgets('an empty history offers a way to start one', (tester) async {
       await _pump(
         tester,
-        const GamesTab(user: profileMe, userId: _userId),
+        GamesTab(user: profileUserFixture(), userId: _userId),
         games: const [],
       );
 
@@ -119,7 +120,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        GamesTab(user: profileMe, userId: _userId),
+        GamesTab(user: profileUserFixture(), userId: _userId),
         games: [_loss()],
       );
 
@@ -149,7 +150,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        const GamesTab(user: profileMe, userId: _userId),
+        GamesTab(user: profileUserFixture(), userId: _userId),
         games: const [],
         isBroken: true,
       );
@@ -165,7 +166,11 @@ void main() {
     ) async {
       await _pump(
         tester,
-        RecentGamesCard(user: profileMe, userId: _userId, onSeeAll: () {}),
+        RecentGamesCard(
+          user: profileUserFixture(),
+          userId: _userId,
+          onSeeAll: () {},
+        ),
         games: const [],
       );
 
@@ -181,7 +186,11 @@ void main() {
     ) async {
       await _pump(
         tester,
-        RecentGamesCard(user: profileMe, userId: _userId, onSeeAll: () {}),
+        RecentGamesCard(
+          user: profileUserFixture(),
+          userId: _userId,
+          onSeeAll: () {},
+        ),
         games: const [],
         isBroken: true,
       );
@@ -196,7 +205,11 @@ void main() {
     ) async {
       await _pump(
         tester,
-        RecentGamesCard(user: profileMe, userId: _userId, onSeeAll: () {}),
+        RecentGamesCard(
+          user: profileUserFixture(),
+          userId: _userId,
+          onSeeAll: () {},
+        ),
         games: [_loss()],
       );
 
