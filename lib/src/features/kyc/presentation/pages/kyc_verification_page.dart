@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/kyc/application/kyc_provider.dart';
 import 'package:playchess2earn/src/features/kyc/domain/entities/kyc.dart';
 import 'package:playchess2earn/src/features/kyc/presentation/widgets/kyc_document_tile.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 /// How often a page with an open review asks again. A person is deciding, and
 /// nothing pushes that.
 const _pollInterval = Duration(seconds: 20);
+
+/// Narrower than Settings: this is a form with two tiles, not a dashboard.
+const double _pageMaxWidth = 720;
 
 /// Identity verification: one screen, four states.
 ///
@@ -33,21 +37,35 @@ class KycVerificationPage extends HookConsumerWidget {
       ref.invalidate(kycStandingProvider);
     }, _pollInterval);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: standingAsync.when(
-              data: (data) => _Body(standing: data),
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 64),
-                child: Center(child: CircularProgressIndicator()),
+    // No Scaffold and no AppBar: this is a page inside the shell, which draws
+    // the header already. One that brought its own would hang a second title
+    // under the first, which is what every other page here avoids.
+    return ColoredBox(
+      color: Palette.navy1,
+      child: SingleChildScrollView(
+        child: PageContent(
+          top: 0,
+          maxWidth: _pageMaxWidth,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 34, bottom: 22),
+                child: Text(
+                  t.title,
+                  style: AppText.display.copyWith(fontSize: 34),
+                ),
               ),
-              error: (_, _) => Text(t.loadFailed, style: AppText.bodyDim),
-            ),
+              standingAsync.when(
+                data: (data) => _Body(standing: data),
+                loading: () => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 64),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (_, _) => Text(t.loadFailed, style: AppText.bodyDim),
+              ),
+              const SizedBox(height: 48),
+            ],
           ),
         ),
       ),
