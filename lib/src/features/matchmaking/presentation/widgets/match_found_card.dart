@@ -6,7 +6,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/entities/matchmaking.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/matchmaking_terms.dart';
-import 'package:playchess2earn/src/features/shared/presentation/widgets/user_avatar.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 /// "Opponent found" — who you drew, what it costs, and how long you have to say

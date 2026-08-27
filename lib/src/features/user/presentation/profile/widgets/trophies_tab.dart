@@ -6,13 +6,13 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/user/application/trophies_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/trophy.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/trophy_catalog.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/trophy_state.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/medal.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 
 /// Below this the hero's three columns stack.
 const double _heroStackBreakpoint = Breakpoints.tablet;

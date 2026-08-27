@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
-/// The titled surface card used throughout the Profile page (`.pf-card`): a
-/// navy surface with a hairline border, an optional header row (title + action)
+/// The titled surface card the app draws its panels on (`.pf-card`): a navy
+/// surface with a hairline border, an optional header row (title + action)
 /// separated by a divider, then the body.
+///
+/// It started on the Profile page — hence the name, which follows the mockup's
+/// CSS class — but wallet, settings and the profile all draw on it now, so it
+/// lives in core rather than behind one feature's integration barrel.
 class PfCard extends StatelessWidget {
   const PfCard({
     super.key,

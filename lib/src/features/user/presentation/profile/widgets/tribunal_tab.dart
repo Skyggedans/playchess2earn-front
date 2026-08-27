@@ -5,6 +5,8 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
@@ -13,8 +15,6 @@ import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_re
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/calibration_sheet.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/dossier_panel.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 
 /// The Tribunal tab: how community moderation works, open cases with the blind
 /// moderator vote box, the public verdict archive, and the become-a-moderator

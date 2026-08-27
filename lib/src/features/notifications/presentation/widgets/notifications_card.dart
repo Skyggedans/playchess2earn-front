@@ -5,7 +5,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications_header.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications_list.dart';
-import 'package:playchess2earn/src/features/shared/presentation/widgets/dropdown_card.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// The header bell's dropdown (`.nf-menu`).
 ///

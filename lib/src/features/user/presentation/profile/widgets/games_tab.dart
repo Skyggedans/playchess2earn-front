@@ -7,14 +7,14 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/fair_play_refund_card.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 
 const int _pageSize = 8;
 

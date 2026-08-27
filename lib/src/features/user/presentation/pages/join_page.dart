@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/referral_claim_provider.dart';
 import 'package:playchess2earn/src/features/user/application/referral_provider.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_bits.dart';
 
 /// The `/join/{code}` landing: records the visit, then sends the visitor
 /// somewhere useful. Deliberately has no design of its own — it is a junction,

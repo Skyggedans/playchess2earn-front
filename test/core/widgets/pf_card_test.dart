@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf_card.dart';
+import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 
 Future<void> _pump(WidgetTester tester, Widget card) async {
   await tester.pumpWidget(

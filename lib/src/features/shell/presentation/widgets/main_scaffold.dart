@@ -11,13 +11,13 @@ import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
+import 'package:playchess2earn/src/features/notifications/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/balance_pill.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_icons.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_logo.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
-import 'package:playchess2earn/src/features/geo/integration/providers.dart';
-import 'package:playchess2earn/src/features/notifications/presentation/widgets/fair_play_refund_toast.dart';
 
 class MainScaffold extends ConsumerWidget {
   const MainScaffold({super.key, required this.child});

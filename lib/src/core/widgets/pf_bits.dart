@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 
-/// Small chrome shared by the profile tabs (the mockup's `profile-bits.jsx`),
-/// sitting alongside [PfCard].
+/// Small chrome shared by the card-based tabs — profile, wallet, settings —
+/// (the mockup's `profile-bits.jsx`), sitting alongside [PfCard].
 
 /// A centred muted line — the empty / error placeholder inside a card body.
 ///
