@@ -9,9 +9,15 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_buckets.dart';
 
 final _trcAddress = RegExp(r'^T[1-9A-HJ-NP-Za-km-z]{25,40}$');
 final _evmAddress = RegExp(r'^0x[0-9a-fA-F]{40}$');
+
+/// Which half of the form is showing. Two steps in one widget rather than two
+/// routes: going back has to return the amount and the address exactly as they
+/// were typed, and a second route would have to carry them there and back.
+enum _WithdrawStep { form, confirm }
 
 /// The withdrawal form, drawn by `/wallet/withdraw`.
 ///
@@ -32,10 +38,16 @@ class WalletWithdrawDialog extends ConsumerWidget {
 
     final networksAsync = ref.watch(walletNetworksProvider);
 
-    final available =
-        ref.watch(walletBalanceProvider).asData?.value.availableUsd ??
-        availableUsd ??
-        0;
+    // The whole balance, not just the spendable slice: the form has to say
+    // where the rest of the money is, or "available" reads as "all you have"
+    // and an escrowed stake looks like it went missing.
+    final balance =
+        ref.watch(walletBalanceProvider).asData?.value ??
+        WalletBalance(
+          availableUsd: availableUsd ?? 0,
+          pendingUsd: 0,
+          currency: 'USD',
+        );
 
     return Dialog(
       backgroundColor: Palette.navy2,
@@ -65,9 +77,13 @@ class WalletWithdrawDialog extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                t.withdraw.available(amount: walletAmount(available)),
+                t.withdraw.balanceNote,
                 style: AppText.bodyDim.copyWith(fontSize: 13),
               ),
+              const SizedBox(height: 14),
+              WalletAvailableHero(amountUsd: balance.availableUsd),
+              const SizedBox(height: 8),
+              WalletBucketGrid(balance: balance),
               const SizedBox(height: 18),
               // Only the chains the backend advertises can be withdrawn to; with
               // none of them enabled the form would submit a request the server
@@ -77,7 +93,7 @@ class WalletWithdrawDialog extends ConsumerWidget {
                     ? PfMuted(t.withdraw.noNetworks)
                     : _WithdrawForm(
                         networks: networks,
-                        availableUsd: available,
+                        availableUsd: balance.availableUsd,
                       ),
                 loading: () => const Padding(
                   padding: EdgeInsets.symmetric(vertical: 32),
@@ -115,7 +131,10 @@ class _WithdrawForm extends HookConsumerWidget {
     final addressController = useTextEditingController();
     final amountController = useTextEditingController();
     final isSubmitting = useState(false);
+    final isChecking = useState(false);
     final error = useState<String?>(null);
+    final step = useState(_WithdrawStep.form);
+    final confirmed = useState<WalletWithdrawalQuote?>(null);
 
     useListenable(amountController);
 
@@ -139,15 +158,18 @@ class _WithdrawForm extends HookConsumerWidget {
     final isOverBalance = amount > availableUsd;
     final isOverDailyLimit = !isOverBalance && amount > dailyRemaining;
 
-    final canSubmit =
+    final canProceed =
         amount > 0 &&
         !isBelowMinimum &&
         !isOverBalance &&
         !isOverDailyLimit &&
         (quote?.areWithdrawalsEnabled ?? true) &&
-        !isSubmitting.value;
+        !isChecking.value;
 
-    Future<void> submit() async {
+    // The server's verdict on this exact amount, fetched on the way to the
+    // summary. It is what the summary quotes, so the numbers on the last
+    // screen before the money moves are the server's, not this form's.
+    Future<void> proceed() async {
       final address = addressController.text.trim();
       final pattern = network.value == .trx ? _trcAddress : _evmAddress;
 
@@ -164,6 +186,33 @@ class _WithdrawForm extends HookConsumerWidget {
 
         return;
       }
+
+      error.value = null;
+      isChecking.value = true;
+
+      try {
+        final checked = await ref
+            .read(walletActionsProvider.notifier)
+            .checkWithdrawal(network: network.value, amount: amount);
+
+        isChecking.value = false;
+
+        if (!checked.isValid) {
+          error.value = checked.rejectionReason ?? t.withdraw.unavailable;
+
+          return;
+        }
+
+        confirmed.value = checked;
+        step.value = .confirm;
+      } catch (e) {
+        isChecking.value = false;
+        error.value = t.withdraw.failed(error: _message(e));
+      }
+    }
+
+    Future<void> submit() async {
+      final address = addressController.text.trim();
 
       error.value = null;
       isSubmitting.value = true;
@@ -188,6 +237,26 @@ class _WithdrawForm extends HookConsumerWidget {
         isSubmitting.value = false;
         error.value = t.withdraw.failed(error: _message(e));
       }
+    }
+
+    final quoted = confirmed.value;
+
+    if (step.value == .confirm && quoted != null) {
+      return _ConfirmStep(
+        network: networkLabel(network.value),
+        token: token.value == .usdt ? t.token.usdt : t.token.usdc,
+        address: addressController.text.trim(),
+        amount: amount,
+        fee: quoted.feeUsd,
+        receive: quoted.netAmountUsd ?? receive,
+        error: error.value,
+        isSubmitting: isSubmitting.value,
+        onBack: () {
+          error.value = null;
+          step.value = .form;
+        },
+        onConfirm: submit,
+      );
     }
 
     return Column(
@@ -289,8 +358,8 @@ class _WithdrawForm extends HookConsumerWidget {
             Expanded(
               child: GoldButton(
                 expand: true,
-                onPressed: canSubmit ? submit : null,
-                child: isSubmitting.value
+                onPressed: canProceed ? proceed : null,
+                child: isChecking.value
                     ? const SizedBox(
                         width: 18,
                         height: 18,
@@ -299,13 +368,7 @@ class _WithdrawForm extends HookConsumerWidget {
                           color: Palette.onPrimary,
                         ),
                       )
-                    : Text(
-                        receive > 0
-                            ? t.withdraw.submitAmount(
-                                amount: walletAmount(receive),
-                              )
-                            : t.withdraw.submit,
-                      ),
+                    : Text(t.withdraw.continueToSummary),
               ),
             ),
           ],
@@ -318,6 +381,168 @@ class _WithdrawForm extends HookConsumerWidget {
     final text = error.toString();
 
     return text.length > 120 ? '${text.substring(0, 120)}…' : text;
+  }
+}
+
+/// The last screen before the money moves: exactly what will be sent, and
+/// nothing that can still be edited.
+///
+/// The numbers are the server's — a quote asked for this exact amount — rather
+/// than the form's arithmetic, so what is confirmed is what was checked. The
+/// balance is still not among them: the quote deliberately does not check
+/// funds, so a submit can still be refused for money, and this screen shows
+/// that refusal rather than pretending to have ruled it out.
+class _ConfirmStep extends StatelessWidget {
+  const _ConfirmStep({
+    required this.network,
+    required this.token,
+    required this.address,
+    required this.amount,
+    required this.fee,
+    required this.receive,
+    required this.error,
+    required this.isSubmitting,
+    required this.onBack,
+    required this.onConfirm,
+  });
+
+  final String network;
+  final String token;
+  final String address;
+  final double amount;
+  final double fee;
+  final double receive;
+  final String? error;
+  final bool isSubmitting;
+  final VoidCallback onBack;
+  final VoidCallback onConfirm;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.wallet.withdraw;
+
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        Text(t.confirmTitle, style: AppText.h2),
+        const SizedBox(height: 4),
+        Text(t.confirmNote, style: AppText.bodyDim.copyWith(fontSize: 13)),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          decoration: BoxDecoration(
+            color: Palette.navy1,
+            borderRadius: AppRadii.brMd,
+            border: Border.all(color: Palette.line),
+          ),
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              _SummaryRow(label: t.amountRow, value: walletAmount(amount)),
+              _SummaryRow(label: t.fee, value: '− ${walletAmount(fee)}'),
+              _SummaryRow(label: t.network, value: network),
+              _SummaryRow(label: t.token, value: token),
+              _SummaryRow(
+                label: t.destination,
+                value: walletShortHash(address),
+                isMonospace: true,
+              ),
+              _SummaryRow(
+                label: t.receive,
+                value: walletAmount(receive),
+                isTotal: true,
+              ),
+            ],
+          ),
+        ),
+        if (error != null) ...[
+          const SizedBox(height: 12),
+          Text(error!, style: AppText.caption.copyWith(color: Palette.red)),
+        ],
+        const SizedBox(height: 16),
+        Text(t.confirmWait, textAlign: .center, style: AppText.captionFaint),
+        const SizedBox(height: 14),
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: GhostButton(
+                expand: true,
+                onPressed: isSubmitting ? null : onBack,
+                child: Text(t.back),
+              ),
+            ),
+            Expanded(
+              child: GoldButton(
+                expand: true,
+                onPressed: isSubmitting ? null : onConfirm,
+                child: isSubmitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: Palette.onPrimary,
+                        ),
+                      )
+                    : Text(t.submitAmount(amount: walletAmount(receive))),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One line of the summary. The last one carries the number the user is really
+/// agreeing to, so it is the only one drawn in the display face.
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.isMonospace = false,
+    this.isTotal = false,
+  });
+
+  final String label;
+  final String value;
+  final bool isMonospace;
+  final bool isTotal;
+
+  @override
+  Widget build(BuildContext context) {
+    final valueStyle = isTotal
+        ? AppText.display.copyWith(fontSize: 19, color: Palette.yellow)
+        : AppText.bodyStrong.copyWith(
+            fontSize: 13,
+            // The same face the deposit address is drawn in: a payout
+            // destination is checked character by character.
+            fontFamily: isMonospace ? 'monospace' : null,
+          );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        border: isTotal
+            ? null
+            : const Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: .baseline,
+        textBaseline: .alphabetic,
+        spacing: 14,
+        children: [
+          Expanded(
+            child: Text(label, style: AppText.bodyDim.copyWith(fontSize: 13)),
+          ),
+          Flexible(
+            child: Text(value, textAlign: .end, style: valueStyle),
+          ),
+        ],
+      ),
+    );
   }
 }
 

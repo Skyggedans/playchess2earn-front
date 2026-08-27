@@ -193,6 +193,20 @@ class WalletActions extends _$WalletActions {
     return withdrawal;
   }
 
+  /// What the server says about this exact amount, asked once before the
+  /// request is filed.
+  ///
+  /// Not [walletWithdrawalQuoteProvider]: that family is keyed by the amount,
+  /// so watching it from a form would fetch a quote per keystroke. This is the
+  /// one-shot the confirmation step asks for, and its answer is the last thing
+  /// checked before money moves.
+  Future<WalletWithdrawalQuote> checkWithdrawal({
+    required WalletNetwork network,
+    required double amount,
+  }) => ref
+      .read(getWalletWithdrawalQuoteUseCaseProvider)
+      .call(network: network, amount: amount);
+
   Future<WalletAutoWithdrawal> saveAutoWithdrawal({
     required bool isEnabled,
     required double thresholdUsd,

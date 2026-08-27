@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pf
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_buckets.dart';
 
 /// The width the design gives the popover.
 const _popoverWidth = 336.0;
@@ -74,9 +75,9 @@ class BalancePopover extends ConsumerWidget {
                 mainAxisSize: .min,
                 crossAxisAlignment: .stretch,
                 children: [
-                  _AvailableHero(amountUsd: balance.availableUsd),
+                  WalletAvailableHero(amountUsd: balance.availableUsd),
                   const SizedBox(height: 8),
-                  _BucketGrid(balance: balance),
+                  WalletBucketGrid(balance: balance),
                   const SizedBox(height: 10),
                   Row(
                     spacing: 8,
@@ -121,146 +122,6 @@ class BalancePopover extends ConsumerWidget {
                   _HistoryLink(onDismiss: onDismiss),
                 ],
               ),
-      ),
-    );
-  }
-}
-
-/// The number that answers "can I play right now" — the only one on gold.
-class _AvailableHero extends StatelessWidget {
-  const _AvailableHero({required this.amountUsd});
-
-  final double amountUsd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        gradient: primaryGradient,
-        borderRadius: AppRadii.brMd,
-      ),
-      child: Row(
-        crossAxisAlignment: .baseline,
-        textBaseline: .alphabetic,
-        children: [
-          Expanded(
-            child: Text(
-              context.t.wallet.popover.available.toUpperCase(),
-              style: AppText.caption.copyWith(
-                color: Palette.onPrimary,
-                fontWeight: .w800,
-                letterSpacing: 1,
-              ),
-            ),
-          ),
-          Text(
-            walletAmount(amountUsd),
-            style: AppText.display.copyWith(
-              color: Palette.onPrimary,
-              fontSize: 26,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The two halves of held money, named. "Pending" on its own says the money is
-/// gone without saying where.
-class _BucketGrid extends StatelessWidget {
-  const _BucketGrid({required this.balance});
-
-  final WalletBalance balance;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.wallet.popover;
-
-    final stakes = balance.escrowStakeCount;
-    final requests = balance.pendingWithdrawalCount;
-
-    // IntrinsicHeight so the two cells match even when only one carries a
-    // note — a grid with one short tile reads as a rendering slip.
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: .stretch,
-        spacing: 8,
-        children: [
-          Expanded(
-            child: _Bucket(
-              label: t.inEscrow,
-              amountUsd: balance.escrowUsd,
-              note: switch (stakes) {
-                0 => null,
-                1 => t.stakedInOne,
-                _ => t.stakedIn(count: stakes),
-              },
-            ),
-          ),
-          Expanded(
-            child: _Bucket(
-              label: t.pendingWithdrawal,
-              amountUsd: balance.pendingWithdrawalUsd,
-              note: switch (requests) {
-                0 => null,
-                1 => t.oneProcessing,
-                _ => t.processing(count: requests),
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Bucket extends StatelessWidget {
-  const _Bucket({required this.label, required this.amountUsd, this.note});
-
-  final String label;
-  final double amountUsd;
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Palette.navy1,
-        borderRadius: AppRadii.brSm,
-        border: Border.all(color: Palette.line),
-      ),
-      child: Column(
-        crossAxisAlignment: .start,
-        children: [
-          // Two lines' worth of room whether the label needs them or not:
-          // "PENDING WITHDRAWAL" wraps and "IN ESCROW" does not, and amounts
-          // sitting at different heights read as a broken grid.
-          SizedBox(
-            height: 26,
-            child: Text(
-              label.toUpperCase(),
-              maxLines: 2,
-              style: AppText.captionFaint.copyWith(
-                fontSize: 10,
-                height: 1.25,
-                fontWeight: .w800,
-                letterSpacing: 0.6,
-              ),
-            ),
-          ),
-          const SizedBox(height: 1),
-          Text(
-            walletAmount(amountUsd),
-            style: AppText.display.copyWith(fontSize: 17),
-          ),
-          if (note != null) ...[
-            const SizedBox(height: 2),
-            Text(note!, style: AppText.captionFaint.copyWith(fontSize: 10.5)),
-          ],
-        ],
       ),
     );
   }

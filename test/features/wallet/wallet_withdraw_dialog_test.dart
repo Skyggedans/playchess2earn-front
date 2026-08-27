@@ -6,6 +6,8 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/domain/repositories/wallet_repository.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawal_quote_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_dialog.dart';
 
 const _networks = [
@@ -22,8 +24,12 @@ const _networks = [
 
 const _balance = WalletBalance(
   availableUsd: 482.5,
-  pendingUsd: 0,
+  pendingUsd: 105,
   currency: 'USD',
+  escrowUsd: 45,
+  escrowStakeCount: 3,
+  pendingWithdrawalUsd: 60,
+  pendingWithdrawalCount: 1,
 );
 
 const _quote = WalletWithdrawalQuote(
@@ -42,8 +48,10 @@ const _quote = WalletWithdrawalQuote(
 Future<void> _pump(
   WidgetTester tester, {
   WalletWithdrawalQuote quote = _quote,
+  _QuotingRepository? repository,
+  Size surface = const Size(1000, 1400),
 }) async {
-  await tester.binding.setSurfaceSize(const Size(1000, 1400));
+  await tester.binding.setSurfaceSize(surface);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   await tester.pumpWidget(
@@ -54,6 +62,11 @@ Future<void> _pump(
         walletWithdrawalQuoteProvider(
           WalletNetwork.eth,
         ).overrideWith((ref) async => quote),
+        getWalletWithdrawalQuoteUseCaseProvider.overrideWithValue(
+          GetWalletWithdrawalQuoteUseCase(
+            repository: repository ?? _QuotingRepository(answer: quote),
+          ),
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -69,12 +82,97 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+/// Answers the one-shot quote the confirmation step asks for, and records what
+/// it was asked — the amount reaching the server is the thing under test.
+class _QuotingRepository implements WalletRepository {
+  _QuotingRepository({this.answer = _quote});
+
+  final WalletWithdrawalQuote answer;
+  final List<double?> amountsAsked = [];
+
+  @override
+  Future<WalletWithdrawalQuote> getWithdrawalQuote({
+    required WalletNetwork network,
+    double? amount,
+  }) async {
+    amountsAsked.add(amount);
+
+    return answer;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+/// A well-formed ERC-20 destination — the form refuses to advance without one.
+const _address = '0x71C7656EC7ab88b098defB751B7401B5f6d8976F';
+
+Future<void> _enterAddress(
+  WidgetTester tester, [
+  String address = _address,
+]) async {
+  await tester.enterText(find.byType(TextField).first, address);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _continueToSummary(WidgetTester tester) async {
+  await _enterAddress(tester);
+  // On a phone the form is taller than the viewport, so the action has to be
+  // scrolled to before it can be tapped.
+  await tester.ensureVisible(find.text('Continue'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Continue'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _enterAmount(WidgetTester tester, String amount) async {
   await tester.enterText(find.byType(TextField).last, amount);
   await tester.pumpAndSettle();
 }
 
 void main() {
+  testWidgets('the form says where the money that is not available went', (
+    tester,
+  ) async {
+    // "Available" on its own reads as "all you have", and a stake sitting in
+    // escrow looks like money that went missing.
+    await _pump(tester);
+
+    expect(find.text('AVAILABLE'), findsOneWidget);
+    expect(find.text(r'$482.50'), findsOneWidget);
+    expect(find.text('IN ESCROW'), findsOneWidget);
+    expect(find.text(r'$45.00'), findsOneWidget);
+    expect(find.text('PENDING WITHDRAWAL'), findsOneWidget);
+    expect(find.text(r'$60.00'), findsOneWidget);
+  });
+
+  testWidgets('the held buckets say what is holding them', (tester) async {
+    await _pump(tester);
+
+    expect(find.text('staked in 3 active games'), findsOneWidget);
+    expect(find.text('1 request processing'), findsOneWidget);
+  });
+
+  testWidgets('the buckets survive a phone', (tester) async {
+    // A dialog on a 390px screen draws far narrower than its 440px ceiling,
+    // and "PENDING WITHDRAWAL" is the label that finds the edge first.
+    await _pump(tester, surface: const Size(390, 844));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('IN ESCROW'), findsOneWidget);
+    expect(find.text('PENDING WITHDRAWAL'), findsOneWidget);
+  });
+
+  testWidgets('the summary survives a phone', (tester) async {
+    await _pump(tester, surface: const Size(390, 844));
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Confirm withdrawal'), findsOneWidget);
+    expect(find.text('0x71C7…976F'), findsOneWidget);
+  });
+
   testWidgets('the network fee is subtracted from what will be received', (
     tester,
   ) async {
@@ -93,6 +191,7 @@ void main() {
   ) async {
     await _pump(tester);
     await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
 
     expect(find.text(r'Withdraw $49.00'), findsOneWidget);
   });
@@ -119,6 +218,81 @@ void main() {
     expect(find.text(r'$250.00'), findsWidgets);
   });
 
+  testWidgets('the summary states exactly what will be sent', (tester) async {
+    await _pump(tester);
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    expect(find.text('Confirm withdrawal'), findsOneWidget);
+    expect(find.text(r'$50.00'), findsOneWidget);
+    expect(find.text(r'− $1.00'), findsOneWidget);
+    expect(find.text('Ethereum · ERC-20'), findsOneWidget);
+    expect(find.text('USDT'), findsOneWidget);
+    expect(find.text('0x71C7…976F'), findsOneWidget);
+    expect(find.text(r'$49.00'), findsOneWidget);
+  });
+
+  testWidgets('the summary is asked about the amount that was typed', (
+    tester,
+  ) async {
+    // The step is a real server check, not a re-print of the form's own sums:
+    // a quote fetched without the amount could not refuse this one.
+    final repository = _QuotingRepository();
+
+    await _pump(tester, repository: repository);
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    expect(repository.amountsAsked, [50.0]);
+  });
+
+  testWidgets('going back returns the form as it was typed', (tester) async {
+    await _pump(tester);
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Destination address'), findsOneWidget);
+    expect(find.text(_address), findsOneWidget);
+    expect(find.text('50'), findsOneWidget);
+  });
+
+  testWidgets('an address for the wrong chain never reaches the summary', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _enterAmount(tester, '50');
+    // A Tron address, on an Ethereum withdrawal.
+    await _enterAddress(tester, 'TQrY8mFhWzXkD4vNpL2cJ7aB9eU6tG3sHx');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Confirm withdrawal'), findsNothing);
+    expect(
+      find.text("This doesn't look like a valid Ethereum · ERC-20 address."),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a refusal from the server stops the summary', (tester) async {
+    // The quote reports a refusal rather than throwing it, so an invalid one
+    // has to be read, not caught.
+    await _pump(
+      tester,
+      quote: _quote.copyWith(
+        isValid: false,
+        rejectionReason: 'Daily withdrawal limit exceeded',
+      ),
+    );
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    expect(find.text('Confirm withdrawal'), findsNothing);
+    expect(find.text('Daily withdrawal limit exceeded'), findsOneWidget);
+  });
+
   testWidgets('an amount below the minimum cannot be submitted', (
     tester,
   ) async {
@@ -128,10 +302,7 @@ void main() {
     // A disabled action renders dimmed; the minimum is called out in red.
     final dimmed = tester.widget<Opacity>(
       find
-          .ancestor(
-            of: find.text(r'Withdraw $2.00'),
-            matching: find.byType(Opacity),
-          )
+          .ancestor(of: find.text('Continue'), matching: find.byType(Opacity))
           .first,
     );
 

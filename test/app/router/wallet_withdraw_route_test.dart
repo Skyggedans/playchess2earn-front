@@ -146,7 +146,8 @@ void main() {
     // balance itself would open on zero.
     await _pump(tester, location: '/wallet/withdraw');
 
-    expect(find.text(r'Available $482.50'), findsOneWidget);
+    expect(find.text('AVAILABLE'), findsOneWidget);
+    expect(find.text(r'$482.50'), findsOneWidget);
   });
 
   testWidgets('/wallet/withdraw/:id opens that request, over the page', (
