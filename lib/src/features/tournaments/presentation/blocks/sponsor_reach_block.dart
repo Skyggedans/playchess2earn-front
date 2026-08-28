@@ -44,18 +44,55 @@ class SponsorReachBlock extends ConsumerWidget {
           const SizedBox(height: 16),
           _Grid(reach: reach),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(child: Text(t.note, style: AppText.captionFaint)),
-              const SizedBox(width: 12),
-              GhostButton(
-                onPressed: () => const SponsorsRoute().go(context),
-                child: Text(t.action),
-              ),
-            ],
-          ),
+          const _Footer(),
         ],
       ),
+    );
+  }
+}
+
+/// The width below which the note goes above the button instead of beside it.
+/// Not the phone breakpoint: the page's gutter comes from the window, so beside
+/// the chat rail a desktop hands this panel about 670px and both halves fit.
+const double _stackFooterWidth = 520;
+
+/// The note and the way in.
+///
+/// Side by side there is room for both; on a phone the sentence was pressed
+/// into a column about five characters wide, so it goes above the button
+/// instead.
+class _Footer extends StatelessWidget {
+  const _Footer();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.reach;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final note = Text(t.note, style: AppText.captionFaint);
+
+        final action = GhostButton(
+          onPressed: () => const SponsorsRoute().go(context),
+          child: Text(t.action),
+        );
+
+        if (constraints.maxWidth <= _stackFooterWidth) {
+          return Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            children: [note, const SizedBox(height: 12), action],
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(child: note),
+            const SizedBox(width: 12),
+            action,
+          ],
+        );
+      },
     );
   }
 }

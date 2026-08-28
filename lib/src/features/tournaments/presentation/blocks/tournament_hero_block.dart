@@ -128,6 +128,10 @@ class TournamentHeroBlock extends StatelessWidget {
   }
 }
 
+/// The width below which the sponsor strip stacks. A phone hands it about
+/// 314; the narrowest desktop column is more than twice that.
+const double _ribbonWrapWidth = 480;
+
 class _SponsorRibbon extends StatelessWidget {
   const _SponsorRibbon({required this.tournament});
 
@@ -140,32 +144,55 @@ class _SponsorRibbon extends StatelessWidget {
 
     final slug = tournament.sponsorSlug;
 
+    final credit = [
+      Pill(child: Text(context.t.tournaments.row.sponsored)),
+      Text(
+        t.sponsoredBy(brand: tournament.sponsorName!.toUpperCase()),
+        style: AppText.captionStrong.copyWith(color: accent),
+      ),
+      if (tournament.prize.sponsorBoost > 0)
+        Text(
+          t.sponsorAdds(amount: formatMoney(tournament.prize.sponsorBoost)),
+          style: AppText.caption,
+        ),
+    ];
+
+    final link = Text(
+      t.aboutSponsor,
+      style: AppText.captionStrong.copyWith(color: accent),
+    );
+
     final band = Container(
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+      width: double.infinity,
       color: accent.withValues(alpha: 0.16),
-      child: Row(
-        children: [
-          Pill(child: Text(context.t.tournaments.row.sponsored)),
-          const SizedBox(width: 12),
-          Text(
-            t.sponsoredBy(brand: tournament.sponsorName!.toUpperCase()),
-            style: AppText.captionStrong.copyWith(color: accent),
-          ),
-          if (tournament.prize.sponsorBoost > 0) ...[
-            const SizedBox(width: 12),
-            Text(
-              t.sponsorAdds(amount: formatMoney(tournament.prize.sponsorBoost)),
-              style: AppText.caption,
-            ),
-          ],
-          if (slug != null) ...[
-            const Spacer(),
-            Text(
-              t.aboutSponsor,
-              style: AppText.captionStrong.copyWith(color: accent),
-            ),
-          ],
-        ],
+      // Wide, the link sits at the far end of the strip. On a phone that Row
+      // ran the brand straight into it — "NORDWINGAbout the sponsor →" — so
+      // there it wraps onto its own line instead of overprinting the name it
+      // belongs to.
+      //
+      // Measured against what the strip needs, not against the phone
+      // breakpoint: the page's gutter comes from the window, so beside the
+      // chat rail a 1440px desktop hands this strip about 670px — under that
+      // breakpoint, with room to spare for both halves.
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            constraints.maxWidth <= _ribbonWrapWidth
+            ? Wrap(
+                spacing: 12,
+                runSpacing: 6,
+                crossAxisAlignment: .center,
+                children: [...credit, if (slug != null) link],
+              )
+            : Row(
+                children: [
+                  for (final part in credit) ...[
+                    part,
+                    if (part != credit.last) const SizedBox(width: 12),
+                  ],
+                  if (slug != null) ...[const Spacer(), link],
+                ],
+              ),
       ),
     );
 

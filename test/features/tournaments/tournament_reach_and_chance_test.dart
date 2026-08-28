@@ -74,16 +74,62 @@ void main() {
     testWidgets('a proven title rides beside the name in the standings', (
       tester,
     ) async {
+      // 716, not 1200: beside the chat rail the page hands this row less than
+      // the phone breakpoint even on a 1440px desktop, and the badge has to
+      // survive that.
       await _pump(
         tester,
-        StandingsRow(
-          standing: _standing(title: 'GM'),
-          avatar: const SizedBox.shrink(),
+        SizedBox(
+          width: 716,
+          child: StandingsRow(
+            standing: _standing(title: 'GM', place: 1),
+            avatar: const SizedBox.shrink(),
+          ),
         ),
       );
 
       expect(find.byType(TitleBadge), findsOneWidget);
       expect(find.text('GM'), findsOneWidget);
+      expect(find.text('Champion'), findsOneWidget);
+      expect(find.text('grasevandir'), findsOneWidget);
+    });
+
+    testWidgets('the name wins the phone, and the badge steps aside', (
+      tester,
+    ) async {
+      // At 390px the rank, avatar, badge, champion pill, heart and points left
+      // the name nothing at all — a row naming a title but not who holds it.
+      await _pump(
+        tester,
+        SizedBox(
+          width: 340,
+          child: StandingsRow(
+            standing: _standing(title: 'GM'),
+            avatar: const SizedBox.shrink(),
+          ),
+        ),
+      );
+
+      expect(find.text('grasevandir'), findsOneWidget);
+      expect(find.byType(TitleBadge), findsNothing);
+    });
+
+    testWidgets('the champion keeps their name too', (tester) async {
+      // The worst case of the same squeeze: title, champion pill, heart and
+      // points on the one row whose name matters most.
+      await _pump(
+        tester,
+        SizedBox(
+          width: 340,
+          child: StandingsRow(
+            standing: _standing(title: 'GM', place: 1),
+            avatar: const SizedBox.shrink(),
+          ),
+        ),
+      );
+
+      expect(find.text('grasevandir'), findsOneWidget);
+      expect(find.text('Champion'), findsNothing);
     });
 
     testWidgets('and nothing is drawn for a player without one', (
@@ -181,7 +227,7 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-TournamentStanding _standing({String? title}) => TournamentStanding(
+TournamentStanding _standing({String? title, int? place}) => TournamentStanding(
   rank: 3,
   userId: 7,
   nickname: 'grasevandir',
@@ -193,6 +239,7 @@ TournamentStanding _standing({String? title}) => TournamentStanding(
   lastScores: const [2, 0, 2],
   prize: 0,
   isMe: false,
+  place: place,
   title: title,
 );
 

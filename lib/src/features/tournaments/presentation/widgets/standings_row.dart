@@ -9,6 +9,11 @@ import 'package:playchess2earn/src/features/tournaments/presentation/tournament_
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/rank_medal.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
+/// Below this the name loses to its own decorations. Measured at a 390px
+/// phone, where the row is handed about 358 and the rank, avatar, title, pill,
+/// heart and points leave the nickname nothing at all.
+const double _badgeFloor = 420;
+
 /// One player in the standings.
 ///
 /// The per-game score chips are server truth replayed, not client arithmetic:
@@ -31,12 +36,24 @@ class StandingsRow extends StatelessWidget {
     // Measured here, not at the chips: a bare AdaptiveArea inside a Row is
     // handed unbounded width and would always read as wide.
     return LayoutBuilder(
-      builder: (context, constraints) =>
-          _row(context, isNarrow: constraints.maxWidth <= Breakpoints.phone),
+      builder: (context, constraints) => _row(
+        context,
+        isNarrow: constraints.maxWidth <= Breakpoints.phone,
+        // A second, much tighter threshold, and deliberately not the same one.
+        // The page's gutter is sized from the window, so beside the chat rail
+        // a 1440px desktop hands this row about 716px — under the phone
+        // breakpoint, though there is room here for everything. What actually
+        // runs out is the name column, and only around a real phone's width.
+        hasRoomForBadges: constraints.maxWidth > _badgeFloor,
+      ),
     );
   }
 
-  Widget _row(BuildContext context, {required bool isNarrow}) {
+  Widget _row(
+    BuildContext context, {
+    required bool isNarrow,
+    required bool hasRoomForBadges,
+  }) {
     final t = context.t.tournaments.standings;
 
     // The mockup tightens the whole row on a phone rather than only dropping
@@ -77,7 +94,10 @@ class StandingsRow extends StatelessWidget {
                     overflow: .ellipsis,
                   ),
                 ),
-                if (_standing.title != null) ...[
+                // Dropped only where the name would otherwise lose: a row
+                // that shows a title but not who holds it is worse than one
+                // that shows neither.
+                if (hasRoomForBadges && _standing.title != null) ...[
                   const SizedBox(width: 6),
                   TitleBadge(_standing.title!),
                 ],
@@ -92,7 +112,11 @@ class StandingsRow extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (_standing.place == 1) ...[
+                // Same reason: at 390px this pill took the whole name
+                // column, so the one row whose name matters most was the one
+                // that did not show it. The gold medal beside it already says
+                // who won.
+                if (hasRoomForBadges && _standing.place == 1) ...[
                   const SizedBox(width: 8),
                   Pill(child: Text(t.champion)),
                 ],
