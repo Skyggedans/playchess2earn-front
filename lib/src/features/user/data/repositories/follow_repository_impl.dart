@@ -31,4 +31,11 @@ class FollowRepositoryImpl implements FollowRepository {
 
     return followCountsModelToEntity(model);
   }
+
+  @override
+  Future<List<FollowedUser>> following() async {
+    final models = await _api.following();
+
+    return followedUsersToEntities(models);
+  }
 }

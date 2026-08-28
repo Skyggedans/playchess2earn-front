@@ -78,7 +78,10 @@ class StandingsBlock extends HookConsumerWidget {
           ),
           if (_tournament.prize.places.isNotEmpty) ...[
             const SizedBox(height: 14),
-            _PrizeZoneStrip(prize: _tournament.prize),
+            _PrizeZoneStrip(
+              prize: _tournament.prize,
+              sponsorName: _tournament.sponsorName,
+            ),
           ],
           if (_tournament.prize.model == .paidEntry) ...[
             const SizedBox(height: 12),
@@ -229,9 +232,12 @@ class _Rows extends StatelessWidget {
 }
 
 class _PrizeZoneStrip extends StatelessWidget {
-  const _PrizeZoneStrip({required this.prize});
+  const _PrizeZoneStrip({required this.prize, required this.sponsorName});
 
   final TournamentPrizePool prize;
+
+  /// Who paid the boost, when somebody did — the chip names them.
+  final String? sponsorName;
 
   @override
   Widget build(BuildContext context) {
@@ -262,10 +268,40 @@ class _PrizeZoneStrip extends StatelessWidget {
                   style: AppText.captionFaint,
                 ),
                 const SizedBox(width: 5),
+                // What the place paid before the brand added to it, struck
+                // through — otherwise a sponsored event looks like it was
+                // always this rich, and the sponsorship does no work.
+                if (place.isBoosted) ...[
+                  Text(
+                    formatMoney(place.base),
+                    style: AppText.captionFaint.copyWith(
+                      decoration: .lineThrough,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                ],
                 Text(formatMoney(place.amount), style: AppText.captionStrong),
+                // Only once it is a fact, not a projection.
+                if (place.isPaid) ...[
+                  const SizedBox(width: 4),
+                  Icon(Icons.check_rounded, size: 13, color: Palette.green),
+                  Text(
+                    context.t.tournaments.standings.paid,
+                    style: AppText.captionStrong.copyWith(color: Palette.green),
+                  ),
+                ],
               ],
             ),
           ),
+          if (prize.sponsorBoost > 0 && sponsorName != null)
+            Pill(
+              child: Text(
+                t.standings.boostedBy(
+                  amount: formatMoney(prize.sponsorBoost),
+                  brand: sponsorName!.toUpperCase(),
+                ),
+              ),
+            ),
           Text(
             prize.isPaidOut
                 ? t.prizeModel.paidOut

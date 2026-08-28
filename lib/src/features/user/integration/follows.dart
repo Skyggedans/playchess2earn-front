@@ -4,6 +4,12 @@
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// The tournament page's "Following" card reads the viewer's follow list.
+export 'package:playchess2earn/src/features/user/application/follow_provider.dart'
+    show followingListProvider;
+export 'package:playchess2earn/src/features/user/domain/entities/follow.dart'
+    show FollowedUser;
+
 /// Invalidate the viewer's follow-status for every profile so the profile ⋯
 /// menu and leaderboard hearts refetch.
 void refreshFollowStatus(Ref ref) => ref.invalidate(followStatusProvider);

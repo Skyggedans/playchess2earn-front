@@ -167,5 +167,14 @@
     "subtitle": "{count} open seats",
     "join": "Join",
     "seats": "{taken}/{seats} seated"
+  },
+  "warmUp": {
+    "title": "Puzzle warm-up",
+    "prompt": "Find the move",
+    "solved": "Solved",
+    "wrong": "Not that one — try again",
+    "streak": "{count} in a row",
+    "next": "Next puzzle",
+    "skip": "Skip →"
   }
 }

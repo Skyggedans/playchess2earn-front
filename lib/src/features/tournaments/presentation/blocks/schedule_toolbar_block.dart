@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_schedule_controller.dart';
@@ -14,38 +15,64 @@ class ScheduleToolbarBlock extends ConsumerWidget {
     final state = ref.watch(tournamentScheduleControllerProvider);
     final controller = ref.read(tournamentScheduleControllerProvider.notifier);
 
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      crossAxisAlignment: .center,
-      children: [
-        _Segmented(
-          options: [
-            (TournamentScheduleView.day, t.view.day),
-            (TournamentScheduleView.week, t.view.week),
-            (TournamentScheduleView.month, t.view.month),
-          ],
-          selected: state.view,
-          onSelected: controller.setView,
-        ),
-        _DateStepper(
-          label: _windowLabel(context, state),
-          onPrevious: () => controller.step(-1),
-          onNext: () => controller.step(1),
-          onToday: controller.today,
-        ),
-        // A month is a calendar; there is no list form of it, so the layout
-        // switch is simply absent rather than present and inert.
-        if (state.view != .month)
-          _Segmented(
+    final view = _Segmented(
+      options: [
+        (TournamentScheduleView.day, t.view.day),
+        (TournamentScheduleView.week, t.view.week),
+        (TournamentScheduleView.month, t.view.month),
+      ],
+      selected: state.view,
+      onSelected: controller.setView,
+    );
+
+    final dates = _DateStepper(
+      label: _windowLabel(context, state),
+      onPrevious: () => controller.step(-1),
+      onNext: () => controller.step(1),
+      onToday: controller.today,
+    );
+
+    // A month is a calendar; there is no list form of it, so the layout switch
+    // is simply absent rather than present and inert.
+    final layout = state.view == .month
+        ? null
+        : _Segmented(
             options: [
               (TournamentScheduleLayout.list, t.layout.list),
               (TournamentScheduleLayout.timeline, t.layout.timeline),
             ],
             selected: state.layout,
             onSelected: controller.setLayout,
+          );
+
+    return AdaptiveArea(
+      at: Breakpoints.phone,
+      // The mockup gives the date navigation its own full-width row on a phone,
+      // with the arrows pushed to the edges — wrapped in among the segments it
+      // lands wherever there happens to be room.
+      narrow: (_) => Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Row(
+            children: [
+              view,
+              const Spacer(),
+              if (layout != null) layout,
+            ],
           ),
-      ],
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: .spaceBetween,
+            children: [Flexible(child: dates)],
+          ),
+        ],
+      ),
+      wide: (_) => Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        crossAxisAlignment: .center,
+        children: [view, dates, if (layout != null) layout],
+      ),
     );
   }
 

@@ -9,4 +9,7 @@ abstract interface class FollowRepository {
   Future<bool> status({required int userId});
 
   Future<FollowCounts> counts({required int userId});
+
+  /// Everyone the signed-in viewer follows.
+  Future<List<FollowedUser>> following();
 }

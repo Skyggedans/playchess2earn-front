@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
@@ -83,15 +86,38 @@ class TournamentHeroBlock extends StatelessWidget {
                 const SizedBox(height: 16),
                 _Chips(tournament: _tournament),
                 const SizedBox(height: 20),
-                Wrap(
-                  spacing: 36,
-                  runSpacing: 18,
-                  crossAxisAlignment: .center,
-                  children: [
-                    _PrizeStat(tournament: _tournament),
-                    _TimeStat(tournament: _tournament),
-                    _cta,
-                  ],
+                // On a phone the mockup stacks the hero and gives the CTA
+                // the full width. Inside a Wrap the button keeps its intrinsic
+                // width and simply falls to the next line, which reads as an
+                // afterthought rather than as the thing to do next.
+                AdaptiveArea(
+                  at: Breakpoints.phone,
+                  narrow: (_) => Column(
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      Wrap(
+                        spacing: 24,
+                        runSpacing: 12,
+                        crossAxisAlignment: .center,
+                        children: [
+                          _PrizeStat(tournament: _tournament),
+                          _TimeStat(tournament: _tournament),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(children: [Expanded(child: _cta)]),
+                    ],
+                  ),
+                  wide: (_) => Wrap(
+                    spacing: 36,
+                    runSpacing: 18,
+                    crossAxisAlignment: .center,
+                    children: [
+                      _PrizeStat(tournament: _tournament),
+                      _TimeStat(tournament: _tournament),
+                      _cta,
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -170,8 +196,6 @@ class _Chips extends StatelessWidget {
       t.hero.field(taken: tournament.playerCount, cap: tournament.maxPlayers),
       formatDuration(Duration(minutes: tournament.durationMins)),
       ?formatRatingWindow(context, tournament.ratingMin, tournament.ratingMax),
-      if (tournament.recordingMode == .full) t.detail.recRequired,
-      if (tournament.recordingMode == .optional) t.detail.recOptional,
       if (tournament.prize.entryFee > 0)
         '${t.hero.entry} ${formatMoney(tournament.prize.entryFee)}',
     ];
@@ -179,19 +203,127 @@ class _Chips extends StatelessWidget {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: labels
-          .map(
-            (label) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-              decoration: BoxDecoration(
-                color: Palette.navy3,
-                borderRadius: AppRadii.brSm,
-                border: Border.all(color: Palette.line),
+      children: [
+        ...labels.map((label) => _Chip(label: label)),
+        // Recording is the one chip that owes an explanation: it is the only
+        // condition that turns a camera on, and as a bare label it said what
+        // was happening without saying what it meant.
+        if (tournament.recordingMode != .off)
+          _RecordingChip(mode: tournament.recordingMode),
+      ],
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, this.trailing});
+
+  final String label;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: Palette.navy3,
+        borderRadius: AppRadii.brSm,
+        border: Border.all(color: Palette.line),
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          Text(label, style: AppText.caption),
+          if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+        ],
+      ),
+    );
+  }
+}
+
+/// The REC chip, and what it actually turns on.
+class _RecordingChip extends HookWidget {
+  const _RecordingChip({required this.mode});
+
+  final TournamentRecordingMode mode;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.detail;
+    final controller = useMemoized(OverlayPortalController.new);
+    final groupId = useMemoized(Object.new);
+
+    final label = mode == .full ? t.recRequired : t.recOptional;
+
+    return RawFlexDropDown(
+      controller: controller,
+      targetAnchor: Alignment.bottomLeft,
+      offset: const Offset(0, 6),
+      buttonBuilder: (context, onTap) => TapRegion(
+        groupId: groupId,
+        child: GestureDetector(
+          onTap: onTap,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: _Chip(
+              label: label,
+              trailing: const Icon(
+                Icons.info_outline_rounded,
+                size: 13,
+                color: Palette.inkFaint,
               ),
-              child: Text(label, style: AppText.caption),
             ),
-          )
-          .toList(),
+          ),
+        ),
+      ),
+      menuBuilder: (context, _) => TapRegion(
+        groupId: groupId,
+        onTapOutside: (_) => controller.hide(),
+        child: DropdownCard(
+          width: 320,
+          title: t.recPopoverTitle,
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            children: [
+              _RecLine(icon: Icons.videocam_rounded, label: t.recPopoverCamera),
+              _RecLine(
+                icon: Icons.desktop_windows_rounded,
+                label: t.recPopoverScreen,
+              ),
+              _RecLine(icon: Icons.mic_rounded, label: t.recPopoverMic),
+              const SizedBox(height: 10),
+              Text(
+                mode == .full ? t.recPopoverRequired : t.recPopoverOptional,
+                style: AppText.captionStrong,
+              ),
+              const SizedBox(height: 6),
+              Text(t.recPopoverKept, style: AppText.captionFaint),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecLine extends StatelessWidget {
+  const _RecLine({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: Palette.yellow),
+          const SizedBox(width: 8),
+          Text(label, style: AppText.caption),
+        ],
+      ),
     );
   }
 }

@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/create_game/integration/widgets.dart
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
@@ -16,6 +17,7 @@ import 'package:playchess2earn/src/features/tournaments/application/tournaments_
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/prize_podium.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_atoms.dart';
 
 export 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_atoms.dart';
@@ -217,6 +219,11 @@ class _TimeControlEditor extends StatelessWidget {
   }
 }
 
+/// Only until `GET /tournaments/config` answers. It matches the server's
+/// default, but it is a fallback for one frame, not a second source of truth —
+/// which is what the hard-coded constant here used to be.
+const _fallbackRakeBps = 1200;
+
 /// Step 2 — how the prize pool is funded.
 class WizardPrizesStep extends ConsumerWidget {
   const WizardPrizesStep({super.key});
@@ -357,10 +364,6 @@ class WizardPrizesStep extends ConsumerWidget {
     );
   }
 
-  /// Only until `GET /tournaments/config` answers. It matches the server's
-  /// default, but it is a fallback for one frame, not a second source of truth
-  /// — which is what the hard-coded constant here used to be.
-  static const int _fallbackRakeBps = 1200;
 }
 
 /// The mockup's `pool-bar`: how much of the entries survives the rake, and how
@@ -994,25 +997,36 @@ class _LateJoin extends StatelessWidget {
   }
 }
 
-class _RatingRange extends StatelessWidget {
+class _RatingRange extends ConsumerWidget {
   const _RatingRange({
     required this.min,
     required this.max,
     required this.onChanged,
   });
 
+  static const double _floor = 600;
+  static const double _ceiling = 2800;
+
+  /// The gradations the mockup prints under the track.
+  static const _ticks = [600, 1200, 1800, 2400, 2800];
+
   final int? min;
   final int? max;
   final void Function({int? min, int? max}) onChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.tournaments.wizard.rules;
-    final low = (min ?? 600).toDouble();
-    final high = (max ?? 2800).toDouble();
+    final low = (min ?? _floor).toDouble();
+    final high = (max ?? _ceiling).toDouble();
+
+    // Where the organizer's own rating falls in the window they are drawing.
+    // Setting a floor above yourself is a real mistake to make, and the mockup
+    // marks the spot so it is visible while you drag.
+    final mine = ref.watch(currentUserProvider).value?.rating;
 
     return Column(
-      crossAxisAlignment: .start,
+      crossAxisAlignment: .stretch,
       children: [
         Text(
           '${t.ratingAllowed} · ${low.round()}–${high.round()}',
@@ -1020,14 +1034,77 @@ class _RatingRange extends StatelessWidget {
         ),
         RangeSlider(
           values: RangeValues(low, high),
-          min: 600,
-          max: 2800,
+          min: _floor,
+          max: _ceiling,
           divisions: 88,
           labels: RangeLabels('${low.round()}', '${high.round()}'),
           onChanged: (values) =>
               onChanged(min: values.start.round(), max: values.end.round()),
         ),
+        _RatingScale(mine: mine, youLabel: t.ratingYou),
       ],
+    );
+  }
+}
+
+/// The tick labels under the slider, and the organizer's own place on it.
+class _RatingScale extends StatelessWidget {
+  const _RatingScale({required this._mine, required this._youLabel});
+
+  final int? _mine;
+  final String _youLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final mine = _mine;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The slider insets its track by half a thumb at each end; 12 is that
+        // half for the Material default, so the marker lands on the value.
+        const inset = 12.0;
+        final span = (constraints.maxWidth - inset * 2).clamp(1.0, 4000.0);
+
+        double xFor(int rating) =>
+            inset +
+            span *
+                ((rating - _RatingRange._floor) /
+                        (_RatingRange._ceiling - _RatingRange._floor))
+                    .clamp(0.0, 1.0);
+
+        return SizedBox(
+          height: mine == null ? 16 : 32,
+          child: Stack(
+            children: [
+              for (final tick in _RatingRange._ticks)
+                Positioned(
+                  left: xFor(tick) - 18,
+                  width: 36,
+                  top: 0,
+                  child: Text(
+                    '$tick',
+                    textAlign: .center,
+                    style: AppText.captionFaint.copyWith(fontSize: 10),
+                  ),
+                ),
+              if (mine != null)
+                Positioned(
+                  left: xFor(mine) - 24,
+                  width: 48,
+                  top: 16,
+                  child: Text(
+                    '▲ $_youLabel',
+                    textAlign: .center,
+                    style: AppText.captionStrong.copyWith(
+                      fontSize: 10,
+                      color: Palette.yellow,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -1046,10 +1123,19 @@ class WizardReviewStep extends ConsumerWidget {
       draft.timeIncrementMs ~/ 1000,
     );
 
+    final rakeBps =
+        ref.watch(tournamentConfigProvider).value?.rakeBps ?? _fallbackRakeBps;
+
     return WizardStepFrame(
       title: t.title,
       subtitle: t.subtitle,
       children: [
+        // The money, as a shape rather than a row — this is the last screen
+        // before it moves.
+        if (draft.prizeFund.any((amount) => amount > 0)) ...[
+          PrizePodium(prizes: draft.prizeFund),
+          const SizedBox(height: 20),
+        ],
         WizardReviewRow(
           label: t.tournament,
           value:
@@ -1103,7 +1189,7 @@ class WizardReviewStep extends ConsumerWidget {
           value: switch (draft.prizeModel) {
             .funded => '${t.guaranteed} · ${formatMoney(draft.deposit)}',
             .paidEntry =>
-              '${t.paidEntry} ${formatMoney(draft.projectedPool(1200))}',
+              '${t.paidEntry} ${formatMoney(draft.projectedPool(rakeBps))}',
             .free || .unknown => t.freeRated,
           },
           isEmphasised: true,

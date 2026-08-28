@@ -78,7 +78,14 @@
       "second": "2nd",
       "third": "3rd",
       "nth": "{place}th"
-    }
+    },
+    "recPopoverTitle": "Fair-play recording",
+    "recPopoverCamera": "Camera",
+    "recPopoverScreen": "Screen",
+    "recPopoverMic": "Microphone",
+    "recPopoverRequired": "Required before your first game",
+    "recPopoverOptional": "Your choice — recorded games get a fair-play badge",
+    "recPopoverKept": "Encrypted, kept 3 days, reviewed by a moderator only if reported or on a prize dispute."
   },
   "empty": {
     "title": "No tournaments in this window",
@@ -187,7 +194,8 @@
       "finalNothing": "out of prizes",
       "points": "{points} pts"
     },
-    "searchHint": "Find a player"
+    "searchHint": "Find a player",
+    "boostedBy": "+{amount} by {brand}"
   },
   "faq": {
     "title": "Arena tournament FAQ",
@@ -317,7 +325,8 @@
       "recNoteOptional": "Player's choice — recorded games get a fair-play badge.",
       "recNoteTail": "Encrypted, kept 3 days, reviewed by a moderator only if reported or on a prize dispute.",
       "recFullSub": "Camera, screen & mic",
-      "recHowItWorks": "How it works"
+      "recHowItWorks": "How it works",
+      "ratingYou": "you"
     },
     "review": {
       "title": "Review & create",
@@ -442,5 +451,17 @@
     "playingNow": "{count} playing now",
     "empty": "No boards are live right now",
     "all": "Open the watch hub"
+  },
+  "following": {
+    "title": "Following",
+    "empty": "Tap the heart beside any player to follow them — their board is easy to find once they are playing.",
+    "playing": "playing now · board {board}",
+    "idle": "not paired right now",
+    "over": "tournament over"
+  },
+  "sponsorSlot": {
+    "title": "Sponsor slot open",
+    "body": "This event runs without a title sponsor. From {from} your logo goes on this page and on the live boards, the prize pool visibly grows, and the missions carry your name.",
+    "action": "Sponsor this series →"
   }
 }

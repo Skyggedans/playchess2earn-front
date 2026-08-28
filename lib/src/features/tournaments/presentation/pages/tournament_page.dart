@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/features/puzzles/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
@@ -15,16 +16,19 @@ import 'package:playchess2earn/src/features/tournaments/domain/entities/tourname
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_faq_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_progress_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boards_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/following_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/organizer_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pairing_banner_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/sponsor_slot_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_chat_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_hero_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_sponsor_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_join_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eligibility_panel.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/section_nav.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_cta.dart';
 
 /// One tournament: what it is, who is in it, and how you get in.
@@ -69,12 +73,31 @@ class TournamentPage extends HookConsumerWidget {
     final width = MediaQuery.sizeOf(context).width;
     final isPhone = width <= Breakpoints.phone;
 
+    // The nav lives outside the scroll view and drives it, so both have to be
+    // held here rather than inside the frame.
+    final scroll = useScrollController();
+    final anchors = useMemoized(
+      () => (
+        standings: GlobalKey(debugLabel: 'standings'),
+        boards: GlobalKey(debugLabel: 'boards'),
+        entry: GlobalKey(debugLabel: 'entry'),
+      ),
+    );
+
     return ColoredBox(
       color: Palette.navy1,
       child: _PageFrame(
         width: width,
         tournamentId: tournamentId,
         isPhone: isPhone,
+        scroll: scroll,
+        nav: detail.value == null
+            ? null
+            : _SectionNav(
+                tournament: detail.value!,
+                scroll: scroll,
+                anchors: anchors,
+              ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             isPhone ? AppLayout.sidePaddingFor(width) : 0,
@@ -92,6 +115,8 @@ class TournamentPage extends HookConsumerWidget {
                 : _PageError(message: t.errors.loadTournament),
             data: (tournament) => _Body(
               tournament: tournament,
+              anchors: anchors,
+              scroll: scroll,
               viewerId: viewer?.id,
               viewerNickname: viewer?.nickname,
               isBusy: isBusy.value,
@@ -122,6 +147,52 @@ class TournamentPage extends HookConsumerWidget {
   }
 }
 
+/// The sections the nav can reach. A record rather than three parameters —
+/// they always travel together.
+typedef _Anchors = ({GlobalKey standings, GlobalKey boards, GlobalKey entry});
+
+/// The page's own section strip: what is on it, and how big each part is.
+class _SectionNav extends ConsumerWidget {
+  const _SectionNav({
+    required this.tournament,
+    required this.scroll,
+    required this.anchors,
+  });
+
+  final Tournament tournament;
+  final ScrollController scroll;
+  final _Anchors anchors;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.tournaments;
+    final isLive = tournament.status.isLive;
+    final boards = isLive
+        ? ref.watch(tournamentBoardsProvider(tournament.id)).value?.length
+        : null;
+
+    return SectionNav(
+      controller: scroll,
+      items: [
+        SectionNavItem(
+          label: tournament.status == .scheduled
+              ? t.standings.playersTitle
+              : t.standings.standingsTitle,
+          anchor: anchors.standings,
+          count: tournament.playerCount,
+        ),
+        if (isLive)
+          SectionNavItem(
+            label: t.boards.title,
+            anchor: anchors.boards,
+            count: boards,
+          ),
+        SectionNavItem(label: t.eligibility.title, anchor: anchors.entry),
+      ],
+    );
+  }
+}
+
 /// Places the arena chat relative to the page.
 ///
 /// Three tiers, matching `GamePage`'s vocabulary rather than inventing a
@@ -135,6 +206,8 @@ class _PageFrame extends HookWidget {
     required this.width,
     required this.tournamentId,
     required this.isPhone,
+    required this.scroll,
+    required this.nav,
     required this.child,
   });
 
@@ -144,6 +217,11 @@ class _PageFrame extends HookWidget {
   final double width;
   final String tournamentId;
   final bool isPhone;
+
+  /// Shared with the section nav, which sits outside the scroll view and moves
+  /// it — the whole point of a strip that stays put.
+  final ScrollController scroll;
+  final Widget? nav;
   final Widget child;
 
   @override
@@ -155,7 +233,17 @@ class _PageFrame extends HookWidget {
         children: [
           Expanded(
             child: tab.value == .arena
-                ? SingleChildScrollView(child: child)
+                ? Column(
+                    children: [
+                      if (nav != null) nav!,
+                      Expanded(
+                        child: SingleChildScrollView(
+                          controller: scroll,
+                          child: child,
+                        ),
+                      ),
+                    ],
+                  )
                 : Padding(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     child: _Rail(tournamentId: tournamentId),
@@ -174,19 +262,30 @@ class _PageFrame extends HookWidget {
     // landing in the wide branch and reading the arena through a third of the
     // window.
     if (width <= Breakpoints.tablet) {
-      return SingleChildScrollView(
-        child: PageContent(
-          top: 0,
-          bottom: 0,
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              child,
-              const SizedBox(height: 16),
-              SizedBox(height: 420, child: _Rail(tournamentId: tournamentId)),
-            ],
+      return Column(
+        children: [
+          if (nav != null) PageContent(top: 0, bottom: 0, child: nav!),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: scroll,
+              child: PageContent(
+                top: 0,
+                bottom: 0,
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    child,
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 420,
+                      child: _Rail(tournamentId: tournamentId),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       );
     }
 
@@ -196,8 +295,16 @@ class _PageFrame extends HookWidget {
       crossAxisAlignment: .start,
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            child: PageContent(top: 0, bottom: 0, child: child),
+          child: Column(
+            children: [
+              if (nav != null) PageContent(top: 0, bottom: 0, child: nav!),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scroll,
+                  child: PageContent(top: 0, bottom: 0, child: child),
+                ),
+              ),
+            ],
           ),
         ),
         Padding(
@@ -330,6 +437,8 @@ class _MobileTabButton extends StatelessWidget {
 class _Body extends ConsumerWidget {
   const _Body({
     required this.tournament,
+    required this.anchors,
+    required this.scroll,
     required this.viewerId,
     required this.viewerNickname,
     required this.isBusy,
@@ -338,6 +447,8 @@ class _Body extends ConsumerWidget {
   });
 
   final Tournament tournament;
+  final _Anchors anchors;
+  final ScrollController scroll;
   final int? viewerId;
   final String? viewerNickname;
   final bool isBusy;
@@ -370,7 +481,12 @@ class _Body extends ConsumerWidget {
             onJoin: onJoin,
             onLeave: onLeave,
             onSignIn: () => const SignInRoute().go(context),
-            onResults: () {},
+            // The final table is on this page; the button's job is to take
+            // you to it, not to a route that does not exist.
+            onResults: () => SectionNav.scrollToAnchor(
+              scroll,
+              anchors.standings,
+            ),
           ),
         ),
         if (tournament.status.isLive) ...[
@@ -388,14 +504,42 @@ class _Body extends ConsumerWidget {
           MyPositionBlock(tournament: tournament),
         ],
         const SizedBox(height: 18),
-        StandingsBlock(tournament: tournament),
+        KeyedSubtree(
+          key: anchors.standings,
+          child: StandingsBlock(tournament: tournament),
+        ),
         if (tournament.status.isLive) ...[
           const SizedBox(height: 18),
-          BoardsBlock(tournamentId: tournament.id, status: tournament.status),
+          KeyedSubtree(
+            key: anchors.boards,
+            child: BoardsBlock(
+              tournamentId: tournament.id,
+              status: tournament.status,
+            ),
+          ),
         ],
         if (eligibility != null) ...[
           const SizedBox(height: 18),
-          EligibilityPanel(eligibility: eligibility),
+          KeyedSubtree(
+            key: anchors.entry,
+            child: EligibilityPanel(eligibility: eligibility),
+          ),
+        ],
+        // Only for somebody who can have follows at all.
+        if (isSignedIn) ...[
+          const SizedBox(height: 18),
+          FollowingBlock(tournament: tournament),
+        ],
+        // The mockup puts a puzzle in every phase: before the start you are
+        // waiting for it to begin, during it you are waiting to be paired.
+        if (!tournament.status.isTerminal) ...[
+          const SizedBox(height: 18),
+          const PuzzleWarmUp(),
+        ],
+        // An event nobody is backing yet says the slot is free.
+        if (tournament.sponsorName == null && !tournament.status.isTerminal) ...[
+          const SizedBox(height: 18),
+          const SponsorSlotBlock(),
         ],
         if (isOrganizer) ...[
           if (tournament.visibility.isPrivate) ...[

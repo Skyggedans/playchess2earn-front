@@ -24,3 +24,16 @@ abstract class FollowCountsModel with _$FollowCountsModel {
   factory FollowCountsModel.fromJson(Map<String, dynamic> json) =>
       _$FollowCountsModelFromJson(json);
 }
+
+/// One person the viewer follows.
+@Freezed(copyWith: false, equal: false)
+abstract class FollowedUserModel with _$FollowedUserModel {
+  const factory FollowedUserModel({
+    required int userId,
+    required String nickname,
+    String? avatarUrl,
+  }) = _FollowedUserModel;
+
+  factory FollowedUserModel.fromJson(Map<String, dynamic> json) =>
+      _$FollowedUserModelFromJson(json);
+}

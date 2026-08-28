@@ -45,6 +45,15 @@ Future<bool> followStatus(Ref ref, int userId) =>
 Future<FollowCounts> followCounts(Ref ref, int userId) =>
     ref.read(getFollowCountsUseCaseProvider).call(userId: userId);
 
+/// Everyone the signed-in viewer follows.
+///
+/// A personal, hand-curated set, so it comes back whole rather than paged — the
+/// tournament page's "Following" card has to intersect it with the boards in
+/// play, not with a page of it.
+@riverpod
+Future<List<FollowedUser>> followingList(Ref ref) =>
+    ref.read(followRepositoryProvider).following();
+
 /// Follow mutations (follow / unfollow); each refreshes the affected user's
 /// status and counts so the UI reflects the new state.
 ///

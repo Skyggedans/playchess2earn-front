@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -21,49 +22,70 @@ class TournamentRowDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return AdaptiveArea(
+      at: Breakpoints.phone,
+      // On a phone the detail is the bottom of the card it opened from, not a
+      // second card floating under it: no gap, square top corners, and buttons
+      // across the full width.
+      narrow: (context) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+        decoration: const BoxDecoration(
+          color: Palette.navy2,
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(14)),
+        ),
+        child: _content(context, isNarrow: true),
+      ),
+      wide: (context) => Container(
+        margin: const EdgeInsets.only(left: 3, top: 2, bottom: 6),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        decoration: const BoxDecoration(
+          color: Palette.navy2,
+          borderRadius: AppRadii.brMd,
+        ),
+        child: _content(context, isNarrow: false),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, {required bool isNarrow}) {
     final t = context.t.tournaments;
 
-    return Container(
-      margin: const EdgeInsets.only(left: 3, top: 2, bottom: 6),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: const BoxDecoration(
-        color: Palette.navy2,
-        borderRadius: AppRadii.brMd,
-      ),
-      child: Column(
-        crossAxisAlignment: .start,
-        children: [
-          if (_card.isSponsored) ...[
-            _SponsorStrip(name: _card.sponsorName!, slug: _card.sponsorSlug),
-            const SizedBox(height: 12),
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        if (_card.isSponsored) ...[
+          _SponsorStrip(name: _card.sponsorName!, slug: _card.sponsorSlug),
+          const SizedBox(height: 12),
+        ],
+        Wrap(
+          spacing: 32,
+          runSpacing: 14,
+          crossAxisAlignment: .start,
+          children: [
+            _DetailColumn(
+              title: t.detail.prizes,
+              child: _card.prizes.isEmpty
+                  ? Text(t.prizeModel.freeNote, style: AppText.bodyDim)
+                  : _Podium(prizes: _card.prizes),
+            ),
+            _DetailColumn(
+              title: t.detail.formatAndEntry,
+              child: _EntryChips(card: _card),
+            ),
           ],
-          Wrap(
-            spacing: 32,
-            runSpacing: 14,
-            crossAxisAlignment: .start,
-            children: [
-              _DetailColumn(
-                title: t.detail.prizes,
-                child: _card.prizes.isEmpty
-                    ? Text(t.prizeModel.freeNote, style: AppText.bodyDim)
-                    : _Podium(prizes: _card.prizes),
-              ),
-              _DetailColumn(
-                title: t.detail.formatAndEntry,
-                child: _EntryChips(card: _card),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              if (_card.isJoined)
-                Text(
-                  t.row.youAreIn,
-                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
-                )
-              else
-                GoldButton(
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            if (_card.isJoined)
+              Text(
+                t.row.youAreIn,
+                style: AppText.captionStrong.copyWith(color: Palette.yellow),
+              )
+            else
+              _Action(
+                isStretched: isNarrow,
+                child: GoldButton(
                   onPressed: _onOpen,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
@@ -71,8 +93,11 @@ class TournamentRowDetail extends StatelessWidget {
                   ),
                   child: Text(t.row.join),
                 ),
-              const SizedBox(width: 10),
-              GhostButton(
+              ),
+            const SizedBox(width: 10),
+            _Action(
+              isStretched: isNarrow,
+              child: GhostButton(
                 onPressed: _onOpen,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,
@@ -80,11 +105,24 @@ class TournamentRowDetail extends StatelessWidget {
                 ),
                 child: Text(t.openPage),
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
+  }
+}
+
+/// Full width on a phone, intrinsic everywhere else.
+class _Action extends StatelessWidget {
+  const _Action({required this._isStretched, required this._child});
+
+  final bool _isStretched;
+  final Widget _child;
+
+  @override
+  Widget build(BuildContext context) {
+    return _isStretched ? Expanded(child: _child) : _child;
   }
 }
 

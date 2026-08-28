@@ -85,8 +85,10 @@ class MainScaffold extends ConsumerWidget {
             // to invite a top-up nobody in this region can make.
             if (ref.watch(isRealMoneyAllowedProvider)) const BalancePill(),
             const Spacer10(),
-            const MainIcons(),
-            const Spacer10(),
+            // The icon row goes on a phone, as in the mockup: brand, balance
+            // and avatar are what has to fit at 390, and everything the icons
+            // reach is now a tap away on the bottom bar or in the drawer.
+            if (!hasTabBar) ...[const MainIcons(), const Spacer10()],
           ],
           const UserAccountButton(),
           const Spacer10(),

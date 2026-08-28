@@ -235,20 +235,59 @@ class _CompactBody extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            Text(
-              TournamentRow._ctaLabel(context, card),
-              style: AppText.captionStrong.copyWith(
-                color: card.isJoined ? Palette.yellow : Palette.blueBright,
-              ),
-            ),
           ],
         ),
         if (card.isSponsored) ...[
           const SizedBox(height: 6),
           Pill(child: Text(t.row.sponsored)),
         ],
+        // The mockup's fourth line: the call to action across the whole card.
+        // It used to be a label in the corner of the meta row, which on a phone
+        // is where you put something you do not expect to be pressed.
+        const SizedBox(height: 10),
+        _CardCta(card: card),
       ],
+    );
+  }
+}
+
+/// `lr-cta` — the card's own full-width action.
+///
+/// Gold to enter, green to watch what is running, muted for an event that has
+/// been and gone, outlined once you are in.
+class _CardCta extends StatelessWidget {
+  const _CardCta({required this.card});
+
+  final TournamentCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = TournamentRow._ctaLabel(context, card);
+
+    final (background, foreground, border) = switch (card) {
+      _ when card.isJoined => (
+        Palette.yellowFill14,
+        Palette.yellow,
+        Palette.lineStrong,
+      ),
+      _ when card.hasEnded => (Palette.navy3, Palette.inkDim, Palette.line),
+      _ when card.isRunningNow => (Palette.green, Palette.navy0, null),
+      _ => (Palette.yellow, Palette.onPrimary, null),
+    };
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      alignment: .center,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: AppRadii.brSm,
+        border: border == null ? null : Border.all(color: border),
+      ),
+      child: Text(
+        label,
+        style: AppText.captionStrong.copyWith(fontSize: 14, color: foreground),
+      ),
     );
   }
 }

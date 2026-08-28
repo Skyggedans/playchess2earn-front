@@ -20,6 +20,13 @@ abstract class FollowsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// Everyone the signed-in viewer follows. `@me` because who somebody else
+  /// follows is not public.
+  @GET('/follows/@me/following')
+  Future<List<FollowedUserModel>> following({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/follows/{userId}')
   Future<void> follow({
     @Path() required int userId,
