@@ -193,6 +193,7 @@ abstract class TournamentMeModel with _$TournamentMeModel {
     int? rank,
     int? pointsToPrizeZone,
     int? rankDelta,
+    int? prizeChance,
   }) = _TournamentMeModel;
 
   factory TournamentMeModel.fromJson(Map<String, dynamic> json) =>
@@ -241,6 +242,7 @@ abstract class TournamentDetailModel with _$TournamentDetailModel {
     String? sponsorSlug,
     String? inviteToken,
     TournamentMeModel? me,
+    @Default(0) int chatOnline,
   }) = _TournamentDetailModel;
 
   factory TournamentDetailModel.fromJson(Map<String, dynamic> json) =>
@@ -264,6 +266,7 @@ abstract class TournamentStandingModel with _$TournamentStandingModel {
     @Default(false) bool following,
     String? avatarUrl,
     int? place,
+    String? title,
   }) = _TournamentStandingModel;
 
   factory TournamentStandingModel.fromJson(Map<String, dynamic> json) =>
@@ -416,6 +419,7 @@ abstract class TournamentStandingsStompModel
     required int boardsLive,
     required int version,
     required List<TournamentStandingsRowStompModel> standings,
+    @Default(0) int chatOnline,
   }) = _TournamentStandingsStompModel;
 
   factory TournamentStandingsStompModel.fromJson(Map<String, dynamic> json) =>
@@ -494,6 +498,8 @@ abstract class TournamentLeaderRowModel with _$TournamentLeaderRowModel {
     required int wins,
     required double earned,
     String? avatarUrl,
+    String? title,
+    int? ratingDelta,
   }) = _TournamentLeaderRowModel;
 
   factory TournamentLeaderRowModel.fromJson(Map<String, dynamic> json) =>
@@ -553,4 +559,21 @@ abstract class TournamentRecordModel with _$TournamentRecordModel {
 
   factory TournamentRecordModel.fromJson(Map<String, dynamic> json) =>
       _$TournamentRecordModelFromJson(json);
+}
+
+/// What a sponsor's placement on one tournament is reaching.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentReachModel with _$TournamentReachModel {
+  const factory TournamentReachModel({
+    required int pageViewsToday,
+    required int peakViewers,
+    required int viewersNow,
+    required int chatOnline,
+    required int playerCount,
+    required int boardsLive,
+    required double moneyInPlay,
+  }) = _TournamentReachModel;
+
+  factory TournamentReachModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentReachModelFromJson(json);
 }

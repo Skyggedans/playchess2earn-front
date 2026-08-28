@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 
@@ -22,6 +23,7 @@ class MyPositionBlock extends StatelessWidget {
     if (me == null) return const SizedBox.shrink();
 
     final gap = me.pointsToPrizeZone;
+    final chance = me.prizeChance;
 
     return SurfaceCard(
       padding: const EdgeInsets.all(20),
@@ -30,31 +32,97 @@ class MyPositionBlock extends StatelessWidget {
         children: [
           Text(t.myPosition, style: AppText.h3),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 40,
-            runSpacing: 18,
+          Row(
+            crossAxisAlignment: .start,
             children: [
-              _Stat(
-                label: t.rank,
-                value: '#${me.rank ?? me.seed ?? '—'}',
-                note: t.outOf(field: _tournament.playerCount),
+              Expanded(
+                child: _Stats(tournament: _tournament, me: me, gap: gap),
               ),
-              _Stat(label: t.points, value: '${me.points}'),
-              if (me.prize > 0)
-                _Stat(
-                  label: t.onCourseFor,
-                  value: formatMoney(me.prize),
-                  tone: Palette.yellow,
-                )
-              else if (gap != null)
-                _Stat(
-                  label: t.toReachPrizes,
-                  value: t.pointsShort(points: gap),
-                ),
+              if (chance != null) ...[
+                const SizedBox(width: 20),
+                _PrizeChance(chance: chance),
+              ],
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The three figures the card is really about.
+class _Stats extends StatelessWidget {
+  const _Stats({required this.tournament, required this.me, required this.gap});
+
+  final Tournament tournament;
+  final TournamentMe me;
+  final int? gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.arena;
+
+    return Wrap(
+      spacing: 40,
+      runSpacing: 18,
+      children: [
+        _Stat(
+          label: t.rank,
+          value: '#${me.rank ?? me.seed ?? '—'}',
+          note: t.outOf(field: tournament.playerCount),
+        ),
+        _Stat(label: t.points, value: '${me.points}'),
+        if (me.prize > 0)
+          _Stat(
+            label: t.onCourseFor,
+            value: formatMoney(me.prize),
+            tone: Palette.yellow,
+          )
+        else if (gap != null)
+          _Stat(
+            label: t.toReachPrizes,
+            value: t.pointsShort(points: gap!),
+          ),
+      ],
+    );
+  }
+}
+
+/// The dial from the mockup — labelled as an estimate, because that is what it
+/// is: the server projects the player's own pace onto the time left and weighs
+/// it against the points between them and the paying places. It is not a
+/// probability anybody has computed, and the caption says so.
+class _PrizeChance extends StatelessWidget {
+  const _PrizeChance({required this.chance});
+
+  final int chance;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.arena;
+
+    return Column(
+      mainAxisSize: .min,
+      children: [
+        Ring(
+          pct: chance / 100,
+          color: Palette.yellow,
+          label: '$chance%',
+          size: 92,
+          stroke: 8,
+        ),
+        const SizedBox(height: 8),
+        Text(t.prizeChance.toUpperCase(), style: AppText.captionFaint),
+        const SizedBox(height: 2),
+        SizedBox(
+          width: 132,
+          child: Text(
+            t.prizeChanceNote,
+            textAlign: .center,
+            style: AppText.captionFaint,
+          ),
+        ),
+      ],
     );
   }
 }

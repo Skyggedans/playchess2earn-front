@@ -33,6 +33,9 @@ abstract interface class TournamentsRepository {
 
   Future<List<TournamentBoard>> getBoards(String tournamentId);
 
+  /// What the tournament is reaching, for the sponsor panel.
+  Future<TournamentReach> getReach(String tournamentId);
+
   Future<TournamentEligibility> getEligibility(String tournamentId);
 
   Future<Tournament> create(TournamentDraft draft);

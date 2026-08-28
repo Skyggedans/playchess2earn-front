@@ -16,6 +16,7 @@ import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_t
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_calendar_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_config_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_eligibility_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_reach_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_schedule_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_standings_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_use_case.dart';
@@ -70,6 +71,12 @@ GetTournamentScheduleUseCase getTournamentScheduleUseCase(Ref ref) =>
 @riverpod
 GetTournamentConfigUseCase getTournamentConfigUseCase(Ref ref) =>
     GetTournamentConfigUseCase(
+      repository: ref.watch(readableTournamentsRepositoryProvider),
+    );
+
+@riverpod
+GetTournamentReachUseCase getTournamentReachUseCase(Ref ref) =>
+    GetTournamentReachUseCase(
       repository: ref.watch(readableTournamentsRepositoryProvider),
     );
 
@@ -231,6 +238,12 @@ Future<List<TournamentLeaderRow>> tournamentLeaderboard(
 ) => ref
     .watch(readableTournamentsRepositoryProvider)
     .getLeaderboard(speed: speed);
+
+/// What a sponsored tournament is reaching. Public, and read only where the
+/// panel is drawn — an unsponsored arena never asks.
+@riverpod
+Future<TournamentReach> tournamentReach(Ref ref, String tournamentId) =>
+    ref.watch(getTournamentReachUseCaseProvider).call(tournamentId);
 
 /// The server-owned terms of creating a tournament.
 ///

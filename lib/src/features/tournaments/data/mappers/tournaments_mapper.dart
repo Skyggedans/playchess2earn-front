@@ -94,6 +94,7 @@ import 'tournaments_mapper.auto_mappr.dart';
     ],
   ),
   MapType<TournamentLeaderRowModel, TournamentLeaderRow>(),
+  MapType<TournamentReachModel, TournamentReach>(),
   MapType<TournamentSpeedRecordModel, TournamentSpeedRecord>(),
   MapType<TournamentRecordModel, TournamentRecord>(),
   MapType<TournamentEligibilityModel, TournamentEligibility>(
@@ -371,7 +372,9 @@ TournamentPage tournamentPageModelToEntity(TournamentPageModel source) =>
     TournamentsMapper().convert<TournamentPageModel, TournamentPage>(source);
 
 TournamentConfig tournamentConfigModelToEntity(TournamentConfigModel source) =>
-    TournamentsMapper().convert<TournamentConfigModel, TournamentConfig>(source);
+    TournamentsMapper().convert<TournamentConfigModel, TournamentConfig>(
+      source,
+    );
 
 List<TournamentDay> tournamentDaysToEntities(List<TournamentDayModel> source) =>
     TournamentsMapper()
@@ -397,6 +400,9 @@ List<TournamentLeaderRow> tournamentLeadersToEntities(
 ) => TournamentsMapper()
     .convertIterable<TournamentLeaderRowModel, TournamentLeaderRow>(source)
     .toList();
+
+TournamentReach tournamentReachModelToEntity(TournamentReachModel source) =>
+    TournamentsMapper().convert<TournamentReachModel, TournamentReach>(source);
 
 TournamentRecord tournamentRecordModelToEntity(TournamentRecordModel source) =>
     TournamentsMapper().convert<TournamentRecordModel, TournamentRecord>(

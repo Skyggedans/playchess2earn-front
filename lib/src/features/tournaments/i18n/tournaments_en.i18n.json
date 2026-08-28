@@ -378,7 +378,9 @@
     "onCourseFor": "On course for",
     "toReachPrizes": "To reach the prizes",
     "pointsShort": "{points} pts",
-    "outOf": "of {field}"
+    "outOf": "of {field}",
+    "prizeChance": "Prize chance",
+    "prizeChanceNote": "Estimated from your pace and the time left"
   },
   "join": {
     "title": "Join this tournament",
@@ -445,7 +447,8 @@
     "all": "All",
     "board": "Board {n}",
     "tab": "Chat",
-    "arenaTab": "Arena"
+    "arenaTab": "Arena",
+    "online": "{count} online"
   },
   "paging": {
     "range": "{from}–{to} of {total}"
@@ -467,5 +470,16 @@
     "title": "Sponsor slot open",
     "body": "This event runs without a title sponsor. From {from} your logo goes on this page and on the live boards, the prize pool visibly grows, and the missions carry your name.",
     "action": "Sponsor this series →"
+  },
+  "reach": {
+    "title": "Tournament reach",
+    "public": "Public",
+    "pageViews": "page views today",
+    "peakViewers": "peak live viewers",
+    "watchingNow": "{count} watching now",
+    "inChat": "in chat right now",
+    "moneyInPlay": "money in play",
+    "note": "Every sponsor sees these metrics live on the events they back.",
+    "action": "Become a sponsor →"
   }
 }

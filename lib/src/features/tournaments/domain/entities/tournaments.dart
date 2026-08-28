@@ -256,6 +256,12 @@ abstract class TournamentMe with _$TournamentMe {
     /// before the tournament starts and before your first game finishes, when
     /// there is no previous position to have moved from.
     int? rankDelta,
+
+    /// A percentage the server estimates, not a probability it knows: your own
+    /// pace so far, projected onto the time left, against the points between
+    /// you and the paying places. Null outside a running arena, or when the
+    /// tournament pays nobody.
+    int? prizeChance,
   }) = _TournamentMe;
 }
 
@@ -302,6 +308,10 @@ abstract class Tournament with _$Tournament {
     /// Present only for the organizer, so they can share the private link.
     String? inviteToken,
     TournamentMe? me,
+
+    /// People with the arena chat open when the page was read. The live frame
+    /// carries it too, so the header stays current once the socket is up.
+    @Default(0) int chatOnline,
   }) = _Tournament;
 
   const Tournament._();
@@ -354,6 +364,10 @@ abstract class TournamentStanding with _$TournamentStanding {
     @Default(false) bool isFollowing,
     String? avatarUrl,
     int? place,
+
+    /// GM/IM/FM… as the player's proven lichess or chess.com account reports
+    /// it. Absent for anyone who has not linked one.
+    String? title,
   }) = _TournamentStanding;
 
   const TournamentStanding._();
@@ -434,6 +448,7 @@ abstract class TournamentLiveStandings with _$TournamentLiveStandings {
     /// dropped rather than rendering a standing that has been undone.
     required int version,
     required List<TournamentLiveStanding> standings,
+    @Default(0) int chatOnline,
   }) = _TournamentLiveStandings;
 }
 
@@ -541,6 +556,14 @@ abstract class TournamentLeaderRow with _$TournamentLeaderRow {
     required int wins,
     required double earned,
     String? avatarUrl,
+
+    /// GM/IM/FM… from the player's proven lichess or chess.com link.
+    String? title,
+
+    /// How far the rating has moved over the last month. Only present when a
+    /// speed is selected — across every category at once there is no answer to
+    /// "since when, in what".
+    int? ratingDelta,
   }) = _TournamentLeaderRow;
 }
 
@@ -712,4 +735,27 @@ abstract class TournamentDraft with _$TournamentDraft {
   double projectedPool(int rakeBps) => prizeModel == .paidEntry
       ? entryFee * maxPlayers * (10000 - rakeBps) / 10000
       : deposit;
+}
+
+/// What a sponsor's placement on one tournament is reaching.
+///
+/// Public on purpose: every figure here is one that anybody watching the arena
+/// can already count for themselves, and none of them identifies a person.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentReach with _$TournamentReach {
+  const factory TournamentReach({
+    /// Distinct devices that opened the page today.
+    required int pageViewsToday,
+
+    /// The most boards ever open at once. Someone watching three counts three
+    /// times — this is attention on the arena, not a headcount of people.
+    required int peakViewers,
+    required int viewersNow,
+    required int chatOnline,
+    required int playerCount,
+    required int boardsLive,
+
+    /// The pool as it currently stands, not what was paid out.
+    required double moneyInPlay,
+  }) = _TournamentReach;
 }

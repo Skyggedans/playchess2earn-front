@@ -21,6 +21,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invi
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/organizer_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pairing_banner_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/sponsor_reach_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/sponsor_slot_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_chat_block.dart';
@@ -483,10 +484,8 @@ class _Body extends ConsumerWidget {
             onSignIn: () => const SignInRoute().go(context),
             // The final table is on this page; the button's job is to take
             // you to it, not to a route that does not exist.
-            onResults: () => SectionNav.scrollToAnchor(
-              scroll,
-              anchors.standings,
-            ),
+            onResults: () =>
+                SectionNav.scrollToAnchor(scroll, anchors.standings),
           ),
         ),
         if (tournament.status.isLive) ...[
@@ -536,10 +535,16 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: 18),
           const PuzzleWarmUp(),
         ],
-        // An event nobody is backing yet says the slot is free.
-        if (tournament.sponsorName == null && !tournament.status.isTerminal) ...[
+        // An event nobody is backing yet says the slot is free; one that is
+        // backed shows what the placement is reaching instead. The mockup pairs
+        // the reach panel with the missions card, and both belong to the brand.
+        if (tournament.sponsorName == null &&
+            !tournament.status.isTerminal) ...[
           const SizedBox(height: 18),
           const SponsorSlotBlock(),
+        ] else if (tournament.sponsorName != null) ...[
+          const SizedBox(height: 18),
+          SponsorReachBlock(tournamentId: tournament.id),
         ],
         if (isOrganizer) ...[
           if (tournament.visibility.isPrivate) ...[

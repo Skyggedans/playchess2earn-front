@@ -81,6 +81,14 @@ abstract class TournamentsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// What a sponsor's placement on this tournament is reaching. Public — the
+  /// panel says so, and every number in it is already on the page somewhere.
+  @GET('/tournaments/{tournamentId}/reach')
+  Future<TournamentReachModel> getReach(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/tournaments/{tournamentId}/eligibility')
   Future<TournamentEligibilityModel> getEligibility(
     @Path('tournamentId') String tournamentId, {

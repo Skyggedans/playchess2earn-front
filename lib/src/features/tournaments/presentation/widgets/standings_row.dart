@@ -3,6 +3,7 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/rank_medal.dart';
@@ -76,6 +77,10 @@ class StandingsRow extends StatelessWidget {
                     overflow: .ellipsis,
                   ),
                 ),
+                if (_standing.title != null) ...[
+                  const SizedBox(width: 6),
+                  TitleBadge(_standing.title!),
+                ],
                 if (_standing.isOnFire) ...[
                   const SizedBox(width: 6),
                   Tooltip(
@@ -96,7 +101,10 @@ class StandingsRow extends StatelessWidget {
                 // on a phone the name column has nothing to spare.
                 if (!isNarrow) ...[
                   const SizedBox(width: 8),
-                  ReputationPill(reputation: _standing.reputation, isDense: true),
+                  ReputationPill(
+                    reputation: _standing.reputation,
+                    isDense: true,
+                  ),
                 ],
               ],
             ),

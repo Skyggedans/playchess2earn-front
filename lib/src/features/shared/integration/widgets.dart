@@ -1,9 +1,10 @@
 // Public shared widgets exposed for cross-feature composition.
 // Consumers: auth, user, game, sponsor (the player avatar); every feature that
 // draws a chess piece as decoration (the piece mark); tournaments and players
-// (the search field).
+// (the search field); players and tournaments (the title badge).
 export 'package:playchess2earn/src/features/shared/presentation/widgets/dropdown_card.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/piece_mark.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/search_field.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/tile_avatar.dart';
+export 'package:playchess2earn/src/features/shared/presentation/widgets/title_badge.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/user_avatar.dart';

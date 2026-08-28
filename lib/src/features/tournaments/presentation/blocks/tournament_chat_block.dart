@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/chat/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_chat_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournament_live_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/chat_channel_tabs.dart';
 
@@ -34,13 +35,27 @@ class TournamentChatBlock extends ConsumerWidget {
     final room = ref.watch(tournamentChatRoomProvider(_tournamentId));
     final selected = ref.watch(tournamentChatChannelProvider(_tournamentId));
 
-    final boardNumbers = _isLive
+    final boards = _isLive
         ? (ref.watch(tournamentBoardsProvider(_tournamentId)).value ?? [])
               .where((board) => !board.isFinished)
-              .map((board) => board.boardNumber)
+              .map(
+                (board) =>
+                    (number: board.boardNumber, watchers: board.watchers),
+              )
               .take(tournamentChatBoardChannels)
               .toList()
-        : const <int>[];
+        : const <({int number, int watchers})>[];
+
+    // The live frame carries the count on every tick; the snapshot answers for
+    // the moment before the socket has said anything, and for an arena that is
+    // not running and so is not broadcasting at all.
+    final online =
+        ref
+            .watch(tournamentLiveControllerProvider(_tournamentId))
+            .value
+            ?.chatOnline ??
+        ref.watch(tournamentProvider(_tournamentId)).value?.chatOnline ??
+        0;
 
     final mute = viewer?.mute;
 
@@ -67,12 +82,19 @@ class TournamentChatBlock extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Text(l10n.title, style: AppText.bodyBold),
+            child: Row(
+              children: [
+                Text(l10n.title, style: AppText.bodyBold),
+                const Spacer(),
+                if (online > 0) _OnlineCount(count: online),
+              ],
+            ),
           ),
           Container(height: 1, color: Palette.line),
-          if (boardNumbers.isNotEmpty) ...[
+          if (boards.isNotEmpty) ...[
             ChatChannelTabs(
-              boardNumbers: boardNumbers,
+              boards: boards,
+              arenaOnline: online,
               selected: selected,
               onSelect: (number) => ref
                   .read(tournamentChatChannelProvider(_tournamentId).notifier)
@@ -92,6 +114,34 @@ class TournamentChatBlock extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// `● N online` — how many people have the arena chat open, guests included.
+///
+/// A headcount, not a roster: nothing here says who is reading.
+class _OnlineCount extends StatelessWidget {
+  const _OnlineCount({required this._count});
+
+  final int _count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: .min,
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: const BoxDecoration(color: Palette.green, shape: .circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          context.t.tournaments.chat.online(count: _count),
+          style: AppText.captionFaint,
+        ),
+      ],
     );
   }
 }

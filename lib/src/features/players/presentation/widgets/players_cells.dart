@@ -66,7 +66,7 @@ class PlayerIdentityCell extends StatelessWidget {
                   ),
                   if (player.title != null) ...[
                     const SizedBox(width: 6),
-                    _TitleBadge(title: player.title!),
+                    TitleBadge(player.title!),
                   ],
                   const SizedBox(width: 8),
                   Pill(child: Text(player.rating?.toString() ?? '—')),
@@ -181,25 +181,6 @@ class _CountryChip extends StatelessWidget {
           color: Palette.inkDim,
         ),
       ),
-    );
-  }
-}
-
-/// The small gold tier pill (GM/IM/FM/CM) shown next to a player's name.
-class _TitleBadge extends StatelessWidget {
-  const _TitleBadge({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: const BoxDecoration(
-        color: Palette.yellow,
-        borderRadius: BorderRadius.all(Radius.circular(5)),
-      ),
-      child: Text(title, style: AppText.label.copyWith(color: Palette.navy1)),
     );
   }
 }

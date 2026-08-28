@@ -102,6 +102,12 @@ class _LeaderRow extends StatelessWidget {
                 overflow: .ellipsis,
               ),
             ),
+            // Copied from a proven lichess or chess.com link, so it rests on
+            // the same evidence as the rating standing next to it.
+            if (row.title != null) ...[
+              const SizedBox(width: 6),
+              TitleBadge(row.title!),
+            ],
             // Already on the wire and never drawn until now.
             const SizedBox(width: 8),
             Pill(
@@ -109,6 +115,13 @@ class _LeaderRow extends StatelessWidget {
               foreground: Palette.inkDim,
               child: Text('${row.rating}'),
             ),
+            // Only with a speed selected: across every category at once the
+            // rating is a summary, and a month's movement of a summary would
+            // not answer "since when, in what".
+            if (row.ratingDelta != null) ...[
+              const SizedBox(width: 6),
+              _RatingDelta(delta: row.ratingDelta!),
+            ],
             const Spacer(),
             Text(
               t.tournaments(count: row.tournaments),
@@ -130,6 +143,37 @@ class _LeaderRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// `t10-delta` — how far the rating has moved over the last month.
+class _RatingDelta extends StatelessWidget {
+  const _RatingDelta({required this._delta});
+
+  final int _delta;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasRisen = _delta > 0;
+
+    return Row(
+      mainAxisSize: .min,
+      children: [
+        Icon(
+          hasRisen
+              ? Icons.arrow_drop_up_rounded
+              : Icons.arrow_drop_down_rounded,
+          size: 16,
+          color: hasRisen ? Palette.green : Palette.redSoft,
+        ),
+        Text(
+          '${_delta.abs()}',
+          style: AppText.badge.copyWith(
+            color: hasRisen ? Palette.green : Palette.redSoft,
+          ),
+        ),
+      ],
     );
   }
 }

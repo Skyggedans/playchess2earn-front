@@ -100,6 +100,69 @@ void main() {
     });
   });
 
+  group('the fields that used to have no source', () {
+    test('a proven title and a month of rating movement reach the board', () {
+      final rows = tournamentLeadersToEntities([
+        const TournamentLeaderRowModel(
+          rank: 1,
+          userId: 7,
+          nickname: 'grasevandir',
+          rating: 2410,
+          tournaments: 18,
+          points: 240,
+          wins: 96,
+          earned: 0,
+          title: 'GM',
+          ratingDelta: -12,
+        ),
+      ]);
+
+      expect(rows.single.title, 'GM');
+      expect(rows.single.ratingDelta, -12);
+    });
+
+    test('a leaderboard without a speed selected carries no delta', () {
+      // Across every category at once the rating is a summary, and a month's
+      // movement of a summary answers nothing — so the server sends null.
+      final rows = tournamentLeadersToEntities([
+        TournamentLeaderRowModel.fromJson(_leaderJson()),
+      ]);
+
+      expect(rows.single.ratingDelta, isNull);
+      expect(rows.single.title, isNull);
+    });
+
+    test('the reach panel crosses whole', () {
+      final reach = tournamentReachModelToEntity(
+        const TournamentReachModel(
+          pageViewsToday: 12480,
+          peakViewers: 214,
+          viewersNow: 28,
+          chatOnline: 312,
+          playerCount: 96,
+          boardsLive: 23,
+          moneyInPlay: 4820,
+        ),
+      );
+
+      expect(reach.pageViewsToday, 12480);
+      expect(reach.peakViewers, 214);
+      expect(reach.viewersNow, 28);
+      expect(reach.chatOnline, 312);
+      expect(reach.moneyInPlay, 4820);
+    });
+
+    test('a server that predates the chat counter reads as nobody there', () {
+      // Not a crash and not a guess: an older server simply omits the key, and
+      // an empty header is the honest rendering of "we were not told".
+      final live = tournamentStandingsStompToEntity(
+        TournamentStandingsStompModel.fromJson(_liveJsonWithoutChatOnline()),
+      );
+
+      expect(live.chatOnline, 0);
+    });
+  });
+
   group('encoding the wizard draft', () {
     test('a sponsor with no name never escrows money', () {
       // A half-filled sponsorship step must not send a contribution for a
@@ -314,4 +377,31 @@ Map<String, dynamic> _cardJsonWithoutReminded() => {
   'rated': true,
   'joined': false,
   'serverNow': 1700000000000,
+};
+
+/// A leaderboard row as the server sends it with no speed selected.
+Map<String, dynamic> _leaderJson() => {
+  'rank': 1,
+  'userId': 7,
+  'nickname': 'grasevandir',
+  'rating': 2410,
+  'tournaments': 18,
+  'points': 240,
+  'wins': 96,
+  'earned': 0,
+  'title': null,
+  'ratingDelta': null,
+};
+
+/// A live frame from a server that does not count the chat room yet.
+Map<String, dynamic> _liveJsonWithoutChatOnline() => {
+  'id': 'tourney000001',
+  'status': 'RUNNING',
+  'serverNow': 1700000000000,
+  'startsAt': 1700000000000,
+  'endsAt': 1700003600000,
+  'playerCount': 12,
+  'boardsLive': 4,
+  'version': 1700000000000,
+  'standings': <Map<String, dynamic>>[],
 };
