@@ -22,19 +22,22 @@ void main() {
   });
 
   testWidgets('the totals are the sum of the per-speed rows', (tester) async {
+    // Every figure is chosen so the total cannot collide with any per-speed
+    // cell: the card now shows both columns, so a total that happens to equal
+    // one of its parts would prove nothing.
     await _pump(
       tester,
       _record(
         bySpeed: [
-          _speed(GameSpeedClass.blitz, tournaments: 8, points: 96, wins: 1),
-          _speed(GameSpeedClass.rapid, tournaments: 3, points: 24),
+          _speed(.blitz, tournaments: 8, points: 96, wins: 3),
+          _speed(.rapid, tournaments: 3, points: 24, wins: 2),
         ],
       ),
     );
 
     expect(find.text('11'), findsOneWidget);
     expect(find.text('120'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
   });
 
   testWidgets('a single speed does not get a breakdown of itself', (
@@ -43,7 +46,7 @@ void main() {
     await _pump(
       tester,
       _record(
-        bySpeed: [_speed(GameSpeedClass.blitz, tournaments: 8, points: 96)],
+        bySpeed: [_speed(.blitz, tournaments: 8, points: 96)],
       ),
     );
 
@@ -54,7 +57,7 @@ void main() {
     await _pump(
       tester,
       _record(
-        bySpeed: [_speed(GameSpeedClass.blitz, tournaments: 8, points: 96)],
+        bySpeed: [_speed(.blitz, tournaments: 8, points: 96)],
       ),
     );
 
@@ -66,7 +69,7 @@ void main() {
       tester,
       _record(
         bySpeed: [
-          _speed(GameSpeedClass.blitz, tournaments: 8, points: 96, earned: 250),
+          _speed(.blitz, tournaments: 8, points: 96, earned: 250),
         ],
       ),
     );

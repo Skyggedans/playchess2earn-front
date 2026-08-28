@@ -46,8 +46,9 @@ class MyRecordBlock extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          // On a phone the mockup turns the totals into a grid of equal tiles
-          // rather than a wrap that leaves a ragged last row.
+          // The totals appear once: as tiles where there is no grid, and as the
+          // grid's own Total column where there is. Showing both said every
+          // number twice.
           AdaptiveArea(
             at: Breakpoints.phone,
             narrow: (_) => GridView.count(
@@ -69,27 +70,42 @@ class MyRecordBlock extends ConsumerWidget {
                   ),
               ],
             ),
-            wide: (_) => Wrap(
-              spacing: 36,
-              runSpacing: 16,
-              children: [
-                _Total(label: t.played, value: '${record.tournaments}'),
-                _Total(label: t.points, value: '${record.points}'),
-                _Total(label: t.wins, value: '${record.wins}'),
-                if (record.earned > 0)
-                  _Total(
-                    label: t.earned,
-                    value: formatMoney(record.earned),
-                    tone: Palette.yellow,
+            wide: (_) => record.bySpeed.length > 1
+                ? _StatsGrid(record: record)
+                : Wrap(
+                    spacing: 36,
+                    runSpacing: 16,
+                    children: [
+                      _Total(label: t.played, value: '${record.tournaments}'),
+                      _Total(label: t.points, value: '${record.points}'),
+                      _Total(label: t.wins, value: '${record.wins}'),
+                      if (record.earned > 0)
+                        _Total(
+                          label: t.earned,
+                          value: formatMoney(record.earned),
+                          tone: Palette.yellow,
+                        ),
+                    ],
                   ),
-              ],
-            ),
           ),
           if (record.bySpeed.length > 1) ...[
             const SizedBox(height: 18),
             const Divider(color: Palette.line),
             const SizedBox(height: 10),
-            ...record.bySpeed.map((it) => _SpeedRow(record: it)),
+            Text(t.medianNote, style: AppText.captionFaint),
+            const SizedBox(height: 12),
+            // Six columns do not survive 390px, so a phone keeps the per-speed
+            // list and the grid stays on the wide branch above.
+            AdaptiveArea(
+              at: Breakpoints.phone,
+              narrow: (_) => Column(
+                crossAxisAlignment: .stretch,
+                children: record.bySpeed
+                    .map((it) => _SpeedRow(record: it))
+                    .toList(),
+              ),
+              wide: (_) => const SizedBox.shrink(),
+            ),
           ],
         ],
       ),
@@ -119,6 +135,115 @@ class _Total extends StatelessWidget {
             color: tone ?? Palette.ink,
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Metrics down the side, speeds across the top, totals in the first column.
+class _StatsGrid extends StatelessWidget {
+  const _StatsGrid({required this.record});
+
+  final TournamentRecord record;
+
+  /// A median that has not been earned yet prints as a dash rather than a zero,
+  /// which would read as a real result.
+  static String _median(double? value, {String suffix = ''}) =>
+      value == null ? '—' : '${value.round()}$suffix';
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.record;
+    final speeds = record.bySpeed;
+
+    final rows = <(String, String, List<String>)>[
+      (
+        t.played,
+        '${record.tournaments}',
+        speeds.map((it) => '${it.tournaments}').toList(),
+      ),
+      (
+        t.pointsAvg,
+        _median(record.pointsAvg),
+        speeds.map((it) => _median(it.pointsAvg)).toList(),
+      ),
+      (
+        t.points,
+        '${record.points}',
+        speeds.map((it) => '${it.points}').toList(),
+      ),
+      (
+        t.rankAvg,
+        _median(record.rankAvgPct, suffix: '%'),
+        speeds.map((it) => _median(it.rankAvgPct, suffix: '%')).toList(),
+      ),
+      // The mockup names four metrics; these two the card already showed, and
+      // dropping them to match a drawing would lose real information.
+      (t.wins, '${record.wins}', speeds.map((it) => '${it.wins}').toList()),
+      if (record.earned > 0)
+        (
+          t.earned,
+          formatMoney(record.earned),
+          speeds.map((it) => formatMoney(it.earned)).toList(),
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(flex: 3, child: SizedBox.shrink()),
+            Expanded(
+              flex: 2,
+              child: Text(
+                t.total,
+                textAlign: .end,
+                style: AppText.captionFaint,
+              ),
+            ),
+            for (final speed in speeds)
+              Expanded(
+                flex: 2,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: SpeedGlyph(speed: speed.speed, size: 14),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        for (final (label, total, cells) in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Text(label, style: AppText.caption),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    total,
+                    textAlign: .end,
+                    style: AppText.captionStrong.copyWith(
+                      color: Palette.yellow,
+                    ),
+                  ),
+                ),
+                for (final cell in cells)
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      cell,
+                      textAlign: .end,
+                      style: AppText.caption,
+                    ),
+                  ),
+              ],
+            ),
+          ),
       ],
     );
   }

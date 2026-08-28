@@ -509,6 +509,8 @@ abstract class TournamentSpeedRecordModel with _$TournamentSpeedRecordModel {
     required int points,
     required int wins,
     required double earned,
+    double? pointsAvg,
+    double? rankAvgPct,
   }) = _TournamentSpeedRecordModel;
 
   factory TournamentSpeedRecordModel.fromJson(Map<String, dynamic> json) =>
@@ -545,6 +547,8 @@ abstract class TournamentRecordModel with _$TournamentRecordModel {
     required int wins,
     required double earned,
     required List<TournamentSpeedRecordModel> bySpeed,
+    double? pointsAvg,
+    double? rankAvgPct,
   }) = _TournamentRecordModel;
 
   factory TournamentRecordModel.fromJson(Map<String, dynamic> json) =>

@@ -553,6 +553,13 @@ abstract class TournamentSpeedRecord with _$TournamentSpeedRecord {
     required int points,
     required int wins,
     required double earned,
+
+    /// Median points per event, and median placement as a share of the field —
+    /// 3rd of 100 is 3%, 10th of 1000 is 1%, so events of very different size
+    /// compare. Lower is better on the rank one. Null until the player has a
+    /// settled placement in this speed.
+    double? pointsAvg,
+    double? rankAvgPct,
   }) = _TournamentSpeedRecord;
 }
 
@@ -566,6 +573,10 @@ abstract class TournamentRecord with _$TournamentRecord {
     required int wins,
     required double earned,
     required List<TournamentSpeedRecord> bySpeed,
+
+    /// The same two medians as [TournamentSpeedRecord], across every speed.
+    double? pointsAvg,
+    double? rankAvgPct,
   }) = _TournamentRecord;
 
   const TournamentRecord._();
