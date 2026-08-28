@@ -18,7 +18,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/ra
 /// the reputation event history, a "what moves the score" rules table, a bands
 /// ladder and a due-process card linking to the Tribunal. Real per-user data
 /// (score, trend, history) comes from the backend; bands and the rules table
-/// are static reference content. Falls back to demo data when [userId] is null.
+/// are static reference content.
 class ReputationTab extends ConsumerWidget {
   const ReputationTab({
     super.key,

@@ -24,7 +24,6 @@ const double _gridStackBreakpoint = Breakpoints.phone;
 /// tiered trophy grid. Unlike the other tabs it has no right rail — the grid
 /// wants the full width.
 ///
-/// Falls back to demo data when [userId] is null (a signed-out visitor).
 class TrophiesTab extends ConsumerWidget {
   const TrophiesTab({super.key, required this.userId, required this.isOwn});
 
