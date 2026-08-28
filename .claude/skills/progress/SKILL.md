@@ -66,30 +66,72 @@ menu never drifts from the catalog.
 For a single target, go deeper than the overview:
 
 - Fan out **one `Explore` agent per SCREEN** of the target (not per zone).
-- For each screen: enumerate its `states[]` from the catalog and **verify each
-  one against the code** — present / partial / missing, each with a `file:line`.
+- Each agent **opens that screen's mockup first** — `design/<file>` plus its
+  `design/<stem>*.jsx` fragments — and enumerates what it contains before it
+  looks at any Dart. Scoring from the catalog's `states[]` alone is the known
+  failure; see "Ground truth".
+- For each screen: verify the catalog's `states[]` against the code — present /
+  partial / missing, each with a `file:line` — **and** everything else the
+  mockup asks for that the catalog never named.
 - Read full widget trees (the `presentation/blocks|widgets|pages`), the
   providers/datasources behind them, and the concrete backend
   controller/endpoint/STOMP topic each screen relies on (name them path:line).
 - Produce, per screen: the 3-axis score AND a concrete **gap list** (what to
-  build, with file references) — actionable enough to start a ticket.
+  build, with file references) — actionable enough to start a ticket. **Every
+  gap cites both sides**: where the mockup asks for it (`design/…:line`) and
+  where the code does not answer (`lib/…:line`). A gap without both is an
+  opinion, and reads as one in the ticket it becomes.
+- **Then check the claims before publishing.** One agent per screen, given the
+  draft and told to attack it: open every `file:line` and confirm it says what
+  the draft says; search for anything called `missing` under a different name
+  before agreeing; delete any gap that is already closed. This pass is not
+  optional — a previous run of this skill reported a gap that had been fixed
+  hours earlier, and another claimed a screen could not render a state it
+  plainly rendered. Both would have been caught here.
 - Optionally run the app to observe the screen (see the `run`/`verify` skills)
   when behavior — not just presence — is in question. Mention if you did.
 
-## Ground truth: the design catalog
+## Ground truth: the mockups themselves
 
-`design/map-data.jsx` is a machine-readable catalog. Read it first. Structure:
+**The mockup is what you score against. The catalog only tells you which
+mockup.** Getting this backwards is the one failure this skill has actually
+produced in the field, and it does not look like a mistake from the inside — see
+the warning at the end of this section.
+
+`design/map-data.jsx` is the index. Read it first, for the list. Structure:
 
 - `M_AREAS[]` — product **zones**, each `{ id, title, screens[] }`.
 - Each **screen**: `{ id, title, file, dev, personas, status, states[] }`.
+  - `file` names the screen's mockup, e.g. `Players.html`. **Open it.** Its
+    parts live beside it as `design/<stem>*.jsx` / `.css` — for `Players.html`
+    that is `players.jsx`, `players-rows.jsx`, `players-rail.jsx`,
+    `players-filters.jsx`, `players-data.jsx`. Glob them; do not assume the
+    `.html` is the whole thing.
   - `dev`: `💻` web, `📱` mobile, `💻📱` both.
   - `status` / each `states[]` entry `[label, status]` where status is
     `done|part|none` — this describes **whether a MOCKUP exists**, NOT whether
     code implements it. Your job is the orthogonal question: *is it built?*
-  - So treat `states[]` as the **checklist of expected functionality** for the
-    screen, and assess each item against the code.
+  - `states[]` is a **floor, not a checklist**: three or four labels standing in
+    for a screen of several hundred lines. Every state present is the price of
+    entry, not a high score. A screen whose every `states[]` entry is `present`
+    can still be at 70 because half of its mockup was never mentioned in the
+    catalog.
 - Screen ids prefixed `gap-` are design-acknowledged gaps (no mockup). Report
   them as "макета нет" and skip scoring (or score 0 unless code exists anyway).
+
+**The failure mode, stated so it can be recognised.** On 2026-08-27 this skill
+scored the `players` screen at 97%. Its three catalog states — filters/search,
+hover card, side panel — were all genuinely implemented, and the data came from
+a real API. Nothing in that run was a lie. But `design/players-rail.jsx` asks
+for a "Quick match" / "Top earners" rail that does not exist in `lib/` at all,
+`players-rows.jsx` wants five sorts where the code has two and says so in its
+own comment, and its column headers sort on click where the code's are static.
+581 lines of mockup, scored through three labels. The re-run against the
+mockups put the same unchanged code at 80%.
+
+So: enumerate what the mockup contains — sections, controls, columns, rails,
+sorts, empty/error copy — and check each against the code. `states[]` is where
+you start, never where you stop.
 
 ## Scope (decided)
 
@@ -102,6 +144,25 @@ Per screen, score three axes, then a separate backend axis:
 | **Логика / состояния** | Are the `states[]` from the catalog implemented — flows, transitions, error/empty/edge states? | **30%** |
 
 `screen% = round(0.4·UI + 0.3·Data + 0.3·Logic)`, each sub-score in 0–100.
+
+**Anchors.** Without these the scores drift upward, because "it exists and it
+works" is the easiest thing to see and the least of what is being asked:
+
+- **100** — nothing in the mockup is unbuilt on this axis. Writing 100 obliges
+  you to say, in the axis reason, that you looked for what is missing and found
+  nothing. If you cannot write that sentence, it is not 100.
+- **90–95** — everything substantial is there; what is missing is a refinement
+  you can name.
+- **75–85** — the screen does its job with real data and its main states, and
+  several named pieces of the mockup are absent. **Most working screens live
+  here.**
+- **50–70** — the shape is there, a third or more of the mockup is not.
+- **below 50** — a stub, a placeholder, or bound to fixtures.
+
+A `Данные` score of 100 deserves particular suspicion: it means every figure,
+list and label on the mockup is bound to something real, including the ones in
+panels nobody has built yet. A run that puts 100 on most of a zone's screens has
+almost certainly scored "is there a repository" instead of "is the mockup fed".
 
 **Backend readiness** is scored **separately per design zone** (not folded into
 screen %): does the supporting domain in the backend repo exist and expose the
@@ -147,7 +208,11 @@ elsewhere; still verify before scoring 0.
 1. **Confirm branch** is `master` (`git branch --show-current`). If not, note it
    in the report header.
 2. **Load** `design/map-data.jsx`; build the list of zones → screens → states.
-3. **For each zone**, gather evidence efficiently:
+3. **Open the mockups** for the screens in scope — `design/<file>` and its
+   `design/<stem>*.jsx` siblings — and write down what each screen is supposed
+   to contain. This is the measuring stick; the code is what gets measured
+   against it. Skipping this step is what produces a confidently wrong number.
+4. **For each zone**, gather evidence efficiently:
    - Prefer **CodeGraph** (`codegraph explore "<feature> screen widgets"`,
      `codegraph node <File>`) over manual grep/read — it returns verbatim source
      + callers in one call. Fall back to Read/Grep only to confirm specifics.
@@ -156,15 +221,18 @@ elsewhere; still verify before scoring 0.
      not file dumps. Each agent returns, per screen: which widgets/pages exist,
      whether data comes from a real repository/datasource or a mock, and which
      `states[]` are handled.
-4. **Detect mocks**: data axis is low when the screen's providers/repos resolve
+5. **Detect mocks**: data axis is low when the screen's providers/repos resolve
    to hardcoded lists, `Mock*`/`Fake*`/`stub`/`dummy` classes, `// TODO` data, or
    in-file fixtures rather than a `*RemoteDataSource` / Dio / STOMP / repository
    call. A real `*RemoteDataSource` wired through a provider ⇒ high data score.
-5. **Score** each screen's three axes 0–100 using the evidence; compute
+6. **Score** each screen's three axes 0–100 using the evidence; compute
    `screen%`. Be conservative and cite *why* (one short reason per axis).
-6. **Backend**: per zone, check the mapped domain(s) exist and expose relevant
+7. **Backend**: per zone, check the mapped domain(s) exist and expose relevant
    controllers/endpoints/events; score 0–100.
-7. **Roll up**: zone% = mean of its scored screens (exclude `gap-` no-mockup
+8. **Verify before publishing** — one pass per screen over the draft scores,
+   re-opening the refs and killing gaps that are already closed (see "Deep
+   mode"; do it in every mode, not only deep).
+9. **Roll up**: zone% = mean of its scored screens (exclude `gap-` no-mockup
    screens from the denominator, but list them). Overall% = mean of zone%
    weighted by screen count. State weighting choice in the report.
 
@@ -297,9 +365,14 @@ print IS the message. Keep it short: the report lives on the artifact page.
 
 ## Notes
 
-- This is an **estimate**, not a test suite — say so. Calibrate: a screen that
-  renders with real data and handles its main states but misses edge cases is
-  ~70–80%, not 100%.
+- This is an **estimate**, not a test suite — say so. Calibration lives in
+  "Scope (decided)" as numbered anchors; a screen that renders with real data
+  and handles its main states but misses edge cases is 75–85, not 100.
+- **A run that moves a number a long way owes the reader the reason.** If the
+  method changed between measurements, the drop is the ruler, not the product —
+  say that in `summary`, where it sits under the headline figure, because the
+  template draws a "−N п.п." badge from `history` and that badge reads as a
+  regression on its own.
 - Do not count the `design/` mockups themselves or `gap-` screens as app code.
 - If `flutter analyze` is clean that is not evidence of completeness — ignore it
   for scoring; it measures correctness of what exists, not coverage of the map.
