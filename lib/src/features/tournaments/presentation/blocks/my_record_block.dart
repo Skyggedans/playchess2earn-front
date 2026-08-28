@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -29,22 +31,59 @@ class MyRecordBlock extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Text(t.title, style: AppText.h3),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 36,
-            runSpacing: 16,
+          Row(
             children: [
-              _Total(label: t.played, value: '${record.tournaments}'),
-              _Total(label: t.points, value: '${record.points}'),
-              _Total(label: t.wins, value: '${record.wins}'),
-              if (record.earned > 0)
-                _Total(
-                  label: t.earned,
-                  value: formatMoney(record.earned),
-                  tone: Palette.yellow,
+              const UserAvatar(size: 30),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  record.nickname,
+                  style: AppText.bodyBold,
+                  overflow: .ellipsis,
                 ),
+              ),
+              Text(t.title, style: AppText.captionFaint),
             ],
+          ),
+          const SizedBox(height: 16),
+          // On a phone the mockup turns the totals into a grid of equal tiles
+          // rather than a wrap that leaves a ragged last row.
+          AdaptiveArea(
+            at: Breakpoints.phone,
+            narrow: (_) => GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: 2.6,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              children: [
+                _Total(label: t.played, value: '${record.tournaments}'),
+                _Total(label: t.points, value: '${record.points}'),
+                _Total(label: t.wins, value: '${record.wins}'),
+                if (record.earned > 0)
+                  _Total(
+                    label: t.earned,
+                    value: formatMoney(record.earned),
+                    tone: Palette.yellow,
+                  ),
+              ],
+            ),
+            wide: (_) => Wrap(
+              spacing: 36,
+              runSpacing: 16,
+              children: [
+                _Total(label: t.played, value: '${record.tournaments}'),
+                _Total(label: t.points, value: '${record.points}'),
+                _Total(label: t.wins, value: '${record.wins}'),
+                if (record.earned > 0)
+                  _Total(
+                    label: t.earned,
+                    value: formatMoney(record.earned),
+                    tone: Palette.yellow,
+                  ),
+              ],
+            ),
           ),
           if (record.bySpeed.length > 1) ...[
             const SizedBox(height: 18),
