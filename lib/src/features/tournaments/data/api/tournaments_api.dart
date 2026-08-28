@@ -43,6 +43,12 @@ abstract class TournamentsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// The server-owned terms of creating a tournament. Public.
+  @GET('/tournaments/config')
+  Future<TournamentConfigModel> getConfig({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/tournaments/record/@me')
   Future<TournamentRecordModel> getRecord({
     @CancelRequest() CancelToken? cancelToken,

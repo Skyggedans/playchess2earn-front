@@ -11,10 +11,15 @@ class PaginationBar extends StatelessWidget {
     required this._onPrevious,
     required this._onNext,
     required this._onLast,
+    this._label,
   });
 
   final int _current;
   final int _total;
+
+  /// What to show between the arrows. Defaults to `page / pages`; a caller that
+  /// would rather name the rows it is showing ("1–50 of 254") passes its own.
+  final String? _label;
   final VoidCallback _onFirst;
   final VoidCallback _onPrevious;
   final VoidCallback _onNext;
@@ -35,7 +40,7 @@ class PaginationBar extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Text('${_current + 1} / $_total'),
+          child: Text(_label ?? '${_current + 1} / $_total'),
         ),
         IconButton(
           onPressed: _current < _total - 1 ? _onNext : null,

@@ -4,7 +4,8 @@
     "puzzles": "Puzzles",
     "players": "Players",
     "tournaments": "Tournaments",
-    "watch": "Watch"
+    "watch": "Watch",
+    "profile": "Profile"
   },
   "notFound": {
     "code": "404",

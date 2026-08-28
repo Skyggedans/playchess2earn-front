@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -81,50 +83,63 @@ class TournamentCreateDialog extends HookConsumerWidget {
       }
     }
 
+    Widget body() => Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(26),
+            child: step.value == .done
+                ? WizardCreatedStep(
+                    tournament: created.value!,
+                    onOpen: () {
+                      Navigator.of(context).pop(created.value!.id);
+                      TournamentRoute(created.value!.id).go(context);
+                    },
+                  )
+                : _StepBody(step: step.value),
+          ),
+        ),
+        if (step.value != .done)
+          _Bar(
+            step: step.value,
+            draft: draft,
+            isBusy: isBusy.value,
+            canContinue: controller.canLeave(step.value),
+            onBack: () => step.value = _previous(step.value),
+            onCancel: () => Navigator.of(context).pop(created.value?.id),
+            onNext: () => step.value = _next(step.value),
+            onSubmit: submit,
+          ),
+      ],
+    );
+
     return Dialog(
       backgroundColor: Palette.navy1,
       insetPadding: const EdgeInsets.all(24),
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brXl),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 940, maxHeight: 720),
-        child: Row(
-          crossAxisAlignment: .stretch,
-          children: [
-            _Rail(current: step.value),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(26),
-                      child: step.value == .done
-                          ? WizardCreatedStep(
-                              tournament: created.value!,
-                              onOpen: () {
-                                Navigator.of(context).pop(created.value!.id);
-                                TournamentRoute(created.value!.id).go(context);
-                              },
-                            )
-                          : _StepBody(step: step.value),
-                    ),
-                  ),
-                  if (step.value != .done)
-                    _Bar(
-                      step: step.value,
-                      draft: draft,
-                      isBusy: isBusy.value,
-                      canContinue: controller.canLeave(step.value),
-                      onBack: () => step.value = _previous(step.value),
-                      onCancel: () =>
-                          Navigator.of(context).pop(created.value?.id),
-                      onNext: () => step.value = _next(step.value),
-                      onSubmit: submit,
-                    ),
-                ],
-              ),
-            ),
-          ],
+        child: AdaptiveArea(
+          at: Breakpoints.phone,
+          // The mockup collapses the 240px rail into a horizontal strip of
+          // steps at 720. Without this the dialog kept a fixed rail inside a
+          // Row at any width: on a 390px phone, after the inset and the step
+          // padding, the form itself was left about fifty pixels.
+          narrow: (_) => Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              _Rail(current: step.value, isCompact: true),
+              Expanded(child: body()),
+            ],
+          ),
+          wide: (_) => Row(
+            crossAxisAlignment: .stretch,
+            children: [
+              _Rail(current: step.value),
+              Expanded(child: body()),
+            ],
+          ),
         ),
       ),
     );
@@ -156,9 +171,12 @@ class _StepBody extends StatelessWidget {
 }
 
 class _Rail extends StatelessWidget {
-  const _Rail({required this.current});
+  const _Rail({required this.current, this.isCompact = false});
 
   final TournamentWizardStep current;
+
+  /// A horizontal strip of steps instead of a column, for a narrow window.
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -172,6 +190,32 @@ class _Rail extends StatelessWidget {
       (.review, t.steps.review),
     ];
 
+    final railSteps = steps.indexed.map(
+      (entry) => _RailStep(
+        index: entry.$1,
+        label: entry.$2.$2,
+        isCurrent: entry.$2.$1 == current,
+        isDone: entry.$2.$1.index < current.index,
+        isCompact: isCompact,
+      ),
+    );
+
+    if (isCompact) {
+      // The wordmark and the footnote go, as they do in the mockup — on a phone
+      // the strip has to be steps and nothing else.
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: const BoxDecoration(
+          color: Palette.navy2,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: .horizontal,
+          child: Row(children: railSteps.toList()),
+        ),
+      );
+    }
+
     return Container(
       width: 240,
       padding: const EdgeInsets.all(22),
@@ -182,16 +226,11 @@ class _Rail extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .start,
         children: [
+          const MainLogo(),
+          const SizedBox(height: 10),
           Text(t.brandSub, style: AppText.h3),
           const SizedBox(height: 22),
-          ...steps.indexed.map(
-            (entry) => _RailStep(
-              index: entry.$1,
-              label: entry.$2.$2,
-              isCurrent: entry.$2.$1 == current,
-              isDone: entry.$2.$1.index < current.index,
-            ),
-          ),
+          ...railSteps,
           const Spacer(),
           Text(t.foot, style: AppText.captionFaint),
         ],
@@ -206,12 +245,14 @@ class _RailStep extends StatelessWidget {
     required this.label,
     required this.isCurrent,
     required this.isDone,
+    this.isCompact = false,
   });
 
   final int index;
   final String label;
   final bool isCurrent;
   final bool isDone;
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +263,9 @@ class _RailStep extends StatelessWidget {
         : Palette.inkFaint;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: isCompact
+          ? const EdgeInsets.only(right: 16)
+          : const EdgeInsets.only(bottom: 14),
       child: Row(
         children: [
           Container(
@@ -241,12 +284,15 @@ class _RailStep extends StatelessWidget {
                   ),
           ),
           const SizedBox(width: 10),
-          Text(
-            label,
-            style: AppText.captionStrong.copyWith(
-              color: isCurrent ? Palette.ink : Palette.inkDim,
+          // In the strip only the step you are on is named — five labels in a
+          // row do not fit a phone, and the numbers carry the sequence.
+          if (!isCompact || isCurrent)
+            Text(
+              label,
+              style: AppText.captionStrong.copyWith(
+                color: isCurrent ? Palette.ink : Palette.inkDim,
+              ),
             ),
-          ),
         ],
       ),
     );

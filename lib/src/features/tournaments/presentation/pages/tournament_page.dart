@@ -169,6 +169,27 @@ class _PageFrame extends HookWidget {
       );
     }
 
+    // Between the phone and the tablet rung the mockup drops to one column and
+    // un-sticks the chat rather than keeping a 320px rail. An iPad at 834 was
+    // landing in the wide branch and reading the arena through a third of the
+    // window.
+    if (width <= Breakpoints.tablet) {
+      return SingleChildScrollView(
+        child: PageContent(
+          top: 0,
+          bottom: 0,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              child,
+              const SizedBox(height: 16),
+              SizedBox(height: 420, child: _Rail(tournamentId: tournamentId)),
+            ],
+          ),
+        ),
+      );
+    }
+
     final isWide = width > Breakpoints.desktop;
 
     return Row(
@@ -370,7 +391,7 @@ class _Body extends ConsumerWidget {
         StandingsBlock(tournament: tournament),
         if (tournament.status.isLive) ...[
           const SizedBox(height: 18),
-          BoardsBlock(tournamentId: tournament.id),
+          BoardsBlock(tournamentId: tournament.id, status: tournament.status),
         ],
         if (eligibility != null) ...[
           const SizedBox(height: 18),

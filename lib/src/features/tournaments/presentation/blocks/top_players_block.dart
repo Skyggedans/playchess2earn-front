@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/rank_medal.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 /// Who is winning the schedule.
@@ -91,24 +92,24 @@ class _LeaderRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            SizedBox(
-              width: 26,
-              child: Text(
-                '${row.rank}',
-                style: AppText.captionStrong.copyWith(
-                  color: row.rank <= 3 ? Palette.yellow : Palette.inkFaint,
-                ),
-              ),
-            ),
+            RankMedal(rank: row.rank),
             UserAvatar(avatarUrl: row.avatarUrl, size: 24),
             const SizedBox(width: 10),
-            Expanded(
+            Flexible(
               child: Text(
                 row.nickname,
                 style: AppText.bodyBold,
                 overflow: .ellipsis,
               ),
             ),
+            // Already on the wire and never drawn until now.
+            const SizedBox(width: 8),
+            Pill(
+              background: Palette.navy1,
+              foreground: Palette.inkDim,
+              child: Text('${row.rating}'),
+            ),
+            const Spacer(),
             Text(
               t.tournaments(count: row.tournaments),
               style: AppText.captionFaint,

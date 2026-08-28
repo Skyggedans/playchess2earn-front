@@ -69,6 +69,32 @@ String formatClock(DateTime at) {
       '${local.minute.toString().padLeft(2, '0')}';
 }
 
+/// `Sat 5 Sep, 20:00` — a start the organizer is choosing, so it carries its
+/// date. The review step used to print the bare time of day, which for a
+/// tournament three days out said almost nothing.
+String formatStartsAt(DateTime at) {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  final local = at.toLocal();
+
+  return '${days[local.weekday - 1]} ${local.day} ${months[local.month - 1]}, '
+      '${formatClock(local)}';
+}
+
 /// Money without trailing noise: `1500`, not `1500.00`.
 String formatMoney(double amount) => amount == amount.roundToDouble()
     ? amount.round().toString()

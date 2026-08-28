@@ -22,7 +22,20 @@ class WizardStepFrame extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        Text(_title, style: AppText.h2),
+        Row(
+          crossAxisAlignment: .start,
+          children: [
+            Expanded(child: Text(_title, style: AppText.h2)),
+            // Every step of the mockup has one. Clicking the backdrop and Esc
+            // already closed the dialog, but neither is visible, and on the
+            // steps after the first there was no way out on screen at all.
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.close_rounded, size: 20),
+            ),
+          ],
+        ),
         const SizedBox(height: 6),
         Text(_subtitle, style: AppText.bodyDim),
         const SizedBox(height: 22),

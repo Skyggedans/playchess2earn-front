@@ -42,6 +42,15 @@ abstract final class Palette {
   /// [amberDiagonalGradient], which is the gold panel gradient.
   static const caution = Color(0xFFF0A13B);
 
+  // ---- podium metals (1st / 2nd / 3rd) ----
+  //
+  // The only three hues in the app that are not brand or status: a podium reads
+  // as gold-silver-bronze or it does not read as a podium. Taken from the
+  // mockups' flat lobby medals (design/lobby.css `.medal`).
+  static const medalGold = Color(0xFFF3C969);
+  static const medalSilver = Color(0xFFCFD3DA);
+  static const medalBronze = Color(0xFFD99A6C);
+
   // ---- text / on-colours ----
   static const ink = Color(0xFFF8EFE9);
   static const inkDim = Color(0xFFB6B1AC);

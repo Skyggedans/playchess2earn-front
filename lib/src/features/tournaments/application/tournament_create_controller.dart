@@ -1,3 +1,4 @@
+import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -30,8 +31,20 @@ class TournamentCreateController extends _$TournamentCreateController {
   void setVariant(GameVariant variant) =>
       state = state.copyWith(variant: variant);
 
-  void setTimeControl({required int baseMs, required int incrementMs}) =>
-      state = state.copyWith(timeBaseMs: baseMs, timeIncrementMs: incrementMs);
+  void setTimeControl({
+    required int baseMs,
+    required int incrementMs,
+    GameTimeLimit? timeLimit,
+  }) => state = state.copyWith(
+    timeBaseMs: baseMs,
+    timeIncrementMs: incrementMs,
+    timeLimit: timeLimit ?? state.timeLimit,
+  );
+
+  /// Switches between a clock and no clock. The base and increment are kept, so
+  /// coming back from unlimited restores what was set rather than a default.
+  void setTimeLimit(GameTimeLimit limit) =>
+      state = state.copyWith(timeLimit: limit);
 
   void setStartsAt(DateTime at) => state = state.copyWith(startsAt: at);
 

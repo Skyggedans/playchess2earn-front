@@ -6,6 +6,7 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
@@ -18,6 +19,7 @@ import 'package:playchess2earn/src/features/shell/presentation/widgets/balance_p
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_icons.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_logo.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/main_tab_bar.dart';
 
 class MainScaffold extends ConsumerWidget {
   const MainScaffold({super.key, required this.child});
@@ -34,6 +36,9 @@ class MainScaffold extends ConsumerWidget {
     // At or below the tablet breakpoint the inline nav links collapse into a
     // burger that opens a drawer.
     final isCompact = width <= Breakpoints.desktop;
+    // The bottom bar is the phone's navigation, as in the mockup. A tablet has
+    // room for the drawer and would only lose content height to it.
+    final hasTabBar = width <= Breakpoints.phone;
     // The mark never leaves — only the word beside it, and only on the
     // smallest phones, which is where the mockup drops it too. It used to go
     // at 650, taking the mark with it and leaving the bar unbranded on every
@@ -106,6 +111,9 @@ class MainScaffold extends ConsumerWidget {
         // refund, which is almost always.
         child: Stack(children: [child, const FairPlayRefundToast()]),
       ),
+      bottomNavigationBar: hasTabBar
+          ? MainTabBar(location: currentLocation)
+          : null,
     );
   }
 }
@@ -188,7 +196,8 @@ class _MainDrawer extends ConsumerWidget {
             ),
             _DrawerLink(
               label: menu.tournaments,
-              onTap: () => Navigator.of(context).pop(),
+              isActive: currentLocation.startsWith('/tournament'),
+              onTap: () => go(const TournamentsRoute().location),
             ),
             _DrawerLink(
               label: menu.watch,

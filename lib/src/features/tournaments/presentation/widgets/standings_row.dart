@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/rank_medal.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// One player in the standings.
@@ -25,11 +27,25 @@ class StandingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Measured here, not at the chips: a bare AdaptiveArea inside a Row is
+    // handed unbounded width and would always read as wide.
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          _row(context, isNarrow: constraints.maxWidth <= Breakpoints.phone),
+    );
+  }
+
+  Widget _row(BuildContext context, {required bool isNarrow}) {
     final t = context.t.tournaments.standings;
+
+    // The mockup tightens the whole row on a phone rather than only dropping
+    // the scores — with desktop gaps the name column was squeezed to four
+    // pixels and the row overflowed anyway.
+    final gap = isNarrow ? 8.0 : 14.0;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      padding: EdgeInsets.symmetric(horizontal: isNarrow ? 8 : 12, vertical: 9),
       decoration: BoxDecoration(
         color: _standing.isMe ? Palette.yellowFill08 : null,
         borderRadius: AppRadii.brSm,
@@ -39,12 +55,17 @@ class StandingsRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SizedBox(
-            width: 34,
-            child: Text('${_standing.rank}', style: AppText.captionStrong),
-          ),
+          // Once places are settled the podium gets its metals; while play is
+          // running a rank is just a number and a medal would be a promise.
+          if (_standing.place != null)
+            RankMedal(rank: _standing.place!, width: isNarrow ? 24 : 34)
+          else
+            SizedBox(
+              width: isNarrow ? 24 : 34,
+              child: Text('${_standing.rank}', style: AppText.captionStrong),
+            ),
           _avatar,
-          const SizedBox(width: 10),
+          SizedBox(width: isNarrow ? 8 : 10),
           Expanded(
             child: Row(
               children: [
@@ -70,27 +91,41 @@ class StandingsRow extends StatelessWidget {
                   const SizedBox(width: 8),
                   Pill(child: Text(t.champion)),
                 ],
+                // The reputation already arrives on every row and the pill is
+                // the same one the lobby and the live cards draw. Desktop only:
+                // on a phone the name column has nothing to spare.
+                if (!isNarrow) ...[
+                  const SizedBox(width: 8),
+                  ReputationPill(reputation: _standing.reputation, isDense: true),
+                ],
               ],
             ),
           ),
-          Text('${_standing.rating}', style: AppText.caption),
+          // The rating is the first thing to go: it is on the player's own
+          // profile, and the name it belongs to is not.
+          if (!isNarrow) Text('${_standing.rating}', style: AppText.caption),
           // Never on your own row: following yourself is not a thing, and the
           // gap keeps the column aligned.
           if (!_standing.isMe) ...[
             const SizedBox(width: 8),
             FollowHeartButton(
               userId: _standing.userId,
-              isInitiallyFollowing: false,
+              isInitiallyFollowing: _standing.isFollowing,
               size: 14,
             ),
           ] else
             const SizedBox(width: 22),
           if (!_isUpcoming) ...[
-            const SizedBox(width: 14),
-            _ScoreChips(scores: _standing.lastScores),
-            const SizedBox(width: 14),
+            SizedBox(width: gap),
+            // Up to eight chips do not fit a phone — the row overflowed
+            // inside its card at 390. The mockup drops the sequence there too
+            // and keeps rank, name, points and prize.
+            if (!isNarrow) ...[
+              _ScoreChips(scores: _standing.lastScores),
+              const SizedBox(width: 14),
+            ],
             SizedBox(
-              width: 34,
+              width: isNarrow ? 26 : 34,
               child: Text(
                 '${_standing.points}',
                 textAlign: .end,
@@ -99,7 +134,7 @@ class StandingsRow extends StatelessWidget {
             ),
           ],
           if (_standing.prize > 0) ...[
-            const SizedBox(width: 14),
+            SizedBox(width: gap),
             CoinAmount(amount: formatMoney(_standing.prize), size: 12),
           ],
         ],

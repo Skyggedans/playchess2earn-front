@@ -1,10 +1,10 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 import 'package:playchess2earn/src/features/shared/data/mappers/game_enum_converters.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/data/models/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
-
 import 'tournaments_mapper.auto_mappr.dart';
 
 @AutoMappr([
@@ -19,6 +19,9 @@ import 'tournaments_mapper.auto_mappr.dart';
     ],
   ),
   MapType<TournamentPageModel, TournamentPage>(),
+  MapType<TournamentConfigModel, TournamentConfig>(
+    fields: [Field('isPaidEnabled', from: 'paidEnabled')],
+  ),
   MapType<TournamentDayBucketModel, TournamentDayBucket>(),
   MapType<TournamentDayModel, TournamentDay>(
     fields: [
@@ -56,6 +59,7 @@ import 'tournaments_mapper.auto_mappr.dart';
   ),
   MapType<TournamentStandingModel, TournamentStanding>(
     fields: [
+      Field('isFollowing', from: 'following'),
       Field('isOnFire', from: 'onFire'),
       Field('isMe', from: 'me'),
     ],
@@ -84,7 +88,10 @@ import 'tournaments_mapper.auto_mappr.dart';
   ),
   MapType<TournamentBoardPlayerModel, TournamentBoardPlayer>(),
   MapType<TournamentBoardModel, TournamentBoard>(
-    fields: [Field('startedAt', custom: TournamentsMapper.boardStartedAt)],
+    fields: [
+      Field('startedAt', custom: TournamentsMapper.boardStartedAt),
+      Field('lastMoveAt', custom: TournamentsMapper.boardLastMoveAt),
+    ],
   ),
   MapType<TournamentLeaderRowModel, TournamentLeaderRow>(),
   MapType<TournamentSpeedRecordModel, TournamentSpeedRecord>(),
@@ -129,6 +136,14 @@ class TournamentsMapper extends $TournamentsMapper {
   static DateTime boardStartedAt(TournamentBoardModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.startedAt);
 
+  /// Null when no move has landed yet — the clocks are then untouched, so
+  /// there is nothing to count down from.
+  static DateTime? boardLastMoveAt(TournamentBoardModel model) {
+    final at = model.lastMoveAt;
+
+    return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
+  }
+
   static DateTime liveServerNow(TournamentStandingsStompModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.serverNow);
 
@@ -150,6 +165,7 @@ class TournamentsMapper extends $TournamentsMapper {
 const _tournamentConverters = [
   TypeConverter<GameModelVariant, GameVariant>(decodeGameVariant),
   TypeConverter<GameModelSpeed, GameSpeedClass>(decodeGameSpeed),
+  TypeConverter<GameModelSide, GameSide>(decodeGameSide),
   TypeConverter<TournamentModelStatus, TournamentStatus>(
     decodeTournamentStatus,
   ),
@@ -303,6 +319,11 @@ TournamentModelPrizeModel? encodeTournamentPrizeModelOrNull(
 /// client owns the timezone), and sponsor fields are dropped wholesale unless a
 /// brand was actually named, so a half-filled sponsorship step cannot escrow
 /// money for a sponsor that does not exist.
+GameModelTimeLimit _timeLimitToModel(GameTimeLimit source) => switch (source) {
+  .limited => .LIMITED,
+  .unlimited => .UNLIMITED,
+};
+
 TournamentCreateModel tournamentDraftToModel(TournamentDraft draft) {
   final hasSponsor = draft.sponsorName?.trim().isNotEmpty ?? false;
   final brandId = draft.sponsorId;
@@ -311,7 +332,7 @@ TournamentCreateModel tournamentDraftToModel(TournamentDraft draft) {
     name: draft.name.trim(),
     visibility: encodeTournamentVisibility(draft.visibility),
     variant: draft.variant.toModel(),
-    timeLimit: .LIMITED,
+    timeLimit: _timeLimitToModel(draft.timeLimit),
     timeBaseMs: draft.timeBaseMs,
     timeIncrementMs: draft.timeIncrementMs,
     startsAt: draft.startsAt.millisecondsSinceEpoch,
@@ -348,6 +369,9 @@ TournamentCreateModel tournamentDraftToModel(TournamentDraft draft) {
 
 TournamentPage tournamentPageModelToEntity(TournamentPageModel source) =>
     TournamentsMapper().convert<TournamentPageModel, TournamentPage>(source);
+
+TournamentConfig tournamentConfigModelToEntity(TournamentConfigModel source) =>
+    TournamentsMapper().convert<TournamentConfigModel, TournamentConfig>(source);
 
 List<TournamentDay> tournamentDaysToEntities(List<TournamentDayModel> source) =>
     TournamentsMapper()

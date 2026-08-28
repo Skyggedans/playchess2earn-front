@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/lane_packer.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/now_line.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
 
 /// The day as a time axis with lanes of blocks.
@@ -97,7 +98,7 @@ class DayTimelineBlock extends StatelessWidget {
         left: _axisWidth - 6,
         right: 0,
         top: offset,
-        child: const _NowLine(),
+        child: const NowLine(),
       ),
     ];
   }
@@ -147,24 +148,6 @@ class _HourAxis extends StatelessWidget {
           ),
         );
       }),
-    );
-  }
-}
-
-class _NowLine extends StatelessWidget {
-  const _NowLine();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 6,
-          height: 6,
-          decoration: const BoxDecoration(color: Palette.red, shape: .circle),
-        ),
-        const Expanded(child: Divider(height: 1, color: Palette.red)),
-      ],
     );
   }
 }

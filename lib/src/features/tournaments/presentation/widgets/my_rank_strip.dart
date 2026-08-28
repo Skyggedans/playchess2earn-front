@@ -38,6 +38,13 @@ class MyRankStrip extends StatelessWidget {
             '#${me.seed ?? me.rank ?? '—'}',
             style: AppText.h3.copyWith(color: Palette.yellow),
           ),
+          // How far you have moved since your last game finished. The server
+          // stores the previous rank now, so this survives a reload — a client
+          // that kept its own history would lose it on every refresh.
+          if (me.rankDelta != null && me.rankDelta != 0) ...[
+            const SizedBox(width: 6),
+            _RankDelta(delta: me.rankDelta!),
+          ],
           const SizedBox(width: 14),
           Expanded(
             child: Text(switch (true) {
@@ -62,3 +69,37 @@ class MyRankStrip extends StatelessWidget {
     );
   }
 }
+
+/// `▲2` — places gained, or lost, since the viewer's last finished game.
+///
+/// The server stores the previous rank now, so this survives a reload; a client
+/// keeping its own history would lose the comparison on every refresh.
+class _RankDelta extends StatelessWidget {
+  const _RankDelta({required this._delta});
+
+  final int _delta;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasClimbed = _delta > 0;
+    final color = hasClimbed ? Palette.green : Palette.redSoft;
+
+    return Row(
+      mainAxisSize: .min,
+      children: [
+        Icon(
+          hasClimbed
+              ? Icons.arrow_drop_up_rounded
+              : Icons.arrow_drop_down_rounded,
+          size: 18,
+          color: color,
+        ),
+        Text(
+          '${_delta.abs()}',
+          style: AppText.captionStrong.copyWith(color: color),
+        ),
+      ],
+    );
+  }
+}
+

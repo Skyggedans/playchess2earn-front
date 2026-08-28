@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+
+/// The place a player finished in, as a medal for the top three and a plain
+/// number for everyone else.
+///
+/// Both the lobby's Top 10 and a finished tournament's table draw the same
+/// thing, which is why it is one widget: the podium is the same podium.
+class RankMedal extends StatelessWidget {
+  const RankMedal({super.key, required this._rank, this._width = 26});
+
+  final int _rank;
+  final double _width;
+
+  /// Null for anything outside the podium — there is no fourth metal.
+  static Color? metalFor(int rank) => switch (rank) {
+    1 => Palette.medalGold,
+    2 => Palette.medalSilver,
+    3 => Palette.medalBronze,
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final metal = metalFor(_rank);
+
+    if (metal == null) {
+      return SizedBox(
+        width: _width,
+        child: Text(
+          '$_rank',
+          style: AppText.captionStrong.copyWith(color: Palette.inkFaint),
+        ),
+      );
+    }
+
+    return SizedBox(
+      width: _width,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          width: 20,
+          height: 20,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: .circle,
+            color: metal.withValues(alpha: .18),
+            border: Border.all(color: metal, width: 1.5),
+          ),
+          child: Text(
+            '$_rank',
+            style: AppText.captionStrong.copyWith(fontSize: 11, color: metal),
+          ),
+        ),
+      ),
+    );
+  }
+}

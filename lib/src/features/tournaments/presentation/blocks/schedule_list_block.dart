@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/now_line.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_row.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_row_detail.dart';
 
@@ -12,28 +16,41 @@ import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tou
 /// Serves both Day and Week: a week simply groups the same rows under their
 /// day. Sponsored events are lifted into their own group at the top, because a
 /// guaranteed prize fund is the reason someone opened the lobby.
-class ScheduleListBlock extends HookWidget {
+class ScheduleListBlock extends HookConsumerWidget {
   const ScheduleListBlock({
     super.key,
     required this._items,
     required this._onOpen,
     this._isGroupedByDay = false,
+    this._from,
+    this._to,
   });
 
   final List<TournamentCard> _items;
   final ValueChanged<TournamentCard> _onOpen;
   final bool _isGroupedByDay;
 
+  /// The window on screen. Only needed when grouping: a day heading claims a
+  /// count for the whole day, and the page in hand is not the whole day.
+  final DateTime? _from;
+  final DateTime? _to;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // One row open at a time, keyed by id: two expanded panels turn a schedule
     // into a wall of text.
     final openId = useState<String?>(null);
+    final collapsed = useState(const <DateTime>{});
 
     void toggle(String id) => openId.value = openId.value == id ? null : id;
 
+    void toggleDay(DateTime day) => collapsed.value = collapsed.value.contains(day)
+        ? ({...collapsed.value}..remove(day))
+        : {...collapsed.value, day};
+
     final sponsored = _items.where((it) => it.isSponsored).toList();
     final rest = _items.where((it) => !it.isSponsored).toList();
+    final totals = _dayTotals(ref);
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -52,13 +69,17 @@ class ScheduleListBlock extends HookWidget {
             (group) => _DayGroup(
               date: group.key,
               items: group.value,
+              total: totals?[_dayKey(group.key)],
+              isCollapsed: collapsed.value.contains(group.key),
+              onToggleDay: () => toggleDay(group.key),
               openId: openId.value,
               onToggle: toggle,
               onOpen: _onOpen,
             ),
           )
         else
-          ...rest.map(
+          ..._withNowLine(
+            rest,
             (card) => _ExpandableRow(
               card: card,
               isOpen: openId.value == card.id,
@@ -68,6 +89,42 @@ class ScheduleListBlock extends HookWidget {
           ),
       ],
     );
+  }
+
+  /// How many tournaments each day really holds, from the calendar aggregate.
+  ///
+  /// The rows in hand are one page of the window, so counting them would say
+  /// "50" for a day with three hundred. Null when the window was not given or
+  /// the aggregate has not arrived — the heading then falls back to what it can
+  /// honestly count.
+  Map<String, int>? _dayTotals(WidgetRef ref) {
+    final from = _from;
+    final to = _to;
+
+    if (!_isGroupedByDay || from == null || to == null) return null;
+
+    final days = ref.watch(tournamentCalendarProvider(from, to)).value;
+
+    return days == null
+        ? null
+        : {for (final day in days) _dayKey(day.date.toLocal()): day.total};
+  }
+
+  static String _dayKey(DateTime at) => '${at.year}-${at.month}-${at.day}';
+
+  /// The rows, with the "now" rule inserted where it falls.
+  static List<Widget> _withNowLine(
+    List<TournamentCard> cards,
+    Widget Function(TournamentCard) row,
+  ) {
+    final at = NowLine.indexIn(cards);
+
+    return [
+      for (final (index, card) in cards.indexed) ...[
+        if (index == at) const NowLine(),
+        row(card),
+      ],
+    ];
   }
 
   /// Groups by the local calendar day the event starts on, keeping the
@@ -142,7 +199,18 @@ class _SponsoredGroup extends StatelessWidget {
               children: [
                 Pill(child: Text(t.row.sponsored)),
                 const SizedBox(width: 10),
-                Text(t.prizeModel.fundedNote, style: AppText.caption),
+                Expanded(
+                  child: Text(t.prizeModel.fundedNote, style: AppText.caption),
+                ),
+                TextButton(
+                  onPressed: () => const SponsorsRoute().go(context),
+                  child: Text(
+                    t.row.aboutSponsors,
+                    style: AppText.captionStrong.copyWith(
+                      color: Palette.yellow,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -164,6 +232,9 @@ class _DayGroup extends StatelessWidget {
   const _DayGroup({
     required this.date,
     required this.items,
+    required this.total,
+    required this.isCollapsed,
+    required this.onToggleDay,
     required this.openId,
     required this.onToggle,
     required this.onOpen,
@@ -171,6 +242,12 @@ class _DayGroup extends StatelessWidget {
 
   final DateTime date;
   final List<TournamentCard> items;
+
+  /// Everything that day holds, not just the rows on this page. Null when the
+  /// aggregate is not in yet.
+  final int? total;
+  final bool isCollapsed;
+  final VoidCallback onToggleDay;
   final String? openId;
   final ValueChanged<String> onToggle;
   final ValueChanged<TournamentCard> onOpen;
@@ -180,24 +257,48 @@ class _DayGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-          child: Row(
-            children: [
-              Text(_label(date), style: AppText.bodyBold),
-              const SizedBox(width: 10),
-              Pill(child: Text('${items.length}')),
-            ],
+        InkWell(
+          onTap: onToggleDay,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+            child: Row(
+              children: [
+                AnimatedRotation(
+                  turns: isCollapsed ? -.25 : 0,
+                  duration: const Duration(milliseconds: 150),
+                  child: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 18,
+                    color: Palette.inkDim,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(_label(date), style: AppText.bodyBold),
+                const SizedBox(width: 10),
+                Pill(
+                  child: Row(
+                    mainAxisSize: .min,
+                    children: [
+                      const Icon(Icons.emoji_events_rounded, size: 12),
+                      const SizedBox(width: 4),
+                      Text('${total ?? items.length}'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        ...items.map(
-          (card) => _ExpandableRow(
-            card: card,
-            isOpen: openId == card.id,
-            onToggle: () => onToggle(card.id),
-            onOpen: () => onOpen(card),
+        if (!isCollapsed)
+          ...ScheduleListBlock._withNowLine(
+            items,
+            (card) => _ExpandableRow(
+              card: card,
+              isOpen: openId == card.id,
+              onToggle: () => onToggle(card.id),
+              onOpen: () => onOpen(card),
+            ),
           ),
-        ),
       ],
     );
   }

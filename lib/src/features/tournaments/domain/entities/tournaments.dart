@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 
 part 'tournaments.freezed.dart';
@@ -250,6 +251,11 @@ abstract class TournamentMe with _$TournamentMe {
     /// pays, or when the viewer is already in the zone — the server reads it
     /// off the cut-off row, because a guess here costs somebody a prize.
     int? pointsToPrizeZone,
+
+    /// Places gained since your last finished game — positive is upward. Null
+    /// before the tournament starts and before your first game finishes, when
+    /// there is no previous position to have moved from.
+    int? rankDelta,
   }) = _TournamentMe;
 }
 
@@ -341,6 +347,11 @@ abstract class TournamentStanding with _$TournamentStanding {
     required List<int> lastScores,
     required double prize,
     required bool isMe,
+
+    /// Whether the viewer already follows this player. Resolved server-side for
+    /// the whole page — the row used to hard-code false, so the heart was drawn
+    /// empty for people you were already following.
+    @Default(false) bool isFollowing,
     String? avatarUrl,
     int? place,
   }) = _TournamentStanding;
@@ -487,8 +498,34 @@ abstract class TournamentBoard with _$TournamentBoard {
     required TournamentBoardPlayer black,
     required DateTime startedAt,
     required bool isFinished,
+
+    /// Both clocks as they stood at [lastMoveAt]. Deliberately not decremented
+    /// to "now" by the server — that number is stale before it is read — so the
+    /// side to move is counted down here instead.
+    @Default(0) int whiteTimeMs,
+    @Default(0) int blackTimeMs,
+
+    /// How many people are on this board right now.
+    @Default(0) int watchers,
     String? fen,
+
+    /// Whose move it is, or null when no clock is running.
+    GameSide? turn,
+    DateTime? lastMoveAt,
   }) = _TournamentBoard;
+
+  const TournamentBoard._();
+
+  /// [whiteTimeMs] and [blackTimeMs] with the time since the last move taken
+  /// off whichever side is to move.
+  Duration remainingFor(GameSide side, DateTime now) {
+    final stored = side == .white ? whiteTimeMs : blackTimeMs;
+    final since = turn == side && lastMoveAt != null
+        ? now.difference(lastMoveAt!).inMilliseconds
+        : 0;
+
+    return Duration(milliseconds: (stored - since).clamp(0, stored));
+  }
 }
 
 /// One row of the tournament leaderboard.
@@ -563,6 +600,37 @@ abstract class TournamentScheduleFilter with _$TournamentScheduleFilter {
   }) = _TournamentScheduleFilter;
 }
 
+/// What the create wizard must not guess.
+///
+/// The rake and the split are server configuration, not fields on the create
+/// payload, and [isPaidEnabled] is the same switch the server applies before
+/// silently downgrading a money tournament to a free one. Before this the
+/// wizard hard-coded 12% and showed a prize fund the server would have thrown
+/// away.
+@Freezed(fromJson: false, toJson: false)
+abstract class TournamentConfig with _$TournamentConfig {
+  const factory TournamentConfig({
+    required bool isPaidEnabled,
+    required int rakeBps,
+    required List<int> splitBps,
+    required double minEntryFee,
+    required double maxEntryFee,
+    required double maxPrizeFund,
+    required int minDurationMins,
+    required int maxDurationMins,
+    required int minPlayers,
+    required int maxPlayers,
+  }) = _TournamentConfig;
+
+  const TournamentConfig._();
+
+  /// The rake as a percentage, for the copy that names it.
+  double get rakePercent => rakeBps / 100;
+
+  /// The split as whole percents, best place first — "50 / 30 / 20".
+  List<int> get splitPercents => splitBps.map((bps) => bps ~/ 100).toList();
+}
+
 /// The create wizard's draft, as the domain sees it.
 @Freezed(fromJson: false, toJson: false)
 abstract class TournamentDraft with _$TournamentDraft {
@@ -570,6 +638,11 @@ abstract class TournamentDraft with _$TournamentDraft {
     required String name,
     @Default(TournamentVisibility.public) TournamentVisibility visibility,
     @Default(GameVariant.classic) GameVariant variant,
+
+    /// Whether the games are on a clock at all. The DTO has always accepted
+    /// either value; the mapper used to hard-code LIMITED, so an unlimited
+    /// tournament was unreachable from the wizard.
+    @Default(GameTimeLimit.limited) GameTimeLimit timeLimit,
     @Default(180000) int timeBaseMs,
     @Default(0) int timeIncrementMs,
     required DateTime startsAt,

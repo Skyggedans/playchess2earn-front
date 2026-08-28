@@ -58,7 +58,9 @@
     "review": "Review",
     "youAreIn": "You're in",
     "private": "Private",
-    "sponsored": "Sponsored"
+    "sponsored": "Sponsored",
+    "aboutSponsor": "About the sponsor →",
+    "aboutSponsors": "About the sponsors →"
   },
   "detail": {
     "prizes": "Prizes",
@@ -81,7 +83,10 @@
   "empty": {
     "title": "No tournaments in this window",
     "subtitle": "Organizers add events all the time — or open your own.",
-    "action": "Create tournament"
+    "action": "Create tournament",
+    "nextUp": "Next up: {name} — {when}",
+    "notify": "Notify me about new events",
+    "notified": "You'll be told when it opens"
   },
   "errors": {
     "load": "Could not load the schedule",
@@ -181,7 +186,8 @@
       "finalWon": "won",
       "finalNothing": "out of prizes",
       "points": "{points} pts"
-    }
+    },
+    "searchHint": "Find a player"
   },
   "faq": {
     "title": "Arena tournament FAQ",
@@ -309,7 +315,9 @@
       "recFull": "Full",
       "recNoteFull": "Players must grant camera, screen & mic before their first game.",
       "recNoteOptional": "Player's choice — recorded games get a fair-play badge.",
-      "recNoteTail": "Encrypted, kept 3 days, reviewed by a moderator only if reported or on a prize dispute."
+      "recNoteTail": "Encrypted, kept 3 days, reviewed by a moderator only if reported or on a prize dispute.",
+      "recFullSub": "Camera, screen & mic",
+      "recHowItWorks": "How it works"
     },
     "review": {
       "title": "Review & create",
@@ -381,13 +389,16 @@
   },
   "calendar": {
     "none": "Nothing on",
-    "total": "{count} tournament(s)"
+    "total": "{count} tournament(s)",
+    "allPerDay": "All {count} per day"
   },
   "boards": {
     "title": "Boards in play",
     "inPlay": "{count} live",
     "boardNumber": "Board {number}",
-    "watch": "Watch →"
+    "watch": "Watch →",
+    "emptyUpcoming": "No games yet — boards open when the tournament starts",
+    "emptyFinished": "The tournament is over"
   },
   "leaderboard": {
     "title": "Top players",
@@ -422,5 +433,14 @@
     "board": "Board {n}",
     "tab": "Chat",
     "arenaTab": "Arena"
+  },
+  "paging": {
+    "range": "{from}–{to} of {total}"
+  },
+  "live": {
+    "title": "Live translations",
+    "playingNow": "{count} playing now",
+    "empty": "No boards are live right now",
+    "all": "Open the watch hub"
   }
 }

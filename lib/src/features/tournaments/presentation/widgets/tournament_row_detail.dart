@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -33,7 +34,7 @@ class TournamentRowDetail extends StatelessWidget {
         crossAxisAlignment: .start,
         children: [
           if (_card.isSponsored) ...[
-            _SponsorStrip(name: _card.sponsorName!),
+            _SponsorStrip(name: _card.sponsorName!, slug: _card.sponsorSlug),
             const SizedBox(height: 12),
           ],
           Wrap(
@@ -88,17 +89,33 @@ class TournamentRowDetail extends StatelessWidget {
 }
 
 class _SponsorStrip extends StatelessWidget {
-  const _SponsorStrip({required this.name});
+  const _SponsorStrip({required this.name, required this.slug});
 
   final String name;
 
+  /// Null for a sponsor named in the copy but not registered as a brand —
+  /// there is no page to send anyone to.
+  final String? slug;
+
   @override
   Widget build(BuildContext context) {
+    final destination = slug;
+
     return Row(
       children: [
         Pill(child: Text(context.t.tournaments.row.sponsored)),
         const SizedBox(width: 10),
         Text(name.toUpperCase(), style: AppText.captionStrong),
+        if (destination != null) ...[
+          const Spacer(),
+          TextButton(
+            onPressed: () => SponsorRoute(destination).go(context),
+            child: Text(
+              context.t.tournaments.row.aboutSponsor,
+              style: AppText.captionStrong.copyWith(color: Palette.yellow),
+            ),
+          ),
+        ],
       ],
     );
   }

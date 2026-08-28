@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -19,24 +20,33 @@ import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 /// Prizes live inside the standings rather than in a card of their own: what a
 /// player wants to know is not "what does this pay" but "what does *my row*
 /// pay", and the prize-zone divider answers that in place.
-class StandingsBlock extends ConsumerWidget {
-  const StandingsBlock({super.key, required this._tournament, this._page = 0});
+class StandingsBlock extends HookConsumerWidget {
+  const StandingsBlock({super.key, required this._tournament});
 
   final Tournament _tournament;
-  final int _page;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.tournaments.standings;
+    final page = useState(0);
+    final query = useState('');
+
     final standings = ref.watch(
-      tournamentStandingsProvider(_tournament.id, _page),
+      tournamentStandingsProvider(
+        _tournament.id,
+        page.value,
+        query: query.value.isEmpty ? null : query.value,
+      ),
     );
 
     // While the arena runs the scoreboard moves every few seconds, so the live
     // topic is the truth and the REST page is only what it started from. The
     // broadcast carries no prize, so the paid-place count and the prize column
     // keep coming from the snapshot.
-    final live = _tournament.status.isLive && _page == 0
+    // The live frame is the whole field's top rows, so it only belongs on an
+    // unfiltered first page — merged into a search result it would put people
+    // back who were filtered out.
+    final live = _tournament.status.isLive && page.value == 0 && query.value.isEmpty
         ? ref.watch(tournamentLiveControllerProvider(_tournament.id)).value
         : null;
 
@@ -79,6 +89,18 @@ class StandingsBlock extends ConsumerWidget {
             MyRankStrip(tournament: _tournament),
           ],
           const SizedBox(height: 14),
+          // The field can be hundreds deep; the path for both of these — `q`,
+          // `page`, `size` — has been wired to the API all along with the block
+          // pinned to page zero.
+          SearchField(
+            hintText: t.searchHint,
+            value: query.value,
+            onSubmitted: (value) {
+              query.value = value;
+              page.value = 0;
+            },
+          ),
+          const SizedBox(height: 14),
           standings.when(
             loading: () => const Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
@@ -93,14 +115,23 @@ class StandingsBlock extends ConsumerWidget {
                 ),
               ),
             ),
-            data: (page) => page.items.isEmpty
+            data: (result) => result.items.isEmpty
                 ? EmptyState.line(
                     isUpcoming ? t.empty : t.emptyLive,
                     padding: const EdgeInsets.symmetric(vertical: 32),
                   )
-                : _Rows(
-                    page: live == null ? page : _merge(page, live),
-                    isUpcoming: isUpcoming,
+                : Column(
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      _Rows(
+                        page: live == null ? result : _merge(result, live),
+                        isUpcoming: isUpcoming,
+                      ),
+                      _StandingsPager(
+                        result: result,
+                        onPage: (value) => page.value = value,
+                      ),
+                    ],
                   ),
           ),
         ],
@@ -248,3 +279,46 @@ class _PrizeZoneStrip extends StatelessWidget {
     );
   }
 }
+
+/// Moves through a field too deep to draw at once.
+///
+/// Silent when everything already fits, which is most tournaments — a pager
+/// under a table of twelve is furniture.
+class _StandingsPager extends StatelessWidget {
+  const _StandingsPager({required this._result, required this._onPage});
+
+  final TournamentStandingsPage _result;
+  final ValueChanged<int> _onPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = (_result.total / _result.size).ceil();
+
+    if (pages <= 1) {
+      return const SizedBox.shrink();
+    }
+
+    final first = _result.page * _result.size + 1;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: PaginationBar(
+          current: _result.page,
+          total: pages,
+          label: context.t.tournaments.paging.range(
+            from: '$first',
+            to: '${first + _result.items.length - 1}',
+            total: '${_result.total}',
+          ),
+          onFirst: () => _onPage(0),
+          onPrevious: () => _onPage(_result.page - 1),
+          onNext: () => _onPage(_result.page + 1),
+          onLast: () => _onPage(pages - 1),
+        ),
+      ),
+    );
+  }
+}
+

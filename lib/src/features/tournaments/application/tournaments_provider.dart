@@ -11,13 +11,14 @@ import 'package:playchess2earn/src/features/tournaments/data/repositories/tourna
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournaments_repository.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/cancel_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/clear_tournament_reminder_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_calendar_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_config_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_eligibility_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_schedule_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_standings_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_use_case.dart';
-import 'package:playchess2earn/src/features/tournaments/domain/usecases/clear_tournament_reminder_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/join_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/leave_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/pause_tournament_entry_use_case.dart';
@@ -63,6 +64,12 @@ TournamentsRepository readableTournamentsRepository(Ref ref) {
 @riverpod
 GetTournamentScheduleUseCase getTournamentScheduleUseCase(Ref ref) =>
     GetTournamentScheduleUseCase(
+      repository: ref.watch(readableTournamentsRepositoryProvider),
+    );
+
+@riverpod
+GetTournamentConfigUseCase getTournamentConfigUseCase(Ref ref) =>
+    GetTournamentConfigUseCase(
       repository: ref.watch(readableTournamentsRepositoryProvider),
     );
 
@@ -174,6 +181,27 @@ Future<TournamentPage> tournamentSchedule(
   TournamentScheduleFilter filter,
 ) => ref.watch(getTournamentScheduleUseCaseProvider).call(filter);
 
+/// The first tournament starting after [after], if there is one.
+///
+/// What an empty window points at: the schedule has nothing to show, but the
+/// lobby can still say when the next thing is instead of only apologising. The
+/// horizon is deliberately wide — an empty day usually means the next event is
+/// tomorrow, but an empty month means it is much further out.
+@riverpod
+Future<TournamentCard?> nextTournament(Ref ref, DateTime after) async {
+  final page = await ref
+      .watch(getTournamentScheduleUseCaseProvider)
+      .call(
+        TournamentScheduleFilter(
+          from: after,
+          to: after.add(const Duration(days: 90)),
+          size: 1,
+        ),
+      );
+
+  return page.items.firstOrNull;
+}
+
 @riverpod
 Future<List<TournamentDay>> tournamentCalendar(
   Ref ref,
@@ -189,10 +217,11 @@ Future<Tournament> tournament(Ref ref, String tournamentId) =>
 Future<TournamentStandingsPage> tournamentStandings(
   Ref ref,
   String tournamentId,
-  int page,
-) => ref
+  int page, {
+  String? query,
+}) => ref
     .watch(getTournamentStandingsUseCaseProvider)
-    .call(tournamentId: tournamentId, page: page);
+    .call(tournamentId: tournamentId, page: page, query: query);
 
 /// Who has earned the most across the schedule. Public.
 @riverpod
@@ -202,6 +231,14 @@ Future<List<TournamentLeaderRow>> tournamentLeaderboard(
 ) => ref
     .watch(readableTournamentsRepositoryProvider)
     .getLeaderboard(speed: speed);
+
+/// The server-owned terms of creating a tournament.
+///
+/// `keepAlive` because it is configuration: it does not change while the wizard
+/// is open, and re-reading it on every step would be a request per tap.
+@Riverpod(keepAlive: true)
+Future<TournamentConfig> tournamentConfig(Ref ref) =>
+    ref.watch(getTournamentConfigUseCaseProvider).call();
 
 /// The signed-in player's own tournament record.
 @riverpod

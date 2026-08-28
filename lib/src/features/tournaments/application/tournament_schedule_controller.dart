@@ -36,6 +36,7 @@ class TournamentScheduleState {
     this.duration,
     this.query,
     this.isJoinedOnly = false,
+    this.page = 0,
   });
 
   /// Any instant inside the window being shown; the window itself is derived.
@@ -50,6 +51,13 @@ class TournamentScheduleState {
   final String? query;
   final bool isJoinedOnly;
 
+  /// Which page of the window is on screen.
+  ///
+  /// Reset to zero by every change that produces a different result set — a new
+  /// window, a new filter, a new search. Page four of yesterday's schedule is
+  /// not a place to land in today's.
+  final int page;
+
   TournamentScheduleState copyWith({
     DateTime? anchor,
     TournamentScheduleView? view,
@@ -61,6 +69,7 @@ class TournamentScheduleState {
     TournamentDurationBand? duration,
     String? query,
     bool? isJoinedOnly,
+    int? page,
     bool clearVariant = false,
     bool clearSpeed = false,
     bool clearSource = false,
@@ -78,6 +87,7 @@ class TournamentScheduleState {
     duration: clearDuration ? null : duration ?? this.duration,
     query: clearQuery ? null : query ?? this.query,
     isJoinedOnly: isJoinedOnly ?? this.isJoinedOnly,
+    page: page ?? this.page,
   );
 
   /// Start of the window, in the device's own timezone.
@@ -127,6 +137,7 @@ class TournamentScheduleState {
     maxDurationMins: duration?.maxMins,
     query: query,
     isJoinedOnly: isJoinedOnly,
+    page: page,
   );
 }
 
@@ -145,12 +156,14 @@ class TournamentScheduleController extends _$TournamentScheduleController {
   void setView(TournamentScheduleView view) => state = state.copyWith(
     view: view,
     layout: view == .month ? .timeline : .list,
+    page: 0,
   );
 
   void setLayout(TournamentScheduleLayout layout) =>
       state = state.copyWith(layout: layout);
 
-  void step(int steps) => state = state.copyWith(anchor: state.shifted(steps));
+  void step(int steps) =>
+      state = state.copyWith(anchor: state.shifted(steps), page: 0);
 
   /// Drops from the month calendar into one day.
   ///
@@ -161,21 +174,22 @@ class TournamentScheduleController extends _$TournamentScheduleController {
     anchor: date,
     view: TournamentScheduleView.day,
     layout: TournamentScheduleLayout.list,
+    page: 0,
   );
 
-  void today() => state = state.copyWith(anchor: DateTime.now());
+  void today() => state = state.copyWith(anchor: DateTime.now(), page: 0);
 
   void setVariant(GameVariant? variant) =>
-      state = state.copyWith(variant: variant, clearVariant: variant == null);
+      state = state.copyWith(variant: variant, clearVariant: variant == null, page: 0);
 
   void setSpeed(GameSpeedClass? speed) =>
-      state = state.copyWith(speed: speed, clearSpeed: speed == null);
+      state = state.copyWith(speed: speed, clearSpeed: speed == null, page: 0);
 
   void setSource(TournamentSource? source) =>
-      state = state.copyWith(source: source, clearSource: source == null);
+      state = state.copyWith(source: source, clearSource: source == null, page: 0);
 
   void setPrizeModel(TournamentPrizeModel? model) =>
-      state = state.copyWith(prizeModel: model, clearPrizeModel: model == null);
+      state = state.copyWith(prizeModel: model, clearPrizeModel: model == null, page: 0);
 
   void setDuration(TournamentDurationBand? band) =>
       state = state.copyWith(duration: band, clearDuration: band == null);
@@ -186,9 +200,13 @@ class TournamentScheduleController extends _$TournamentScheduleController {
     state = state.copyWith(
       query: trimmed,
       clearQuery: trimmed == null || trimmed.isEmpty,
+      page: 0,
     );
   }
 
   void setJoinedOnly({required bool isJoinedOnly}) =>
-      state = state.copyWith(isJoinedOnly: isJoinedOnly);
+      state = state.copyWith(isJoinedOnly: isJoinedOnly, page: 0);
+
+  /// Moves within the current result set — the one change that keeps the page.
+  void setPage(int page) => state = state.copyWith(page: page.clamp(0, 1 << 20));
 }

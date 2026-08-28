@@ -192,6 +192,7 @@ abstract class TournamentMeModel with _$TournamentMeModel {
     int? seed,
     int? rank,
     int? pointsToPrizeZone,
+    int? rankDelta,
   }) = _TournamentMeModel;
 
   factory TournamentMeModel.fromJson(Map<String, dynamic> json) =>
@@ -260,6 +261,7 @@ abstract class TournamentStandingModel with _$TournamentStandingModel {
     required List<int> lastScores,
     required double prize,
     required bool me,
+    @Default(false) bool following,
     String? avatarUrl,
     int? place,
   }) = _TournamentStandingModel;
@@ -467,7 +469,12 @@ abstract class TournamentBoardModel with _$TournamentBoardModel {
     required TournamentBoardPlayerModel black,
     required int startedAt,
     required bool isFinished,
+    @Default(0) int whiteTimeMs,
+    @Default(0) int blackTimeMs,
+    @Default(0) int watchers,
     String? fen,
+    GameModelSide? turn,
+    int? lastMoveAt,
   }) = _TournamentBoardModel;
 
   factory TournamentBoardModel.fromJson(Map<String, dynamic> json) =>
@@ -506,6 +513,26 @@ abstract class TournamentSpeedRecordModel with _$TournamentSpeedRecordModel {
 
   factory TournamentSpeedRecordModel.fromJson(Map<String, dynamic> json) =>
       _$TournamentSpeedRecordModelFromJson(json);
+}
+
+/// The server-owned terms of creating a tournament.
+@Freezed(copyWith: false, equal: false)
+abstract class TournamentConfigModel with _$TournamentConfigModel {
+  const factory TournamentConfigModel({
+    required bool paidEnabled,
+    required int rakeBps,
+    required List<int> splitBps,
+    required double minEntryFee,
+    required double maxEntryFee,
+    required double maxPrizeFund,
+    required int minDurationMins,
+    required int maxDurationMins,
+    required int minPlayers,
+    required int maxPlayers,
+  }) = _TournamentConfigModel;
+
+  factory TournamentConfigModel.fromJson(Map<String, dynamic> json) =>
+      _$TournamentConfigModelFromJson(json);
 }
 
 /// A player's tournament record, per speed and in total.

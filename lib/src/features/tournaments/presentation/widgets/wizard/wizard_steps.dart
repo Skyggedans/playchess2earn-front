@@ -5,11 +5,16 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_atoms.dart';
 
@@ -66,26 +71,19 @@ class WizardFormatStep extends ConsumerWidget {
         WizardField(
           label: t.gameType,
           hint: t.gameTypeHint,
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: GameVariant.values
-                .map(
-                  (variant) => AppFilterChip(
-                    label: variant.label(context),
-                    selected: draft.variant == variant,
-                    onTap: () => controller.setVariant(variant),
-                  ),
-                )
-                .toList(),
+          child: GameVariantSelect(
+            variant: draft.variant,
+            onSelect: controller.setVariant,
           ),
         ),
         WizardField(
           label: t.timeControl,
           child: _TimeControlEditor(
+            timeLimit: draft.timeLimit,
             baseMs: draft.timeBaseMs,
             incrementMs: draft.timeIncrementMs,
             onChanged: controller.setTimeControl,
+            onLimitChanged: controller.setTimeLimit,
           ),
         ),
       ],
@@ -95,15 +93,23 @@ class WizardFormatStep extends ConsumerWidget {
 
 class _TimeControlEditor extends StatelessWidget {
   const _TimeControlEditor({
+    required this.timeLimit,
     required this.baseMs,
     required this.incrementMs,
     required this.onChanged,
+    required this.onLimitChanged,
   });
 
+  final GameTimeLimit timeLimit;
   final int baseMs;
   final int incrementMs;
-  final void Function({required int baseMs, required int incrementMs})
+  final void Function({
+    required int baseMs,
+    required int incrementMs,
+    GameTimeLimit? timeLimit,
+  })
   onChanged;
+  final ValueChanged<GameTimeLimit> onLimitChanged;
 
   /// The presets the create-game form offers, so the two speak one vocabulary.
   static const List<(int, int)> _popular = [
@@ -119,47 +125,69 @@ class _TimeControlEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.tournaments.wizard.format;
 
+    final isTimed = timeLimit == .limited;
+
     return Column(
       crossAxisAlignment: .start,
       children: [
         Row(
           children: [
+            // The same ∞ box the create-game form draws, so an unlimited
+            // tournament is proposed the same way an unlimited game is.
             SizedBox(
-              width: 110,
-              child: WizardNumberInput(
-                value: baseMs ~/ 60000,
-                suffix: t.minutes,
-                min: 1,
-                max: 180,
-                onChanged: (minutes) => onChanged(
-                  baseMs: minutes * 60000,
-                  incrementMs: incrementMs,
-                ),
+              height: 64,
+              child: NoLimitBox(
+                isSelected: !isTimed,
+                onTap: () => onLimitChanged(.unlimited),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10),
-              child: Text('+', style: AppText.bodyBold),
-            ),
-            SizedBox(
-              width: 110,
-              child: WizardNumberInput(
-                value: incrementMs ~/ 1000,
-                suffix: t.seconds,
-                min: 0,
-                max: 60,
-                onChanged: (seconds) =>
-                    onChanged(baseMs: baseMs, incrementMs: seconds * 1000),
+            const SizedBox(width: 10),
+            Opacity(
+              opacity: isTimed ? 1 : .5,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 110,
+                    child: WizardNumberInput(
+                      value: baseMs ~/ 60000,
+                      suffix: t.minutes,
+                      min: 1,
+                      max: 180,
+                      onChanged: (minutes) => onChanged(
+                        baseMs: minutes * 60000,
+                        incrementMs: incrementMs,
+                        timeLimit: .limited,
+                      ),
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text('+', style: AppText.bodyBold),
+                  ),
+                  SizedBox(
+                    width: 110,
+                    child: WizardNumberInput(
+                      value: incrementMs ~/ 1000,
+                      suffix: t.seconds,
+                      min: 0,
+                      max: 60,
+                      onChanged: (seconds) => onChanged(
+                        baseMs: baseMs,
+                        incrementMs: seconds * 1000,
+                        timeLimit: .limited,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: 14),
-            Pill(
-              child: Text(
-                GameSpeedClass.fromTimeControl(
-                  baseMs ~/ 60000,
-                  incrementMs ~/ 1000,
-                ).label(context),
+            SpeedBadge(
+              speed: GameSpeedClass.fromTimeControl(
+                baseMs ~/ 60000,
+                incrementMs ~/ 1000,
               ),
+              isTimed: isTimed,
             ),
           ],
         ),
@@ -172,11 +200,13 @@ class _TimeControlEditor extends StatelessWidget {
                 (preset) => AppFilterChip(
                   label: '${preset.$1}+${preset.$2}',
                   selected:
+                      isTimed &&
                       baseMs == preset.$1 * 60000 &&
                       incrementMs == preset.$2 * 1000,
                   onTap: () => onChanged(
                     baseMs: preset.$1 * 60000,
                     incrementMs: preset.$2 * 1000,
+                    timeLimit: .limited,
                   ),
                 ),
               )
@@ -196,16 +226,33 @@ class WizardPrizesStep extends ConsumerWidget {
     final t = context.t.tournaments.wizard.prizes;
     final draft = ref.watch(tournamentCreateControllerProvider);
     final controller = ref.read(tournamentCreateControllerProvider.notifier);
+    final config = ref.watch(tournamentConfigProvider).value;
+
+    // Two switches, one meaning. The server's says money tournaments are off
+    // here; the geo flag says they are off for this visitor. Either way the
+    // organizer must not be offered a prize fund that is about to be discarded
+    // — which is exactly what the wizard did before it could ask.
+    final isMoneyOff =
+        (config != null && !config.isPaidEnabled) ||
+        !ref.watch(isRealMoneyAllowedProvider);
+
+    final rakeBps = config?.rakeBps ?? _fallbackRakeBps;
 
     return WizardStepFrame(
       title: t.title,
       subtitle: t.subtitle,
       children: [
+        if (isMoneyOff)
+          WizardField(
+            label: '',
+            child: WizardNote(title: t.disabled, description: ''),
+          ),
         WizardField(
           label: '',
           child: Column(
             children: [
-              WizardOption(
+              if (!isMoneyOff) ...[
+                WizardOption(
                 title: t.fund,
                 description: t.fundDesc,
                 icon: Icons.emoji_events_rounded,
@@ -221,6 +268,7 @@ class WizardPrizesStep extends ConsumerWidget {
                 onTap: () => controller.setPrizeModel(.paidEntry),
               ),
               const SizedBox(height: 10),
+              ],
               WizardOption(
                 title: t.free,
                 description: t.freeDesc,
@@ -231,7 +279,7 @@ class WizardPrizesStep extends ConsumerWidget {
             ],
           ),
         ),
-        if (draft.prizeModel == .funded)
+        if (draft.prizeModel == .funded && !isMoneyOff)
           WizardField(
             label: t.fundLabel,
             hint: t.fundHint,
@@ -263,7 +311,7 @@ class WizardPrizesStep extends ConsumerWidget {
               ],
             ),
           ),
-        if (draft.prizeModel == .paidEntry)
+        if (draft.prizeModel == .paidEntry && !isMoneyOff)
           WizardField(
             label: t.entryFee,
             child: Column(
@@ -283,9 +331,19 @@ class WizardPrizesStep extends ConsumerWidget {
                   description: t.projectedSub(
                     count: draft.maxPlayers,
                     fee: formatMoney(draft.entryFee),
-                    rake: _defaultRakePercent,
+                    rake: formatMoney(rakeBps / 100),
                   ),
-                  amount: draft.projectedPool(_defaultRakeBps),
+                  amount: draft.projectedPool(rakeBps),
+                ),
+                const SizedBox(height: 10),
+                _PoolBar(
+                  // What survives the rake — the bar is the pool, not the take.
+                  filled: draft.entryFee > 0 ? 1 - rakeBps / 10000 : 0,
+                  caption: config == null
+                      ? ''
+                      : t.split(
+                          split: config.splitPercents.join(' / '),
+                        ),
                 ),
               ],
             ),
@@ -299,10 +357,41 @@ class WizardPrizesStep extends ConsumerWidget {
     );
   }
 
-  /// The server owns the real rake; this only sizes the estimate the wizard
-  /// shows, and the created tournament carries whatever the server decided.
-  static const int _defaultRakeBps = 1200;
-  static const int _defaultRakePercent = _defaultRakeBps ~/ 100;
+  /// Only until `GET /tournaments/config` answers. It matches the server's
+  /// default, but it is a fallback for one frame, not a second source of truth
+  /// — which is what the hard-coded constant here used to be.
+  static const int _fallbackRakeBps = 1200;
+}
+
+/// The mockup's `pool-bar`: how much of the entries survives the rake, and how
+/// what survives is divided.
+class _PoolBar extends StatelessWidget {
+  const _PoolBar({required this._filled, required this._caption});
+
+  final double _filled;
+  final String _caption;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(999)),
+          child: LinearProgressIndicator(
+            value: _filled.clamp(0, 1),
+            minHeight: 9,
+            backgroundColor: Palette.navy1,
+            valueColor: const AlwaysStoppedAnimation(Palette.yellow),
+          ),
+        ),
+        if (_caption.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(_caption, style: AppText.captionFaint),
+        ],
+      ],
+    );
+  }
 }
 
 /// Step 3 — an optional brand on top of any prize model.
@@ -604,26 +693,42 @@ class WizardRulesStep extends ConsumerWidget {
       children: [
         WizardField(
           label: t.starts,
-          child: Row(
+          child: Column(
+            crossAxisAlignment: .stretch,
             children: [
-              Expanded(
-                child: WizardNumberInput(
-                  value: draft.durationMins,
-                  suffix: t.duration,
-                  min: 10,
-                  max: 480,
-                  onChanged: controller.setDuration,
-                ),
+              _StartsChips(
+                startsAt: draft.startsAt,
+                onChanged: controller.setStartsAt,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: WizardNumberInput(
-                  value: draft.maxPlayers,
-                  suffix: t.maxPlayers,
-                  min: 2,
-                  max: 1000,
-                  onChanged: controller.setMaxPlayers,
-                ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: WizardNumberInput(
+                      value: draft.durationMins,
+                      suffix: t.duration,
+                      min: 10,
+                      max: 480,
+                      onChanged: controller.setDuration,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: WizardNumberInput(
+                      value: draft.maxPlayers,
+                      suffix: t.maxPlayers,
+                      min: 2,
+                      max: 1000,
+                      onChanged: controller.setMaxPlayers,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _LateJoin(
+                minutes: draft.lateJoinMins,
+                durationMins: draft.durationMins,
+                onChanged: controller.setLateJoinMins,
               ),
             ],
           ),
@@ -653,7 +758,11 @@ class WizardRulesStep extends ConsumerWidget {
                             (level) => Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: AppFilterChip(
-                                label: level == 0 ? '—' : '$level+',
+                                icon: Icons.shield_outlined,
+                                // The mockup's scale is 0-10 and the server's is
+                                // 0-100, so the numbers differ from the drawing
+                                // while the three bands do not.
+                                label: level == 0 ? t.repAny : '$level+',
                                 selected: draft.minReputation == level,
                                 onTap: () => controller.setMinReputation(level),
                               ),
@@ -669,6 +778,13 @@ class WizardRulesStep extends ConsumerWidget {
                 min: draft.ratingMin,
                 max: draft.ratingMax,
                 onChanged: controller.setRatingRange,
+              ),
+              const SizedBox(height: 10),
+              WizardToggleRow(
+                title: t.clubOnly,
+                description: t.clubOnlyDesc,
+                value: draft.isClubOnly,
+                onChanged: (isOn) => controller.setClubOnly(isClubOnly: isOn),
               ),
             ],
           ),
@@ -689,6 +805,7 @@ class WizardRulesStep extends ConsumerWidget {
             children: [
               Expanded(
                 child: WizardOption(
+                  icon: Icons.videocam_off_rounded,
                   title: t.recOff,
                   description: t.recOffSub,
                   isSelected: draft.recordingMode == .off,
@@ -698,6 +815,7 @@ class WizardRulesStep extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: WizardOption(
+                  icon: Icons.mic_none_rounded,
                   title: t.recOptional,
                   description: t.recOptionalSub,
                   isSelected: draft.recordingMode == .optional,
@@ -707,8 +825,12 @@ class WizardRulesStep extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: WizardOption(
+                  icon: Icons.videocam_rounded,
                   title: t.recFull,
-                  description: '',
+                  // The mockup names what "Full" actually turns on; the code
+                  // left the line blank, so the strictest option was the one
+                  // that explained itself least.
+                  description: t.recFullSub,
                   isSelected: draft.recordingMode == .full,
                   onTap: () => controller.setRecordingMode(.full),
                 ),
@@ -726,6 +848,147 @@ class WizardRulesStep extends ConsumerWidget {
                   '${t.recNoteTail}',
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// When the tournament starts: the mockup's three chips, and the moment they
+/// resolve to.
+///
+/// Until now the wizard had no start control at all — `setStartsAt` existed and
+/// nothing called it, so every tournament was created exactly an hour out,
+/// whatever the organizer intended. The chips write an absolute instant, which
+/// is what the server takes.
+class _StartsChips extends StatelessWidget {
+  const _StartsChips({required this._startsAt, required this._onChanged});
+
+  final DateTime _startsAt;
+  final ValueChanged<DateTime> _onChanged;
+
+  /// Tonight at eight, or tomorrow at eight once tonight has gone.
+  static DateTime _tonight(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day, 20);
+
+    return today.isAfter(now) ? today : today.add(const Duration(days: 1));
+  }
+
+  Future<void> _pick(BuildContext context) async {
+    final now = DateTime.now();
+
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _startsAt.isAfter(now) ? _startsAt : now,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 90)),
+    );
+
+    if (date == null || !context.mounted) return;
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_startsAt),
+    );
+
+    if (time == null) return;
+
+    _onChanged(
+      DateTime(date.year, date.month, date.day, time.hour, time.minute),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard.rules;
+    final now = DateTime.now();
+    final inAnHour = now.add(const Duration(hours: 1));
+    final tonight = _tonight(now);
+
+    // Chips are compared to the minute: the presets move with the clock, so an
+    // exact match would stop matching a second after it was chosen.
+    bool isSame(DateTime other) =>
+        _startsAt.difference(other).inMinutes.abs() < 1;
+
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            AppFilterChip(
+              label: t.startIn1h,
+              selected: isSame(inAnHour),
+              onTap: () => _onChanged(DateTime.now().add(const Duration(hours: 1))),
+            ),
+            AppFilterChip(
+              label: t.startTonight,
+              selected: isSame(tonight),
+              onTap: () => _onChanged(_tonight(DateTime.now())),
+            ),
+            AppFilterChip(
+              label: t.startCustom,
+              selected: !isSame(inAnHour) && !isSame(tonight),
+              onTap: () => _pick(context),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          formatStartsAt(_startsAt),
+          style: AppText.captionStrong.copyWith(color: Palette.yellow),
+        ),
+      ],
+    );
+  }
+}
+
+/// How long after the start someone may still enter.
+///
+/// `setLateJoinMins` was the third dead setter: the field reached the mapper and
+/// the server, and nothing ever set it. Null means the whole event, which is
+/// what the server reads a missing value as.
+class _LateJoin extends StatelessWidget {
+  const _LateJoin({
+    required this._minutes,
+    required this._durationMins,
+    required this._onChanged,
+  });
+
+  final int? _minutes;
+  final int _durationMins;
+  final ValueChanged<int?> _onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard.rules;
+    final minutes = _minutes;
+
+    return Row(
+      children: [
+        Expanded(
+          child: minutes == null
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '${t.lateJoin} — ${t.lateJoinWhole}',
+                    style: AppText.caption,
+                  ),
+                )
+              : WizardNumberInput(
+                  value: minutes,
+                  suffix: t.lateJoin,
+                  min: 1,
+                  max: _durationMins,
+                  onChanged: _onChanged,
+                ),
+        ),
+        const SizedBox(width: 12),
+        AppFilterChip(
+          label: t.lateJoinWhole,
+          selected: minutes == null,
+          onTap: () => _onChanged(minutes == null ? _durationMins ~/ 2 : null),
+        ),
       ],
     );
   }
@@ -802,7 +1065,7 @@ class WizardReviewStep extends ConsumerWidget {
         WizardReviewRow(
           label: t.schedule,
           value:
-              '${formatClock(draft.startsAt)} · '
+              '${formatStartsAt(draft.startsAt)} · '
               '${formatDuration(Duration(minutes: draft.durationMins))}',
         ),
         WizardReviewRow(
@@ -884,6 +1147,16 @@ class WizardCreatedStep extends StatelessWidget {
             style: AppText.bodyDim,
             textAlign: .center,
           ),
+          if (_tournament.visibility.isPrivate) ...[
+            const SizedBox(height: 20),
+            // The link is the whole protection of a private event, and this is
+            // the one moment the organizer is guaranteed to be looking. The
+            // block already exists — it just lived only on the tournament page.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: InviteBlock(slug: _tournament.slug),
+            ),
+          ],
           const SizedBox(height: 22),
           GoldButton(onPressed: _onOpen, child: Text(t.open)),
         ],

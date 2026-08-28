@@ -28,6 +28,9 @@ abstract interface class TournamentsRepository {
 
   Future<TournamentRecord> getRecord();
 
+  /// The server-owned terms of creating a tournament.
+  Future<TournamentConfig> getConfig();
+
   Future<List<TournamentBoard>> getBoards(String tournamentId);
 
   Future<TournamentEligibility> getEligibility(String tournamentId);

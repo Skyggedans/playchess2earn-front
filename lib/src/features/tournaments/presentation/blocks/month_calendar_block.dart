@@ -56,6 +56,7 @@ class _Grid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final byDate = {for (final day in days) _key(day.date.toLocal()): day};
+    final today = _key(DateTime.now());
 
     // Mondays first, so the grid starts on the same weekday the week view does.
     final leading = from.weekday - 1;
@@ -98,6 +99,7 @@ class _Grid extends ConsumerWidget {
                     child: _Cell(
                       date: date,
                       day: byDate[_key(date)],
+                      isToday: _key(date) == today,
                       onTap: () => ref
                           .read(tournamentScheduleControllerProvider.notifier)
                           .openDay(date),
@@ -128,11 +130,20 @@ class _Grid extends ConsumerWidget {
 }
 
 class _Cell extends StatelessWidget {
-  const _Cell({required this.date, required this.day, required this.onTap});
+  const _Cell({
+    required this.date,
+    required this.day,
+    required this.onTap,
+    required this.isToday,
+  });
 
   final DateTime date;
   final TournamentDay? day;
   final VoidCallback onTap;
+
+  /// Today's cell is picked out, as in the mockup — a month grid with nothing
+  /// marking the current day makes you count.
+  final bool isToday;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +161,9 @@ class _Cell extends StatelessWidget {
             color: Palette.navy2,
             borderRadius: AppRadii.brSm,
             border: Border.all(
-              color: (day?.isJoined ?? false)
+              color: isToday
+                  ? Palette.yellow
+                  : (day?.isJoined ?? false)
                   ? Palette.lineStrong
                   : Palette.line,
             ),
@@ -160,7 +173,12 @@ class _Cell extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text('${date.day}', style: AppText.captionStrong),
+                  Text(
+                    '${date.day}',
+                    style: isToday
+                        ? AppText.captionStrong.copyWith(color: Palette.yellow)
+                        : AppText.captionStrong,
+                  ),
                   const Spacer(),
                   if (day?.isJoined ?? false)
                     const Icon(
@@ -188,6 +206,27 @@ class _Cell extends StatelessWidget {
                 ...?day?.bySpeed
                     .take(_visibleBuckets)
                     .map((bucket) => _BucketRow(bucket: bucket)),
+                const Spacer(),
+                // The whole cell already opens the day; the mockup names the
+                // action anyway, because a bare grid of numbers does not say it
+                // is clickable.
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: onTap,
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      minimumSize: Size.zero,
+                      tapTargetSize: .shrinkWrap,
+                    ),
+                    child: Text(
+                      t.allPerDay(count: total),
+                      style: AppText.captionStrong.copyWith(
+                        color: Palette.yellow,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ],
           ),

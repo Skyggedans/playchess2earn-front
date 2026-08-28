@@ -134,12 +134,64 @@ void main() {
         TournamentDraft(
           name: 'Friday Night Blitz',
           startsAt: DateTime.utc(2026, 8, 4, 19),
-          prizeModel: TournamentPrizeModel.funded,
+          prizeModel: .funded,
           prizeFund: const [500, 250, 100],
         ),
       );
 
       expect(model.prizeFund, [500, 250, 100]);
+    });
+
+    test('an unlimited tournament reaches the wire as unlimited', () {
+      // The mapper used to hard-code LIMITED, so the DTO field the server has
+      // always accepted could not be reached from the wizard at all.
+      final model = tournamentDraftToModel(
+        TournamentDraft(
+          name: 'Friday Night Blitz',
+          startsAt: DateTime.utc(2026, 8, 4, 19),
+          timeLimit: .unlimited,
+        ),
+      );
+
+      expect(model.timeLimit, GameModelTimeLimit.UNLIMITED);
+    });
+
+    test('a clocked tournament still says so', () {
+      final model = tournamentDraftToModel(
+        TournamentDraft(
+          name: 'Friday Night Blitz',
+          startsAt: DateTime.utc(2026, 8, 4, 19),
+        ),
+      );
+
+      expect(model.timeLimit, GameModelTimeLimit.LIMITED);
+    });
+
+    test('the club restriction reaches the wire', () {
+      // setClubOnly had no caller, so this always went out false however the
+      // organizer meant it.
+      final model = tournamentDraftToModel(
+        TournamentDraft(
+          name: 'Friday Night Blitz',
+          startsAt: DateTime.utc(2026, 8, 4, 19),
+          isClubOnly: true,
+        ),
+      );
+
+      expect(model.clubOnly, isTrue);
+    });
+
+    test('a late-join window reaches the wire, and no window means null', () {
+      final draft = TournamentDraft(
+        name: 'Friday Night Blitz',
+        startsAt: DateTime.utc(2026, 8, 4, 19),
+      );
+
+      expect(tournamentDraftToModel(draft).lateJoinMins, isNull);
+      expect(
+        tournamentDraftToModel(draft.copyWith(lateJoinMins: 20)).lateJoinMins,
+        20,
+      );
     });
 
     test('the start time travels as absolute epoch millis', () {
@@ -163,7 +215,7 @@ void main() {
         final draft = TournamentDraft(
           name: 'x',
           startsAt: DateTime.utc(2026),
-          prizeModel: TournamentPrizeModel.funded,
+          prizeModel: .funded,
           prizeFund: const [500, 250, 100],
           sponsorId: 42,
           sponsorName: 'NORDWING',
@@ -179,7 +231,7 @@ void main() {
       final draft = TournamentDraft(
         name: 'x',
         startsAt: DateTime.utc(2026),
-        prizeModel: TournamentPrizeModel.funded,
+        prizeModel: .funded,
         prizeFund: const [500, 250, 100],
         sponsorName: 'NORDWING',
       );
