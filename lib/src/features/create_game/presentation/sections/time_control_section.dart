@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/widgets/field_label.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/widgets/time_control_bits.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
-import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 
 /// Popular `base + increment` presets (minutes, seconds).
 const _popularTimes = <(int, int)>[
@@ -77,7 +77,7 @@ class TimeControlSection extends StatelessWidget {
           child: Row(
             crossAxisAlignment: .stretch,
             children: [
-              _UnlimitedBox(selected: !_timed, onTap: () => _setLimited(false)),
+              NoLimitBox(isSelected: !_timed, onTap: () => _setLimited(false)),
               const SizedBox(width: 8),
               Expanded(
                 child: GestureDetector(
@@ -134,7 +134,7 @@ class TimeControlSection extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            _SpeedBadge(speed: speed, timed: _timed),
+                            SpeedBadge(speed: speed, isTimed: _timed),
                           ],
                         ),
                         const SizedBox(height: 12),
@@ -161,86 +161,6 @@ class TimeControlSection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _UnlimitedBox extends StatelessWidget {
-  const _UnlimitedBox({required this._selected, required this._onTap});
-
-  final bool _selected;
-  final VoidCallback _onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _selected ? Palette.yellow : Palette.inkDim;
-
-    return GestureDetector(
-      onTap: _onTap,
-      child: Container(
-        width: 58,
-        decoration: BoxDecoration(
-          color: _selected ? Palette.yellowFill12 : Palette.navy3,
-          borderRadius: AppRadii.brMd,
-          border: Border.all(
-            color: _selected ? Palette.yellow : Palette.line,
-            width: 1.5,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            Text(
-              '∞',
-              style: AppText.captionStrong.copyWith(
-                fontSize: 22,
-                height: 1,
-                color: color,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              context.t.home.cg.noLimit.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: AppText.captionStrong.copyWith(
-                fontSize: 10,
-                height: 1.1,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SpeedBadge extends StatelessWidget {
-  const _SpeedBadge({required this._speed, required this._timed});
-
-  final GameSpeedClass _speed;
-  final bool _timed;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _timed ? _speed.color : Palette.inkDim;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: _timed ? color.withValues(alpha: .16) : Palette.navy1,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-      ),
-      child: Text(
-        _timed
-            ? _speed.label(context).toUpperCase()
-            : context.t.home.cg.unlimited.toUpperCase(),
-        style: AppText.captionStrong.copyWith(
-          fontSize: 10.5,
-          letterSpacing: .3,
-          color: color,
-        ),
-      ),
     );
   }
 }
