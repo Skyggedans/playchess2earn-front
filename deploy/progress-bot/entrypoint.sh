@@ -119,8 +119,19 @@ sync_repo() {  # url dir branch
 # So: vendor only what git cannot deliver, and let the checkout win everywhere
 # else. If something here ever needs pinning again, pin it by commit, not by copy.
 place_assets() {
-  mkdir -p "$FRONT/design"
-  cp -f /opt/bot-assets/map-data.jsx "$FRONT/design/map-data.jsx"
+  # A symlink, not a copy: `design/` is 79 MB and re-copying it every sync would
+  # be pure waste. git never touches the path because it is gitignored, so the
+  # link survives `reset --hard`. If the mount is missing, fall back to the
+  # baked catalog so the bot still answers `menu` and says what it cannot do.
+  if [ -d /opt/design ]; then
+    rm -rf "$FRONT/design"
+    ln -sfn /opt/design "$FRONT/design"
+  else
+    echo "[bot] WARNING: /opt/design not mounted — the mockups are missing and"
+    echo "[bot] every score will be a catalog reading, not a design comparison."
+    mkdir -p "$FRONT/design"
+    cp -f /opt/bot-assets/map-data.jsx "$FRONT/design/map-data.jsx"
+  fi
 }
 
 mkdir -p "$RENDER_DIR"

@@ -31,6 +31,13 @@ services:
       - claude-state:/root/.claude   # plugin + pairing/allowlist survive restarts
       - repo-state:/state/repos      # fresh clones of front/back
       - bot-state:/state/bot         # artifact registry + per-target history
+      # The mockups the skill scores against. `design/` is gitignored in full
+      # (79 MB, 176 .html/.jsx/.css), so a checkout brings none of it and the
+      # skill's "open the mockup" is an instruction with nothing to open — the
+      # first real run said so itself and capped its scores because it could not
+      # verify. Bound from the host rather than baked into the image: baking
+      # pins them at build time, which is the drift this deploy just removed.
+      - ../../design:/opt/design:ro
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
