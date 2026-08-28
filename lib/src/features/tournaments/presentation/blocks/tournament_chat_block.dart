@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -49,13 +51,20 @@ class TournamentChatBlock extends ConsumerWidget {
     // The live frame carries the count on every tick; the snapshot answers for
     // the moment before the socket has said anything, and for an arena that is
     // not running and so is not broadcasting at all.
-    final online =
+    final reported =
         ref
             .watch(tournamentLiveControllerProvider(_tournamentId))
             .value
             ?.chatOnline ??
         ref.watch(tournamentProvider(_tournamentId)).value?.chatOnline ??
         0;
+
+    // Never fewer than one, because you are reading it. The server counts the
+    // room when the page is read, which is before this browser's subscription
+    // has reached it — a running arena corrects that on its next frame, and one
+    // that is over never sends another. Showing an empty room to the person
+    // sitting in it is the one answer that cannot be true.
+    final online = math.max(reported, 1);
 
     final mute = viewer?.mute;
 
@@ -86,7 +95,7 @@ class TournamentChatBlock extends ConsumerWidget {
               children: [
                 Text(l10n.title, style: AppText.bodyBold),
                 const Spacer(),
-                if (online > 0) _OnlineCount(count: online),
+                _OnlineCount(count: online),
               ],
             ),
           ),

@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/tournaments/application/tournaments_
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/sponsor_reach_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_chat_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/chat_channel_tabs.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/standings_row.dart';
 
@@ -94,6 +95,23 @@ void main() {
       );
 
       expect(find.byType(TitleBadge), findsNothing);
+    });
+  });
+
+  group('chat presence', () {
+    testWidgets('the room is never empty to the person reading it', (
+      tester,
+    ) async {
+      // The server counts the room when the page is read, which is before this
+      // browser's own subscription has reached it. A tournament that is over
+      // never sends another frame to correct it, so the header would sit at
+      // nothing while somebody was plainly there.
+      await _pump(
+        tester,
+        const TournamentChatBlock(tournamentId: 'tourney000001', isLive: false),
+      );
+
+      expect(find.text('1 online'), findsOneWidget);
     });
   });
 
