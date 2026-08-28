@@ -11,8 +11,18 @@ services:
       FRONT_BRANCH: master
       BACK_BRANCH: main
       SYNC_INTERVAL: "900"    # pull repos every 15 min
-      CLAUDE_TIMEOUT: "900"   # per-request budget: a full overview also renders + publishes
-      CLAUDE_MODEL: claude-opus-4-8   # account default (Fable 5) is unavailable to the token
+      # Per-request budget. A deep zone run fans out an agent per screen and then
+      # a verify pass over each: the tournaments zone took 26 min for four
+      # screens, the profile zone 11 for seven. 900s killed both. The poll loop
+      # is serial, so this is also how long one bad question can block the bot —
+      # that is the trade being made, deliberately, in favour of deep runs
+      # finishing at all.
+      CLAUDE_TIMEOUT: "2400"
+      # Was pinned to claude-opus-4-8 because the account default was said to be
+      # unavailable to this token. Re-probed 2026-08-28 inside the container:
+      # opus-5 and sonnet-5 both answer. Deep runs are judgement work over a
+      # codebase, so it gets the larger one.
+      CLAUDE_MODEL: claude-opus-5
       DISABLE_AUTOUPDATER: "1"        # don't self-update mid-session in the container
     # Interactive channel session needs a TTY to stay alive headless:
     tty: true

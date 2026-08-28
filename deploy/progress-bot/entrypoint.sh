@@ -104,13 +104,22 @@ sync_repo() {  # url dir branch
   fi
 }
 
-# Place bot-bundled assets into the clone. Re-run after every sync — a re-clone or
-# reset would otherwise drop them (the skill isn't in origin; the catalog is
-# gitignored). Image-baked, so independent of any GitHub push.
+# Place into the clone the one asset the clone cannot bring: `design/map-data.jsx`
+# is gitignored (.gitignore: `design/`), so it never arrives with a checkout and
+# has to be image-baked. Re-run after every sync, because `reset --hard` drops it.
+#
+# The skill and its report template used to be copied here too, on the reasoning
+# that they were not in origin. They are — both are tracked — so the copy stopped
+# protecting them and started overwriting them: a sync would fetch the current
+# skill and this function would immediately replace it with whatever was baked
+# into the image. That is not hypothetical. The image of 2026-06-18 carried a
+# 225-line skill; by 2026-08-28 the tracked one was 378 lines and scored a zone
+# 19 points differently, and the bot could not have reached it by any route.
+#
+# So: vendor only what git cannot deliver, and let the checkout win everywhere
+# else. If something here ever needs pinning again, pin it by commit, not by copy.
 place_assets() {
-  mkdir -p "$FRONT/.claude/skills/progress" "$FRONT/design"
-  cp -f /opt/bot-assets/skills/progress/SKILL.md "$FRONT/.claude/skills/progress/SKILL.md"
-  cp -f /opt/bot-assets/report-template.html "$FRONT/.claude/skills/progress/report-template.html"
+  mkdir -p "$FRONT/design"
   cp -f /opt/bot-assets/map-data.jsx "$FRONT/design/map-data.jsx"
 }
 
