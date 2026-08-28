@@ -100,14 +100,17 @@ class _PrizeChance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.arena;
+    // Clamped at the boundary rather than trusted: the arc sweeps by fraction,
+    // so a server sending 150 would draw more than a full circle.
+    final percent = chance.clamp(0, 100);
 
     return Column(
       mainAxisSize: .min,
       children: [
         Ring(
-          pct: chance / 100,
+          pct: percent / 100,
           color: Palette.yellow,
-          label: '$chance%',
+          label: '$percent%',
           size: 92,
           stroke: 8,
         ),

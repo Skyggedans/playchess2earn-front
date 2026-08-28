@@ -23,6 +23,10 @@ class SponsorReachBlock extends ConsumerWidget {
     final t = context.t.tournaments.reach;
     final reach = ref.watch(tournamentReachProvider(_tournamentId)).value;
 
+    // Loading and failure both render nothing, deliberately: this panel is a
+    // brand's view of numbers that live elsewhere on the page anyway, and an
+    // error box in the middle of a tournament would cost the reader more than
+    // the missing panel does.
     if (reach == null) return const SizedBox.shrink();
 
     return SurfaceCard(
