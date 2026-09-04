@@ -60,18 +60,22 @@ void main() {
     await _tapToggle(tester, marketing.showLess);
 
     expect(find.byType(WhyPlayBlock), findsNothing);
-    expect(find.byType(StatsBlock), findsNothing);
     expect(find.byType(MissionBlock), findsNothing);
   });
 
-  testWidgets('live games and the footer survive minimizing', (tester) async {
-    // They are not marketing: one is live content, the other is navigation and
-    // legal links.
+  testWidgets('live games, performance and the footer survive minimizing', (
+    tester,
+  ) async {
+    // None of them is marketing: one is live content, one is the viewer's own
+    // results, and the last is navigation and legal links. The performance
+    // block used to be folded away with the pitch, which put a player's own
+    // money behind a "hide the intro" switch.
     await _pump(tester);
 
     await _tapToggle(tester, marketing.showLess);
 
     expect(find.byType(LiveBlock), findsOneWidget);
+    expect(find.byType(StatsBlock), findsOneWidget);
     expect(find.byType(FooterBlock), findsOneWidget);
   });
 

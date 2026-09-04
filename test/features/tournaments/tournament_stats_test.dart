@@ -45,9 +45,7 @@ void main() {
   ) async {
     await _pump(
       tester,
-      _record(
-        bySpeed: [_speed(.blitz, tournaments: 8, points: 96)],
-      ),
+      _record(bySpeed: [_speed(.blitz, tournaments: 8, points: 96)]),
     );
 
     expect(find.text('8 played'), findsNothing);
@@ -56,9 +54,7 @@ void main() {
   testWidgets('money is only shown once there is any', (tester) async {
     await _pump(
       tester,
-      _record(
-        bySpeed: [_speed(.blitz, tournaments: 8, points: 96)],
-      ),
+      _record(bySpeed: [_speed(.blitz, tournaments: 8, points: 96)]),
     );
 
     expect(find.text('Earned'.toUpperCase()), findsNothing);
@@ -68,9 +64,7 @@ void main() {
     await _pump(
       tester,
       _record(
-        bySpeed: [
-          _speed(.blitz, tournaments: 8, points: 96, earned: 250),
-        ],
+        bySpeed: [_speed(.blitz, tournaments: 8, points: 96, earned: 250)],
       ),
     );
 

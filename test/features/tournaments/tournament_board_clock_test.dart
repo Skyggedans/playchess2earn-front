@@ -57,15 +57,15 @@ void main() {
   test('a clock never runs past zero into a negative', () {
     final at = lastMove.add(const Duration(minutes: 10));
 
-    expect(
-      board(turn: .black).remainingFor(GameSide.black, at),
-      Duration.zero,
-    );
+    expect(board(turn: .black).remainingFor(GameSide.black, at), Duration.zero);
   });
 
   test('at the moment of the move nothing has been spent yet', () {
     final b = board(turn: .white);
 
-    expect(b.remainingFor(GameSide.white, lastMove), const Duration(seconds: 120));
+    expect(
+      b.remainingFor(GameSide.white, lastMove),
+      const Duration(seconds: 120),
+    );
   });
 }

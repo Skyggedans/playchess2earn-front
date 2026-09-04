@@ -84,9 +84,10 @@ class HomePage extends ConsumerWidget {
 /// live and stats blocks. [_isStacked] collapses the hero and grid into a single
 /// column on narrow windows.
 ///
-/// [_isMarketingExpanded] folds away the pitch — why-play and stats here, the
-/// mission band on the page itself. The live block and the footer are never
-/// hidden: one is live content, the other is navigation.
+/// [_isMarketingExpanded] folds away the pitch — why-play here, the mission band
+/// on the page itself. The live block, the performance block and the footer are
+/// never hidden: one is live content, one is the player's own data rather than
+/// a pitch, and the last is navigation.
 class _HomeContent extends StatelessWidget {
   const _HomeContent({
     required this._nickname,
@@ -121,7 +122,7 @@ class _HomeContent extends StatelessWidget {
         ),
         if (_isMarketingExpanded) const WhyPlayBlock(),
         const LiveBlock(),
-        if (_isMarketingExpanded) const StatsBlock(),
+        const StatsBlock(),
       ],
     );
   }

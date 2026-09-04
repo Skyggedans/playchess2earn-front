@@ -1,5 +1,15 @@
 import 'package:money2/money2.dart';
 
+/// What a figure reads as when the page does not know the number.
+///
+/// Named rather than typed inline, so that "we have no figure for this" is one
+/// greppable decision instead of a dozen copies of a character that is awkward
+/// to type. It covers loading and failure alike: both are "the page does not
+/// have it", and the alternative — a plausible number from a template — is how
+/// the profile header came to claim 4,101 games for every visitor, and the home
+/// page to claim a week's winnings for a brand-new account.
+const String unknownStat = '—';
+
 String formatDurationInHhMm(Duration value) {
   final hh = (value.inHours).toString().padLeft(2, '0');
   final mm = (value.inMinutes % 60).toString().padLeft(2, '0');

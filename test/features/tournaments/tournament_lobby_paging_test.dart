@@ -28,7 +28,12 @@ void main() {
     final paged = TournamentScheduleState(anchor: anchor, page: 4);
 
     test('a new window resets it', () {
-      expect(paged.copyWith(anchor: anchor.add(const Duration(days: 1)), page: 0).page, 0);
+      expect(
+        paged
+            .copyWith(anchor: anchor.add(const Duration(days: 1)), page: 0)
+            .page,
+        0,
+      );
     });
 
     test('a filter keeps whatever it is given', () {
