@@ -1,9 +1,4 @@
 {
-  "nav": {
-    "watch": "Watch a live game",
-    "signin": "Sign in",
-    "start": "Start playing"
-  },
   "hero": {
     "eyebrow": "Skill-based chess for real stakes",
     "titleLead": "Chess, where your rating is your ",

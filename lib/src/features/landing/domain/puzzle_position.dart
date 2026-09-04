@@ -1,6 +1,10 @@
-/// A bundled mate-in-one for the landing's "Solve a puzzle" demo. There is no
-/// puzzles backend, so these positions ship with the app — the board itself is
-/// the real chessground widget, only the data is local.
+/// The offline fallback for the landing's "Solve a puzzle" demo.
+///
+/// The demo runs on the public `GET /puzzles/demo` endpoint; these positions are
+/// what it falls back to when that endpoint cannot be reached. A marketing page
+/// has to render something, and a visitor should never meet a broken widget as
+/// their first impression. Only the data is local — the board is the real
+/// chessground widget either way.
 typedef PuzzlePosition = ({String fen, String solvedFen});
 
 /// A small rotation of mate-in-one positions the demo cycles through.
