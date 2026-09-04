@@ -153,7 +153,7 @@ class StandingsRow extends StatelessWidget {
             // inside its card at 390. The mockup drops the sequence there too
             // and keeps rank, name, points and prize.
             if (!isNarrow) ...[
-              _ScoreChips(scores: _standing.lastScores),
+              ScoreChips(scores: _standing.lastScores),
               const SizedBox(width: 14),
             ],
             SizedBox(
@@ -175,18 +175,24 @@ class StandingsRow extends StatelessWidget {
   }
 }
 
-class _ScoreChips extends StatelessWidget {
-  const _ScoreChips({required this.scores});
+/// The per-game scores, newest last.
+///
+/// Server truth replayed, never client arithmetic: the arena's doubled streak
+/// means the same result pays 2 or 4 depending on history, and only the server
+/// knows which applied. Public because the position card shows the viewer's own
+/// run in the same shape.
+class ScoreChips extends StatelessWidget {
+  const ScoreChips({super.key, required this.scores, this.visible = 8});
 
   final List<int> scores;
 
   /// How many games fit before the row starts to crowd; older ones collapse
   /// into a leading count, because an arena field plays wildly uneven numbers.
-  static const int _visible = 8;
+  final int visible;
 
   @override
   Widget build(BuildContext context) {
-    final hidden = scores.length - _visible;
+    final hidden = scores.length - visible;
     final shown = hidden > 0 ? scores.sublist(hidden) : scores;
 
     return Row(

@@ -171,7 +171,8 @@
       "accountNotLockedFix": "Your account is locked",
       "reputationBandFix": "Your reputation is in the restricted band. It recovers on its own with clean rated games — tournaments open again with it.",
       "unknown": "An entry condition this app does not know"
-    }
+    },
+    "recNote": "Fair-play recording runs during your games — see the REC badge in the header."
   },
   "standings": {
     "playersTitle": "Players & prizes",
@@ -380,7 +381,8 @@
     "pointsShort": "{points} pts",
     "outOf": "of {field}",
     "prizeChance": "Prize chance",
-    "prizeChanceNote": "Estimated from your pace and the time left"
+    "prizeChanceNote": "Estimated from your pace and the time left",
+    "ifYouWin": "Win the next and you are at {percent}%"
   },
   "join": {
     "title": "Join this tournament",
@@ -409,7 +411,8 @@
     "boardNumber": "Board {number}",
     "watch": "Watch →",
     "emptyUpcoming": "No games yet — boards open when the tournament starts",
-    "emptyFinished": "The tournament is over"
+    "emptyFinished": "The tournament is over",
+    "cantLoad": "The boards are catching up."
   },
   "leaderboard": {
     "title": "Top players",
@@ -464,7 +467,8 @@
     "empty": "Tap the heart beside any player to follow them — their board is easy to find once they are playing.",
     "playing": "playing now · board {board}",
     "idle": "not paired right now",
-    "over": "tournament over"
+    "over": "tournament over",
+    "pings": "Pings arrive in your notifications and as a push."
   },
   "sponsorSlot": {
     "title": "Sponsor slot open",

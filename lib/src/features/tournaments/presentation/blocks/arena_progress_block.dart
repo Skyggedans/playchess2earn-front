@@ -12,6 +12,8 @@ import 'package:playchess2earn/src/features/tournaments/presentation/tournament_
 /// pairing — there are no rounds, and different players have played different
 /// numbers of games. So the bar is the tournament's own wall clock, and the
 /// nodes under it are the viewer's own games: what actually advances for them.
+/// Those nodes went unbuilt for a while and this comment described them anyway;
+/// they exist now.
 class ArenaProgressBlock extends HookWidget {
   const ArenaProgressBlock({super.key, required this._tournament});
 
@@ -78,6 +80,14 @@ class ArenaProgressBlock extends HookWidget {
           ),
           if (_tournament.isJoined) ...[
             const SizedBox(height: 12),
+            // The nodes this block's own doc has always promised. A round
+            // timeline cannot exist here, but the viewer's games can — and
+            // saying "nodes" while drawing a line of prose was the comment
+            // describing something nobody had built.
+            if (gamesPlayed > 0) ...[
+              _GameNodes(count: gamesPlayed),
+              const SizedBox(height: 8),
+            ],
             Text(
               gamesPlayed == 0
                   ? t.noGamesYet
@@ -87,6 +97,41 @@ class ArenaProgressBlock extends HookWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// One dot per game the viewer has finished.
+///
+/// What actually advances for them, since the arena has no rounds to advance
+/// through. Capped so a long run stays a row rather than a wall.
+class _GameNodes extends StatelessWidget {
+  const _GameNodes({required this.count});
+
+  final int count;
+
+  static const int _max = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = count > _max ? _max : count;
+
+    return Row(
+      children: [
+        ...List.generate(
+          shown,
+          (_) => Container(
+            width: 7,
+            height: 7,
+            margin: const EdgeInsets.only(right: 5),
+            decoration: const BoxDecoration(
+              color: Palette.yellow,
+              shape: .circle,
+            ),
+          ),
+        ),
+        if (count > _max) Text('+${count - _max}', style: AppText.captionFaint),
+      ],
     );
   }
 }

@@ -31,16 +31,9 @@ class FollowingBlock extends ConsumerWidget {
 
     // Only the live grid can say who is playing; before the start and after the
     // end there is nothing to look up.
-    final boards = _tournament.status.isLive
-        ? ref.watch(tournamentBoardsProvider(_tournament.id)).value
-        : null;
-
-    final boardOf = <int, TournamentBoard>{
-      for (final board in boards ?? const <TournamentBoard>[]) ...{
-        board.white.userId: board,
-        board.black.userId: board,
-      },
-    };
+    final boardOf = _tournament.status.isLive
+        ? ref.watch(tournamentBoardByUserProvider(_tournament.id))
+        : const <int, TournamentBoard>{};
 
     return SurfaceCard(
       padding: const EdgeInsets.all(16),
@@ -68,6 +61,12 @@ class FollowingBlock extends ConsumerWidget {
                     : () => GameRoute(boardOf[user.userId]!.gameId).go(context),
               ),
             ),
+          if (following.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            // Says where the follow actually goes. Without it the heart reads
+            // as a bookmark rather than as something that will interrupt you.
+            Text(t.pings, style: AppText.captionFaint),
+          ],
         ],
       ),
     );
@@ -120,18 +119,13 @@ class _FollowRow extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     t.playing(board: '$board'),
-                    style: AppText.captionStrong.copyWith(
-                      color: Palette.green,
-                    ),
+                    style: AppText.captionStrong.copyWith(color: Palette.green),
                   ),
                 ],
               ),
             )
           else
-            Text(
-              _isOver ? t.over : t.idle,
-              style: AppText.captionFaint,
-            ),
+            Text(_isOver ? t.over : t.idle, style: AppText.captionFaint),
         ],
       ),
     );

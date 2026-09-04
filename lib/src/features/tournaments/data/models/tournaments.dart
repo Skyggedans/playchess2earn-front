@@ -194,6 +194,7 @@ abstract class TournamentMeModel with _$TournamentMeModel {
     int? pointsToPrizeZone,
     int? rankDelta,
     int? prizeChance,
+    int? prizeChanceIfWin,
   }) = _TournamentMeModel;
 
   factory TournamentMeModel.fromJson(Map<String, dynamic> json) =>

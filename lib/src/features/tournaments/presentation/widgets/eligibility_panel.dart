@@ -28,20 +28,13 @@ class EligibilityPanel extends StatelessWidget {
             children: [
               Text(t.title, style: AppText.h3),
               const Spacer(),
-              Pill(
-                child: Text(
-                  _eligibility.isJoined
-                      ? t.registered
-                      : _eligibility.isEligible
-                      ? t.eligible
-                      : t.toGo(count: _eligibility.remaining),
-                ),
-              ),
+              Pill(child: Text(eligibilityStatusLabel(context, _eligibility))),
             ],
           ),
           const SizedBox(height: 14),
           ..._eligibility.requirements.map(
-            (requirement) => _RequirementRow(requirement: requirement),
+            (requirement) =>
+                EligibilityRequirementRow(requirement: requirement),
           ),
           if (_eligibility.isJoined) ...[
             const SizedBox(height: 12),
@@ -65,8 +58,28 @@ class EligibilityPanel extends StatelessWidget {
   }
 }
 
-class _RequirementRow extends StatelessWidget {
-  const _RequirementRow({required this.requirement});
+/// One line of the "Who can play" checklist.
+///
+/// Public because two surfaces draw it now — the card and the nav pill — and a
+/// checklist that reads differently depending on where you found it would be a
+/// second answer to the same question.
+/// "registered" / "eligible" / "2 to go" — the same word in the card's pill
+/// and in the nav pill's collapsed button.
+String eligibilityStatusLabel(
+  BuildContext context,
+  TournamentEligibility eligibility,
+) {
+  final t = context.t.tournaments.eligibility;
+
+  if (eligibility.isJoined) return t.registered;
+
+  if (eligibility.isEligible) return t.eligible;
+
+  return t.toGo(count: eligibility.remaining);
+}
+
+class EligibilityRequirementRow extends StatelessWidget {
+  const EligibilityRequirementRow({super.key, required this.requirement});
 
   final TournamentRequirement requirement;
 

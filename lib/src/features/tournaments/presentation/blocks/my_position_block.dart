@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/standings_row.dart';
 
 /// Where the viewer stands, and what it is currently worth.
 ///
@@ -40,7 +43,7 @@ class MyPositionBlock extends StatelessWidget {
               ),
               if (chance != null) ...[
                 const SizedBox(width: 20),
-                _PrizeChance(chance: chance),
+                _PrizeChance(chance: chance, ifWin: me.prizeChanceIfWin),
               ],
             ],
           ),
@@ -50,8 +53,8 @@ class MyPositionBlock extends StatelessWidget {
   }
 }
 
-/// The three figures the card is really about.
-class _Stats extends StatelessWidget {
+/// The figures the card is really about.
+class _Stats extends ConsumerWidget {
   const _Stats({required this.tournament, required this.me, required this.gap});
 
   final Tournament tournament;
@@ -59,8 +62,22 @@ class _Stats extends StatelessWidget {
   final int? gap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.tournaments.arena;
+
+    // Read off the viewer's own standings row rather than carried on
+    // `TournamentMe`: the scores are already on every row of the table,
+    // including this one, and a second copy on the wire would be a second
+    // thing to keep in step.
+    final lastScores =
+        ref
+            .watch(tournamentStandingsProvider(tournament.id, 0))
+            .value
+            ?.items
+            .where((it) => it.isMe)
+            .firstOrNull
+            ?.lastScores ??
+        const <int>[];
 
     return Wrap(
       spacing: 40,
@@ -72,6 +89,8 @@ class _Stats extends StatelessWidget {
           note: t.outOf(field: tournament.playerCount),
         ),
         _Stat(label: t.points, value: '${me.points}'),
+        if (lastScores.isNotEmpty)
+          _Stat(label: t.lastGames, value: '', chips: lastScores),
         if (me.prize > 0)
           _Stat(
             label: t.onCourseFor,
@@ -93,9 +112,10 @@ class _Stats extends StatelessWidget {
 /// it against the points between them and the paying places. It is not a
 /// probability anybody has computed, and the caption says so.
 class _PrizeChance extends StatelessWidget {
-  const _PrizeChance({required this.chance});
+  const _PrizeChance({required this.chance, required this.ifWin});
 
   final int chance;
+  final int? ifWin;
 
   @override
   Widget build(BuildContext context) {
@@ -119,10 +139,24 @@ class _PrizeChance extends StatelessWidget {
         const SizedBox(height: 2),
         SizedBox(
           width: 132,
-          child: Text(
-            t.prizeChanceNote,
-            textAlign: .center,
-            style: AppText.captionFaint,
+          child: Column(
+            children: [
+              // The forecast the design leads with, because it is the number a
+              // player can act on. Same model, same caveats.
+              if (ifWin != null) ...[
+                Text(
+                  t.ifYouWin(percent: ifWin!.clamp(0, 100)),
+                  textAlign: .center,
+                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
+                ),
+                const SizedBox(height: 4),
+              ],
+              Text(
+                t.prizeChanceNote,
+                textAlign: .center,
+                style: AppText.captionFaint,
+              ),
+            ],
           ),
         ),
       ],
@@ -131,12 +165,21 @@ class _PrizeChance extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.note, this.tone});
+  const _Stat({
+    required this.label,
+    required this.value,
+    this.note,
+    this.tone,
+    this.chips = const [],
+  });
 
   final String label;
   final String value;
   final String? note;
   final Color? tone;
+
+  /// Points scored per finished game, newest last. Replaces [value] when set.
+  final List<int> chips;
 
   @override
   Widget build(BuildContext context) {
@@ -146,13 +189,21 @@ class _Stat extends StatelessWidget {
       children: [
         Text(label.toUpperCase(), style: AppText.captionFaint),
         const SizedBox(height: 4),
-        Text(
-          value,
-          style: AppText.display.copyWith(
-            fontSize: 24,
-            color: tone ?? Palette.ink,
+        if (chips.isEmpty)
+          Text(
+            value,
+            style: AppText.display.copyWith(
+              fontSize: 24,
+              color: tone ?? Palette.ink,
+            ),
+          )
+        else
+          // The last five, newest last — the same figures the viewer's own row
+          // in the table carries, in the place the design asks for them.
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: ScoreChips(scores: chips, visible: 5),
           ),
-        ),
         if (note != null) ...[
           const SizedBox(height: 3),
           Text(note!, style: AppText.captionFaint),

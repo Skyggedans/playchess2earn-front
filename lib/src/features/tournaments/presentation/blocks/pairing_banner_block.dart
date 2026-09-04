@@ -5,6 +5,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_live_controller.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 
 /// "Stand by — we're pairing you" → "Your game is ready."
@@ -28,15 +29,28 @@ class PairingBannerBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.tournaments.arena;
-    final event = ref.watch(tournamentUserEventsProvider(_userId)).value;
 
-    final pairing =
-        event?.kind == TournamentUserEventKind.paired &&
-            event?.tournamentId == _tournament.id
-        ? event
-        : null;
+    // The board list is the truth here, not the event. The pairing frame is
+    // sent once and never replayed, so a reload on an open game used to put
+    // the banner back to "stand by" — and an event alone never retracts, so
+    // preferring it would leave the banner pointing at a finished game.
+    //
+    // The event is still worth listening to as an accelerant: it arrives the
+    // moment the board opens, ahead of the list's own refresh.
+    ref.listen(tournamentUserEventsProvider(_userId), (_, next) {
+      final event = next.value;
 
-    final gameId = pairing?.gameId;
+      if (event?.kind != TournamentUserEventKind.paired) return;
+
+      if (event?.tournamentId != _tournament.id) return;
+
+      ref.invalidate(tournamentBoardsProvider(_tournament.id));
+    });
+
+    final board = ref.watch(
+      tournamentBoardByUserProvider(_tournament.id),
+    )[_userId];
+    final gameId = board?.gameId;
 
     return SurfaceCard(
       padding: const EdgeInsets.all(20),
@@ -62,7 +76,7 @@ class PairingBannerBlock extends ConsumerWidget {
                 Text(
                   gameId == null
                       ? t.standBySub
-                      : t.boardReadySub(board: pairing?.boardNumber ?? 0),
+                      : t.boardReadySub(board: board?.boardNumber ?? 0),
                   style: AppText.captionFaint,
                 ),
               ],

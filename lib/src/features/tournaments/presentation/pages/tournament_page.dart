@@ -28,6 +28,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tour
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_hero_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_sponsor_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_join_dialog.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eligibility_nav_pill.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eligibility_panel.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/section_nav.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_cta.dart';
@@ -81,9 +82,26 @@ class TournamentPage extends HookConsumerWidget {
       () => (
         standings: GlobalKey(debugLabel: 'standings'),
         boards: GlobalKey(debugLabel: 'boards'),
-        entry: GlobalKey(debugLabel: 'entry'),
       ),
     );
+
+    // One closure for both entry surfaces — the header's call to action and the
+    // pill in the section nav. Two copies would be two chances to forget the
+    // fee dialog.
+    void join(Tournament tournament) => run(() async {
+      // The fee is confirmed before it is escrowed; a free tournament skips
+      // the dialog rather than asking nothing.
+      final isConfirmed = await showTournamentJoinDialog(
+        context,
+        tournament: tournament,
+      );
+
+      if (!isConfirmed) return;
+
+      await ref
+          .read(joinTournamentUseCaseProvider)
+          .call(tournamentId: tournamentId, inviteToken: invite);
+    }, t.errors.join);
 
     return ColoredBox(
       color: Palette.navy1,
@@ -98,6 +116,9 @@ class TournamentPage extends HookConsumerWidget {
                 tournament: detail.value!,
                 scroll: scroll,
                 anchors: anchors,
+                isPhone: isPhone,
+                isBusy: isBusy.value,
+                onJoin: () => join(detail.value!),
               ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
@@ -120,21 +141,9 @@ class TournamentPage extends HookConsumerWidget {
               scroll: scroll,
               viewerId: viewer?.id,
               viewerNickname: viewer?.nickname,
+              isPhone: isPhone,
               isBusy: isBusy.value,
-              onJoin: () => run(() async {
-                // The fee is confirmed before it is escrowed; a free
-                // tournament skips the dialog rather than asking nothing.
-                final isConfirmed = await showTournamentJoinDialog(
-                  context,
-                  tournament: tournament,
-                );
-
-                if (!isConfirmed) return;
-
-                await ref
-                    .read(joinTournamentUseCaseProvider)
-                    .call(tournamentId: tournamentId, inviteToken: invite);
-              }, t.errors.join),
+              onJoin: () => join(tournament),
               onLeave: () => run(
                 () =>
                     ref.read(leaveTournamentUseCaseProvider).call(tournamentId),
@@ -150,7 +159,13 @@ class TournamentPage extends HookConsumerWidget {
 
 /// The sections the nav can reach. A record rather than three parameters —
 /// they always travel together.
-typedef _Anchors = ({GlobalKey standings, GlobalKey boards, GlobalKey entry});
+/// The sections the nav can jump to.
+///
+/// Entry conditions are deliberately not among them: the item was emitted for
+/// every viewer while its anchor only existed for a signed-in one, so a guest
+/// got a tab that silently did nothing when tapped. The pill in the nav's own
+/// trailing slot answers that question now, without a jump.
+typedef _Anchors = ({GlobalKey standings, GlobalKey boards});
 
 /// The page's own section strip: what is on it, and how big each part is.
 class _SectionNav extends ConsumerWidget {
@@ -158,11 +173,17 @@ class _SectionNav extends ConsumerWidget {
     required this.tournament,
     required this.scroll,
     required this.anchors,
+    required this.isPhone,
+    required this.isBusy,
+    required this.onJoin,
   });
 
   final Tournament tournament;
   final ScrollController scroll;
   final _Anchors anchors;
+  final bool isPhone;
+  final bool isBusy;
+  final VoidCallback onJoin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -172,8 +193,25 @@ class _SectionNav extends ConsumerWidget {
         ? ref.watch(tournamentBoardsProvider(tournament.id)).value?.length
         : null;
 
+    // Watched here rather than threaded down: the same autoDispose family
+    // instance the body reads, so this costs no second request.
+    final eligibility = ref
+        .watch(tournamentEligibilityProvider(tournament.id))
+        .value;
+
     return SectionNav(
       controller: scroll,
+      // On a phone the strip is already a horizontal scroller inside a 360px
+      // screen, and a 320px dropdown pinned to its right edge is unusable — so
+      // there the card in the column stays the entry surface instead.
+      trailing: isPhone || eligibility == null || tournament.status.isTerminal
+          ? null
+          : EligibilityNavPill(
+              eligibility: eligibility,
+              recordingMode: tournament.recordingMode,
+              isBusy: isBusy,
+              onJoin: onJoin,
+            ),
       items: [
         SectionNavItem(
           label: tournament.status == .scheduled
@@ -188,7 +226,6 @@ class _SectionNav extends ConsumerWidget {
             anchor: anchors.boards,
             count: boards,
           ),
-        SectionNavItem(label: t.eligibility.title, anchor: anchors.entry),
       ],
     );
   }
@@ -442,6 +479,7 @@ class _Body extends ConsumerWidget {
     required this.scroll,
     required this.viewerId,
     required this.viewerNickname,
+    required this.isPhone,
     required this.isBusy,
     required this.onJoin,
     required this.onLeave,
@@ -452,6 +490,7 @@ class _Body extends ConsumerWidget {
   final ScrollController scroll;
   final int? viewerId;
   final String? viewerNickname;
+  final bool isPhone;
   final bool isBusy;
   final VoidCallback onJoin;
   final VoidCallback onLeave;
@@ -517,12 +556,11 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ],
-        if (eligibility != null) ...[
+        // On a phone only: the nav pill is the entry surface everywhere else,
+        // and two checklists on one screen is one too many.
+        if (eligibility != null && isPhone) ...[
           const SizedBox(height: 18),
-          KeyedSubtree(
-            key: anchors.entry,
-            child: EligibilityPanel(eligibility: eligibility),
-          ),
+          EligibilityPanel(eligibility: eligibility),
         ],
         // Only for somebody who can have follows at all.
         if (isSignedIn) ...[
@@ -546,11 +584,16 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: 18),
           SponsorReachBlock(tournamentId: tournament.id),
         ],
+        // Anyone who is in a private tournament can bring someone to it: the
+        // link is built from the public slug, so holding it back was a product
+        // choice rather than a safety one, and the mockup shows it to every
+        // entrant.
+        if (tournament.visibility.isPrivate &&
+            (isOrganizer || tournament.isJoined)) ...[
+          const SizedBox(height: 18),
+          InviteBlock(slug: tournament.slug),
+        ],
         if (isOrganizer) ...[
-          if (tournament.visibility.isPrivate) ...[
-            const SizedBox(height: 18),
-            InviteBlock(slug: tournament.slug),
-          ],
           const SizedBox(height: 18),
           OrganizerBlock(tournament: tournament),
         ],

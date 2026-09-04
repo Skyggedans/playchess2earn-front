@@ -1,0 +1,140 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eligibility_panel.dart';
+
+/// `enav` — the entry conditions, in the slot the section nav has always had.
+///
+/// The slot was built and documented for exactly this and nothing ever filled
+/// it, so the only way to find out whether you could enter was to scroll to a
+/// card near the bottom of the page. It answers the collapsed question in one
+/// word — registered, eligible, or how many requirements are left — and opens
+/// the full checklist, with the way in, without leaving the top of the page.
+class EligibilityNavPill extends HookWidget {
+  const EligibilityNavPill({
+    super.key,
+    required this._eligibility,
+    required this._recordingMode,
+    required this._isBusy,
+    required this._onJoin,
+  });
+
+  final TournamentEligibility _eligibility;
+  final TournamentRecordingMode _recordingMode;
+  final bool _isBusy;
+  final VoidCallback _onJoin;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.eligibility;
+    final controller = useMemoized(OverlayPortalController.new);
+    final groupId = useMemoized(Object.new);
+
+    final isReady = _eligibility.isEligible;
+
+    return RawFlexDropDown(
+      controller: controller,
+      targetAnchor: Alignment.bottomRight,
+      offset: const Offset(0, 6),
+      buttonBuilder: (context, onTap) => TapRegion(
+        groupId: groupId,
+        child: GestureDetector(
+          onTap: onTap,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: _Button(
+              label: t.title,
+              status: eligibilityStatusLabel(context, _eligibility),
+              isReady: isReady,
+            ),
+          ),
+        ),
+      ),
+      menuBuilder: (context, _) => TapRegion(
+        groupId: groupId,
+        onTapOutside: (_) => controller.hide(),
+        child: DropdownCard(
+          width: 320,
+          title: t.title,
+          child: Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            children: [
+              ..._eligibility.requirements.map(
+                (it) => EligibilityRequirementRow(requirement: it),
+              ),
+              if (_recordingMode.recordsGames) ...[
+                Text(t.recNote, style: AppText.captionFaint),
+                const SizedBox(height: 10),
+              ],
+              // Offered only where it can be taken: the CTA in the header says
+              // the same thing, and a second one that fails would be worse than
+              // no second one at all.
+              if (!_eligibility.isJoined && isReady)
+                GoldButton(
+                  onPressed: _isBusy
+                      ? null
+                      : () {
+                          controller.hide();
+                          _onJoin();
+                        },
+                  child: Text(context.t.tournaments.cta.join),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The collapsed button: a mark, the question, and the answer in one word.
+class _Button extends StatelessWidget {
+  const _Button({
+    required this.label,
+    required this.status,
+    required this.isReady,
+  });
+
+  final String label;
+  final String status;
+  final bool isReady;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = isReady ? Palette.green : Palette.yellow;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: tone.withValues(alpha: 0.12),
+        borderRadius: AppRadii.brSm,
+        border: Border.all(color: tone.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          Icon(
+            isReady ? Icons.check_rounded : Icons.priority_high_rounded,
+            size: 14,
+            color: tone,
+          ),
+          const SizedBox(width: 6),
+          Text(label, style: AppText.captionStrong),
+          const SizedBox(width: 6),
+          Text(status, style: AppText.captionFaint),
+          const SizedBox(width: 2),
+          const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 16,
+            color: Palette.inkFaint,
+          ),
+        ],
+      ),
+    );
+  }
+}

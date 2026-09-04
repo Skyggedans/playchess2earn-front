@@ -262,6 +262,10 @@ abstract class TournamentMe with _$TournamentMe {
     /// you and the paying places. Null outside a running arena, or when the
     /// tournament pays nobody.
     int? prizeChance,
+
+    /// The same estimate with the next game already won — the question the
+    /// design asks, because it is the one a player can act on.
+    int? prizeChanceIfWin,
   }) = _TournamentMe;
 }
 

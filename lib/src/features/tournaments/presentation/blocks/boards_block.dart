@@ -4,6 +4,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/game/integration/board_position_adapter.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
@@ -34,9 +35,8 @@ class BoardsBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.tournaments.boards;
-    final boards = ref.watch(tournamentBoardsProvider(_tournamentId)).value;
-
-    if (boards == null) return const SizedBox.shrink();
+    final state = ref.watch(tournamentBoardsProvider(_tournamentId));
+    final boards = state.value;
 
     return SurfaceCard(
       padding: const EdgeInsets.all(20),
@@ -47,11 +47,26 @@ class BoardsBlock extends ConsumerWidget {
             children: [
               Text(t.title, style: AppText.h3),
               const Spacer(),
-              Pill(child: Text(t.inPlay(count: boards.length))),
+              if (boards != null)
+                Pill(child: Text(t.inPlay(count: boards.length))),
             ],
           ),
           const SizedBox(height: 16),
-          if (boards.isEmpty)
+          // The card keeps its frame through all three states. It used to
+          // vanish outright while loading, so the section and its count in the
+          // nav appeared out of nowhere a second into the page.
+          //
+          // No retry button: this provider refreshes itself off the arena's own
+          // frames every fifteen seconds, and a button that duplicates a timer
+          // already running teaches people the button does nothing.
+          if (boards == null)
+            state.hasError
+                ? EmptyState.line(
+                    t.cantLoad,
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                  )
+                : const _Skeleton()
+          else if (boards.isEmpty)
             EmptyState.line(
               _status.isTerminal ? t.emptyFinished : t.emptyUpcoming,
               padding: const EdgeInsets.symmetric(vertical: 24),
@@ -99,10 +114,33 @@ class _BoardCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
-                  t.boardNumber(number: board.boardNumber),
-                  style: AppText.captionStrong,
+                // Flexible because the card is a fixed 232 wide and the
+                // header now carries three things: the label gives way before
+                // the count or the affordance does.
+                Flexible(
+                  child: Text(
+                    t.boardNumber(number: board.boardNumber),
+                    style: AppText.captionStrong,
+                    overflow: .ellipsis,
+                  ),
                 ),
+                const SizedBox(width: 8),
+                // Already on the wire and drawn in the chat's board tabs; the
+                // card simply never read it.
+                if (board.watchers > 0) ...[
+                  const Icon(
+                    Icons.person_outline,
+                    size: 12,
+                    color: Palette.inkFaint,
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    formatCompactCount(board.watchers),
+                    style: AppText.captionStrong.copyWith(
+                      color: Palette.inkDim,
+                    ),
+                  ),
+                ],
                 const Spacer(),
                 Text(t.watch, style: AppText.captionFaint),
               ],
@@ -184,6 +222,33 @@ class _PlayerLine extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Three board-shaped placeholders while the grid loads.
+///
+/// Plain blocks rather than an animation: the same shape the watch rail uses,
+/// and the point is that the section is there, not that something is moving.
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: List.generate(
+        3,
+        (_) => Container(
+          width: 232,
+          height: 232,
+          decoration: BoxDecoration(
+            color: Palette.navy3,
+            borderRadius: AppRadii.brMd,
+          ),
+        ),
+      ),
     );
   }
 }

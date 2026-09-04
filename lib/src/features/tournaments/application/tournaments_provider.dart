@@ -1,5 +1,6 @@
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -246,6 +247,22 @@ class TournamentNotifier extends _$TournamentNotifier {
       state = AsyncData(mergeTournamentLive(current, frame));
     });
 
+    // The viewer's own channel carries what the public one may not — their
+    // rank, and what they were paid. Watched rather than read once, so signing
+    // in on an open page starts listening instead of needing a reload.
+    final viewerId = ref.watch(currentUserProvider).value?.id;
+
+    if (viewerId != null) {
+      ref.listen(tournamentUserEventsProvider(viewerId), (_, next) {
+        final event = next.value;
+        final current = state.value;
+
+        if (event == null || current == null) return;
+
+        state = AsyncData(mergeTournamentMe(current, event));
+      });
+    }
+
     final snapshot = await ref
         .watch(getTournamentUseCaseProvider)
         .call(tournamentId);
@@ -330,6 +347,27 @@ Future<List<TournamentBoard>> tournamentBoards(Ref ref, String tournamentId) {
   return ref
       .watch(readableTournamentsRepositoryProvider)
       .getBoards(tournamentId);
+}
+
+/// Which board each player is sitting at, if any.
+///
+/// Derived rather than built inline because two blocks on the same screen need
+/// it at once — the pairing banner and the Following card — and building a
+/// fresh map in each of them rebuilds it on every frame of a live arena. Same
+/// reasoning as `tournamentChatRoom`.
+///
+/// `/boards` returns only unfinished boards, so a hit here means "at a board
+/// right now": nothing has to remember to remove anyone.
+@riverpod
+Map<int, TournamentBoard> tournamentBoardByUser(Ref ref, String tournamentId) {
+  final boards = ref.watch(tournamentBoardsProvider(tournamentId)).value;
+
+  return {
+    for (final board in boards ?? const <TournamentBoard>[]) ...{
+      board.white.userId: board,
+      board.black.userId: board,
+    },
+  };
 }
 
 const _boardsRefreshInterval = Duration(seconds: 15);
