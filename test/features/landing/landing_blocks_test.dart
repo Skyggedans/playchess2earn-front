@@ -44,7 +44,9 @@ void main() {
   ) async {
     await _pump(tester, const FaqBlock());
 
-    final firstAnswer = find.textContaining('skill-based: chess has no random');
+    // Anchored on a clause, not the whole answer: this is a test of the
+    // accordion, and marketing gets to rewrite the prose without breaking it.
+    final firstAnswer = find.textContaining('outcomes are decided by play');
 
     // The first item is open by default.
     expect(firstAnswer, findsOneWidget);

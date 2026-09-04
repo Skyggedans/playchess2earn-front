@@ -178,11 +178,11 @@
       "Where is it available?"
     ],
     "answers": [
-      "PlayChess2Earn is skill-based: chess has no random element, and the platform never plays against you. Whether that counts as gambling depends on where you live, which is why some regions are restricted — check the rules for yours before you stake.",
-      "Deposits and withdrawals are in USDT or USDC. Your balance is yours; request a withdrawal and it settles on-chain to your wallet, subject to any pending game holds and standard checks.",
-      "Flagged games are held before payout and reviewed. If cheating is confirmed, the stake is returned to the honest player and the offending account faces action under the fair-play policy — and every decision can be appealed.",
-      "Your clock keeps running, as in any timed game. If you reconnect before it expires you play on; if it runs out you lose on time. Stakes stay in escrow until the game is settled either way.",
-      "PlayChess2Earn isn't available in every region, and some jurisdictions restrict real-stakes play entirely. Availability and limits are shown during sign-up based on where you are."
+      "PlayChess2Earn is a skill-based platform — outcomes are decided by play, not chance, and the platform never bets against you. Availability and how games are classified depend on your jurisdiction; some regions are restricted. The fee is a flat platform fee on the pot, not a house edge.",
+      "Balances are held in USDT / USDC. When a game settles, the pot is released to your balance, and you can withdraw to your own wallet. Larger withdrawals may require identity verification (KYC) under our AML policy.",
+      "Staked games are screened for engine assistance and unusual patterns, and suspect games are held for review before settlement. If a violation is confirmed, the wager is returned to the honest player and the offending account faces action — with a right to appeal on both sides.",
+      "Your stake stays in escrow, never lost to a dropped connection. You get reconnection time; if you can’t return before your clock runs out, the game is decided on time like any other — the rules are shown before you join.",
+      "Access depends on local rules around skill-based real-money play. Restricted regions are blocked at sign-up, and the list of supported jurisdictions is maintained in our terms."
     ]
   },
   "mission": {
@@ -190,13 +190,13 @@
     "titleLead": "Pay people to get ",
     "titleAccent": "smarter",
     "titleTrail": " — not to gamble.",
-    "lede": "We're building a way for anyone, anywhere to sharpen their mind, build a community around the board, and turn real skill into income.",
+    "lede": "We're building a way for anyone, anywhere to sharpen their mind, build a community around the board, and turn real skill into income. In places where $10 is real money, a sharp game can change what a day is worth.",
     "learnTitle": "Learn, don't gamble",
-    "learnBody": "Every game is a rated test of skill, not a spin. The better you play, the more you earn — and the sharper you get.",
+    "learnBody": "Every match makes you sharper. Your edge comes from study and practice — not chance. It's the opposite of a casino: the more you play, the better you get.",
     "communityTitle": "Built around community",
     "communityBody": "Players report, review and spectate. The people who play the games also help keep them honest and worth watching.",
     "mindTitle": "A mind that earns, anywhere",
-    "mindBody": "All you need is a board and a connection. In places where a few dollars is real money, a sharp game can change what a day is worth."
+    "mindBody": "From any phone, in any corner of the world — paid for what you know, not where you live."
   },
   "finalCta": {
     "titleLead": "Ready to play for ",
@@ -247,6 +247,6 @@
     ],
     "copyright": "© 2026 PlayChess2Earn. All rights reserved.",
     "age": "18+ · Play responsibly",
-    "jurisdiction": "PlayChess2Earn offers skill-based chess for real stakes. Real-stakes play is not available in all regions and may be restricted or prohibited where you live. Nothing here is an offer where such an offer would be unlawful. Play responsibly — set your limits, and only stake what you can afford to lose."
+    "jurisdiction": "PlayChess2Earn offers skill-based competition for real stakes. Real-money play is not permitted everywhere; supported jurisdictions and eligibility are governed by our Terms of Service. Nothing here is an offer where prohibited. Play responsibly — set your limits, and only stake what you can afford to lose."
   }
 }

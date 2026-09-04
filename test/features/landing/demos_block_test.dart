@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
@@ -46,10 +47,11 @@ Future<void> _pump(
   WidgetTester tester, {
   List<GameState> boards = const [],
   PuzzleDemo? puzzle,
+  double area = 1100,
 }) async {
   await pumpAtArea(
     tester,
-    1100,
+    area,
     const DemosBlock(onOpenWatch: _noop),
     isScrollable: true,
     // A failed provider is retried by default, which would leave a pending
@@ -283,6 +285,50 @@ void main() {
       expect(find.text('Back-rank mate'), findsOneWidget);
       expect(find.text('Mate in 1'), findsOneWidget);
       expect(find.text('Show solution'), findsOneWidget);
+    });
+  });
+
+  group('the tab strip', () {
+    testWidgets('each tab carries its glyph', (tester) async {
+      await _pump(tester);
+
+      for (final icon in const [
+        Icons.search,
+        Icons.grid_view_rounded,
+        Icons.bolt,
+      ]) {
+        expect(find.byIcon(icon), findsWidgets, reason: '$icon is missing');
+      }
+    });
+
+    testWidgets('tapping a tab swaps the demo under it', (tester) async {
+      await _pump(tester, boards: [_board('aaaaaaaa', stake: 10)]);
+
+      expect(find.text('Pick a stake (USDT)'), findsOneWidget);
+
+      await _openTab(tester, 'Watch live');
+
+      expect(find.text('Pick a stake (USDT)'), findsNothing);
+      expect(find.byType(FeaturedChat), findsOneWidget);
+    });
+
+    testWidgets('at phone width the strip drops labels rather than overflow', (
+      tester,
+    ) async {
+      await _pump(tester, area: 380);
+
+      // The glyphs are what keeps every tab reachable once the words go.
+      expect(find.byIcon(Icons.search), findsWidgets);
+      expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.bolt), findsWidgets);
+
+      // "Watch live" survives only as the frame's title, not as a tab label —
+      // three labels and three glyphs do not fit a min-width Row here.
+      expect(find.text('Watch live'), findsNothing);
+
+      // An overflowing Row paints an exception rather than throwing, so the
+      // absence of one is the assertion.
+      expect(tester.takeException(), isNull);
     });
   });
 }
