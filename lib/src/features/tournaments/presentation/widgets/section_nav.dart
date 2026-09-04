@@ -5,11 +5,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// One destination in [SectionNav].
 class SectionNavItem {
-  const SectionNavItem({
-    required this.label,
-    required this.anchor,
-    this.count,
-  });
+  const SectionNavItem({required this.label, required this.anchor, this.count});
 
   final String label;
 
@@ -80,7 +76,7 @@ class SectionNav extends HookWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            Flexible(
+            Expanded(
               child: SingleChildScrollView(
                 scrollDirection: .horizontal,
                 child: Row(
@@ -95,7 +91,11 @@ class SectionNav extends HookWidget {
                 ),
               ),
             ),
-            if (_trailing != null) ...[const Spacer(), _trailing],
+            // A plain `Spacer` here is flex 1 against the strip's own flex 1,
+            // which caps the items at half the row and clipped the last one's
+            // count the moment the slot was finally used. The strip takes what
+            // it needs; the gap takes what is left.
+            if (_trailing != null) ...[const SizedBox(width: 16), _trailing],
           ],
         ),
       ),
