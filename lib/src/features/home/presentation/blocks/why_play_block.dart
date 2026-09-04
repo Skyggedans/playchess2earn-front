@@ -40,7 +40,14 @@ class WhyPlayBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Text(l10n.home.why.heading, style: AppText.h3),
+          Text(
+            l10n.home.why.heading,
+            style: AppText.h3.sizedAt(
+              context,
+              at: Breakpoints.phone,
+              narrow: 21,
+            ),
+          ),
           const SizedBox(height: 6),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),

@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/lobby/integration/widgets.dart';
 
 /// The create-game form beside the lobby board — side by side, or stacked into
 /// one column when stacked.
+///
+/// Stacked, the rail is capped and centred rather than run edge to edge:
+/// `.hp-rail{max-width:620;margin:0 auto}` at `≤980`. The mockup lifts the cap
+/// again at `≤860` (`.hp-rail{max-width:none}`), where the column is already
+/// pinned to 680 — so it bites only in the 861–980 band, which is exactly where
+/// a full-width form would look adrift. Below that the form takes the column.
 class LobbyBlock extends StatelessWidget {
   const LobbyBlock({
     super.key,
@@ -22,9 +29,25 @@ class LobbyBlock extends StatelessWidget {
     final lobby = LobbyBoard(balance: _balance, onAddFunds: _onAddFunds);
 
     if (_stacked) {
+      // The rail cap is a page-tier rule, so it reads the window: the column it
+      // would cap is itself window-derived.
+      final isCapped = MediaQuery.sizeOf(context).width > Breakpoints.tablet;
+
       return Column(
         crossAxisAlignment: .stretch,
-        children: [form, const SizedBox(height: 22), lobby],
+        children: [
+          if (isCapped)
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
+                child: form,
+              ),
+            )
+          else
+            form,
+          const SizedBox(height: 22),
+          lobby,
+        ],
       );
     }
 

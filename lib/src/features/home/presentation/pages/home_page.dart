@@ -25,6 +25,9 @@ class HomePage extends ConsumerWidget {
 
     final isMarketingExpanded = ref.watch(marketingSectionsExpandedProvider);
 
+    // `.hp` runs its own cap and gutter ladder, narrower than the shared one.
+    final windowWidth = MediaQuery.sizeOf(context).width;
+
     // The shortfall, when the caller knows one, pre-fills the deposit field
     // so the user is asked for the amount that unblocks them.
     void addFunds(double? shortfall) =>
@@ -39,6 +42,8 @@ class HomePage extends ConsumerWidget {
             // Centered content column (`.hp`) — the shared content cap + inset.
             PageContent(
               top: 0,
+              maxWidth: AppLayout.homeMaxWidthFor(windowWidth),
+              sidePadding: AppLayout.homeSidePaddingFor(windowWidth),
               // The mockup stacks the hero + form/lobby into one column
               // all the way up to a laptop and only then puts the form
               // beside the lobby — a tablet gets the stack, by design.

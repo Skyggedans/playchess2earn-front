@@ -6,6 +6,10 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 typedef _Point = ({IconData icon, String title, String desc, bool hi});
 
+/// `.mission h2` — `clamp(28px, 3.6vw, 44px)`, re-declared at `≤680`.
+const _missionRamp = FontRamp(min: 28, vw: 3.6, max: 44);
+const _missionRampPhone = FontRamp(min: 24, vw: 6.5, max: 34);
+
 /// `.mission` — full-width mission band with eyebrow, headline, lede and three
 /// points. Points are 3-up on wide screens and stack at `Breakpoints.laptop`.
 class MissionBlock extends StatelessWidget {
@@ -88,21 +92,25 @@ class _Band extends StatelessWidget {
               Text(
                 l10n.home.mission.headline,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: displayFontFamily,
-                  fontSize: 40,
-                  height: 1.1,
-                  color: Palette.ink,
-                ),
+                style: AppText.display
+                    .copyWith(height: 1.1, color: Palette.ink)
+                    .ramped(
+                      context,
+                      _missionRamp,
+                      at: Breakpoints.phone,
+                      narrower: _missionRampPhone,
+                    ),
               ),
               const SizedBox(height: 18),
               Text(
                 l10n.home.mission.lede,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: AppText.bodyDim.copyWith(
+                  fontSize:
+                      MediaQuery.sizeOf(context).width <= Breakpoints.phone
+                      ? 15
+                      : 16,
                   height: 1.7,
-                  color: Palette.inkDim,
                 ),
               ),
               const SizedBox(height: 34),

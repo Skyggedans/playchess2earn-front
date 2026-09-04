@@ -136,7 +136,14 @@ class _Head extends StatelessWidget {
           mainAxisSize: .min,
           crossAxisAlignment: .start,
           children: [
-            Text(context.t.home.stats.heading, style: AppText.h3),
+            Text(
+              context.t.home.stats.heading,
+              style: AppText.h3.sizedAt(
+                context,
+                at: Breakpoints.phone,
+                narrow: 21,
+              ),
+            ),
             const SizedBox(height: 5),
             Text(
               context.t.home.stats.subtitle,

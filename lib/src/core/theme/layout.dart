@@ -30,4 +30,25 @@ abstract final class AppLayout {
   /// narrow pane would otherwise take the phone inset on a desktop.
   static double sidePaddingFor(double width) =>
       width <= Breakpoints.phone ? 16 : 22;
+
+  /// Max width of the home column on a window [width] wide.
+  ///
+  /// `.hp` is 1320 like every other page — until `≤860`, where the mockup pins
+  /// it to 680 (`design/homepage.css:661`). That cap is not cosmetic: it is what
+  /// leaves the lobby ~636px of room, which is the width at which its row is
+  /// meant to reflow. Reading the mockup's table rule without this one gives a
+  /// tablet a seven-column table in a 790px column.
+  static double homeMaxWidthFor(double width) =>
+      width <= Breakpoints.tablet ? 680 : contentMaxWidth;
+
+  /// Horizontal inset of the home column: 26 / 20 / 14.
+  ///
+  /// Home only. The shared ladder has two steps because `.app-wrap` names two;
+  /// `.hp` names three (`design/homepage.css:6,643,696`), and the third is what
+  /// keeps a 390 phone from spending 40 of its 390 on gutters.
+  static double homeSidePaddingFor(double width) => switch (width) {
+    <= Breakpoints.phone => 14,
+    <= Breakpoints.laptop => 20,
+    _ => 26,
+  };
 }

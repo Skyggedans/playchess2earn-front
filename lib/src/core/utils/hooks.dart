@@ -48,6 +48,19 @@ void useInterval(VoidCallback callback, Duration delay) {
   }, [delay]);
 }
 
+/// A clock that ticks, for anything rendering an elapsed time.
+///
+/// `DateTime.now()` in a `build` freezes at whatever the last rebuild happened
+/// to be, so a "waiting 8m 43s" column only moves when something else moves it.
+/// Rebuilds every [interval] and returns the current instant.
+DateTime useNow([Duration interval = const Duration(seconds: 1)]) {
+  final now = useState(DateTime.now());
+
+  useInterval(() => now.value = DateTime.now(), interval);
+
+  return now.value;
+}
+
 OverlayPortalController useOverlayPortalController() {
   return use(const _OverlayPortalControllerHook());
 }

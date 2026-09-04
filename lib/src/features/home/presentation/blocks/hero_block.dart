@@ -1,6 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+
+/// `.hp-hero h1` — `clamp(30px, 3.4vw, 42px)`, re-declared at `≤680`.
+const _heroRamp = FontRamp(min: 30, vw: 3.4, max: 42);
+const _heroRampPhone = FontRamp(min: 25, vw: 7.5, max: 33);
 
 /// `.hp-hero` — greeting headline + subtitle.
 ///
@@ -24,8 +29,12 @@ class HeroBlock extends StatelessWidget {
         ? l10n.home.hero.greetingAnon
         : l10n.home.hero.greeting(nickname: nickname);
 
+    final isPhone = MediaQuery.sizeOf(context).width <= Breakpoints.phone;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 30, 0, 22),
+      padding: isPhone
+          ? const EdgeInsets.fromLTRB(0, 22, 0, 14)
+          : const EdgeInsets.fromLTRB(0, 30, 0, 22),
       child: Column(
         crossAxisAlignment: _stacked ? .center : .start,
         children: [
@@ -40,7 +49,12 @@ class HeroBlock extends StatelessWidget {
               ],
             ),
             textAlign: align,
-            style: AppText.display.copyWith(fontSize: _stacked ? 32 : 40),
+            style: AppText.display.ramped(
+              context,
+              _heroRamp,
+              at: Breakpoints.phone,
+              narrower: _heroRampPhone,
+            ),
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
@@ -49,11 +63,7 @@ class HeroBlock extends StatelessWidget {
               child: Text(
                 l10n.home.hero.subtitle,
                 textAlign: align,
-                style: const TextStyle(
-                  fontSize: 16,
-                  height: 1.5,
-                  color: Palette.inkDim,
-                ),
+                style: AppText.bodyDim.copyWith(fontSize: isPhone ? 15 : 16),
               ),
             ),
           ),

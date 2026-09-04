@@ -60,7 +60,14 @@ class LiveBlock extends HookConsumerWidget {
             children: [
               const _LiveDot(),
               const SizedBox(width: 12),
-              Text(context.t.home.live.heading, style: AppText.h3),
+              Text(
+                context.t.home.live.heading,
+                style: AppText.h3.sizedAt(
+                  context,
+                  at: Breakpoints.phone,
+                  narrow: 21,
+                ),
+              ),
               const SizedBox(width: 12),
               Flexible(
                 child: Text(
