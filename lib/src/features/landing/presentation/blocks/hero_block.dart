@@ -7,7 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
-import 'package:playchess2earn/src/features/running_games/application/providers.dart';
+import 'package:playchess2earn/src/features/running_games/integration/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
