@@ -2,6 +2,7 @@ import 'package:bishop/bishop.dart' as bishop;
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 
 /// Public adapter: a playable [GameState] for a single standalone position.
 ///
@@ -11,7 +12,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 /// position through bishop, the engine the game feature already uses, so no
 /// other feature has to take a chess dependency of its own.
 ///
-/// Consumers: puzzles (the solving board).
+/// Consumers: puzzles (the solving board), landing (the solve demo).
 ///
 /// [ownSide] defaults to whichever side the fen says is to move, which is what
 /// makes a puzzle board orient itself and accept the solver's move.
@@ -31,5 +32,31 @@ GameState positionStateFromFen(String fen, {String? id}) {
     legalMoves: const MapBishopLegalMovesUseCase().call(game),
     inCheck: game.inCheck,
     isSpectator: false,
+  );
+}
+
+/// Public adapter: the position [fen] becomes once [uci] is played on it, as a
+/// read-only [GameState] — or null when the move is not legal there.
+///
+/// The move is carried back as `lastMove` so the board highlights it: a solved
+/// puzzle that re-renders the position *before* the winning move un-plays the
+/// thing the solver just found.
+///
+/// Consumers: landing (the solve demo's solved board).
+GameState? positionStateAfterUci(String fen, String uci) {
+  final game = bishop.Game(variant: bishop.Variant.standard(), fen: fen);
+
+  if (!game.makeMoveString(uci)) return null;
+
+  return GameState(
+    receivedAt: DateTime.fromMillisecondsSinceEpoch(0),
+    fen: game.fen,
+    lastMove: Move(
+      from: uci.substring(0, 2),
+      to: uci.substring(2, 4),
+      uci: uci,
+    ),
+    inCheck: game.inCheck,
+    isSpectator: true,
   );
 }

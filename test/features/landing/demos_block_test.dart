@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -50,7 +52,10 @@ Future<void> _pump(
     1100,
     const DemosBlock(onOpenWatch: _noop),
     isScrollable: true,
+    // A failed provider is retried by default, which would leave a pending
+    // timer behind and never let the fallback branch settle.
     scope: (shell) => ProviderScope(
+      retry: (_, _) => null,
       overrides: [
         currentUserProvider.overrideWith((ref) => Future.value(null)),
         liveGamesProvider.overrideWith((ref) => Stream.value(boards.lock)),
@@ -59,12 +64,21 @@ Future<void> _pump(
             board.id!,
           ).overrideWith((ref) => Stream.value(board)),
         chatControllerProvider.overrideWith(_StubChatController.new),
-        if (puzzle != null)
-          puzzleDemoProvider.overrideWith((ref) => Future.value(puzzle)),
+        // Always overridden: without one the demo would reach the real endpoint
+        // from a widget test. No puzzle means the endpoint is unreachable,
+        // which is what puts the bundled fallback on screen.
+        puzzleDemoProvider.overrideWith(
+          (ref) => puzzle == null
+              ? Future.error(const SocketException('offline'))
+              : Future.value(puzzle),
+        ),
       ],
       child: shell,
     ),
   );
+
+  // The demo provider is a future; one more frame is what turns it into data.
+  await tester.pump();
 }
 
 void _noop() {}
@@ -78,8 +92,12 @@ Future<void> _search(WidgetTester tester) async {
 
 /// Walks the stand to a tab by its label. The tab strip carries the same words
 /// as the frame title, so the first match is the tab.
+///
+/// Two frames: the first builds the demo, which is when its providers start
+/// resolving, and the second is when their values arrive.
 Future<void> _openTab(WidgetTester tester, String label) async {
   await tester.tap(find.text(label).first);
+  await tester.pump();
   await tester.pump();
 }
 
@@ -212,6 +230,59 @@ void main() {
       await _openTab(tester, 'Watch live');
 
       expect(find.byType(ChatInput), findsNothing);
+    });
+  });
+
+  group('solve a puzzle', () {
+    // Ra8# — the first bundled position, so the demo has a real solution to
+    // accept without reaching the network.
+    const backRank = PuzzleDemo(
+      fen: '6k1/5ppp/8/8/8/8/8/R6K w - - 0 1',
+      sideToMove: 'WHITE',
+      solutionUci: ['a1a8'],
+      rating: 1420,
+      theme: 'Back-rank mate',
+    );
+
+    testWidgets('an unsolved backend puzzle still offers the next one', (
+      tester,
+    ) async {
+      await _pump(tester, puzzle: backRank);
+
+      await _openTab(tester, 'Solve a puzzle');
+
+      // The regression: with a fetched puzzle unsolved, "Show solution" was
+      // gated on there being no solution and "Another position" on having
+      // solved it, so neither rendered and the tab had no control at all.
+      expect(find.text('Another position'), findsOneWidget);
+    });
+
+    testWidgets('the pills report the puzzle in front of you', (tester) async {
+      await _pump(
+        tester,
+        puzzle: backRank.copyWith(theme: 'Fork', rating: 1685),
+      );
+
+      await _openTab(tester, 'Solve a puzzle');
+
+      expect(find.text('Fork'), findsOneWidget);
+      expect(find.text('Rating 1685'), findsOneWidget);
+
+      // The depth is only knowable for the bundled positions, so a fetched
+      // puzzle must not be labelled with a guess.
+      expect(find.text('Mate in 1'), findsNothing);
+    });
+
+    testWidgets('the bundled fallback still names what it is', (tester) async {
+      // No override: the provider reaches nothing and collapses to the
+      // fallback, which is a known mate in one.
+      await _pump(tester);
+
+      await _openTab(tester, 'Solve a puzzle');
+
+      expect(find.text('Back-rank mate'), findsOneWidget);
+      expect(find.text('Mate in 1'), findsOneWidget);
+      expect(find.text('Show solution'), findsOneWidget);
     });
   });
 }

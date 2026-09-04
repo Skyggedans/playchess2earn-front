@@ -31,6 +31,7 @@ class SolvePuzzleDemo extends HookConsumerWidget {
     final index = useState<int>(0);
     final isSolved = useState<bool>(false);
     final isWrong = useState<bool>(false);
+    final playedUci = useState<String?>(null);
 
     final bundled = demoPuzzles[index.value % demoPuzzles.length];
     final fen = fetched?.fen ?? bundled.fen;
@@ -42,16 +43,19 @@ class SolvePuzzleDemo extends HookConsumerWidget {
 
     final boardState = isInteractive
         ? positionStateFromFen(fen)
-        : GameState(
-            receivedAt: DateTime.fromMillisecondsSinceEpoch(0),
-            fen: isSolved.value && fetched == null ? bundled.solvedFen : fen,
-            isSpectator: true,
+        : _settledBoard(
+            fen: fen,
+            bundled: bundled,
+            isSolved: isSolved.value,
+            hasFetched: fetched != null,
+            playedUci: playedUci.value,
           );
 
     void reset() {
       index.value = index.value + 1;
       isSolved.value = false;
       isWrong.value = false;
+      playedUci.value = null;
       ref.invalidate(puzzleDemoProvider);
     }
 
@@ -72,6 +76,7 @@ class SolvePuzzleDemo extends HookConsumerWidget {
                         if (uci.startsWith(solution.substring(0, 4))) {
                           isSolved.value = true;
                           isWrong.value = false;
+                          playedUci.value = uci;
                         } else {
                           isWrong.value = true;
                         }
@@ -81,7 +86,9 @@ class SolvePuzzleDemo extends HookConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+        _PuzzleMeta(fetched: fetched),
+        const SizedBox(height: 14),
         Row(
           children: [
             Icon(
@@ -106,22 +113,27 @@ class SolvePuzzleDemo extends HookConsumerWidget {
                 ),
               ),
             ),
-            Pill(child: Text(t.puzzleLabel)),
           ],
         ),
         const SizedBox(height: 16),
-        if (!isSolved.value && solution == null)
+        // "Show solution" only makes sense on the bundled fallback, where there
+        // is no solution to check a move against. "Another position" is
+        // unconditional: a visitor who cannot find the mate must always have a
+        // way to the next one, which is exactly what this demo used to lack.
+        if (!isSolved.value && solution == null) ...[
           GoldButton(
             expand: true,
             onPressed: () => isSolved.value = true,
             child: Text(t.puzzleShowSolution),
-          )
-        else if (isSolved.value) ...[
-          GhostButton(
-            expand: true,
-            onPressed: reset,
-            child: Text(t.puzzleAnother),
           ),
+          const SizedBox(height: 10),
+        ],
+        GhostButton(
+          expand: true,
+          onPressed: reset,
+          child: Text(t.puzzleAnother),
+        ),
+        if (isSolved.value) ...[
           const SizedBox(height: 10),
           // Where a convinced visitor is handed over to the real thing.
           GoldButton(
@@ -130,6 +142,66 @@ class SolvePuzzleDemo extends HookConsumerWidget {
             child: Text(t.puzzlePlayForMoney),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// The board once it is no longer being solved on.
+///
+/// A solved fetched puzzle shows the position *after* the winning move, so the
+/// board keeps what the visitor found; the bundled fallback has its answer
+/// pre-baked as a fen.
+GameState _settledBoard({
+  required String fen,
+  required PuzzlePosition bundled,
+  required bool isSolved,
+  required bool hasFetched,
+  required String? playedUci,
+}) {
+  if (isSolved && playedUci != null) {
+    final played = positionStateAfterUci(fen, playedUci);
+
+    if (played != null) return played;
+  }
+
+  return GameState(
+    receivedAt: DateTime.fromMillisecondsSinceEpoch(0),
+    fen: isSolved && !hasFetched ? bundled.solvedFen : fen,
+    isSpectator: true,
+  );
+}
+
+/// What this particular puzzle is: its theme, and its rating when the server
+/// supplied one.
+///
+/// The mockup carries a third pill naming the mate depth. For a fetched puzzle
+/// that would have to be guessed from the solution length, and a guess printed
+/// beside a real rating reads as a fact — so the depth is claimed only for the
+/// bundled positions, which are known mates in one.
+class _PuzzleMeta extends StatelessWidget {
+  const _PuzzleMeta({required this._fetched});
+
+  final PuzzleDemo? _fetched;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.landing.demos;
+    final fetched = _fetched;
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        Pill(
+          background: Palette.yellowFill12,
+          foreground: Palette.yellow,
+          child: Text(fetched?.theme ?? t.puzzleBundledTheme),
+        ),
+        if (fetched != null)
+          Pill(child: Text(t.puzzleRating(rating: fetched.rating)))
+        else
+          Pill(child: Text(t.puzzleLabel)),
       ],
     );
   }
