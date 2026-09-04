@@ -6,8 +6,7 @@
 /// ratings, activity — and the profile will want this one too.
 library;
 
-export '../application/performance_provider.dart'
-    show userPerformanceProvider;
+export '../application/performance_provider.dart' show userPerformanceProvider;
 export '../domain/entities/user_performance.dart'
     show PerformanceBucket, UserPerformance;
 export '../domain/enums/performance_period.dart' show PerformancePeriod;

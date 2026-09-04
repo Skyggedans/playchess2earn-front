@@ -54,30 +54,31 @@ void main() {
 
       await PerformanceRepositoryImpl(
         api: api,
-      ).getPerformance(userId: 42, period: PerformancePeriod.month);
+      ).getPerformance(userId: 42, period: .month);
 
       expect(api.period, 'MONTH');
       expect(api.userId, 42);
     });
 
-    test('hands the request the token it was built with', () async {
+    test('hands the request the caller token, not one of its own', () async {
       final api = _RecordingPerformanceApi();
       final token = CancelToken();
 
       await PerformanceRepositoryImpl(
         api: api,
-        cancelToken: token,
-      ).getPerformance(userId: 42, period: PerformancePeriod.week);
+      ).getPerformance(userId: 42, period: .week, cancelToken: token);
 
-      // Switching period three times in a second leaves three requests in
-      // flight, and the losers must not still be writing.
+      // The token belongs to the request provider, not the repository. Owning
+      // it here cancelled every request before it left: nothing watches the
+      // repository provider, so autoDispose tore it down — and fired the
+      // token's cancel — within the same tick it was built.
       expect(api.cancelToken, same(token));
     });
 
     test('returns the entity, not the wire model', () async {
       final performance = await PerformanceRepositoryImpl(
         api: _RecordingPerformanceApi(),
-      ).getPerformance(userId: 42, period: PerformancePeriod.week);
+      ).getPerformance(userId: 42, period: .week);
 
       expect(performance.period, PerformancePeriod.week);
       expect(

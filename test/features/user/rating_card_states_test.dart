@@ -11,7 +11,6 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/user/application/ratings_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 

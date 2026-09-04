@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_header.dart';
 
 import 'profile_fixtures.dart';

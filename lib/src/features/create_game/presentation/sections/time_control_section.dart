@@ -256,29 +256,38 @@ class _TimeField extends HookWidget {
           Column(
             mainAxisSize: .min,
             children: [
-              SizedBox(
-                width: 38,
-                height: 26,
-                child: TextField(
-                  controller: controller,
-                  focusNode: focus,
-                  keyboardType: .number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  textAlign: .center,
-                  textInputAction: .done,
-                  onSubmitted: (_) => commit(),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    filled: false,
-                    contentPadding: EdgeInsets.zero,
-                    border: .none,
-                    enabledBorder: .none,
-                    focusedBorder: .none,
-                  ),
-                  style: AppText.display.copyWith(
-                    fontSize: 20,
-                    height: 1.1,
-                    color: Palette.yellow,
+              // Intrinsic, not fixed: a Wrap hands its children unbounded
+              // width, so a field that is wider than its content pushes the
+              // whole base+increment row past the card edge instead of
+              // overflowing — silently, with nothing thrown. One digit takes
+              // one digit's room; three still fit.
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 16, maxWidth: 44),
+                child: IntrinsicWidth(
+                  child: SizedBox(
+                    height: 26,
+                    child: TextField(
+                      controller: controller,
+                      focusNode: focus,
+                      keyboardType: .number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      textAlign: .center,
+                      textInputAction: .done,
+                      onSubmitted: (_) => commit(),
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        filled: false,
+                        contentPadding: EdgeInsets.zero,
+                        border: .none,
+                        enabledBorder: .none,
+                        focusedBorder: .none,
+                      ),
+                      style: AppText.display.copyWith(
+                        fontSize: 20,
+                        height: 1.1,
+                        color: Palette.yellow,
+                      ),
+                    ),
                   ),
                 ),
               ),

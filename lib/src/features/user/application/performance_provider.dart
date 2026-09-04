@@ -14,23 +14,19 @@ part 'performance_provider.g.dart';
 /// `/user/{id}/performance` is authenticated — a net-profit curve is not the
 /// public statistic a rating is — so this uses the authorized Dio.
 ///
-/// The token is owned here and cancelled with the provider: switching period
-/// three times in a second leaves three requests in flight, and the two that
-/// lost the race should not still be writing.
+/// It owns no CancelToken. Nothing *watches* this provider — every consumer
+/// reads it — so an autoDispose repository is built and disposed within the
+/// same tick, and a token cancelled from its `onDispose` would kill the request
+/// it was created for before it ever left. The token belongs to the request,
+/// which is [userPerformance].
 @riverpod
-PerformanceRepository performanceRepository(Ref ref) {
-  final cancelToken = CancelToken();
-
-  ref.onDispose(cancelToken.cancel);
-
-  return PerformanceRepositoryImpl(
-    api: PerformanceApi(
-      ref.read(authorizedDioProvider),
-      baseUrl: AppConfig.baseurl,
-    ),
-    cancelToken: cancelToken,
-  );
-}
+PerformanceRepository performanceRepository(Ref ref) =>
+    PerformanceRepositoryImpl(
+      api: PerformanceApi(
+        ref.read(authorizedDioProvider),
+        baseUrl: AppConfig.baseurl,
+      ),
+    );
 
 @riverpod
 GetUserPerformanceUseCase getUserPerformanceUseCase(Ref ref) =>
@@ -39,11 +35,21 @@ GetUserPerformanceUseCase getUserPerformanceUseCase(Ref ref) =>
     );
 
 /// A user's own results over [period].
+///
+/// The CancelToken lives here, one per (user, period): switching period three
+/// times in a second leaves three requests in flight, and the two that lost the
+/// race should stop rather than resolve into a panel nobody is looking at.
 @riverpod
 Future<UserPerformance> userPerformance(
   Ref ref,
   int userId,
   PerformancePeriod period,
-) => ref
-    .read(getUserPerformanceUseCaseProvider)
-    .call(userId: userId, period: period);
+) {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
+  return ref
+      .read(getUserPerformanceUseCaseProvider)
+      .call(userId: userId, period: period, cancelToken: cancelToken);
+}

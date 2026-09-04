@@ -6,20 +6,20 @@ import 'package:playchess2earn/src/features/user/domain/enums/performance_period
 import 'package:playchess2earn/src/features/user/domain/repositories/performance_repository.dart';
 
 class PerformanceRepositoryImpl implements PerformanceRepository {
-  PerformanceRepositoryImpl({required this._api, this._cancelToken});
+  PerformanceRepositoryImpl({required this._api});
 
   final PerformanceApi _api;
-  final CancelToken? _cancelToken;
 
   @override
   Future<UserPerformance> getPerformance({
     required int userId,
     required PerformancePeriod period,
+    CancelToken? cancelToken,
   }) async {
     final model = await _api.getPerformance(
       userId: userId,
       period: period.query,
-      cancelToken: _cancelToken,
+      cancelToken: cancelToken,
     );
 
     return userPerformanceModelToEntity(model);
