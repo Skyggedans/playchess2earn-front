@@ -85,4 +85,18 @@ void main() {
     expect(_opacity(tester), 1);
     expect(_isIgnoring(tester), isFalse);
   });
+
+  testWidgets('the server wins once it has caught up', (tester) async {
+    // The heart used to seed its optimistic value once and never let go: an
+    // unfollow performed on another screen left this one pink for the life of
+    // the page. Re-pumping with a changed seed is what a live standings frame
+    // does, and the button has to hand the row back.
+    await _pump(tester, isInitiallyFollowing: true, isRowHovered: true);
+
+    expect(_opacity(tester), 1);
+
+    await _pump(tester, isInitiallyFollowing: false, isRowHovered: false);
+
+    expect(_opacity(tester), 0);
+  });
 }

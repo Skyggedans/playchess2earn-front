@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -396,7 +397,14 @@ class _PrizeStat extends StatelessWidget {
   }
 }
 
-class _TimeStat extends StatelessWidget {
+/// The countdown, ticking between broadcasts.
+///
+/// The arena's frames arrive every few seconds and a scheduled tournament gets
+/// none at all, so folding them in is not enough to move a second hand. The
+/// server's stamp stays the truth; the local tick only carries it forward, and
+/// resets whenever a fresher stamp lands. Same arrangement as
+/// [TournamentBoard.remainingFor].
+class _TimeStat extends HookWidget {
   const _TimeStat({required this.tournament});
 
   final Tournament tournament;
@@ -404,11 +412,22 @@ class _TimeStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.hero;
+    final seconds = useState(0);
+
+    useInterval(() => seconds.value++, const Duration(seconds: 1));
+
+    useEffect(() {
+      seconds.value = 0;
+
+      return null;
+    }, [tournament.serverNow]);
+
+    final now = tournament.serverNow.add(Duration(seconds: seconds.value));
 
     final (label, value, sub) = switch (tournament.status) {
       .running || .finishing => (
         t.endsIn,
-        formatCountdown(tournament.untilEnd),
+        formatCountdown(tournament.endsAt.difference(now)),
         t.boardsLive(count: tournament.boardsLive),
       ),
       .completed || .canceled => (
@@ -418,7 +437,7 @@ class _TimeStat extends StatelessWidget {
       ),
       .scheduled || .unknown => (
         t.startsIn,
-        formatLead(context, tournament.untilStart),
+        formatLead(context, tournament.startsAt.difference(now)),
         t.startsAt(
           at: formatClock(tournament.startsAt),
           duration: formatDuration(Duration(minutes: tournament.durationMins)),

@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/tournaments/data/datasources/tournam
 import 'package:playchess2earn/src/features/tournaments/data/repositories/tournaments_repository_impl.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournaments_repository.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/tournament_live_merge.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/cancel_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/clear_tournament_reminder_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_tournament_use_case.dart';
@@ -216,9 +217,49 @@ Future<List<TournamentDay>> tournamentCalendar(
   DateTime to,
 ) => ref.watch(getTournamentCalendarUseCaseProvider).call(from: from, to: to);
 
+/// The tournament on screen, kept current by the arena's own broadcast.
+///
+/// A REST snapshot alone froze the page at the moment it loaded: the countdown,
+/// the field size and the pool meter all showed the numbers from page open, and
+/// a tournament never visibly ended while somebody was watching it. The frame
+/// already carried every one of those figures — nothing consumed them.
+///
+/// The class name is load-bearing. `riverpod_generator` strips a `Notifier`
+/// suffix, so this generates `tournamentProvider` and every reader and every
+/// `ref.invalidate` keeps working. Renaming the class renames the provider.
+///
+/// Deliberately not `keepAlive`: the family is keyed by tournament, and keeping
+/// it alive would hold a socket subscription open for every arena ever opened.
 @riverpod
-Future<Tournament> tournament(Ref ref, String tournamentId) =>
-    ref.watch(getTournamentUseCaseProvider).call(tournamentId);
+class TournamentNotifier extends _$TournamentNotifier {
+  @override
+  Future<Tournament> build(String tournamentId) async {
+    // Registered before the await, not after. A listener attached once the REST
+    // round trip has returned is attached to a `ref` that may already have been
+    // disposed — the page can be closed inside that window.
+    ref.listen(tournamentLiveControllerProvider(tournamentId), (_, next) {
+      final frame = next.value;
+      final current = state.value;
+
+      if (frame == null || current == null) return;
+
+      state = AsyncData(mergeTournamentLive(current, frame));
+    });
+
+    final snapshot = await ref
+        .watch(getTournamentUseCaseProvider)
+        .call(tournamentId);
+
+    // A frame that landed while the snapshot was in flight found `state.value`
+    // still null above and was dropped. This picks it up, so the first paint is
+    // already current rather than current-as-of-the-request.
+    final pending = ref
+        .read(tournamentLiveControllerProvider(tournamentId))
+        .value;
+
+    return pending == null ? snapshot : mergeTournamentLive(snapshot, pending);
+  }
+}
 
 @riverpod
 Future<TournamentStandingsPage> tournamentStandings(
@@ -272,7 +313,10 @@ Future<TournamentRecord> tournamentRecord(Ref ref) =>
 /// every refresh here is a REST call.
 @riverpod
 Future<List<TournamentBoard>> tournamentBoards(Ref ref, String tournamentId) {
-  var refreshedAt = DateTime.now();
+  // Seeded at the epoch, not at now: seeding it to the build time made the
+  // throttle swallow the first frame of every page open, which is exactly the
+  // frame that says what changed while the page was loading.
+  var refreshedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   ref.listen(tournamentLiveControllerProvider(tournamentId), (_, _) {
     final now = DateTime.now();

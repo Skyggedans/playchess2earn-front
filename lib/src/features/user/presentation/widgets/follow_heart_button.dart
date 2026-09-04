@@ -34,6 +34,18 @@ class FollowHeartButton extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final optimistic = useState<bool?>(null);
     final isHovered = useState(false);
+
+    // Hands the row back to the server once it has caught up. The effect fires
+    // only when the seed *changes*, so a tap still shows instantly while the
+    // request is in flight; what it prevents is an optimistic value outliving
+    // the truth — an unfollow performed on another screen used to leave this
+    // heart pink for the life of the page.
+    useEffect(() {
+      optimistic.value = null;
+
+      return null;
+    }, [isInitiallyFollowing]);
+
     final isFollowing = optimistic.value ?? isInitiallyFollowing;
     final actions = context.t.user.profile.actions;
 

@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_live_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/tournament_live_merge.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/my_rank_strip.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/pool_meter.dart';
@@ -46,7 +47,8 @@ class StandingsBlock extends HookConsumerWidget {
     // The live frame is the whole field's top rows, so it only belongs on an
     // unfiltered first page — merged into a search result it would put people
     // back who were filtered out.
-    final live = _tournament.status.isLive && page.value == 0 && query.value.isEmpty
+    final live =
+        _tournament.status.isLive && page.value == 0 && query.value.isEmpty
         ? ref.watch(tournamentLiveControllerProvider(_tournament.id)).value
         : null;
 
@@ -127,7 +129,9 @@ class StandingsBlock extends HookConsumerWidget {
                     crossAxisAlignment: .stretch,
                     children: [
                       _Rows(
-                        page: live == null ? result : _merge(result, live),
+                        page: live == null
+                            ? result
+                            : mergeStandingsLive(result, live),
                         isUpcoming: isUpcoming,
                       ),
                       _StandingsPager(
@@ -141,45 +145,6 @@ class StandingsBlock extends HookConsumerWidget {
       ),
     );
   }
-}
-
-/// Folds a live frame into the page the REST snapshot supplied.
-///
-/// Only the moving parts are taken from the broadcast — rank, points, streak,
-/// the score chips. The prize column stays as the snapshot left it, because a
-/// public topic must not carry what anyone stands to win.
-TournamentStandingsPage _merge(
-  TournamentStandingsPage page,
-  TournamentLiveStandings live,
-) {
-  final byUser = {for (final row in page.items) row.userId: row};
-
-  return TournamentStandingsPage(
-    items: live.standings
-        .map(
-          (row) => TournamentStanding(
-            rank: row.rank,
-            userId: row.userId,
-            nickname: row.nickname,
-            rating: row.rating,
-            reputation: byUser[row.userId]?.reputation ?? 0,
-            points: row.points,
-            gamesPlayed: row.gamesPlayed,
-            isOnFire: row.isOnFire,
-            lastScores: row.lastScores,
-            prize: byUser[row.userId]?.prize ?? 0,
-            isMe: byUser[row.userId]?.isMe ?? false,
-            avatarUrl: row.avatarUrl,
-            place: byUser[row.userId]?.place,
-          ),
-        )
-        .toList(),
-    total: live.playerCount,
-    page: page.page,
-    size: page.size,
-    paidPlaces: page.paidPlaces,
-    serverNow: live.serverNow,
-  );
 }
 
 class _Rows extends StatelessWidget {
@@ -201,6 +166,11 @@ class _Rows extends StatelessWidget {
 
         return [
           ProfileLink(
+            // Keyed by player, not by position. The follow heart holds its
+            // optimistic state in hook state, which lives in the Element — so
+            // an unkeyed row hands a reordering list one player's pending tap
+            // to whoever lands in that slot next.
+            key: ValueKey(standing.userId),
             nickname: standing.nickname,
             child: StandingsRow(
               standing: standing,
@@ -357,4 +327,3 @@ class _StandingsPager extends StatelessWidget {
     );
   }
 }
-

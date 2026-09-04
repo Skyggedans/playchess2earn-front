@@ -81,5 +81,8 @@ class FollowActions extends _$FollowActions {
   void _invalidate(int userId) {
     ref.invalidate(followStatusProvider(userId));
     ref.invalidate(followCountsProvider(userId));
+    // The list is the same fact as the status, and every card built on it was
+    // reading a snapshot from before the tap.
+    ref.invalidate(followingListProvider);
   }
 }
