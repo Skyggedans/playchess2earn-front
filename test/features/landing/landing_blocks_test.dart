@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
-import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
-import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
@@ -16,32 +13,29 @@ import 'package:playchess2earn/src/features/landing/presentation/blocks/fair_pla
 import 'package:playchess2earn/src/features/landing/presentation/blocks/public_nav_block.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
+import '../../support/pump_at.dart';
+
+/// A landing band at the width the desktop layout branches assume.
+///
+/// The bands are taller than the window, so the scroll view the shared helper
+/// does not supply has to come from here. Nothing in this file may call
+/// `pumpAndSettle`: the page is allowed to hold a repeating animation, and a
+/// settle would wait for it forever.
 Future<void> _pump(
   WidgetTester tester,
   Widget child, {
   GoRouter? router,
 }) async {
-  tester.view.physicalSize = const Size(1400, 900);
-  tester.view.devicePixelRatio = 1;
-
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-
-  await tester.pumpWidget(
-    ProviderScope(
+  await pumpAtWidth(
+    tester,
+    1400,
+    SingleChildScrollView(child: child),
+    height: 900,
+    scope: (shell) => ProviderScope(
       overrides: [if (router != null) routerProvider.overrideWithValue(router)],
-      child: TranslationProvider(
-        child: MaterialApp(
-          theme: darkTheme,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          home: Scaffold(body: SingleChildScrollView(child: child)),
-        ),
-      ),
+      child: shell,
     ),
   );
-
-  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -55,9 +49,12 @@ void main() {
     // The first item is open by default.
     expect(firstAnswer, findsOneWidget);
 
-    // Tapping the open question collapses it.
+    // Tapping the open question collapses it. AnimatedSize swaps its child on
+    // the first frame and animates only the box, so the answer is out of the
+    // tree at once; the second pump just runs the 200ms box animation out.
     await tester.tap(find.textContaining('Is this legal?'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(firstAnswer, findsNothing);
   });
@@ -136,7 +133,8 @@ void main() {
     expect(find.text('LIVE'), findsNWidgets(2));
 
     await tester.tap(find.byType(MiniSwitch));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.text('LIVE'), findsNothing);
     expect(find.text('OFF'), findsNWidgets(2));
