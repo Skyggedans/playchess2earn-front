@@ -23,7 +23,6 @@ class FairPlayBlock extends StatelessWidget {
       bodies: t.pointBodies,
       optionalLabel: t.optional,
       note: t.note,
-      policyLink: t.policyLink,
     );
 
     final right = Column(
@@ -84,14 +83,12 @@ class _FairPoints extends StatelessWidget {
     required this._bodies,
     required this._optionalLabel,
     required this._note,
-    required this._policyLink,
   });
 
   final List<String> _titles;
   final List<String> _bodies;
   final String _optionalLabel;
   final String _note;
-  final String _policyLink;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +104,7 @@ class _FairPoints extends StatelessWidget {
             hasDivider: index < _titles.length - 1,
           ),
         const SizedBox(height: 20),
-        _FairNote(text: _note, policyLink: _policyLink),
+        _FairNote(text: _note),
       ],
     );
   }
@@ -186,10 +183,9 @@ class _FairPoint extends StatelessWidget {
 }
 
 class _FairNote extends StatelessWidget {
-  const _FairNote({required this._text, required this._policyLink});
+  const _FairNote({required this._text});
 
   final String _text;
-  final String _policyLink;
 
   @override
   Widget build(BuildContext context) {
@@ -213,11 +209,6 @@ class _FairNote extends StatelessWidget {
                 Text(
                   _text,
                   style: AppText.bodyDim.copyWith(fontSize: 13.5, height: 1.6),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '$_policyLink →',
-                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
                 ),
               ],
             ),

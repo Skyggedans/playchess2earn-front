@@ -76,7 +76,6 @@
     ],
     "optional": "Optional",
     "note": "No system catches everything, and we don't pretend otherwise. What we commit to is transparent review, escrowed stakes, and a real right to appeal.",
-    "policyLink": "Read the fair-play policy",
     "review": {
       "title": "Game review",
       "subtitle": "Classic 10+0 · staked",
@@ -247,6 +246,10 @@
     ],
     "copyright": "© 2026 PlayChess2Earn. All rights reserved.",
     "age": "18+ · Play responsibly",
-    "jurisdiction": "PlayChess2Earn offers skill-based competition for real stakes. Real-money play is not permitted everywhere; supported jurisdictions and eligibility are governed by our Terms of Service. Nothing here is an offer where prohibited. Play responsibly — set your limits, and only stake what you can afford to lose."
+    "jurisdiction": "PlayChess2Earn offers skill-based competition for real stakes. Real-money play is not permitted everywhere; supported jurisdictions and eligibility are governed by our Terms of Service. Nothing here is an offer where prohibited. Play responsibly — set your limits, and only stake what you can afford to lose.",
+    "pay": [
+      "USDT",
+      "USDC"
+    ]
   }
 }

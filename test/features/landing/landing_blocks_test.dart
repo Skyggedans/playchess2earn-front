@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/anti_cheat_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/faq_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/fair_play_block.dart';
+import 'package:playchess2earn/src/features/landing/presentation/blocks/footer_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/public_nav_block.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
@@ -140,5 +141,34 @@ void main() {
 
     expect(find.text('LIVE'), findsNothing);
     expect(find.text('OFF'), findsNWidgets(2));
+  });
+
+  testWidgets('the footer says what the platform settles in', (tester) async {
+    await _pump(tester, FooterBlock(onFollow: (_) {}));
+
+    expect(find.text('USDT'), findsOneWidget);
+    expect(find.text('USDC'), findsOneWidget);
+  });
+
+  testWidgets('only the footer entries with somewhere to go are live', (
+    tester,
+  ) async {
+    final followed = <String>[];
+
+    await _pump(tester, FooterBlock(onFollow: followed.add));
+
+    await tester.tap(find.text('Watch live'));
+    await tester.tap(find.text('Tournaments'));
+    await tester.pump();
+
+    expect(followed, ['Watch live', 'Tournaments']);
+
+    // "Licensing" has no page behind it, and the mockup's own link for it is a
+    // preventDefault placeholder. Tapping it must do nothing rather than
+    // pretend.
+    await tester.tap(find.text('Licensing'));
+    await tester.pump();
+
+    expect(followed, ['Watch live', 'Tournaments']);
   });
 }

@@ -6,8 +6,14 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// The landing footer: brand + tagline + socials, four link columns, and the
 /// legal/jurisdiction fine print.
+///
+/// The columns are intentionally part-live: see [footerDestinations].
 class FooterBlock extends StatelessWidget {
-  const FooterBlock({super.key});
+  const FooterBlock({super.key, required this._onFollow});
+
+  /// Where a live footer entry goes. The page owns this because two of the
+  /// destinations are routes and four are anchors into the page itself.
+  final ValueChanged<String> _onFollow;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +28,7 @@ class FooterBlock extends StatelessWidget {
         (t.companyTitle, t.company),
         (t.legalTitle, t.legal),
       ],
+      onFollow: _onFollow,
     );
 
     return Container(
@@ -64,6 +71,7 @@ class FooterBlock extends StatelessWidget {
                 crossAxisAlignment: .center,
                 children: [
                   Text(t.copyright, style: AppText.captionFaint),
+                  for (final ticker in t.pay) _PayBadge(label: ticker),
                   Text(t.age, style: AppText.captionFaint),
                 ],
               ),
@@ -156,9 +164,12 @@ class _SocialPill extends StatelessWidget {
 }
 
 class _FooterColumns extends StatelessWidget {
-  const _FooterColumns({required this._columns});
+  const _FooterColumns({required this._columns, required this._onFollow});
 
   final List<(String, List<String>)> _columns;
+
+  /// What a live entry does. Null for every entry with nowhere to go.
+  final ValueChanged<String> _onFollow;
 
   @override
   Widget build(BuildContext context) {
@@ -176,17 +187,93 @@ class _FooterColumns extends StatelessWidget {
                 Text(title.toUpperCase(), style: AppText.label),
                 const SizedBox(height: 14),
                 for (final link in links)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      link,
-                      style: AppText.bodyDim.copyWith(fontSize: 13),
-                    ),
+                  _FooterLink(
+                    label: link,
+                    onTap: footerDestinations.contains(link)
+                        ? () => _onFollow(link)
+                        : null,
                   ),
               ],
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The footer entries that lead somewhere.
+///
+/// The mockup renders all of them as anchors, but every one of its hrefs is `#`
+/// with `preventDefault` — they are placeholders there too. So rather than
+/// imitate a link, only the entries with a real destination are live: two
+/// routes, and four anchors into this page. The rest stay plain text, because a
+/// pointer cursor over a word that does nothing is worse than no cursor at all.
+///
+/// Deliberately absent: "Lobby" and "Create a game" both land on `/`, which
+/// bounces a signed-out visitor straight back to this page; "Puzzles" is behind
+/// auth and would drop a browsing visitor on a sign-in wall.
+const Set<String> footerDestinations = {
+  'Tournaments',
+  'Watch live',
+  'How it works',
+  'Fair play & anti-cheat',
+  'About & mission',
+  'FAQ',
+};
+
+class _FooterLink extends StatelessWidget {
+  const _FooterLink({required this._label, required this._onTap});
+
+  final String _label;
+  final VoidCallback? _onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final onTap = _onTap;
+
+    final text = Text(
+      _label,
+      style: AppText.bodyDim.copyWith(
+        fontSize: 13,
+        color: onTap == null ? null : Palette.ink,
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: onTap == null
+          ? text
+          : MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: onTap,
+                behavior: .opaque,
+                child: text,
+              ),
+            ),
+    );
+  }
+}
+
+/// The gold currency chips beside the copyright, as the mockup pairs them.
+class _PayBadge extends StatelessWidget {
+  const _PayBadge({required this._label});
+
+  final String _label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Palette.yellowFill12,
+        borderRadius: AppRadii.brSm,
+        border: Border.all(color: Palette.lineStrong),
+      ),
+      child: Text(
+        _label,
+        style: AppText.label.copyWith(fontSize: 11, color: Palette.yellow),
+      ),
     );
   }
 }
