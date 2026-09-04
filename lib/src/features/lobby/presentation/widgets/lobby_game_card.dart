@@ -3,6 +3,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
@@ -10,9 +11,15 @@ import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 /// meta row (mode · awaiting · stake) below. Video is dropped; reputation rides
 /// along with the nickname instead of taking a column of its own.
 class LobbyGameCard extends StatelessWidget {
-  const LobbyGameCard({super.key, required this._game, required this._onJoin});
+  const LobbyGameCard({
+    super.key,
+    required this._game,
+    required this._now,
+    required this._onJoin,
+  });
 
   final LobbyRow _game;
+  final DateTime _now;
   final ValueChanged<String> _onJoin;
 
   @override
@@ -50,22 +57,40 @@ class LobbyGameCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  mainAxisSize: .min,
                   children: [
-                    Flexible(
-                      child: ProfileLink(
-                        nickname: _game.name,
-                        child: Text(
-                          _game.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.bodyStrong,
+                    Row(
+                      children: [
+                        if (_game.title case final title?) ...[
+                          TitleBadge(title),
+                          const SizedBox(width: 6),
+                        ],
+                        Flexible(
+                          child: ProfileLink(
+                            nickname: _game.name,
+                            child: Text(
+                              _game.name,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.bodyStrong,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 6),
+                        Pill(child: Text('${_game.rating}')),
+                        const SizedBox(width: 6),
+                        ReputationPill(
+                          reputation: _game.reputation,
+                          isDense: true,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 6),
-                    Pill(child: Text('${_game.rating}')),
-                    const SizedBox(width: 6),
-                    ReputationPill(reputation: _game.reputation, isDense: true),
+                    PresenceLabel(
+                      isOnline: _game.isOnline,
+                      lastSeen: _game.lastSeen,
+                      now: _now,
+                    ),
                   ],
                 ),
               ),

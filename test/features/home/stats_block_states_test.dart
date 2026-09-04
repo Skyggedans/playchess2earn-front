@@ -118,7 +118,9 @@ void main() {
   ) async {
     await _pump(tester, answer: () async => _performance());
 
-    expect(find.textContaining('124.50'), findsOneWidget);
+    // Twice on purpose: the scoreboard repeats the window's profit beside the
+    // rating, exactly as `.pb-stats` does in the mockup.
+    expect(find.textContaining('124.50'), findsNWidgets(2));
     expect(find.text(stats.vsPreviousWeek(pct: 18)), findsNothing);
     expect(find.textContaining('18% vs previous week'), findsOneWidget);
     expect(find.textContaining('26W'), findsOneWidget);

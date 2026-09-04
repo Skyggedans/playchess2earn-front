@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
@@ -34,10 +36,23 @@ enum LobbyDensity {
   static const double _tightBelow = 720;
   static const double _cardsBelow = 560;
 
-  static LobbyDensity forWidth(double width) {
-    if (width < _cardsBelow) return .cards;
+  /// The density for a board of [area] px inside a [window] px viewport.
+  ///
+  /// Two rules, because no single threshold serves both. `≤860` is a *page*
+  /// rule: there the mockup rebuilds the row itself into a three-area grid —
+  /// which is what our card already is — and pins the page to 680, so the
+  /// question is what kind of page this is, not how much room the board got.
+  /// Below that the area rule takes over, and it is what keeps a table in the
+  /// 600px lobby column of the two-column home instead of falling to cards.
+  ///
+  /// Reading only the area is what put a seven-column table on an iPad: the
+  /// content column was uncapped at 1344, so an 834 window handed the board 790.
+  static LobbyDensity of({required double area, required double window}) {
+    if (window <= Breakpoints.tablet) return .cards;
 
-    if (width < _tightBelow) return .tight;
+    if (area < _cardsBelow) return .cards;
+
+    if (area < _tightBelow) return .tight;
 
     return .full;
   }
@@ -52,6 +67,7 @@ class LobbyTable extends StatelessWidget {
   const LobbyTable({
     super.key,
     required this._rows,
+    required this._now,
     required this._onJoin,
     required this._onClearFilter,
     this._density = LobbyDensity.full,
@@ -59,6 +75,10 @@ class LobbyTable extends StatelessWidget {
   });
 
   final List<LobbyRow> _rows;
+
+  /// The clock the elapsed columns read, so every row on the board agrees on
+  /// what "now" is and all of them advance together.
+  final DateTime _now;
   final ValueChanged<String> _onJoin;
   final VoidCallback? _onClearFilter;
   final LobbyDensity _density;
@@ -75,7 +95,12 @@ class LobbyTable extends StatelessWidget {
         else
           ..._rows.expand(
             (game) => [
-              _TableRow(game: game, onJoin: _onJoin, density: _density),
+              _TableRow(
+                game: game,
+                now: _now,
+                onJoin: _onJoin,
+                density: _density,
+              ),
               if (game.mine && _boostPanel != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -154,11 +179,13 @@ class _HeaderCell extends StatelessWidget {
 class _TableRow extends StatelessWidget {
   const _TableRow({
     required this._game,
+    required this._now,
     required this._onJoin,
     required this._density,
   });
 
   final LobbyRow _game;
+  final DateTime _now;
   final ValueChanged<String> _onJoin;
   final LobbyDensity _density;
 
@@ -192,7 +219,10 @@ class _TableRow extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(flex: 30, child: _PlayerCell(game: _game)),
+          Expanded(
+            flex: 30,
+            child: _PlayerCell(game: _game, now: _now),
+          ),
           if (_density.hasOptionalColumns)
             Expanded(
               flex: 16,
@@ -246,9 +276,10 @@ class _TableRow extends StatelessWidget {
 }
 
 class _PlayerCell extends StatelessWidget {
-  const _PlayerCell({required this._game});
+  const _PlayerCell({required this._game, required this._now});
 
   final LobbyRow _game;
+  final DateTime _now;
 
   @override
   Widget build(BuildContext context) {
@@ -264,6 +295,10 @@ class _PlayerCell extends StatelessWidget {
               Row(
                 mainAxisSize: .min,
                 children: [
+                  if (_game.title case final title?) ...[
+                    TitleBadge(title),
+                    const SizedBox(width: 6),
+                  ],
                   Flexible(
                     child: ProfileLink(
                       nickname: _game.name,
@@ -292,13 +327,10 @@ class _PlayerCell extends StatelessWidget {
                   Pill(child: Text('${_game.rating}')),
                 ],
               ),
-              Text(
-                _game.isOnline
-                    ? context.t.lobby.board.online
-                    : context.t.lobby.board.offline,
-                style: AppText.statusLabel.copyWith(
-                  color: _game.isOnline ? Palette.green : Palette.inkFaint,
-                ),
+              PresenceLabel(
+                isOnline: _game.isOnline,
+                lastSeen: _game.lastSeen,
+                now: _now,
               ),
             ],
           ),

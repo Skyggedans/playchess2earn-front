@@ -14,19 +14,30 @@ import 'package:playchess2earn/src/features/lobby/integration/widgets.dart';
 class LobbyBlock extends StatelessWidget {
   const LobbyBlock({
     super.key,
+    required this._railKey,
+    required this._lobbyKey,
     required this._balance,
     required this._stacked,
     required this._onAddFunds,
   });
 
+  final GlobalKey _railKey;
+  final GlobalKey _lobbyKey;
   final double _balance;
   final bool _stacked;
   final ValueChanged<double?> _onAddFunds;
 
   @override
   Widget build(BuildContext context) {
-    final form = CreateGameForm(balance: _balance, onAddFunds: _onAddFunds);
-    final lobby = LobbyBoard(balance: _balance, onAddFunds: _onAddFunds);
+    final form = KeyedSubtree(
+      key: _railKey,
+      child: CreateGameForm(balance: _balance, onAddFunds: _onAddFunds),
+    );
+
+    final lobby = KeyedSubtree(
+      key: _lobbyKey,
+      child: LobbyBoard(balance: _balance, onAddFunds: _onAddFunds),
+    );
 
     if (_stacked) {
       // The rail cap is a page-tier rule, so it reads the window: the column it

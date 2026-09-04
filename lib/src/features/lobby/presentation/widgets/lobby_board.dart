@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -6,71 +8,97 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
+import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/boost_quote.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/dialogs/lobby_filter_dialog.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_game_card.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
-/// A lobby filter chip: by game variant or by speed bucket.
-sealed class _Filter {
-  const _Filter();
+/// One chip in the row above the board — a single question, asked of the server.
+///
+/// A chip used to sieve the sixteen rows already on screen, so "Bullet" hid
+/// fifteen of them while the header went on counting forty-five, and page two
+/// held bullet games the chip had promised to show.
+sealed class _Chip {
+  const _Chip();
+
+  /// The filter this chip stands for, folded onto whatever else is set.
+  LobbyFilter applyTo(LobbyFilter filter);
+
+  /// Whether [filter] is currently asking this chip's question.
+  bool isOnIn(LobbyFilter filter);
+
+  String label(BuildContext context);
 }
 
-class _VariantFilter extends _Filter {
-  const _VariantFilter(this.variant);
+class _AllChip extends _Chip {
+  const _AllChip();
+
+  @override
+  LobbyFilter applyTo(LobbyFilter filter) =>
+      filter.copyWith(variant: null, speed: null);
+
+  @override
+  bool isOnIn(LobbyFilter filter) =>
+      filter.variant == null && filter.speed == null;
+
+  @override
+  String label(BuildContext context) => context.t.lobby.board.filterAll;
+}
+
+class _VariantChip extends _Chip {
+  const _VariantChip(this.variant);
 
   final GameVariant variant;
+
+  @override
+  LobbyFilter applyTo(LobbyFilter filter) =>
+      filter.copyWith(variant: variant, speed: null);
+
+  @override
+  bool isOnIn(LobbyFilter filter) => filter.variant == variant;
+
+  @override
+  String label(BuildContext context) => variant.label(context);
 }
 
-class _SpeedFilter extends _Filter {
-  const _SpeedFilter(this.speed);
+class _SpeedChip extends _Chip {
+  const _SpeedChip(this.speed);
 
   final GameSpeedClass speed;
+
+  @override
+  LobbyFilter applyTo(LobbyFilter filter) =>
+      filter.copyWith(speed: speed, variant: null);
+
+  @override
+  bool isOnIn(LobbyFilter filter) => filter.speed == speed;
+
+  @override
+  String label(BuildContext context) => speed.label(context);
 }
 
-/// Filter chips; `null` is the leading "all" chip.
-const _filters = <_Filter?>[
-  null,
-  _VariantFilter(.classic),
-  _VariantFilter(.crazyHouse),
-  _VariantFilter(.chess960),
-  _SpeedFilter(.bullet),
-  _SpeedFilter(.blitz),
-  _SpeedFilter(.rapid),
+/// The chip row, in the mockup's order.
+const _chips = <_Chip>[
+  _AllChip(),
+  _VariantChip(.classic),
+  _VariantChip(.crazyHouse),
+  _VariantChip(.chess960),
+  _SpeedChip(.bullet),
+  _SpeedChip(.blitz),
+  _SpeedChip(.rapid),
 ];
-
-String _filterLabel(BuildContext context, _Filter? f) => switch (f) {
-  null => context.t.lobby.board.filterAll,
-  _VariantFilter(:final variant) => variant.label(context),
-  _SpeedFilter(:final speed) => speed.label(context),
-};
-
-GameSpeedClass _speed(String tc) {
-  if (tc == '∞') {
-    return .classical;
-  }
-
-  final parts = tc.split('+');
-  final base = int.tryParse(parts.first) ?? 0;
-  final inc = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
-
-  return GameSpeedClass.fromTimeControl(base, inc);
-}
-
-bool _matches(LobbyRow g, _Filter? filter) => switch (filter) {
-  null => true,
-  _VariantFilter(:final variant) => g.mode == variant,
-  _SpeedFilter(:final speed) => _speed(g.tc) == speed,
-};
 
 /// The hero of the home page: the live games list (real lobby data) with a
 /// your-position strip, mode filters, pagination, Join and the priority-boost
@@ -87,11 +115,14 @@ class LobbyBoard extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final filter = useState<_Filter?>(null);
     final boostOpen = useState(false);
+    final filter = ref.watch(lobbyFilterSelectionProvider);
     final lobbyAsync = ref.watch(lobbyProvider);
     final myNick = ref.watch(currentUserProvider).value?.nickname;
-    final now = DateTime.now();
+    // A ticking clock, not a build-time snapshot: read once per build, the
+    // Awaiting column froze between realtime frames — which for a lobby nobody
+    // is joining is minutes at a time.
+    final now = useNow();
 
     Future<void> join(String id) async {
       try {
@@ -168,21 +199,23 @@ class LobbyBoard extends HookConsumerWidget {
               )
               .toList();
 
-          final rows = allRows.where((g) => _matches(g, filter.value)).toList();
-
+          // Everything on the page already answers the filter — the server
+          // selected it — so there is nothing left to sieve here.
+          final rows = allRows;
           final mine = allRows.where((g) => g.mine);
           final controller = ref.read(lobbyControllerProvider.notifier);
-          final isFiltered = filter.value != null && allRows.isNotEmpty;
-          final clearFilter = isFiltered ? () => filter.value = null : null;
+
+          Future<void> clearFilter() =>
+              controller.filterBy(const LobbyFilter());
 
           void toggleBoost() {
             final isOpening = !boostOpen.value;
 
-            // The panel renders under your own row. If the active filter hides
-            // that row, opening boost would toggle a panel with nowhere to go,
-            // so the filter gives way to the action the viewer just took.
+            // The panel renders under your own row. If the active filter has
+            // excluded that row, opening boost would toggle a panel with nowhere
+            // to go, so the filter gives way to the action just taken.
             if (isOpening && !rows.any((row) => row.mine)) {
-              filter.value = null;
+              unawaited(clearFilter());
             }
 
             boostOpen.value = isOpening;
@@ -200,9 +233,9 @@ class LobbyBoard extends HookConsumerWidget {
                   isBoostOpen: boostOpen.value,
                   onToggleBoost: toggleBoost,
                 ),
-              _FilterRow(
-                selected: filter.value,
-                onSelect: (f) => filter.value = f,
+              _ChipRow(
+                filter: filter,
+                onSelect: (chip) => controller.filterBy(chip.applyTo(filter)),
               ),
               LayoutBuilder(
                 builder: (context, c) {
@@ -218,19 +251,24 @@ class LobbyBoard extends HookConsumerWidget {
                         )
                       : null;
 
-                  final density = LobbyDensity.forWidth(c.maxWidth);
+                  final density = LobbyDensity.of(
+                    area: c.maxWidth,
+                    window: MediaQuery.sizeOf(context).width,
+                  );
 
                   return density == .cards
                       ? _LobbyCardList(
                           rows: rows,
+                          now: now,
                           onJoin: join,
-                          onClearFilter: clearFilter,
+                          onClearFilter: filter.isEmpty ? null : clearFilter,
                           boostPanel: boost,
                         )
                       : LobbyTable(
                           rows: rows,
+                          now: now,
                           onJoin: join,
-                          onClearFilter: clearFilter,
+                          onClearFilter: filter.isEmpty ? null : clearFilter,
                           density: density,
                           boostPanel: boost,
                         );
@@ -241,6 +279,7 @@ class LobbyBoard extends HookConsumerWidget {
                 pageNumber: pageNumber,
                 rowCount: rows.length,
                 totalPages: totalPages,
+                onGoTo: controller.goToPage,
                 onPrev: pageNumber > 0 ? controller.prevPage : null,
                 onNext: pageNumber < totalPages - 1
                     ? controller.nextPage
@@ -276,9 +315,9 @@ class _Header extends StatelessWidget {
         builder: (context, c) {
           // The sort control is secondary on phones — the design drops the
           // lobby tools at narrow widths.
-          final narrow = c.maxWidth < 480;
+          final isNarrow = c.maxWidth < 480;
 
-          return Row(
+          final title = Row(
             children: [
               const GreenDot(),
               const SizedBox(width: 12),
@@ -291,8 +330,37 @@ class _Header extends StatelessWidget {
                   style: AppText.caption,
                 ),
               ),
-              if (!narrow) ...[const SizedBox(width: 12), const _SortPill()],
             ],
+          );
+
+          final tools = Row(
+            mainAxisSize: .min,
+            children: [
+              if (!isNarrow) ...[const _SortPill(), const SizedBox(width: 8)],
+              const _FilterButton(),
+            ],
+          );
+
+          // `.lobby-head` wraps at ≤860 and `.lobby-tools` then takes the whole
+          // width — the header is the one row where the title and the controls
+          // both need room, and squeezing them shrinks the count to an ellipsis.
+          return AdaptiveArea(
+            at: Breakpoints.tablet,
+            narrow: (_) => Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                title,
+                const SizedBox(height: 10),
+                Align(alignment: .centerLeft, child: tools),
+              ],
+            ),
+            wide: (_) => Row(
+              children: [
+                Expanded(child: title),
+                const SizedBox(width: 12),
+                tools,
+              ],
+            ),
           );
         },
       ),
@@ -643,9 +711,12 @@ class _YourGameInfo extends StatelessWidget {
                 ),
               ),
               Text(
-                context.t.lobby.board.waitingForOpponent,
+                // The number is the point: the strip used to say "waiting for
+                // an opponent" with no duration at all, so the one place that
+                // knows how long you have been waiting did not say.
+                context.t.lobby.board.waitingFor(wait: fmtWait(_row.wait)),
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Palette.inkDim),
+                style: AppText.captionFaint.copyWith(color: Palette.inkDim),
               ),
             ],
           ),
@@ -699,11 +770,11 @@ class _BoostButton extends StatelessWidget {
   }
 }
 
-class _FilterRow extends StatelessWidget {
-  const _FilterRow({required this._selected, required this._onSelect});
+class _ChipRow extends StatelessWidget {
+  const _ChipRow({required this._filter, required this._onSelect});
 
-  final _Filter? _selected;
-  final ValueChanged<_Filter?> _onSelect;
+  final LobbyFilter _filter;
+  final ValueChanged<_Chip> _onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -715,18 +786,74 @@ class _FilterRow extends StatelessWidget {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
-          children: _filters
+          children: _chips.indexed
               .expand(
-                (f) => [
-                  if (f != null) const SizedBox(width: 6),
+                (e) => [
+                  if (e.$1 > 0) const SizedBox(width: 6),
                   AppFilterChip(
-                    label: _filterLabel(context, f),
-                    selected: _selected == f,
-                    onTap: () => _onSelect(f),
+                    label: e.$2.label(context),
+                    selected: e.$2.isOnIn(_filter),
+                    onTap: () => _onSelect(e.$2),
                   ),
                 ],
               )
               .toList(),
+        ),
+      ),
+    );
+  }
+}
+
+/// `.lobby-filter-btn` — the gear that opens the questions the chips cannot ask.
+///
+/// The badge counts what is on, so a viewer who set a stake or a time control
+/// three screens ago can see that the lobby is narrowed without opening it.
+class _FilterButton extends ConsumerWidget {
+  const _FilterButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filter = ref.watch(lobbyFilterSelectionProvider);
+    final active = filter.activeCount;
+
+    return Tooltip(
+      message: context.t.lobby.board.filterButton,
+      child: InkWell(
+        borderRadius: AppRadii.brMd,
+        onTap: () => showLobbyFilterSheet(context, ref),
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: Palette.navy3,
+            borderRadius: AppRadii.brMd,
+            border: Border.all(
+              color: active > 0 ? Palette.yellow : Palette.line,
+            ),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                Icons.tune_rounded,
+                size: 16,
+                color: active > 0 ? Palette.yellow : Palette.inkDim,
+              ),
+              if (active > 0)
+                Positioned(
+                  right: 4,
+                  top: 4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: const BoxDecoration(
+                      color: Palette.yellow,
+                      borderRadius: BorderRadius.all(Radius.circular(6)),
+                    ),
+                    child: Text('$active', style: AppText.badge),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -738,12 +865,14 @@ class _FilterRow extends StatelessWidget {
 class _LobbyCardList extends StatelessWidget {
   const _LobbyCardList({
     required this._rows,
+    required this._now,
     required this._onJoin,
     required this._onClearFilter,
     this._boostPanel,
   });
 
   final List<LobbyRow> _rows;
+  final DateTime _now;
   final ValueChanged<String> _onJoin;
   final VoidCallback? _onClearFilter;
   final Widget? _boostPanel;
@@ -762,7 +891,7 @@ class _LobbyCardList extends StatelessWidget {
             .expand(
               (e) => [
                 if (e.$1 > 0) const SizedBox(height: 8),
-                LobbyGameCard(game: e.$2, onJoin: _onJoin),
+                LobbyGameCard(game: e.$2, now: _now, onJoin: _onJoin),
                 if (e.$2.mine && _boostPanel != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -776,12 +905,16 @@ class _LobbyCardList extends StatelessWidget {
   }
 }
 
+/// How many numbered pages the pager will show at once.
+const _pagerWindow = 3;
+
 class _Pager extends StatelessWidget {
   const _Pager({
     required this._total,
     required this._pageNumber,
     required this._rowCount,
-    required this.totalPages,
+    required this._totalPages,
+    required this._onGoTo,
     this._onPrev,
     this._onNext,
   });
@@ -789,32 +922,89 @@ class _Pager extends StatelessWidget {
   final int _total;
   final int _pageNumber;
   final int _rowCount;
-  final int totalPages;
+  final int _totalPages;
+  final ValueChanged<int> _onGoTo;
   final VoidCallback? _onPrev;
   final VoidCallback? _onNext;
 
   @override
   Widget build(BuildContext context) {
-    final from = _total == 0 ? 0 : _pageNumber * pageSize + 1;
+    // Both ends read the page, not the lobby: a page with no rows on it starts
+    // nowhere, and "Showing 1–0 of 45" was the arithmetic saying so badly.
+    final from = _rowCount == 0 ? 0 : _pageNumber * pageSize + 1;
     final to = _pageNumber * pageSize + _rowCount;
+
+    final showing = Text(
+      context.t.lobby.board.showing(from: from, to: to, total: _total),
+      style: AppText.caption,
+    );
+
+    final buttons = Row(
+      mainAxisSize: .min,
+      children: [
+        PagerButton(
+          label: '‹',
+          active: false,
+          onTap: _onPrev,
+          semanticLabel: context.t.lobby.board.pagePrev,
+        ),
+        for (final page in _window) ...[
+          const SizedBox(width: 6),
+          PagerButton(
+            label: '${page + 1}',
+            active: page == _pageNumber,
+            onTap: page == _pageNumber ? null : () => _onGoTo(page),
+          ),
+        ],
+        const SizedBox(width: 6),
+        PagerButton(
+          label: '›',
+          active: false,
+          onTap: _onNext,
+          semanticLabel: context.t.lobby.board.pageNext,
+        ),
+      ],
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              context.t.lobby.board.showing(from: from, to: to, total: _total),
-              style: AppText.caption,
-            ),
-          ),
-          PagerButton(label: '‹', active: false, onTap: _onPrev),
-          const SizedBox(width: 6),
-          PagerButton(label: '${_pageNumber + 1}', active: true),
-          const SizedBox(width: 6),
-          PagerButton(label: '›', active: false, onTap: _onNext),
-        ],
+      // `.lobby-pager` stacks at ≤460: the count and three-plus page numbers do
+      // not fit one line on a small phone, and the numbers are the half you tap.
+      child: AdaptiveArea(
+        at: Breakpoints.tinyPhone,
+        narrow: (_) => Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            showing,
+            const SizedBox(height: 12),
+            Center(child: buttons),
+          ],
+        ),
+        wide: (_) => Row(
+          children: [
+            Expanded(child: showing),
+            buttons,
+          ],
+        ),
       ),
+    );
+  }
+
+  /// The page numbers to draw: a window around the current page, clamped to the
+  /// ends, so a lobby with forty pages does not render forty buttons.
+  Iterable<int> get _window {
+    if (_totalPages <= 0) {
+      return const [0];
+    }
+
+    final start = (_pageNumber - _pagerWindow ~/ 2).clamp(
+      0,
+      (_totalPages - _pagerWindow).clamp(0, _totalPages),
+    );
+
+    return Iterable<int>.generate(
+      _pagerWindow.clamp(0, _totalPages),
+      (offset) => start + offset,
     );
   }
 }

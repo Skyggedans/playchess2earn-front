@@ -21,7 +21,11 @@ Color _waitColor(int s) => s >= 1800
     ? Palette.yellow
     : Palette.green;
 
-String _fmtWait(int s) {
+/// An elapsed span, the way the lobby writes one: `43s`, `8m 43s`, `2h 07m`.
+///
+/// Shared with the presence label and the your-game strip, so a waiting column
+/// and a "seen N ago" cannot round the same duration two different ways.
+String fmtWait(int s) {
   if (s < 60) {
     return '${s}s';
   }
@@ -31,6 +35,47 @@ String _fmtWait(int s) {
   }
 
   return '${s ~/ 3600}h ${((s % 3600) ~/ 60).toString().padLeft(2, '0')}m';
+}
+
+/// Whether the creator is at the board, and if not, how long ago they were.
+///
+/// Three states, not two: present, away with a stamp, and away with none. The
+/// last is what an older frame or a never-connected account produces, and it
+/// degrades to the plain "offline" the row has always shown rather than to a
+/// blank or an invented duration.
+class PresenceLabel extends StatelessWidget {
+  const PresenceLabel({
+    super.key,
+    required this._isOnline,
+    required this._lastSeen,
+    required this._now,
+  });
+
+  final bool _isOnline;
+  final DateTime? _lastSeen;
+  final DateTime _now;
+
+  @override
+  Widget build(BuildContext context) {
+    final board = context.t.lobby.board;
+    final lastSeen = _lastSeen;
+
+    final label = switch ((_isOnline, lastSeen)) {
+      (true, _) => board.online,
+      (false, null) => board.offline,
+      (false, final at?) => board.lastSeen(
+        ago: fmtWait(_now.difference(at).inSeconds.clamp(0, 1 << 30)),
+      ),
+    };
+
+    return Text(
+      label,
+      overflow: TextOverflow.ellipsis,
+      style: AppText.statusLabel.copyWith(
+        color: _isOnline ? Palette.green : Palette.inkFaint,
+      ),
+    );
+  }
 }
 
 /// Variant glyph + localized name + time control.
@@ -89,7 +134,7 @@ class WaitCell extends StatelessWidget {
         ),
         const SizedBox(width: 7),
         Text(
-          _fmtWait(_wait),
+          fmtWait(_wait),
           style: AppText.captionStrong.copyWith(color: color),
         ),
       ],
@@ -228,35 +273,43 @@ class PagerButton extends StatelessWidget {
     required this._label,
     required this._active,
     this._onTap,
+    this._semanticLabel,
   });
 
   final String _label;
   final bool _active;
   final VoidCallback? _onTap;
 
+  /// What the arrows are called out loud — '‹' reads as nothing useful.
+  final String? _semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final enabled = _active || _onTap != null;
 
-    return GestureDetector(
-      onTap: _onTap,
-      child: Opacity(
-        opacity: enabled ? 1 : .4,
-        child: Container(
-          width: 34,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: _active ? Palette.yellowFill16 : Palette.navy3,
-            borderRadius: AppRadii.brSm,
-            border: Border.all(
-              color: _active ? Palette.lineStrong : Palette.line,
+    return Semantics(
+      label: _semanticLabel,
+      button: true,
+      child: GestureDetector(
+        onTap: _onTap,
+        child: Opacity(
+          opacity: enabled ? 1 : .4,
+          child: Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: _active ? Palette.yellowFill16 : Palette.navy3,
+              borderRadius: AppRadii.brSm,
+              border: Border.all(
+                color: _active ? Palette.lineStrong : Palette.line,
+              ),
             ),
-          ),
-          child: Text(
-            _label,
-            style: AppText.bodyStrong.copyWith(
-              color: _active ? Palette.yellow : Palette.inkDim,
+            child: Text(
+              _label,
+              style: AppText.bodyStrong.copyWith(
+                color: _active ? Palette.yellow : Palette.inkDim,
+              ),
             ),
           ),
         ),

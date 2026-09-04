@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -8,11 +12,16 @@ import 'package:playchess2earn/src/features/home/application/home_marketing_prov
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// The Home/Lobby page: hero, create-game rail + lobby, why-play, live games,
 /// stats, then the full-width mission band and footer.
-class HomePage extends ConsumerWidget {
+class HomePage extends HookConsumerWidget {
   const HomePage({super.key});
+
+  /// Where the footer's "Contact" writes to — the address the system screens
+  /// already print.
+  static const String _supportEmail = 'support@playchess2earn.com';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,6 +36,69 @@ class HomePage extends ConsumerWidget {
 
     // `.hp` runs its own cap and gutter ladder, narrower than the shared one.
     final windowWidth = MediaQuery.sizeOf(context).width;
+
+    // Anchors for the footer's in-page entries. The page owns them because a
+    // footer cannot scroll to a section it does not hold a handle on.
+    final railKey = useMemoized(GlobalKey.new);
+    final lobbyKey = useMemoized(GlobalKey.new);
+    final performanceKey = useMemoized(GlobalKey.new);
+    final missionKey = useMemoized(GlobalKey.new);
+
+    void scrollTo(GlobalKey key) {
+      final target = key.currentContext;
+
+      if (target == null) return;
+
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeInOut,
+      );
+    }
+
+    void followFooter(HomeFooterDestination destination) {
+      switch (destination) {
+        case .lobby:
+          scrollTo(lobbyKey);
+        case .createGame:
+          scrollTo(railKey);
+        case .fairPlay:
+          scrollTo(performanceKey);
+        case .aboutMission:
+          // The band lives inside the fold, so opening it comes first and the
+          // scroll waits for the frame that builds it.
+          if (!isMarketingExpanded) {
+            ref.read(marketingSectionsExpandedProvider.notifier).toggle();
+
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => scrollTo(missionKey),
+            );
+          } else {
+            scrollTo(missionKey);
+          }
+        case .tournaments:
+          const TournamentsRoute().go(context);
+        case .watchLive:
+          const WatchRoute().go(context);
+        case .puzzles:
+          const PuzzlesRoute().go(context);
+        case .responsiblePlay:
+          // A section of the settings shell rather than a route of its own —
+          // the same path create_game and the deposit step already use.
+          context.go('/settings/responsible-play');
+        case .amlKyc:
+          const VerificationRoute().go(context);
+        case .jurisdictions:
+          const EligibleJurisdictionsRoute().go(context);
+        case .contact:
+          unawaited(
+            launchUrl(
+              Uri(scheme: 'mailto', path: _supportEmail),
+              mode: LaunchMode.externalApplication,
+            ),
+          );
+      }
+    }
 
     // The shortfall, when the caller knows one, pre-fills the deposit field
     // so the user is asked for the amount that unblocks them.
@@ -50,6 +122,9 @@ class HomePage extends ConsumerWidget {
               child: AdaptiveArea(
                 at: Breakpoints.laptop,
                 narrow: (_) => _HomeContent(
+                  railKey: railKey,
+                  lobbyKey: lobbyKey,
+                  performanceKey: performanceKey,
                   nickname: nickname,
                   isStacked: true,
                   balance: balance,
@@ -60,6 +135,9 @@ class HomePage extends ConsumerWidget {
                       .toggle,
                 ),
                 wide: (_) => _HomeContent(
+                  railKey: railKey,
+                  lobbyKey: lobbyKey,
+                  performanceKey: performanceKey,
                   nickname: nickname,
                   isStacked: false,
                   balance: balance,
@@ -71,8 +149,8 @@ class HomePage extends ConsumerWidget {
                 ),
               ),
             ),
-            if (isMarketingExpanded) const MissionBlock(),
-            const FooterBlock(),
+            if (isMarketingExpanded) MissionBlock(key: missionKey),
+            FooterBlock(onFollow: followFooter),
           ],
         ),
       ),
@@ -90,6 +168,9 @@ class HomePage extends ConsumerWidget {
 /// a pitch, and the last is navigation.
 class _HomeContent extends StatelessWidget {
   const _HomeContent({
+    required this._railKey,
+    required this._lobbyKey,
+    required this._performanceKey,
     required this._nickname,
     required this._isStacked,
     required this._balance,
@@ -98,6 +179,9 @@ class _HomeContent extends StatelessWidget {
     required this._onToggleMarketing,
   });
 
+  final GlobalKey _railKey;
+  final GlobalKey _lobbyKey;
+  final GlobalKey _performanceKey;
   final String? _nickname;
   final bool _isStacked;
   final double _balance;
@@ -112,6 +196,8 @@ class _HomeContent extends StatelessWidget {
       children: [
         HeroBlock(nickname: _nickname, stacked: _isStacked),
         LobbyBlock(
+          railKey: _railKey,
+          lobbyKey: _lobbyKey,
           balance: _balance,
           stacked: _isStacked,
           onAddFunds: _onAddFunds,
@@ -122,7 +208,7 @@ class _HomeContent extends StatelessWidget {
         ),
         if (_isMarketingExpanded) const WhyPlayBlock(),
         const LiveBlock(),
-        const StatsBlock(),
+        StatsBlock(key: _performanceKey),
       ],
     );
   }

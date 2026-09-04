@@ -10,6 +10,23 @@ import 'package:money2/money2.dart';
 /// page to claim a week's winnings for a brand-new account.
 const String unknownStat = '—';
 
+/// A coin figure: whole where the amount is whole, two decimals where it is not.
+///
+/// The mockup writes `124.50` and `18.5`; naive interpolation writes
+/// `124.5000000001`, which is what a double round-trip through JSON produces.
+String formatCoinAmount(double amount) {
+  final magnitude = amount.abs();
+
+  return magnitude == magnitude.roundToDouble()
+      ? magnitude.toStringAsFixed(0)
+      : magnitude.toStringAsFixed(2);
+}
+
+/// [formatCoinAmount] with the sign in front, using a real minus rather than a
+/// hyphen so it lines up with the digits.
+String formatSignedCoinAmount(double amount) =>
+    '${amount < 0 ? '−' : '+'}${formatCoinAmount(amount)}';
+
 String formatDurationInHhMm(Duration value) {
   final hh = (value.inHours).toString().padLeft(2, '0');
   final mm = (value.inMinutes % 60).toString().padLeft(2, '0');

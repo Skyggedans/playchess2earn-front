@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
+import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_board.dart';
@@ -26,6 +27,7 @@ class _FailingRepository implements LobbyRepository {
     int? pageNumber,
     int? pageSize,
     LobbySorting? sorting,
+    LobbyFilter? filter,
   }) async {
     fetches++;
 

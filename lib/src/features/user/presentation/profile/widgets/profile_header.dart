@@ -15,7 +15,6 @@ import 'package:playchess2earn/src/features/user/application/friends_provider.da
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 

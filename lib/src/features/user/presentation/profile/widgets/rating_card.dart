@@ -13,7 +13,6 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart'
 import 'package:playchess2earn/src/features/user/application/ratings_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/profile_stats_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 

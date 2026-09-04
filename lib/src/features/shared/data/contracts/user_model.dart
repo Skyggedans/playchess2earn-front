@@ -144,6 +144,16 @@ abstract class StompUserModel with _$StompUserModel {
     @JsonKey(name: 'ra') int? rating,
     @JsonKey(name: 'rp') int? reputation,
     @JsonKey(name: 'ca') int? createdAt,
+
+    /// The badge beside the rating, mirroring [UserModel.title]. Public for the
+    /// same reason the rating is: it rests on the same proven account link.
+    @JsonKey(name: 'ti') String? title,
+
+    /// When this account was last at the board, epoch ms — flattened rather
+    /// than nested the way [UserModel.presence] is, because the realtime shape
+    /// trades structure for bytes everywhere else too. Absent while they are
+    /// connected, on purpose: see [UserPresenceModel].
+    @JsonKey(name: 'ls') int? lastSeenAt,
   }) = _StompUserModel;
 
   factory StompUserModel.fromJson(Map<String, dynamic> json) =>

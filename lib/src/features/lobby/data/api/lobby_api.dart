@@ -11,6 +11,12 @@ part 'lobby_api.g.dart';
 abstract class LobbyApi {
   factory LobbyApi(Dio dio, {String baseUrl}) = _LobbyApi;
 
+  /// The waiting list, filtered by the server.
+  ///
+  /// `time` and `timeIncrement` are MILLISECONDS — the units the column holds
+  /// and the units a Duration serialises to everywhere else on this wire — and
+  /// they match exactly, so they answer "3+2", never "any blitz". `speed` is the
+  /// range question, resolved against `time + 40 * timeIncrement` server-side.
   @GET('/lobby')
   Future<LobbyResponse> getGames({
     @Query('status') GameModelStatus? status,
@@ -18,6 +24,12 @@ abstract class LobbyApi {
     @Query('page') int? page,
     @Query('size') int? size,
     @Query('sort') String? sort,
+    @Query('variant') String? variant,
+    @Query('speed') String? speed,
+    @Query('time') int? time,
+    @Query('timeIncrement') int? timeIncrement,
+    @Query('bet') double? bet,
+    @Query('recordable') bool? recordable,
     @CancelRequest() CancelToken? cancelToken,
   });
 

@@ -59,7 +59,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(asked, [PerformancePeriod.week]);
-    expect(find.textContaining(stats.unitWeek.toUpperCase()), findsOneWidget);
+    // The scoreboard's profit label carries the unit too.
+    expect(find.textContaining(stats.unitWeek.toUpperCase()), findsNWidgets(2));
 
     await tester.tap(find.text(stats.periodDay));
     await tester.pump();
@@ -68,7 +69,7 @@ void main() {
     // The window is the server's answer, not a client-side filter: a new
     // period is a new request.
     expect(asked, [PerformancePeriod.week, PerformancePeriod.day]);
-    expect(find.textContaining(stats.unitDay.toUpperCase()), findsOneWidget);
+    expect(find.textContaining(stats.unitDay.toUpperCase()), findsNWidgets(2));
     expect(find.textContaining('vs previous day'), findsOneWidget);
   });
 

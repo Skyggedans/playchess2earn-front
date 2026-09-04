@@ -47,6 +47,11 @@ abstract class UserPerformance with _$UserPerformance {
     required List<PerformanceBucket> chart,
     int? netPct,
     String? title,
+
+    /// The floor of the tier [rating] sits in, so a progress bar can be drawn
+    /// across the band without a second copy of the ladder here. Null below the
+    /// bottom rung, where the band starts at zero.
+    int? titleRating,
     String? nextTitle,
     int? nextTitleRating,
     double? biggestWin,

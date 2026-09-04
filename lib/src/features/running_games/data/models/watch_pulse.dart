@@ -8,6 +8,7 @@ abstract class WatchPulseModel with _$WatchPulseModel {
   const factory WatchPulseModel({
     @JsonKey(name: 'b') @Default(0) int boards,
     @JsonKey(name: 'w') @Default(0) int watching,
+    @JsonKey(name: 'v') int? verifiedToday,
   }) = _WatchPulseModel;
 
   factory WatchPulseModel.fromJson(Map<String, dynamic> json) =>

@@ -51,6 +51,12 @@ class LobbyRemoteDataSource {
     int? pageNumber,
     int? pageSize,
     String? sort,
+    String? variant,
+    String? speed,
+    int? timeMs,
+    int? timeIncrementMs,
+    double? bet,
+    bool? recordable,
   }) {
     return _lobbyApi.getGames(
       status: status,
@@ -58,6 +64,12 @@ class LobbyRemoteDataSource {
       page: pageNumber,
       size: pageSize,
       sort: sort,
+      variant: variant,
+      speed: speed,
+      time: timeMs,
+      timeIncrement: timeIncrementMs,
+      bet: bet,
+      recordable: recordable,
       cancelToken: _cancelToken,
     );
   }

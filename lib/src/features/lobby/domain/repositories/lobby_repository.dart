@@ -1,5 +1,6 @@
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
+import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 
@@ -22,6 +23,7 @@ abstract interface class LobbyRepository {
     int? pageNumber,
     int? pageSize,
     LobbySorting? sorting,
+    LobbyFilter? filter,
   });
 
   Future<Lobby> getMyGames({LobbyStatus? status});

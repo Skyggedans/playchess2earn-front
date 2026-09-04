@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_
 import 'package:playchess2earn/src/features/lobby/data/repositories/lobby_repository_impl.dart';
 import 'package:playchess2earn/src/features/lobby/data/repositories/lobby_updates_repository_impl.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
+import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_updates_repository.dart';
@@ -20,6 +21,8 @@ import 'package:playchess2earn/src/features/lobby/domain/usecases/set_lobby_comm
 import 'package:playchess2earn/src/features/lobby/domain/usecases/watch_filtered_lobby_updates_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/watch_lobby_updates_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/integration/actions_adapter.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -41,6 +44,34 @@ class LobbySortingSelection extends _$LobbySortingSelection {
 
   void select(LobbySorting? sorting) {
     state = sorting;
+  }
+}
+
+/// What the lobby is currently being asked to show.
+///
+/// keepAlive for the same reason the sorting is: a filter the viewer set has to
+/// survive paging and a refetch, and losing it silently would put back the rows
+/// they had just excluded.
+@Riverpod(keepAlive: true)
+class LobbyFilterSelection extends _$LobbyFilterSelection {
+  @override
+  LobbyFilter build() => const LobbyFilter();
+
+  void select(LobbyFilter filter) {
+    state = filter;
+  }
+
+  /// The chip row's own question, leaving the rest of the sheet alone.
+  void selectVariant(GameVariant? variant) {
+    state = state.copyWith(variant: variant);
+  }
+
+  void selectSpeed(GameSpeedClass? speed) {
+    state = state.copyWith(speed: speed);
+  }
+
+  void clear() {
+    state = const LobbyFilter();
   }
 }
 
@@ -213,14 +244,10 @@ class LobbyController extends _$LobbyController {
         .call(id: id, amount: amount);
 
     state = await AsyncValue.guard(
-      () => ref
-          .read(getLobbyGamesUseCaseProvider)
-          .call(
-            status: .waiting,
-            pageNumber: previousState.page.number,
-            pageSize: pageSize,
-            sorting: previousState.page.sorting,
-          ),
+      () => _fetch(
+        pageNumber: previousState.page.number,
+        sorting: previousState.page.sorting,
+      ),
     );
 
     return game;
@@ -236,14 +263,7 @@ class LobbyController extends _$LobbyController {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(
-      () => ref
-          .read(getLobbyGamesUseCaseProvider)
-          .call(
-            status: .waiting,
-            pageNumber: 0,
-            pageSize: pageSize,
-            sorting: previousState.page.sorting,
-          ),
+      () => _fetch(pageNumber: 0, sorting: previousState.page.sorting),
     );
   }
 
@@ -256,14 +276,10 @@ class LobbyController extends _$LobbyController {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref
-          .read(getLobbyGamesUseCaseProvider)
-          .call(
-            status: .waiting,
-            pageNumber: previousState.page.totalPages - 1,
-            pageSize: pageSize,
-            sorting: previousState.page.sorting,
-          ),
+      () => _fetch(
+        pageNumber: previousState.page.totalPages - 1,
+        sorting: previousState.page.sorting,
+      ),
     );
   }
 
@@ -276,14 +292,10 @@ class LobbyController extends _$LobbyController {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref
-          .read(getLobbyGamesUseCaseProvider)
-          .call(
-            status: .waiting,
-            pageNumber: previousState.page.number + 1,
-            pageSize: pageSize,
-            sorting: previousState.page.sorting,
-          ),
+      () => _fetch(
+        pageNumber: previousState.page.number + 1,
+        sorting: previousState.page.sorting,
+      ),
     );
   }
 
@@ -296,14 +308,26 @@ class LobbyController extends _$LobbyController {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref
-          .read(getLobbyGamesUseCaseProvider)
-          .call(
-            status: .waiting,
-            pageNumber: previousState.page.number - 1,
-            pageSize: pageSize,
-            sorting: previousState.page.sorting,
-          ),
+      () => _fetch(
+        pageNumber: previousState.page.number - 1,
+        sorting: previousState.page.sorting,
+      ),
+    );
+  }
+
+  /// Jumps straight to [pageNumber], which is what a numbered pager is for.
+  Future<void> goToPage(int pageNumber) async {
+    final previousState = await future;
+
+    if (pageNumber == previousState.page.number ||
+        pageNumber < 0 ||
+        pageNumber >= previousState.page.totalPages) {
+      return;
+    }
+
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => _fetch(pageNumber: pageNumber, sorting: previousState.page.sorting),
     );
   }
 
@@ -314,30 +338,56 @@ class LobbyController extends _$LobbyController {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref
-          .read(getLobbyGamesUseCaseProvider)
-          .call(
-            status: .waiting,
-            pageNumber: previousState.page.number,
-            pageSize: pageSize,
-            sorting: sorting,
-          ),
+      () => _fetch(pageNumber: previousState.page.number, sorting: sorting),
     );
   }
+
+  /// Narrows the waiting list, back to the first page.
+  ///
+  /// Unlike [sortBy], which keeps the page because the same rows are simply
+  /// reordered, a filter changes how many rows there are — staying on page three
+  /// of a result set that now has one is how a viewer ends up looking at an
+  /// empty lobby that is not empty.
+  Future<void> filterBy(LobbyFilter filter) async {
+    ref.read(lobbyFilterSelectionProvider.notifier).select(filter);
+
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => _fetch(
+        pageNumber: 0,
+        sorting: ref.read(lobbySortingSelectionProvider),
+        filter: filter,
+      ),
+    );
+  }
+
+  /// The single way this controller asks for a page.
+  ///
+  /// The filter defaults to whatever is selected rather than to "none", so a
+  /// paging method that forgets to pass it cannot quietly widen the result set
+  /// under the viewer.
+  Future<Lobby> _fetch({
+    required int pageNumber,
+    required LobbySorting? sorting,
+    LobbyFilter? filter,
+  }) => ref
+      .read(getLobbyGamesUseCaseProvider)
+      .call(
+        status: .waiting,
+        pageNumber: pageNumber,
+        pageSize: pageSize,
+        sorting: sorting,
+        filter: filter ?? ref.read(lobbyFilterSelectionProvider),
+      );
 
   @override
   Future<Lobby> build() async {
     ref.watch(lobbyRepositoryProvider);
-    final sorting = ref.read(lobbySortingSelectionProvider);
 
-    return await ref
-        .read(getLobbyGamesUseCaseProvider)
-        .call(
-          status: .waiting,
-          pageNumber: 0,
-          pageSize: pageSize,
-          sorting: sorting,
-        );
+    return await _fetch(
+      pageNumber: 0,
+      sorting: ref.read(lobbySortingSelectionProvider),
+    );
   }
 }
 
@@ -360,6 +410,7 @@ Stream<Lobby> lobby(Ref ref) async* {
       previous: previousState,
       update: update,
       pageSize: pageSize,
+      filter: ref.read(lobbyFilterSelectionProvider),
     );
 
     if (merged == null) continue;

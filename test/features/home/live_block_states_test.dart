@@ -8,10 +8,12 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/live_block.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
+import 'package:playchess2earn/src/features/running_games/domain/entities/watch_pulse.dart';
 
 Future<void> _pump(
   WidgetTester tester, {
   required Stream<IList<GameState>> live,
+  WatchPulse? pulse,
 }) async {
   tester.view.physicalSize = const Size(1100, 1400);
   tester.view.devicePixelRatio = 1;
@@ -19,7 +21,14 @@ Future<void> _pump(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [liveGamesProvider.overrideWith((ref) => live)],
+      overrides: [
+        liveGamesProvider.overrideWith((ref) => live),
+        watchPulseProvider.overrideWith(
+          (ref) => pulse == null
+              ? const Stream<WatchPulse>.empty()
+              : Stream.value(pulse),
+        ),
+      ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
@@ -33,6 +42,14 @@ Future<void> _pump(
 
   await tester.pump();
 }
+
+/// The block only draws rows it can render, so a fixture needs an id and a
+/// position.
+GameState _game(String id) => GameState(
+  id: id,
+  fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  receivedAt: DateTime(2026, 8, 23),
+);
 
 void main() {
   final live = t.home.live;
@@ -74,5 +91,44 @@ void main() {
     expect(find.text(live.loadError), findsOneWidget);
     expect(find.text(live.empty), findsNothing);
     expect(find.text(live.loading), findsNothing);
+  });
+
+  testWidgets('the headline counts every live board, not the six on screen', (
+    tester,
+  ) async {
+    // The snapshot is capped at thirty, so counting it said "6 games in
+    // progress" on a platform running three hundred.
+    await _pump(
+      tester,
+      live: Stream.value(IList([for (var i = 0; i < 6; i++) _game('g$i')])),
+      pulse: const WatchPulse(boards: 312),
+    );
+
+    await tester.pump();
+
+    expect(find.text(live.inProgress(count: 312)), findsOneWidget);
+  });
+
+  testWidgets('without the pulse it falls back to what it can see', (
+    tester,
+  ) async {
+    // Never larger than the truth, which is the point: a snapshot length is a
+    // floor on the total, and a wrong-but-low number beats an invented one.
+    await _pump(
+      tester,
+      live: Stream.value(IList([for (var i = 0; i < 4; i++) _game('g$i')])),
+    );
+
+    await tester.pump();
+
+    expect(find.text(live.inProgress(count: 4)), findsOneWidget);
+  });
+
+  testWidgets('the way out to the hub is offered', (tester) async {
+    await _pump(tester, live: Stream.value(const IListConst([])));
+
+    await tester.pump();
+
+    expect(find.text(live.openWatch), findsOneWidget);
   });
 }

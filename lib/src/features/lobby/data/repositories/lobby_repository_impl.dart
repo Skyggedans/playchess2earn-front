@@ -4,8 +4,10 @@ import 'package:playchess2earn/src/features/lobby/data/datasources/lobby_remote_
 import 'package:playchess2earn/src/features/lobby/data/mappers/lobby_mapper.dart';
 import 'package:playchess2earn/src/features/lobby/data/models/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
+import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
+import 'package:playchess2earn/src/features/shared/data/mappers/game_enum_converters.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 
 class LobbyRepositoryImpl implements LobbyRepository {
@@ -60,13 +62,22 @@ class LobbyRepositoryImpl implements LobbyRepository {
     int? pageNumber,
     int? pageSize,
     LobbySorting? sorting,
+    LobbyFilter? filter,
   }) async {
+    // The one place that knows the wire's units and spellings: a Duration is
+    // milliseconds on this API, and the enums travel as their backend names.
     final response = await _remoteDataSource.getGames(
       status: gameStatusToGameModelStatus(status ?? .waiting),
       owner: owner,
       pageNumber: pageNumber,
       pageSize: pageSize,
       sort: sorting?.query,
+      variant: filter?.variant?.toModel().name,
+      speed: filter?.speed?.toModel().name,
+      timeMs: filter?.time?.inMilliseconds,
+      timeIncrementMs: filter?.timeIncrement?.inMilliseconds,
+      bet: filter?.stake,
+      recordable: filter?.isRecordable,
     );
 
     return lobbyResponseToLobby(response);

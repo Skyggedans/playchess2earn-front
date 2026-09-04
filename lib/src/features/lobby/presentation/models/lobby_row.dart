@@ -9,9 +9,15 @@ import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 /// `rp` field carry no creator reputation. [commission] is the game's standing
 /// priority bid, which is what the lobby is ranked by; [position] is the
 /// backend's rank over the whole waiting list, not an index into this page.
+///
+/// [title] is the badge beside the name — GM/IM/FM/CM, null below that.
+/// [lastSeen] is when an offline creator was last at the board, and is null
+/// both while they are online and when the server had nothing to say; the row
+/// then falls back to the plain "offline" it always showed.
 typedef LobbyRow = ({
   String id,
   String name,
+  String? title,
   int rating,
   int? reputation,
   GameVariant mode,
@@ -20,6 +26,7 @@ typedef LobbyRow = ({
   bool rec,
   int wait,
   bool isOnline,
+  DateTime? lastSeen,
   bool mine,
   double commission,
   int position,
@@ -48,17 +55,23 @@ LobbyRow lobbyRowFrom(
   final created = game.createdAt ?? now;
   final commission = game.commission;
 
+  final creator = game.creator;
+  final isOnline = game.creatorOnline ?? false;
+
   return (
     id: game.id,
     name: nickname,
-    rating: game.creator?.rating ?? 0,
-    reputation: game.creator?.reputation,
+    title: creator?.title,
+    rating: creator?.rating ?? 0,
+    reputation: creator?.reputation,
     mode: game.variant,
     tc: tcOf(game),
     stake: game.bet.format('0'),
     rec: game.recordable,
     wait: now.difference(created).inSeconds.clamp(0, 1 << 30),
-    isOnline: game.creatorOnline ?? false,
+    isOnline: isOnline,
+    // Only meaningful while they are away; the server withholds it otherwise.
+    lastSeen: isOnline ? null : creator?.presence?.lastSeenAt,
     mine: myNickname != null && nickname == myNickname,
     commission: commission == null ? 0 : moneyToDouble(commission),
     position: game.position ?? fallbackPosition,

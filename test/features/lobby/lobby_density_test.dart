@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_tab
 const LobbyRow _row = (
   id: 'g1',
   name: 'kingslayer_x',
+  title: null,
   rating: 1840,
   reputation: 92,
   mode: .classic,
@@ -17,10 +18,13 @@ const LobbyRow _row = (
   rec: true,
   wait: 42,
   isOnline: true,
+  lastSeen: null,
   mine: false,
   commission: 0,
   position: 1,
 );
+
+final _now = DateTime(2026, 8, 23, 12);
 
 /// The table is given a known area — the width it actually decides on.
 Future<void> _pumpAt(WidgetTester tester, double area) async {
@@ -43,9 +47,10 @@ Future<void> _pumpAt(WidgetTester tester, double area) async {
                 width: area,
                 child: LobbyTable(
                   rows: const [_row],
+                  now: _now,
                   onJoin: (_) {},
                   onClearFilter: null,
-                  density: LobbyDensity.forWidth(area),
+                  density: LobbyDensity.of(area: area, window: 1440),
                 ),
               ),
             ),
@@ -61,21 +66,34 @@ Future<void> _pumpAt(WidgetTester tester, double area) async {
 void main() {
   final board = t.lobby.board;
 
-  group('LobbyDensity.forWidth', () {
+  group('LobbyDensity.of', () {
     test('a wide pane carries every column', () {
-      expect(LobbyDensity.forWidth(900), LobbyDensity.full);
-      expect(LobbyDensity.forWidth(720), LobbyDensity.full);
+      expect(LobbyDensity.of(area: 900, window: 1440), LobbyDensity.full);
+      expect(LobbyDensity.of(area: 720, window: 1440), LobbyDensity.full);
     });
 
     test('a lobby sharing the row with the form goes tight, not to cards', () {
-      // 1025px window, side by side: 981 content - 360 form - 22 gap.
-      expect(LobbyDensity.forWidth(599), LobbyDensity.tight);
-      expect(LobbyDensity.forWidth(560), LobbyDensity.tight);
+      // 1025px window, side by side: 981 content - 360 form - 22 gap. The area
+      // rule is what keeps a readable table in that column.
+      expect(LobbyDensity.of(area: 599, window: 1025), LobbyDensity.tight);
+      expect(LobbyDensity.of(area: 560, window: 1025), LobbyDensity.tight);
     });
 
     test('a phone gets cards', () {
-      expect(LobbyDensity.forWidth(559), LobbyDensity.cards);
-      expect(LobbyDensity.forWidth(390), LobbyDensity.cards);
+      expect(LobbyDensity.of(area: 559, window: 1440), LobbyDensity.cards);
+      expect(LobbyDensity.of(area: 390, window: 390), LobbyDensity.cards);
+    });
+
+    test('a tablet gets cards however much room the board has', () {
+      // The bench this fixes: at an 834 window the mockup rebuilds the row
+      // itself, so the page tier decides — not the 636px the board happens to
+      // get. Reading the area alone drew a seven-column table here.
+      expect(LobbyDensity.of(area: 636, window: 834), LobbyDensity.cards);
+      expect(LobbyDensity.of(area: 820, window: 860), LobbyDensity.cards);
+    });
+
+    test('one pixel above the tablet rung the area decides again', () {
+      expect(LobbyDensity.of(area: 820, window: 861), LobbyDensity.full);
     });
   });
 

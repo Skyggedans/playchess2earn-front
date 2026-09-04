@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -37,6 +38,12 @@ class LiveBlock extends HookConsumerWidget {
     final filter = useState<GameVariant?>(null);
     final liveAsync = ref.watch(liveGamesProvider);
     final games = liveAsync.value ?? const IListConst<GameState>([]);
+
+    // The snapshot is capped at thirty boards, so counting it says "30 games in
+    // progress" on a platform running three hundred. The honest total rides its
+    // own frame; until that frame lands the snapshot's length is the best the
+    // page has, and it is at least never larger than the truth.
+    final pulse = ref.watch(watchPulseProvider).value;
 
     // No frame has arrived yet, so an empty list means "not known", not "none".
     // Saying "no live games" here — and counting zero of them — reported the
@@ -73,11 +80,15 @@ class LiveBlock extends HookConsumerWidget {
                 child: Text(
                   isResolving
                       ? context.t.home.live.loading
-                      : context.t.home.live.inProgress(count: games.length),
+                      : context.t.home.live.inProgress(
+                          count: pulse?.boards ?? games.length,
+                        ),
                   style: AppText.caption,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 12),
+              const _OpenWatchLink(),
             ],
           ),
           const SizedBox(height: 14),
@@ -119,6 +130,26 @@ class LiveBlock extends HookConsumerWidget {
               ],
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// `.lc-livelink` — the way out of the six cards this block shows into the hub
+/// that shows every board.
+class _OpenWatchLink extends StatelessWidget {
+  const _OpenWatchLink();
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => const WatchRoute().go(context),
+        child: Text(
+          context.t.home.live.openWatch,
+          style: AppText.captionStrong.copyWith(color: Palette.yellow),
+        ),
       ),
     );
   }

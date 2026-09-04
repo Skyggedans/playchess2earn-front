@@ -1,19 +1,55 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
-/// A footer entry. [location] is null for the ones that have nowhere to go yet,
+/// Where a live footer entry goes.
+///
+/// An enum rather than the label, because the labels are translated and a
+/// switch over them would quietly go dead in the second locale.
+enum HomeFooterDestination {
+  lobby,
+  createGame,
+  tournaments,
+  watchLive,
+  puzzles,
+  fairPlay,
+  aboutMission,
+  contact,
+  responsiblePlay,
+  amlKyc,
+  jurisdictions,
+}
+
+/// A footer entry. [destination] is null for the ones that have nowhere to go,
 /// which keeps the record a pure data shape rather than a bag of closures.
-typedef _FooterLink = ({String label, String? location});
+typedef _FooterLink = ({String label, HomeFooterDestination? destination});
 
 typedef _FooterCol = ({String title, List<_FooterLink> links});
 
 /// `.site-footer` — brand blurb + link columns + bottom bar.
+///
+/// The columns are deliberately part-live, the same call the landing footer
+/// made: the mockup renders all twenty as anchors, but every one of its hrefs
+/// is `#` with `preventDefault`, so imitating a link would be inventing a
+/// destination. Ten of them lead somewhere real; the other ten stay plain text,
+/// because a pointer cursor over a word that does nothing is worse than no
+/// cursor at all.
+///
+/// Deliberately dead, and why: Over-the-board, How it works, Variants guide and
+/// FAQ have no page in this app (the landing's versions anchor into the landing,
+/// which redirects a signed-in visitor away); Careers, Blog and Press kit have
+/// no site; Terms of service and Privacy policy have no document yet. When any
+/// of them gets one, it gets a [HomeFooterDestination] and this comment gets
+/// shorter.
 class FooterBlock extends StatelessWidget {
-  const FooterBlock({super.key});
+  const FooterBlock({super.key, this._onFollow});
+
+  /// Where a live entry goes. The page owns it because three destinations are
+  /// anchors into the page itself. Null leaves every entry inert, which is what
+  /// a footer rendered outside the page should do.
+  final ValueChanged<HomeFooterDestination>? _onFollow;
 
   @override
   Widget build(BuildContext context) {
@@ -23,46 +59,46 @@ class FooterBlock extends StatelessWidget {
       (
         title: l10n.home.footer.colPlay,
         links: [
-          (label: l10n.home.footer.lobby, location: null),
-          (label: l10n.home.footer.createGame, location: null),
-          (label: l10n.home.footer.tournaments, location: '/tournaments'),
-          (label: l10n.home.footer.overTheBoard, location: null),
-          (label: l10n.home.footer.watchLive, location: null),
+          (label: l10n.home.footer.lobby, destination: .lobby),
+          (label: l10n.home.footer.createGame, destination: .createGame),
+          (label: l10n.home.footer.tournaments, destination: .tournaments),
+          (label: l10n.home.footer.overTheBoard, destination: null),
+          (label: l10n.home.footer.watchLive, destination: .watchLive),
         ],
       ),
       (
         title: l10n.home.footer.colLearn,
         links: [
-          (label: l10n.home.footer.howItWorks, location: null),
-          (label: l10n.home.footer.fairPlay, location: null),
-          (label: l10n.home.footer.variantsGuide, location: null),
-          (label: l10n.home.footer.puzzles, location: '/puzzles'),
-          (label: l10n.home.footer.faq, location: null),
+          (label: l10n.home.footer.howItWorks, destination: null),
+          (label: l10n.home.footer.fairPlay, destination: .fairPlay),
+          (label: l10n.home.footer.variantsGuide, destination: null),
+          (label: l10n.home.footer.puzzles, destination: .puzzles),
+          (label: l10n.home.footer.faq, destination: null),
         ],
       ),
       (
         title: l10n.home.footer.colCompany,
         links: [
-          (label: l10n.home.footer.aboutMission, location: null),
-          (label: l10n.home.footer.careers, location: null),
-          (label: l10n.home.footer.blog, location: null),
-          (label: l10n.home.footer.pressKit, location: null),
-          (label: l10n.home.footer.contact, location: null),
+          (label: l10n.home.footer.aboutMission, destination: .aboutMission),
+          (label: l10n.home.footer.careers, destination: null),
+          (label: l10n.home.footer.blog, destination: null),
+          (label: l10n.home.footer.pressKit, destination: null),
+          (label: l10n.home.footer.contact, destination: .contact),
         ],
       ),
       (
         title: l10n.home.footer.colLegal,
         links: [
-          (label: l10n.home.footer.terms, location: null),
-          (label: l10n.home.footer.privacy, location: null),
-          // The one legal link that now leads somewhere: the limits,
-          // timeouts and self-exclusion the footer has been promising.
+          (label: l10n.home.footer.terms, destination: null),
+          (label: l10n.home.footer.privacy, destination: null),
+          // The limits, timeouts and self-exclusion the footer has been
+          // promising all along.
           (
             label: l10n.home.footer.responsiblePlay,
-            location: '/settings/responsible-play',
+            destination: .responsiblePlay,
           ),
-          (label: l10n.home.footer.amlKyc, location: null),
-          (label: l10n.home.footer.licensing, location: null),
+          (label: l10n.home.footer.amlKyc, destination: .amlKyc),
+          (label: l10n.home.footer.licensing, destination: .jurisdictions),
         ],
       ),
     ];
@@ -81,7 +117,7 @@ class FooterBlock extends StatelessWidget {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              _Top(cols: cols),
+              _Top(cols: cols, onFollow: _onFollow),
               const SizedBox(height: 22),
               const Divider(height: 1, color: Palette.line),
               const SizedBox(height: 22),
@@ -95,13 +131,14 @@ class FooterBlock extends StatelessWidget {
 }
 
 class _Top extends StatelessWidget {
-  const _Top({required this._cols});
+  const _Top({required this._cols, required this._onFollow});
 
   final List<_FooterCol> _cols;
+  final ValueChanged<HomeFooterDestination>? _onFollow;
 
   @override
   Widget build(BuildContext context) {
-    final columns = _Columns(cols: _cols);
+    final columns = _Columns(cols: _cols, onFollow: _onFollow);
 
     return AdaptiveArea(
       at: Breakpoints.laptop,
@@ -122,9 +159,10 @@ class _Top extends StatelessWidget {
 }
 
 class _Columns extends StatelessWidget {
-  const _Columns({required this._cols});
+  const _Columns({required this._cols, required this._onFollow});
 
   final List<_FooterCol> _cols;
+  final ValueChanged<HomeFooterDestination>? _onFollow;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +175,7 @@ class _Columns extends StatelessWidget {
       runSpacing: 24,
       children: [
         for (final col in _cols)
-          _LinkColumn(title: col.title, links: col.links),
+          _LinkColumn(title: col.title, links: col.links, onFollow: _onFollow),
       ],
     );
   }
@@ -234,10 +272,15 @@ class _SocialChip extends StatelessWidget {
 }
 
 class _LinkColumn extends StatelessWidget {
-  const _LinkColumn({required this._title, required this._links});
+  const _LinkColumn({
+    required this._title,
+    required this._links,
+    required this._onFollow,
+  });
 
   final String _title;
   final List<_FooterLink> _links;
+  final ValueChanged<HomeFooterDestination>? _onFollow;
 
   @override
   Widget build(BuildContext context) {
@@ -255,7 +298,8 @@ class _LinkColumn extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        for (final link in _links) _FooterLinkText(link: link),
+        for (final link in _links)
+          _FooterLinkText(link: link, onFollow: _onFollow),
       ],
     );
   }
@@ -336,23 +380,26 @@ class _PayBadge extends StatelessWidget {
 /// One footer entry. Only the ones with a destination are interactive — the
 /// rest are still copy, so they must not offer a pointer or a tap target.
 class _FooterLinkText extends StatelessWidget {
-  const _FooterLinkText({required this._link});
+  const _FooterLinkText({required this._link, required this._onFollow});
 
   final _FooterLink _link;
+  final ValueChanged<HomeFooterDestination>? _onFollow;
 
   @override
   Widget build(BuildContext context) {
-    final location = _link.location;
+    final destination = _link.destination;
+    final onFollow = _onFollow;
+    final isLive = destination != null && onFollow != null;
 
     final label = Text(
       _link.label,
-      style: TextStyle(
+      style: AppText.bodyDim.copyWith(
         fontSize: 13.5,
-        color: location == null ? Palette.inkDim : Palette.ink,
+        color: isLive ? Palette.ink : null,
       ),
     );
 
-    if (location == null) {
+    if (!isLive) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: label,
@@ -362,7 +409,7 @@ class _FooterLinkText extends StatelessWidget {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: () => GoRouter.of(context).go(location),
+        onTap: () => onFollow(destination),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: label,

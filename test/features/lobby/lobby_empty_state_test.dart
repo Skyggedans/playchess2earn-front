@@ -26,6 +26,7 @@ Future<void> _pump(
           body: SingleChildScrollView(
             child: LobbyTable(
               rows: const [],
+              now: DateTime(2026, 8, 23, 12),
               onJoin: (_) {},
               onClearFilter: onClear,
             ),

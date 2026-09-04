@@ -41,6 +41,7 @@ abstract class UserPerformanceModel with _$UserPerformanceModel {
     required List<PerformanceBucketModel> chart,
     int? netPct,
     String? title,
+    int? titleRating,
     String? nextTitle,
     int? nextTitleRating,
     double? biggestWin,

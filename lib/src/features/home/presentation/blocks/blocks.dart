@@ -4,5 +4,6 @@ export 'live_block.dart';
 export 'lobby_block.dart';
 export 'marketing_toggle.dart';
 export 'mission_block.dart';
+export 'perf_scoreboard.dart';
 export 'stats_block.dart';
 export 'why_play_block.dart';

@@ -14,8 +14,13 @@ import 'user_mapper.auto_mappr.dart';
   [
     MapType<UserModel, User>(),
     // StompUserModel carries no lock — the entity's field stays null, which is
-    // correct: a lock only ever arrives on the /user/@me payload.
-    MapType<StompUserModel, User>(),
+    // correct: a lock only ever arrives on the /user/@me payload. Presence is
+    // rebuilt from the flat `ls` the realtime shape sends instead of the nested
+    // object, so a lobby row updated over the socket keeps the last-seen the
+    // REST page was already showing.
+    MapType<StompUserModel, User>(
+      fields: [Field('presence', custom: UserMapper.stompPresence)],
+    ),
     MapType<AccountLockModel, AccountLock>(
       fields: [
         Field('lockedAt', custom: UserMapper.lockedAt),
@@ -61,6 +66,22 @@ class UserMapper extends $UserMapper {
     if (at == null) return null;
 
     return DateTime.fromMillisecondsSinceEpoch(at);
+  }
+
+  /// Presence from the flat realtime fields.
+  ///
+  /// The frame carries no `online` of its own — the row's `creatorOnline` says
+  /// that — so a stamp means "away since", and its absence means the server had
+  /// nothing to say rather than "online".
+  static UserPresence? stompPresence(StompUserModel model) {
+    final at = model.lastSeenAt;
+
+    if (at == null) return null;
+
+    return UserPresence(
+      isOnline: false,
+      lastSeenAt: DateTime.fromMillisecondsSinceEpoch(at),
+    );
   }
 
   static DateTime mutedAt(ChatMuteModel model) =>

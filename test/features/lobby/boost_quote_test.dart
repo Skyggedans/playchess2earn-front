@@ -10,6 +10,7 @@ LobbyRow _row({
 }) => (
   id: 'g$position',
   name: 'p$position',
+  title: null,
   rating: 1500,
   reputation: 80,
   mode: GameVariant.classic,
@@ -18,6 +19,7 @@ LobbyRow _row({
   rec: false,
   wait: 0,
   isOnline: true,
+  lastSeen: null,
   mine: mine,
   commission: commission,
   position: position,

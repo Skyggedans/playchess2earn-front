@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/features/home/presentation/blocks/perf_scoreboard.dart';
+import 'package:playchess2earn/src/features/home/presentation/performance_period_text.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/integration/performance.dart';
 
@@ -42,6 +43,10 @@ class StatsBlock extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: .start,
         children: [
+          // The mockup opens `.stats` with the scoreboard, above the head —
+          // it is the same person's standing as the block under it.
+          if (performance.value case final value?)
+            PerfScoreboard(performance: value),
           _Head(period: period.value, onPeriod: (p) => period.value = p),
           const SizedBox(height: 16),
           switch (performance) {
@@ -294,7 +299,7 @@ class _HeroCard extends StatelessWidget {
               Coin(size: 20, color: isUp ? Palette.green : Palette.red),
               const SizedBox(width: 6),
               Text(
-                '$sign${_formatMoney(net.abs())}',
+                '$sign${formatCoinAmount(net)}',
                 style: AppText.display.copyWith(
                   fontSize: 34,
                   height: 1.05,
@@ -505,7 +510,7 @@ class _Tiles extends StatelessWidget {
             // Nothing was won in this window, which is not the same as ◎0.
             ? Text(unknownStat, style: _valStyle)
             : CoinAmount(
-                amount: _formatMoney(p.biggestWin!),
+                amount: formatCoinAmount(p.biggestWin!),
                 size: 16,
                 style: _valStyle.copyWith(color: Palette.yellow),
               ),
@@ -558,42 +563,4 @@ class _Tile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Whole coins where the amount is whole, two decimals where it is not — the
-/// mockup shows `124.50` and `18.5`, never `124.5000000001`.
-String _formatMoney(double amount) =>
-    amount == amount.roundToDouble() && amount.abs() < 1000
-    ? amount.toStringAsFixed(amount.truncateToDouble() == amount ? 0 : 2)
-    : amount.toStringAsFixed(2);
-
-/// The words a period wears, and how its chart is labelled.
-///
-/// An extension rather than fields on the entity: these are presentation, and
-/// the server deliberately sends no labels so the buckets can be read in the
-/// viewer's own zone.
-extension on PerformancePeriod {
-  String label(BuildContext context) => switch (this) {
-    .day => context.t.home.stats.periodDay,
-    .week => context.t.home.stats.periodWeek,
-    .month => context.t.home.stats.periodMonth,
-  };
-
-  String unit(BuildContext context) => switch (this) {
-    .day => context.t.home.stats.unitDay,
-    .week => context.t.home.stats.unitWeek,
-    .month => context.t.home.stats.unitMonth,
-  };
-
-  String vsPrevious(BuildContext context, int pct) => switch (this) {
-    .day => context.t.home.stats.vsPreviousDay(pct: pct),
-    .week => context.t.home.stats.vsPreviousWeek(pct: pct),
-    .month => context.t.home.stats.vsPreviousMonth(pct: pct),
-  };
-
-  String bucketLabel(DateTime startAt, int index) => switch (this) {
-    .day => DateFormat.j().format(startAt),
-    .week => DateFormat.E().format(startAt),
-    .month => 'W${index + 1}',
-  };
 }
