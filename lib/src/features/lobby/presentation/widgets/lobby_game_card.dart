@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_flash.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
@@ -16,11 +17,13 @@ class LobbyGameCard extends StatelessWidget {
     required this._game,
     required this._now,
     required this._onJoin,
+    this._hasRisen = false,
   });
 
   final LobbyRow _game;
   final DateTime _now;
   final ValueChanged<String> _onJoin;
+  final bool _hasRisen;
 
   @override
   Widget build(BuildContext context) {
@@ -42,12 +45,21 @@ class LobbyGameCard extends StatelessWidget {
             children: [
               SizedBox(
                 width: 24,
-                child: Text(
-                  '${_game.position}',
-                  style: AppText.display.copyWith(
-                    fontSize: 16,
-                    color: _game.mine ? Palette.yellow : Palette.inkDim,
-                  ),
+                child: Row(
+                  mainAxisSize: .min,
+                  children: [
+                    if (_hasRisen) const BoostRiseMark(),
+                    Flexible(
+                      child: Text(
+                        '${_game.position}',
+                        overflow: .clip,
+                        style: AppText.display.copyWith(
+                          fontSize: 16,
+                          color: _game.mine ? Palette.yellow : Palette.inkDim,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               PlayerAvatar(

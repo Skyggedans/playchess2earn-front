@@ -13,10 +13,7 @@ class Time extends StatelessWidget {
 
     return Row(
       spacing: 6,
-      children: [
-        const Icon(Icons.watch_later),
-        Text('$hh:$mm'),
-      ],
+      children: [const Icon(Icons.watch_later), Text('$hh:$mm')],
     );
   }
 }

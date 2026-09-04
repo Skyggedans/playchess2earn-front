@@ -26,10 +26,16 @@ class CreateGameForm extends ConsumerWidget {
     super.key,
     required this._balance,
     required this._onAddFunds,
+    this._onHowItWorks,
   });
 
   final double _balance;
   final ValueChanged<double?> _onAddFunds;
+
+  /// Where the fair-play note's "How it works" leads. Null wherever the form is
+  /// embedded away from a page that has somewhere to send it — the challenge
+  /// dialog, for one — and the note is then plain text.
+  final VoidCallback? _onHowItWorks;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -104,7 +110,11 @@ class CreateGameForm extends ConsumerWidget {
                     ),
                     ModeAndSideSection(game: game, onGameUpdated: draft.update),
                     TimeControlSection(game: game, onGameUpdated: draft.update),
-                    FairPlaySection(game: game, onGameUpdated: draft.update),
+                    FairPlaySection(
+                      game: game,
+                      onGameUpdated: draft.update,
+                      onHowItWorks: _onHowItWorks,
+                    ),
                     OpponentRatingSection(
                       game: game,
                       onGameUpdated: draft.update,

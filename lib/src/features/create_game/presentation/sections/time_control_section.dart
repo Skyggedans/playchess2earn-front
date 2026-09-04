@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/widgets/field_label.dart';
@@ -108,6 +110,9 @@ class TimeControlSection extends StatelessWidget {
                                 _TimeField(
                                   value: _base,
                                   unit: context.t.home.cg.minUnit,
+                                  min: 1,
+                                  max: 180,
+                                  onChanged: _setBase,
                                   onMinus: () =>
                                       _setBase(_base > 1 ? _base - 1 : _base),
                                   onPlus: () =>
@@ -127,6 +132,9 @@ class TimeControlSection extends StatelessWidget {
                                 _TimeField(
                                   value: _inc,
                                   unit: context.t.home.cg.secUnit,
+                                  min: 0,
+                                  max: 60,
+                                  onChanged: _setInc,
                                   onMinus: () =>
                                       _setInc(_inc > 0 ? _inc - 1 : _inc),
                                   onPlus: () =>
@@ -165,21 +173,74 @@ class TimeControlSection extends StatelessWidget {
   }
 }
 
-class _TimeField extends StatelessWidget {
+/// `.tc-num` with its steppers — a number you can type as well as nudge.
+///
+/// The mockup has both, and for good reason: reaching 30 from 10 is twenty taps
+/// on a stepper. The typed value is clamped on submit rather than per keystroke,
+/// so typing "18" on the way to "180" does not snap the field out from under
+/// the caret.
+class _TimeField extends HookWidget {
   const _TimeField({
     required this._value,
     required this._unit,
+    required this._min,
+    required this._max,
+    required this._onChanged,
     required this._onMinus,
     required this._onPlus,
   });
 
   final int _value;
   final String _unit;
+  final int _min;
+  final int _max;
+  final ValueChanged<int> _onChanged;
   final VoidCallback _onMinus;
   final VoidCallback _onPlus;
 
   @override
   Widget build(BuildContext context) {
+    final controller = useTextEditingController(text: '$_value');
+    final focus = useFocusNode();
+
+    // The steppers and the presets both write the value; the field follows them
+    // unless the caret is in it, where rewriting would fight the typist.
+    useEffect(() {
+      if (!focus.hasFocus && controller.text != '$_value') {
+        controller.text = '$_value';
+      }
+
+      return null;
+    }, [_value]);
+
+    void commit() {
+      final typed = int.tryParse(controller.text);
+      final clamped = (typed ?? _value).clamp(_min, _max);
+
+      controller.text = '$clamped';
+
+      if (clamped != _value) {
+        _onChanged(clamped);
+      }
+    }
+
+    useEffect(() {
+      void onFocusChange() {
+        if (focus.hasFocus) {
+          controller.selection = TextSelection(
+            baseOffset: 0,
+            extentOffset: controller.text.length,
+          );
+        } else {
+          commit();
+        }
+      }
+
+      focus.addListener(onFocusChange);
+
+      return () => focus.removeListener(onFocusChange);
+    }, [focus]);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       decoration: BoxDecoration(
@@ -195,12 +256,30 @@ class _TimeField extends StatelessWidget {
           Column(
             mainAxisSize: .min,
             children: [
-              Text(
-                '$_value',
-                style: AppText.display.copyWith(
-                  fontSize: 20,
-                  height: 1.1,
-                  color: Palette.yellow,
+              SizedBox(
+                width: 38,
+                height: 26,
+                child: TextField(
+                  controller: controller,
+                  focusNode: focus,
+                  keyboardType: .number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  textAlign: .center,
+                  textInputAction: .done,
+                  onSubmitted: (_) => commit(),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                    border: .none,
+                    enabledBorder: .none,
+                    focusedBorder: .none,
+                  ),
+                  style: AppText.display.copyWith(
+                    fontSize: 20,
+                    height: 1.1,
+                    color: Palette.yellow,
+                  ),
                 ),
               ),
               Text(

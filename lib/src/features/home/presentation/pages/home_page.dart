@@ -122,6 +122,7 @@ class HomePage extends HookConsumerWidget {
               child: AdaptiveArea(
                 at: Breakpoints.laptop,
                 narrow: (_) => _HomeContent(
+                  onHowItWorks: () => scrollTo(performanceKey),
                   railKey: railKey,
                   lobbyKey: lobbyKey,
                   performanceKey: performanceKey,
@@ -135,6 +136,7 @@ class HomePage extends HookConsumerWidget {
                       .toggle,
                 ),
                 wide: (_) => _HomeContent(
+                  onHowItWorks: () => scrollTo(performanceKey),
                   railKey: railKey,
                   lobbyKey: lobbyKey,
                   performanceKey: performanceKey,
@@ -168,6 +170,7 @@ class HomePage extends HookConsumerWidget {
 /// a pitch, and the last is navigation.
 class _HomeContent extends StatelessWidget {
   const _HomeContent({
+    required this._onHowItWorks,
     required this._railKey,
     required this._lobbyKey,
     required this._performanceKey,
@@ -179,6 +182,7 @@ class _HomeContent extends StatelessWidget {
     required this._onToggleMarketing,
   });
 
+  final VoidCallback _onHowItWorks;
   final GlobalKey _railKey;
   final GlobalKey _lobbyKey;
   final GlobalKey _performanceKey;
@@ -201,6 +205,7 @@ class _HomeContent extends StatelessWidget {
           balance: _balance,
           stacked: _isStacked,
           onAddFunds: _onAddFunds,
+          onHowItWorks: _onHowItWorks,
         ),
         MarketingToggle(
           isExpanded: _isMarketingExpanded,

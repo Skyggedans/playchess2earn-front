@@ -85,10 +85,12 @@ class MainScaffold extends ConsumerWidget {
             // to invite a top-up nobody in this region can make.
             if (ref.watch(isRealMoneyAllowedProvider)) const BalancePill(),
             const Spacer10(),
-            // The icon row goes on a phone, as in the mockup: brand, balance
-            // and avatar are what has to fit at 390, and everything the icons
-            // reach is now a tap away on the bottom bar or in the drawer.
-            if (!hasTabBar) ...[const MainIcons(), const Spacer10()],
+            // The icon row stays at every width, as the mockup keeps it — it
+            // used to be dropped below 720, and notifications, messages and
+            // running games were then reachable NOWHERE: not on the bottom bar,
+            // not in the drawer. It only shrinks.
+            MainIcons(isCompact: width <= Breakpoints.smallPhone),
+            const Spacer10(),
           ],
           const UserAccountButton(),
           const Spacer10(),
@@ -205,6 +207,22 @@ class _MainDrawer extends ConsumerWidget {
               label: menu.watch,
               isActive: currentLocation == '/watch',
               onTap: () => go('/watch'),
+            ),
+            const SizedBox(height: 10),
+            const Divider(height: 1),
+            const SizedBox(height: 10),
+            // Named, because a glyph with a badge is not a name and the drawer
+            // is where somebody goes looking for one. Running games is not here:
+            // it is a dropdown, not a page, and there is nowhere to send them.
+            _DrawerLink(
+              label: menu.notifications,
+              isActive: currentLocation == '/notifications',
+              onTap: () => go('/notifications'),
+            ),
+            _DrawerLink(
+              label: menu.messages,
+              isActive: currentLocation.startsWith('/messages'),
+              onTap: () => go('/messages'),
             ),
           ],
         ),

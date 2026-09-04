@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/boost_quote.dart';
 
 String _tierName(BuildContext context, BoostTier tier) => switch (tier) {
@@ -32,6 +34,8 @@ class BoostPanel extends HookWidget {
     super.key,
     required this._quotes,
     required this._position,
+    required this._total,
+    required this._sortLabel,
     required this._balance,
     required this._onClose,
     required this._onConfirm,
@@ -40,6 +44,14 @@ class BoostPanel extends HookWidget {
 
   final List<BoostQuote> _quotes;
   final int _position;
+
+  /// How many games are waiting — the denominator the explainer needs to make
+  /// "#9" mean something.
+  final int _total;
+
+  /// The ordering actually in effect, named rather than assumed: the mockup's
+  /// copy says "sorted by newest first", which is not how this lobby ranks.
+  final String _sortLabel;
   final double _balance;
   final VoidCallback _onClose;
   final ValueChanged<double> _onConfirm;
@@ -61,6 +73,7 @@ class BoostPanel extends HookWidget {
           );
 
     final isInsufficient = quote != null && quote.cost > _balance;
+    final l10n = context.t.lobby.boost;
 
     return Container(
       margin: const EdgeInsets.only(top: 4, bottom: 14),
@@ -86,16 +99,33 @@ class BoostPanel extends HookWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  context.t.lobby.boost.heading,
-                  style: AppText.display.copyWith(fontSize: 18),
+                child: Column(
+                  crossAxisAlignment: .start,
+                  mainAxisSize: .min,
+                  children: [
+                    Text(
+                      l10n.heading,
+                      style: AppText.display.copyWith(fontSize: 18),
+                    ),
+                    const SizedBox(height: 4),
+                    // Why the panel exists, in the terms this lobby actually
+                    // works in — boost first, then the chosen key.
+                    Text(
+                      l10n.sub(
+                        sort: _sortLabel.toLowerCase(),
+                        pos: _position,
+                        total: _total,
+                      ),
+                      style: AppText.caption.copyWith(height: 1.45),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
           if (quote == null)
-            Text(context.t.lobby.boost.topAlready, style: AppText.caption)
+            Text(l10n.topAlready, style: AppText.caption)
           else
             for (final offer in offered) ...[
               _TierRow(
@@ -106,14 +136,28 @@ class BoostPanel extends HookWidget {
               ),
               const SizedBox(height: 9),
             ],
-          const SizedBox(height: 4),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              GhostButton(
+          if (quote != null) ...[
+            const _BoostNote(),
+            const SizedBox(height: 12),
+            if (isInsufficient)
+              _Insufficient(
+                shortfall: quote.cost - _balance,
+                targetPosition: quote.targetPosition,
+              )
+            else
+              _PayLine(cost: quote.cost, balance: _balance),
+            const SizedBox(height: 12),
+          ] else
+            const SizedBox(height: 4),
+          LayoutBuilder(
+            builder: (context, c) {
+              // `.boost-foot .btn { flex: 1 1 100% }` at ≤460 — two buttons
+              // side by side on a small phone leaves neither of them tappable.
+              final isStacked = c.isNarrowerThan(Breakpoints.tinyPhone);
+
+              final cancel = GhostButton(
                 onPressed: _onClose,
+                expand: isStacked,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
@@ -123,34 +167,162 @@ class BoostPanel extends HookWidget {
                       ? context.t.common.close
                       : context.t.common.cancel,
                 ),
-              ),
-              if (isInsufficient)
-                BlueButton(
-                  onPressed: () => _onAddFunds(quote.cost - _balance),
-                  child: Text(context.t.lobby.balanceCard.addFunds),
-                )
-              else if (quote != null)
-                GoldButton(
-                  onPressed: () => _onConfirm(quote.cost),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    mainAxisSize: .min,
-                    children: [
-                      Text(
-                        '${context.t.lobby.boost.to(pos: quote.targetPosition)} · ',
+              );
+
+              final action = isInsufficient
+                  ? BlueButton(
+                      onPressed: () => _onAddFunds(quote.cost - _balance),
+                      expand: isStacked,
+                      child: Text(context.t.lobby.balanceCard.addFunds),
+                    )
+                  : quote == null
+                  ? null
+                  : GoldButton(
+                      onPressed: () => _onConfirm(quote.cost),
+                      expand: isStacked,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
                       ),
-                      Coin(size: 13, color: Palette.onPrimary),
-                      Text(' ${quote.cost.toStringAsFixed(0)}'),
-                    ],
-                  ),
-                ),
-            ],
+                      child: Row(
+                        mainAxisSize: .min,
+                        children: [
+                          Text('${l10n.to(pos: quote.targetPosition)} · '),
+                          Coin(size: 13, color: Palette.onPrimary),
+                          Text(' ${quote.cost.toStringAsFixed(0)}'),
+                        ],
+                      ),
+                    );
+
+              if (isStacked) {
+                return Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    if (action != null) ...[action, const SizedBox(height: 10)],
+                    cancel,
+                  ],
+                );
+              }
+
+              return Wrap(
+                alignment: .end,
+                spacing: 10,
+                runSpacing: 10,
+                children: [cancel, if (action != null) action],
+              );
+            },
           ),
         ],
       ),
+    );
+  }
+}
+
+/// `.boost-note` — that the auction is an auction.
+///
+/// Kept because it is true of how the ranking works, unlike the mockup's
+/// "matches ~5× faster", which the platform does not measure and so cannot say.
+class _BoostNote extends StatelessWidget {
+  const _BoostNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: .start,
+      children: [
+        const Icon(Icons.shield_outlined, size: 14, color: Palette.inkFaint),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            context.t.lobby.boost.note,
+            style: AppText.captionFaint.copyWith(height: 1.45),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// `.bf-bal` — what leaves the balance and what is left of it.
+///
+/// The panel priced the boost and then said nothing about the account it comes
+/// out of, which is the one number somebody about to spend wants.
+class _PayLine extends StatelessWidget {
+  const _PayLine({required this._cost, required this._balance});
+
+  final double _cost;
+  final double _balance;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.lobby.boost;
+
+    return Wrap(
+      crossAxisAlignment: .center,
+      spacing: 6,
+      children: [
+        Text(l10n.payLine, style: AppText.caption),
+        _Amount(amount: _cost),
+        Text('·', style: AppText.captionFaint),
+        Text(l10n.balanceAfter, style: AppText.caption),
+        _Amount(amount: (_balance - _cost).clamp(0, double.infinity)),
+      ],
+    );
+  }
+}
+
+/// `.boost-err` — the shortfall, said in words rather than implied by a button.
+class _Insufficient extends StatelessWidget {
+  const _Insufficient({
+    required this._shortfall,
+    required this._targetPosition,
+  });
+
+  final double _shortfall;
+  final int _targetPosition;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.lobby.boost;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Palette.redFill12,
+        borderRadius: AppRadii.brSm,
+      ),
+      child: Wrap(
+        crossAxisAlignment: .center,
+        spacing: 6,
+        children: [
+          const Icon(Icons.bolt, size: 14, color: Palette.red),
+          Text(
+            l10n.insufficient,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+          _Amount(amount: _shortfall, color: Palette.red),
+          Text(
+            l10n.insufficientSuffix(pos: _targetPosition),
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Amount extends StatelessWidget {
+  const _Amount({required this._amount, this._color});
+
+  final double _amount;
+  final Color? _color;
+
+  @override
+  Widget build(BuildContext context) {
+    return CoinAmount(
+      amount: formatCoinAmount(_amount),
+      size: 12,
+      style: AppText.captionStrong.copyWith(color: _color),
     );
   }
 }

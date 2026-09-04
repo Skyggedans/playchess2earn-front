@@ -62,7 +62,9 @@ void main() {
     // then show what will actually happen, not the stale choice.
     await pump(tester, game(bet: '10'));
 
-    expect(find.text('Cam · mic'), findsOneWidget);
+    // The capture glyphs, which is how the option says what it does now.
+    expect(find.byIcon(Icons.videocam_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
   });
 
   testWidgets('tapping the locked option changes nothing', (tester) async {

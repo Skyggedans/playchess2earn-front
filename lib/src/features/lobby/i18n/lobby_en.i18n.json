@@ -68,6 +68,12 @@
   },
   "boost": {
     "heading": "Move your game higher — find an opponent faster",
+    "sub": "The lobby puts boosted games first, then orders the rest by {sort}. Yours sits at #{pos} of {total}. Pay once to move it up — games near the top get joined sooner.",
+    "note": "It's competitive: another player can boost past you. We'll tell you if you slip, so you can decide whether to top up.",
+    "payLine": "You pay",
+    "balanceAfter": "balance after",
+    "insufficient": "Not enough funds — add",
+    "insufficientSuffix": "to boost to #{pos}",
     "recommended": "Recommended",
     "oneOff": "one-off",
     "fromPosition": "from #{pos}",

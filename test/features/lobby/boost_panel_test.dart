@@ -38,6 +38,8 @@ Future<void> _pump(
             child: BoostPanel(
               quotes: quotes,
               position: 9,
+              total: 45,
+              sortLabel: 'Last update',
               balance: balance,
               onClose: onClose ?? () {},
               onConfirm: onConfirm ?? (_) {},
@@ -137,5 +139,61 @@ void main() {
     expect(find.text(boost.topAlready), findsOneWidget);
     expect(find.byType(GoldButton), findsNothing);
     expect(find.text(t.common.close), findsOneWidget);
+  });
+
+  /// The default offer set: a surface and a front tier, priced apart.
+  List<BoostQuote> _quotes() => [
+    _quote(.surface, cost: 11),
+    _quote(.front, cost: 29),
+  ];
+
+  testWidgets('the explainer names the ordering actually in effect', (
+    tester,
+  ) async {
+    // The mockup's copy says "sorted by newest first". This lobby ranks boosted
+    // games first and orders the rest by whatever the pill says, so borrowing
+    // the sentence would have been describing a different product.
+    await _pump(tester, quotes: _quotes(), balance: 100);
+
+    expect(
+      find.text(boost.sub(sort: 'last update', pos: 9, total: 45)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('it says the auction is an auction', (tester) async {
+    await _pump(tester, quotes: _quotes(), balance: 100);
+
+    expect(find.text(boost.note), findsOneWidget);
+  });
+
+  testWidgets('it says what leaves the balance and what is left', (
+    tester,
+  ) async {
+    await _pump(tester, quotes: _quotes(), balance: 100);
+
+    expect(find.text(boost.payLine), findsOneWidget);
+    expect(find.text(boost.balanceAfter), findsOneWidget);
+  });
+
+  testWidgets('a shortfall is said in words, not implied by a button', (
+    tester,
+  ) async {
+    await _pump(tester, quotes: _quotes(), balance: 1);
+
+    expect(find.text(boost.insufficient), findsOneWidget);
+    expect(find.text(t.lobby.balanceCard.addFunds), findsOneWidget);
+    // And the confirm is gone: there is nothing to confirm.
+    expect(find.byType(GoldButton), findsNothing);
+  });
+
+  testWidgets('with nothing to buy there is no pay line to show', (
+    tester,
+  ) async {
+    await _pump(tester, quotes: const [], balance: 100);
+
+    expect(find.text(boost.topAlready), findsOneWidget);
+    expect(find.text(boost.payLine), findsNothing);
+    expect(find.text(boost.note), findsNothing);
   });
 }

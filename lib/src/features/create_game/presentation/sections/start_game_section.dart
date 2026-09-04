@@ -49,7 +49,15 @@ class StartGameSection extends HookConsumerWidget {
             .create(_game);
 
         if (context.mounted) {
-          final confirmation = context.t.home.cg.created;
+          final position = created.position;
+
+          // Where it landed, when the server said — the row's rank is what
+          // decides how long it waits, and "waiting for an opponent" alone left
+          // the one number that predicts that unsaid. Falls back to the plain
+          // sentence rather than guessing a place.
+          final confirmation = position == null
+              ? context.t.home.cg.created
+              : context.t.home.cg.createdAt(pos: position);
 
           context.go('/${created.id}');
 

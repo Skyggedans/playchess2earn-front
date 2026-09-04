@@ -4,6 +4,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_flash.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -68,6 +69,7 @@ class LobbyTable extends StatelessWidget {
     super.key,
     required this._rows,
     required this._now,
+    required this._flashedId,
     required this._onJoin,
     required this._onClearFilter,
     this._density = LobbyDensity.full,
@@ -79,6 +81,9 @@ class LobbyTable extends StatelessWidget {
   /// The clock the elapsed columns read, so every row on the board agrees on
   /// what "now" is and all of them advance together.
   final DateTime _now;
+
+  /// The row that just rose, still flashing. Null the rest of the time.
+  final String? _flashedId;
   final ValueChanged<String> _onJoin;
   final VoidCallback? _onClearFilter;
   final LobbyDensity _density;
@@ -95,11 +100,15 @@ class LobbyTable extends StatelessWidget {
         else
           ..._rows.expand(
             (game) => [
-              _TableRow(
-                game: game,
-                now: _now,
-                onJoin: _onJoin,
-                density: _density,
+              BoostFlash(
+                isActive: game.id == _flashedId,
+                child: _TableRow(
+                  game: game,
+                  now: _now,
+                  hasRisen: game.id == _flashedId,
+                  onJoin: _onJoin,
+                  density: _density,
+                ),
               ),
               if (game.mine && _boostPanel != null)
                 Padding(
@@ -180,12 +189,14 @@ class _TableRow extends StatelessWidget {
   const _TableRow({
     required this._game,
     required this._now,
+    required this._hasRisen,
     required this._onJoin,
     required this._density,
   });
 
   final LobbyRow _game;
   final DateTime _now;
+  final bool _hasRisen;
   final ValueChanged<String> _onJoin;
   final LobbyDensity _density;
 
@@ -211,12 +222,24 @@ class _TableRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 28,
-            child: Text(
-              '${_game.position}',
-              style: AppText.display.copyWith(
-                fontSize: 17,
-                color: _game.mine ? Palette.yellow : Palette.inkDim,
-              ),
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                if (_hasRisen) ...[
+                  const BoostRiseMark(),
+                  const SizedBox(width: 2),
+                ],
+                Flexible(
+                  child: Text(
+                    '${_game.position}',
+                    overflow: .clip,
+                    style: AppText.display.copyWith(
+                      fontSize: 17,
+                      color: _game.mine ? Palette.yellow : Palette.inkDim,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           Expanded(

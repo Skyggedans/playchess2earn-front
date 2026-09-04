@@ -27,6 +27,7 @@ Future<void> _pump(
             child: LobbyTable(
               rows: const [],
               now: DateTime(2026, 8, 23, 12),
+              flashedId: null,
               onJoin: (_) {},
               onClearFilter: onClear,
             ),

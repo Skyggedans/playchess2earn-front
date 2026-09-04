@@ -120,10 +120,16 @@ class GhostButton extends StatelessWidget {
 
 /// Secondary (blue) gradient action.
 class BlueButton extends StatelessWidget {
-  const BlueButton({super.key, required this._onPressed, required this._child});
+  const BlueButton({
+    super.key,
+    required this._onPressed,
+    required this._child,
+    this._expand = false,
+  });
 
   final VoidCallback? _onPressed;
   final Widget _child;
+  final bool _expand;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +137,7 @@ class BlueButton extends StatelessWidget {
 
     return _PressableButton(
       onPressed: _onPressed,
+      expand: _expand,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
       decoration: BoxDecoration(
         gradient: ui.secondaryGradient,

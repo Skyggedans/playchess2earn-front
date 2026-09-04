@@ -15,12 +15,13 @@ import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/dialogs/lobby_filter_dialog.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/boost_quote.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_flash.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
-import 'package:playchess2earn/src/features/lobby/presentation/dialogs/lobby_filter_dialog.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_game_card.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -117,6 +118,21 @@ class LobbyBoard extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final boostOpen = useState(false);
     final filter = ref.watch(lobbyFilterSelectionProvider);
+
+    // Which row just moved, and so is still glowing. Cleared by a real Timer so
+    // that leaving the page mid-flash cancels it rather than writing to a
+    // disposed notifier.
+    final flashedId = useState<String?>(null);
+
+    useEffect(() {
+      if (flashedId.value == null) return null;
+
+      final timer = Timer(const Duration(milliseconds: 1200), () {
+        flashedId.value = null;
+      });
+
+      return timer.cancel;
+    }, [flashedId.value]);
     final lobbyAsync = ref.watch(lobbyProvider);
     final myNick = ref.watch(currentUserProvider).value?.nickname;
     // A ticking clock, not a build-time snapshot: read once per build, the
@@ -147,6 +163,8 @@ class LobbyBoard extends HookConsumerWidget {
         final boosted = await ref
             .read(lobbyControllerProvider.notifier)
             .boost(id, amount);
+
+        flashedId.value = id;
 
         if (context.mounted) {
           ScaffoldMessenger.of(context)
@@ -243,6 +261,11 @@ class LobbyBoard extends HookConsumerWidget {
                       ? BoostPanel(
                           quotes: boostQuotes(rows: allRows, mine: mine.first),
                           position: mine.first.position,
+                          total: total,
+                          sortLabel: _sortLabel(
+                            context,
+                            ref.watch(lobbySortingSelectionProvider),
+                          ),
                           balance: _balance,
                           onClose: () => boostOpen.value = false,
                           onConfirm: (amount) =>
@@ -260,6 +283,7 @@ class LobbyBoard extends HookConsumerWidget {
                       ? _LobbyCardList(
                           rows: rows,
                           now: now,
+                          flashedId: flashedId.value,
                           onJoin: join,
                           onClearFilter: filter.isEmpty ? null : clearFilter,
                           boostPanel: boost,
@@ -267,6 +291,7 @@ class LobbyBoard extends HookConsumerWidget {
                       : LobbyTable(
                           rows: rows,
                           now: now,
+                          flashedId: flashedId.value,
                           onJoin: join,
                           onClearFilter: filter.isEmpty ? null : clearFilter,
                           density: density,
@@ -866,6 +891,7 @@ class _LobbyCardList extends StatelessWidget {
   const _LobbyCardList({
     required this._rows,
     required this._now,
+    required this._flashedId,
     required this._onJoin,
     required this._onClearFilter,
     this._boostPanel,
@@ -873,6 +899,7 @@ class _LobbyCardList extends StatelessWidget {
 
   final List<LobbyRow> _rows;
   final DateTime _now;
+  final String? _flashedId;
   final ValueChanged<String> _onJoin;
   final VoidCallback? _onClearFilter;
   final Widget? _boostPanel;
@@ -891,7 +918,15 @@ class _LobbyCardList extends StatelessWidget {
             .expand(
               (e) => [
                 if (e.$1 > 0) const SizedBox(height: 8),
-                LobbyGameCard(game: e.$2, now: _now, onJoin: _onJoin),
+                BoostFlash(
+                  isActive: e.$2.id == _flashedId,
+                  child: LobbyGameCard(
+                    game: e.$2,
+                    now: _now,
+                    hasRisen: e.$2.id == _flashedId,
+                    onJoin: _onJoin,
+                  ),
+                ),
                 if (e.$2.mine && _boostPanel != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),

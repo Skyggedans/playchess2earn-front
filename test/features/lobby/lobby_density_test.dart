@@ -48,6 +48,7 @@ Future<void> _pumpAt(WidgetTester tester, double area) async {
                 child: LobbyTable(
                   rows: const [_row],
                   now: _now,
+                  flashedId: null,
                   onJoin: (_) {},
                   onClearFilter: null,
                   density: LobbyDensity.of(area: area, window: 1440),

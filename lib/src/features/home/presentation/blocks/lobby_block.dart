@@ -19,6 +19,7 @@ class LobbyBlock extends StatelessWidget {
     required this._balance,
     required this._stacked,
     required this._onAddFunds,
+    required this._onHowItWorks,
   });
 
   final GlobalKey _railKey;
@@ -26,12 +27,17 @@ class LobbyBlock extends StatelessWidget {
   final double _balance;
   final bool _stacked;
   final ValueChanged<double?> _onAddFunds;
+  final VoidCallback _onHowItWorks;
 
   @override
   Widget build(BuildContext context) {
     final form = KeyedSubtree(
       key: _railKey,
-      child: CreateGameForm(balance: _balance, onAddFunds: _onAddFunds),
+      child: CreateGameForm(
+        balance: _balance,
+        onAddFunds: _onAddFunds,
+        onHowItWorks: _onHowItWorks,
+      ),
     );
 
     final lobby = KeyedSubtree(
