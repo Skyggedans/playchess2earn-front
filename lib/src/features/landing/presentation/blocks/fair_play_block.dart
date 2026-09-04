@@ -587,9 +587,14 @@ class _Requirement extends StatelessWidget {
   }
 }
 
-/// One of the two "both sides open up" camera tiles. A still: the mockup pulses
-/// the LIVE dot and animates the waveform, but a promo page that never settles
-/// would keep every widget test spinning, so the same shape is drawn at rest.
+/// One of the two "both sides open up" camera tiles. A still, where the mockup
+/// pulses the LIVE dot and animates the waveform.
+///
+/// That is a choice, not a constraint. This note used to claim an animation was
+/// impossible here because it would keep the widget tests spinning; only
+/// `pumpAndSettle` cannot survive a repeating animation, and the landing tests
+/// no longer use it — see `test/support/pump_at.dart`. Animating these two is
+/// simply work nobody has done yet.
 class _LiveCamTile extends StatelessWidget {
   const _LiveCamTile({
     required this._name,

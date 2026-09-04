@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 
 /// The widest a section's content column grows before it stays centered.
 const double landingContentMaxWidth = 1180;
@@ -187,14 +188,7 @@ class LandingCtaButtons extends StatelessWidget {
           child: Row(
             mainAxisSize: .min,
             children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Palette.green,
-                  shape: BoxShape.circle,
-                ),
-              ),
+              const PulsingDot(color: Palette.green, size: 8),
               const SizedBox(width: 8),
               Text(_watchLabel),
             ],

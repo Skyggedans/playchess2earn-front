@@ -5,11 +5,13 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/anti_cheat_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/faq_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/fair_play_block.dart';
+import 'package:playchess2earn/src/features/landing/presentation/blocks/final_cta_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/footer_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/public_nav_block.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
@@ -141,6 +143,34 @@ void main() {
 
     expect(find.text('LIVE'), findsNothing);
     expect(find.text('OFF'), findsNWidgets(2));
+  });
+
+  testWidgets('the live marker on the watch CTA is alive', (tester) async {
+    await _pump(tester, FinalCtaBlock(onStart: () {}, onWatch: () {}));
+
+    final dot = find.byType(PulsingDot);
+
+    expect(dot, findsOneWidget);
+
+    final before = tester
+        .widget<FadeTransition>(
+          find.descendant(of: dot, matching: find.byType(FadeTransition)),
+        )
+        .opacity
+        .value;
+
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final after = tester
+        .widget<FadeTransition>(
+          find.descendant(of: dot, matching: find.byType(FadeTransition)),
+        )
+        .opacity
+        .value;
+
+    // The opacity check is the part that catches someone quietly putting a
+    // plain Container back.
+    expect(after, isNot(before));
   });
 
   testWidgets('the footer says what the platform settles in', (tester) async {
