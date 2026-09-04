@@ -153,6 +153,7 @@
     "watchTitle": "Watch live",
     "watchSubtitle": "Follow a live money game board-first as the position swings.",
     "watchOpen": "Open the Watch hub",
+    "watchViewers": "{count} watching",
     "watchNoLive": "No live boards right now — check back soon.",
     "puzzleTitle": "Solve a puzzle",
     "puzzleSubtitle": "White to move — mate in one.",

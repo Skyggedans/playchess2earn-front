@@ -4,13 +4,14 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
-import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
+import 'package:playchess2earn/src/features/chat/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/demos_block.dart';
 import 'package:playchess2earn/src/features/puzzles/integration/providers.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/watch/integration/blocks.dart';
 
 import '../../support/pump_at.dart';
 
@@ -73,6 +74,13 @@ Future<void> _search(WidgetTester tester) async {
   await tester.tap(find.text('Find a game at this stake'));
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
+}
+
+/// Walks the stand to a tab by its label. The tab strip carries the same words
+/// as the frame title, so the first match is the tab.
+Future<void> _openTab(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label).first);
+  await tester.pump();
 }
 
 void main() {
@@ -154,6 +162,56 @@ void main() {
       await tester.pump();
 
       expect(find.text('Find a game at this stake'), findsOneWidget);
+    });
+  });
+
+  group('watch live', () {
+    testWidgets('the demo carries the real spectators room', (tester) async {
+      await _pump(tester, boards: [_board('aaaaaaaa', stake: 10)]);
+
+      await _openTab(tester, 'Watch live');
+
+      // The same public room the game page opens, not a scripted feed.
+      expect(find.byType(FeaturedChat), findsOneWidget);
+      expect(find.text('Live chat'), findsOneWidget);
+    });
+
+    testWidgets('the headcount is the landing own line, not a dense card', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        boards: [_board('aaaaaaaa', stake: 10, viewers: 1843)],
+      );
+
+      await _openTab(tester, 'Watch live');
+
+      expect(find.text('1.8k watching'), findsOneWidget);
+
+      // Reading the count off the card would have meant switching it to the
+      // dense density, which spends this slot on the count instead. The badge
+      // still being here is what says we did not.
+      expect(find.text('Live →'), findsWidgets);
+    });
+
+    testWidgets('no headcount, no claim', (tester) async {
+      await _pump(tester, boards: [_board('aaaaaaaa', stake: 10)]);
+
+      await _openTab(tester, 'Watch live');
+
+      // A null count means the frame did not carry one — not that nobody is
+      // watching, so there is nothing honest to print.
+      expect(find.textContaining('watching'), findsNothing);
+    });
+
+    testWidgets('a guest reads the room but is not offered an input', (
+      tester,
+    ) async {
+      await _pump(tester, boards: [_board('aaaaaaaa', stake: 10)]);
+
+      await _openTab(tester, 'Watch live');
+
+      expect(find.byType(ChatInput), findsNothing);
     });
   });
 }
