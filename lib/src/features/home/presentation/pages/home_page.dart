@@ -114,6 +114,7 @@ class HomePage extends HookConsumerWidget {
             // Centered content column (`.hp`) — the shared content cap + inset.
             PageContent(
               top: 0,
+              bottom: AppLayout.homeBottomPaddingFor(windowWidth),
               maxWidth: AppLayout.homeMaxWidthFor(windowWidth),
               sidePadding: AppLayout.homeSidePaddingFor(windowWidth),
               // The mockup stacks the hero + form/lobby into one column

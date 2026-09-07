@@ -247,7 +247,7 @@ class _TierRadio extends StatelessWidget {
       width: 18,
       height: 18,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
+        shape: .circle,
         border: Border.all(
           color: _isSelected ? Palette.yellow : Palette.lineStrong,
           width: 2,
@@ -261,7 +261,7 @@ class _TierRadio extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: Palette.yellow,
-                    shape: BoxShape.circle,
+                    shape: .circle,
                   ),
                 ),
               ),

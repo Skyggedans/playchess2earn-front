@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/domain/enums/live_card_density.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
@@ -79,6 +80,7 @@ class LiveGameCard extends ConsumerWidget {
             SizedBox(height: gap),
             _PlayerRow(
               name: state.blackPlayerNickname ?? '—',
+              title: lobby?.blackPlayer?.title,
               rating: lobby?.blackPlayer?.rating,
               reputation: lobby?.blackPlayer?.reputation,
               time: state.blackPlayerTime,
@@ -94,6 +96,7 @@ class LiveGameCard extends ConsumerWidget {
             const SizedBox(height: 4),
             _PlayerRow(
               name: state.whitePlayerNickname ?? '—',
+              title: lobby?.whitePlayer?.title,
               rating: lobby?.whitePlayer?.rating,
               reputation: lobby?.whitePlayer?.reputation,
               time: state.whitePlayerTime,
@@ -240,6 +243,7 @@ class _CardFoot extends StatelessWidget {
 class _PlayerRow extends StatelessWidget {
   const _PlayerRow({
     required this._name,
+    required this._title,
     required this._rating,
     required this._reputation,
     required this._time,
@@ -249,6 +253,10 @@ class _PlayerRow extends StatelessWidget {
   });
 
   final String _name;
+
+  /// GM/IM/FM/CM, or null below that — the same badge the lobby row carries.
+  /// The lobby's data already held it; the card simply never asked.
+  final String? _title;
   final int? _rating;
 
   /// The same trust score both lobby layouts show. Money is at stake on these
@@ -282,6 +290,13 @@ class _PlayerRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
+          // Not on the dense grid card: at 300px the reputation pill already
+          // pushes the clock off this row, and a title is the more common of
+          // the two on a tournament board.
+          if (_title case final title? when !_isDense) ...[
+            TitleBadge(title),
+            const SizedBox(width: 6),
+          ],
           Flexible(
             child: GestureDetector(
               onTap: _name == '—'

@@ -56,6 +56,19 @@ abstract final class AppLayout {
   static double homeMaxWidthFor(double width) =>
       width <= Breakpoints.tablet ? 680 : contentMaxWidth;
 
+  /// Bottom breathing room under the home column: 100 / 84 / 72.
+  ///
+  /// Home only, and separate from [contentBottomPadding] because that one is
+  /// shared with the tournament and sponsor pages. `.hp` steps its padding
+  /// three times (`design/homepage.css:6,643,696`) and this is the half of it
+  /// the flat 40 was flattening — the gap between the last card and the mission
+  /// band.
+  static double homeBottomPaddingFor(double width) => switch (width) {
+    <= Breakpoints.phone => 72,
+    <= Breakpoints.laptop => 84,
+    _ => 100,
+  };
+
   /// Horizontal inset of the home column: 26 / 20 / 14.
   ///
   /// Home only. The shared ladder has two steps because `.app-wrap` names two;

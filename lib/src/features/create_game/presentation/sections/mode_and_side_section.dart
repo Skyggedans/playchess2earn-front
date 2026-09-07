@@ -77,8 +77,13 @@ class _SidePicker extends StatelessWidget {
   final GameSideSelection _side;
   final void Function(GameSideSelection) _onChanged;
 
+  bool _isTiny(BuildContext context) =>
+      MediaQuery.sizeOf(context).width <= Breakpoints.tinyPhone;
+
   @override
   Widget build(BuildContext context) {
+    final isTiny = _isTiny(context);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
       decoration: BoxDecoration(
@@ -86,8 +91,13 @@ class _SidePicker extends StatelessWidget {
         borderRadius: AppRadii.brMd,
         border: Border.all(color: Palette.line),
       ),
+      // `.cg-side { justify-content: space-between }` at ≤460
+      // (`design/homepage.css:724`). Below that rung the picker drops under the
+      // type selector and takes the whole width, and a `min` row left the three
+      // discs packed against the left edge of an otherwise empty box.
       child: Row(
-        mainAxisSize: .min,
+        mainAxisSize: isTiny ? .max : .min,
+        mainAxisAlignment: isTiny ? .spaceBetween : .start,
         spacing: 5,
         children: [
           for (final s in const [
