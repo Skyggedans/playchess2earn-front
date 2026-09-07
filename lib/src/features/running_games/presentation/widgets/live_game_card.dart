@@ -15,14 +15,6 @@ import 'package:playchess2earn/src/features/running_games/domain/enums/live_card
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
-const _modeDot = {
-  GameVariant.classic: Palette.yellow,
-  GameVariant.crazyHouse: Palette.blue,
-  GameVariant.chess960: Palette.blue,
-  GameVariant.kingOfTheHill: Palette.green,
-  GameVariant.atomic: Palette.red,
-};
-
 /// A clock under this threshold is highlighted as running out.
 const _dangerTime = Duration(minutes: 1);
 
@@ -152,7 +144,7 @@ class _CardHead extends StatelessWidget {
           icon: Icons.grid_view_rounded,
           boxSize: _isDense ? 22 : 26,
           iconSize: _isDense ? 14 : 16,
-          foreground: _modeDot[_variant] ?? _accent,
+          foreground: _variant?.color ?? _accent,
           radius: const BorderRadius.all(Radius.circular(8)),
         ),
         const SizedBox(width: 7),

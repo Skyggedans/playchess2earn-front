@@ -6,15 +6,6 @@ import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
-const _modeDot = {
-  GameVariant.classic: Palette.yellow,
-  GameVariant.crazyHouse: Palette.blue,
-  GameVariant.chess960: Palette.blue,
-  GameVariant.kingOfTheHill: Palette.green,
-  GameVariant.threeCheck: Palette.green,
-  GameVariant.atomic: Palette.red,
-};
-
 Color _waitColor(int s) => s >= 1800
     ? Palette.redSoft
     : s >= 300
@@ -93,7 +84,7 @@ class ModeCell extends StatelessWidget {
         Icon(
           Icons.grid_view_rounded,
           size: 17,
-          color: _modeDot[_mode] ?? Palette.yellow,
+          color: _mode.color,
         ),
         const SizedBox(width: 7),
         Flexible(

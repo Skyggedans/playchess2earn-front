@@ -39,6 +39,27 @@ extension GameVariantL10n on GameVariant {
       .classic => l10n.home.modeDesc.classic,
     };
   }
+
+  /// Accent colour for the variant's glyph — the mockup's `MODE_DOT`
+  /// (`design/home-lobby.jsx:10`), read through this app's palette.
+  ///
+  /// The mockup spends seven hues on nine variants. `palette.dart` deliberately
+  /// carries five, and the reason it can: the glyph beside this colour is the
+  /// variant's own (`GameVariantIcon`), so the tint is emphasis rather than the
+  /// thing telling one mode from another. It used to be — through two
+  /// hand-written maps, one covering six variants and one five, which is how
+  /// Antichess and Racing Kings ended up painted as Classic.
+  Color get color => switch (this) {
+    .classic => Palette.yellow,
+    .crazyHouse => Palette.blue,
+    .chess960 => Palette.blue,
+    .kingOfTheHill => Palette.green,
+    .threeCheck => Palette.green,
+    .atomic => Palette.red,
+    .antiChess => Palette.blue,
+    .horde => Palette.yellow,
+    .racingKings => Palette.red,
+  };
 }
 
 extension GameSpeedClassUi on GameSpeedClass {
