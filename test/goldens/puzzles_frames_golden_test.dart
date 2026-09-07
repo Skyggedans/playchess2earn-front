@@ -124,6 +124,8 @@ Future<void> _shoot(WidgetTester tester, double width, double height) async {
     tester,
     width,
     const PuzzlesPage(),
+    // The goldens were captured without the app's global scale.
+    isScaled: false,
     height: height,
     settle: const Duration(milliseconds: 200),
     scope: (shell) => ProviderScope(

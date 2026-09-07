@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
+import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/home/presentation/pages/home_page.dart';
@@ -40,6 +41,10 @@ int _topRowCount(WidgetTester tester, Type block) {
   return tops.where((dy) => (dy - first).abs() < 0.5).length;
 }
 
+/// The real window at which a logical [rung] is reached: the app lays out
+/// inside `GlobalUiScale`, so a rule written against 980 fires at 1176.
+double windowFor(double rung) => rung * GlobalUiScale.factor;
+
 Future<void> _pumpHome(WidgetTester tester, double width) => pumpAtWidth(
   tester,
   width,
@@ -67,25 +72,24 @@ void main() {
       expect(_topRowCount(tester, WhyPlayBlock), 2);
     });
 
-    testWidgets('is two columns from 681, where the CSS says so', (
+    testWidgets('is two columns one pixel past the single-column rung', (
       tester,
     ) async {
-      // The `Breakpoints.phone` snap is 720, so this band drew one card per row
-      // for forty pixels the mockup gives two. A column count is a harder edge
-      // than a font size, and gets the exact number.
-      await _pumpHome(tester, 700);
+      // The rung is 680 logical, which the global scale puts at a real 816.
+      await _pumpHome(tester, windowFor(680) + 1);
 
       expect(_topRowCount(tester, WhyPlayBlock), 2);
     });
 
-    testWidgets('is one column at 680 itself', (tester) async {
-      await _pumpHome(tester, 680);
+    testWidgets('is one column at the rung itself', (tester) async {
+      await _pumpHome(tester, windowFor(680));
 
       expect(_topRowCount(tester, WhyPlayBlock), 1);
     });
 
-    testWidgets('is four columns once past 980', (tester) async {
-      await _pumpHome(tester, 1000);
+    testWidgets('is four columns once past the laptop rung', (tester) async {
+      // 980 logical — a real window of 1176.
+      await _pumpHome(tester, windowFor(980) + 1);
 
       expect(_topRowCount(tester, WhyPlayBlock), 4);
     });
@@ -100,13 +104,13 @@ void main() {
   group('.foot-cols', () {
     // `design/homepage.css:719` — two columns at ≤460, four above.
     testWidgets('pairs up on a small phone', (tester) async {
-      await _pumpHome(tester, 460);
+      await _pumpHome(tester, windowFor(460));
 
       expect(_topRowCount(tester, FooterBlock), 2);
     });
 
     testWidgets('is four columns one pixel above the rung', (tester) async {
-      await _pumpHome(tester, 461);
+      await _pumpHome(tester, windowFor(460) + 1);
 
       expect(_topRowCount(tester, FooterBlock), 4);
     });
@@ -114,7 +118,7 @@ void main() {
 
   group('the hero and the create-game rail', () {
     // `design/homepage.css:644-648` — the grid stacks and the hero centres only
-    // at ≤980. Measured against the column, that band ran on to 1032.
+    // at ≤980 logical, which the global scale puts at a real 1176.
     testWidgets('stack on the tablet bench', (tester) async {
       await _pumpHome(tester, 834);
 
@@ -124,8 +128,8 @@ void main() {
       expect(rail.dx, hero.dx);
     });
 
-    testWidgets('sit side by side just past 980', (tester) async {
-      await _pumpHome(tester, 1000);
+    testWidgets('sit side by side just past the laptop rung', (tester) async {
+      await _pumpHome(tester, windowFor(980) + 1);
 
       final rail = tester.getTopLeft(find.byType(CreateGameForm));
       final lobby = tester.getTopLeft(find.byType(LobbyBoard));

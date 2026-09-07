@@ -33,6 +33,7 @@ Future<void> _pump(
     tester,
     1400,
     SingleChildScrollView(child: child),
+    isScaled: false,
     height: 900,
     scope: (shell) => ProviderScope(
       overrides: [if (router != null) routerProvider.overrideWithValue(router)],

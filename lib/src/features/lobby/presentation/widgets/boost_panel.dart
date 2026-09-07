@@ -199,8 +199,17 @@ class BoostPanel extends HookWidget {
                       ),
                       child: Row(
                         mainAxisSize: .min,
+                        mainAxisAlignment: .center,
                         children: [
-                          Text('${l10n.to(pos: quote.targetPosition)} · '),
+                          // The price is the part that must survive; the label
+                          // yields, because on a phone the button is as wide as
+                          // the panel and no wider.
+                          Flexible(
+                            child: Text(
+                              '${l10n.to(pos: quote.targetPosition)} · ',
+                              overflow: .ellipsis,
+                            ),
+                          ),
                           Coin(size: 13, color: Palette.onPrimary),
                           Text(' ${quote.cost.toStringAsFixed(0)}'),
                         ],
@@ -395,10 +404,24 @@ class _TierRow extends StatelessWidget {
     final quote = _quote;
     final isStarred = quote.tier == .spotlight;
 
+    // `.boost-opt` tightens twice on the way down (`design/homepage.css:687`
+    // and `:736-741`): the radio goes, the rank column steps 64 → 52 → 46, and
+    // the padding closes up. Viewport queries, so they read the window.
+    final window = MediaQuery.sizeOf(context).width;
+    final isTight = window <= Breakpoints.tablet;
+    final rankWidth = window <= Breakpoints.tinyPhone
+        ? 46.0
+        : isTight
+        ? 52.0
+        : 64.0;
+
     return GestureDetector(
       onTap: _onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+        padding: EdgeInsets.symmetric(
+          horizontal: isTight ? 12 : 15,
+          vertical: isTight ? 11 : 13,
+        ),
         decoration: BoxDecoration(
           color: _isSelected ? Palette.yellowFill08 : Palette.navy2,
           borderRadius: AppRadii.brMd,
@@ -411,11 +434,16 @@ class _TierRow extends StatelessWidget {
           children: [
             // `.bo-radio` — the mockup states the choice with a dot as well as
             // the frame, and a border colour alone is a weak thing to hang a
-            // paid decision on.
-            _TierRadio(isSelected: _isSelected),
-            const SizedBox(width: 11),
+            // paid decision on. It is also the first thing the CSS deletes when
+            // the row gets tight (`design/homepage.css:688,737`), and those 29
+            // pixels are not spare: with the dot kept, the row overflowed a
+            // phone by 45.
+            if (!isTight) ...[
+              _TierRadio(isSelected: _isSelected),
+              const SizedBox(width: 11),
+            ],
             SizedBox(
-              width: 64,
+              width: rankWidth,
               child: Column(
                 mainAxisSize: .min,
                 crossAxisAlignment: .start,
@@ -435,7 +463,7 @@ class _TierRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 14),
+            SizedBox(width: isTight ? 10 : 14),
             Expanded(
               child: Column(
                 mainAxisSize: .min,

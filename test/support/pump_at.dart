@@ -3,8 +3,19 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 
-/// Pumps [child] in the app's theme and locale at a known window width.
+/// Pumps [child] in the app's theme and locale at a known **window** width —
+/// the width a browser or a device reports, the same number the mockups use.
+///
+/// The tree is wrapped in [GlobalUiScale], because the app is: the layout below
+/// it measures `width / GlobalUiScale.factor`, so a 390 phone reaches it as 325
+/// logical pixels. Without this the helper pumped a space the app never renders
+/// in, and every breakpoint assertion was off by that factor.
+///
+/// Pass `isScaled: false` for a test about a widget's *own* layout arithmetic
+/// rather than about a device width — and for the callers still carrying
+/// unscaled baselines, which are marked where they are.
 ///
 /// Layout tests were each carrying their own copy of this; the copies drifted
 /// on the one detail that matters — some reset the view, some only reset the
@@ -17,6 +28,7 @@ Future<void> pumpAtWidth(
   Widget Function(Widget shell)? scope,
   double height = 1400,
   Duration settle = const Duration(milliseconds: 100),
+  bool isScaled = true,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -28,6 +40,9 @@ Future<void> pumpAtWidth(
       theme: darkTheme,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: AppLocaleUtils.supportedLocales,
+      builder: isScaled
+          ? (context, shell) => GlobalUiScale(child: shell)
+          : null,
       home: Scaffold(body: child),
     ),
   );

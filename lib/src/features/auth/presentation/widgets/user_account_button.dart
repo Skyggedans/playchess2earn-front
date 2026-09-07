@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -15,7 +16,11 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 /// ladder sanctions where snapping would visibly hurt: the mockup hides them at
 /// ≤820 and the tablet rung is 860, so snapping blanked them on exactly the 834
 /// bench the design keeps them for.
-const double _nameHiddenAtOrBelow = 820;
+///
+/// Stated in the app's own logical pixels, which `GlobalUiScale` makes 1.2×
+/// smaller than the window's: 820 compared against the window would hide the
+/// name up to a real 984, blanking the 834 bench all over again.
+const double _nameHiddenAtOrBelow = 820 / GlobalUiScale.factor;
 
 class UserAccountButton extends ConsumerWidget {
   const UserAccountButton({super.key});

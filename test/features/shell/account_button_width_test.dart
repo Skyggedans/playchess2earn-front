@@ -37,7 +37,7 @@ void main() {
   });
 
   testWidgets('below the mockup rung the avatar stands alone', (tester) async {
-    await _pump(tester, 810);
+    await _pump(tester, 819);
 
     expect(find.text('zugzwang_zoe'), findsNothing);
   });

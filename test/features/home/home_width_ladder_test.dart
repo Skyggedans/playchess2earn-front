@@ -10,6 +10,10 @@ import '../../support/pump_at.dart';
 /// The home content column is `.hp`: a cap and a gutter that both step, and
 /// whose product is the room every block below them gets. The lobby's own
 /// reflow hangs off this number, so it is worth asserting directly.
+///
+/// Widths here are **window** widths, the way a device reports them. The app
+/// lays out inside `GlobalUiScale`, so the column is computed from
+/// `width / 1.2` — which is why the numbers below are not the mockup's.
 Future<double> _columnWidthAt(WidgetTester tester, double width) async {
   await pumpAtWidth(
     tester,
@@ -27,29 +31,34 @@ Future<double> _columnWidthAt(WidgetTester tester, double width) async {
 
 void main() {
   group('the home content column', () {
-    testWidgets('takes the mockup cap of 680 on a tablet', (tester) async {
-      // 834 − 2·20 would be 794; `.hp{max-width:680}` at ≤860 is what stops it,
-      // and that 680 is what leaves the lobby the room it reflows at.
-      expect(await _columnWidthAt(tester, 834), 680);
+    testWidgets('is held by the gutter on the 834 bench', (tester) async {
+      // 834 reaches the layout as 695, which is inside the phone rung — so the
+      // 14px gutter binds before the 680 cap does, and the tablet bench gets a
+      // narrower column than the mockup's 640 rather than a wider one.
+      expect(await _columnWidthAt(tester, 834), 695 - 2 * 14);
     });
 
-    testWidgets('takes the shared cap on a desktop', (tester) async {
-      expect(await _columnWidthAt(tester, 1440), 1344);
+    testWidgets('is held by the shared cap on a desktop', (tester) async {
+      // 1440 → 1200 logical, less the 26 gutter each side.
+      expect(await _columnWidthAt(tester, 1440), 1148);
     });
 
     testWidgets('spends only the phone gutter on a phone', (tester) async {
-      // 14 a side, not the shared ladder's 16 — `.hp` names a third step.
-      expect(await _columnWidthAt(tester, 390), 390 - 2 * 14);
+      // 390 → 325 logical; 14 a side, not the shared ladder's 16.
+      expect(await _columnWidthAt(tester, 390), 325 - 2 * 14);
     });
 
-    testWidgets('spends the middle gutter between the two', (tester) async {
-      expect(await _columnWidthAt(tester, 900), 900 - 2 * 20);
+    testWidgets('reaches the tablet cap well before a tablet', (tester) async {
+      // 900 → 750 logical, which is already inside the ≤860 rung: the cap binds
+      // from a real window of about 816 upward, not from 860.
+      expect(await _columnWidthAt(tester, 900), 680);
     });
   });
 
   group('the stacked create-game rail', () {
-    testWidgets('is capped and centred in the 861-980 band', (tester) async {
-      await _columnWidthAt(tester, 900);
+    testWidgets('is capped and centred between the two rungs', (tester) async {
+      // The 861–980 band in logical pixels is a real window of 1034–1176.
+      await _columnWidthAt(tester, 1100);
 
       final rail = tester.getSize(find.byType(CreateGameForm)).width;
 

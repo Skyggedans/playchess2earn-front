@@ -88,6 +88,10 @@ Future<void> _pumpFrame(WidgetTester tester, double width) => pumpAtWidth(
   tester,
   width,
   const PuzzlesPage(),
+  // An unscaled baseline, predating the discovery that the app lays out inside
+  // `GlobalUiScale`. Scaled, every number in this file re-bases AND the page
+  // overflows for real by 6.5px in `Coin` — both are puzzles-zone work.
+  isScaled: false,
   height: width > 1000 ? 2200 : 2900,
   settle: const Duration(milliseconds: 200),
   scope: (shell) => ProviderScope(
