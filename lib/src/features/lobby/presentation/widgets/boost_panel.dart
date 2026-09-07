@@ -149,11 +149,16 @@ class BoostPanel extends HookWidget {
             const SizedBox(height: 12),
           ] else
             const SizedBox(height: 4),
-          LayoutBuilder(
-            builder: (context, c) {
+          Builder(
+            builder: (context) {
               // `.boost-foot .btn { flex: 1 1 100% }` at ≤460 — two buttons
               // side by side on a small phone leaves neither of them tappable.
-              final isStacked = c.isNarrowerThan(Breakpoints.tinyPhone);
+              //
+              // A viewport query, so it reads the window: the panel's own width
+              // is the lobby column minus its padding, which put the stack at a
+              // window of ~552 instead of 460.
+              final isStacked =
+                  MediaQuery.sizeOf(context).width <= Breakpoints.tinyPhone;
 
               final cancel = GhostButton(
                 onPressed: _onClose,

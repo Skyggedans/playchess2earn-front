@@ -994,7 +994,8 @@ class _Pager extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
       // `.lobby-pager` stacks at ≤460: the count and three-plus page numbers do
       // not fit one line on a small phone, and the numbers are the half you tap.
-      child: AdaptiveArea(
+      // The window, because that is what the media query asks about.
+      child: AdaptiveWindow(
         at: Breakpoints.tinyPhone,
         narrow: (_) => Column(
           crossAxisAlignment: .stretch,

@@ -13,9 +13,12 @@ BoostQuote _quote(BoostTier tier, {required double cost}) => (
   isAvailable: true,
 );
 
-Future<void> _pumpAtArea(WidgetTester tester, double area) => pumpAtArea(
+/// The window, not an injected area: `.boost-foot` is a `@media` rule, so the
+/// panel asks the viewport. `pumpAtWidth` puts the child straight into the
+/// scaffold body, which makes the two the same number here.
+Future<void> _pumpAtWidth(WidgetTester tester, double width) => pumpAtWidth(
   tester,
-  area,
+  width,
   BoostPanel(
     quotes: [_quote(.surface, cost: 11), _quote(.front, cost: 29)],
     position: 9,
@@ -26,7 +29,6 @@ Future<void> _pumpAtArea(WidgetTester tester, double area) => pumpAtArea(
     onConfirm: (_) {},
     onAddFunds: (_) {},
   ),
-  isScrollable: true,
 );
 
 void main() {
@@ -35,7 +37,7 @@ void main() {
   ) async {
     // `.boost-foot .btn { flex: 1 1 100% }` at ≤460 — side by side on a small
     // phone leaves neither of them a real tap target.
-    await _pumpAtArea(tester, 420);
+    await _pumpAtWidth(tester, 420);
 
     final confirm = tester.getSize(find.byType(GoldButton)).width;
     final cancel = tester.getSize(find.byType(GhostButton)).width;
@@ -48,7 +50,7 @@ void main() {
   testWidgets('above it they sit together at the end of the row', (
     tester,
   ) async {
-    await _pumpAtArea(tester, 620);
+    await _pumpAtWidth(tester, 620);
 
     final confirm = tester.getSize(find.byType(GoldButton)).width;
     final cancel = tester.getSize(find.byType(GhostButton)).width;
