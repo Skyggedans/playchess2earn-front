@@ -33,8 +33,16 @@ class MainScaffold extends ConsumerWidget {
     final authUser = ref.watch(currentUserProvider);
     final isLoggedIn = authUser.value != null;
     final width = MediaQuery.sizeOf(context).width;
-    // At or below the tablet breakpoint the inline nav links collapse into a
+    // At or below the desktop breakpoint the inline nav links collapse into a
     // burger that opens a drawer.
+    //
+    // The mockups disagree with each other about where: `design/styles.css:148`
+    // hides the links at 760, `design/homepage.css:764` — the only rule that
+    // actually surfaces a burger — says 980, and `design/notif.css:145` says
+    // 1140. 1024 is the documented snap for that spread
+    // (`Breakpoints.desktop`, "mockups: 1000 / 1024 / 1100"), and it is kept:
+    // an iPad in landscape sits exactly on it and gets the drawer, which is the
+    // right call for a touch device however the CSS files argue.
     final isCompact = width <= Breakpoints.desktop;
     // The bottom bar is the phone's navigation, as in the mockup. A tablet has
     // room for the drawer and would only lose content height to it.

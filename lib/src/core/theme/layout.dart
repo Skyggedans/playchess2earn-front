@@ -11,10 +11,19 @@ abstract final class AppLayout {
   /// Max width of the content column itself — the text and cards, not the
   /// padded box around them.
   ///
-  /// The desktop handoff frame is 1440 wide with 48px gutters, so the column it
-  /// hands over is 1440 − 96. Because the gutter sits *outside* this cap, a
+  /// 1440 − 96, from the desktop handoff frame's 48px gutters
+  /// (`design/frames.css:20`). Because the gutter sits *outside* this cap, a
   /// window wider than 1388 reaches exactly that: 22px of padding plus whatever
   /// [Center] adds to the sides, which at 1440 is 26 — 48 in total.
+  ///
+  /// **Deliberately wider than the mockup, by 108px.** `design/styles.css:6`
+  /// sets `box-sizing: border-box`, so `.app-wrap`'s `max-width: 1280` with
+  /// `padding: 0 22px` (`design/styles.css:76`) is 1236 of *content* — and
+  /// `frames.css` turns out to be the Puzzles-hub artboard rather than what a
+  /// page renders. Reading this token off the mockup would mean re-deciding
+  /// every page's column at once (each names its own: `.pf` 1228, `.pl` 1328,
+  /// `.wt` 1268), which is a project, not a fix. Kept as it stands, on purpose;
+  /// see [homeMaxWidthFor] for the same call on the home column.
   static const double contentMaxWidth = 1344;
 
   /// Bottom breathing room below the scrolled content.
@@ -35,9 +44,15 @@ abstract final class AppLayout {
   ///
   /// `.hp` is 1320 like every other page — until `≤860`, where the mockup pins
   /// it to 680 (`design/homepage.css:661`). That cap is not cosmetic: it is what
-  /// leaves the lobby ~636px of room, which is the width at which its row is
-  /// meant to reflow. Reading the mockup's table rule without this one gives a
-  /// tablet a seven-column table in a 790px column.
+  /// leaves the lobby room to reflow its row. Reading the mockup's table rule
+  /// without this one gives a tablet a seven-column table in a 790px column.
+  ///
+  /// **Both numbers are border-box in the mockup and content-box here**, so the
+  /// column runs 40px wide of `.hp` on a tablet (640 there, 680 here) and 76px
+  /// wide on a desktop (1268 vs [contentMaxWidth]). Left as it stands on
+  /// purpose — the tablet cap earns its keep by forcing the card layout, which
+  /// it does at either number, and narrowing the desktop column here alone
+  /// would put home out of step with every other page for no gain.
   static double homeMaxWidthFor(double width) =>
       width <= Breakpoints.tablet ? 680 : contentMaxWidth;
 
