@@ -122,6 +122,7 @@ class LiveBlock extends HookConsumerWidget {
             SteppedColumns(
               columns: 3,
               narrower: {Breakpoints.tablet: 1, Breakpoints.wide: 2},
+              measure: .window,
               spacing: 16,
               runSpacing: 16,
               children: [

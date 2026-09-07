@@ -77,7 +77,7 @@ class _Body extends StatelessWidget {
     final hero = _HeroCard(performance: _performance);
     final tiles = _Tiles(performance: _performance);
 
-    return AdaptiveArea(
+    return AdaptiveWindow(
       at: Breakpoints.laptop,
       narrow: (_) => Column(
         crossAxisAlignment: .stretch,
@@ -521,6 +521,7 @@ class _Tiles extends StatelessWidget {
     return SteppedColumns(
       columns: 2,
       narrower: {Breakpoints.tinyPhone: 1},
+      measure: .window,
       spacing: 14,
       runSpacing: 14,
       children: tiles,

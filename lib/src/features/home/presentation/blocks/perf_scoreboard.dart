@@ -29,7 +29,7 @@ class PerfScoreboard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
-      child: AdaptiveArea(
+      child: AdaptiveWindow(
         at: Breakpoints.laptop,
         narrow: (_) => Column(
           crossAxisAlignment: .stretch,

@@ -140,7 +140,7 @@ class _Top extends StatelessWidget {
   Widget build(BuildContext context) {
     final columns = _Columns(cols: _cols, onFollow: _onFollow);
 
-    return AdaptiveArea(
+    return AdaptiveWindow(
       at: Breakpoints.laptop,
       narrow: (_) => Column(
         crossAxisAlignment: .start,
@@ -171,6 +171,7 @@ class _Columns extends StatelessWidget {
     return SteppedColumns(
       columns: 4,
       narrower: {Breakpoints.tinyPhone: 2},
+      measure: .window,
       spacing: 24,
       runSpacing: 24,
       children: [
@@ -334,8 +335,11 @@ class _Bottom extends StatelessWidget {
       ],
     );
 
-    return AdaptiveArea(
-      at: Breakpoints.smallPhone,
+    // `.foot-bottom` stacks at ≤680 (`design/homepage.css:711`), which snaps to
+    // the phone rung — not `smallPhone`, whose 560 measured against the
+    // footer's own gutter put the switch at a window of ~592.
+    return AdaptiveWindow(
+      at: Breakpoints.phone,
       narrow: (_) => Column(
         crossAxisAlignment: .start,
         children: [copyright, const SizedBox(height: 10), pay],

@@ -119,7 +119,11 @@ class HomePage extends HookConsumerWidget {
               // The mockup stacks the hero + form/lobby into one column
               // all the way up to a laptop and only then puts the form
               // beside the lobby — a tablet gets the stack, by design.
-              child: AdaptiveArea(
+              //
+              // The window decides it, not this column: `.hp-grid` is a
+              // viewport rule, and read against the column inside the cap the
+              // stack ran on to 1032.
+              child: AdaptiveWindow(
                 at: Breakpoints.laptop,
                 narrow: (_) => _HomeContent(
                   onHowItWorks: () => scrollTo(performanceKey),

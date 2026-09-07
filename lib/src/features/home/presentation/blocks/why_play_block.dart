@@ -64,6 +64,10 @@ class WhyPlayBlock extends StatelessWidget {
           SteppedColumns(
             columns: 4,
             narrower: {Breakpoints.phone: 1, Breakpoints.laptop: 2},
+            // `.why-grid` is a viewport ladder (`design/homepage.css:650,701`),
+            // and this strip sits inside the capped `.hp` column — read against
+            // the column it drew one card per row across the whole 681-860 band.
+            measure: .window,
             spacing: 14,
             runSpacing: 14,
             children: [
