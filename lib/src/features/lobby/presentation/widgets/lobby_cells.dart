@@ -3,6 +3,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -81,11 +82,7 @@ class ModeCell extends StatelessWidget {
     return Row(
       mainAxisSize: .min,
       children: [
-        Icon(
-          Icons.grid_view_rounded,
-          size: 17,
-          color: _mode.color,
-        ),
+        GameVariantIcon(variant: _mode, size: 17, color: _mode.color),
         const SizedBox(width: 7),
         Flexible(
           child: Text(

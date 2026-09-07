@@ -4,6 +4,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 
 /// Game variants in the order every picker lists them (classic first, then the
 /// popular variants).
@@ -64,9 +65,12 @@ class GameVariantSelect extends HookWidget {
             child: Row(
               children: [
                 GlyphBadge(
-                  icon: Icons.grid_view_rounded,
+                  glyph: GameVariantIcon(
+                    variant: _variant,
+                    size: 18,
+                    color: _variant.color,
+                  ),
                   boxSize: 34,
-                  iconSize: 18,
                   radius: const BorderRadius.all(Radius.circular(9)),
                 ),
                 const SizedBox(width: 12),
@@ -151,9 +155,12 @@ class _VariantOption extends StatelessWidget {
         child: Row(
           children: [
             GlyphBadge(
-              icon: Icons.grid_view_rounded,
+              glyph: GameVariantIcon(
+                variant: _variant,
+                size: 17,
+                color: _variant.color,
+              ),
               boxSize: 30,
-              iconSize: 17,
               background: _isSelected ? Palette.yellowFill20 : Palette.navy3,
               radius: const BorderRadius.all(Radius.circular(8)),
             ),

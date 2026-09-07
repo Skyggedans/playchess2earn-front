@@ -301,18 +301,27 @@ class AppFilterChip extends StatelessWidget {
 }
 
 /// A square primary-tinted glyph badge.
+///
+/// Takes an [IconData] and sizes and tints it, or — for the marks the icon font
+/// has no glyph for, such as a chess variant — a ready-made [Widget], which is
+/// then responsible for its own size and colour.
 class GlyphBadge extends StatelessWidget {
   const GlyphBadge({
     super.key,
-    required this._icon,
+    this._icon,
+    this._glyph,
     this._boxSize = 38,
     this._iconSize = 19,
     this._background,
     this._foreground,
     this._radius = _brMd,
-  });
+  }) : assert(
+         _icon != null || _glyph != null,
+         'GlyphBadge needs either an icon or a glyph',
+       );
 
-  final IconData _icon;
+  final IconData? _icon;
+  final Widget? _glyph;
   final double _boxSize;
   final double _iconSize;
   final Color? _background;
@@ -330,7 +339,9 @@ class GlyphBadge extends StatelessWidget {
         color: _background ?? ui.primaryFill(.14),
         borderRadius: _radius,
       ),
-      child: Icon(_icon, size: _iconSize, color: _foreground ?? ui.primary),
+      child:
+          _glyph ??
+          Icon(_icon, size: _iconSize, color: _foreground ?? ui.primary),
     );
   }
 }

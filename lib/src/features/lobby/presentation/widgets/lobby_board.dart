@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
@@ -693,9 +694,12 @@ class _YourGameInfo extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         GlyphBadge(
-          icon: Icons.grid_view_rounded,
+          glyph: GameVariantIcon(
+            variant: _row.mode,
+            size: 18,
+            color: _row.mode.color,
+          ),
           boxSize: 34,
-          iconSize: 18,
           background: Palette.yellowFill20,
           radius: const BorderRadius.all(Radius.circular(9)),
         ),

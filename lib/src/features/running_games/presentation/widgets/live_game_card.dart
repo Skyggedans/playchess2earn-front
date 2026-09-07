@@ -141,10 +141,17 @@ class _CardHead extends StatelessWidget {
     return Row(
       children: [
         GlyphBadge(
+          glyph: _variant == null
+              ? null
+              : GameVariantIcon(
+                  variant: _variant,
+                  size: _isDense ? 14 : 16,
+                  color: _variant.color,
+                ),
           icon: Icons.grid_view_rounded,
           boxSize: _isDense ? 22 : 26,
           iconSize: _isDense ? 14 : 16,
-          foreground: _variant?.color ?? _accent,
+          foreground: _accent,
           radius: const BorderRadius.all(Radius.circular(8)),
         ),
         const SizedBox(width: 7),
