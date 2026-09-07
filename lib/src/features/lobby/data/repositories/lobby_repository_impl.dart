@@ -91,5 +91,4 @@ class LobbyRepositoryImpl implements LobbyRepository {
 
     return decodeRestGame(response);
   }
-
 }

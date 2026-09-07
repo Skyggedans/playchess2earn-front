@@ -49,10 +49,7 @@ class _InfoMark extends StatelessWidget {
         width: 15,
         height: 15,
         alignment: .center,
-        decoration: const BoxDecoration(
-          color: Palette.navy3,
-          shape: .circle,
-        ),
+        decoration: const BoxDecoration(color: Palette.navy3, shape: .circle),
         child: Text(
           'i',
           style: AppText.badge.copyWith(

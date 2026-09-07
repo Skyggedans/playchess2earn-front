@@ -231,10 +231,6 @@ class BoostPanel extends HookWidget {
   }
 }
 
-/// `.boost-note` — that the auction is an auction.
-///
-/// Kept because it is true of how the ranking works, unlike the mockup's
-/// "matches ~5× faster", which the platform does not measure and so cannot say.
 /// `.bo-radio` — the dot that says which tier is selected.
 class _TierRadio extends StatelessWidget {
   const _TierRadio({required this._isSelected});
@@ -271,6 +267,10 @@ class _TierRadio extends StatelessWidget {
   }
 }
 
+/// `.boost-note` — that the auction is an auction.
+///
+/// Kept because it is true of how the ranking works, unlike the mockup's
+/// "matches ~5× faster", which the platform does not measure and so cannot say.
 class _BoostNote extends StatelessWidget {
   const _BoostNote();
 

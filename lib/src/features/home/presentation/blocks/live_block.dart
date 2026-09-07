@@ -65,38 +65,49 @@ class LiveBlock extends HookConsumerWidget {
         .take(_maxCards)
         .toList();
 
+    final liveCount = pulse?.boards ?? games.length;
+
     return Padding(
       padding: const EdgeInsets.only(top: 28),
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          // `.live-head` wraps at ≤680 (`design/homepage.css:704`). A hard Row
-          // instead spent the overflow on the count, which is the only part
-          // carrying a number.
-          Wrap(
-            crossAxisAlignment: .center,
-            spacing: 12,
-            runSpacing: 6,
-            children: [
-              const _LiveDot(),
-              Text(
-                context.t.home.live.heading,
-                style: AppText.h3.sizedAt(
-                  context,
-                  at: Breakpoints.phone,
-                  narrow: 21,
+          // `.live-head` is a flex row that wraps at ≤680
+          // (`design/homepage.css:704`); `.lc-livelink` carries
+          // `margin-left: auto` (`:452`), so on a row that fits the link sits
+          // at the right edge. A Wrap cannot express that slack, and a plain
+          // Row spent its overflow on the count — the only part with a number
+          // in it — so each width gets the shape the CSS gives it.
+          AdaptiveWindow(
+            at: Breakpoints.phone,
+            narrow: (_) => Wrap(
+              crossAxisAlignment: .center,
+              spacing: 12,
+              runSpacing: 6,
+              children: [
+                const _LiveDot(),
+                _LiveHeading(),
+                _LiveCount(isResolving: isResolving, count: liveCount),
+                const _OpenWatchLink(),
+              ],
+            ),
+            wide: (_) => Row(
+              children: [
+                const _LiveDot(),
+                const SizedBox(width: 12),
+                _LiveHeading(),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: _LiveCount(
+                    isResolving: isResolving,
+                    count: liveCount,
+                  ),
                 ),
-              ),
-              Text(
-                isResolving
-                    ? context.t.home.live.loading
-                    : context.t.home.live.inProgress(
-                        count: pulse?.boards ?? games.length,
-                      ),
-                style: AppText.caption,
-              ),
-              const _OpenWatchLink(),
-            ],
+                const Spacer(),
+                const SizedBox(width: 12),
+                const _OpenWatchLink(),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           Wrap(
@@ -152,6 +163,38 @@ class LiveBlock extends HookConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// `.live-head h3`.
+class _LiveHeading extends StatelessWidget {
+  const _LiveHeading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      context.t.home.live.heading,
+      style: AppText.h3.sizedAt(context, at: Breakpoints.phone, narrow: 21),
+    );
+  }
+}
+
+/// The platform-wide board count beside the heading.
+class _LiveCount extends StatelessWidget {
+  const _LiveCount({required this._isResolving, required this._count});
+
+  final bool _isResolving;
+  final int _count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      _isResolving
+          ? context.t.home.live.loading
+          : context.t.home.live.inProgress(count: _count),
+      style: AppText.caption,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

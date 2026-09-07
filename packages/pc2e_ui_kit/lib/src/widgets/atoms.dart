@@ -284,10 +284,7 @@ class AppFilterChip extends StatelessWidget {
         child: Row(
           mainAxisSize: .min,
           children: [
-            if (_icon case final icon?) ...[
-              icon,
-              const SizedBox(width: 6),
-            ],
+            if (_icon case final icon?) ...[icon, const SizedBox(width: 6)],
             Text(
               _label,
               style: TextStyle(

@@ -43,6 +43,9 @@ typedef _FooterCol = ({String title, List<_FooterLink> links});
 /// no site; Terms of service and Privacy policy have no document yet. When any
 /// of them gets one, it gets a [HomeFooterDestination] and this comment gets
 /// shorter.
+/// `.foot-bottom` goes to a column at 680; see [_Bottom].
+const _stackBelow = 680.0;
+
 class FooterBlock extends StatelessWidget {
   const FooterBlock({super.key, this._onFollow});
 
@@ -335,11 +338,13 @@ class _Bottom extends StatelessWidget {
       ],
     );
 
-    // `.foot-bottom` stacks at ≤680 (`design/homepage.css:711`), which snaps to
-    // the phone rung — not `smallPhone`, whose 560 measured against the
-    // footer's own gutter put the switch at a window of ~592.
+    // `.foot-bottom` stacks at ≤680 (`design/homepage.css:711`). Stated exactly
+    // rather than snapped to `Breakpoints.phone`: the 720 rung is a typography
+    // tolerance, and here it would stack the row 40px early. `smallPhone` was
+    // worse still — 560 against the footer's own gutter switched at a window of
+    // ~592.
     return AdaptiveWindow(
-      at: Breakpoints.phone,
+      at: _stackBelow,
       narrow: (_) => Column(
         crossAxisAlignment: .start,
         children: [copyright, const SizedBox(height: 10), pay],

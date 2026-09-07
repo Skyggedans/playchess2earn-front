@@ -182,6 +182,21 @@ void main() {
     expect(find.text(board.gamesWaiting(count: 0)), findsNothing);
   });
 
+  testWidgets('an empty lobby is bare on a desktop too', (tester) async {
+    // The bare tree is a property of the lobby, not of how wide the header is.
+    // Guarding only the stacked branch left a desktop showing "Sort: Newest"
+    // and a filter gear over nothing, with the table's column names above it.
+    await _pump(
+      tester,
+      lobby: _lobby(number: 0, rowCount: 0, totalPages: 0, totalElements: 0),
+      width: 1400,
+    );
+
+    expect(find.text(board.sortPrefix), findsNothing);
+    expect(find.byTooltip(board.filterButton), findsNothing);
+    expect(find.text(board.colPlayer), findsNothing);
+  });
+
   testWidgets('tapping a number asks for that page', (tester) async {
     final repository = await _pump(tester);
 

@@ -5,6 +5,13 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// `.why` — the "Why play for money here?" value strip (4 items).
+/// `.why-grid` falls to one column at 680 (`design/homepage.css:701`), and
+/// `Breakpoints.phone` snaps that to 720 — a tolerance the ladder documents and
+/// which is right for type, but not for a column count: between 681 and 720 the
+/// snap draws one card where the mockup draws two. A documented local constant,
+/// exactly as `user_account_button.dart` keeps one for `.av-name`.
+const _singleColumnBelow = 680.0;
+
 class WhyPlayBlock extends StatelessWidget {
   const WhyPlayBlock({super.key});
 
@@ -63,7 +70,7 @@ class WhyPlayBlock extends StatelessWidget {
           const SizedBox(height: 16),
           SteppedColumns(
             columns: 4,
-            narrower: {Breakpoints.phone: 1, Breakpoints.laptop: 2},
+            narrower: {_singleColumnBelow: 1, Breakpoints.laptop: 2},
             // `.why-grid` is a viewport ladder (`design/homepage.css:650,701`),
             // and this strip sits inside the capped `.hp` column — read against
             // the column it drew one card per row across the whole 681-860 band.

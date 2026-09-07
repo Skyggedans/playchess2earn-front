@@ -18,13 +18,16 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 
-final _emptyLobby = Lobby(
+/// A lobby with something in it. The sort control is only offered over rows
+/// there is a point in ordering — an empty lobby draws the bare head — so this
+/// test about a dropdown needs a board that is not empty.
+final _lobby = Lobby(
   filteredTopic: '/topic/lobby/filter/test',
   page: domain.Page<Game, LobbySorting>(
-    content: <Game>[].lock,
+    content: [Game.defaults().copyWith(id: 'g1', creatorNickname: 'p1')].lock,
     number: 0,
-    totalPages: 0,
-    totalElements: 0,
+    totalPages: 1,
+    totalElements: 1,
   ),
 );
 
@@ -50,7 +53,7 @@ class _RecordingRepository implements LobbyRepository {
       lastSorting = sorting;
     }
 
-    return _emptyLobby;
+    return _lobby;
   }
 
   @override
@@ -74,7 +77,7 @@ Future<_RecordingRepository> _pump(WidgetTester tester) async {
         lobbyRepositoryProvider.overrideWith((ref) => repository),
         // The board renders off the merged stream; overriding it keeps STOMP
         // out of a test about a dropdown.
-        lobbyProvider.overrideWith((ref) => Stream.value(_emptyLobby)),
+        lobbyProvider.overrideWith((ref) => Stream.value(_lobby)),
         currentUserProvider.overrideWith((ref) async => null),
       ],
       child: TranslationProvider(

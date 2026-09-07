@@ -94,7 +94,9 @@ class LobbyTable extends StatelessWidget {
     return Column(
       mainAxisSize: .min,
       children: [
-        _TableHeader(density: _density),
+        // Column names over no rows name nothing. The mockup's empty branch has
+        // no `.lt-head` at all (`design/home-lobby.jsx:206-221`).
+        if (_rows.isNotEmpty) _TableHeader(density: _density),
         if (_rows.isEmpty)
           LobbyEmptyState(onClearFilter: _onClearFilter)
         else

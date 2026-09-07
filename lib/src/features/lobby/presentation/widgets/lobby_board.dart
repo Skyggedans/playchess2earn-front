@@ -268,7 +268,9 @@ class LobbyBoard extends HookConsumerWidget {
           // vanish the moment you paged past it — strip, rank and boost button
           // with it.
           final mine = (myGameAsync.value?.page.content ?? const <Game>[])
-              .map((game) => lobbyRowFrom(game, myNick, now, fallbackPosition: 1))
+              .map(
+                (game) => lobbyRowFrom(game, myNick, now, fallbackPosition: 1),
+              )
               .where((row) => row.mine);
 
           final controller = ref.read(lobbyControllerProvider.notifier);
@@ -326,7 +328,10 @@ class LobbyBoard extends HookConsumerWidget {
                   isBoostOpen: boostOpen.value,
                   onToggleBoost: toggleBoost,
                 ),
-              if (boostOpen.value && mine.isNotEmpty && !isMineOnPage && !isBare)
+              if (boostOpen.value &&
+                  mine.isNotEmpty &&
+                  !isMineOnPage &&
+                  !isBare)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: boostPanel,
@@ -448,6 +453,14 @@ class _Header extends StatelessWidget {
             ],
           );
 
+          // Nothing to sort and nothing to filter: the head is the title alone
+          // at every width, not just the narrow one. Guarding only the stacked
+          // branch left a desktop showing "Sort: Newest" and a filter gear over
+          // an empty lobby — the exact thing the bare tree exists to stop.
+          if (_isBare) {
+            return title;
+          }
+
           // `.lobby-head` wraps at ≤860 and `.lobby-tools` then takes the whole
           // width — the header is the one row where the title and the controls
           // both need room, and squeezing them shrinks the count to an ellipsis.
@@ -457,10 +470,8 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: .stretch,
               children: [
                 title,
-                if (!_isBare) ...[
-                  const SizedBox(height: 10),
-                  Align(alignment: .centerLeft, child: tools),
-                ],
+                const SizedBox(height: 10),
+                Align(alignment: .centerLeft, child: tools),
               ],
             ),
             wide: (_) => Row(

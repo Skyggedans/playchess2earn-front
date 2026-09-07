@@ -67,6 +67,23 @@ void main() {
       expect(_topRowCount(tester, WhyPlayBlock), 2);
     });
 
+    testWidgets('is two columns from 681, where the CSS says so', (
+      tester,
+    ) async {
+      // The `Breakpoints.phone` snap is 720, so this band drew one card per row
+      // for forty pixels the mockup gives two. A column count is a harder edge
+      // than a font size, and gets the exact number.
+      await _pumpHome(tester, 700);
+
+      expect(_topRowCount(tester, WhyPlayBlock), 2);
+    });
+
+    testWidgets('is one column at 680 itself', (tester) async {
+      await _pumpHome(tester, 680);
+
+      expect(_topRowCount(tester, WhyPlayBlock), 1);
+    });
+
     testWidgets('is four columns once past 980', (tester) async {
       await _pumpHome(tester, 1000);
 
