@@ -263,7 +263,10 @@ class AppFilterChip extends StatelessWidget {
   final String _label;
   final bool _selected;
   final VoidCallback _onTap;
-  final IconData? _icon;
+
+  /// Leading glyph, already sized and tinted by the caller — the marks a chip
+  /// stands for are as often an SVG (a chess variant) as an icon-font entry.
+  final Widget? _icon;
 
   @override
   Widget build(BuildContext context) {
@@ -281,8 +284,8 @@ class AppFilterChip extends StatelessWidget {
         child: Row(
           mainAxisSize: .min,
           children: [
-            if (_icon != null) ...[
-              Icon(_icon, size: 15, color: ui.primary),
+            if (_icon case final icon?) ...[
+              icon,
               const SizedBox(width: 6),
             ],
             Text(

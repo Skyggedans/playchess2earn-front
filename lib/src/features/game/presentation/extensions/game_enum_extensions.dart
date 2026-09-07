@@ -75,6 +75,21 @@ extension GameSpeedClassUi on GameSpeedClass {
     };
   }
 
+  /// The bucket's own glyph, where one exists.
+  ///
+  /// [GameSpeed] is a different enum with a different membership — it has
+  /// `ultraBullet` and no `classical` — so the two only overlap on three
+  /// values. Null rather than a stand-in: borrowing rapid's stopwatch for a
+  /// classical game would say something the asset does not mean.
+  // Both sides are dot-shorthands of different enums: the pattern matches a
+  // [GameSpeedClass], the value is the [GameSpeed] the return type names.
+  GameSpeed? get glyph => switch (this) {
+    .bullet => .bullet,
+    .blitz => .blitz,
+    .rapid => .rapid,
+    .classical => null,
+  };
+
   /// Accent colour for the speed badge.
   Color get color => switch (this) {
     .bullet => Palette.red,

@@ -761,7 +761,11 @@ class WizardRulesStep extends ConsumerWidget {
                             (level) => Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: AppFilterChip(
-                                icon: Icons.shield_outlined,
+                                icon: const Icon(
+                                  Icons.shield_outlined,
+                                  size: 15,
+                                  color: Palette.yellow,
+                                ),
                                 // The mockup's scale is 0-10 and the server's is
                                 // 0-100, so the numbers differ from the drawing
                                 // while the three bands do not.

@@ -11,8 +11,15 @@ import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
+
+/// The glyph on a mode chip, tinted like the label beside it. The leading
+/// "all" chip takes the mockup's four-square grid.
+Widget _chipIcon(GameVariant? variant, Color color) => variant == null
+    ? Icon(Icons.grid_view_rounded, size: 15, color: color)
+    : GameVariantIcon(variant: variant, size: 15, color: color);
 
 /// Mode filter chips; `null` is the leading "all" chip.
 const _filters = <GameVariant?>[
@@ -102,6 +109,10 @@ class LiveBlock extends HookConsumerWidget {
                       ? context.t.lobby.board.filterAll
                       : f.label(context),
                   selected: filter.value == f,
+                  icon: _chipIcon(
+                    f,
+                    filter.value == f ? Palette.yellow : Palette.inkDim,
+                  ),
                   onTap: () => filter.value = f,
                 ),
             ],

@@ -43,6 +43,10 @@ sealed class _Chip {
   bool isOnIn(LobbyFilter filter);
 
   String label(BuildContext context);
+
+  /// The mark for the thing this chip filters (`design/mode-icons.jsx:87-102`),
+  /// tinted like the label beside it. Null where the app has no asset for it.
+  Widget? icon(Color color);
 }
 
 class _AllChip extends _Chip {
@@ -58,6 +62,12 @@ class _AllChip extends _Chip {
 
   @override
   String label(BuildContext context) => context.t.lobby.board.filterAll;
+
+  // The mockup's "All" glyph is a four-square grid — the same mark the lobby
+  // used to draw for every mode.
+  @override
+  Widget? icon(Color color) =>
+      Icon(Icons.grid_view_rounded, size: 15, color: color);
 }
 
 class _VariantChip extends _Chip {
@@ -74,6 +84,10 @@ class _VariantChip extends _Chip {
 
   @override
   String label(BuildContext context) => variant.label(context);
+
+  @override
+  Widget? icon(Color color) =>
+      GameVariantIcon(variant: variant, size: 15, color: color);
 }
 
 class _SpeedChip extends _Chip {
@@ -90,6 +104,15 @@ class _SpeedChip extends _Chip {
 
   @override
   String label(BuildContext context) => speed.label(context);
+
+  @override
+  Widget? icon(Color color) {
+    final glyph = speed.glyph;
+
+    return glyph == null
+        ? null
+        : GameSpeedIcon(speed: glyph, size: 15, color: color);
+  }
 }
 
 /// The chip row, in the mockup's order.
@@ -811,6 +834,9 @@ class _ChipRow extends StatelessWidget {
                   AppFilterChip(
                     label: e.$2.label(context),
                     selected: e.$2.isOnIn(_filter),
+                    icon: e.$2.icon(
+                      e.$2.isOnIn(_filter) ? Palette.yellow : Palette.inkDim,
+                    ),
                     onTap: () => _onSelect(e.$2),
                   ),
                 ],
