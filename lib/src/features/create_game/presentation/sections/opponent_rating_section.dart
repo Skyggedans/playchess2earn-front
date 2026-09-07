@@ -22,14 +22,21 @@ class OpponentRatingSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rating = ref.watch(currentUserProvider).value?.rating ?? 1263;
+    // The platform's own starting rating (`User.rating` defaults to 1500 on the
+    // backend), not the mockup's fixture player. `1263` was winged004's rating
+    // in `design/home-form.jsx:224`, and centring a real band on it was a
+    // number nobody's account had.
+    final rating = ref.watch(currentUserProvider).value?.rating ?? 1500;
     final low = -(_game.opponentRatingRangeMin ?? 0);
     final high = _game.opponentRatingRangeMax ?? 0;
 
     return Column(
       crossAxisAlignment: .start,
       children: [
-        FieldLabel(context.t.home.cg.opponentRating),
+        FieldLabel(
+          context.t.home.cg.opponentRating,
+          info: context.t.home.cg.opponentRatingInfo,
+        ),
         _RatingRangeSlider(
           rating: rating,
           low: low,
@@ -153,6 +160,19 @@ class _RatingRangeSlider extends HookWidget {
                     bottom: 0,
                     child: Text(
                       '−750',
+                      style: AppText.captionFaint.copyWith(fontSize: 11),
+                    ),
+                  ),
+                  // `design/home-form.jsx:227` puts the centre between the two
+                  // extents, so the band reads as a span around a number rather
+                  // than two unexplained limits.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Text(
+                      context.t.home.cg.opponentRatingYou(rating: _rating),
+                      textAlign: .center,
                       style: AppText.captionFaint.copyWith(fontSize: 11),
                     ),
                   ),

@@ -74,7 +74,10 @@ class TimeControlSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        FieldLabel(context.t.home.cg.timeControl),
+        FieldLabel(
+      context.t.home.cg.timeControl,
+      info: context.t.home.cg.timeControlInfo,
+    ),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: .stretch,

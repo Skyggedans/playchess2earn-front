@@ -70,10 +70,15 @@ class LiveBlock extends HookConsumerWidget {
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Row(
+          // `.live-head` wraps at ≤680 (`design/homepage.css:704`). A hard Row
+          // instead spent the overflow on the count, which is the only part
+          // carrying a number.
+          Wrap(
+            crossAxisAlignment: .center,
+            spacing: 12,
+            runSpacing: 6,
             children: [
               const _LiveDot(),
-              const SizedBox(width: 12),
               Text(
                 context.t.home.live.heading,
                 style: AppText.h3.sizedAt(
@@ -82,19 +87,14 @@ class LiveBlock extends HookConsumerWidget {
                   narrow: 21,
                 ),
               ),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text(
-                  isResolving
-                      ? context.t.home.live.loading
-                      : context.t.home.live.inProgress(
-                          count: pulse?.boards ?? games.length,
-                        ),
-                  style: AppText.caption,
-                  overflow: TextOverflow.ellipsis,
-                ),
+              Text(
+                isResolving
+                    ? context.t.home.live.loading
+                    : context.t.home.live.inProgress(
+                        count: pulse?.boards ?? games.length,
+                      ),
+                style: AppText.caption,
               ),
-              const SizedBox(width: 12),
               const _OpenWatchLink(),
             ],
           ),
@@ -126,7 +126,16 @@ class LiveBlock extends HookConsumerWidget {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (shown.isEmpty)
-            EmptyState.line(context.t.home.live.empty)
+            // Naming the filter, as `design/home-live.jsx:86` does: with a chip
+            // on, "no live games right now" reads as the platform being empty
+            // rather than the chip being narrow.
+            EmptyState.line(
+              filter.value == null
+                  ? context.t.home.live.empty
+                  : context.t.home.live.emptyFiltered(
+                      mode: filter.value!.label(context),
+                    ),
+            )
           else
             // 3-up, 2-up, then one — the mockup's ladder, which no single
             // minimum item width can reproduce.

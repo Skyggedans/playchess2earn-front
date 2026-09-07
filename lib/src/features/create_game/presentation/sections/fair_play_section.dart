@@ -42,7 +42,11 @@ class FairPlaySection extends StatelessWidget {
           children: [
             Icon(Icons.shield_outlined, size: 14, color: Palette.yellow),
             const SizedBox(width: 7),
-            FieldLabel(context.t.home.cg.fairPlay, padded: false),
+            FieldLabel(
+              context.t.home.cg.fairPlay,
+              padded: false,
+              info: context.t.home.cg.fairPlayInfo,
+            ),
           ],
         ),
         const SizedBox(height: 9),
