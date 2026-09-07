@@ -107,8 +107,15 @@ class TimeControlSection extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           alignment: WrapAlignment.spaceBetween,
                           children: [
-                            Row(
-                              mainAxisSize: .min,
+                            // The pair breaks rather than overflows. A `Row`
+                            // here is handed unbounded width by the `Wrap`
+                            // above it, so on a 390 phone — which reaches the
+                            // layout as 325 logical pixels through the app's
+                            // global scale — the seconds stepper ran 12px past
+                            // the card instead of dropping to its own line.
+                            Wrap(
+                              runSpacing: 8,
+                              crossAxisAlignment: .center,
                               children: [
                                 _TimeField(
                                   value: _base,
@@ -121,27 +128,32 @@ class TimeControlSection extends StatelessWidget {
                                   onPlus: () =>
                                       _setBase(_base < 180 ? _base + 1 : _base),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                  ),
-                                  child: Text(
-                                    '+',
-                                    style: AppText.captionFaint.copyWith(
-                                      fontSize: 20,
+                                Row(
+                                  mainAxisSize: .min,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                      ),
+                                      child: Text(
+                                        '+',
+                                        style: AppText.captionFaint.copyWith(
+                                          fontSize: 20,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                                _TimeField(
-                                  value: _inc,
-                                  unit: context.t.home.cg.secUnit,
-                                  min: 0,
-                                  max: 60,
-                                  onChanged: _setInc,
-                                  onMinus: () =>
-                                      _setInc(_inc > 0 ? _inc - 1 : _inc),
-                                  onPlus: () =>
-                                      _setInc(_inc < 60 ? _inc + 1 : _inc),
+                                    _TimeField(
+                                      value: _inc,
+                                      unit: context.t.home.cg.secUnit,
+                                      min: 0,
+                                      max: 60,
+                                      onChanged: _setInc,
+                                      onMinus: () =>
+                                          _setInc(_inc > 0 ? _inc - 1 : _inc),
+                                      onPlus: () =>
+                                          _setInc(_inc < 60 ? _inc + 1 : _inc),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

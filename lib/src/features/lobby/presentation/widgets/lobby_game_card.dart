@@ -11,6 +11,11 @@ import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 /// `@media (max-width:860px)` reflow — rank | player | action on top, a packed
 /// meta row (mode · awaiting · stake) below. Video is dropped; reputation rides
 /// along with the nickname instead of taking a column of its own.
+/// How much room the name line needs before the reputation pill earns its
+/// place. Below it the badge, the rating and the pill together outgrow the line
+/// even with the nickname ellipsised away.
+const _reputationNeeds = 190.0;
+
 class LobbyGameCard extends StatelessWidget {
   const LobbyGameCard({
     super.key,
@@ -73,30 +78,40 @@ class LobbyGameCard extends StatelessWidget {
                   crossAxisAlignment: .start,
                   mainAxisSize: .min,
                   children: [
-                    Row(
-                      children: [
-                        if (_game.title case final title?) ...[
-                          TitleBadge(title),
-                          const SizedBox(width: 6),
-                        ],
-                        Flexible(
-                          child: ProfileLink(
-                            nickname: _game.name,
-                            child: Text(
-                              _game.name,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.bodyStrong,
+                    // Badge, rating and reputation are all fixed width, so
+                    // once the name has shrunk to nothing they are what runs
+                    // past the card — 5.5px of it on a 390 phone, which the
+                    // app's global scale hands the layout as 325 logical.
+                    // The reputation pill yields, exactly as the dense live
+                    // card drops it for the same reason.
+                    LayoutBuilder(
+                      builder: (context, c) => Row(
+                        children: [
+                          if (_game.title case final title?) ...[
+                            TitleBadge(title),
+                            const SizedBox(width: 6),
+                          ],
+                          Flexible(
+                            child: ProfileLink(
+                              nickname: _game.name,
+                              child: Text(
+                                _game.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.bodyStrong,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Pill(child: Text('${_game.rating}')),
-                        const SizedBox(width: 6),
-                        ReputationPill(
-                          reputation: _game.reputation,
-                          isDense: true,
-                        ),
-                      ],
+                          const SizedBox(width: 6),
+                          Pill(child: Text('${_game.rating}')),
+                          if (c.maxWidth >= _reputationNeeds) ...[
+                            const SizedBox(width: 6),
+                            ReputationPill(
+                              reputation: _game.reputation,
+                              isDense: true,
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                     PresenceLabel(
                       isOnline: _game.isOnline,
