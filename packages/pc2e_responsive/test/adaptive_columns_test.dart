@@ -84,6 +84,86 @@ void main() {
     });
   });
 
+  group('SteppedColumns measuring the window', () {
+    Future<double> pumpInColumn(
+      WidgetTester tester, {
+      required double window,
+      required double area,
+      required ResponsiveMeasure measure,
+    }) async {
+      tester.view.physicalSize = Size(window, 2000);
+      tester.view.devicePixelRatio = 1;
+
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MediaQuery.fromView(
+          view: tester.view,
+          child: Directionality(
+            textDirection: .ltr,
+            child: Align(
+              alignment: .topLeft,
+              child: SizedBox(
+                width: area,
+                child: SteppedColumns(
+                  columns: 4,
+                  narrower: {Breakpoints.phone: 1, Breakpoints.laptop: 2},
+                  measure: measure,
+                  children: _items(4),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      return tester.getSize(find.byKey(const ValueKey(0))).width;
+    }
+
+    // The tablet bench: an 834 window whose home column is capped at 680. The
+    // mockup's `@media (max-width: 980)` asks for two cards; measuring the
+    // column reads 680, falls into the 720 rung and draws one.
+    testWidgets('the area reads the column and gets the rung wrong', (
+      tester,
+    ) async {
+      expect(
+        await pumpInColumn(tester, window: 834, area: 680, measure: .area),
+        680,
+      );
+    });
+
+    testWidgets('the window reads the viewport and gets it right', (
+      tester,
+    ) async {
+      expect(
+        await pumpInColumn(tester, window: 834, area: 680, measure: .window),
+        (680 - 16) / 2,
+      );
+    });
+
+    testWidgets('item widths still come from the area, never the window', (
+      tester,
+    ) async {
+      // Window 1440 clears every rung, so four columns — but they are divided
+      // out of the 600px the widget actually has.
+      expect(
+        await pumpInColumn(tester, window: 1440, area: 600, measure: .window),
+        (600 - 48) / 4,
+      );
+    });
+
+    testWidgets('a window-picked column count cannot go negative', (
+      tester,
+    ) async {
+      // Four columns and three 16px gaps do not fit in 40px. The area has the
+      // final say on size, so the item collapses to zero rather than asserting.
+      expect(
+        await pumpInColumn(tester, window: 1440, area: 40, measure: .window),
+        0,
+      );
+    });
+  });
+
   group('stretching a row', () {
     Future<void> pumpRagged(WidgetTester tester, {required bool isStretched}) {
       tester.view.physicalSize = const Size(600, 2000);

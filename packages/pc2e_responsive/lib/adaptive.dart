@@ -43,6 +43,42 @@ class AdaptiveArea extends StatelessWidget {
   }
 }
 
+/// Picks between two layouts by the width of the *window*.
+///
+/// The sibling of [AdaptiveArea], for the decisions that are genuinely about
+/// the device rather than the room at hand: a CSS `@media` query is a viewport
+/// query, so a rule ported straight out of a stylesheet belongs here. Measuring
+/// the area instead shifts every such rule by the page gutter, which is how a
+/// tablet ended up drawing one column where the mockup drew two.
+///
+/// [at] follows the same CSS `max-width` convention — a window exactly [at]
+/// wide still gets [narrow].
+class AdaptiveWindow extends StatelessWidget {
+  const AdaptiveWindow({
+    super.key,
+    required this.at,
+    required this.narrow,
+    required this.wide,
+  });
+
+  /// Widest window that still gets [narrow].
+  final double at;
+
+  final WidgetBuilder narrow;
+  final WidgetBuilder wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final builder = MediaQuery.sizeOf(context).width <= at ? narrow : wide;
+
+    return builder(context);
+  }
+}
+
+/// Which width a rung is compared against. See [AdaptiveArea] for the area's
+/// case and [AdaptiveWindow] for the window's.
+enum ResponsiveMeasure { area, window }
+
 extension AdaptiveConstraints on BoxConstraints {
   /// Whether this area is at or below [breakpoint], i.e. gets the narrower
   /// treatment. Mirrors CSS `@media (max-width: breakpoint)`.
@@ -118,8 +154,8 @@ class AdaptiveColumns extends StatelessWidget {
 
 /// Lays children out in a column count pinned to the design's width ladder.
 ///
-/// [narrower] reads as CSS media queries do — `max area width → columns` — and
-/// the narrowest matching rung wins; wider than every rung, [columns] applies.
+/// [narrower] reads as CSS media queries do — `max width → columns` — and the
+/// narrowest matching rung wins; wider than every rung, [columns] applies.
 ///
 /// ```dart
 /// // 3-up by default, 2-up at or below 1180, single column at or below 860.
@@ -138,13 +174,25 @@ class SteppedColumns extends StatelessWidget {
     this.spacing = 16,
     this.runSpacing = 16,
     this.isStretched = false,
+    this.measure = .area,
   });
 
-  /// Column count once the area is wider than every rung in [narrower].
+  /// Column count once the measured width is wider than every rung in
+  /// [narrower].
   final int columns;
 
-  /// `max area width → column count`, narrowest match wins.
+  /// `max width → column count`, narrowest match wins.
   final Map<double, int> narrower;
+
+  /// Which width [narrower] is read against.
+  ///
+  /// The area by default. Pass [ResponsiveMeasure.window] when the ladder is a
+  /// stylesheet's `@media` query — those are viewport queries, and comparing
+  /// one against a content area shifts every rung by the page gutter.
+  ///
+  /// Only the *rung* follows this; item widths always come from the area,
+  /// because that is the room there actually is to divide.
+  final ResponsiveMeasure measure;
 
   /// Horizontal gap between columns.
   final double spacing;
@@ -172,12 +220,16 @@ class SteppedColumns extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Read only when it is asked for, so a grid that measures its own area
+    // does not take a dependency on the window it never consults.
+    final window = measure == .window ? MediaQuery.sizeOf(context).width : null;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = constraints.maxWidth;
 
         return _ColumnsWrap(
-          columns: _columnsFor(available).clamp(1, children.length),
+          columns: _columnsFor(window ?? available).clamp(1, children.length),
           available: available,
           spacing: spacing,
           runSpacing: runSpacing,
@@ -208,7 +260,13 @@ class _ColumnsWrap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final itemWidth = (available - spacing * (columns - 1)) / columns;
+    // Clamped because a window-measured rung can ask for more columns than the
+    // area has room for: with the area measuring its own rung the two could
+    // never disagree, and a negative `SizedBox.width` asserts.
+    final itemWidth = ((available - spacing * (columns - 1)) / columns).clamp(
+      0.0,
+      double.infinity,
+    );
 
     if (!isStretched) {
       return Wrap(
