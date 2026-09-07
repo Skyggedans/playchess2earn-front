@@ -1,0 +1,200 @@
+import 'package:dio/dio.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:money2/money2.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/domain/entities/page.dart' as domain;
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/lobby/application/providers.dart';
+import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
+import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
+import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
+import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_board.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+
+const _me = 'winged004';
+
+Game _game(
+  int index, {
+  String? nickname,
+  int? position,
+  double commission = 0,
+}) => Game.defaults().copyWith(
+  id: 'g$index',
+  creatorNickname: nickname ?? 'player$index',
+  bet: Money.fromNum(10, isoCode: 'USDT'),
+  createdAt: DateTime.utc(2026, 8, 23, 11),
+  position: position ?? index + 1,
+  commission: Money.fromNum(commission, isoCode: 'USDT'),
+);
+
+Lobby _page(List<Game> games, {int number = 0, int totalElements = 45}) =>
+    Lobby(
+      filteredTopic: '/topic/lobby/filter/test',
+      page: domain.Page<Game, LobbySorting>(
+        content: games.lock,
+        number: number,
+        totalPages: 3,
+        totalElements: totalElements,
+      ),
+    );
+
+/// Answers the board's read, the top-of-list read and the my-game read apart.
+///
+/// The board is the only one that carries a filter; the my-game read is the
+/// only one that names an owner. That is how the widget tells them apart too.
+class _ThreeReadRepository implements LobbyRepository {
+  _ThreeReadRepository({
+    required this.board,
+    required this.top,
+    required this.mine,
+  });
+
+  final Lobby board;
+  final Lobby top;
+  final Lobby mine;
+
+  @override
+  Future<Lobby> getGames({
+    LobbyStatus? status,
+    String? owner,
+    int? pageNumber,
+    int? pageSize,
+    LobbySorting? sorting,
+    LobbyFilter? filter,
+  }) async {
+    if (owner != null) {
+      return mine;
+    }
+
+    return filter == null ? top : board;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+Future<void> _pump(WidgetTester tester, _ThreeReadRepository repository) async {
+  tester.view.physicalSize = const Size(1100, 1600);
+  tester.view.devicePixelRatio = 1;
+
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authorizedDioProvider.overrideWith((ref) => Dio()),
+        lobbyRepositoryProvider.overrideWith((ref) => repository),
+        lobbyProvider.overrideWith((ref) => Stream.value(repository.board)),
+        currentUserProvider.overrideWith(
+          (ref) async => const User(id: 7, nickname: _me),
+        ),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: LobbyBoard(balance: 100, onAddFunds: (_) {}),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+void main() {
+  final board = t.lobby.board;
+
+  /// Page two, holding places 17 to 20 — none of them yours.
+  List<Game> otherPage() => [
+    for (final index in Iterable<int>.generate(4))
+      _game(index + 16, position: index + 17),
+  ];
+
+  /// Your game at #20, returned by its own `owner: '@me'` read.
+  Lobby myGame() =>
+      _page([_game(19, nickname: _me, position: 20)], totalElements: 1);
+
+  /// The real top three, each holding a bid.
+  Lobby topThree() => _page([
+    _game(0, position: 1, commission: 9),
+    _game(1, position: 2, commission: 4),
+    _game(2, position: 3, commission: 2),
+  ], totalElements: 45);
+
+  testWidgets('your game keeps its strip on a page that does not hold it', (
+    tester,
+  ) async {
+    // It used to be derived from `page.content`, so a game at #20 lost its
+    // strip — and the only way to reach Boost — unless you were looking at the
+    // page it happened to be on.
+    await _pump(
+      tester,
+      _ThreeReadRepository(
+        board: _page(otherPage(), number: 1),
+        top: topThree(),
+        mine: myGame(),
+      ),
+    );
+
+    expect(find.text(board.yourGame), findsOneWidget);
+    expect(find.textContaining('#20'), findsWidgets);
+  });
+
+  testWidgets('the rank is counted against the whole lobby, not the filter', (
+    tester,
+  ) async {
+    // The board's own total describes the filtered set while a row's position
+    // is global, so pairing them read "#20 / 6" with a chip on.
+    await _pump(
+      tester,
+      _ThreeReadRepository(
+        board: _page(otherPage(), number: 1, totalElements: 6),
+        top: topThree(),
+        mine: myGame(),
+      ),
+    );
+
+    expect(find.textContaining('/ 45'), findsOneWidget);
+    expect(find.textContaining('/ 6'), findsNothing);
+  });
+
+  testWidgets('boost opens and prices from any page', (tester) async {
+    await _pump(
+      tester,
+      _ThreeReadRepository(
+        board: _page(otherPage(), number: 1),
+        top: topThree(),
+        mine: myGame(),
+      ),
+    );
+
+    await tester.tap(find.text(t.lobby.lobbyGrid.boost));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The panel used to render under your own row, so away from that page it
+    // had nowhere to go and the button did nothing.
+    expect(find.byType(BoostPanel), findsOneWidget);
+
+    // And it priced from the page, so every tier came back unavailable and the
+    // panel claimed the game was already at the top of the lobby.
+    expect(find.text(t.lobby.boost.topAlready), findsNothing);
+    expect(find.text(t.lobby.boost.cannotPrice), findsNothing);
+  });
+}

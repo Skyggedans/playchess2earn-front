@@ -92,14 +92,4 @@ class LobbyRepositoryImpl implements LobbyRepository {
     return decodeRestGame(response);
   }
 
-  @override
-  Future<Lobby> getMyGames({LobbyStatus? status}) async {
-    return await getGames(
-      status: status,
-      owner: '@me',
-      pageNumber: 0,
-      pageSize: -1,
-      sorting: .awaiting,
-    );
-  }
 }

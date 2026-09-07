@@ -43,7 +43,12 @@ class _RecordingRepository implements LobbyRepository {
     LobbySorting? sorting,
     LobbyFilter? filter,
   }) async {
-    lastSorting = sorting;
+    // Only the board's read: the your-position and top-of-list reads pass no
+    // sorting at all, and recording them would erase the pick under test. The
+    // board is the one that carries a filter.
+    if (filter != null) {
+      lastSorting = sorting;
+    }
 
     return _emptyLobby;
   }

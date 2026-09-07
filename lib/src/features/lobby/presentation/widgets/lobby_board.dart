@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
@@ -159,6 +160,12 @@ class LobbyBoard extends HookConsumerWidget {
       return timer.cancel;
     }, [flashedId.value]);
     final lobbyAsync = ref.watch(lobbyProvider);
+
+    // Watched here, above `when`: read inside the `data:` branch these would be
+    // dropped on every loading or error rebuild, and they share a cancel token
+    // with the board's own read.
+    final topRowsAsync = ref.watch(lobbyTopRowsProvider);
+    final myGameAsync = ref.watch(myWaitingGameProvider);
     final myNick = ref.watch(currentUserProvider).value?.nickname;
     // A ticking clock, not a build-time snapshot: read once per build, the
     // Awaiting column froze between realtime frames — which for a lobby nobody
@@ -216,9 +223,32 @@ class LobbyBoard extends HookConsumerWidget {
           final pageNumber = page.number;
           final totalPages = page.totalPages;
 
-          // Priced against the whole page, never the filtered view: a boost
-          // moves the game within the real waiting list, not within the chips
-          // the viewer happens to have on.
+          // The real top three, priced from their own unfiltered read. The
+          // page cannot answer this: a boost aims at global #1 and #3, and this
+          // page is one filtered slice that may hold neither.
+          //
+          // Positions come from the index, not the server. `findPosition` ranks
+          // by commission with no tiebreaker, so in a lobby where nobody has
+          // bid the three rows it returns need not carry the numbers 1, 2, 3 —
+          // but page zero of a commission-ordered read *is* those places.
+          final topRows = (topRowsAsync.value?.page.content ?? const <Game>[])
+              .indexed
+              .map(
+                (entry) => lobbyRowFrom(
+                  entry.$2,
+                  myNick,
+                  now,
+                  fallbackPosition: entry.$1 + 1,
+                  rankedPosition: entry.$1 + 1,
+                ),
+              )
+              .toList();
+
+          // The whole waiting list, not the filtered slice: a row's position is
+          // global, so pairing it with the page's total read "#20 of 6"
+          // whenever a chip was on.
+          final lobbyTotal = topRowsAsync.value?.page.totalElements ?? total;
+
           final allRows = page.content.indexed
               .map(
                 (entry) => lobbyRowFrom(
@@ -233,58 +263,83 @@ class LobbyBoard extends HookConsumerWidget {
           // Everything on the page already answers the filter — the server
           // selected it — so there is nothing left to sieve here.
           final rows = allRows;
-          final mine = allRows.where((g) => g.mine);
+
+          // Your own game, wherever it sits. Derived from the page it used to
+          // vanish the moment you paged past it — strip, rank and boost button
+          // with it.
+          final mine = (myGameAsync.value?.page.content ?? const <Game>[])
+              .map((game) => lobbyRowFrom(game, myNick, now, fallbackPosition: 1))
+              .where((row) => row.mine);
+
           final controller = ref.read(lobbyControllerProvider.notifier);
 
           Future<void> clearFilter() =>
               controller.filterBy(const LobbyFilter());
 
+          // Your row is on this page, so the panel can open under it. When it
+          // is not — you are on page two, or a chip excludes it — the panel
+          // goes under the strip instead, which is the other thing that is
+          // always there. It used to have nowhere to render at all, and the
+          // Boost button simply did nothing.
+          final isMineOnPage = rows.any((row) => row.mine);
+
           void toggleBoost() {
-            final isOpening = !boostOpen.value;
-
-            // The panel renders under your own row. If the active filter has
-            // excluded that row, opening boost would toggle a panel with nowhere
-            // to go, so the filter gives way to the action just taken.
-            if (isOpening && !rows.any((row) => row.mine)) {
-              unawaited(clearFilter());
-            }
-
-            boostOpen.value = isOpening;
+            boostOpen.value = !boostOpen.value;
           }
+
+          final boostPanel = mine.isEmpty
+              ? null
+              : BoostPanel(
+                  quotes: boostQuotes(rows: topRows, mine: mine.first),
+                  position: mine.first.position,
+                  total: lobbyTotal,
+                  sortLabel: _sortLabel(
+                    context,
+                    ref.watch(lobbySortingSelectionProvider),
+                  ),
+                  balance: _balance,
+                  onClose: () => boostOpen.value = false,
+                  onConfirm: (amount) => confirmBoost(mine.first.id, amount),
+                  onAddFunds: _onAddFunds,
+                );
+
+          // The mockup's empty lobby is a different tree, not the same one with
+          // an empty middle (`design/home-lobby.jsx:206-221`): no strip, no
+          // chips, no pager, and a header that stops counting. Ours kept all
+          // three, so a lobby with nothing in it drew a filter row over nothing
+          // and a "Showing 0-0 of 0" pager beneath it.
+          //
+          // Only when no filter is on. Filtered to nothing is the viewer's own
+          // doing and needs the chips to undo it — a state the mockup never
+          // had.
+          final isBare = filter.isEmpty && total == 0;
 
           return Column(
             crossAxisAlignment: .stretch,
             mainAxisSize: .min,
             children: [
-              _Header(total: total),
-              if (mine.isNotEmpty)
+              _Header(total: total, isBare: isBare),
+              if (mine.isNotEmpty && !isBare)
                 _YourPositionStrip(
                   row: mine.first,
-                  total: total,
+                  total: lobbyTotal,
                   isBoostOpen: boostOpen.value,
                   onToggleBoost: toggleBoost,
                 ),
-              _ChipRow(
-                filter: filter,
-                onSelect: (chip) => controller.filterBy(chip.applyTo(filter)),
-              ),
+              if (boostOpen.value && mine.isNotEmpty && !isMineOnPage && !isBare)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: boostPanel,
+                ),
+              if (!isBare)
+                _ChipRow(
+                  filter: filter,
+                  onSelect: (chip) => controller.filterBy(chip.applyTo(filter)),
+                ),
               LayoutBuilder(
                 builder: (context, c) {
-                  final boost = boostOpen.value && mine.isNotEmpty
-                      ? BoostPanel(
-                          quotes: boostQuotes(rows: allRows, mine: mine.first),
-                          position: mine.first.position,
-                          total: total,
-                          sortLabel: _sortLabel(
-                            context,
-                            ref.watch(lobbySortingSelectionProvider),
-                          ),
-                          balance: _balance,
-                          onClose: () => boostOpen.value = false,
-                          onConfirm: (amount) =>
-                              confirmBoost(mine.first.id, amount),
-                          onAddFunds: _onAddFunds,
-                        )
+                  final boost = boostOpen.value && isMineOnPage
+                      ? boostPanel
                       : null;
 
                   final density = LobbyDensity.of(
@@ -312,17 +367,20 @@ class LobbyBoard extends HookConsumerWidget {
                         );
                 },
               ),
-              _Pager(
-                total: total,
-                pageNumber: pageNumber,
-                rowCount: rows.length,
-                totalPages: totalPages,
-                onGoTo: controller.goToPage,
-                onPrev: pageNumber > 0 ? controller.prevPage : null,
-                onNext: pageNumber < totalPages - 1
-                    ? controller.nextPage
-                    : null,
-              ),
+              // One page is not a pager: "Showing 1-3 of 3" beside a lone "1"
+              // button describes a choice nobody has.
+              if (totalPages > 1)
+                _Pager(
+                  total: total,
+                  pageNumber: pageNumber,
+                  rowCount: rows.length,
+                  totalPages: totalPages,
+                  onGoTo: controller.goToPage,
+                  onPrev: pageNumber > 0 ? controller.prevPage : null,
+                  onNext: pageNumber < totalPages - 1
+                      ? controller.nextPage
+                      : null,
+                ),
             ],
           );
         },
@@ -338,9 +396,14 @@ class LobbyBoard extends HookConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this._total});
+  const _Header({required this._total, this._isBare = false});
 
   final int _total;
+
+  /// An empty lobby with no filter on it: the mockup drops the whole tools
+  /// cluster here and stops counting, because there is nothing to sort, nothing
+  /// to filter and no number worth saying.
+  final bool _isBare;
 
   @override
   Widget build(BuildContext context) {
@@ -351,9 +414,12 @@ class _Header extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, c) {
-          // The sort control is secondary on phones — the design drops the
-          // lobby tools at narrow widths.
-          final isNarrow = c.maxWidth < 480;
+          // Below this the pill drops its "Sort:" prefix and keeps only the
+          // glyph and the value. It used to disappear entirely, which left a
+          // phone with no way to reorder the lobby at all — and the comment
+          // here blamed a design rule that does not exist: `.lobby-sort` is not
+          // hidden at any breakpoint in `design/homepage.css`.
+          final isCompact = c.isNarrowerThan(480);
 
           final title = Row(
             children: [
@@ -363,7 +429,9 @@ class _Header extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  context.t.lobby.board.gamesWaiting(count: _total),
+                  _isBare
+                      ? context.t.lobby.board.liveUpdates
+                      : context.t.lobby.board.gamesWaiting(count: _total),
                   overflow: TextOverflow.ellipsis,
                   style: AppText.caption,
                 ),
@@ -374,7 +442,8 @@ class _Header extends StatelessWidget {
           final tools = Row(
             mainAxisSize: .min,
             children: [
-              if (!isNarrow) ...[const _SortPill(), const SizedBox(width: 8)],
+              _SortPill(isCompact: isCompact),
+              const SizedBox(width: 8),
               const _FilterButton(),
             ],
           );
@@ -388,8 +457,10 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: .stretch,
               children: [
                 title,
-                const SizedBox(height: 10),
-                Align(alignment: .centerLeft, child: tools),
+                if (!_isBare) ...[
+                  const SizedBox(height: 10),
+                  Align(alignment: .centerLeft, child: tools),
+                ],
               ],
             ),
             wide: (_) => Row(
@@ -482,7 +553,9 @@ String _sortLabel(BuildContext context, LobbySorting? sorting) {
 /// first, so a boosted game leads regardless. The menu says so rather than
 /// letting the pill imply the list follows the choice alone.
 class _SortPill extends HookConsumerWidget {
-  const _SortPill();
+  const _SortPill({required this._isCompact});
+
+  final bool _isCompact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -508,7 +581,7 @@ class _SortPill extends HookConsumerWidget {
           onTap: onTap,
           child: MouseRegion(
             cursor: SystemMouseCursors.click,
-            child: _SortPillBody(selected: selected),
+            child: _SortPillBody(selected: selected, isCompact: _isCompact),
           ),
         ),
       ),
@@ -522,9 +595,10 @@ class _SortPill extends HookConsumerWidget {
 }
 
 class _SortPillBody extends StatelessWidget {
-  const _SortPillBody({required this.selected});
+  const _SortPillBody({required this.selected, required this.isCompact});
 
   final LobbySorting? selected;
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -538,10 +612,11 @@ class _SortPillBody extends StatelessWidget {
       child: Row(
         mainAxisSize: .min,
         children: [
-          Text(
-            '${context.t.lobby.board.sortPrefix} ',
-            style: AppText.captionMedium,
-          ),
+          if (!isCompact)
+            Text(
+              '${context.t.lobby.board.sortPrefix} ',
+              style: AppText.captionMedium,
+            ),
           Text(_sortLabel(context, selected), style: AppText.captionStrong),
           const Icon(
             Icons.keyboard_arrow_down_rounded,

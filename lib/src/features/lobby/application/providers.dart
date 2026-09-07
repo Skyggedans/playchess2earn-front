@@ -219,16 +219,39 @@ class IncomingChallengesController extends _$IncomingChallengesController {
 
 @riverpod
 class LobbyController extends _$LobbyController {
+  /// Seats the caller in the waiting game [id] and returns the started game.
+  ///
+  /// The row leaves the waiting list, so every position below it shifts and the
+  /// lobby is one game shorter. Neither number is on this controller's state,
+  /// which is why the two side reads have to be told.
   Future<Game> acceptGame(String id) async {
-    return await ref.read(acceptLobbyGameUseCaseProvider).call(id: id);
+    final game = await ref.read(acceptLobbyGameUseCaseProvider).call(id: id);
+
+    _invalidateSideReads();
+
+    return game;
   }
 
+  /// Withdraws the caller's own waiting game. Their your-position strip has to
+  /// go with it — nothing else would have removed it.
   Future<void> cancelGame(String id) async {
     await ref.read(cancelLobbyGameUseCaseProvider).call(id: id);
+
+    _invalidateSideReads();
   }
 
-  /// Raises the waiting game [id]'s priority bid by [amount] and refetches the
-  /// current page, returning the boosted game.
+  /// The two reads that describe the whole waiting list rather than this page.
+  ///
+  /// They ride the controller's own lifecycle for everything it refetches, but
+  /// accepting and cancelling change the list without changing this state.
+  void _invalidateSideReads() {
+    ref
+      ..invalidate(myWaitingGameProvider)
+      ..invalidate(lobbyTopRowsProvider);
+  }
+
+  /// Raises the waiting game [id]'s priority bid by [amount] and lands on the
+  /// page the game moved to, returning it.
   ///
   /// The refetch is not belt-and-braces. The backend's commission endpoint
   /// broadcasts only on the filtered topic, never on `/topic/lobby`, so no
@@ -236,6 +259,12 @@ class LobbyController extends _$LobbyController {
   /// appends to the end of the page and would not restore the
   /// commission-descending order the boost just changed. Only a refetch shows
   /// the game's new place.
+  ///
+  /// Page zero, always. Every tier aims at the top three, `LobbyRepository`
+  /// orders every variant of the query by commission descending before any
+  /// `sort=`, and a boosted game therefore lands in the first page of whatever
+  /// filter still contains it. Refetching the page you happened to be on
+  /// reloaded page three and dropped the row you had just paid to move.
   Future<Game> boost(String id, double amount) async {
     final previousState = await future;
 
@@ -244,10 +273,7 @@ class LobbyController extends _$LobbyController {
         .call(id: id, amount: amount);
 
     state = await AsyncValue.guard(
-      () => _fetch(
-        pageNumber: previousState.page.number,
-        sorting: previousState.page.sorting,
-      ),
+      () => _fetch(pageNumber: 0, sorting: previousState.page.sorting),
     );
 
     return game;
@@ -389,6 +415,57 @@ class LobbyController extends _$LobbyController {
       sorting: ref.read(lobbySortingSelectionProvider),
     );
   }
+}
+
+/// How many of the top rows a boost needs in hand: the highest place any tier
+/// aims at is #1, and the cheapest aims at #3.
+const _topRowCount = 3;
+
+/// The real top of the waiting list — positions 1 to [_topRowCount] — with no
+/// filter and no ordering of its own.
+///
+/// `LobbyRepository.filter` hard-orders `ORDER BY l.commission desc` before any
+/// `sort=` is appended, so page 0 of an unfiltered read *is* the top places by
+/// construction. That is what a boost has to outbid, and it is why this cannot
+/// be read off the board: the board shows one filtered page, and pricing #1
+/// from page three quoted nothing at all.
+///
+/// Its `totalElements` is also the only honest denominator for "#20 of N" — the
+/// board's total counts the filtered set while a row's position is global, so
+/// the strip read "#20 of 6" whenever a chip was on.
+@riverpod
+Future<Lobby> lobbyTopRows(Ref ref) {
+  // Watched, not read: this must not be the only thing holding the shared
+  // datasource up, or its cancel token goes down mid-flight with it.
+  ref.watch(lobbyRepositoryProvider);
+
+  // Re-runs whenever the board refetches — a boost, a sort, a page — which is
+  // often enough for a number that moves when somebody bids. Deliberately not
+  // on every realtime frame: that is a request per move in a busy lobby.
+  ref.watch(lobbyControllerProvider);
+
+  return ref
+      .read(getLobbyGamesUseCaseProvider)
+      .call(status: .waiting, pageNumber: 0, pageSize: _topRowCount);
+}
+
+/// The viewer's own waiting game, wherever it sits in the list.
+///
+/// `owner: '@me'` is resolved to the caller's nickname server-side, and the row
+/// comes back carrying its global position. Without this the your-position
+/// strip was derived from the page on screen, so a game at #20 lost its strip —
+/// and its boost button — the moment you were not looking at page two.
+///
+/// Empty for a viewer who has no game waiting, and for an anonymous one: the
+/// backend passes `@me` through as a literal nickname, which matches nobody.
+@riverpod
+Future<Lobby> myWaitingGame(Ref ref) {
+  ref.watch(lobbyRepositoryProvider);
+  ref.watch(lobbyControllerProvider);
+
+  return ref
+      .read(getLobbyGamesUseCaseProvider)
+      .call(status: .waiting, owner: '@me', pageNumber: 0, pageSize: 1);
 }
 
 @riverpod

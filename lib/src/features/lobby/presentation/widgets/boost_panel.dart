@@ -235,6 +235,42 @@ class BoostPanel extends HookWidget {
 ///
 /// Kept because it is true of how the ranking works, unlike the mockup's
 /// "matches ~5× faster", which the platform does not measure and so cannot say.
+/// `.bo-radio` — the dot that says which tier is selected.
+class _TierRadio extends StatelessWidget {
+  const _TierRadio({required this._isSelected});
+
+  final bool _isSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: _isSelected ? Palette.yellow : Palette.lineStrong,
+          width: 2,
+        ),
+      ),
+      child: _isSelected
+          ? const Center(
+              child: SizedBox(
+                width: 8,
+                height: 8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Palette.yellow,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+}
+
 class _BoostNote extends StatelessWidget {
   const _BoostNote();
 
@@ -373,6 +409,11 @@ class _TierRow extends StatelessWidget {
         ),
         child: Row(
           children: [
+            // `.bo-radio` — the mockup states the choice with a dot as well as
+            // the frame, and a border colour alone is a weak thing to hang a
+            // paid decision on.
+            _TierRadio(isSelected: _isSelected),
+            const SizedBox(width: 11),
             SizedBox(
               width: 64,
               child: Column(

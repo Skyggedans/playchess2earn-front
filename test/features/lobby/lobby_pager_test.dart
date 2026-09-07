@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/domain/entities/page.dart' as domain;
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
@@ -29,13 +30,18 @@ Game _game(int index) => Game.defaults().copyWith(
 );
 
 /// Page 2 of 3, sixteen rows on it, forty-five games in the waiting list.
-Lobby _lobby({int number = 1, int rowCount = 16}) => Lobby(
+Lobby _lobby({
+  int number = 1,
+  int rowCount = 16,
+  int totalPages = 3,
+  int totalElements = 45,
+}) => Lobby(
   filteredTopic: '/topic/lobby/filter/test',
   page: domain.Page<Game, LobbySorting>(
     content: List.generate(rowCount, _game).lock,
     number: number,
-    totalPages: 3,
-    totalElements: 45,
+    totalPages: totalPages,
+    totalElements: totalElements,
   ),
 );
 
@@ -54,7 +60,13 @@ class _StaticRepository implements LobbyRepository {
     LobbySorting? sorting,
     LobbyFilter? filter,
   }) async {
-    lastPageNumber = pageNumber;
+    // The board's own read, not the side reads behind the your-position strip
+    // and the boost pricing: those ask for page zero unconditionally and would
+    // overwrite the number under test. The board is the only one that carries a
+    // filter — the others deliberately ask the whole list.
+    if (filter != null) {
+      lastPageNumber = pageNumber;
+    }
 
     return _lobby;
   }
@@ -141,6 +153,33 @@ void main() {
     for (final page in ['1', '2', '3']) {
       expect(_pagerButton(page), findsOneWidget);
     }
+  });
+
+  testWidgets('one page is not a pager', (tester) async {
+    // "Showing 1–3 of 3" beside a lone "1" button describes a choice nobody
+    // has. The mockup only ever draws the pager over three pages.
+    await _pump(
+      tester,
+      lobby: _lobby(number: 0, rowCount: 3, totalPages: 1, totalElements: 3),
+    );
+
+    expect(find.byType(PagerButton), findsNothing);
+    expect(find.textContaining(board.showing(from: 1, to: 3, total: 3)),
+        findsNothing);
+  });
+
+  testWidgets('an empty lobby draws no chips and no pager', (tester) async {
+    // `design/home-lobby.jsx:206-221` returns a different tree entirely: the
+    // filter row and the pager describe rows, and there are none.
+    await _pump(
+      tester,
+      lobby: _lobby(number: 0, rowCount: 0, totalPages: 0, totalElements: 0),
+    );
+
+    expect(find.byType(PagerButton), findsNothing);
+    expect(find.byType(AppFilterChip), findsNothing);
+    expect(find.text(board.liveUpdates), findsOneWidget);
+    expect(find.text(board.gamesWaiting(count: 0)), findsNothing);
   });
 
   testWidgets('tapping a number asks for that page', (tester) async {

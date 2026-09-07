@@ -45,11 +45,18 @@ String tcOf(Game game) {
 /// the viewer's own game; [now] anchors the waiting-time calculation.
 /// [fallbackPosition] stands in when the backend sent no `position` — the row's
 /// 1-based place within the current page.
+///
+/// [rankedPosition] goes the other way and *overrides* the server's, for the
+/// one read where the client knows better: page zero of an unfiltered lobby is
+/// places one, two, three by construction, whereas the server's per-row rank
+/// comes from a `ROW_NUMBER()` over `commission DESC` with no tiebreaker — so
+/// in a lobby where nobody has bid the two need not agree.
 LobbyRow lobbyRowFrom(
   Game game,
   String? myNickname,
   DateTime now, {
   required int fallbackPosition,
+  int? rankedPosition,
 }) {
   final nickname = game.creator?.nickname ?? game.creatorNickname ?? '—';
   final created = game.createdAt ?? now;
@@ -74,6 +81,6 @@ LobbyRow lobbyRowFrom(
     lastSeen: isOnline ? null : creator?.presence?.lastSeenAt,
     mine: myNickname != null && nickname == myNickname,
     commission: commission == null ? 0 : moneyToDouble(commission),
-    position: game.position ?? fallbackPosition,
+    position: rankedPosition ?? game.position ?? fallbackPosition,
   );
 }
