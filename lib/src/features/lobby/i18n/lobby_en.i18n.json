@@ -78,6 +78,7 @@
     "oneOff": "one-off",
     "fromPosition": "from #{pos}",
     "topAlready": "Your game is already at the top of the lobby — there is nothing above it to outbid.",
+    "cannotPrice": "We can't price a boost from here — the top of the lobby didn't load. Try again in a moment.",
     "tierSurfaceName": "Surface",
     "tierSurfaceBenefit": "Onto the first screen of the lobby, just past third place.",
     "tierFrontName": "Front of the list",

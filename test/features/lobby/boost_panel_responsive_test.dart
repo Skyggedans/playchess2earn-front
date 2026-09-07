@@ -10,7 +10,7 @@ BoostQuote _quote(BoostTier tier, {required double cost}) => (
   targetPosition: tier == .surface ? 3 : 1,
   cost: cost,
   headroom: 0,
-  isAvailable: true,
+  unavailable: null,
 );
 
 /// The window, not an injected area: `.boost-foot` is a `@media` rule, so the

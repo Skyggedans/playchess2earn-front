@@ -12,7 +12,15 @@ BoostQuote _quote(BoostTier tier, {required double cost}) => (
   targetPosition: tier == .surface ? 3 : 1,
   cost: cost,
   headroom: tier == .spotlight ? 10 : 0,
-  isAvailable: true,
+  unavailable: null,
+);
+
+BoostQuote _unavailable(BoostTier tier, BoostUnavailable reason) => (
+  tier: tier,
+  targetPosition: tier == .surface ? 3 : 1,
+  cost: 0,
+  headroom: 0,
+  unavailable: reason,
 );
 
 Future<void> _pump(
@@ -134,11 +142,38 @@ void main() {
   testWidgets('a game already at the top is told so, with nothing to buy', (
     tester,
   ) async {
-    await _pump(tester, quotes: const [], balance: 100);
+    await _pump(
+      tester,
+      quotes: [
+        _unavailable(.surface, .alreadyAtOrAbove),
+        _unavailable(.front, .alreadyAtOrAbove),
+      ],
+      balance: 100,
+    );
 
     expect(find.text(boost.topAlready), findsOneWidget);
     expect(find.byType(GoldButton), findsNothing);
     expect(find.text(t.common.close), findsOneWidget);
+  });
+
+  testWidgets('a game far down the list is not told it is at the top', (
+    tester,
+  ) async {
+    // The contradiction this panel used to print: the subtitle above says the
+    // game sits at #9 of 45, and the body said there was nothing above it to
+    // outbid — because "already at the top" and "we could not find the row
+    // holding that place" were the same value.
+    await _pump(
+      tester,
+      quotes: [
+        _unavailable(.surface, .noRowHoldsThatPlace),
+        _unavailable(.front, .noRowHoldsThatPlace),
+      ],
+      balance: 100,
+    );
+
+    expect(find.text(boost.cannotPrice), findsOneWidget);
+    expect(find.text(boost.topAlready), findsNothing);
   });
 
   /// The default offer set: a surface and a front tier, priced apart.

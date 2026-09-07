@@ -125,7 +125,15 @@ class BoostPanel extends HookWidget {
           ),
           const SizedBox(height: 16),
           if (quote == null)
-            Text(l10n.topAlready, style: AppText.caption)
+            // Which of the three reasons, not one sentence for all of them: a
+            // game at #20 was being told it was already at the top, directly
+            // under the line saying it sits at #20.
+            Text(
+              _quotes.any((offer) => offer.unavailable == .noRowHoldsThatPlace)
+                  ? l10n.cannotPrice
+                  : l10n.topAlready,
+              style: AppText.caption,
+            )
           else
             for (final offer in offered) ...[
               _TierRow(

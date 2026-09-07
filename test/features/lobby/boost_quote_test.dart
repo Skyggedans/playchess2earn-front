@@ -70,6 +70,10 @@ void main() {
       final quotes = boostQuotes(rows: rows, mine: rows.first);
 
       expect(quotes.every((quote) => !quote.isAvailable), isTrue);
+      expect(
+        quotes.every((quote) => quote.unavailable == .alreadyAtOrAbove),
+        isTrue,
+      );
     });
 
     test('drops a weaker tier that costs as much as the stronger one', () {
@@ -84,13 +88,18 @@ void main() {
 
       final quotes = boostQuotes(rows: rows, mine: rows.last);
 
-      expect(_tier(quotes, .surface).isAvailable, isFalse);
+      expect(
+        _tier(quotes, .surface).unavailable,
+        BoostUnavailable.dominatedByStrongerTier,
+      );
       expect(_tier(quotes, .front).isAvailable, isTrue);
       expect(_tier(quotes, .front).cost, 1);
     });
 
-    test('cannot price a place that is not on the page', () {
-      // A page holding only positions 20+ has no row at #1 or #3 to outbid.
+    test('says so when nothing it was given holds the place it aims at', () {
+      // Rows holding only positions 20+ have nothing at #1 or #3 to outbid.
+      // This used to be indistinguishable from "already at the top", which is
+      // what the panel then told a game sitting at #21.
       final rows = [
         _row(position: 20, commission: 3),
         _row(position: 21, commission: 1, mine: true),
@@ -99,6 +108,10 @@ void main() {
       final quotes = boostQuotes(rows: rows, mine: rows.last);
 
       expect(quotes.every((quote) => !quote.isAvailable), isTrue);
+      expect(
+        quotes.every((quote) => quote.unavailable == .noRowHoldsThatPlace),
+        isTrue,
+      );
     });
 
     test('never quotes below the minimum step, even against a richer bid', () {
