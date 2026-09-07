@@ -212,6 +212,22 @@ final darkTheme = ThemeData(
       color: _primaryColor,
     ),
   ),
+  // `.hp-toast` (design/homepage.css:590-594): a floating navy card with the
+  // brand hairline, not Material's black slab. Every confirmation in the app
+  // arrives through `showSnackBar`, so the ground is set once here instead of
+  // at the thirty-one call sites — and `AppSnack` only adds the glyph tile.
+  snackBarTheme: const SnackBarThemeData(
+    backgroundColor: Palette.navy3,
+    behavior: .floating,
+    contentTextStyle: AppText.bodyBold,
+    elevation: 10,
+    // The mockup floats it 26px off the bottom edge.
+    insetPadding: EdgeInsets.fromLTRB(16, 5, 16, 26),
+    shape: RoundedRectangleBorder(
+      borderRadius: AppRadii.brLg,
+      side: BorderSide(color: Palette.lineStrong),
+    ),
+  ),
   switchTheme: SwitchThemeData(
     thumbColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.disabled)) {

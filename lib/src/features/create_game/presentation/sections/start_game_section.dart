@@ -6,6 +6,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
@@ -38,10 +39,10 @@ class StartGameSection extends HookConsumerWidget {
 
       creating.value = true;
 
-      // Resolved before navigating: the messenger belongs to the app shell and
-      // outlives this widget, whereas `context` stops being usable the moment
-      // the router swaps the page in.
-      final messenger = ScaffoldMessenger.of(context);
+      // Resolved before navigating: the messenger behind it belongs to the app
+      // shell and outlives this widget, whereas `context` stops being usable
+      // the moment the router swaps the page in.
+      final snack = AppSnack.of(context);
 
       try {
         final created = await ref
@@ -61,17 +62,13 @@ class StartGameSection extends HookConsumerWidget {
 
           context.go('/${created.id}');
 
-          messenger
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(confirmation)));
+          snack.confirm(confirmation);
         }
       } catch (_) {
         if (context.mounted) {
           creating.value = false;
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.t.home.cg.createError)),
-          );
+          AppSnack.of(context).error(context.t.home.cg.createError);
         }
       }
     }

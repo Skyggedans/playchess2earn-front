@@ -9,6 +9,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
+import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
@@ -149,9 +150,7 @@ class LobbyBoard extends HookConsumerWidget {
         }
       } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.t.lobby.board.joinError)),
-          );
+          AppSnack.of(context).error(context.t.lobby.board.joinError);
         }
       }
     }
@@ -167,23 +166,13 @@ class LobbyBoard extends HookConsumerWidget {
         flashedId.value = id;
 
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  context.t.lobby.board.boostApplied(
-                    pos: boosted.position ?? 1,
-                  ),
-                ),
-              ),
-            );
+          AppSnack.of(context).confirm(
+            context.t.lobby.board.boostApplied(pos: boosted.position ?? 1),
+          );
         }
       } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.t.lobby.board.boostError)),
-          );
+          AppSnack.of(context).error(context.t.lobby.board.boostError);
         }
       }
     }
