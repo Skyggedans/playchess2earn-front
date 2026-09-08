@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_cells.dart';
 
-/// The narrow-layout leaderboard entry: identity, then form, then the follow +
-/// Challenge actions. [rank] is 1-based.
+/// The narrow-layout leaderboard entry: identity, then form, then the money,
+/// then the follow + Challenge actions. [rank] is 1-based.
+///
+/// The design keeps "Total won" on this tier and drops it only on the narrowest
+/// phones, along with the follow heart — which is the one place a row can give
+/// up a column without losing what it is for.
 class PlayerCard extends ConsumerWidget {
   const PlayerCard({
     super.key,
@@ -21,6 +26,11 @@ class PlayerCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The design's narrowest tier drops the money cell and the follow heart
+    // together (`players.css` at 560 window px, which reaches the layout here as
+    // ~467 after the global scale).
+    final hasMoney = MediaQuery.sizeOf(context).width >= Breakpoints.tinyPhone;
+
     // Same gesture as the table row, so the detail sheet is reachable on the
     // layout where the hover card never fires.
     return GestureDetector(
@@ -58,8 +68,19 @@ class PlayerCard extends ConsumerWidget {
                   PlayerIdentityCell(player: player, isCompact: isCompact),
                   const SizedBox(height: 10),
                   FormCell(player: player, isCompact: isCompact),
+                  if (hasMoney) ...[
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: .centerLeft,
+                      child: EarnedCell(
+                        earned: player.earned,
+                        avgStake: player.avgStake,
+                        isCompact: isCompact,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
-                  PlayerActions(player: player),
+                  PlayerActions(player: player, showFollow: hasMoney),
                 ],
               ),
             ),

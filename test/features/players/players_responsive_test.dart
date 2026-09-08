@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/features/players/domain/enums/players_sort.da
 import 'package:playchess2earn/src/features/players/domain/repositories/players_repository.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/player_card.dart';
+import 'package:playchess2earn/src/features/players/presentation/widgets/players_cells.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_filter_rail.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_table.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_top_earners_card.dart';
@@ -110,6 +111,29 @@ void main() {
     expect(find.byType(PlayerCard), findsNWidgets(2));
     expect(find.byType(QuickMatchCard), findsOneWidget);
     expect(find.byType(PlayersTopEarnersCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a card carries the money, which is the point of the screen', (
+    tester,
+  ) async {
+    // The table has a Total won column and the card tier had none — the money
+    // simply vanished on a phone until a browser run showed it.
+    await pumpPage(tester, 560);
+
+    expect(find.byType(EarnedCell), findsNWidgets(2));
+    expect(find.textContaining('184,500'), findsWidgets);
+  });
+
+  testWidgets('the narrowest phone drops the money and the heart together', (
+    tester,
+  ) async {
+    // The design's own last resort (`players.css` at 560 window px): the row
+    // gives up the money cell and the follow icon rather than overflowing.
+    await pumpPage(tester, 460);
+
+    expect(find.byType(PlayerCard), findsNWidgets(2));
+    expect(find.byType(EarnedCell), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
