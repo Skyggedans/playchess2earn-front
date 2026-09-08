@@ -23,7 +23,9 @@ abstract class Player with _$Player {
     /// Rating change from the player's most recent rated game (0 if none).
     required int trend,
 
-    /// Tier badge (GM/IM/FM/CM) derived from rating, or null below CM.
+    /// The badge to show: the account's verified playing title when it has one
+    /// (GM, WIM, …), otherwise the tier its rating earns (GM/IM/FM/CM), or null
+    /// below CM.
     required String? title,
     required DateTime? joinedAt,
     required int games,
@@ -32,9 +34,19 @@ abstract class Player with _$Player {
     required int losses,
     required int winPct,
 
+    /// Net over the player's staked finished games: the stake less the rake when
+    /// they won, the stake when they lost, nothing on a draw. Can be negative.
+    @Default(0) double earned,
+
+    /// Mean stake over the player's staked games; null if they never staked.
+    double? avgStake,
+
     /// Last up-to-5 finished-game results, oldest→newest: "W" / "D" / "L".
     required List<String> streak,
     required PlayerPresence presence,
+
+    /// The board to open for a [PlayerPresence.playing] row; null otherwise.
+    String? currentGameId,
     required bool isFollowing,
 
     /// Whether the signed-in viewer may challenge this player, per the player's

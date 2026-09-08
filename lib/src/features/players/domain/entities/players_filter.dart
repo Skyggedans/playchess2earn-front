@@ -2,13 +2,18 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'players_filter.freezed.dart';
 
-/// A player tier used by the filter chips — mirrors the backend `PlayerTitle`
-/// (derived from rating). [wire] is the value sent to / received from the API.
+/// A playing title the filter can ask for.
+///
+/// Wider than a rating tier: the backend matches the badge a row actually shows,
+/// which is the account's *verified* title when it has one — and those include
+/// the women's titles no rating band produces. [wire] is the value sent to /
+/// received from the API.
 enum PlayerTitle {
   gm('GM'),
   im('IM'),
   fm('FM'),
-  cm('CM');
+  cm('CM'),
+  wim('WIM');
 
   const PlayerTitle(this.wire);
 
@@ -17,6 +22,14 @@ enum PlayerTitle {
   static PlayerTitle? fromWire(String? value) =>
       value == null ? null : values.where((t) => t.wire == value).firstOrNull;
 }
+
+/// The four chips the filter rail renders, per the design.
+///
+/// A separate list from [PlayerTitle.values] on purpose: [PlayerTitle.cm] stays
+/// a valid wire value and a badge the backend still derives, it simply has no
+/// chip of its own — and keeping that decision in one greppable place beats
+/// discovering it inside a widget.
+const List<PlayerTitle> playersTitleChips = [.gm, .im, .fm, .wim];
 
 /// A time-control filter chip — mirrors the backend `Speed` (subset).
 enum PlayerSpeed {

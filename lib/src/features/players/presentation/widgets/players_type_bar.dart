@@ -66,7 +66,7 @@ class _TypeChip extends StatelessWidget {
             _CategoryIcon(category: category),
             const SizedBox(width: 8),
             Text(
-              _label(context),
+              categoryLabel(context, category),
               style: AppText.bodyStrong.copyWith(
                 color: isSelected ? Palette.yellow : Palette.ink,
               ),
@@ -76,20 +76,22 @@ class _TypeChip extends StatelessWidget {
       ),
     );
   }
+}
 
-  String _label(BuildContext context) {
-    final c = context.t.players.categories;
+/// The chip's label for [category] — shared, because the table header borrows it
+/// to say "Blitz rating" when the bar is not on "All".
+String categoryLabel(BuildContext context, PlayerCategory category) {
+  final c = context.t.players.categories;
 
-    return switch (category) {
-      .all => c.all,
-      .classic => c.classic,
-      .crazyhouse => c.crazyhouse,
-      .chess960 => c.chess960,
-      .bullet => c.bullet,
-      .blitz => c.blitz,
-      .rapid => c.rapid,
-    };
-  }
+  return switch (category) {
+    .all => c.all,
+    .classic => c.classic,
+    .crazyhouse => c.crazyhouse,
+    .chess960 => c.chess960,
+    .bullet => c.bullet,
+    .blitz => c.blitz,
+    .rapid => c.rapid,
+  };
 }
 
 /// The app-wide variant / speed icon for a category (grid glyph for "All").

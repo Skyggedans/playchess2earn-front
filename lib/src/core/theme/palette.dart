@@ -42,6 +42,14 @@ abstract final class Palette {
   /// [amberDiagonalGradient], which is the gold panel gradient.
   static const caution = Color(0xFFF0A13B);
 
+  /// "Here, but not doing anything" (design `players.css` `.pc-status.idle`).
+  ///
+  /// A fourth presence dot, and it has to be its own hue: green already means
+  /// online, gold means in a game, and [inkFaint] means offline — so idle can
+  /// only borrow one of those and say something untrue. A dimmed green reads as
+  /// present-but-quiet, which is exactly what it is.
+  static const idle = Color(0xFF8A8F6A);
+
   // ---- podium metals (1st / 2nd / 3rd) ----
   //
   // The only three hues in the app that are not brand or status: a podium reads

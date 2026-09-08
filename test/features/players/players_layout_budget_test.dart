@@ -40,4 +40,63 @@ void main() {
       greaterThanOrEqualTo(tableMinWidth),
     );
   });
+
+  /// Why the design's third column is not one.
+  test('the design rail cannot coexist with the detail panel', () {
+    const designRailWidth = 286.0;
+
+    final boardBudget =
+        AppLayout.contentMaxWidth - filterRailWidth - filterRailGap;
+
+    // 286 + 260 + a full table is more than the board ever gets, at any window
+    // size — which is why the two money cards live under the board instead.
+    expect(
+      designRailWidth +
+          detailRailGap +
+          detailRailWidth +
+          detailRailGap +
+          tableMinWidth,
+      greaterThan(boardBudget),
+    );
+  });
+
+  /// Why the table drops "Recent form" while the panel is open.
+  test('all six columns need more room than the panel leaves', () {
+    const rankWidth = 28.0;
+    const ratingWidth = 82.0;
+    const formWidth = 160.0;
+    const earnedWidth = 114.0;
+    const playWidth = 188.0;
+    const gap = 16.0;
+    const identityMinWidth = 200.0;
+
+    final boardBudget =
+        AppLayout.contentMaxWidth - filterRailWidth - filterRailGap;
+    final withPanel = boardBudget - detailRailGap - detailRailWidth;
+
+    final sixColumns =
+        rankWidth +
+        ratingWidth +
+        formWidth +
+        earnedWidth +
+        playWidth +
+        5 * gap +
+        identityMinWidth;
+
+    // The board on its own fits everything; with the panel open it does not,
+    // and Recent form is the column that gives — the same one the design drops
+    // first.
+    expect(sixColumns, lessThanOrEqualTo(boardBudget));
+    expect(sixColumns, greaterThan(withPanel));
+
+    final fiveColumns =
+        rankWidth +
+        ratingWidth +
+        earnedWidth +
+        playWidth +
+        4 * gap +
+        identityMinWidth;
+
+    expect(fiveColumns, lessThanOrEqualTo(withPanel));
+  });
 }

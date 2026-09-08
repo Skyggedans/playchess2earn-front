@@ -17,6 +17,7 @@ class PlayersFilterRail extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.players.filters;
     final filter = ref.watch(playersFilterSelectionProvider);
+    final hasSearch = ref.watch(playersSearchSelectionProvider).isNotEmpty;
     final notifier = ref.read(playersFilterSelectionProvider.notifier);
 
     // Local range while dragging so the slider is smooth; committed on release.
@@ -37,7 +38,9 @@ class PlayersFilterRail extends HookConsumerWidget {
                 style: AppText.bodyStrong.copyWith(fontSize: 16),
               ),
             ),
-            if (filter.isActive)
+            // The search box is not in this rail, but Reset clears it too, so
+            // it has to count towards whether there is anything to reset.
+            if (filter.isActive || hasSearch)
               GestureDetector(
                 onTap: notifier.reset,
                 child: Text(
@@ -57,7 +60,13 @@ class PlayersFilterRail extends HookConsumerWidget {
           ),
         ),
         _Section(
-          label: '${t.rating}  ${range.start.round()}–${range.end.round()}',
+          label: t.rating,
+          // Gold numbers on the right of the label, per the design's read-out —
+          // the range is the value, not part of the section's name.
+          trailing: Text(
+            '${range.start.round()} – ${range.end.round()}',
+            style: AppText.bodyBold.copyWith(color: Palette.yellow),
+          ),
           child: SliderTheme(
             data: SliderTheme.of(context).copyWith(
               activeTrackColor: Palette.yellow,
@@ -92,7 +101,7 @@ class PlayersFilterRail extends HookConsumerWidget {
         _Section(
           label: t.titleLabel,
           child: _ChipWrap(
-            values: PlayerTitle.values,
+            values: playersTitleChips,
             isSelected: filter.titles.contains,
             labelOf: (title) => title.wire,
             onToggle: (title) => notifier.update(
@@ -230,10 +239,14 @@ class _CountryDropdown extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.label, required this.child});
+  const _Section({required this.label, required this.child, this.trailing});
 
   final String label;
   final Widget child;
+
+  /// A value shown opposite the label, for a section whose current setting is a
+  /// number rather than a chip.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -243,12 +256,19 @@ class _Section extends StatelessWidget {
         crossAxisAlignment: .start,
         mainAxisSize: .min,
         children: [
-          Text(
-            label.toUpperCase(),
-            style: AppText.label.copyWith(
-              letterSpacing: .5,
-              color: Palette.inkFaint,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  style: AppText.label.copyWith(
+                    letterSpacing: .5,
+                    color: Palette.inkFaint,
+                  ),
+                ),
+              ),
+              ?trailing,
+            ],
           ),
           const SizedBox(height: 10),
           child,

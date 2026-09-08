@@ -13,7 +13,7 @@ PlayersStatsModel deserializePlayersStatsModel(Map<String, dynamic> json) =>
     PlayersStatsModel.fromJson(json);
 
 /// Wire presence value — mirrors the backend `PlayerPresence`.
-enum PlayerModelPresence { ONLINE, PLAYING, OFFLINE }
+enum PlayerModelPresence { ONLINE, IDLE, PLAYING, OFFLINE }
 
 /// Wire model for the leaderboard hero counts — mirrors the backend `PlayersStatsDto`.
 @Freezed(copyWith: false, equal: false)
@@ -42,8 +42,11 @@ abstract class PlayerModel with _$PlayerModel {
     required int draws,
     required int losses,
     required int winPct,
+    @Default(0) double earned,
+    double? avgStake,
     @Default(<String>[]) List<String> streak,
     required PlayerModelPresence presence,
+    String? currentGameId,
     required bool following,
     @Default(true) bool canChallenge,
   }) = _PlayerModel;

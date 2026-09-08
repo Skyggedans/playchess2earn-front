@@ -3,6 +3,7 @@ import 'package:playchess2earn/src/features/players/data/api/players_api.dart';
 import 'package:playchess2earn/src/features/players/data/mappers/players_mapper.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/players_filter.dart';
+import 'package:playchess2earn/src/features/players/domain/entities/players_top_earners.dart';
 import 'package:playchess2earn/src/features/players/domain/enums/player_category.dart';
 import 'package:playchess2earn/src/features/players/domain/enums/players_sort.dart';
 import 'package:playchess2earn/src/features/players/domain/repositories/players_repository.dart';
@@ -17,7 +18,7 @@ class PlayersRepositoryImpl implements PlayersRepository {
   Future<Players> getPlayers({
     required int pageNumber,
     required int pageSize,
-    PlayersSort? sorting,
+    PlayersSorting? sorting,
     PlayerFilter? filter,
     PlayerCategory? category,
   }) async {
@@ -55,6 +56,13 @@ class PlayersRepositoryImpl implements PlayersRepository {
     return PlayersStats(total: model.total, online: model.online);
   }
 
+  @override
+  Future<PlayersTopEarners> getTopEarners() async {
+    final model = await _api.topEarners(cancelToken: _cancelToken);
+
+    return playersTopEarnersModelToEntity(model);
+  }
+
   /// Null (omit the param) for an empty selection so the backend skips the filter.
   List<String>? _wire(Iterable<String>? values) {
     final list = values?.toList();
@@ -62,9 +70,10 @@ class PlayersRepositoryImpl implements PlayersRepository {
     return list == null || list.isEmpty ? null : list;
   }
 
-  String? _sortParam(PlayersSort? sorting) => switch (sorting) {
-    .rating => 'rating,desc',
-    .newest => 'createdAt,desc',
-    null => null,
-  };
+  /// `<column>,<direction>`, and never null: the board always states its sort,
+  /// which is how "biggest winners first" becomes the screen's default without
+  /// changing the endpoint's own (rating).
+  String? _sortParam(PlayersSorting? sorting) => sorting == null
+      ? null
+      : '${sorting.key.wire},${sorting.isAscending ? 'asc' : 'desc'}';
 }

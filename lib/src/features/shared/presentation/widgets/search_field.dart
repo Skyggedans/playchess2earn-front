@@ -9,16 +9,22 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 /// widget sets none of it. [value] is the search the host currently holds; the
 /// field resyncs to it when it changes from elsewhere (a filter reset, a route
 /// change) without disturbing what is being typed.
+///
+/// [onChanged] is optional, for a host that filters as you type — debounce it
+/// there, not here: how long to wait is a property of what the search costs, and
+/// this widget does not know.
 class SearchField extends HookWidget {
   const SearchField({
     super.key,
     required this._hintText,
     required this._onSubmitted,
+    this._onChanged,
     this._value = '',
   });
 
   final String _hintText;
   final ValueChanged<String> _onSubmitted;
+  final ValueChanged<String>? _onChanged;
   final String _value;
 
   @override
@@ -42,6 +48,7 @@ class SearchField extends HookWidget {
     return TextField(
       controller: controller,
       textInputAction: .search,
+      onChanged: _onChanged,
       onSubmitted: submit,
       decoration: InputDecoration(
         hintText: _hintText,

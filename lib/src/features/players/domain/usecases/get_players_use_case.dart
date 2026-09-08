@@ -12,7 +12,7 @@ class GetPlayersUseCase {
   Future<Players> call({
     required int pageNumber,
     required int pageSize,
-    PlayersSort? sorting,
+    PlayersSorting? sorting,
     PlayerFilter? filter,
     PlayerCategory? category,
   }) => _repository.getPlayers(

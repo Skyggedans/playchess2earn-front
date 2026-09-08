@@ -25,9 +25,12 @@ class PlayerPreview extends StatelessWidget {
     final board = context.t.players.board;
     final total = player.wins + player.draws + player.losses;
 
-    final (statusLabel, statusColor) = switch (player.presence) {
+    // The preview has no dot of its own — only the line of text — so it takes
+    // the label colour, which for idle is faint rather than the dot's olive.
+    final (statusLabel, labelColor) = switch (player.presence) {
       .playing => (board.statusPlaying, Palette.yellow),
       .online => (board.statusOnline, Palette.green),
+      .idle => (board.statusIdle, Palette.inkFaint),
       .offline => (board.statusOffline, Palette.inkFaint),
     };
 
@@ -78,7 +81,7 @@ class PlayerPreview extends StatelessWidget {
                       if (player.joinedAt != null)
                         t.joined(year: player.joinedAt!.year),
                     ].join(' · '),
-                    style: AppText.statusLabel.copyWith(color: statusColor),
+                    style: AppText.statusLabel.copyWith(color: labelColor),
                   ),
                 ],
               ),

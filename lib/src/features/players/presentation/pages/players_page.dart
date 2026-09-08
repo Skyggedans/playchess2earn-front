@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
@@ -18,7 +17,10 @@ import 'package:playchess2earn/src/features/players/presentation/widgets/players
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_filter_rail.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_pager.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_table.dart';
+import 'package:playchess2earn/src/features/players/presentation/widgets/players_top_earners_card.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_type_bar.dart';
+import 'package:playchess2earn/src/features/players/presentation/widgets/quick_match_card.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// Below this content width the table collapses to stacked cards.
 const double _tableMinWidth = Breakpoints.phone;
@@ -44,6 +46,16 @@ const double _detailRailWidth = 260;
 const double _detailRailGap = 16;
 const double _detailRailMinWidth =
     _tableMinWidth + _detailRailGap + _detailRailWidth;
+
+/// The gap between the stacked cards in the right column (design `.pl-rail`).
+const double _railCardGap = 18;
+
+/// Below this content width the search box takes its own line.
+///
+/// The design's search field asks for 200px before it gives way, and the sort
+/// control and the Filters button together want most of the rest — so on a
+/// phone the row wraps rather than squeezing all three.
+const double _controlsSingleRowWidth = 520;
 
 /// The players leaderboard page (`/players`): a paged, sortable, filterable
 /// catalog of the community with a follow toggle per row.
@@ -144,15 +156,24 @@ class _CountsPanel extends ConsumerWidget {
         border: Border.all(color: Palette.line),
       ),
       child: IntrinsicHeight(
+        // Flexible cells, because seven figures in a narrow phone frame is
+        // wider than the card: the label truncates before the card spills.
         child: Row(
           mainAxisSize: .min,
           children: [
-            _CountCell(value: fmt(stats?.total), label: hero.playersTotal),
+            Flexible(
+              child: _CountCell(
+                value: fmt(stats?.total),
+                label: hero.playersTotal,
+              ),
+            ),
             const SizedBox(width: 1, child: ColoredBox(color: Palette.line)),
-            _CountCell(
-              value: fmt(stats?.online),
-              label: hero.onlineNow,
-              isOnline: true,
+            Flexible(
+              child: _CountCell(
+                value: fmt(stats?.online),
+                label: hero.onlineNow,
+                isOnline: true,
+              ),
             ),
           ],
         ),
@@ -184,12 +205,16 @@ class _CountCell extends StatelessWidget {
             mainAxisSize: .min,
             children: [
               if (isOnline) ...[const GreenDot(), const SizedBox(width: 10)],
-              Text(
-                value,
-                style: AppText.display.copyWith(
-                  fontSize: 28,
-                  height: 1,
-                  color: isOnline ? Palette.green : Palette.ink,
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: AppText.display.copyWith(
+                    fontSize: 28,
+                    height: 1,
+                    color: isOnline ? Palette.green : Palette.ink,
+                  ),
                 ),
               ),
             ],
@@ -197,6 +222,8 @@ class _CountCell extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             label.toUpperCase(),
+            maxLines: 1,
+            overflow: .ellipsis,
             style: AppText.label.copyWith(
               fontSize: 10.5,
               letterSpacing: .6,
@@ -217,6 +244,18 @@ class _Main extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playersAsync = ref.watch(playersControllerProvider);
+
+    // The board subscribes to the presence ticker, not the controller: holding
+    // the controller must not open a socket by itself, or the detail panel —
+    // which reaches it through the selection — would open one too. A listen
+    // rather than a watch, so a frame patches the rows in place instead of
+    // reloading the page under the reader.
+    ref.listen(playersPresenceProvider, (_, next) {
+      next.whenData((updates) {
+        ref.read(playersControllerProvider.notifier).applyPresence(updates);
+        ref.read(selectedPlayerProvider.notifier).refreshFromPage();
+      });
+    });
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -257,69 +296,62 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(child: _SearchField()),
-        const SizedBox(width: 12),
-        const _SortControl(),
-        if (hasFiltersButton) ...[
-          const SizedBox(width: 12),
-          const _FiltersButton(),
-        ],
-      ],
+    // The design's controls row wraps (`.pl-controls { flex-wrap: wrap }`), and
+    // it has to: the search field wants 200px of its own, and "Sort: Total
+    // winnings" is a good deal wider than the "Rating" this row used to open
+    // on. Below the threshold the search takes its own line rather than
+    // squeezing the two controls next to it into an overflow.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final controls = Row(
+          mainAxisSize: .min,
+          children: [
+            const Flexible(child: _SortControl()),
+            if (hasFiltersButton) ...[
+              const SizedBox(width: 12),
+              const _FiltersButton(),
+            ],
+          ],
+        );
+
+        if (constraints.maxWidth < _controlsSingleRowWidth) {
+          return Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              const _SearchField(),
+              const SizedBox(height: 10),
+              Align(alignment: .centerLeft, child: controls),
+            ],
+          );
+        }
+
+        return Row(
+          children: [
+            const Expanded(child: _SearchField()),
+            const SizedBox(width: 12),
+            controls,
+          ],
+        );
+      },
     );
   }
 }
 
-class _SearchField extends HookConsumerWidget {
+class _SearchField extends ConsumerWidget {
   const _SearchField();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final filter = ref.watch(playersFilterSelectionProvider);
-    final controller = useTextEditingController(text: filter.search ?? '');
+    final search = ref.watch(playersSearchSelectionProvider);
+    final notifier = ref.read(playersSearchSelectionProvider.notifier);
 
-    // Resync when the filter is reset (or search cleared) from elsewhere.
-    ref.listen(playersFilterSelectionProvider, (_, next) {
-      if ((next.search ?? '') != controller.text) {
-        controller.text = next.search ?? '';
-      }
-    });
-
-    void submit(String value) => ref
-        .read(playersFilterSelectionProvider.notifier)
-        .update(filter.copyWith(search: value.trim()));
-
-    return TextField(
-      controller: controller,
-      style: AppText.body,
-      textInputAction: .search,
-      cursorColor: Palette.yellow,
-      onSubmitted: submit,
-      decoration: InputDecoration(
-        hintText: context.t.players.board.searchHint,
-        hintStyle: AppText.body.copyWith(color: Palette.inkFaint),
-        prefixIcon: const Icon(Icons.search, size: 18, color: Palette.inkDim),
-        suffixIcon: controller.text.isEmpty
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.close, size: 16, color: Palette.inkDim),
-                onPressed: () => submit(''),
-              ),
-        isDense: true,
-        filled: true,
-        fillColor: Palette.navy3,
-        // Match the project's inputs: no light hover overlay on the fill.
-        hoverColor: Palette.navy3,
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadii.brMd,
-          borderSide: const BorderSide(color: Palette.line),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: AppRadii.brMd,
-          borderSide: const BorderSide(color: Palette.lineStrong),
-        ),
-      ),
+    return SearchField(
+      hintText: context.t.players.board.searchHint,
+      value: search,
+      // Two speeds: typing filters as you go (debounced in the notifier, so a
+      // word is one request), Enter and the clear button commit at once.
+      onChanged: notifier.type,
+      onSubmitted: notifier.submit,
     );
   }
 }
@@ -439,11 +471,14 @@ class _SortControl extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final board = context.t.players.board;
-    final selected = ref.watch(playersSortSelectionProvider);
+    final sorting = ref.watch(playersSortSelectionProvider);
 
-    String labelFor(PlayersSort sorting) => switch (sorting) {
+    String labelFor(PlayersSort key) => switch (key) {
+      .earned => board.sortEarned,
       .rating => board.sortRating,
-      .newest => board.sortNewest,
+      .winPct => board.sortWinPct,
+      .games => board.sortGames,
+      .joined => board.sortNewest,
     };
 
     return PopupMenuButton<PlayersSort>(
@@ -454,7 +489,9 @@ class _SortControl extends ConsumerWidget {
         borderRadius: AppRadii.brMd,
         side: const BorderSide(color: Palette.line),
       ),
-      initialValue: selected,
+      initialValue: sorting.key,
+      // Picking from the list always means "most first"; only a header click
+      // asks for ascending.
       onSelected: ref.read(playersSortSelectionProvider.notifier).select,
       itemBuilder: (context) => [
         for (final option in PlayersSort.values)
@@ -465,10 +502,10 @@ class _SortControl extends ConsumerWidget {
                 Text(
                   labelFor(option),
                   style: AppText.bodyStrong.copyWith(
-                    color: option == selected ? Palette.yellow : Palette.ink,
+                    color: option == sorting.key ? Palette.yellow : Palette.ink,
                   ),
                 ),
-                if (option == selected) ...[
+                if (option == sorting.key) ...[
                   const Spacer(),
                   const Icon(Icons.check, size: 16, color: Palette.yellow),
                 ],
@@ -491,9 +528,13 @@ class _SortControl extends ConsumerWidget {
               style: AppText.captionStrong.copyWith(color: Palette.inkFaint),
             ),
             const SizedBox(width: 8),
-            Text(
-              labelFor(selected),
-              style: AppText.bodyStrong.copyWith(color: Palette.yellow),
+            Flexible(
+              child: Text(
+                labelFor(sorting.key),
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: AppText.bodyStrong.copyWith(color: Palette.yellow),
+              ),
             ),
             const SizedBox(width: 6),
             const Icon(
@@ -517,16 +558,6 @@ class _Board extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final page = players.page;
     final rows = page.content.toList();
-
-    if (rows.isEmpty) {
-      return _Status(
-        child: EmptyState.line(
-          context.t.players.board.empty,
-          padding: EdgeInsets.zero,
-        ),
-      );
-    }
-
     final controller = ref.read(playersControllerProvider.notifier);
     final hasSelection = ref.watch(selectedPlayerProvider) != null;
     final startRank = page.number * playersPageSize + 1;
@@ -554,6 +585,9 @@ class _Board extends ConsumerWidget {
         ),
         LayoutBuilder(
           builder: (context, constraints) {
+            // The empty state lives *inside* the frame, under the header row,
+            // so the columns you are about to widen a filter for stay on
+            // screen while you do it.
             final board = Container(
               clipBehavior: .antiAlias,
               decoration: BoxDecoration(
@@ -564,8 +598,11 @@ class _Board extends ConsumerWidget {
                   ? PlayersTable(
                       players: rows,
                       startRank: startRank,
+                      emptyState: const _BoardEmptyState(),
                       isCompact: isCompact,
                     )
+                  : rows.isEmpty
+                  ? const _BoardEmptyState()
                   : Column(
                       mainAxisSize: .min,
                       children: rows.indexed
@@ -580,17 +617,18 @@ class _Board extends ConsumerWidget {
                     ),
             );
 
-            // The detail column only earns its place where there is room for
-            // it beside a full table; narrower than that, a selected row opens
-            // the same panel in a bottom sheet instead.
+            // The right column only earns its place where there is room for it
+            // beside a full table; narrower than that, the cards move under
+            // the pager and a selected row opens its panel in a bottom sheet.
             if (constraints.maxWidth < _detailRailMinWidth) {
               return _PlayerDetailSheetHost(child: board);
             }
 
             // And only once a row is actually picked. A permanently-present
             // "pick somebody" box would cost the identity column ~260px for
-            // the whole time nobody has, which is most of the time — the
-            // nicknames start truncating and the table reads worse for it.
+            // the whole time nobody has, which is most of the time — and it is
+            // also what pushes the table below the width its Recent form
+            // column needs.
             if (!hasSelection) {
               return board;
             }
@@ -608,16 +646,93 @@ class _Board extends ConsumerWidget {
             );
           },
         ),
-        PlayersPager(
-          pageNumber: page.number,
-          pageSize: playersPageSize,
-          rowCount: rows.length,
-          totalElements: page.totalElements,
-          totalPages: page.totalPages,
-          onPrev: controller.prevPage,
-          onNext: controller.nextPage,
-        ),
+        if (rows.isNotEmpty)
+          PlayersPager(
+            pageNumber: page.number,
+            pageSize: playersPageSize,
+            rowCount: rows.length,
+            totalElements: page.totalElements,
+            totalPages: page.totalPages,
+            onPrev: controller.prevPage,
+            onNext: controller.nextPage,
+            onPage: controller.goToPage,
+          ),
+        const _RailCards(),
       ],
+    );
+  }
+}
+
+/// What the board says when the filters match nobody.
+///
+/// `EmptyState.line` cannot carry an icon — its constructor nulls one out — so
+/// this is the default `.compact` form, which renders the design's magnifier
+/// and the second line telling you what to widen.
+class _BoardEmptyState extends StatelessWidget {
+  const _BoardEmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final board = context.t.players.board;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 60, horizontal: 24),
+      child: EmptyState(
+        icon: Icons.search,
+        title: board.emptyTitle,
+        subtitle: board.emptySubtitle,
+        padding: EdgeInsets.zero,
+      ),
+    );
+  }
+}
+
+/// The rail cards, under the board.
+///
+/// The design puts them in a third column, and the arithmetic says they cannot
+/// go there: the board is handed at most 1076px (`AppLayout.contentMaxWidth`
+/// less the filter rail), and a 286px rail beside the 260px selected-player
+/// panel beside a full table is 1300. The panel is the older, tested feature
+/// and the one a reader just asked for by clicking a row, so it keeps the
+/// column and the cards come down here — side by side while there is room,
+/// stacked below that.
+///
+/// Hiding them instead, which is what the design does below its own rail
+/// breakpoint, would leave the screen's only "play now" call to action as dead
+/// code at every width this app actually renders at.
+class _RailCards extends StatelessWidget {
+  const _RailCards();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < _railMinWidth) {
+          return const Padding(
+            padding: EdgeInsets.only(top: 18),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                QuickMatchCard(),
+                SizedBox(height: _railCardGap),
+                PlayersTopEarnersCard(),
+              ],
+            ),
+          );
+        }
+
+        return const Padding(
+          padding: EdgeInsets.only(top: 18),
+          child: Row(
+            crossAxisAlignment: .start,
+            children: [
+              Expanded(child: QuickMatchCard()),
+              SizedBox(width: _railCardGap),
+              Expanded(child: PlayersTopEarnersCard()),
+            ],
+          ),
+        );
+      },
     );
   }
 }

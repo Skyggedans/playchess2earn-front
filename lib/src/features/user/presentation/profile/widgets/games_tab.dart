@@ -8,6 +8,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
+import 'package:playchess2earn/src/core/widgets/sortable_header_label.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
@@ -778,21 +779,21 @@ class _Header extends StatelessWidget {
           child: _Columns(
             width: constraints.maxWidth,
             icon: const SizedBox.shrink(),
-            players: _SortLabel(
+            players: SortableHeaderLabel<_Sort>(
               label: context.t.user.profile.games.colPlayers,
               field: _Sort.opponent,
               active: sort,
               isAscending: isAscending,
               onTap: onSort,
             ),
-            result: _SortLabel(
+            result: SortableHeaderLabel<_Sort>(
               label: context.t.user.profile.games.colResult,
               field: _Sort.result,
               active: sort,
               isAscending: isAscending,
               onTap: onSort,
             ),
-            money: _SortLabel(
+            money: SortableHeaderLabel<_Sort>(
               label: context.t.user.profile.games.colMoney,
               field: _Sort.money,
               active: sort,
@@ -800,14 +801,14 @@ class _Header extends StatelessWidget {
               onTap: onSort,
               align: .right,
             ),
-            kind: _SortLabel(
+            kind: SortableHeaderLabel<_Sort>(
               label: context.t.user.profile.games.colType,
               field: _Sort.kind,
               active: sort,
               isAscending: isAscending,
               onTap: onSort,
             ),
-            date: _SortLabel(
+            date: SortableHeaderLabel<_Sort>(
               label: context.t.user.profile.games.colDate,
               field: _Sort.date,
               active: sort,
@@ -818,61 +819,6 @@ class _Header extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _SortLabel extends StatelessWidget {
-  const _SortLabel({
-    required this.label,
-    required this.field,
-    required this.active,
-    required this.isAscending,
-    required this.onTap,
-    this.align = .left,
-  });
-
-  final String label;
-  final _Sort field;
-  final _Sort active;
-  final bool isAscending;
-  final ValueChanged<_Sort> onTap;
-  final TextAlign align;
-
-  @override
-  Widget build(BuildContext context) {
-    final isActive = field == active;
-    final color = isActive ? Palette.yellow : Palette.inkDim;
-    final arrow = !isActive ? '▲▼' : (isAscending ? '▲' : '▼');
-
-    return GestureDetector(
-      onTap: () => onTap(field),
-      behavior: .opaque,
-      child: Row(
-        mainAxisAlignment: align == .right ? .end : .start,
-        mainAxisSize: .min,
-        children: [
-          // Flexible, because the narrow columns (72px) do not fit every label
-          // plus its arrow: the header was clipping the sort control by a few
-          // pixels, which is the half you have to hit to use it.
-          Flexible(
-            child: Text(
-              label.toUpperCase(),
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: AppText.label.copyWith(letterSpacing: .5, color: color),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            arrow,
-            style: AppText.captionFaint.copyWith(
-              fontSize: 8,
-              color: color.withValues(alpha: .7),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

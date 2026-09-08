@@ -1,9 +1,13 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -28,10 +32,13 @@ class PlayerIdentityCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final board = context.t.players.board;
 
-    final (statusLabel, statusColor) = switch (player.presence) {
-      .playing => (board.statusPlaying, Palette.yellow),
-      .online => (board.statusOnline, Palette.green),
-      .offline => (board.statusOffline, Palette.inkFaint),
+    // Three values, not two: the design gives idle an olive dot but faint text,
+    // so the dot colour and the label colour are not the same thing.
+    final (statusLabel, statusColor, labelColor) = switch (player.presence) {
+      .playing => (board.statusPlaying, Palette.yellow, Palette.yellow),
+      .online => (board.statusOnline, Palette.green, Palette.green),
+      .idle => (board.statusIdle, Palette.idle, Palette.inkFaint),
+      .offline => (board.statusOffline, Palette.inkFaint, Palette.inkFaint),
     };
 
     final hasCountry = player.country != null && player.country!.isNotEmpty;
@@ -86,7 +93,7 @@ class PlayerIdentityCell extends StatelessWidget {
                           TextSpan(
                             text: statusLabel,
                             style: AppText.statusLabel.copyWith(
-                              color: statusColor,
+                              color: labelColor,
                             ),
                           ),
                           if (!isCompact && player.joinedAt != null) ...[
@@ -334,42 +341,154 @@ class _StreakChip extends StatelessWidget {
   }
 }
 
-/// The "Play" actions: the follow heart and the gold Challenge button (which
-/// opens the challenge dialog aimed at this player). The Challenge button is
-/// hidden on the viewer's own row — you can't challenge yourself.
+/// The "Play" actions: the follow heart, a Watch link for a player who is at a
+/// board right now, and the gold Challenge button (which opens the challenge
+/// dialog aimed at this player). The Challenge button is hidden on the viewer's
+/// own row — you can't challenge yourself.
+///
+/// Watch is where the design's row click went. Tapping the row here opens the
+/// detail panel instead, so the "go and watch their game" the design wanted
+/// gets its own affordance rather than being lost — and it only exists when
+/// there is actually a board to open.
+///
 /// [isRowHovered] reveals the heart for not-yet-followed players (design
 /// `.pl-row:hover .ac-icon`); a followed player's heart is always visible.
+/// [showFollow] drops it entirely, which is what the narrowest layout does.
 class PlayerActions extends ConsumerWidget {
   const PlayerActions({
     super.key,
     required this.player,
     this.isRowHovered = true,
+    this.showFollow = true,
   });
 
   final Player player;
   final bool isRowHovered;
+  final bool showFollow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isSelf = ref.watch(currentUserProvider).value?.id == player.id;
+    final watchableGameId = player.presence == .playing
+        ? player.currentGameId
+        : null;
 
     return Row(
       mainAxisSize: .min,
       mainAxisAlignment: .end,
       children: [
-        FollowHeartButton(
-          userId: player.id,
-          isInitiallyFollowing: player.isFollowing,
-          isRowHovered: isRowHovered,
-        ),
+        if (showFollow)
+          FollowHeartButton(
+            userId: player.id,
+            isInitiallyFollowing: player.isFollowing,
+            isRowHovered: isRowHovered,
+          ),
+        if (watchableGameId != null) ...[
+          const SizedBox(width: 6),
+          // An icon, not a label: the design's Play column is already exactly
+          // full with the heart and the Challenge button, and a third worded
+          // button would push one of them out of the row.
+          Tooltip(
+            message: context.t.players.board.watch,
+            child: IconButton(
+              onPressed: () => GameRoute(watchableGameId).go(context),
+              icon: const Icon(Icons.visibility_outlined, size: 18),
+              color: Palette.inkDim,
+              hoverColor: Palette.yellowFill08,
+              constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+              padding: EdgeInsets.zero,
+              style: const ButtonStyle(tapTargetSize: .shrinkWrap),
+            ),
+          ),
+        ],
         // Challenge is gated by the player's challenge-privacy setting.
         if (!isSelf && player.canChallenge) ...[
           const SizedBox(width: 6),
-          GoldButton(
-            onPressed: () =>
-                showChallengeDialog(context, nickname: player.nickname),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-            child: Text(context.t.players.board.challenge),
+          // Flexible so the label gives way rather than the row overflowing:
+          // this column is the tightest on the board and the one that gained an
+          // action the design did not have.
+          Flexible(
+            child: GoldButton(
+              onPressed: () =>
+                  showChallengeDialog(context, nickname: player.nickname),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              child: Text(
+                context.t.players.board.challenge,
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The money column: "Total won" with the average stake beneath it (design
+/// `.ec-val` / `.ec-sub`).
+///
+/// The sub-line is what compact density drops, and it disappears for a player
+/// who has never staked — "avg stake ⛁0" would read as a fact rather than an
+/// absence.
+class EarnedCell extends StatelessWidget {
+  const EarnedCell({
+    super.key,
+    required this.earned,
+    this.avgStake,
+    this.isCompact = false,
+  });
+
+  final double earned;
+  final double? avgStake;
+  final bool isCompact;
+
+  @override
+  Widget build(BuildContext context) {
+    final stake = avgStake;
+
+    // Both lines shrink rather than overflow. The column is a fixed 114px and
+    // the figure is unbounded — a player up six digits, or a locale whose
+    // grouping is wider — and a money column that spills yellow-and-black
+    // stripes over the Play button is worse than one rendered a point smaller.
+    return Column(
+      crossAxisAlignment: .end,
+      mainAxisSize: .min,
+      children: [
+        FittedBox(
+          fit: .scaleDown,
+          alignment: .centerRight,
+          child: CoinAmount(
+            amount: formatCoinAmountGrouped(earned),
+            size: 13,
+            color: Palette.yellow,
+            style: AppText.bodyBold.copyWith(
+              fontSize: 16,
+              color: Palette.yellow,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        if (!isCompact && stake != null) ...[
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: .scaleDown,
+            alignment: .centerRight,
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                Text(
+                  '${context.t.players.board.avgStake} ',
+                  style: AppText.caption.copyWith(color: Palette.inkDim),
+                ),
+                CoinAmount(
+                  amount: formatCoinAmountGrouped(stake),
+                  size: 10,
+                  color: Palette.inkDim,
+                  style: AppText.caption.copyWith(color: Palette.inkDim),
+                ),
+              ],
+            ),
           ),
         ],
       ],

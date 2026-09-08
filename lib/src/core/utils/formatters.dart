@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:money2/money2.dart';
 
 /// What a figure reads as when the page does not know the number.
@@ -20,6 +21,23 @@ String formatCoinAmount(double amount) {
   return magnitude == magnitude.roundToDouble()
       ? magnitude.toStringAsFixed(0)
       : magnitude.toStringAsFixed(2);
+}
+
+/// [formatCoinAmount] with thousands grouped, and the sign kept.
+///
+/// For figures big enough to be hard to read ungrouped — a leaderboard's total
+/// winnings — where a minus is also real: a catalog row's net can be negative,
+/// and dropping the sign the way [formatCoinAmount] does would turn a loss into
+/// a win.
+String formatCoinAmountGrouped(double amount) {
+  final magnitude = amount.abs();
+  final pattern = magnitude == magnitude.roundToDouble()
+      ? NumberFormat.decimalPattern()
+      : (NumberFormat.decimalPattern()
+          ..minimumFractionDigits = 2
+          ..maximumFractionDigits = 2);
+
+  return '${amount < 0 ? '−' : ''}${pattern.format(magnitude)}';
 }
 
 /// [formatCoinAmount] with the sign in front, using a real minus rather than a
