@@ -71,6 +71,8 @@ class LobbyTable extends StatelessWidget {
     required this._now,
     required this._flashedId,
     required this._onJoin,
+    required this._onBoost,
+    required this._isBoostOpen,
     required this._onClearFilter,
     this._density = LobbyDensity.full,
     this._boostPanel,
@@ -85,6 +87,8 @@ class LobbyTable extends StatelessWidget {
   /// The row that just rose, still flashing. Null the rest of the time.
   final String? _flashedId;
   final ValueChanged<String> _onJoin;
+  final VoidCallback _onBoost;
+  final bool _isBoostOpen;
   final VoidCallback? _onClearFilter;
   final LobbyDensity _density;
   final Widget? _boostPanel;
@@ -109,6 +113,8 @@ class LobbyTable extends StatelessWidget {
                   now: _now,
                   hasRisen: game.id == _flashedId,
                   onJoin: _onJoin,
+                  onBoost: _onBoost,
+                  isBoostOpen: _isBoostOpen,
                   density: _density,
                 ),
               ),
@@ -193,6 +199,8 @@ class _TableRow extends StatelessWidget {
     required this._now,
     required this._hasRisen,
     required this._onJoin,
+    required this._onBoost,
+    required this._isBoostOpen,
     required this._density,
   });
 
@@ -200,6 +208,8 @@ class _TableRow extends StatelessWidget {
   final DateTime _now;
   final bool _hasRisen;
   final ValueChanged<String> _onJoin;
+  final VoidCallback _onBoost;
+  final bool _isBoostOpen;
   final LobbyDensity _density;
 
   @override
@@ -289,8 +299,15 @@ class _TableRow extends StatelessWidget {
             flex: 18,
             child: Align(
               alignment: Alignment.centerRight,
+              // Your own row offers the action it is about. The strip above
+              // has one too, but the row a boost moves was the one place that
+              // offered nothing (`design/home-lobby.jsx:303-305`).
               child: _game.mine
-                  ? const SizedBox.shrink()
+                  ? BoostButton(
+                      isOpen: _isBoostOpen,
+                      onTap: _onBoost,
+                      isDense: true,
+                    )
                   : JoinButton(onTap: () => _onJoin(_game.id)),
             ),
           ),

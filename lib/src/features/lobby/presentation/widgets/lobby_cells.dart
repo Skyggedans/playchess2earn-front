@@ -254,6 +254,64 @@ class JoinButton extends StatelessWidget {
   }
 }
 
+/// The "Boost" action on your own game — the twin of [JoinButton], and the
+/// only thing your row offers where every other row offers Join.
+///
+/// [isDense] is the in-row form: the strip above the table has space for the
+/// full button, a table cell does not.
+class BoostButton extends StatelessWidget {
+  const BoostButton({
+    super.key,
+    required this._isOpen,
+    required this._onTap,
+    this._isDense = false,
+  });
+
+  final bool _isOpen;
+  final VoidCallback _onTap;
+  final bool _isDense;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: _isDense ? 12 : 16,
+          vertical: _isDense ? 7 : 9,
+        ),
+        decoration: BoxDecoration(
+          gradient: _isOpen ? null : primaryGradient,
+          color: _isOpen ? Palette.navy4 : null,
+          borderRadius: const BorderRadius.all(Radius.circular(11)),
+          border: Border.all(
+            color: _isOpen ? Palette.lineStrong : Colors.transparent,
+          ),
+        ),
+        child: DefaultTextStyle.merge(
+          style: AppText.captionStrong.copyWith(
+            color: _isOpen ? Palette.yellow : Palette.onPrimary,
+          ),
+          child: IconTheme.merge(
+            data: IconThemeData(
+              size: _isDense ? 14 : 15,
+              color: _isOpen ? Palette.yellow : Palette.onPrimary,
+            ),
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                const Icon(Icons.bolt),
+                const SizedBox(width: 6),
+                Text(context.t.lobby.lobbyGrid.boost),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A single pagination control (arrow or page number).
 class PagerButton extends StatelessWidget {
   const PagerButton({

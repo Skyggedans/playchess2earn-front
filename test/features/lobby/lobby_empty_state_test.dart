@@ -29,6 +29,8 @@ Future<void> _pump(
               now: DateTime(2026, 8, 23, 12),
               flashedId: null,
               onJoin: (_) {},
+              onBoost: () {},
+              isBoostOpen: false,
               onClearFilter: onClear,
             ),
           ),

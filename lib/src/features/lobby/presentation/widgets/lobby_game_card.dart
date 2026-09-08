@@ -22,12 +22,16 @@ class LobbyGameCard extends StatelessWidget {
     required this._game,
     required this._now,
     required this._onJoin,
+    required this._onBoost,
+    required this._isBoostOpen,
     this._hasRisen = false,
   });
 
   final LobbyRow _game;
   final DateTime _now;
   final ValueChanged<String> _onJoin;
+  final VoidCallback _onBoost;
+  final bool _isBoostOpen;
   final bool _hasRisen;
 
   @override
@@ -123,7 +127,11 @@ class LobbyGameCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               _game.mine
-                  ? const SizedBox.shrink()
+                  ? BoostButton(
+                      isOpen: _isBoostOpen,
+                      onTap: _onBoost,
+                      isDense: true,
+                    )
                   : JoinButton(onTap: () => _onJoin(_game.id)),
             ],
           ),

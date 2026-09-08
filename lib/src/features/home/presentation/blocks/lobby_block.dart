@@ -68,6 +68,12 @@ class LobbyBlock extends StatelessWidget {
       );
     }
 
+    // `.hp-rail { position: sticky; top: 84px }` (`design/homepage.css:18`) is
+    // deliberately not ported. Flutter has no sticky in a plain scroll view:
+    // the rail would need a slot as tall as the row, which means wrapping the
+    // whole lobby in an `IntrinsicHeight` and paying an extra layout pass over
+    // every row on every frame. A nicety is not worth that; it wants the page
+    // rebuilt on slivers, which is its own change.
     return Row(
       crossAxisAlignment: .start,
       children: [

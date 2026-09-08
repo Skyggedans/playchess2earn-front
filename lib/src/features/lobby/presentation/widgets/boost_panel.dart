@@ -135,15 +135,50 @@ class BoostPanel extends HookWidget {
               style: AppText.caption,
             )
           else
-            for (final offer in offered) ...[
-              _TierRow(
-                quote: offer,
-                isSelected: offer.tier == quote.tier,
-                fromPosition: _position,
-                onTap: () => selected.value = offer.tier,
-              ),
-              const SizedBox(height: 9),
-            ],
+            // `.boost-tiers` is `repeat(3, 1fr)` down to 860
+            // (`design/homepage.css:366,685`): three prices side by side is how
+            // you compare them, and stacking put the cheapest a scroll away
+            // from the dearest.
+            //
+            // "If they fit" rather than the CSS's viewport rung, because with
+            // this app's global zoom they do not fit the same widths: three
+            // tiers in the lobby column leave each one 237px, where the
+            // mockup's leave 280. A rung would have to be discovered; a minimum
+            // width states the thing that actually matters.
+            LayoutBuilder(
+              builder: (context, c) {
+                // The same arithmetic `AdaptiveColumns` will use, run once here
+                // so a tier can be told how much room it got. It cannot ask:
+                // stretching the row puts an `IntrinsicHeight` above it, and
+                // that cannot contain a `LayoutBuilder`.
+                const minWidth = 300.0;
+                const gap = 10.0;
+
+                final columns = ((c.maxWidth + gap) / (minWidth + gap))
+                    .floor()
+                    .clamp(1, offered.length);
+
+                final tierWidth = (c.maxWidth - gap * (columns - 1)) / columns;
+
+                return AdaptiveColumns(
+                  minItemWidth: minWidth,
+                  maxColumns: 3,
+                  spacing: gap,
+                  runSpacing: 9,
+                  isStretched: true,
+                  children: [
+                    for (final offer in offered)
+                      _TierRow(
+                        quote: offer,
+                        isSelected: offer.tier == quote.tier,
+                        fromPosition: _position,
+                        width: tierWidth,
+                        onTap: () => selected.value = offer.tier,
+                      ),
+                  ],
+                );
+              },
+            ),
           if (quote != null) ...[
             const _BoostNote(),
             const SizedBox(height: 12),
@@ -391,12 +426,16 @@ class _TierRow extends StatelessWidget {
     required this._quote,
     required this._isSelected,
     required this._fromPosition,
+    required this._width,
     required this._onTap,
   });
 
   final BoostQuote _quote;
   final bool _isSelected;
   final int _fromPosition;
+
+  /// How much room the grid gave this tier — see the compaction in [build].
+  final double _width;
   final VoidCallback _onTap;
 
   @override
@@ -406,10 +445,13 @@ class _TierRow extends StatelessWidget {
 
     // `.boost-opt` tightens twice on the way down (`design/homepage.css:687`
     // and `:736-741`): the radio goes, the rank column steps 64 → 52 → 46, and
-    // the padding closes up. Viewport queries, so they read the window.
-    final window = MediaQuery.sizeOf(context).width;
-    final isTight = window <= Breakpoints.tablet;
-    final rankWidth = window <= Breakpoints.tinyPhone
+    // the padding closes up.
+    //
+    // Driven by the row's own width, not the viewport's, because the grid above
+    // makes a tier narrow on a desktop too — three across leaves each one about
+    // as much room as a phone gives one.
+    final isTight = _width < 300;
+    final rankWidth = _width < 240
         ? 46.0
         : isTight
         ? 52.0
@@ -469,16 +511,24 @@ class _TierRow extends StatelessWidget {
                 mainAxisSize: .min,
                 crossAxisAlignment: .start,
                 children: [
-                  Row(
+                  // The badge drops to its own line rather than pushing the
+                  // name off the tier: it is fixed width, so in a three-across
+                  // grid there is not always room for both. The name is bounded
+                  // by the tier so a long one wraps instead of overflowing —
+                  // `Wrap` hands its children no width of their own.
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: .center,
                     children: [
-                      Flexible(
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: _width),
                         child: Text(
                           _tierName(context, quote.tier),
                           style: AppText.bodyStrong,
                         ),
                       ),
-                      if (quote.tier == .front) ...[
-                        const SizedBox(width: 8),
+                      if (quote.tier == .front)
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 7,
@@ -495,7 +545,6 @@ class _TierRow extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ],
                     ],
                   ),
                   const SizedBox(height: 3),

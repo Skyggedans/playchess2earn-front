@@ -50,6 +50,8 @@ Future<void> _pumpAt(WidgetTester tester, double area) async {
                   now: _now,
                   flashedId: null,
                   onJoin: (_) {},
+                  onBoost: () {},
+                  isBoostOpen: false,
                   onClearFilter: null,
                   density: LobbyDensity.of(area: area, window: 1440),
                 ),

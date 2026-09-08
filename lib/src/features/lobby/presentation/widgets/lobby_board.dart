@@ -358,6 +358,8 @@ class LobbyBoard extends HookConsumerWidget {
                           now: now,
                           flashedId: flashedId.value,
                           onJoin: join,
+                          onBoost: toggleBoost,
+                          isBoostOpen: boostOpen.value,
                           onClearFilter: filter.isEmpty ? null : clearFilter,
                           boostPanel: boost,
                         )
@@ -366,6 +368,8 @@ class LobbyBoard extends HookConsumerWidget {
                           now: now,
                           flashedId: flashedId.value,
                           onJoin: join,
+                          onBoost: toggleBoost,
+                          isBoostOpen: boostOpen.value,
                           onClearFilter: filter.isEmpty ? null : clearFilter,
                           density: density,
                           boostPanel: boost,
@@ -755,7 +759,7 @@ class _YourPositionStrip extends StatelessWidget {
           style: AppText.display.copyWith(fontSize: 20, color: Palette.yellow),
         ),
         const SizedBox(width: 14),
-        _BoostButton(isOpen: _isBoostOpen, onTap: _onToggleBoost),
+        BoostButton(isOpen: _isBoostOpen, onTap: _onToggleBoost),
       ],
     );
 
@@ -849,50 +853,6 @@ class _YourGameInfo extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _BoostButton extends StatelessWidget {
-  const _BoostButton({required this._isOpen, required this._onTap});
-
-  final bool _isOpen;
-  final VoidCallback _onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          gradient: _isOpen ? null : primaryGradient,
-          color: _isOpen ? Palette.navy4 : null,
-          borderRadius: const BorderRadius.all(Radius.circular(11)),
-          border: Border.all(
-            color: _isOpen ? Palette.lineStrong : Colors.transparent,
-          ),
-        ),
-        child: DefaultTextStyle.merge(
-          style: AppText.captionStrong.copyWith(
-            color: _isOpen ? Palette.yellow : Palette.onPrimary,
-          ),
-          child: IconTheme.merge(
-            data: IconThemeData(
-              size: 15,
-              color: _isOpen ? Palette.yellow : Palette.onPrimary,
-            ),
-            child: Row(
-              mainAxisSize: .min,
-              children: [
-                const Icon(Icons.bolt),
-                const SizedBox(width: 6),
-                Text(context.t.lobby.lobbyGrid.boost),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -998,6 +958,8 @@ class _LobbyCardList extends StatelessWidget {
     required this._now,
     required this._flashedId,
     required this._onJoin,
+    required this._onBoost,
+    required this._isBoostOpen,
     required this._onClearFilter,
     this._boostPanel,
   });
@@ -1006,6 +968,8 @@ class _LobbyCardList extends StatelessWidget {
   final DateTime _now;
   final String? _flashedId;
   final ValueChanged<String> _onJoin;
+  final VoidCallback _onBoost;
+  final bool _isBoostOpen;
   final VoidCallback? _onClearFilter;
   final Widget? _boostPanel;
 
@@ -1030,6 +994,8 @@ class _LobbyCardList extends StatelessWidget {
                     now: _now,
                     hasRisen: e.$2.id == _flashedId,
                     onJoin: _onJoin,
+                    onBoost: _onBoost,
+                    isBoostOpen: _isBoostOpen,
                   ),
                 ),
                 if (e.$2.mine && _boostPanel != null)
