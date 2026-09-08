@@ -164,8 +164,10 @@ void main() {
     );
 
     expect(find.byType(PagerButton), findsNothing);
-    expect(find.textContaining(board.showing(from: 1, to: 3, total: 3)),
-        findsNothing);
+    expect(
+      find.textContaining(board.showing(from: 1, to: 3, total: 3)),
+      findsNothing,
+    );
   });
 
   testWidgets('an empty lobby draws no chips and no pager', (tester) async {

@@ -9,16 +9,15 @@ import '../../support/pump_at.dart';
 /// The gutter and the cap are two numbers that only make sense together: the
 /// padding sits outside the cap, so a maximised window lands on the desktop
 /// frame's 48px inset without anyone naming 48 anywhere.
-Future<void> _pumpAt(WidgetTester tester, double width) =>
-    pumpAtWidth(
-      tester,
-      width,
-      const PageContent(child: SizedBox.expand()),
-      // This file asserts `PageContent`'s own arithmetic — its cap and its
-      // gutter — not what a device of that width gets, so it measures the
-      // logical space the widget is handed rather than a scaled window.
-      isScaled: false,
-    );
+Future<void> _pumpAt(WidgetTester tester, double width) => pumpAtWidth(
+  tester,
+  width,
+  const PageContent(child: SizedBox.expand()),
+  // This file asserts `PageContent`'s own arithmetic — its cap and its
+  // gutter — not what a device of that width gets, so it measures the
+  // logical space the widget is handed rather than a scaled window.
+  isScaled: false,
+);
 
 void main() {
   testWidgets('the desktop frame gets a 1344 column inset 48 from each edge', (

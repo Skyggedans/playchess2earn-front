@@ -15,6 +15,12 @@ import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 
+/// `.live-head` wraps at 680 (`design/homepage.css:704`). Stated exactly rather
+/// than snapped to `Breakpoints.phone`: 720 would drop "Open Watch →" onto its
+/// own line on an iPad, where the mockup keeps the header one row — the same
+/// call `.why-grid` and `.foot-bottom` make.
+const _wrapBelow = 680.0;
+
 /// The glyph on a mode chip, tinted like the label beside it. The leading
 /// "all" chip takes the mockup's four-square grid.
 Widget _chipIcon(GameVariant? variant, Color color) => variant == null
@@ -79,7 +85,7 @@ class LiveBlock extends HookConsumerWidget {
           // Row spent its overflow on the count — the only part with a number
           // in it — so each width gets the shape the CSS gives it.
           AdaptiveWindow(
-            at: Breakpoints.phone,
+            at: _wrapBelow,
             narrow: (_) => Wrap(
               crossAxisAlignment: .center,
               spacing: 12,
@@ -98,10 +104,7 @@ class LiveBlock extends HookConsumerWidget {
                 _LiveHeading(),
                 const SizedBox(width: 12),
                 Flexible(
-                  child: _LiveCount(
-                    isResolving: isResolving,
-                    count: liveCount,
-                  ),
+                  child: _LiveCount(isResolving: isResolving, count: liveCount),
                 ),
                 const Spacer(),
                 const SizedBox(width: 12),

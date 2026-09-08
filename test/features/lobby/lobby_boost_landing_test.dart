@@ -50,8 +50,7 @@ class _RecordingRepository implements LobbyRepository {
   }
 
   @override
-  Future<Game> setCommission(String id, double commission) async =>
-      _game(0);
+  Future<Game> setCommission(String id, double commission) async => _game(0);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

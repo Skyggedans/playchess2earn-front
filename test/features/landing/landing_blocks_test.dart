@@ -33,6 +33,8 @@ Future<void> _pump(
     tester,
     1400,
     SingleChildScrollView(child: child),
+    // Unscaled: these assert what a block contains, and the landing's own
+    // widths, rather than what a device of a given width gets.
     isScaled: false,
     height: 900,
     scope: (shell) => ProviderScope(

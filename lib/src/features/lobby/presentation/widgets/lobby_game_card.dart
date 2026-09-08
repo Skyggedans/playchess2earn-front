@@ -8,14 +8,15 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
+/// How much room the name line needs before the reputation pill earns its
+/// place. Below it the badge, the rating and the pill together outgrow the line
+/// even with the nickname ellipsised away — which is also what the mockup does,
+/// dropping `.lt-fp` outright at ≤860 (`design/homepage.css:678`).
+const _reputationNeeds = 190.0;
+
 /// `@media (max-width:860px)` reflow — rank | player | action on top, a packed
 /// meta row (mode · awaiting · stake) below. Video is dropped; reputation rides
 /// along with the nickname instead of taking a column of its own.
-/// How much room the name line needs before the reputation pill earns its
-/// place. Below it the badge, the rating and the pill together outgrow the line
-/// even with the nickname ellipsised away.
-const _reputationNeeds = 190.0;
-
 class LobbyGameCard extends StatelessWidget {
   const LobbyGameCard({
     super.key,

@@ -75,6 +75,17 @@ class BoostPanel extends HookWidget {
     final isInsufficient = quote != null && quote.cost > _balance;
     final l10n = context.t.lobby.boost;
 
+    // `.boost-opt` tightens twice on the way down (`design/homepage.css:687`
+    // and `:736-739`): the radio goes, the rank column steps 64 → 52 → 46, and
+    // the padding closes up. Viewport rules, so they read the window.
+    final window = MediaQuery.sizeOf(context).width;
+    final isTightPanel = window <= Breakpoints.tablet;
+    final rankWidth = window <= Breakpoints.tinyPhone
+        ? 46.0
+        : isTightPanel
+        ? 52.0
+        : 64.0;
+
     return Container(
       margin: const EdgeInsets.only(top: 4, bottom: 14),
       padding: const EdgeInsets.all(18),
@@ -135,50 +146,25 @@ class BoostPanel extends HookWidget {
               style: AppText.caption,
             )
           else
-            // `.boost-tiers` is `repeat(3, 1fr)` down to 860
-            // (`design/homepage.css:366,685`): three prices side by side is how
-            // you compare them, and stacking put the cheapest a scroll away
-            // from the dearest.
-            //
-            // "If they fit" rather than the CSS's viewport rung, because with
-            // this app's global zoom they do not fit the same widths: three
-            // tiers in the lobby column leave each one 237px, where the
-            // mockup's leave 280. A rung would have to be discovered; a minimum
-            // width states the thing that actually matters.
-            LayoutBuilder(
-              builder: (context, c) {
-                // The same arithmetic `AdaptiveColumns` will use, run once here
-                // so a tier can be told how much room it got. It cannot ask:
-                // stretching the row puts an `IntrinsicHeight` above it, and
-                // that cannot contain a `LayoutBuilder`.
-                const minWidth = 300.0;
-                const gap = 10.0;
-
-                final columns = ((c.maxWidth + gap) / (minWidth + gap))
-                    .floor()
-                    .clamp(1, offered.length);
-
-                final tierWidth = (c.maxWidth - gap * (columns - 1)) / columns;
-
-                return AdaptiveColumns(
-                  minItemWidth: minWidth,
-                  maxColumns: 3,
-                  spacing: gap,
-                  runSpacing: 9,
-                  isStretched: true,
-                  children: [
-                    for (final offer in offered)
-                      _TierRow(
-                        quote: offer,
-                        isSelected: offer.tier == quote.tier,
-                        fromPosition: _position,
-                        width: tierWidth,
-                        onTap: () => selected.value = offer.tier,
-                      ),
-                  ],
-                );
-              },
-            ),
+            // `.boost-options` is a column (`design/homepage.css:378`), and
+            // its gap closes to 8 on a small phone (`:735`). An earlier pass
+            // made this a three-across grid on the strength of `.boost-tiers`
+            // (`:366`) — which turns out to be dead CSS: no element in any
+            // `design/*.jsx` carries that class, and `design/home-lobby.jsx:129`
+            // renders `.boost-options`. Three across was also unreachable, the
+            // panel never being wider than 886.
+            for (final (index, offer) in offered.indexed) ...[
+              if (index > 0) SizedBox(height: isTightPanel ? 8 : 9),
+              _TierRow(
+                quote: offer,
+                isSelected: offer.tier == quote.tier,
+                fromPosition: _position,
+                isTight: isTightPanel,
+                rankWidth: rankWidth,
+                onTap: () => selected.value = offer.tier,
+              ),
+            ],
+          const SizedBox(height: 14),
           if (quote != null) ...[
             const _BoostNote(),
             const SizedBox(height: 12),
@@ -426,7 +412,8 @@ class _TierRow extends StatelessWidget {
     required this._quote,
     required this._isSelected,
     required this._fromPosition,
-    required this._width,
+    required this._isTight,
+    required this._rankWidth,
     required this._onTap,
   });
 
@@ -434,8 +421,10 @@ class _TierRow extends StatelessWidget {
   final bool _isSelected;
   final int _fromPosition;
 
-  /// How much room the grid gave this tier — see the compaction in [build].
-  final double _width;
+  /// The panel's two compaction steps, decided once above rather than measured
+  /// here: every tier is the panel's width, so they cannot differ.
+  final bool _isTight;
+  final double _rankWidth;
   final VoidCallback _onTap;
 
   @override
@@ -443,26 +432,12 @@ class _TierRow extends StatelessWidget {
     final quote = _quote;
     final isStarred = quote.tier == .spotlight;
 
-    // `.boost-opt` tightens twice on the way down (`design/homepage.css:687`
-    // and `:736-741`): the radio goes, the rank column steps 64 → 52 → 46, and
-    // the padding closes up.
-    //
-    // Driven by the row's own width, not the viewport's, because the grid above
-    // makes a tier narrow on a desktop too — three across leaves each one about
-    // as much room as a phone gives one.
-    final isTight = _width < 300;
-    final rankWidth = _width < 240
-        ? 46.0
-        : isTight
-        ? 52.0
-        : 64.0;
-
     return GestureDetector(
       onTap: _onTap,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: isTight ? 12 : 15,
-          vertical: isTight ? 11 : 13,
+          horizontal: _isTight ? 12 : 15,
+          vertical: _isTight ? 11 : 13,
         ),
         decoration: BoxDecoration(
           color: _isSelected ? Palette.yellowFill08 : Palette.navy2,
@@ -480,12 +455,12 @@ class _TierRow extends StatelessWidget {
             // the row gets tight (`design/homepage.css:688,737`), and those 29
             // pixels are not spare: with the dot kept, the row overflowed a
             // phone by 45.
-            if (!isTight) ...[
+            if (!_isTight) ...[
               _TierRadio(isSelected: _isSelected),
               const SizedBox(width: 11),
             ],
             SizedBox(
-              width: rankWidth,
+              width: _rankWidth,
               child: Column(
                 mainAxisSize: .min,
                 crossAxisAlignment: .start,
@@ -505,7 +480,7 @@ class _TierRow extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(width: isTight ? 10 : 14),
+            SizedBox(width: _isTight ? 10 : 14),
             Expanded(
               child: Column(
                 mainAxisSize: .min,
@@ -521,12 +496,9 @@ class _TierRow extends StatelessWidget {
                     runSpacing: 4,
                     crossAxisAlignment: .center,
                     children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: _width),
-                        child: Text(
-                          _tierName(context, quote.tier),
-                          style: AppText.bodyStrong,
-                        ),
+                      Text(
+                        _tierName(context, quote.tier),
+                        style: AppText.bodyStrong,
                       ),
                       if (quote.tier == .front)
                         Container(
