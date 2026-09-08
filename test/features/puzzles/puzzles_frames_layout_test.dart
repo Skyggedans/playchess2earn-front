@@ -89,8 +89,9 @@ Future<void> _pumpFrame(WidgetTester tester, double width) => pumpAtWidth(
   width,
   const PuzzlesPage(),
   // An unscaled baseline, predating the discovery that the app lays out inside
-  // `GlobalUiScale`. Scaled, every number in this file re-bases AND the page
-  // overflows for real by 6.5px in `Coin` — both are puzzles-zone work.
+  // `GlobalUiScale`. The overflow that came with turning it on is fixed; what
+  // remains is that every width in this file describes the logical space rather
+  // than a device, which is a puzzles-zone re-base rather than a test edit.
   isScaled: false,
   height: width > 1000 ? 2200 : 2900,
   settle: const Duration(milliseconds: 200),

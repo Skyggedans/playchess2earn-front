@@ -63,8 +63,6 @@ Future<void> _pump(WidgetTester tester, PuzzleHub hub) => pumpAtWidth(
   tester,
   1400,
   const PuzzlesPage(),
-  // See `puzzles_frames_layout_test`: scaled, this page has a real overflow.
-  isScaled: false,
   height: 2400,
   settle: const Duration(milliseconds: 200),
   scope: (shell) => ProviderScope(

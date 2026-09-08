@@ -28,6 +28,13 @@ class Coin extends StatelessWidget {
   }
 }
 
+/// The weight an amount carries beside the mark when the caller names none.
+///
+/// A named constant rather than an inline `TextStyle`: this package is
+/// app-agnostic and cannot reach the app's `AppText` tokens, so its own tokens
+/// are where a default belongs.
+const coinAmountStyle = TextStyle(fontWeight: FontWeight.w800);
+
 /// Inline `coin + amount` pair.
 class CoinAmount extends StatelessWidget {
   const CoinAmount({
@@ -52,10 +59,17 @@ class CoinAmount extends StatelessWidget {
       children: [
         Coin(size: _size, color: c),
         const SizedBox(width: 5),
-        Text(
-          _amount,
-          style: (_style ?? const TextStyle(fontWeight: FontWeight.w800))
-              .copyWith(color: _style?.color ?? c),
+        // The mark is fixed and the amount is not, so the amount is the half
+        // that yields. Rigid, this pair overflowed wherever a long figure met a
+        // tight box — a stats tile on a small phone, a puzzles card.
+        Flexible(
+          child: Text(
+            _amount,
+            overflow: .ellipsis,
+            style: (_style ?? coinAmountStyle).copyWith(
+              color: _style?.color ?? c,
+            ),
+          ),
         ),
       ],
     );
