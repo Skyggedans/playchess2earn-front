@@ -146,6 +146,7 @@
     "capNoticePlatform": "{cap} is the most you can stake while your reputation is low. This one isn't yours to change — it lifts on its own as your score recovers.",
     "stakeInstead": "Stake {cap} instead",
     "reviewLimits": "Review limits",
+    "breatherPaused": "You took a break — money play resumes in {left} min. Casual chess and puzzles are open.",
     "aboveCap": "Above your {cap} stake limit",
     "aboveCapPlatform": "Above the {cap} cap your reputation sets",
     "lossTitle": "You've hit your loss limit",
@@ -163,5 +164,12 @@
     "selfExcludedUntil": "It reopens on {date}, and not before.",
     "selfExcludedPermanent": "It stays closed until you ask us to reopen it.",
     "reviewBreak": "See your break"
+  },
+  "refused": {
+    "depositLimit": "That deposit would pass a cap you set for yourself. You can review it in Responsible play.",
+    "stakeLimit": "That stake is over the per-game limit you set for yourself.",
+    "lossLimit": "You've reached the loss limit you set for this period. Money games open again when it resets.",
+    "timeoutActive": "Your timeout is still running — money play is paused until it ends.",
+    "selfExcluded": "The money side of this account is closed."
   }
 }

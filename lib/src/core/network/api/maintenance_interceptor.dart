@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
 
 /// A 503 the server itself produced to say the whole platform is down for work.
 ///
@@ -9,16 +10,7 @@ import 'package:dio/dio.dart';
 /// THIS, never the status alone — shared so the two callers cannot drift.
 bool isDeclaredMaintenanceError(DioException error) =>
     error.response?.statusCode == HttpStatus.serviceUnavailable &&
-    maintenanceErrorCodeOf(error) == maintenanceErrorCode;
-
-/// The machine-readable reason in an error body, or null when there is none.
-String? maintenanceErrorCodeOf(DioException error) {
-  final data = error.response?.data;
-
-  if (data is! Map<String, dynamic>) return null;
-
-  return data['error'] as String?;
-}
+    apiErrorCodeOf(error) == maintenanceErrorCode;
 
 /// The code the server stamps on a maintenance refusal.
 const String maintenanceErrorCode = 'MAINTENANCE';
@@ -114,7 +106,7 @@ class MaintenanceInterceptor extends Interceptor {
     }
 
     if (status == HttpStatus.serviceUnavailable) {
-      return maintenanceErrorCodeOf(err) == null;
+      return apiErrorCodeOf(err) == null;
     }
 
     return status == HttpStatus.badGateway ||

@@ -110,15 +110,18 @@ class ResponsiblePlayView extends HookConsumerWidget {
       }
     }
 
-    Future<void> previewReminder(ResponsibleState state) => showDialog<bool>(
-      context: context,
-      builder: (_) => RgRealityDialog(
-        elapsed: const Duration(hours: 2, minutes: 4),
-        moneyGames: 14,
-        netResultUsd: -12.5,
-        intervalMinutes: state.realityCheckMinutes ?? 60,
-      ),
-    );
+    // The preview shows the same dialog and ignores its answer: nothing here
+    // should start a break or sign anybody out.
+    Future<void> previewReminder(ResponsibleState state) =>
+        showDialog<RgRealityChoice>(
+          context: context,
+          builder: (_) => RgRealityDialog(
+            elapsed: const Duration(hours: 2, minutes: 4),
+            moneyGames: 14,
+            netResultUsd: -12.5,
+            intervalMinutes: state.realityCheckMinutes ?? 60,
+          ),
+        );
 
     return Stack(
       children: [

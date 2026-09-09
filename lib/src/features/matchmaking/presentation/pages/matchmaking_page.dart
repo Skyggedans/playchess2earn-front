@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
@@ -43,10 +44,15 @@ class MatchmakingPage extends HookConsumerWidget {
 
       try {
         await action();
-      } catch (_) {
+      } catch (error) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.t.matchmaking.errors.failed)),
+            SnackBar(
+              content: Text(
+                responsibleRefusalText(context, error) ??
+                    context.t.matchmaking.errors.failed,
+              ),
+            ),
           );
         }
       } finally {

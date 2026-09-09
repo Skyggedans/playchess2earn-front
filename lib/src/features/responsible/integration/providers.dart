@@ -8,6 +8,7 @@ export 'package:playchess2earn/src/features/responsible/application/responsible_
     show
         ResponsibleLimitOutcome,
         isMoneyPlayBlockedProvider,
+        moneyPlayPauseProvider,
         responsibleProvider;
 export 'package:playchess2earn/src/features/responsible/domain/entities/responsible_state.dart'
     show

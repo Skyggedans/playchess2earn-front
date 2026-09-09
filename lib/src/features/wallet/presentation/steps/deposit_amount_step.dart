@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
@@ -89,9 +90,10 @@ class DepositAmountStep extends HookConsumerWidget {
             );
 
         onOpened(intent);
-      } catch (_) {
+      } catch (failure) {
         isSubmitting.value = false;
-        error.value = t.deposit.cantOpen;
+        error.value =
+            responsibleRefusalText(context, failure) ?? t.deposit.cantOpen;
       }
     }
 

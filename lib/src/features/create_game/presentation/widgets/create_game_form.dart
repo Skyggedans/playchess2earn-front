@@ -125,6 +125,13 @@ class CreateGameForm extends ConsumerWidget {
                     game: game,
                     balance: _balance,
                     onAddFunds: _onAddFunds,
+                    // The stake cap reached the preset chips and stopped there:
+                    // a custom amount, or a preset chosen before the cap was
+                    // lowered, walked straight past a live CTA into a refusal.
+                    stakeCapUsd: responsible?.stakeCapUsd,
+                    isStakeCapPlatform:
+                        responsible?.isStakeCapPlatform ?? false,
+                    onReviewLimits: reviewLimits,
                   ),
                 ],
               ],

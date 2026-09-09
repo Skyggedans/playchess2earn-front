@@ -6,6 +6,11 @@ import 'package:playchess2earn/src/features/responsible/presentation/dialogs/rg_
 import 'package:playchess2earn/src/features/responsible/presentation/responsible_format.dart';
 import 'package:playchess2earn/src/features/responsible/presentation/widgets/rg_reality_card.dart';
 
+/// What the player chose when the reminder closed. Null means they dismissed
+/// it without choosing, which is [keepPlaying] by another name — but only the
+/// caller knows whether that distinction matters to it.
+enum RgRealityChoice { takeBreak, keepPlaying, logOut }
+
 /// The reminder itself (mockup `RgRealityDialog`).
 ///
 /// Three numbers and no advice. The player asked to be told; being told is the
@@ -63,7 +68,8 @@ class RgRealityDialog extends StatelessWidget {
             Expanded(
               child: GoldButton(
                 expand: true,
-                onPressed: () => Navigator.of(context).pop(true),
+                onPressed: () =>
+                    Navigator.of(context).pop(RgRealityChoice.takeBreak),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 11,
@@ -78,11 +84,25 @@ class RgRealityDialog extends StatelessWidget {
               ),
             ),
             GhostButton(
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: () =>
+                  Navigator.of(context).pop(RgRealityChoice.keepPlaying),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               child: Text(t.keepPlaying, style: AppText.captionStrong),
             ),
           ],
+        ),
+        // The mockup's third way out, written and translated months ago and
+        // wired to nothing: for somebody who wants to stop now rather than in
+        // ten minutes, the break is the wrong offer.
+        const SizedBox(height: 12),
+        Center(
+          child: GestureDetector(
+            onTap: () => Navigator.of(context).pop(RgRealityChoice.logOut),
+            child: Text(
+              t.logOut,
+              style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+            ),
+          ),
         ),
       ],
     );

@@ -10,6 +10,8 @@ import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
+import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 
 /// Bet summary and the primary action: when the stake exceeds the balance it
 /// shows the shortfall and an add-funds prompt, otherwise the start button which
@@ -20,11 +22,25 @@ class StartGameSection extends HookConsumerWidget {
     required this._game,
     required this._balance,
     required this._onAddFunds,
+    this._stakeCapUsd,
+    this._isStakeCapPlatform = false,
+    this._onReviewLimits,
   });
 
   final Game _game;
   final double _balance;
   final ValueChanged<double?> _onAddFunds;
+
+  /// The per-game cap in force, or null when there is none. The preset chips
+  /// already lock above it; this is the same cap applied to the action, which
+  /// is what a typed amount and a stale preset both walk past.
+  final double? _stakeCapUsd;
+
+  /// Whether the cap is the platform's rather than the player's own — one they
+  /// can go and change, one they cannot.
+  final bool _isStakeCapPlatform;
+
+  final VoidCallback? _onReviewLimits;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,8 +48,23 @@ class StartGameSection extends HookConsumerWidget {
     final amount = _game.betAmount;
     final isInsufficient = amount > _balance;
 
+    final cap = _stakeCapUsd;
+    final isOverCap = cap != null && amount > cap;
+
+    // The ten-minute breather the reality check offers. It only ever mattered
+    // to money play, and until now it was raised and read by nothing: the
+    // provider had no readers outside its own file.
+    final pausedUntil = ref.watch(moneyPlayPauseProvider);
+
+    final isPaused =
+        amount > 0 &&
+        pausedUntil != null &&
+        pausedUntil.isAfter(DateTime.now());
+
+    final isRefused = isOverCap || isPaused;
+
     Future<void> submit() async {
-      if (creating.value) {
+      if (creating.value || isRefused) {
         return;
       }
 
@@ -64,11 +95,14 @@ class StartGameSection extends HookConsumerWidget {
 
           snack.confirm(confirmation);
         }
-      } catch (_) {
+      } catch (error) {
         if (context.mounted) {
           creating.value = false;
 
-          AppSnack.of(context).error(context.t.home.cg.createError);
+          AppSnack.of(context).error(
+            responsibleRefusalText(context, error) ??
+                context.t.home.cg.createError,
+          );
         }
       }
     }
@@ -78,6 +112,10 @@ class StartGameSection extends HookConsumerWidget {
     /// creation path: an automatic pairing is not a board posting, and the two
     /// must not both write a lobby row.
     void findOpponent() {
+      // Quick pair enters the queue with this very stake, so every reason the
+      // board posting is refused refuses the pairing too.
+      if (isRefused) return;
+
       ref.read(newGameDraftProvider.notifier).update(_game);
 
       const PlayRoute().go(context);
@@ -110,8 +148,26 @@ class StartGameSection extends HookConsumerWidget {
             onAddFunds: _onAddFunds,
           )
         else ...[
+          if (isOverCap)
+            _RefusalNotice(
+              message: _isStakeCapPlatform
+                  ? context.t.responsible.createGame.aboveCapPlatform(
+                      cap: '\$${cap.round()}',
+                    )
+                  : context.t.responsible.createGame.aboveCap(
+                      cap: '\$${cap.round()}',
+                    ),
+              actionLabel: context.t.responsible.createGame.reviewLimits,
+              onAction: _isStakeCapPlatform ? null : _onReviewLimits,
+            )
+          else if (isPaused)
+            _RefusalNotice(
+              message: context.t.responsible.createGame.breatherPaused(
+                left: '${pausedUntil.difference(DateTime.now()).inMinutes + 1}',
+              ),
+            ),
           GoldButton(
-            onPressed: creating.value ? null : submit,
+            onPressed: creating.value || isRefused ? null : submit,
             expand: true,
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
@@ -122,13 +178,65 @@ class StartGameSection extends HookConsumerWidget {
           ),
           const SizedBox(height: 9),
           GhostButton(
-            onPressed: creating.value ? null : findOpponent,
+            onPressed: creating.value || isRefused ? null : findOpponent,
             expand: true,
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Text(context.t.matchmaking.entry.quickPair),
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Why the start button is dark.
+///
+/// A disabled CTA with no sentence beside it is the same dead end as a live one
+/// that fails on submit — the player is told nothing either way. [onAction] is
+/// null where there is nothing to go and change: a cap the platform sets is not
+/// the player's to review.
+class _RefusalNotice extends StatelessWidget {
+  const _RefusalNotice({
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 11),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        decoration: BoxDecoration(
+          color: Palette.cautionFill12,
+          borderRadius: const BorderRadius.all(Radius.circular(11)),
+          border: Border.all(color: Palette.line),
+        ),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              message,
+              style: AppText.captionMedium.copyWith(color: Palette.caution),
+            ),
+            if (actionLabel case final label? when onAction != null) ...[
+              const SizedBox(height: 6),
+              GestureDetector(
+                onTap: onAction,
+                child: Text(
+                  label,
+                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

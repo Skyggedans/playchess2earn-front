@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/features/auth/integration/auth_adapter.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
+import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/responsible/application/reality_check_provider.dart';
 import 'package:playchess2earn/src/features/responsible/application/responsible_provider.dart';
 import 'package:playchess2earn/src/features/responsible/presentation/dialogs/rg_reality_dialog.dart';
@@ -88,7 +91,7 @@ class RealityCheckHost extends HookConsumerWidget {
 
     ref.read(realityCheckSessionProvider.notifier).markShown();
 
-    final wantsBreak = await showDialog<bool>(
+    final choice = await showDialog<RgRealityChoice>(
       context: context,
       useRootNavigator: true,
       builder: (_) => RgRealityDialog(
@@ -99,9 +102,25 @@ class RealityCheckHost extends HookConsumerWidget {
       ),
     );
 
-    if (wantsBreak != true) return;
+    if (choice == RgRealityChoice.logOut) {
+      await signOutCurrentUserFromWidget(ref);
+
+      return;
+    }
+
+    if (choice != RgRealityChoice.takeBreak) return;
 
     ref.read(moneyPlayPauseProvider.notifier).startBreather();
+
+    // The mockup's own sentence, and the only thing it draws for a break. It
+    // was written, translated and never shown, next to a pause nothing read.
+    final navigatorContext = navigatorKey.currentContext;
+
+    if (navigatorContext != null && navigatorContext.mounted) {
+      AppSnack.of(
+        navigatorContext,
+      ).confirm(navigatorContext.t.responsible.reality.breakToast);
+    }
 
     await ref.read(realityCheckSessionProvider.notifier).reset();
   }

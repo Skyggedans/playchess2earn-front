@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -61,11 +62,13 @@ class TournamentPage extends HookConsumerWidget {
         ref.invalidate(tournamentProvider(tournamentId));
         ref.invalidate(tournamentEligibilityProvider(tournamentId));
         ref.invalidate(tournamentStandingsProvider(tournamentId, 0));
-      } catch (_) {
+      } catch (error) {
         if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(failure)));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(responsibleRefusalText(context, error) ?? failure),
+            ),
+          );
         }
       } finally {
         isBusy.value = false;
