@@ -566,7 +566,10 @@
       "maxSession": "Max session",
       "current": "current: {value}",
       "average": "avg: {value}",
-      "gamesCount": "{count} games",
+      "gamesCount": {
+        "one": "{count} game",
+        "other": "{count} games"
+      },
       "bestVictories": "Best rated victories",
       "worstDefeats": "Worst rated defeats",
       "noRatedGames": "No rated games in this mode yet",

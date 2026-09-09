@@ -372,13 +372,16 @@ class _Extremes extends StatelessWidget {
       ),
       (
         t.winStreak,
-        t.gamesCount(count: extremes.bestWinStreak),
+        t.gamesCount(n: extremes.bestWinStreak, count: extremes.bestWinStreak),
         t.current(value: '${extremes.currentWinStreak}'),
         Palette.green,
       ),
       (
         t.lossStreak,
-        t.gamesCount(count: extremes.bestLossStreak),
+        t.gamesCount(
+          n: extremes.bestLossStreak,
+          count: extremes.bestLossStreak,
+        ),
         t.current(value: '${extremes.currentLossStreak}'),
         Palette.red,
       ),
