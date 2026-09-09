@@ -1,8 +1,10 @@
 import 'package:playchess2earn/src/features/shared/data/mappers/game_enum_converters.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/data/api/ratings_api.dart';
+import 'package:playchess2earn/src/features/user/data/mappers/profile_stats_mapper.dart';
 import 'package:playchess2earn/src/features/user/data/mappers/user_rating_mapper.dart';
 import 'package:playchess2earn/src/features/user/data/models/rating_history_request.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/profile_stats.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/rating_repository.dart';
 
@@ -16,6 +18,26 @@ class RatingRepositoryImpl implements RatingRepository {
     final models = await _api.getRatings(userId: userId);
 
     return models.map(userRatingModelToEntity).toList();
+  }
+
+  @override
+  Future<ProfileStats> getStats({
+    required int userId,
+    GameVariant? variant,
+    GameSpeedClass? speed,
+  }) async {
+    // Together or not at all: the server reads "across every category" from
+    // both being absent, and one without the other would silently be that too.
+    final request = variant == null || speed == null
+        ? null
+        : RatingHistoryRequestModel(
+            variant: variant.toModel(),
+            speed: speed.toModel(),
+          );
+
+    final model = await _api.getStats(userId: userId, request: request);
+
+    return profileStatsModelToEntity(model);
   }
 
   @override

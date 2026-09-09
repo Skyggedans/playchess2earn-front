@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -14,6 +13,7 @@ import 'package:playchess2earn/src/features/user/application/ratings_provider.da
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_stats_panel.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 
 /// Line colours, keyed off the same enums the mode keys come from — so a new
@@ -56,6 +56,13 @@ typedef _ModeLine = ({
   bool isPlayed,
   Color color,
   List<int?> series,
+
+  /// The category this tab is drawn from. A tab can cover several clocks — the
+  /// non-classic variants do — and this is the most-played of them, the same
+  /// one the chart line comes from, so the panel below never speaks for a
+  /// different category than the line above it.
+  GameVariant? variant,
+  GameSpeedClass? speed,
 });
 
 /// The windows the range chips offer, in weekly points.
@@ -75,68 +82,9 @@ final List<String> _modeOrder = [
 /// Flat 1500 line for an unplayed mode (drawn dashed).
 final List<int?> _unplayedSeries = List<int?>.filled(52, 1500);
 
-/// Summary figures for the stats panel — current/peak/lowest and the game
-/// count (`null` renders as an em dash when there is nothing played).
-/// Every figure nullable: a mode nobody has played has no current, peak or
-/// lowest rating, and saying 1500 four times is not the same as saying so.
-typedef _RatingStats = ({int? current, int? peak, int? lowest, int? games});
-
-/// The mode-tab key a category belongs to: classic collapses to its speed
-/// bucket, every other variant maps to itself.
-String _modeKeyForSeries(UserRatingSeries s) =>
-    s.rating.variant == GameVariant.classic
-    ? speedModeKey(s.rating.speed)
-    : variantModeKey(s.rating.variant);
-
-/// Aggregate standing across every played category: the headline (most-played)
-/// rating, the all-time peak/lowest and the total games. [fallback] is used
-/// when nothing has been played yet.
-_RatingStats _overallStats(List<UserRatingSeries> series, int? fallback) {
-  final played = series.where((s) => s.rating.gamesCount > 0).toList();
-
-  if (played.isEmpty) {
-    return (current: fallback, peak: fallback, lowest: fallback, games: null);
-  }
-
-  final headline = played
-      .reduce((a, b) => a.rating.gamesCount >= b.rating.gamesCount ? a : b)
-      .rating
-      .rating;
-
-  return (
-    current: headline,
-    peak: played.map((s) => s.rating.peak).reduce((a, b) => a > b ? a : b),
-    lowest: played.map((s) => s.rating.lowest).reduce((a, b) => a < b ? a : b),
-    games: played.fold<int>(0, (sum, s) => sum + s.rating.gamesCount),
-  );
-}
-
-/// Real standing for one mode tab, aggregating the categories it collapses.
-_RatingStats _modeStats(List<UserRatingSeries> series, String key) {
-  final group = series.where((s) => _modeKeyForSeries(s) == key).toList();
-
-  // Nothing played in this bucket: the panel says so with dashes. It used to
-  // answer 1500 four times over, which reads as a measurement of the player.
-  if (group.isEmpty) {
-    return (current: null, peak: null, lowest: null, games: 0);
-  }
-
-  final representative = group.reduce(
-    (a, b) => a.rating.gamesCount >= b.rating.gamesCount ? a : b,
-  );
-
-  return (
-    current: representative.rating.rating,
-    peak: group.map((s) => s.rating.peak).reduce((a, b) => a > b ? a : b),
-    lowest: group.map((s) => s.rating.lowest).reduce((a, b) => a < b ? a : b),
-    games: group.fold<int>(0, (sum, s) => sum + s.rating.gamesCount),
-  );
-}
-
 /// The "Rating" overview card: a range selector, a horizontal strip of
-/// game-mode tabs, the rating line chart, a legend, and a collapsible stats
-/// summary for the selected mode, from the profile user's real per-category
-/// ratings.
+/// game-mode tabs, the rating line chart, a legend, and — behind the "All
+/// stats" toggle — the detailed statistics panel for the selected mode.
 class RatingCard extends ConsumerWidget {
   const RatingCard({super.key, required this.rating, required this.userId});
 
@@ -169,7 +117,7 @@ class RatingCard extends ConsumerWidget {
               );
             }
 
-            return _RatingView(series: series, rating: rating);
+            return _RatingView(series: series, rating: rating, userId: userId);
           },
           loading: () => PfCard(
             title: t.title,
@@ -211,14 +159,19 @@ class RatingCard extends ConsumerWidget {
 ///
 /// Its own widget because the hooks below cannot live above a `when` whose
 /// branches hold different numbers of them.
-class _RatingView extends HookWidget {
-  const _RatingView({required this.series, required this.rating});
+class _RatingView extends HookConsumerWidget {
+  const _RatingView({
+    required this.series,
+    required this.rating,
+    required this.userId,
+  });
 
   final List<UserRatingSeries> series;
   final int? rating;
+  final int userId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final mode = useState(allModeKey);
     final range = useState('3m');
     final areStatsShown = useState(true);
@@ -259,10 +212,6 @@ class _RatingView extends HookWidget {
             ),
           ];
 
-    final stats = isAll
-        ? _overallStats(series, rating)
-        : _modeStats(series, mode.value);
-
     return PfCard(
       isPadded: false,
       title: context.t.user.profile.rating.title,
@@ -294,11 +243,13 @@ class _RatingView extends HookWidget {
             onTap: () => areStatsShown.value = !areStatsShown.value,
           ),
           if (areStatsShown.value)
-            _StatsPanel(
-              title: isAll
+            ProfileStatsPanel(
+              userId: userId,
+              modeLabel: isAll
                   ? context.t.user.profile.rating.overall
                   : context.t.user.profile.modes[mode.value] ?? mode.value,
-              stats: stats,
+              variant: isAll ? null : selectedMode?.variant,
+              speed: isAll ? null : selectedMode?.speed,
             ),
         ],
       ),
@@ -341,6 +292,8 @@ List<_ModeLine> _realModes(List<UserRatingSeries> series, DateTime now) {
         isPlayed: false,
         color: color,
         series: _unplayedSeries,
+        variant: null,
+        speed: null,
       );
     }
 
@@ -360,6 +313,8 @@ List<_ModeLine> _realModes(List<UserRatingSeries> series, DateTime now) {
         representative.rating.rating,
         now,
       ),
+      variant: representative.rating.variant,
+      speed: representative.rating.speed,
     );
   }).toList();
 }
@@ -691,86 +646,6 @@ class _StatsToggle extends StatelessWidget {
             style: AppText.captionStrong,
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// A figure the card does not have is a dash, never the word "null".
-String _figure(int? value) => value == null ? unknownStat : '$value';
-
-class _StatsPanel extends StatelessWidget {
-  const _StatsPanel({required this.title, required this.stats});
-
-  final String title;
-  final _RatingStats stats;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.user.profile.rating;
-
-    // Every one of these is nullable, and three of them used to be interpolated
-    // straight into a string — so a mode nobody has played printed the literal
-    // word "null" three times. That is the same lie as the flat 1500 it
-    // replaced, just less convincing.
-    final cells = <(String, String)>[
-      (t.current, _figure(stats.current)),
-      (t.peak, _figure(stats.peak)),
-      (t.lowest, _figure(stats.lowest)),
-      (t.games, _figure(stats.games)),
-    ];
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-      decoration: const BoxDecoration(
-        color: Palette.navy1,
-        border: Border(top: BorderSide(color: Palette.line)),
-      ),
-      child: Column(
-        crossAxisAlignment: .start,
-        children: [
-          Text(title, style: AppText.bodyStrong),
-          const SizedBox(height: 12),
-          // Four tiles across a phone left every label broken mid-word.
-          SteppedColumns(
-            columns: 4,
-            narrower: {Breakpoints.smallPhone: 2},
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final cell in cells)
-                _StatTile(label: cell.$1, value: cell.$2),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-      decoration: BoxDecoration(
-        color: Palette.navy2,
-        borderRadius: AppRadii.brMd,
-        border: Border.all(color: Palette.line),
-      ),
-      child: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          Text(label.toUpperCase(), style: AppText.label),
-          const SizedBox(height: 6),
-          Text(value, style: AppText.display.copyWith(fontSize: 18)),
-        ],
       ),
     );
   }

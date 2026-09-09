@@ -2,8 +2,11 @@ import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/user/data/api/ratings_api.dart';
 import 'package:playchess2earn/src/features/user/data/repositories/rating_repository_impl.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/profile_stats.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/rating_repository.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/get_profile_stats_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_user_rating_series_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -17,6 +20,10 @@ RatingRepository ratingRepository(Ref ref) => RatingRepositoryImpl(
 );
 
 @riverpod
+GetProfileStatsUseCase getProfileStatsUseCase(Ref ref) =>
+    GetProfileStatsUseCase(repository: ref.read(ratingRepositoryProvider));
+
+@riverpod
 GetUserRatingSeriesUseCase getUserRatingSeriesUseCase(Ref ref) =>
     GetUserRatingSeriesUseCase(repository: ref.read(ratingRepositoryProvider));
 
@@ -25,3 +32,19 @@ GetUserRatingSeriesUseCase getUserRatingSeriesUseCase(Ref ref) =>
 @riverpod
 Future<List<UserRatingSeries>> userRatingSeries(Ref ref, int userId) =>
     ref.read(getUserRatingSeriesUseCaseProvider).call(userId: userId);
+
+/// The detailed statistics panel for a profile, in one rating category or
+/// across all of them.
+///
+/// Its own request rather than a slice of [userRatingSeries]: the panel is far
+/// heavier than the card above it (it walks the whole game history), and it
+/// follows the card's mode selector, so it is re-fetched when the card is not.
+@riverpod
+Future<ProfileStats> profileStats(
+  Ref ref,
+  int userId, {
+  GameVariant? variant,
+  GameSpeedClass? speed,
+}) => ref
+    .read(getProfileStatsUseCaseProvider)
+    .call(userId: userId, variant: variant, speed: speed);

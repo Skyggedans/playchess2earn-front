@@ -27,13 +27,6 @@
       "memberSince": "Member since {date}",
       "reputationChip": "{score} · {band}"
     },
-    "stats": {
-      "gamesPlayed": "games played",
-      "spentPlaying": "spent playing",
-      "gamesCompleted": "games completed",
-      "totalWinnings": "total winnings",
-      "followers": "followers"
-    },
     "actions": {
       "settings": "Settings",
       "challenge": "Challenge",
@@ -541,6 +534,45 @@
       "agoMinutes": "{minutes}m ago",
       "agoHours": "{hours}h ago",
       "agoDays": "{days}d ago"
+    },
+    "stats": {
+      "gamesPlayed": "games played",
+      "spentPlaying": "spent playing",
+      "gamesCompleted": "games completed",
+      "totalWinnings": "total winnings",
+      "followers": "followers"
+    },
+    "detailedStats": {
+      "headRating": "{mode} rating",
+      "provisional": "(provisional)",
+      "progression": "Progression last 12 games",
+      "deviation": "deviation",
+      "gamesTag": "Games · {count} total",
+      "rated": "Rated",
+      "tournament": "Tournament",
+      "casual": "Casual",
+      "timePlayed": "Time spent playing",
+      "resultsTag": "Results",
+      "resultsTagWithOpponent": "Results · avg opponent {rating}",
+      "victories": "Victories",
+      "draws": "Draws",
+      "defeats": "Defeats",
+      "disconnections": "Disconnections",
+      "highestRating": "Highest rating",
+      "lowestRating": "Lowest rating",
+      "winStreak": "Winning streak",
+      "lossStreak": "Losing streak",
+      "gamesInARow": "Games in a row",
+      "maxSession": "Max session",
+      "current": "current: {value}",
+      "average": "avg: {value}",
+      "gamesCount": "{count} games",
+      "bestVictories": "Best rated victories",
+      "worstDefeats": "Worst rated defeats",
+      "noRatedGames": "No rated games in this mode yet",
+      "empty": "No finished games yet",
+      "emptySub": "Every figure here is counted from games that have finished — play one and it fills in.",
+      "cantLoad": "Couldn't load the statistics"
     }
   },
   "lockout": {

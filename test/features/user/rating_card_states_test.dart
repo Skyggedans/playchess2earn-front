@@ -10,11 +10,35 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/user/application/ratings_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/profile_stats.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 
 const int _userId = 7;
+
+/// A profile with nothing finished — what the panel is handed in these tests.
+const ProfileStats _noStats = ProfileStats(
+  isProvisional: false,
+  games: ProfileGamesBreakdown(
+    total: 0,
+    rated: 0,
+    tournament: 0,
+    casual: 0,
+    timePlayed: Duration.zero,
+  ),
+  results: ProfileResults(wins: 0, draws: 0, losses: 0, disconnects: 0),
+  extremes: ProfileExtremes(
+    bestWinStreak: 0,
+    currentWinStreak: 0,
+    bestLossStreak: 0,
+    currentLossStreak: 0,
+    bestGamesInARow: 0,
+    currentGamesInARow: 0,
+  ),
+  bestVictories: [],
+  worstDefeats: [],
+);
 
 /// The card used to substitute a fixture whenever the real answer was missing.
 ///
@@ -60,7 +84,12 @@ Future<void> _pump(
       // Riverpod retries a failed provider by default, which flips it straight
       // back to loading — so the error branch under test would never render.
       retry: (retryCount, error) => null,
-      overrides: [userRatingSeriesProvider(_userId).overrideWith(answer)],
+      overrides: [
+        userRatingSeriesProvider(_userId).overrideWith(answer),
+        // The detailed panel behind the "All stats" toggle asks the server for
+        // itself. Its own tests cover it; here it must only not interfere.
+        profileStatsProvider(_userId).overrideWith((ref) async => _noStats),
+      ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
@@ -130,9 +159,10 @@ void main() {
   testWidgets('a mode nobody has played reads as dashes, not as the word null', (
     tester,
   ) async {
-    // The stats panel interpolated three nullable ints straight into strings,
-    // so selecting a tab for a mode with no games printed "null" three times
-    // over — the same lie as the flat 1500 it replaced, only less convincing.
+    // The stats summary used to interpolate three nullable ints straight into
+    // strings, so selecting a tab for a mode with no games printed "null" three
+    // times over — the same lie as the flat 1500 it replaced, only less
+    // convincing. The panel that replaced it must not find a new way to do it.
     await _pump(
       tester,
       (ref) async => [_series(speed: GameSpeedClass.blitz, games: 42)],
@@ -145,10 +175,10 @@ void main() {
     await tester.tap(find.text('Bullet'));
     await tester.pumpAndSettle();
 
-    // Current, peak and lowest have no answer for a mode with no games; the
-    // game count legitimately does, and it is 0.
+    // A mode with nothing played says so, in as many words, and prints no
+    // number it does not have.
     expect(find.textContaining('null'), findsNothing);
-    expect(find.text(unknownStat), findsNWidgets(3));
+    expect(find.text('No finished games yet'), findsOneWidget);
   });
 
   testWidgets('a real history is charted, and names no mode nobody can play', (
