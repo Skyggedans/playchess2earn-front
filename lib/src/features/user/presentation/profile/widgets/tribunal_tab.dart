@@ -269,11 +269,27 @@ class _OpenCaseCard extends HookConsumerWidget {
             ],
           ),
           const SizedBox(height: 8),
-          if (c.evidence != null)
-            Text(
-              c.evidence!,
-              style: AppText.caption.copyWith(fontSize: 13, color: Palette.ink),
+          // The mockup leads the case body with who is accused, masked — the
+          // field has been on the entity the whole time and rendered nowhere,
+          // so a reviewer saw evidence attached to nobody.
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: t.accused(nickname: c.accusedMasked),
+                  style: AppText.captionStrong.copyWith(fontSize: 13),
+                ),
+                if (c.evidence case final evidence?)
+                  TextSpan(
+                    text: ' · $evidence',
+                    style: AppText.caption.copyWith(
+                      fontSize: 13,
+                      color: Palette.ink,
+                    ),
+                  ),
+              ],
             ),
+          ),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -823,11 +839,19 @@ class _BecomeModeratorCard extends ConsumerWidget {
     final bondAmount = _money(e.bondRequiredUsd);
 
     // All five are live now. The last two were hardcoded false while nothing
-    // stood behind them, which left a fully-qualified candidate reading 3/5.
+    // stood behind them, which left a fully-qualified candidate reading 3/5 —
+    // and the three thresholds were English literals ("500+ rated games") while
+    // the very same fields decided the tick beside them.
     final reqs = [
-      (t.reqGames, e.gamesHave >= e.gamesNeed),
-      (t.reqReputation, e.reputationHave >= e.reputationNeed),
-      (t.reqAge, e.accountAgeMonthsHave >= e.accountAgeMonthsNeed),
+      (t.reqGames(count: e.gamesNeed), e.gamesHave >= e.gamesNeed),
+      (
+        t.reqReputation(score: e.reputationNeed),
+        e.reputationHave >= e.reputationNeed,
+      ),
+      (
+        t.reqAge(months: e.accountAgeMonthsNeed),
+        e.accountAgeMonthsHave >= e.accountAgeMonthsNeed,
+      ),
       (t.reqCalibration, e.calibrationPassed),
       (t.reqBond(amount: bondAmount), e.bondHeldUsd >= e.bondRequiredUsd),
     ];

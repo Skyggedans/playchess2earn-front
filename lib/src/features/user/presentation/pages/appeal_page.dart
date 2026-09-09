@@ -590,7 +590,12 @@ class _InReview extends ConsumerWidget {
           icon: Icons.gavel_rounded,
           color: Palette.yellow,
           title: t.review.title,
-          body: t.review.sub(id: state.originalCaseId),
+          // An escalated appeal is still in review, but not by the panel — the
+          // fresh one split and it went to staff, which is exactly what step 3
+          // of "how it works" promises and what nothing in the app ever said.
+          body: state.appealStatus == .escalated
+              ? t.review.subEscalated(id: state.originalCaseId)
+              : t.review.sub(id: state.originalCaseId),
         ),
         const SizedBox(height: 22),
         _MainAndRail(

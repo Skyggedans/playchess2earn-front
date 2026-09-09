@@ -25,6 +25,16 @@ abstract class ProfileGameModel with _$ProfileGameModel {
     required double money,
     required int playedAt,
 
+    /// Whether the game counted for rating, as the server decided it.
+    ///
+    /// Defaulted so a client talking to a backend that predates the field reads
+    /// "not rated" rather than throwing — the same shape the fair-play fields
+    /// take.
+    @Default(false) bool isRated,
+
+    /// Whether it was played inside a tournament.
+    @Default(false) bool isTournament,
+
     /// Set only when a Tribunal confirmed the opponent cheated in THIS game and
     /// the stake plus the platform's fee were paid back. Null for essentially
     /// every game ever played.

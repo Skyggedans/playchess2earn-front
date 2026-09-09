@@ -24,6 +24,14 @@ abstract class ProfileGame with _$ProfileGame {
     required double money,
     required DateTime playedAt,
 
+    /// Whether the game counted for rating — the server's own answer, not
+    /// `stake > 0`. A tournament game carries no stake and is rated all the
+    /// same, which is exactly the case the client used to get wrong.
+    @Default(false) bool isRated,
+
+    /// Whether it was played inside a tournament.
+    @Default(false) bool isTournament,
+
     /// What a Tribunal put back after confirming the opponent cheated in this
     /// game: the stake plus the service fee the platform took on it.
     ///

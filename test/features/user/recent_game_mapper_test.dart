@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 
 void main() {
@@ -12,6 +13,9 @@ void main() {
     double? refund,
     int? caseId,
     int? ratingRestored,
+    double stake = 1,
+    bool isRated = true,
+    bool isTournament = false,
   }) => ProfileGame(
     id: 'g',
     variant: variant,
@@ -23,13 +27,49 @@ void main() {
     side: GameSide.white,
     winnerSide: GameSide.white,
     ratingDelta: 12,
-    stake: 1,
+    stake: stake,
     money: 1,
+    isRated: isRated,
+    isTournament: isTournament,
     playedAt: DateTime(2026, 6, 1),
     fairPlayRefund: refund,
     fairPlayCaseId: caseId,
     fairPlayRatingRestored: ratingRestored,
   );
+
+  test('a free tournament game is rated, because the server said so', () {
+    // The mapper used to read `stake > 0`, which is half the backend's rule: a
+    // tournament game carries no stake because the tournament holds the money.
+    // Every arena game came through as casual, and GamePlayers hides a casual
+    // game's rating delta — so the change it had genuinely earned was hidden
+    // behind the wrong label.
+    final row = recentGameFromProfile(
+      game(stake: 0, isRated: true, isTournament: true),
+    );
+
+    expect(row.kind, GameKind.tournament);
+    expect(row.ratingDelta, 12);
+  });
+
+  test('a staked game outside a tournament is rated', () {
+    expect(
+      recentGameFromProfile(game(stake: 5, isRated: true)).kind,
+      GameKind.rated,
+    );
+  });
+
+  test('a free game the server did not rate is casual', () {
+    expect(
+      recentGameFromProfile(game(stake: 0, isRated: false)).kind,
+      GameKind.casual,
+    );
+  });
+
+  test('the tournament NAME is not invented from the fact', () {
+    // The slot draws a tournament's name under a trophy icon, and only the fact
+    // is on the wire. The row already says TOURNAMENT on its chip.
+    expect(recentGameFromProfile(game(isTournament: true)).tournament, isNull);
+  });
 
   test('time control reduces wire milliseconds to minutes+seconds', () {
     expect(recentGameFromProfile(game()).timeControl, '5+8');

@@ -5,14 +5,23 @@ import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 
 /// Adapts a domain [ProfileGame] to the [RecentGame] row view-model the profile
-/// UI renders. Fields the backend doesn't track yet (rating delta, tournament,
-/// bookmark) default to empty.
+/// UI renders. Fields the backend doesn't track yet (bookmark, and the
+/// tournament's NAME) default to empty.
 RecentGame recentGameFromProfile(ProfileGame game) {
   return (
     id: game.id,
     mode: _modeKey(game),
     timeControl: _timeControl(game),
-    kind: game.stake > 0 ? GameKind.rated : GameKind.casual,
+    // The server's own answer, in the server's own order. It used to be
+    // `stake > 0`, which is half the rule: a tournament game carries no stake
+    // because the tournament holds the money, so every arena game came through
+    // as casual — and GamePlayers hides the rating delta of a casual game, so
+    // the one it had genuinely earned was hidden behind the wrong label.
+    kind: switch (game) {
+      _ when game.isTournament => GameKind.tournament,
+      _ when game.isRated => GameKind.rated,
+      _ => GameKind.casual,
+    },
     isWhite: game.side == GameSide.white,
     opponent: game.opponentNickname ?? 'Unknown',
     opponentRating: game.opponentRating,
@@ -20,6 +29,10 @@ RecentGame recentGameFromProfile(ProfileGame game) {
     money: game.money,
     ratingDelta: game.ratingDelta,
     date: _formatDate(game.playedAt),
+    // Deliberately still null. This slot draws a tournament's NAME under a
+    // trophy, and only the fact is on the wire — the row already says
+    // TOURNAMENT on its chip, and writing the word "Tournament" where a name
+    // goes would read as one.
     tournament: null,
     isBookmarked: false,
     fairPlay: _fairPlay(game),
