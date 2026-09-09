@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
@@ -22,15 +23,33 @@ class SettingsLoadingCard extends StatelessWidget {
 }
 
 /// The card-shaped placeholder shown when the settings failed to load.
+///
+/// [onRetry] is optional only because not every caller has something to
+/// invalidate; where there is one, the card must offer it — a dead end that
+/// only a page reload escapes is not a state, it is a wall.
 class SettingsErrorCard extends StatelessWidget {
-  const SettingsErrorCard({super.key});
+  const SettingsErrorCard({super.key, this.onRetry});
+
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     return _StatusCard(
-      child: Text(
-        context.t.settings.loadFailed,
-        style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          Text(
+            context.t.settings.loadFailed,
+            style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+          ),
+          if (onRetry case final retry?) ...[
+            const SizedBox(height: 12),
+            GhostButton(
+              onPressed: retry,
+              child: Text(context.t.user.profile.recentGames.retry),
+            ),
+          ],
+        ],
       ),
     );
   }

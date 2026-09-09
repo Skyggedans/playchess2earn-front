@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
@@ -388,7 +389,7 @@ class _VisitorActions extends ConsumerWidget {
   }
 }
 
-class _FriendButton extends ConsumerWidget {
+class _FriendButton extends HookConsumerWidget {
   const _FriendButton({required this.relation, required this.userId});
 
   final FriendshipRelation relation;
@@ -420,38 +421,51 @@ class _FriendButton extends ConsumerWidget {
       ),
     };
 
-    // 'none' sends a request, an incoming request is accepted in place;
-    // 'requested'/'friends' are non-actionable here (remove lives in the ⋯ menu).
-    void onTap() {
+    final isBusy = useState(false);
+
+    // 'none' sends a request, an incoming request is accepted in place, an
+    // outgoing one is withdrawn; 'friends' is non-actionable here (remove lives
+    // in the ⋯ menu).
+    Future<void> onTap() async {
       final id = userId;
 
       if (id == null) return;
 
       final notifier = ref.read(friendActionsProvider.notifier);
 
-      if (relation == .none) {
-        notifier.sendRequest(id);
-      } else if (relation == .incomingPending) {
-        notifier.accept(id);
-      }
+      await runProfileAction(context, isBusy, () async {
+        switch (relation) {
+          case .none:
+            await notifier.sendRequest(id);
+          case .incomingPending:
+            await notifier.accept(id);
+          case .outgoingPending:
+            await notifier.cancelRequest(id);
+          case .friends:
+            return;
+        }
+      });
     }
 
     return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: AppRadii.brMd,
-          border: Border.all(color: border),
+      onTap: isBusy.value ? null : onTap,
+      child: Opacity(
+        opacity: isBusy.value ? _busyOpacity : 1,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: AppRadii.brMd,
+            border: Border.all(color: border),
+          ),
+          child: Text(label, style: AppText.bodyStrong.copyWith(color: fg)),
         ),
-        child: Text(label, style: AppText.bodyStrong.copyWith(color: fg)),
       ),
     );
   }
 }
 
-class _MoreButton extends ConsumerWidget {
+class _MoreButton extends HookConsumerWidget {
   const _MoreButton({required this.relation, required this.userId});
 
   final FriendshipRelation relation;
@@ -467,8 +481,10 @@ class _MoreButton extends ConsumerWidget {
 
     final t = context.t.user.profile.actions;
     final isFollowing = ref.watch(followStatusProvider(id)).value ?? false;
+    final isBusy = useState(false);
 
     return PopupMenuButton<String>(
+      enabled: !isBusy.value,
       tooltip: '',
       position: .under,
       color: Palette.navy3,
@@ -516,20 +532,51 @@ class _MoreButton extends ConsumerWidget {
           ),
       ],
       onSelected: (value) {
-        if (value == 'follow') {
-          final follow = ref.read(followActionsProvider.notifier);
+        final follow = ref.read(followActionsProvider.notifier);
+        final friends = ref.read(friendActionsProvider.notifier);
 
-          if (isFollowing) {
-            follow.unfollow(id);
-          } else {
-            follow.follow(id);
+        runProfileAction(context, isBusy, () async {
+          if (value == 'follow') {
+            await (isFollowing ? follow.unfollow(id) : follow.follow(id));
+          } else if (value == 'remove') {
+            await friends.remove(id);
           }
-        } else if (value == 'remove') {
-          ref.read(friendActionsProvider.notifier).remove(id);
-        }
+        });
       },
       child: const _MoreBox(),
     );
+  }
+}
+
+/// How much a button dims while its request is in flight.
+const double _busyOpacity = 0.6;
+
+/// Runs one profile mutation, holding the button busy for its duration and
+/// saying so when it fails.
+///
+/// Every one of these used to be fired and forgotten — `notifier.follow(id)`
+/// with no `await` and no `catch`. A 401 or a 500 left the button exactly as it
+/// was, so a refusal was indistinguishable from success, and a second tap while
+/// the first was still in the air sent a second request.
+Future<void> runProfileAction(
+  BuildContext context,
+  ValueNotifier<bool> isBusy,
+  Future<void> Function() action,
+) async {
+  if (isBusy.value) return;
+
+  isBusy.value = true;
+
+  try {
+    await action();
+  } catch (_) {
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.t.user.profile.actions.actionFailed)),
+    );
+  } finally {
+    if (context.mounted) isBusy.value = false;
   }
 }
 

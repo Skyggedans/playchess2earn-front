@@ -15,6 +15,11 @@ class FriendRepositoryImpl implements FriendRepository {
   }
 
   @override
+  Future<void> cancelRequest({required int userId}) async {
+    await _api.cancelRequest(userId: userId);
+  }
+
+  @override
   Future<void> decline({required int userId}) async {
     await _api.decline(userId: userId);
   }

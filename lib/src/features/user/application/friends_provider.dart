@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/user/data/repositories/friend_reposi
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/friend_repository.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/accept_friend_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/cancel_friend_request_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/decline_friend_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_friend_requests_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_friends_use_case.dart';
@@ -40,6 +41,10 @@ SendFriendRequestUseCase sendFriendRequestUseCase(Ref ref) =>
 @riverpod
 AcceptFriendUseCase acceptFriendUseCase(Ref ref) =>
     AcceptFriendUseCase(repository: ref.read(friendRepositoryProvider));
+
+@riverpod
+CancelFriendRequestUseCase cancelFriendRequestUseCase(Ref ref) =>
+    CancelFriendRequestUseCase(repository: ref.read(friendRepositoryProvider));
 
 @riverpod
 DeclineFriendUseCase declineFriendUseCase(Ref ref) =>
@@ -94,6 +99,17 @@ class FriendActions extends _$FriendActions {
     await ref.read(declineFriendUseCaseProvider).call(userId: userId);
 
     dismissFriendshipRequest(ref, userId);
+    _invalidate();
+  }
+
+  /// Withdraws a request this user sent.
+  ///
+  /// Not [decline], which answers somebody else's request: the row is the same
+  /// row, but "I changed my mind" and "no thank you" are different events, and
+  /// only the second one tells the other side anything.
+  Future<void> cancelRequest(int userId) async {
+    await ref.read(cancelFriendRequestUseCaseProvider).call(userId: userId);
+
     _invalidate();
   }
 

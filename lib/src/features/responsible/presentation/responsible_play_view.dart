@@ -74,6 +74,13 @@ class ResponsiblePlayView extends HookConsumerWidget {
       });
     }
 
+    // Every one of these returns whether the server took it, and every one of
+    // them used to throw that answer away — a timeout the backend refused
+    // looked exactly like one it started.
+    void sayIfFailed(bool isWritten) {
+      if (!isWritten) say(t.limits.failedToast);
+    }
+
     Future<void> startTimeout(int days) async {
       final isConfirmed = await showDialog<bool>(
         context: context,
@@ -82,7 +89,7 @@ class ResponsiblePlayView extends HookConsumerWidget {
 
       if (isConfirmed != true) return;
 
-      await notifier.startTimeout(days);
+      sayIfFailed(await notifier.startTimeout(days));
     }
 
     Future<void> startExclusion(int? months) async {
@@ -93,7 +100,7 @@ class ResponsiblePlayView extends HookConsumerWidget {
 
       switch (result) {
         case .confirmed:
-          await notifier.startSelfExclusion(months);
+          sayIfFailed(await notifier.startSelfExclusion(months));
         case .switchToTimeout:
           // Deliberately the longest timeout on offer: the point of the offer
           // is that it blocks the same things, and a shorter one would not.
@@ -129,11 +136,13 @@ class ResponsiblePlayView extends HookConsumerWidget {
                 say(t.limits.failedToast);
               }
             },
-            onSelectRealityCheck: notifier.setRealityCheckMinutes,
+            onSelectRealityCheck: (minutes) async =>
+                sayIfFailed(await notifier.setRealityCheckMinutes(minutes)),
             onPreviewReminder: () => previewReminder(state),
             onPickTimeout: startTimeout,
             onPickExclusion: startExclusion,
-            onRequestReopen: notifier.requestReopen,
+            onRequestReopen: () async =>
+                sayIfFailed(await notifier.requestReopen()),
             onWriteToSupport: () =>
                 launchUrl(_supportEmail, mode: .externalApplication),
           ),

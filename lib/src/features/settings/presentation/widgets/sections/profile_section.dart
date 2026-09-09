@@ -33,13 +33,20 @@ class ProfileSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider).value;
-
-    if (user == null) {
-      return const SettingsLoadingCard();
-    }
-
-    return _ProfileForm(user: user);
+    // `.value` is null both while loading AND after a failure, so the section
+    // used to spin forever on a refused /user/@me. Every other section here
+    // already tells the two apart.
+    return ref
+        .watch(currentUserProvider)
+        .when(
+          loading: () => const SettingsLoadingCard(),
+          error: (_, _) => SettingsErrorCard(
+            onRetry: () => ref.invalidate(currentUserProvider),
+          ),
+          data: (user) => user == null
+              ? const SettingsLoadingCard()
+              : _ProfileForm(user: user),
+        );
   }
 }
 
@@ -82,17 +89,23 @@ class _ProfileForm extends HookConsumerWidget {
         return text.isEmpty ? null : text;
       }
 
-      await ref
-          .read(profileActionsProvider.notifier)
-          .updateProfile(
-            nickname: user.nickname,
-            country: country.value,
-            bio: valueOf(bioController),
-            firstName: valueOf(firstNameController),
-            lastName: valueOf(lastNameController),
-          );
+      // save() is invoked from a Timer, so nothing is there to catch what it
+      // throws: a refused PUT used to lose the edit without a single toast.
+      try {
+        await ref
+            .read(profileActionsProvider.notifier)
+            .updateProfile(
+              nickname: user.nickname,
+              country: country.value,
+              bio: valueOf(bioController),
+              firstName: valueOf(firstNameController),
+              lastName: valueOf(lastNameController),
+            );
 
-      ref.read(settingsSavedTickProvider.notifier).bump();
+        ref.read(settingsSavedTickProvider.notifier).bump();
+      } catch (_) {
+        ref.read(settingsSaveFailedTickProvider.notifier).bump();
+      }
     }
 
     void scheduleSave() {

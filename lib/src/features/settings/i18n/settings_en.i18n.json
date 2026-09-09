@@ -164,7 +164,8 @@
       "title": "Close account?",
       "body": "This disables your account and signs you out. Games and audit records stay public. This can't be undone from the app.",
       "cancel": "Cancel",
-      "confirm": "Close account"
+      "confirm": "Close account",
+      "failed": "We could not close the account — please try again"
     }
   }
 }

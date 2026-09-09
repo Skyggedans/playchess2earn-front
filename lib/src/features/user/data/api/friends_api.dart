@@ -43,6 +43,12 @@ abstract class FriendsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @DELETE('/friends/{userId}/request')
+  Future<void> cancelRequest({
+    @Path() required int userId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @DELETE('/friends/{userId}')
   Future<void> remove({
     @Path() required int userId,

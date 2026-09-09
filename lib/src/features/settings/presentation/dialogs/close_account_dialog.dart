@@ -16,9 +16,14 @@ class CloseAccountDialog extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.settings.danger.dialog;
     final isClosing = useState(false);
+    final error = useState<String?>(null);
 
+    // The refusal is drawn inside the dialog rather than thrown at a snackbar:
+    // this one is irreversible, the dialog stays open on failure, and a message
+    // behind a dialog that has already closed is a message nobody reads.
     Future<void> close() async {
       isClosing.value = true;
+      error.value = null;
 
       try {
         await ref.read(profileActionsProvider.notifier).deleteAccount();
@@ -26,8 +31,10 @@ class CloseAccountDialog extends HookConsumerWidget {
         if (context.mounted) {
           context.go('/');
         }
+      } catch (_) {
+        error.value = t.failed;
       } finally {
-        isClosing.value = false;
+        if (context.mounted) isClosing.value = false;
       }
     }
 
@@ -45,6 +52,13 @@ class CloseAccountDialog extends HookConsumerWidget {
               Text(t.title, style: AppText.h2.copyWith(color: Palette.red)),
               const SizedBox(height: 8),
               Text(t.body, style: AppText.bodyDim.copyWith(fontSize: 13)),
+              if (error.value case final message?) ...[
+                const SizedBox(height: 12),
+                Text(
+                  message,
+                  style: AppText.bodyStrong.copyWith(color: Palette.red),
+                ),
+              ],
               const SizedBox(height: 18),
               Row(
                 mainAxisAlignment: .end,

@@ -218,6 +218,8 @@ class _OpenCaseCard extends HookConsumerWidget {
     final c = tribunalCase;
 
     final isVoting = useState(false);
+    final isSealing = useState(false);
+    final voteError = useState<String?>(null);
     final isDossierOpen = useState(false);
     final choice = useState<VoteChoice?>(null);
     final rationale = useState('');
@@ -319,15 +321,33 @@ class _OpenCaseCard extends HookConsumerWidget {
                 onChoice: (v) => choice.value = v,
                 onRationale: (v) => rationale.value = v,
                 canSeal: canSeal,
-                onSeal: () {
-                  ref
-                      .read(tribunalActionsProvider.notifier)
-                      .castVote(
-                        caseId: c.id,
-                        choice: choice.value!,
-                        rationale: rationale.value.trim(),
-                      );
-                  isVoting.value = false;
+                isSealing: isSealing.value,
+                errorText: voteError.value,
+                // The box closes on success and ONLY on success. It used to
+                // close on the tap, with castVote fired without await and
+                // without catch: a refused vote looked exactly like a sealed
+                // one, and twenty characters of rationale went with it.
+                onSeal: () async {
+                  if (isSealing.value) return;
+
+                  isSealing.value = true;
+                  voteError.value = null;
+
+                  try {
+                    await ref
+                        .read(tribunalActionsProvider.notifier)
+                        .castVote(
+                          caseId: c.id,
+                          choice: choice.value!,
+                          rationale: rationale.value.trim(),
+                        );
+
+                    isVoting.value = false;
+                  } catch (_) {
+                    voteError.value = t.voteFailed;
+                  } finally {
+                    isSealing.value = false;
+                  }
                 },
                 onCancel: () => isVoting.value = false,
               ),
@@ -393,6 +413,8 @@ class _VoteBox extends StatelessWidget {
     required this.onChoice,
     required this.onRationale,
     required this.canSeal,
+    required this.isSealing,
+    required this.errorText,
     required this.onSeal,
     required this.onCancel,
   });
@@ -402,7 +424,9 @@ class _VoteBox extends StatelessWidget {
   final ValueChanged<VoteChoice> onChoice;
   final ValueChanged<String> onRationale;
   final bool canSeal;
-  final VoidCallback onSeal;
+  final bool isSealing;
+  final String? errorText;
+  final Future<void> Function() onSeal;
   final VoidCallback onCancel;
 
   @override
@@ -470,7 +494,7 @@ class _VoteBox extends StatelessWidget {
           Row(
             children: [
               GoldButton(
-                onPressed: canSeal ? onSeal : null,
+                onPressed: canSeal && !isSealing ? onSeal : null,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 9,
@@ -496,6 +520,13 @@ class _VoteBox extends StatelessWidget {
               ),
             ],
           ),
+          if (errorText case final message?) ...[
+            const SizedBox(height: 8),
+            Text(
+              message,
+              style: AppText.caption.copyWith(fontSize: 12, color: Palette.red),
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             t.blindHint,
