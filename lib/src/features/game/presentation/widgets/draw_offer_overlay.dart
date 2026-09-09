@@ -46,7 +46,10 @@ class DrawOfferOverlay extends ConsumerWidget {
           child: SingleChildScrollView(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 330),
+                // The mockup's 330 was measured against its 520px board; ours
+                // is half as wide again, and at 330 "Accept draw" ellipsises
+                // next to "Decline".
+                constraints: const BoxConstraints(maxWidth: 380),
                 child: Container(
                   decoration: BoxDecoration(
                     color: Palette.navy2,

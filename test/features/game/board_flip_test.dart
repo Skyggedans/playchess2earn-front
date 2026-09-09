@@ -1,15 +1,28 @@
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/presentation/blocks/history_block.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/raw_board.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 const _gameId = 'g1';
+
+/// The game feed without a socket behind it.
+class _StubGameStateFeed extends GameStateFeed {
+  _StubGameStateFeed(this._gameState);
+
+  final GameState _gameState;
+
+  @override
+  Stream<GameState> build(String gameId) => Stream.value(_gameState);
+}
 
 final _whiteToMove = GameState(
   receivedAt: DateTime(2026),
@@ -78,6 +91,79 @@ void main() {
     container.read(boardFlippedProvider(_gameId).notifier).toggle();
 
     expect(container.read(boardFlippedProvider(_gameId)), isFalse);
+  });
+
+  Future<ProviderContainer> pumpMoveCard(
+    WidgetTester tester, {
+    required bool isWatchedElsewhere,
+  }) async {
+    final container = ProviderContainer(
+      overrides: [
+        currentUserProvider.overrideWith((ref) async => null),
+        gameStateFeedProvider(
+          _gameId,
+        ).overrideWith(() => _StubGameStateFeed(_whiteToMove)),
+      ],
+    );
+
+    addTearDown(container.dispose);
+
+    // Stands in for the board, which watches the flip in the real page and is
+    // what keeps the autoDispose provider alive between builds.
+    if (isWatchedElsewhere) {
+      final sub = container.listen(boardFlippedProvider(_gameId), (_, _) {});
+
+      addTearDown(sub.close);
+    }
+
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: darkTheme,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            home: const Scaffold(body: HistoryBlock(gameId: _gameId)),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    return container;
+  }
+
+  testWidgets('the flip button does not reach for a disposed provider', (
+    tester,
+  ) async {
+    // Nothing else watching: the move card builds first in the real page too,
+    // and a notifier captured at build time is dead by the time it is tapped.
+    await pumpMoveCard(tester, isWatchedElsewhere: false);
+
+    await tester.tap(find.byIcon(Icons.cached));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tapping it turns the board the player is looking at', (
+    tester,
+  ) async {
+    final container = await pumpMoveCard(tester, isWatchedElsewhere: true);
+
+    expect(container.read(boardFlippedProvider(_gameId)), isFalse);
+
+    await tester.tap(find.byIcon(Icons.cached));
+    await tester.pump();
+
+    expect(container.read(boardFlippedProvider(_gameId)), isTrue);
   });
 
   test('two boards flip independently', () {

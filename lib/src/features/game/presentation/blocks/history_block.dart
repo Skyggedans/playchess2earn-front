@@ -104,7 +104,12 @@ class _MoveNav extends ConsumerWidget {
         children: [
           _NavButton(
             icon: Icons.cached,
-            onTap: ref.read(boardFlippedProvider(_gameId).notifier).toggle,
+            // Resolved on tap, not captured at build: the provider is
+            // autoDispose, so a tear-off taken here goes stale the moment the
+            // board that watches it is rebuilt, and the tap throws on a
+            // disposed Ref.
+            onTap: () =>
+                ref.read(boardFlippedProvider(_gameId).notifier).toggle(),
           ),
           Row(
             spacing: 2,
