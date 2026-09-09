@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/application/game_connection.dart';
@@ -12,6 +13,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_presence.d
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/connection_lost_overlay.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/connection_restored_banner.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/opponent_back_banner.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/opponent_offline_banner.dart';
 
 const _gameId = 'g1';
@@ -27,6 +29,17 @@ class _StubGameConnection extends GameConnection {
 
   @override
   GameConnectionState build(String gameId) => _state;
+}
+
+/// The return notice latched to a fixed answer — the real notifier watches the
+/// presence feed for the moment the opponent comes back.
+class _StubOpponentBackNotice extends OpponentBackNotice {
+  _StubOpponentBackNotice(this._isVisible);
+
+  final bool _isVisible;
+
+  @override
+  bool build(String gameId) => _isVisible;
 }
 
 /// The game feed without a socket behind it.
@@ -70,6 +83,7 @@ Future<void> _pump(
   required GameConnectionState connection,
   GameState? gameState,
   GamePresence? presence,
+  bool isOpponentBack = false,
 }) async {
   tester.view.physicalSize = const Size(900, 1400);
   tester.view.devicePixelRatio = 1;
@@ -88,6 +102,9 @@ Future<void> _pump(
           (ref) =>
               Stream.value(presence ?? const GamePresence(gameId: _gameId)),
         ),
+        opponentBackNoticeProvider(
+          _gameId,
+        ).overrideWith(() => _StubOpponentBackNotice(isOpponentBack)),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -347,4 +364,33 @@ void main() {
       expect(find.text(_l10n.connection.restored.gotIt), findsNothing);
     });
   });
+
+  group('opponent back banner', () {
+    testWidgets('says the opponent returned instead of just vanishing', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const OpponentBackBanner(gameId: _gameId),
+        connection: const GameConnectionState(),
+        isOpponentBack: true,
+      );
+
+      expect(
+        find.text(_l10n.connection.restored.opponentBack(opponent: 'qwerty56')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('is absent when nobody has been away', (tester) async {
+      await _pump(
+        tester,
+        const OpponentBackBanner(gameId: _gameId),
+        connection: const GameConnectionState(),
+      );
+
+      expect(find.byType(GhostButton), findsNothing);
+    });
+  });
+
 }

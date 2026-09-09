@@ -206,6 +206,7 @@ class _InfoBarSection extends StatelessWidget {
       children: [
         InfoBarBlock(gameId: _gameId),
         ConnectionRestoredBanner(gameId: _gameId),
+        OpponentBackBanner(gameId: _gameId),
         OpponentOfflineBanner(gameId: _gameId),
       ],
     );
@@ -457,6 +458,7 @@ class _MobileLayout extends HookWidget {
         ),
         _MobileTabBar(
           active: tab.value,
+          isFinished: isFinished,
           onChanged: (value) => tab.value = value,
         ),
       ],
@@ -465,9 +467,17 @@ class _MobileLayout extends HookWidget {
 }
 
 class _MobileTabBar extends StatelessWidget {
-  const _MobileTabBar({required this.active, required this.onChanged});
+  const _MobileTabBar({
+    required this.active,
+    required this.isFinished,
+    required this.onChanged,
+  });
 
   final _MobileTab active;
+
+  /// Once the game is over the tab holds the analysis, and says so.
+  final bool isFinished;
+
   final ValueChanged<_MobileTab> onChanged;
 
   @override
@@ -488,7 +498,7 @@ class _MobileTabBar extends StatelessWidget {
               Expanded(
                 child: _MobileTabButton(
                   icon: Icons.grid_view_rounded,
-                  label: l10n.game,
+                  label: isFinished ? l10n.analysis : l10n.game,
                   isSelected: active == _MobileTab.game,
                   onTap: () => onChanged(_MobileTab.game),
                 ),

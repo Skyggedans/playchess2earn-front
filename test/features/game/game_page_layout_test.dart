@@ -7,6 +7,8 @@ import 'package:money2/money2.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/analysis/application/providers.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
@@ -28,6 +30,14 @@ class _StubGameStateFeed extends GameStateFeed {
 
   @override
   Stream<GameState> build(String gameId) => Stream.value(_gameState);
+}
+
+/// The analysis without its polling REST call: a finished game mounts the
+/// analysis panel, and the layout is what is under test.
+class _StubGameAnalysisFeed extends GameAnalysisFeed {
+  @override
+  Stream<GameAnalysis> build(String gameId, int round) =>
+      const Stream.empty();
 }
 
 /// No REST snapshot, no STOMP — the layout is what is under test.
@@ -91,6 +101,13 @@ Future<void> _pumpAt(
         spectatorsFeedProvider(
           _gameId,
         ).overrideWith(() => _StubSpectatorsFeed()),
+        // A finished game mounts the analysis, which would otherwise reach for
+        // the rounds endpoint over a real Dio.
+        gameRoundsProvider(_gameId).overrideWith((ref) async => const []),
+        gameAnalysisFeedProvider(
+          _gameId,
+          0,
+        ).overrideWith(() => _StubGameAnalysisFeed()),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -219,5 +236,16 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the phone tab stops calling the finished board a game', (
+    tester,
+  ) async {
+    final tabs = AppLocale.en.buildSync().game.tabs;
+
+    await _pumpAt(tester, 390, isRecordable: false, status: .drawn);
+
+    expect(find.text(tabs.analysis), findsOneWidget);
+    expect(find.text(tabs.game), findsNothing);
   });
 }

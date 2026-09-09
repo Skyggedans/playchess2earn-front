@@ -102,7 +102,10 @@ class _MoveNav extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: .spaceBetween,
         children: [
-          _NavButton(icon: Icons.cached, onTap: () {}),
+          _NavButton(
+            icon: Icons.cached,
+            onTap: ref.read(boardFlippedProvider(_gameId).notifier).toggle,
+          ),
           Row(
             spacing: 2,
             children: [

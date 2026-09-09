@@ -21,11 +21,16 @@ class RawBoard extends HookConsumerWidget {
     super.key,
     required this._gameState,
     this._isPreview = false,
+    this._isFlipped = false,
     this._onMove,
   });
 
   final GameState _gameState;
   final bool _isPreview;
+
+  /// Show the board from the other side. Off by default, so every preview call
+  /// site keeps the orientation it had.
+  final bool _isFlipped;
 
   final void Function(
     String from,
@@ -56,11 +61,15 @@ class RawBoard extends HookConsumerWidget {
     };
   }
 
-  dc.Side _getOrientation(GameState gameState) => switch (gameState.ownSide) {
-    .black => .black,
-    .white => .white,
-    null => .white,
-  };
+  dc.Side _getOrientation(GameState gameState) {
+    final dc.Side own = switch (gameState.ownSide) {
+      .black => .black,
+      .white => .white,
+      null => .white,
+    };
+
+    return _isFlipped ? own.opposite : own;
+  }
 
   dc.Side _getSideToMove(GameState gameState) =>
       switch (gameState.currentSide) {
