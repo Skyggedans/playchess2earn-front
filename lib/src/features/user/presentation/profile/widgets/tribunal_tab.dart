@@ -181,8 +181,13 @@ class _OpenCasesCard extends ConsumerWidget {
         .when(
           loading: () =>
               PfCard(title: t.openTitle, child: const PfCardSpinner()),
-          error: (_, _) =>
-              PfCard(title: t.openTitle, child: PfMuted(t.cantLoad)),
+          error: (_, _) => PfCard(
+            title: t.openTitle,
+            child: PfError(
+              t.cantLoad,
+              onRetry: () => ref.invalidate(openCasesProvider),
+            ),
+          ),
           data: (cases) {
             if (cases.isEmpty) {
               return PfCard(title: t.openTitle, child: PfMuted(t.noOpenCases));
@@ -552,8 +557,13 @@ class _VerdictArchiveCard extends ConsumerWidget {
         .when(
           loading: () =>
               PfCard(title: t.archiveTitle, child: const PfCardSpinner()),
-          error: (_, _) =>
-              PfCard(title: t.archiveTitle, child: PfMuted(t.cantLoad)),
+          error: (_, _) => PfCard(
+            title: t.archiveTitle,
+            child: PfError(
+              t.cantLoad,
+              onRetry: () => ref.invalidate(verdictArchiveProvider),
+            ),
+          ),
           data: (cases) {
             if (cases.isEmpty) {
               return PfCard(title: t.archiveTitle, child: PfMuted(t.noArchive));
@@ -716,8 +726,13 @@ class _ModeratorRail extends ConsumerWidget {
         .when(
           loading: () =>
               PfCard(title: t.becomeTitle, child: const PfCardSpinner()),
-          error: (_, _) =>
-              PfCard(title: t.becomeTitle, child: PfMuted(t.cantLoad)),
+          error: (_, _) => PfCard(
+            title: t.becomeTitle,
+            child: PfError(
+              t.cantLoad,
+              onRetry: () => ref.invalidate(moderatorStatusProvider),
+            ),
+          ),
           data: (status) => status.isModerator
               ? Column(
                   crossAxisAlignment: .stretch,

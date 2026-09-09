@@ -128,7 +128,9 @@ class ResponsiblePlayView extends HookConsumerWidget {
         stateAsync.when(
           skipLoadingOnReload: true,
           loading: () => const SettingsLoadingCard(),
-          error: (_, _) => const SettingsErrorCard(),
+          error: (_, _) => SettingsErrorCard(
+            onRetry: () => ref.invalidate(responsibleProvider),
+          ),
           data: (state) => _Body(
             state: state,
             onSelectLimit: selectLimit,

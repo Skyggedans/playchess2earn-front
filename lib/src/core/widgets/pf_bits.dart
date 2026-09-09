@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 
@@ -24,6 +26,35 @@ class PfMuted extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EmptyState.line(text);
+  }
+}
+
+/// A card body that failed to load, with the way out.
+///
+/// The distinction [PfMuted] cannot draw. Eight cards across three features
+/// rendered a refused request as a bare muted line, so the only escape from a
+/// dropped connection was reopening the tab — while the rating card and the
+/// games table beside them had had a retry since September.
+///
+/// [onRetry] is what makes it worth its own name; without one this is a
+/// [PfMuted] and should be written as one.
+class PfError extends StatelessWidget {
+  const PfError(this.message, {super.key, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return EmptyState(
+      title: message,
+      icon: Icons.cloud_off_rounded,
+      action: GhostButton(
+        onPressed: onRetry,
+        child: Text(context.t.user.profile.recentGames.retry),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 26),
+    );
   }
 }
 

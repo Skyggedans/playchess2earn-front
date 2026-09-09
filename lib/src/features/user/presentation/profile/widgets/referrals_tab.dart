@@ -35,9 +35,9 @@ class ReferralsTab extends ConsumerWidget {
           data: (summary) => _ReferralsView(summary: summary),
           loading: () => const _Status(child: PfSpinner()),
           error: (_, _) => _Status(
-            child: Text(
+            child: PfError(
               context.t.user.profile.referrals.cantLoad,
-              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+              onRetry: () => ref.invalidate(referralSummaryProvider),
             ),
           ),
         );
@@ -968,7 +968,10 @@ class _RefInvitesCard extends ConsumerWidget {
           error: (_, _) => _invitesCard(
             context,
             count: null,
-            child: PfMuted(t.invitesCantLoad),
+            child: PfError(
+              t.invitesCantLoad,
+              onRetry: () => ref.invalidate(referralInvitesProvider),
+            ),
           ),
         );
   }
@@ -1362,8 +1365,13 @@ class _RefHistoryCard extends ConsumerWidget {
           data: (entries) => _RefHistoryList(entries: entries),
           loading: () =>
               PfCard(title: t.historyTitle, child: const PfCardSpinner()),
-          error: (_, _) =>
-              PfCard(title: t.historyTitle, child: PfMuted(t.historyCantLoad)),
+          error: (_, _) => PfCard(
+            title: t.historyTitle,
+            child: PfError(
+              t.historyCantLoad,
+              onRetry: () => ref.invalidate(referralHistoryProvider),
+            ),
+          ),
         );
   }
 }
@@ -1496,7 +1504,10 @@ class _RefLeaderboardCard extends ConsumerWidget {
               PfCard(title: t.leaderboardTitle, child: const PfCardSpinner()),
           error: (_, _) => PfCard(
             title: t.leaderboardTitle,
-            child: PfMuted(t.leaderboardCantLoad),
+            child: PfError(
+              t.leaderboardCantLoad,
+              onRetry: () => ref.invalidate(referralLeaderboardProvider),
+            ),
           ),
         );
   }

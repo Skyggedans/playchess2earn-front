@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/players/domain/enums/players_density.dart';
@@ -278,9 +279,9 @@ class _Main extends ConsumerWidget {
             ),
           ),
           error: (_, _) => _Status(
-            child: Text(
+            child: PfError(
               context.t.players.board.loadError,
-              style: AppText.bodyBold.copyWith(color: Palette.inkDim),
+              onRetry: () => ref.invalidate(playersControllerProvider),
             ),
           ),
         ),

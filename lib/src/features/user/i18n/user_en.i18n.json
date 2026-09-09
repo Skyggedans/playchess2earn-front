@@ -104,7 +104,7 @@
     },
     "games": {
       "history": "Game history",
-      "cantLoad": "Couldn't load games. Pull to retry.",
+      "cantLoad": "Couldn't load games",
       "empty": "No games yet",
       "emptySub": "Play your first game and the full history appears here — opponent, result, stake and rating change.",
       "emptyCta": "Find a game",
