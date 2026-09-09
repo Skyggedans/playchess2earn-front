@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
@@ -16,15 +17,25 @@ import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/video_block.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/extensions/game_enum_extensions.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/head_to_head_anchor.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_rating_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/round_history_anchor.dart';
 import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/integration/follows.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
+
+/// The width at which the wide bar can carry the whole audience strip.
+///
+/// The players zone is what makes this a rung rather than a preference: its
+/// clocks, centre badge and controls do not shrink, so on anything narrower the
+/// extra tiles push the plaques past the edge. Below it the bar keeps the
+/// spectator count alone, exactly as it always did — and nothing is lost, since
+/// the compact bar carries the full strip on a row of its own.
+const double _statsRoomyWidth = 1480;
 
 enum _Phase { waiting, live, finished }
 
@@ -145,7 +156,11 @@ class _Bar extends StatelessWidget {
                       isCompact: false,
                     ),
                   ),
-                  _StatsZone(gameId: _gameId),
+                  _StatsZone(
+                    gameId: _gameId,
+                    gameState: _gameState,
+                    isRoomy: width >= _statsRoomyWidth,
+                  ),
                 ],
               ),
             ),
@@ -347,6 +362,18 @@ class _CompactRows extends StatelessWidget {
             ),
           ),
         ],
+        // The audience stats, which the compact bar simply did not have. Last,
+        // so the board keeps the top of the screen.
+        const Divider(height: 1, color: Palette.line),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(11, 7, 11, 8),
+          child: Center(
+            child: FittedBox(
+              fit: .scaleDown,
+              child: _StatsZone(gameId: _gameId, gameState: _gameState),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -531,7 +558,7 @@ class _CompactPlayer extends StatelessWidget {
                   mainAxisSize: .min,
                   spacing: 6,
                   children: [
-                    _RatingChip(rating: player.rating ?? 1500),
+                    _RatingChip(rating: player.rating),
                     if (won)
                       const _WinnerTag()
                     else if (_phase == .waiting)
@@ -650,10 +677,10 @@ class _ScoreChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RoundHistoryAnchor(
+    return HeadToHeadAnchor(
       gameId: gameId,
       gameState: gameState,
-      enabled: isFinished,
+      isFinished: isFinished,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
@@ -1056,7 +1083,7 @@ class _PlayerSide extends StatelessWidget {
                           ),
                         ),
                       ),
-                      _RatingChip(rating: _player.rating ?? 1500),
+                      _RatingChip(rating: _player.rating),
                     ],
                   ),
                 ),
@@ -1112,10 +1139,14 @@ class _SideSwatch extends StatelessWidget {
   }
 }
 
+/// A player's rating, or a dash when the server did not send one.
+///
+/// Never a stand-in number: the plaque used to fall back to 1500, which reads
+/// as a real rating and is a different claim from "not rated yet".
 class _RatingChip extends StatelessWidget {
   const _RatingChip({required this._rating});
 
-  final int _rating;
+  final int? _rating;
 
   @override
   Widget build(BuildContext context) {
@@ -1127,7 +1158,7 @@ class _RatingChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(5),
       ),
       child: Text(
-        _rating.toString(),
+        _rating?.toString() ?? '—',
         style: AppText.pill.copyWith(fontSize: 10.5, height: 16 / 10.5),
       ),
     );
@@ -1402,10 +1433,10 @@ class _CenterBadge extends StatelessWidget {
             color: Palette.yellow,
           ),
         ),
-        RoundHistoryAnchor(
+        HeadToHeadAnchor(
           gameId: gameId,
           gameState: gameState,
-          enabled: isFinished,
+          isFinished: isFinished,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
@@ -1694,21 +1725,90 @@ class _AmberButton extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _StatsZone extends ConsumerWidget {
-  const _StatsZone({required this._gameId});
+  const _StatsZone({
+    required this._gameId,
+    required this._gameState,
+    this._isRoomy = true,
+  });
 
   final String _gameId;
+  final GameState _gameState;
+
+  /// Whether there is room beside the plaques for the whole strip.
+  final bool _isRoomy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game.infoBar;
+    final stake = _gameState.lobbyGame?.bet;
+    final hasStake = stake != null && !stake.isZero;
 
     final spectatorCount =
         ref.watch(spectatorsFeedProvider(_gameId)).value?.length ?? 0;
 
+    return Row(
+      mainAxisSize: .min,
+      spacing: 26,
+      children: [
+        // Twice the per-player stake. Not `stakeAmount`: the server writes that
+        // column at settlement, so it is null for the whole game the tile is
+        // supposed to describe.
+        if (hasStake && _isRoomy)
+          Tooltip(
+            message: l10n.stakeEach(
+              amount: formatMoneyNoTrailingZeroes(stake),
+            ),
+            child: _Stat(
+              value: formatMoneyNoTrailingZeroes(stake + stake),
+              label: l10n.prizePool,
+              leading: const Coin(size: 15, color: Palette.yellow),
+            ),
+          ),
+        _Stat(
+          value: spectatorCount.toString(),
+          label: l10n.spectators,
+          leading: const Icon(Icons.group, size: 15, color: Palette.yellow),
+        ),
+        if (_isRoomy) _FollowersStat(gameState: _gameState),
+      ],
+    );
+  }
+}
+
+/// How many people follow the two players, added together.
+///
+/// A fact about the board rather than about whoever is watching it, like the
+/// spectator count and the pot beside it. An empty seat adds nothing, so a
+/// waiting room shows the seated player's own following — and until both counts
+/// have arrived the tile shows a dash rather than a total that is about to
+/// change.
+class _FollowersStat extends ConsumerWidget {
+  const _FollowersStat({required this._gameState});
+
+  final GameState _gameState;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.t.game.infoBar;
+    final game = _gameState.lobbyGame;
+
+    final counts = [game?.whitePlayer?.id, game?.blackPlayer?.id].nonNulls
+        .map((id) => ref.watch(followCountsProvider(id)).value?.followers)
+        .toList();
+
+    final isKnown =
+        counts.isNotEmpty && counts.every((count) => count != null);
+
+    final total = counts.nonNulls.fold(0, (sum, count) => sum + count);
+
     return _Stat(
-      value: spectatorCount.toString(),
-      label: l10n.spectators,
-      leading: const Icon(Icons.group, size: 15, color: Palette.yellow),
+      value: isKnown ? total.toString() : '—',
+      label: l10n.followers,
+      leading: const Icon(
+        Icons.person_outline,
+        size: 15,
+        color: Palette.yellow,
+      ),
     );
   }
 }

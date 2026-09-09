@@ -104,6 +104,7 @@ abstract final class Palette {
   static const blackSideOverlay = Color(0x80060A1C); // deep @ 50%, Black tiles
   static const overlayBadge = Color(0xB30A0F29); // navy1 @ 70%, chips on video
   static const overlayScrim = Color(0xD6080B1C); // scrim behind tile overlays
+  static const rowStripe = Color(0x05FFFFFF); // ink @ 2%, zebra list rows
 }
 
 /// Amber → gold gradient for primary actions and the money panel.

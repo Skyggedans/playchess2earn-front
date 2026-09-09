@@ -4,9 +4,10 @@
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-// The tournament page's "Following" card reads the viewer's follow list.
+// The tournament page's "Following" card reads the viewer's follow list, and
+// the game screen's audience stats add up the two players' follower counts.
 export 'package:playchess2earn/src/features/user/application/follow_provider.dart'
-    show followingListProvider;
+    show followCountsProvider, followingListProvider;
 export 'package:playchess2earn/src/features/user/domain/entities/follow.dart'
     show FollowedUser;
 

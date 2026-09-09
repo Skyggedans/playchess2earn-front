@@ -82,7 +82,7 @@
     "spectators": "Spectators",
     "followers": "Followers",
     "prizePool": "Prize pool",
-    "stake": "Stake",
+    "stakeEach": "Stake {amount} each",
     "waiting": "waiting to start",
     "waitingForOpponent": "Waiting for opponent…",
     "white": "White",

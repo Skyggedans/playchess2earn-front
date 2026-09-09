@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
@@ -12,6 +13,7 @@ import 'package:playchess2earn/src/features/game/application/chess/map_bishop_le
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_rounds_api.dart';
+import 'package:playchess2earn/src/features/game/data/api/head_to_head_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/spectators_api.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_presence_realtime_datasource.dart';
@@ -24,6 +26,7 @@ import 'package:playchess2earn/src/features/game/data/repositories/game_presence
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/spectators_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/game_round_mapper.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/head_to_head_mapper.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
@@ -316,6 +319,95 @@ Future<List<GameRound>> gameRounds(Ref ref, String gameId) async {
   final rounds = await api.getRounds(gameId: gameId, cancelToken: cancelToken);
 
   return rounds.map(gameRoundModelToGameRound).toList();
+}
+
+/// How long the "your opponent is back" note stays up before retiring itself.
+///
+/// Long enough to be read after glancing away from the board, short enough that
+/// it is gone by the time it stops being news.
+const _opponentBackNoticeFor = Duration(seconds: 8);
+
+/// Whether the opponent has just come back to the board.
+///
+/// The offline banner disappears in the same frame the server says they are
+/// back, so the return had no moment of its own — the player only ever saw the
+/// warning vanish. This latches that edge and lets go of it again, mirroring
+/// `GameConnectionState.isRestoredNoticeVisible`, which does the same for this
+/// player's own reconnection.
+@riverpod
+class OpponentBackNotice extends _$OpponentBackNotice {
+  Timer? _timer;
+  bool _wasOffline = false;
+
+  @override
+  bool build(String gameId) {
+    ref.onDispose(() => _timer?.cancel());
+
+    ref.listen(gamePresenceFeedProvider(gameId), (_, next) {
+      final presence = next.value;
+      final ownSide = ref.read(gameStateFeedProvider(gameId)).value?.ownSide;
+
+      if (presence == null || ownSide == null) return;
+
+      if (!presence.isOnline(ownSide.opposite)) {
+        _wasOffline = true;
+        _timer?.cancel();
+        state = false;
+
+        return;
+      }
+
+      if (!_wasOffline) return;
+
+      _wasOffline = false;
+      _timer?.cancel();
+      _timer = Timer(_opponentBackNoticeFor, () => state = false);
+      state = true;
+    });
+
+    return false;
+  }
+
+  void dismiss() {
+    _timer?.cancel();
+    state = false;
+  }
+}
+
+/// Whether the board is being shown from the other side.
+///
+/// A provider rather than widget state: the flip button sits in the move card
+/// and the board in the middle column, so they are sibling subtrees with no
+/// shared ancestor to hold a `useState` — and the responsive layout swaps those
+/// subtrees out from under any local state anyway. [ResultPopupDismissed] is
+/// here for the same reason.
+@riverpod
+class BoardFlipped extends _$BoardFlipped {
+  @override
+  bool build(String gameId) => false;
+
+  void toggle() => state = !state;
+}
+
+/// Every board the two players at this game have finished against each other.
+///
+/// Not gated on the game being over: the record is about their past meetings,
+/// so it reads the same during play. The server resolves both players from the
+/// game id and expresses every row in this board's colours.
+@riverpod
+Future<HeadToHead> headToHead(Ref ref, String gameId) async {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
+  final api = HeadToHeadApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl);
+
+  final record = await api.getHeadToHead(
+    gameId: gameId,
+    cancelToken: cancelToken,
+  );
+
+  return headToHeadModelToHeadToHead(record);
 }
 
 /// Which round + ply the post-game analysis is showing. `round`/`ply` are null
