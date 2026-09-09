@@ -551,8 +551,9 @@ class _MobileTabButton extends StatelessWidget {
   }
 }
 
-/// Board-bound scrims: the pre-game "waiting for opponent" cover, and the
-/// connection-lost cover while this player's realtime session is down. The
+/// Board-bound scrims: the pre-game "waiting for opponent" cover, the
+/// connection-lost cover while this player's realtime session is down, and the
+/// draw offer waiting on an answer. The
 /// game-over result is a page-level modal ([_ResultOverlay]), not a board
 /// overlay, so it can dim the whole page rather than just the board.
 class _BoardOverlay extends ConsumerWidget {
@@ -579,9 +580,33 @@ class _BoardOverlay extends ConsumerWidget {
         !_isFinished(status) &&
         status != null;
 
-    return !isOnline && isAtRisk
-        ? ConnectionLostOverlay(gameId: _gameId, gameState: gameState)
-        : const SizedBox.shrink();
+    if (!isOnline && isAtRisk) {
+      return ConnectionLostOverlay(gameId: _gameId, gameState: gameState);
+    }
+
+    // A draw offer is the one decision the game stops for, so it covers the
+    // board rather than waiting to be noticed in the move card's footer. Not
+    // for spectators: it is not their offer to answer.
+    if (status == .drawOffered &&
+        gameState != null &&
+        !gameState.isSpectator) {
+      final authUser = ref.watch(currentUserProvider).value;
+
+      // Until the signed-in user resolves there is no telling whose offer this
+      // is, and guessing wrong hands the sender an Accept button for their own
+      // offer — which the server rejects as OFFER_SENT_TO_SELF.
+      if (authUser == null) {
+        return const SizedBox.shrink();
+      }
+
+      return DrawOfferOverlay(
+        gameId: _gameId,
+        gameState: gameState,
+        meIsOfferer: gameState.offerNickname == authUser.nickname,
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }
 

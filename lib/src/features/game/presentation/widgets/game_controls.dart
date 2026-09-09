@@ -76,36 +76,6 @@ class GameControls extends HookConsumerWidget {
     );
   }
 
-  Widget _renderDrawConfirmation(
-    BuildContext context,
-    WidgetRef ref,
-    ValueNotifier<Widget?> holder,
-  ) {
-    return _renderConfirmation(
-      context,
-      ref,
-      context.t.game.gameControls.drawOfferReceived,
-      isRequest: false,
-      () => ref.read(gameControllerProvider(_gameId).notifier).acceptDraw(),
-      onDeny: () =>
-          ref.read(gameControllerProvider(_gameId).notifier).declineDraw(),
-    );
-  }
-
-  Widget _renderOfferDrawConfirmation(
-    BuildContext context,
-    WidgetRef ref,
-    ValueNotifier<Widget?> holder,
-  ) {
-    return _renderConfirmation(
-      context,
-      ref,
-      context.t.game.gameControls.offerDraw,
-      holder: holder,
-      () => ref.read(gameControllerProvider(_gameId).notifier).offerDraw(),
-    );
-  }
-
   Widget _renderOfferRevertMoveConfirmation(
     BuildContext context,
     WidgetRef ref,
@@ -169,13 +139,9 @@ class GameControls extends HookConsumerWidget {
     return gameStateAsync.maybeWhen(
       data: (gameState) {
         final firstMovesAreMade = gameState.fullMoves >= 2;
+        final isOfferPending = gameState.status == .drawOffered;
 
         return switch (gameState.status) {
-          .drawOffered when !meIsOfferer => _renderDrawConfirmation(
-            context,
-            ref,
-            confirmationHolder,
-          ),
           .revertMoveOffered when !meIsOfferer => _renderRevertMoveConfirmation(
             context,
             ref,
@@ -204,13 +170,16 @@ class GameControls extends HookConsumerWidget {
                               ),
                         ),
                       TextButton(
-                        onPressed: firstMovesAreMade
-                            ? () => confirmationHolder.value =
-                                  _renderOfferDrawConfirmation(
-                                    context,
-                                    ref,
-                                    confirmationHolder,
-                                  )
+                        // Sent straight away, like the "…" menu's entry: the
+                        // board now shows the sender their pending offer with a
+                        // way to take it back, which is a plainer safety net
+                        // than a five-second timer in a side panel. Locked
+                        // while one is on the table — pressing again only
+                        // earned an OFFER_ALREADY_SENT from the server.
+                        onPressed: firstMovesAreMade && !isOfferPending
+                            ? () => ref
+                                  .read(gameControllerProvider(_gameId).notifier)
+                                  .offerDraw()
                             : null,
                         child: Text(
                           '½',

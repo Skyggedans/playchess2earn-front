@@ -8,8 +8,6 @@
   "draw": "Draw",
   "gameAborted": "Game aborted",
   "gameControls": {
-    "drawOfferReceived": "Your opponent offers a draw",
-    "offerDraw": "Offer draw",
     "offerRevertMove": "Offer revert move",
     "resign": "Resign",
     "revertMoveOfferReceived": "Your opponent proposes a takeback"
@@ -47,6 +45,21 @@
     "racingKings": "Racing Kings",
     "threeCheck": "Three-check"
   },
+  "drawOffer": {
+    "accept": "Accept draw",
+    "decline": "Decline",
+    "sentSubtitle": "Waiting for {nickname} to answer.",
+    "sentTitle": "Draw offer sent",
+    "stakeBackLead": "Both stakes come back \u2014 ",
+    "stakeBackTail": " each.",
+    "title": "{nickname} offers a draw",
+    "withdraw": "Withdraw offer"
+  },
+  "h2h": {
+    "empty": "No finished games between these two yet.",
+    "thisMatch": "This match",
+    "title": "Head-to-head"
+  },
   "infoBar": {
     "black": "Black",
     "cancel": "Cancel",
@@ -67,6 +80,9 @@
     "timeControl": "{minutes} min+{seconds} sec",
     "toMove": "to move",
     "spectators": "Spectators",
+    "followers": "Followers",
+    "prizePool": "Prize pool",
+    "stake": "Stake",
     "waiting": "waiting to start",
     "waitingForOpponent": "Waiting for opponent…",
     "white": "White",
@@ -116,6 +132,7 @@
   },
   "stalemate": "Stalemate",
   "tabs": {
+    "analysis": "Analysis",
     "game": "Game",
     "chat": "Chat"
   },

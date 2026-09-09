@@ -1,5 +1,6 @@
 export 'connection_lost_overlay.dart';
 export 'connection_restored_banner.dart';
+export 'draw_offer_overlay.dart';
 export 'evaluation_bar.dart';
 export 'game_ending_text.dart';
 export 'game_score_text.dart';

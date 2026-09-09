@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/game_deadline.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/game_action_button.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
 
 /// The game-over result, presented as a centered popup card over a blurred,
@@ -198,10 +199,10 @@ class ResultPopup extends ConsumerWidget {
                             Row(
                               spacing: 12,
                               children: [
-                                _PopupButton(
+                                GameActionButton(
                                   label: l10n.rematch,
                                   icon: Icons.refresh,
-                                  primary: true,
+                                  isPrimary: true,
                                   onPressed: () => _gameState.rematchOffered
                                       ? ref
                                             .read(
@@ -219,10 +220,10 @@ class ResultPopup extends ConsumerWidget {
                                             .offerRematch(),
                                 ),
                                 if (_gameState.rematchOffered)
-                                  _PopupButton(
+                                  GameActionButton(
                                     label: context.t.common.decline,
                                     icon: Icons.close,
-                                    primary: false,
+                                    isPrimary: false,
                                     onPressed: () => ref
                                         .read(
                                           gameControllerProvider(
@@ -257,65 +258,3 @@ class ResultPopup extends ConsumerWidget {
   }
 }
 
-/// A full-width pill action used in [ResultPopup] — a gold gradient primary
-/// or a ghost (raised panel) secondary, matching the mockup's `.btn` styles.
-class _PopupButton extends StatelessWidget {
-  const _PopupButton({
-    required this._label,
-    required this._icon,
-    required this._primary,
-    required this._onPressed,
-  });
-
-  final String _label;
-  final IconData _icon;
-  final bool _primary;
-  final VoidCallback _onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: AppRadii.brMd,
-        child: InkWell(
-          onTap: _onPressed,
-          borderRadius: AppRadii.brMd,
-          child: Ink(
-            decoration: _primary
-                ? const BoxDecoration(
-                    gradient: primaryGradient,
-                    borderRadius: AppRadii.brMd,
-                    boxShadow: primaryShadow,
-                  )
-                : BoxDecoration(
-                    color: Palette.navy3,
-                    borderRadius: AppRadii.brMd,
-                    border: Border.all(color: Palette.line),
-                  ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
-              child: Row(
-                mainAxisAlignment: .center,
-                spacing: 9,
-                children: [
-                  Icon(
-                    _icon,
-                    size: 18,
-                    color: _primary ? Palette.onPrimary : Palette.ink,
-                  ),
-                  Text(
-                    _label,
-                    style: AppText.actionStrong.copyWith(
-                      color: _primary ? Palette.onPrimary : Palette.ink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
