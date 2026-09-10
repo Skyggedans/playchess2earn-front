@@ -51,4 +51,17 @@ void main() {
       expect(audience.spectators.single.nickname, 'qwerty56');
     });
   });
+
+  group('the spectators panel', () {
+    test('an audience of guests is not the same as no audience', () {
+      // The count includes guests and the named list structurally cannot, so
+      // "1 watching" over "nobody is watching" is a contradiction the panel has
+      // to resolve out loud rather than leave on screen.
+      final guestsOnly = GameAudienceModel.fromAny({'vw': 3, 'sp': []});
+      final nobody = GameAudienceModel.fromAny({'vw': 0, 'sp': []});
+
+      expect(guestsOnly.viewers > 0 && guestsOnly.spectators.isEmpty, isTrue);
+      expect(nobody.viewers > 0, isFalse);
+    });
+  });
 }

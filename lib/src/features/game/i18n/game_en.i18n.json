@@ -124,6 +124,7 @@
     "watching": "watching",
     "note": "People are watching this game live — following every move.",
     "empty": "No spectators are watching yet.",
+    "guestsOnly": "Nobody signed in is watching — the count above includes guests, who have no name to show.",
     "live": "live",
     "you(nickname)": "{nickname} (you)"
   },

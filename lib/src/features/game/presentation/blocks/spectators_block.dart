@@ -40,7 +40,11 @@ class SpectatorsBlock extends ConsumerWidget {
         children: [
           _Header(count: audience.viewers),
           if (spectators.isEmpty)
-            const _Empty()
+            // The headcount includes guests and this list cannot, so an
+            // audience of guests reads as "3 watching" over an empty list.
+            // Say which of the two is happening rather than leaving them to
+            // contradict each other.
+            _Empty(hasGuests: audience.viewers > 0)
           else ...[
             const _Note(),
             ConstrainedBox(
@@ -168,12 +172,17 @@ class _Note extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty();
+  const _Empty({required this._hasGuests});
+
+  /// Whether the headcount above found somebody this list cannot name.
+  final bool _hasGuests;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.t.game.spectators;
+
     return EmptyState.line(
-      context.t.game.spectators.empty,
+      _hasGuests ? l10n.guestsOnly : l10n.empty,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
     );
   }
