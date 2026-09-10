@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:dio/dio.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
@@ -10,7 +12,7 @@ import 'package:playchess2earn/src/features/game/application/chess/build_game_st
 import 'package:playchess2earn/src/features/game/application/chess/enrich_game_state_from_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:playchess2earn/src/features/game/data/api/complaint_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_rounds_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/head_to_head_api.dart';
@@ -21,13 +23,15 @@ import 'package:playchess2earn/src/features/game/data/datasources/game_realtime_
 import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/spectators_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/spectators_remote_datasource.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/game_round_mapper.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/head_to_head_mapper.dart';
+import 'package:playchess2earn/src/features/game/data/repositories/dispute_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_command_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_presence_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/spectators_repository_impl.dart';
-import 'package:playchess2earn/src/features/game/data/mappers/game_round_mapper.dart';
-import 'package:playchess2earn/src/features/game/data/mappers/head_to_head_mapper.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
@@ -38,6 +42,7 @@ import 'package:playchess2earn/src/features/game/domain/repositories/spectators_
 import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/cancel_waiting_game_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/fetch_spectators_snapshot_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/file_dispute_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/get_game_by_id_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update_use_case.dart';
@@ -505,24 +510,46 @@ WatchSpectatorsUseCase watchSpectatorsUseCase(Ref ref, String gameId) {
 @riverpod
 class SpectatorsFeed extends _$SpectatorsFeed {
   @override
-  Stream<IList<Spectator>> build(String gameId) async* {
+  Stream<GameAudience> build(String gameId) async* {
     final fetchSnapshot = ref.watch(
       fetchSpectatorsSnapshotUseCaseProvider(gameId),
     );
+
     final watchSpectators = ref.watch(watchSpectatorsUseCaseProvider(gameId));
 
     // REST snapshot first as the reliable initial state; live updates then
     // arrive over STOMP. Falls back to empty on transient errors.
-    IList<Spectator> snapshot;
+    GameAudience snapshot;
 
     try {
       snapshot = await fetchSnapshot();
     } catch (_) {
-      snapshot = const IListConst([]);
+      snapshot = const GameAudience();
     }
 
     yield snapshot;
 
     yield* watchSpectators();
   }
+}
+
+/// Filing a dispute over how a game was settled.
+///
+/// An authed write — the server reads the claimant from the token rather than
+/// trusting a body — so it uses the token-carrying dio, like every other write
+/// on this page.
+@riverpod
+FileDisputeUseCase fileDisputeUseCase(Ref ref) {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
+  return FileDisputeUseCase(
+    repository: DisputeRepositoryImpl(
+      api: ComplaintApi(
+        ref.read(authorizedDioProvider),
+        baseUrl: AppConfig.baseurl,
+      ),
+    ),
+  );
 }

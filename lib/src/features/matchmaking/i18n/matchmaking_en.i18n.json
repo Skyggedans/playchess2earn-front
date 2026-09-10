@@ -13,7 +13,12 @@
     "winnerTakes": "winner takes",
     "expiresIn": "auto-declines in {time}",
     "decline": "Decline",
-    "accept": "Accept · stake"
+    "accept": "Accept · stake",
+    "opponentAccepted": "{nickname} has already accepted"
+  },
+  "terms": {
+    "rated": "rated",
+    "casual": "casual"
   },
   "escrow": {
     "title": "Stake escrowed",

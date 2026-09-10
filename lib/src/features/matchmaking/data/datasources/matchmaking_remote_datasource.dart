@@ -31,10 +31,4 @@ class MatchmakingRemoteDataSource {
   Future<MatchmakingStateModel> decline(String pairingId) {
     return _api.decline(pairingId: pairingId);
   }
-
-  Future<MatchmakingPoolStatsModel> poolStats(
-    MatchmakingSearchRequest request,
-  ) {
-    return _api.poolStats(request: request, cancelToken: _cancelToken);
-  }
 }

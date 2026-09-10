@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
@@ -42,12 +43,15 @@ class _StubSpectatorsFeed extends SpectatorsFeed {
   final int _count;
 
   @override
-  Stream<IList<Spectator>> build(String gameId) => Stream.value(
-    IList(
-      List.generate(
-        _count,
-        (index) =>
-            Spectator(userId: index, nickname: 'watcher$index', rating: 1500),
+  Stream<GameAudience> build(String gameId) => Stream.value(
+    GameAudience(
+      viewers: _count,
+      spectators: IList(
+        List.generate(
+          _count,
+          (index) =>
+              Spectator(userId: index, nickname: 'watcher$index', rating: 1500),
+        ),
       ),
     ),
   );

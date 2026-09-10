@@ -40,11 +40,5 @@ abstract class MatchmakingApi {
     @Path() required String pairingId,
     @CancelRequest() CancelToken? cancelToken,
   });
-
-  /// Liquidity of one pool, readable without holding a seek.
-  @POST('/matchmaking/pool')
-  Future<MatchmakingPoolStatsModel> poolStats({
-    @Body() required MatchmakingSearchRequest request,
-    @CancelRequest() CancelToken? cancelToken,
-  });
 }
+

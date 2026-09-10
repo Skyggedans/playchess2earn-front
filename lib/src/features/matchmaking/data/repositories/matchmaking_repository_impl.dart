@@ -46,15 +46,6 @@ class MatchmakingRepositoryImpl implements MatchmakingRepository {
 
     return matchmakingStateModelToEntity(response);
   }
-
-  @override
-  Future<MatchmakingPoolStats> poolStats(Game draft) async {
-    final response = await _remoteDataSource.poolStats(
-      gameToMatchmakingSearchRequest(draft),
-    );
-
-    return matchmakingPoolStatsModelToEntity(response);
-  }
 }
 
 class MatchmakingUpdatesRepositoryImpl implements MatchmakingUpdatesRepository {

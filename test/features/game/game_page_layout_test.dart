@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/analysis/application/providers.dart'
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
@@ -43,8 +44,8 @@ class _StubGameAnalysisFeed extends GameAnalysisFeed {
 /// No REST snapshot, no STOMP — the layout is what is under test.
 class _StubSpectatorsFeed extends SpectatorsFeed {
   @override
-  Stream<IList<Spectator>> build(String gameId) =>
-      Stream.value(const IListConst([]));
+  Stream<GameAudience> build(String gameId) =>
+      Stream.value(const GameAudience());
 }
 
 GameState _liveGame({

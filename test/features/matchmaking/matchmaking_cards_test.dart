@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/entities/matchmaking.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/escrow_card.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/match_found_card.dart';
+import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/matchmaking_terms.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/searching_card.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
@@ -288,6 +289,70 @@ void main() {
       expect(find.text('10'), findsOneWidget);
     });
   });
+
+  testWidgets('the bar empties over the window the server gave', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+
+    await _pump(
+      tester,
+      MatchFoundCard(
+        criteria: _criteria,
+        pairing: _pairing(
+          expiresAt: now.add(const Duration(seconds: 12)),
+          window: const Duration(seconds: 12),
+        ),
+        you: _you,
+        isBusy: false,
+        onAccept: () {},
+        onDecline: () {},
+      ),
+    );
+
+    // A full offer reads as full. It used to divide by a hard-coded 8, so a
+    // twelve-second window started the bar already a third gone.
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+
+    expect(bar.value, closeTo(1.0, 0.05));
+  });
+
+  testWidgets('an opponent who already accepted is worth saying', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      MatchFoundCard(
+        criteria: _criteria,
+        pairing: _pairing(opponentAccepted: true),
+        you: _you,
+        isBusy: false,
+        onAccept: () {},
+        onDecline: () {},
+      ),
+    );
+
+    expect(
+      find.text(
+        AppLocale.en.buildSync().matchmaking.found.opponentAccepted(
+          nickname: 'qwerty56',
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the terms say whether the result moves a rating', (
+    tester,
+  ) async {
+    final terms = AppLocale.en.buildSync().matchmaking.terms;
+
+    await _pump(tester, MatchmakingTerms(criteria: _criteria));
+
+    expect(find.text(terms.rated), findsOneWidget);
+  });
 }
 
 final _criteria = MatchmakingCriteria(
@@ -302,8 +367,12 @@ final _criteria = MatchmakingCriteria(
 
 const _you = User(id: 1, email: 'winged004@example.com', nickname: 'winged004');
 
-MatchmakingPairing _pairing({DateTime? expiresAt, bool youAccepted = false}) =>
-    MatchmakingPairing(
+MatchmakingPairing _pairing({
+  DateTime? expiresAt,
+  bool youAccepted = false,
+  bool opponentAccepted = false,
+  Duration? window,
+}) => MatchmakingPairing(
       id: 'p1',
       opponent: const User(
         id: 2,
@@ -316,7 +385,8 @@ MatchmakingPairing _pairing({DateTime? expiresAt, bool youAccepted = false}) =>
       payout: Money.fromNum(19.5, isoCode: 'USDT'),
       expiresAt: expiresAt ?? DateTime.now().add(const Duration(seconds: 8)),
       youAccepted: youAccepted,
-      opponentAccepted: false,
+      opponentAccepted: opponentAccepted,
+      window: window,
     );
 
 Future<void> _pump(WidgetTester tester, Widget card) async {
@@ -340,4 +410,5 @@ Future<void> _pump(WidgetTester tester, Widget card) async {
   );
 
   await tester.pump();
+
 }

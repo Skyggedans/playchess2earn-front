@@ -9,7 +9,7 @@ abstract class SpectatorsApi {
   factory SpectatorsApi(Dio dio, {String baseUrl}) = _SpectatorsApi;
 
   @GET('/spectators/game/{gameId}')
-  Future<List<SpectatorModel>> getSpectators({
+  Future<GameAudienceModel> getSpectators({
     @Path() required String gameId,
     @CancelRequest() CancelToken? cancelToken,
   });

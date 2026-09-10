@@ -10,7 +10,6 @@ import 'package:playchess2earn/src/features/matchmaking/domain/repositories/matc
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/accept_match_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/cancel_matchmaking_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/decline_match_use_case.dart';
-import 'package:playchess2earn/src/features/matchmaking/domain/usecases/get_matchmaking_pool_stats_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/get_matchmaking_state_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/start_matchmaking_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/watch_matchmaking_use_case.dart';
@@ -77,12 +76,6 @@ AcceptMatchUseCase acceptMatchUseCase(Ref ref) =>
 @riverpod
 DeclineMatchUseCase declineMatchUseCase(Ref ref) =>
     DeclineMatchUseCase(repository: ref.read(matchmakingRepositoryProvider));
-
-@riverpod
-GetMatchmakingPoolStatsUseCase getMatchmakingPoolStatsUseCase(Ref ref) =>
-    GetMatchmakingPoolStatsUseCase(
-      repository: ref.read(matchmakingRepositoryProvider),
-    );
 
 @riverpod
 WatchMatchmakingUseCase watchMatchmakingUseCase(Ref ref) =>
@@ -173,10 +166,3 @@ class MatchmakingController extends _$MatchmakingController {
     yield* ref.read(watchMatchmakingUseCaseProvider).call(userId: userId);
   }
 }
-
-/// Liquidity of the pool [draft] would join, for the line under the spinner.
-/// Separate from the controller so the figure can be read before committing to
-/// anything.
-@riverpod
-Future<MatchmakingPoolStats> matchmakingPoolStats(Ref ref, Game draft) =>
-    ref.read(getMatchmakingPoolStatsUseCaseProvider).call(draft);

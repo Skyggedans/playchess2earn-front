@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
+import 'package:playchess2earn/src/features/analysis/application/providers.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/analysis_inputs.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_card.dart';
@@ -13,10 +15,12 @@ import 'package:playchess2earn/src/features/analysis/presentation/widgets/nav_ba
 class AnalysisMoves extends StatelessWidget {
   const AnalysisMoves({
     super.key,
+    required this.gameId,
     required this.analysis,
     required this.navigation,
   });
 
+  final String gameId;
   final GameAnalysis analysis;
   final AnalysisNavigation navigation;
 
@@ -60,6 +64,7 @@ class AnalysisMoves extends StatelessWidget {
                     ],
                   ),
                 ),
+                _EngineSwitch(gameId: gameId),
                 AnalysisNavBar(
                   onFirst: navigation.onFirst,
                   onPrevious: navigation.onPrevious,
@@ -277,6 +282,33 @@ class _MoveNote extends StatelessWidget {
               TextSpan(text: l10n.bestWas(move: move.bestMove!)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The on/off the mockup puts in the engine panel's header.
+///
+/// It governs the evaluation bar beside the board, not the annotations below —
+/// those are what the panel is for. Reading a position without a number arguing
+/// with you is a thing players want; reading it without the mistakes named is
+/// not.
+class _EngineSwitch extends ConsumerWidget {
+  const _EngineSwitch({required this.gameId});
+
+  final String gameId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isShown = ref.watch(engineShownProvider(gameId));
+
+    return Tooltip(
+      message: context.t.analysis.engineToggle,
+      child: Switch(
+        value: isShown,
+        onChanged: (_) =>
+            ref.read(engineShownProvider(gameId).notifier).toggle(),
+        materialTapTargetSize: .shrinkWrap,
       ),
     );
   }

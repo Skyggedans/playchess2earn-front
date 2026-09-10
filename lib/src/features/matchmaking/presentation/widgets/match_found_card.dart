@@ -51,7 +51,7 @@ class MatchFoundCard extends StatelessWidget {
             _Versus(pairing: _pairing, you: _you),
             MatchmakingTerms(criteria: _criteria),
             _Stakes(pairing: _pairing),
-            _Countdown(expiresAt: _pairing.expiresAt),
+            _Countdown(expiresAt: _pairing.expiresAt, window: _pairing.window),
             Row(
               spacing: 12,
               children: [
@@ -200,6 +200,13 @@ class _Stakes extends StatelessWidget {
           size: 14,
           style: AppText.captionStrong.copyWith(color: Palette.yellow),
         ),
+        // Only the opponent's half is worth saying: your own is the phase the
+        // card is in, and repeating it back would tell you nothing.
+        if (_pairing.opponentAccepted)
+          Text(
+            l10n.opponentAccepted(nickname: _pairing.opponent.nickname),
+            style: AppText.captionStrong.copyWith(color: Palette.green),
+          ),
       ],
     );
   }
@@ -211,9 +218,10 @@ class _Stakes extends StatelessWidget {
 /// players watch the same instant approach even if one of them got the offer a
 /// beat later.
 class _Countdown extends HookWidget {
-  const _Countdown({required this._expiresAt});
+  const _Countdown({required this._expiresAt, this._window});
 
   final DateTime _expiresAt;
+  final Duration? _window;
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +238,11 @@ class _Countdown extends HookWidget {
 
     final remaining = _expiresAt.difference(now.value);
     final seconds = remaining.inMilliseconds / 1000;
-    final total = _totalSeconds;
+    final window = _window;
+    final total = window == null
+        ? _fallbackSeconds
+        : window.inMilliseconds / 1000;
+
     final progress = (seconds / total).clamp(0.0, 1.0);
 
     return Column(
@@ -255,10 +267,11 @@ class _Countdown extends HookWidget {
     );
   }
 
-  /// The window the server allows. Only the bar's full width depends on it — the
-  /// text always shows the real remaining time, so a config change on the server
-  /// makes the bar start part-full rather than lie about the deadline.
-  static const double _totalSeconds = 8;
+  /// The window the server allows, when it says so. Only the bar's full width
+  /// depends on it — the text always shows the real remaining time — but a bar
+  /// that empties over the wrong span is still a bar that lies about the pace.
+  /// The fallback is what the two sides used to agree on by coincidence.
+  static const double _fallbackSeconds = 8;
 
   String _format(Duration remaining) {
     final seconds = remaining.isNegative ? 0 : remaining.inSeconds;

@@ -2,7 +2,13 @@
   "title": "Analysis",
   "viewAnalysis": "View analysis",
   "engineTitle": "Local evaluation",
+  "engineToggle": "Show the evaluation bar",
   "engineDepth": "depth {depth}",
+  "phases": {
+    "opening": "Opening",
+    "middlegame": "Middlegame",
+    "endgame": "Endgame"
+  },
   "advantageTitle": "Advantage over the game",
   "advantageSubtitle": "white vs black",
   "accuracy": "Accuracy",

@@ -94,6 +94,8 @@ class AdvantageGraph extends StatelessWidget {
               },
             ),
           ),
+          // Named under the curve rather than left as two unexplained dashes.
+          if (moves.length > _openingPlies) const _PhaseLegend(),
         ],
       ),
     );
@@ -107,6 +109,52 @@ class AdvantageGraph extends StatelessWidget {
     final fraction = (x / width).clamp(0.0, 1.0);
 
     return (fraction * (moveCount - 1)).round() + 1;
+  }
+}
+
+/// Where the opening ends and the endgame begins, in plies.
+///
+/// There is no server-side notion of a game's phases, and no single right
+/// answer either — this is the usual rough reading, stated here rather than
+/// implied by the drawing: the opening is the first twelve full moves, and the
+/// endgame is the last quarter of whatever came after it. Deliberately a
+/// function of the game's length alone, because the analysis rows carry
+/// evaluations rather than material counts, and inferring material from them
+/// would be a guess dressed as a measurement.
+({int opening, int endgame}) _phaseBoundaries(int plies) {
+  final opening = min(_openingPlies, plies);
+  final endgame = opening + ((plies - opening) * 3 / 4).round();
+
+  return (opening: opening, endgame: min(endgame, plies));
+}
+
+const int _openingPlies = 24;
+
+/// The three phases the markers divide the curve into.
+class _PhaseLegend extends StatelessWidget {
+  const _PhaseLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.analysis.phases;
+
+    return Row(
+      mainAxisAlignment: .spaceBetween,
+      children: [
+        Text(
+          l10n.opening,
+          style: AppText.statusLabel.copyWith(color: Palette.green),
+        ),
+        Text(
+          l10n.middlegame,
+          style: AppText.statusLabel.copyWith(color: Palette.yellow),
+        ),
+        Text(
+          l10n.endgame,
+          style: AppText.statusLabel.copyWith(color: Palette.inkDim),
+        ),
+      ],
+    );
   }
 }
 
@@ -183,6 +231,23 @@ class _AdvantageGraphPainter extends CustomPainter {
     // Equality line.
     _drawDashedLine(canvas, Offset(0, mid), Offset(size.width, mid));
 
+    // Phase markers. Only worth drawing on a game long enough to have phases —
+    // below that the two lines would sit on top of each other and say nothing.
+    if (moves.length > _openingPlies) {
+      final phases = _phaseBoundaries(moves.length);
+
+      for (final ply in [phases.opening, phases.endgame]) {
+        final x = xAt(ply - 1);
+
+        _drawDashedLine(
+          canvas,
+          Offset(x, 0),
+          Offset(x, size.height),
+          color: Palette.ink.withValues(alpha: 0.22),
+        );
+      }
+    }
+
     // Cursor at the current ply.
     final ply = currentPly;
 
@@ -215,10 +280,15 @@ class _AdvantageGraphPainter extends CustomPainter {
     return (move.cp ?? 0).toDouble();
   }
 
-  void _drawDashedLine(Canvas canvas, Offset from, Offset to) {
+  void _drawDashedLine(
+    Canvas canvas,
+    Offset from,
+    Offset to, {
+    Color color = Palette.lineStrong,
+  }) {
     final paint = Paint()
       ..strokeWidth = 1
-      ..color = Palette.lineStrong;
+      ..color = color;
 
     const dash = 3.0;
     const gap = 3.0;

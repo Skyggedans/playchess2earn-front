@@ -1,8 +1,7 @@
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/spectators_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/spectators_remote_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/spectator_mapper.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/spectators_repository.dart';
 
 class SpectatorsRepositoryImpl implements SpectatorsRepository {
@@ -17,16 +16,10 @@ class SpectatorsRepositoryImpl implements SpectatorsRepository {
   final SpectatorsRemoteDataSource _remoteDataSource;
 
   @override
-  Future<IList<Spectator>> fetchSnapshot() async {
-    final spectators = await _remoteDataSource.getSnapshot(_gameId);
-
-    return spectators.map(spectatorModelToEntity).toList().lock;
-  }
+  Future<GameAudience> fetchSnapshot() async =>
+      gameAudienceModelToEntity(await _remoteDataSource.getSnapshot(_gameId));
 
   @override
-  Stream<IList<Spectator>> watch() {
-    return _realtimeDataSource.watch().map(
-      (spectators) => spectators.map(spectatorModelToEntity).toList().lock,
-    );
-  }
+  Stream<GameAudience> watch() =>
+      _realtimeDataSource.watch().map(gameAudienceModelToEntity);
 }

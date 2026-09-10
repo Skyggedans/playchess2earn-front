@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
@@ -19,9 +20,11 @@ class SpectatorsBlock extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final spectators =
+    final audience =
         ref.watch(spectatorsFeedProvider(_gameId)).value ??
-        const IListConst<Spectator>([]);
+        const GameAudience();
+
+    final spectators = audience.spectators;
 
     final currentUserId = ref.watch(currentUserProvider).value?.id;
 
@@ -35,7 +38,7 @@ class SpectatorsBlock extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          _Header(count: spectators.length),
+          _Header(count: audience.viewers),
           if (spectators.isEmpty)
             const _Empty()
           else ...[

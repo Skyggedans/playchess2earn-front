@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/game/presentation/dialogs/dispute_dialog.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
@@ -261,5 +262,41 @@ void main() {
     await _pump(tester, _finished(status: .finished, winner: .white));
 
     expect(find.text(_payout.creditedToBalance), findsOneWidget);
+  });
+
+  group('a forfeit is the one ending worth disputing', () {
+    testWidgets('the losing side is offered the server\'s record', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _finished(status: .forfeited, winner: .black, reason: .disconnect),
+      );
+
+      expect(find.text(_game.dispute.link), findsOneWidget);
+
+      await tester.tap(find.text(_game.dispute.link));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DisputeDialog), findsOneWidget);
+    });
+
+    testWidgets('winning by one is not a grievance', (tester) async {
+      await _pump(
+        tester,
+        _finished(status: .forfeited, winner: .white, reason: .disconnect),
+      );
+
+      expect(find.text(_game.dispute.link), findsNothing);
+    });
+
+    testWidgets('an ordinary loss has nothing to dispute', (tester) async {
+      await _pump(
+        tester,
+        _finished(status: .resigned, winner: .black, reason: .resignation),
+      );
+
+      expect(find.text(_game.dispute.link), findsNothing);
+    });
   });
 }

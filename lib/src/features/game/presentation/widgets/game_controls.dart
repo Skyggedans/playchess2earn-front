@@ -243,7 +243,7 @@ class _AddTimeButton extends ConsumerWidget {
       style: TextButton.styleFrom(
         foregroundColor: Palette.yellowSoft,
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        tapTargetSize: .shrinkWrap,
       ),
     );
   }

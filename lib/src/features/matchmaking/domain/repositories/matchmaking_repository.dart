@@ -17,9 +17,6 @@ abstract interface class MatchmakingRepository {
 
   /// Turns down [pairingId]; both players go back to searching.
   Future<MatchmakingState> decline(String pairingId);
-
-  /// How busy the pool for [draft] is, without joining it.
-  Future<MatchmakingPoolStats> poolStats(Game draft);
 }
 
 /// Split from [MatchmakingRepository] so a websocket reconnect rebuilds only

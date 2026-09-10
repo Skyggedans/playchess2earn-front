@@ -83,3 +83,20 @@ Future<GameNarrative> gameNarrative(
 ) => ref
     .watch(getGameNarrativeUseCaseProvider(gameId))
     .call(gameId: gameId, round: round, lang: lang);
+
+/// Whether the local evaluation is being shown.
+///
+/// A provider rather than widget state for the same reason the board flip is
+/// one: the switch is in the engine panel and the bar is beside the board, two
+/// sibling subtrees with no shared ancestor, and the responsive layout swaps
+/// them out from under any local state anyway.
+///
+/// Only reachable after the game — during play the bar is hidden outright, so
+/// that there is nothing here for a player to switch back ON mid-game.
+@riverpod
+class EngineShown extends _$EngineShown {
+  @override
+  bool build(String gameId) => true;
+
+  void toggle() => state = !state;
+}

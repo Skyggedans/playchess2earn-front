@@ -80,6 +80,11 @@ abstract class MatchmakingPairingModel with _$MatchmakingPairingModel {
     required int expiresAt,
     @Default(false) bool youAccepted,
     @Default(false) bool opponentAccepted,
+
+    /// How wide the accept window is, in seconds — the denominator of the bar.
+    /// Absent from an older server, in which case the bar falls back to the
+    /// default the two sides used to agree on by coincidence.
+    int? windowSeconds,
   }) = _MatchmakingPairingModel;
 
   factory MatchmakingPairingModel.fromJson(Map<String, dynamic> json) =>

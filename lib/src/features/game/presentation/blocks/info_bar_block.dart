@@ -1827,7 +1827,7 @@ class _StatsZone extends ConsumerWidget {
     final hasStake = stake != null && !stake.isZero;
 
     final spectatorCount =
-        ref.watch(spectatorsFeedProvider(_gameId)).value?.length ?? 0;
+        ref.watch(spectatorsFeedProvider(_gameId)).value?.viewers ?? 0;
 
     return Row(
       mainAxisSize: .min,

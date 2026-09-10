@@ -39,6 +39,10 @@ abstract class MatchmakingPairing with _$MatchmakingPairing {
     required DateTime expiresAt,
     required bool youAccepted,
     required bool opponentAccepted,
+
+    /// How long the offer stands. The bar empties over exactly this, so
+    /// retuning it on the server no longer leaves the bar starting part-full.
+    Duration? window,
   }) = _MatchmakingPairing;
 }
 

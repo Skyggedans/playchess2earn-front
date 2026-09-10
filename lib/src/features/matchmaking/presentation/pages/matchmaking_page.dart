@@ -3,7 +3,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
@@ -14,6 +13,7 @@ import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/esc
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/match_found_card.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/matchmaking_stage.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/searching_card.dart';
+import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
@@ -37,13 +37,15 @@ class MatchmakingPage extends HookConsumerWidget {
     _useAutoStart(ref, state, isBusy);
     _useMatchedRedirect(context, ref, state);
 
-    Future<void> run(Future<void> Function() action) async {
-      if (isBusy.value) return;
+    Future<bool> run(Future<void> Function() action) async {
+      if (isBusy.value) return false;
 
       isBusy.value = true;
 
       try {
         await action();
+
+        return true;
       } catch (error) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -55,6 +57,8 @@ class MatchmakingPage extends HookConsumerWidget {
             ),
           );
         }
+
+        return false;
       } finally {
         // A confirmed match redirects mid-flight, so this can land after the
         // page is gone — and a hook's state is disposed with its widget.
@@ -63,11 +67,13 @@ class MatchmakingPage extends HookConsumerWidget {
     }
 
     Future<void> leave() async {
-      await run(
+      final hasLeft = await run(
         () => ref.read(matchmakingControllerProvider.notifier).cancel(),
       );
 
-      if (context.mounted) const HomeRoute().go(context);
+      // Only on success. Going home from a failed cancel is how a seek the
+      // server still holds becomes one nobody can see, let alone withdraw.
+      if (hasLeft && context.mounted) const HomeRoute().go(context);
     }
 
     return MatchmakingStage(
@@ -77,9 +83,17 @@ class MatchmakingPage extends HookConsumerWidget {
           state: data,
           isBusy: isBusy.value,
           onLeave: leave,
-          onAccept: (id) => run(
-            () => ref.read(matchmakingControllerProvider.notifier).accept(id),
-          ),
+          onAccept: (id) async {
+            final hasAccepted = await run(
+              () => ref.read(matchmakingControllerProvider.notifier).accept(id),
+            );
+
+            // The stake has just moved into escrow, and the header's locked
+            // figure would otherwise stay stale until the next page load —
+            // right through the wait for the opponent, which is exactly when
+            // somebody looks at it.
+            if (hasAccepted) ref.invalidate(walletBalanceProvider);
+          },
           onDecline: (id) => run(
             () => ref.read(matchmakingControllerProvider.notifier).decline(id),
           ),

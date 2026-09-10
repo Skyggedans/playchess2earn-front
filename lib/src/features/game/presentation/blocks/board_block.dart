@@ -3,6 +3,7 @@ import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/theme/palette.dart';
+import 'package:playchess2earn/src/features/analysis/application/providers.dart';
 import 'package:playchess2earn/src/features/analysis/integration/application.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
@@ -126,7 +127,12 @@ class _AnalysisBoard extends ConsumerWidget {
           child: Row(
             crossAxisAlignment: .start,
             children: [
-              EvaluationBar(evaluation: evaluation, height: boardSize),
+              // Switched off means gone, not greyed: the point of the switch
+              // is to read the position without a number arguing with you.
+              if (ref.watch(engineShownProvider(gameId)))
+                EvaluationBar(evaluation: evaluation, height: boardSize)
+              else
+                const SizedBox(width: _evalBarReserve - 8),
               const SizedBox(width: 8),
               _BoardFrame(
                 size: boardSize,

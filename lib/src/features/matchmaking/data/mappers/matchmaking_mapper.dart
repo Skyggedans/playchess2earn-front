@@ -23,7 +23,10 @@ import 'matchmaking_mapper.auto_mappr.dart';
   MapType<Game, MatchmakingSearchRequest>(),
   MapType<MatchmakingCriteriaModel, MatchmakingCriteria>(),
   MapType<MatchmakingPairingModel, MatchmakingPairing>(
-    fields: [Field('expiresAt', custom: MatchmakingMapper.expiresAt)],
+    fields: [
+      Field('expiresAt', custom: MatchmakingMapper.expiresAt),
+      Field('window', custom: MatchmakingMapper.window),
+    ],
   ),
   MapType<MatchmakingPoolStatsModel, MatchmakingPoolStats>(
     fields: [Field('averageWait', custom: MatchmakingMapper.averageWait)],
@@ -33,6 +36,14 @@ import 'matchmaking_mapper.auto_mappr.dart';
 class MatchmakingMapper extends $MatchmakingMapper {
   static DateTime expiresAt(MatchmakingPairingModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.expiresAt);
+
+  /// Absent stays absent: the countdown falls back to its own default rather
+  /// than to a zero-width bar that would read as an expired offer.
+  static Duration? window(MatchmakingPairingModel model) {
+    final seconds = model.windowSeconds;
+
+    return seconds == null ? null : Duration(seconds: seconds);
+  }
 
   /// Absent stays absent: a pool that has never paired anyone has no honest
   /// figure to quote, and the screen hides the line rather than showing a zero.

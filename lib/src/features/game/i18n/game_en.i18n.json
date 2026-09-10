@@ -217,6 +217,15 @@
     "rated": "rated",
     "casual": "casual"
   },
+  "dispute": {
+    "link": "Think this was our fault? File a dispute — we check the server logs.",
+    "title": "Dispute this result",
+    "body": "Tell us what happened. We keep the server's record of every move and every connection for this game, and we will read it against what you describe.",
+    "hint": "What went wrong?",
+    "send": "File dispute",
+    "filed": "Filed — we will look at the server's record of this game.",
+    "failed": "The dispute could not be filed"
+  },
   "turnBanner": {
     "yourMove": "Your move",
     "thinking": "{nickname} is thinking…",

@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
+import 'package:playchess2earn/src/features/game/presentation/dialogs/dispute_dialog.dart';
 import 'package:playchess2earn/src/features/game/presentation/game_deadline.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_action_button.dart';
@@ -241,6 +242,22 @@ class ResultPopup extends ConsumerWidget {
                           ),
                           if (!isSpectator)
                             _ShareLink(gameState: _gameState),
+                          // Only where it is the question a player actually has:
+                          // a forfeit is the one ending where the result may not
+                          // have been theirs to lose.
+                          if (isForfeit && outcome == .lost)
+                            TextButton(
+                              onPressed: () =>
+                                  DisputeDialog.show(context, _gameId),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Palette.inkDim,
+                              ),
+                              child: Text(
+                                l10n.dispute.link,
+                                textAlign: .center,
+                                style: AppText.caption,
+                              ),
+                            ),
                         ],
                       ),
                     ),
