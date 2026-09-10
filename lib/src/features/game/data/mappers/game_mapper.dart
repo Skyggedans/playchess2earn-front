@@ -67,6 +67,9 @@ const _gameConverters = [
     gameModelColorToGameSide,
   ),
   TypeConverter<GameModelType, GameType>(gameModelTypeToGameType),
+  TypeConverter<GameStateModelConclusionReason, GameConclusionReason>(
+    gameStateModelConclusionReasonToEntity,
+  ),
   TypeConverter<GameModelVariant, GameVariant>(gameModelModeToGameVariant),
   TypeConverter<GameModelStatus, LobbyStatus>(gameModelStatusToGameStatus),
   TypeConverter<GameModelTimeLimit, GameTimeLimit>(
@@ -132,6 +135,20 @@ GameSide gameStateModelSideToGameSide(GameStateModelSide source) =>
       .BLACK => .black,
       .WHITE => .white,
     };
+
+GameConclusionReason gameStateModelConclusionReasonToEntity(
+  GameStateModelConclusionReason source,
+) => switch (source) {
+  .CHECKMATE => .checkmate,
+  .RESIGNATION => .resignation,
+  .TIMEOUT => .timeout,
+  .DISCONNECT => .disconnect,
+  .AGREEMENT => .agreement,
+  .STALEMATE => .stalemate,
+  .FIFTY_MOVE => .fiftyMove,
+  .INSUFFICIENT_MATERIAL => .insufficientMaterial,
+  .ABORTED => .aborted,
+};
 
 GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
     switch (source) {

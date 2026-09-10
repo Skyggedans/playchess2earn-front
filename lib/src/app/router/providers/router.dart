@@ -140,7 +140,7 @@ GoRouter router(Ref ref) {
     // Wrapped in the shell composition so the not-found page is not the one page
     // in the app that renders with no gates in front of it.
     errorBuilder: (context, state) =>
-        RootShellRouteData.wrapGates(state.uri.path, const NotFoundPage()),
+        RootShellRouteData.wrapGates(state.uri.path, state.fullPath, const NotFoundPage()),
   );
 
   // Keep the document head (title/meta/canonical) in sync with the active

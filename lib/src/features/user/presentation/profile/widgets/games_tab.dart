@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -93,7 +92,7 @@ class _PgnLink extends HookConsumerWidget {
             .read(gamesPgnProvider.notifier)
             .export(
               gameIds: games.map((g) => g.id).toList(),
-              filename: _pgnFilename(name),
+              filename: pgnFilename(name),
             );
 
         if (export.pgn.trim().isEmpty) {
@@ -132,22 +131,6 @@ class _PgnLink extends HookConsumerWidget {
       ),
     );
   }
-}
-
-/// `playchess2earn-<name>-<date>.pgn`, in characters a file system will take.
-///
-/// The server names its own attachment, but the web half saves from bytes it
-/// already holds rather than from a navigation, so the name is chosen here.
-String _pgnFilename(String name) {
-  final safe = name
-      .replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')
-      .split('_')
-      .where((part) => part.isNotEmpty)
-      .join('_');
-
-  final stamp = DateFormat('yyyyMMdd').format(DateTime.now());
-
-  return 'playchess2earn-${safe.isEmpty ? 'games' : safe}-$stamp.pgn';
 }
 
 /// A card-height placeholder for the Games tab while loading or on error.

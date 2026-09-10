@@ -2,6 +2,7 @@ export 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 export 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
 export 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 export 'package:playchess2earn/src/features/shared/domain/enums/piece_role.dart';
+export 'game_conclusion_reason.dart';
 export 'game_rating.dart';
 export 'game_recording_mode.dart';
 export 'game_side_selection.dart';

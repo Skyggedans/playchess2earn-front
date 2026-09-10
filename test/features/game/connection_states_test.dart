@@ -144,6 +144,26 @@ void main() {
       expect(find.text(_l10n.connection.lost.retryNow), findsOneWidget);
     });
 
+    testWidgets('at zero it stops promising a reconnect', (tester) async {
+      // The grace window has run out: the server is already settling the game,
+      // and another "attempt 9, next retry in 3s" is the one thing the card
+      // must not still be saying. The mirror line for the opponent's side has
+      // always existed; this side simply never had one.
+      final droppedAt = DateTime.now().subtract(const Duration(seconds: 61));
+
+      await _pump(
+        tester,
+        ConnectionLostOverlay(gameId: _gameId, gameState: _liveGame()),
+        connection: GameConnectionState(
+          isOnline: false,
+          offlineSince: droppedAt,
+        ),
+      );
+
+      expect(find.text(_l10n.connection.lost.settling), findsOneWidget);
+      expect(find.text(_l10n.connection.lost.retryNow), findsNothing);
+    });
+
     testWidgets('counts to the flag when the clock runs out first', (
       tester,
     ) async {

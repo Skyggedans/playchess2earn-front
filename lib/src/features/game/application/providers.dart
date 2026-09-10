@@ -281,21 +281,12 @@ class GameStateFeed extends _$GameStateFeed {
 /// starts on the same game id.
 @riverpod
 class ResultPopupDismissed extends _$ResultPopupDismissed {
-  static const _terminal = <GameStatus>{
-    GameStatus.aborted,
-    GameStatus.drawn,
-    GameStatus.finished,
-    GameStatus.forfeited,
-    GameStatus.resigned,
-    GameStatus.timedOut,
-  };
-
   @override
   bool build(String gameId) {
     ref.listen(gameStateFeedProvider(gameId), (_, next) {
       final status = next.value?.status;
 
-      if (status != null && !_terminal.contains(status)) {
+      if (status != null && !status.isFinished) {
         state = false;
       }
     });

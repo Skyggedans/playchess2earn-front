@@ -17,11 +17,24 @@ enum GameInteractionModelInteraction {
   REVERT_MOVE,
   CANCEL_GAME,
   REMATCH,
+  ADD_TIME,
 }
 
 enum GameMoveStatus { MOVE, REVERT_MOVE }
 
 enum GameStateModelSide { WHITE, BLACK }
+
+enum GameStateModelConclusionReason {
+  CHECKMATE,
+  RESIGNATION,
+  TIMEOUT,
+  DISCONNECT,
+  AGREEMENT,
+  STALEMATE,
+  FIFTY_MOVE,
+  INSUFFICIENT_MATERIAL,
+  ABORTED,
+}
 
 enum GameStateModelStatus {
   CANCEL,
@@ -119,6 +132,11 @@ abstract class StompGameInteractionModel with _$StompGameInteractionModel {
   factory StompGameInteractionModel.offerDraw() =>
       const StompGameInteractionModel(action: .OFFER, interaction: .DRAW);
 
+  /// How much time is a server constant — the frame carries an action and an
+  /// interaction and nothing else, deliberately.
+  factory StompGameInteractionModel.addTime() =>
+      const StompGameInteractionModel(action: .OFFER, interaction: .ADD_TIME);
+
   factory StompGameInteractionModel.offerRematch() =>
       const StompGameInteractionModel(action: .OFFER, interaction: .REMATCH);
 
@@ -162,6 +180,11 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'stl') bool? isSettled,
     @JsonKey(name: 'dg') int? disconnectGraceSeconds,
     @JsonKey(name: 'rkb') int? settlementRakeBps,
+
+    /// Who ended the game by choosing to, and which rule ended it. Both arrive
+    /// with the result and are absent on every frame before it.
+    @JsonKey(name: 'cb') String? concludedBy,
+    @JsonKey(name: 'cr') GameStateModelConclusionReason? conclusionReason,
 
     /// How many people have this board open, guests included. Only the live
     /// snapshot carries it — elsewhere the key is absent rather than zero.

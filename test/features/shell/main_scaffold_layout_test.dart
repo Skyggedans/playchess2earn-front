@@ -11,23 +11,31 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_pawn.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_scaffold.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/main_tab_bar.dart';
 
-GoRouter _buildRouter() => GoRouter(
+GoRouter _buildRouter({bool hasOwnBottomBar = false}) => GoRouter(
   routes: [
     GoRoute(
       path: '/',
-      builder: (_, _) => const MainScaffold(child: SizedBox.shrink()),
+      builder: (_, _) => MainScaffold(
+        hasOwnBottomBar: hasOwnBottomBar,
+        child: const SizedBox.shrink(),
+      ),
     ),
   ],
 );
 
-Future<void> _pumpAt(WidgetTester tester, double width) async {
+Future<void> _pumpAt(
+  WidgetTester tester,
+  double width, {
+  bool hasOwnBottomBar = false,
+}) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
 
   addTearDown(tester.view.reset);
 
-  final router = _buildRouter();
+  final router = _buildRouter(hasOwnBottomBar: hasOwnBottomBar);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -88,5 +96,27 @@ void main() {
     expect(find.byType(BrandPawn), findsOneWidget);
     expect(find.textContaining('hess'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a phone gets the app\'s bottom navigation', (tester) async {
+    await _pumpAt(tester, 390);
+
+    // Nothing asserted this before, so the regression that deletes the phone's
+    // navigation outright was uncovered in both directions.
+    expect(find.byType(MainTabBar), findsOneWidget);
+  });
+
+  testWidgets('a page with its own bottom bar does not get a second one', (
+    tester,
+  ) async {
+    await _pumpAt(tester, 390, hasOwnBottomBar: true);
+
+    expect(find.byType(MainTabBar), findsNothing);
+  });
+
+  testWidgets('a tablet never had one to decline', (tester) async {
+    await _pumpAt(tester, 834);
+
+    expect(find.byType(MainTabBar), findsNothing);
   });
 }

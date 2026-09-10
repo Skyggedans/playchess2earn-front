@@ -79,6 +79,7 @@ Future<void> _pump(
   GameSide ownSide = GameSide.white,
   ProbeMediaDevicesUseCase probe = const _StubProbe(),
   double width = 1440,
+  Widget child = const InfoBarBlock(gameId: _gameId),
 }) async {
   tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
@@ -104,7 +105,7 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: InfoBarBlock(gameId: _gameId)),
+          home: Scaffold(body: child),
         ),
       ),
     ),
@@ -141,14 +142,20 @@ void main() {
     expect(find.text(_l10n.ready.toUpperCase()), findsOneWidget);
   });
 
-  // The compact row puts a rating chip and a status word beside each other in
-  // half a phone's width; the wide bar already scales its tag down.
-  testWidgets('a phone-width bar scales the tag rather than overflowing', (
+  // A rating chip and a status word sit beside each other in half a phone's
+  // width; the wide bar already scales its tag down. On a phone the seat itself
+  // has moved out of the bar and around the board, so that is where the narrow
+  // row now is.
+  testWidgets('a phone-width seat scales the tag rather than overflowing', (
     tester,
   ) async {
     const phoneWidth = 390.0;
 
-    await _pump(tester, width: phoneWidth);
+    await _pump(
+      tester,
+      width: phoneWidth,
+      child: const BoardPlayerStrip(gameId: _gameId, side: GameSide.white),
+    );
 
     // The tag itself must not be what breaks the row: it scales down inside a
     // FittedBox, so it never asks the row for more than the seat can give.
@@ -171,5 +178,13 @@ void main() {
     // verdict about devices nothing here can see.
     expect(find.text(_l10n.ready.toUpperCase()), findsOneWidget);
     expect(find.text(_l10n.checkingCamera.toUpperCase()), findsNothing);
+  });
+
+  testWidgets('the phone bar leaves the seats to the board', (tester) async {
+    // Drawn around the board instead, so rendering them here as well would put
+    // both players on screen twice.
+    await _pump(tester, width: 390);
+
+    expect(find.text(_l10n.ready.toUpperCase()), findsNothing);
   });
 }

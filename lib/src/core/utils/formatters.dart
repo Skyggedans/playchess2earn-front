@@ -68,6 +68,19 @@ String formatDurationInFractionalMins(Duration value) => switch (value) {
   _ => value.inMinutes.toString(),
 };
 
+/// Basis points as a percentage, without a trailing `.0`: `500` reads as `5`,
+/// `250` as `2.5`.
+///
+/// The wire carries the rate in basis points so a fraction of a percent
+/// survives the trip; only the label wants it in the units a player thinks in.
+String formatBasisPoints(int bps) {
+  final percent = bps / 100;
+
+  return percent == percent.roundToDouble()
+      ? percent.toStringAsFixed(0)
+      : percent.toStringAsFixed(1);
+}
+
 String formatMoneyNoTrailingZeroes(Money value) =>
     value.format(value.decimalPart == BigInt.zero ? '0' : '0.00');
 

@@ -200,6 +200,7 @@ class _Countdown extends ConsumerWidget {
     final l10n = context.t.game.connection.lost;
     final connection = ref.watch(gameConnectionProvider(gameId));
     final at = deadline;
+    final isSettling = at != null && at.remaining(now) == Duration.zero;
 
     return Row(
       crossAxisAlignment: .center,
@@ -224,47 +225,58 @@ class _Countdown extends ConsumerWidget {
             ],
           ),
         Expanded(
-          child: Column(
-            crossAxisAlignment: .start,
-            mainAxisSize: .min,
-            spacing: 10,
-            children: [
-              Row(
-                spacing: 9,
-                children: [
-                  const SizedBox(
-                    width: 15,
-                    height: 15,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Palette.yellow,
+          child: isSettling
+              // At zero there is nothing left to reconnect to: the server is
+              // already settling the game, and going on promising another
+              // attempt is the one thing the card must not do.
+              ? Text(
+                  l10n.settling,
+                  style: AppText.caption.copyWith(color: Palette.inkDim),
+                )
+              : Column(
+                  crossAxisAlignment: .start,
+                  mainAxisSize: .min,
+                  spacing: 10,
+                  children: [
+                    Row(
+                      spacing: 9,
+                      children: [
+                        const SizedBox(
+                          width: 15,
+                          height: 15,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Palette.yellow,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            l10n.reconnecting(
+                              attempt: connection.attemptAt(now),
+                              seconds:
+                                  (connection.nextRetryIn(now).inMilliseconds /
+                                          1000)
+                                      .ceil(),
+                            ),
+                            style: AppText.caption.copyWith(
+                              color: Palette.inkDim,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.reconnecting(
-                        attempt: connection.attemptAt(now),
-                        seconds:
-                            (connection.nextRetryIn(now).inMilliseconds / 1000)
-                                .ceil(),
+                    GhostButton(
+                      onPressed: () => ref
+                          .read(gameConnectionProvider(gameId).notifier)
+                          .retryNow(),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 9,
                       ),
-                      style: AppText.caption.copyWith(color: Palette.inkDim),
+                      child: Text(l10n.retryNow, style: AppText.captionStrong),
                     ),
-                  ),
-                ],
-              ),
-              GhostButton(
-                onPressed: () => ref
-                    .read(gameConnectionProvider(gameId).notifier)
-                    .retryNow(),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 9,
+                  ],
                 ),
-                child: Text(l10n.retryNow, style: AppText.captionStrong),
-              ),
-            ],
-          ),
         ),
       ],
     );

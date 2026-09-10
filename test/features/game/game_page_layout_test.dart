@@ -248,4 +248,23 @@ void main() {
     expect(find.text(tabs.analysis), findsOneWidget);
     expect(find.text(tabs.game), findsNothing);
   });
+
+  testWidgets('the phone seats the players around the board', (tester) async {
+    await _pumpAt(tester, 390);
+
+    // Opponent over the board, you under it — the mockup's shape, and the reason
+    // the compact bar drops its own player rows at this width.
+    final strips = find.byType(BoardPlayerStrip);
+    expect(strips, findsNWidgets(2));
+
+    final board = tester.getCenter(find.byType(BoardBlock)).dy;
+    expect(tester.getCenter(strips.at(0)).dy, lessThan(board));
+    expect(tester.getCenter(strips.at(1)).dy, greaterThan(board));
+  });
+
+  testWidgets('a tablet keeps the players in the bar', (tester) async {
+    await _pumpAt(tester, 834);
+
+    expect(find.byType(BoardPlayerStrip), findsNothing);
+  });
 }

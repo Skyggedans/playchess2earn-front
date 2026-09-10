@@ -33,4 +33,25 @@ extension GameStatusX on GameStatus {
     .revertMoveOffered ||
     .started => true,
   };
+
+  /// Whether the game reached an end — an outcome, or an abort.
+  ///
+  /// Not simply `!isLive`: a game waiting for an opponent is neither live nor
+  /// over. Three copies of this set used to be maintained by hand (the page, the
+  /// board and the result popup's dismissal), which is how the analysis board
+  /// and the result card could disagree about whether a game was done.
+  bool get isFinished => switch (this) {
+    .aborted ||
+    .drawn ||
+    .finished ||
+    .forfeited ||
+    .resigned ||
+    .timedOut => true,
+    .drawOffered ||
+    .inProgress ||
+    .moveReverted ||
+    .revertMoveOffered ||
+    .started ||
+    .waitingForOpponent => false,
+  };
 }

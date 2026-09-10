@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:money2/money2.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -71,6 +72,10 @@ String _statusText(
           false;
 
   if (phase == .live && isOpponentOffline) return l10n.opponentOffline;
+
+  // A spectator is not playing this game, and the bar telling them they are is
+  // the only place in the product that gets their role wrong.
+  if (phase == .live && gameState.isSpectator) return l10n.watchingLive;
 
   return switch (phase) {
     .waiting => l10n.waiting,
@@ -232,6 +237,11 @@ class _CompactRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final game = _gameState.lobbyGame!;
     final isWaiting = _phase == .waiting;
+    // On a phone the players hug the board (see [BoardPlayerStrip]), so the bar
+    // keeps only its top row — the mockup's MTopBar. Rendering them here as well
+    // would draw both players twice. Read from the window, exactly as the bar's
+    // own tier decision is, so the two cannot disagree.
+    final hasPlayerRows = MediaQuery.sizeOf(context).width > Breakpoints.phone;
 
     return Column(
       mainAxisSize: .min,
@@ -269,48 +279,50 @@ class _CompactRows extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1, color: Palette.line),
-        // Row 2 — players with inline camera tiles and clocks.
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: _isTight ? 4 : 6,
-            vertical: _isTight ? 7 : 8,
-          ),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: .stretch,
-              children: [
-                Expanded(
-                  child: _CompactPlayer(
-                    gameId: _gameId,
-                    gameState: _gameState,
-                    phase: _phase,
-                    side: .white,
-                    hidden: _isHidden,
-                    isTight: _isTight,
+        if (hasPlayerRows) ...[
+          const Divider(height: 1, color: Palette.line),
+          // Row 2 — players with inline camera tiles and clocks.
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: _isTight ? 4 : 6,
+              vertical: _isTight ? 7 : 8,
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Expanded(
+                    child: _CompactPlayer(
+                      gameId: _gameId,
+                      gameState: _gameState,
+                      phase: _phase,
+                      side: .white,
+                      hidden: _isHidden,
+                      isTight: _isTight,
+                    ),
                   ),
-                ),
-                const VerticalDivider(
-                  width: 9,
-                  thickness: 1,
-                  indent: 3,
-                  endIndent: 3,
-                  color: Palette.line,
-                ),
-                Expanded(
-                  child: _CompactPlayer(
-                    gameId: _gameId,
-                    gameState: _gameState,
-                    phase: _phase,
-                    side: .black,
-                    hidden: _isHidden,
-                    isTight: _isTight,
+                  const VerticalDivider(
+                    width: 9,
+                    thickness: 1,
+                    indent: 3,
+                    endIndent: 3,
+                    color: Palette.line,
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: _CompactPlayer(
+                      gameId: _gameId,
+                      gameState: _gameState,
+                      phase: _phase,
+                      side: .black,
+                      hidden: _isHidden,
+                      isTight: _isTight,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
         if (isWaiting && !_gameState.isSpectator) ...[
           const Divider(height: 1, color: Palette.line),
           Padding(
@@ -318,7 +330,7 @@ class _CompactRows extends StatelessWidget {
             child: _CancelTableButton(gameId: _gameId),
           ),
         ],
-        if (!isWaiting) ...[
+        if (!isWaiting && hasPlayerRows) ...[
           const Divider(height: 1, color: Palette.line),
           // Row 3 — captured material + score.
           Padding(
@@ -433,6 +445,7 @@ class _CompactPlayer extends StatelessWidget {
     required this._side,
     required this._hidden,
     required this._isTight,
+    this._isBoardStrip = false,
   });
 
   /// Camera tile edge: the mockup's 44px, dropping to 32 on a small phone.
@@ -445,6 +458,11 @@ class _CompactPlayer extends StatelessWidget {
   final GameSide _side;
   final bool _hidden;
   final bool _isTight;
+
+  /// Hugging the board rather than sitting in the bar, which is where the phone
+  /// puts it: the captured material and "· to move" come along, because the bar
+  /// rows that used to carry them are not on screen.
+  final bool _isBoardStrip;
 
   @override
   Widget build(BuildContext context) {
@@ -567,6 +585,20 @@ class _CompactPlayer extends StatelessWidget {
                         gameState: _gameState,
                         side: _side,
                       ),
+                    if (_isBoardStrip) ...[
+                      _CapturedRow(
+                        gameState: _gameState,
+                        side: _side,
+                        right: false,
+                      ),
+                      if (active)
+                        Text(
+                          '· ${context.t.game.infoBar.toMove}',
+                          style: AppText.statusLabel.copyWith(
+                            color: Palette.yellowSoft,
+                          ),
+                        ),
+                    ],
                   ],
                 ),
               ),
@@ -580,6 +612,46 @@ class _CompactPlayer extends StatelessWidget {
           compact: true,
         ),
       ],
+    );
+  }
+}
+
+/// One player's strip, for a layout that seats them around the board instead of
+/// stacking them inside the bar.
+///
+/// The phone's info bar keeps only its top row, so everything a player needs to
+/// know about the other one — clock, rating, camera, captured material, whose
+/// move it is — travels down here with them. Deliberately the same widget the
+/// compact bar uses: two implementations of a player plate is how they drift.
+class BoardPlayerStrip extends ConsumerWidget {
+  const BoardPlayerStrip({
+    super.key,
+    required this._gameId,
+    required this._side,
+    this._isTight = false,
+  });
+
+  final String _gameId;
+  final GameSide _side;
+  final bool _isTight;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gameState = ref.watch(gameStateFeedProvider(_gameId)).value;
+
+    if (gameState?.lobbyGame == null) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: _CompactPlayer(
+        gameId: _gameId,
+        gameState: gameState!,
+        phase: _phaseOf(gameState),
+        side: _side,
+        hidden: false,
+        isTight: _isTight,
+        isBoardStrip: true,
+      ),
     );
   }
 }
@@ -1724,6 +1796,17 @@ class _AmberButton extends StatelessWidget {
 // Zone 3 — audience stats
 // ---------------------------------------------------------------------------
 
+/// The pot less the house cut — what a decisive result is worth to the winner.
+Money _winnerTakes(Money stake, int? rakeBps) {
+  final pot = stake + stake;
+
+  if (rakeBps == null || rakeBps <= 0) return pot;
+
+  // Basis points: 500 is 5% of one stake, which is what the server takes off
+  // the winner's credit.
+  return pot - stake.multiplyByFixed(Fixed.fromNum(rakeBps / 10000));
+}
+
 class _StatsZone extends ConsumerWidget {
   const _StatsZone({
     required this._gameId,
@@ -1755,11 +1838,17 @@ class _StatsZone extends ConsumerWidget {
         // supposed to describe.
         if (hasStake && _isRoomy)
           Tooltip(
-            message: l10n.stakeEach(
-              amount: formatMoneyNoTrailingZeroes(stake),
-            ),
+            message: l10n.stakeEach(amount: formatMoneyNoTrailingZeroes(stake)),
             child: _Stat(
-              value: formatMoneyNoTrailingZeroes(stake + stake),
+              // What the winner actually takes, not the gross pot. The same
+              // game used to quote three different numbers at three moments:
+              // the offer promised the stake doubled less the rake, the result
+              // screen showed the settled rake, and this tile — the one on
+              // screen while a player decides whether to keep playing — showed
+              // neither. Falls back to the pot when the frame carries no rate.
+              value: formatMoneyNoTrailingZeroes(
+                _winnerTakes(stake, _gameState.settlementRakeBps),
+              ),
               label: l10n.prizePool,
               leading: const Coin(size: 15, color: Palette.yellow),
             ),
@@ -1796,8 +1885,7 @@ class _FollowersStat extends ConsumerWidget {
         .map((id) => ref.watch(followCountsProvider(id)).value?.followers)
         .toList();
 
-    final isKnown =
-        counts.isNotEmpty && counts.every((count) => count != null);
+    final isKnown = counts.isNotEmpty && counts.every((count) => count != null);
 
     final total = counts.nonNulls.fold(0, (sum, count) => sum + count);
 

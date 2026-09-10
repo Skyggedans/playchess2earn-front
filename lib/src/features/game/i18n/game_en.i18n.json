@@ -79,6 +79,7 @@
     "resignConfirmYes": "Yes, resign",
     "timeControl": "{minutes} min+{seconds} sec",
     "toMove": "to move",
+    "watchingLive": "watching live",
     "spectators": "Spectators",
     "followers": "Followers",
     "prizePool": "Prize pool",
@@ -90,14 +91,6 @@
     "reconnecting": "reconnecting…",
     "opponentOffline": "opponent offline"
   },
-  "playerTimer": {
-    "yourTurn": "Your turn",
-    "waitingForOpponent": "Waiting for opponent"
-  },
-  "playerTurnCard": {
-    "waitingForOpponent": "Waiting for opponent",
-    "yourTurn": "Your turn"
-  },
   "rematch": "Rematch",
   "rematchOfferSent": "Rematch offer sent",
   "rematchOffered": "Your opponent wants to play a new game with you",
@@ -108,7 +101,15 @@
     "forfeitTitle": "Forfeit — connection timed out",
     "forfeitSubtitle": "Offline for the full {grace} grace window · counted as a loss",
     "opponentForfeitSubtitle": "{opponent} didn't return within the {grace} grace window",
-    "abandonmentTitle": "You win by abandonment"
+    "abandonmentTitle": "You win by abandonment",
+    "refund": "refund",
+    "noRatingChange": "Your rating is unchanged",
+    "analyze": "Analyze game",
+    "backToLobby": "Back to lobby",
+    "findNewGame": "Find new game",
+    "sharePgn": "Share · Download PGN",
+    "pgnEmpty": "This game has no moves to export",
+    "pgnFailed": "The game could not be downloaded"
   },
   "sideIsVictorious(context = SideContext)": {
     "white": "White is victorious",
@@ -168,6 +169,7 @@
       "untilForfeit": "until forfeit",
       "untilFlagFalls": "until your flag falls",
       "reconnecting": "Reconnecting — attempt {attempt} · next retry in {seconds}s",
+      "settling": "Grace window over — settling the game…",
       "retryNow": "Retry now",
       "rule": "Your clock keeps running while you're offline — the same rule protects you when your opponent disconnects. You forfeit when the {grace} grace window ends or your clock hits zero, whichever comes first.",
       "ruleNoGrace": "Your clock keeps running while you're offline — the same rule protects you when your opponent disconnects. You lose when your clock hits zero."
@@ -199,11 +201,36 @@
     "white": "White disconnected",
     "black": "Black disconnected"
   },
+  "ending": {
+    "checkmate": "Checkmate",
+    "youResigned": "You resigned",
+    "opponentResigned": "{nickname} resigned",
+    "youTimedOut": "You ran out of time",
+    "opponentTimedOut": "{nickname} ran out of time",
+    "youDisconnected": "You lost your connection",
+    "opponentDisconnected": "{nickname} lost their connection",
+    "drawByAgreement": "Draw by agreement",
+    "drawByStalemate": "Stalemate",
+    "drawByFiftyMove": "Draw by the fifty-move rule",
+    "drawByInsufficientMaterial": "Draw — neither side can mate",
+    "aborted": "The game was aborted before it finished",
+    "rated": "rated",
+    "casual": "casual"
+  },
+  "turnBanner": {
+    "yourMove": "Your move",
+    "thinking": "{nickname} is thinking…",
+    "spectating": "{nickname} to move · live"
+  },
+  "controls": {
+    "addTime": "15 sec"
+  },
   "payout": {
     "yourStake": "Your stake",
     "opponentStake": "{opponent}'s stake",
     "pot": "Pot",
     "rake": "Platform rake",
+    "rakePercent": "Platform rake ({percent}%)",
     "paidToOpponent": "Paid to {opponent}",
     "creditedToBalance": "Credited to balance",
     "refunded": "Stakes refunded",

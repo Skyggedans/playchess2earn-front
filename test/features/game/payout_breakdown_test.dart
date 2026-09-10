@@ -21,6 +21,7 @@ GameState _settled({
   String stake = '10',
   String rake = '0.50',
   bool isSettled = true,
+  int? rakeBps,
 }) => GameState(
   id: 'g1',
   receivedAt: DateTime.now(),
@@ -33,6 +34,7 @@ GameState _settled({
   stakeAmount: _usdt(stake),
   rakeAmount: _usdt(rake),
   isSettled: isSettled,
+  settlementRakeBps: rakeBps,
   lobbyGame: Game.defaults().copyWith(bet: _usdt(stake)),
 );
 
@@ -164,5 +166,27 @@ void main() {
     );
 
     expect(find.text(_l10n.yourStake), findsNothing);
+  });
+
+  testWidgets('the rake row names the rate the server charges', (tester) async {
+    await _pump(tester, _settled(winner: .white, rakeBps: 500));
+
+    // From the frame, not the copy: the mockup says 10% and the server takes 5%.
+    expect(find.text(_l10n.rakePercent(percent: '5')), findsOneWidget);
+    expect(find.text(_l10n.rake), findsNothing);
+  });
+
+  testWidgets('a fraction of a percent survives the trip', (tester) async {
+    await _pump(tester, _settled(winner: .white, rakeBps: 250));
+
+    expect(find.text(_l10n.rakePercent(percent: '2.5')), findsOneWidget);
+  });
+
+  testWidgets('a frame that names no rate keeps the bare label', (
+    tester,
+  ) async {
+    await _pump(tester, _settled(winner: .white));
+
+    expect(find.text(_l10n.rake), findsOneWidget);
   });
 }

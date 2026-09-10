@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/game_ending_text.dart';
+
+final _ending = AppLocale.en.buildSync().game.ending;
+final _game = AppLocale.en.buildSync().game;
+
+GameState _state({
+  required GameStatus status,
+  GameConclusionReason? reason,
+  GameSide? winner,
+  GameSide? ownSide = GameSide.white,
+  bool isCheckmate = false,
+  bool isStalemate = false,
+}) => GameState(
+  id: 'g1',
+  receivedAt: DateTime.now(),
+  status: status,
+  winnerSide: winner,
+  conclusionReason: reason,
+  ownSide: ownSide,
+  isSpectator: ownSide == null,
+  whitePlayerNickname: 'you',
+  blackPlayerNickname: 'qwerty56',
+  checkmate: isCheckmate,
+  stalemate: isStalemate,
+);
+
+Future<String> _label(WidgetTester tester, GameState gameState) async {
+  late String label;
+
+  await tester.pumpWidget(
+    TranslationProvider(
+      child: MaterialApp(
+        theme: darkTheme,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: AppLocaleUtils.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            label = gameEndingLabel(context, gameState);
+
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    ),
+  );
+
+  return label;
+}
+
+void main() {
+  group('the reason the server recorded', () {
+    testWidgets('a resignation is written from the loser\'s point of view', (
+      tester,
+    ) async {
+      // White is us and white lost, so we are the one who resigned.
+      expect(
+        await _label(
+          tester,
+          _state(
+            status: .resigned,
+            reason: .resignation,
+            winner: .black,
+          ),
+        ),
+        _ending.youResigned,
+      );
+    });
+
+    testWidgets('the opponent resigning names them', (tester) async {
+      expect(
+        await _label(
+          tester,
+          _state(
+            status: .resigned,
+            reason: .resignation,
+            winner: .white,
+          ),
+        ),
+        _ending.opponentResigned(nickname: 'qwerty56'),
+      );
+    });
+
+    testWidgets('a spectator hears both sides as the opponent', (tester) async {
+      expect(
+        await _label(
+          tester,
+          _state(
+            status: .resigned,
+            reason: .resignation,
+            winner: .white,
+            ownSide: null,
+          ),
+        ),
+        _ending.opponentResigned(nickname: 'qwerty56'),
+      );
+    });
+
+    testWidgets('an agreed draw says so, and a stalemate does not', (
+      tester,
+    ) async {
+      // The distinction the status alone could never make.
+      expect(
+        await _label(tester, _state(status: .drawn, reason: .agreement)),
+        _ending.drawByAgreement,
+      );
+      expect(
+        await _label(tester, _state(status: .drawn, reason: .stalemate)),
+        _ending.drawByStalemate,
+      );
+    });
+
+    testWidgets('the two rule draws are told apart', (tester) async {
+      expect(
+        await _label(tester, _state(status: .drawn, reason: .fiftyMove)),
+        _ending.drawByFiftyMove,
+      );
+      expect(
+        await _label(
+          tester,
+          _state(status: .drawn, reason: .insufficientMaterial),
+        ),
+        _ending.drawByInsufficientMaterial,
+      );
+    });
+
+    testWidgets('checkmate, timeout, disconnect and abort each say what they are', (
+      tester,
+    ) async {
+      expect(
+        await _label(
+          tester,
+          _state(status: .finished, reason: .checkmate, winner: .white),
+        ),
+        _ending.checkmate,
+      );
+      expect(
+        await _label(
+          tester,
+          _state(status: .timedOut, reason: .timeout, winner: .black),
+        ),
+        _ending.youTimedOut,
+      );
+      expect(
+        await _label(
+          tester,
+          _state(status: .forfeited, reason: .disconnect, winner: .black),
+        ),
+        _ending.youDisconnected,
+      );
+      expect(
+        await _label(tester, _state(status: .aborted, reason: .aborted)),
+        _ending.aborted,
+      );
+    });
+  });
+
+  group('a game that ended before the server named endings', () {
+    testWidgets('falls back to reading the status', (tester) async {
+      expect(
+        await _label(
+          tester,
+          _state(status: .resigned, winner: .white),
+        ),
+        contains(_game.sideResigned(context: SideContext.black)),
+      );
+      expect(
+        await _label(tester, _state(status: .aborted)),
+        _game.gameAborted,
+      );
+    });
+
+    testWidgets('a terminal frame with no winner says nothing rather than throwing', (
+      tester,
+    ) async {
+      // Four arms used to reach for winnerSide! and crash on exactly this.
+      for (final status in [
+        GameStatus.resigned,
+        GameStatus.timedOut,
+        GameStatus.forfeited,
+      ]) {
+        expect(await _label(tester, _state(status: status)), '');
+      }
+
+      expect(
+        await _label(tester, _state(status: .finished, isCheckmate: true)),
+        '',
+      );
+    });
+  });
+}

@@ -97,6 +97,9 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
   void resign() => _sendInteraction(StompGameInteractionModel.resign());
 
   @override
+  void addTime() => _sendInteraction(StompGameInteractionModel.addTime());
+
+  @override
   void sendMove(Move move) => _sendMove(moveToStompMoveModel(move));
 
   void _sendMove(StompMoveModel move) {

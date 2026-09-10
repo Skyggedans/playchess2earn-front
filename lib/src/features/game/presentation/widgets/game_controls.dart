@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:linear_timer/linear_timer.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -183,8 +184,8 @@ class GameControls extends HookConsumerWidget {
                             : null,
                         child: Text(
                           '½',
-                          style: context.titleSmallTextStyle!.copyWith(
-                            color: context.colorSchemePrimary,
+                          style: AppText.bodyStrong.copyWith(
+                            color: Palette.yellow,
                           ),
                         ),
                       ),
@@ -199,11 +200,51 @@ class GameControls extends HookConsumerWidget {
                                   )
                             : null,
                       ),
+                      // The mockup's fourth action. Only on a board with a
+                      // clock to credit, and never before the game is under
+                      // way — there is nothing generous about giving time to
+                      // a game neither player has committed a move to.
+                      if (gameState.lobbyGame?.timeLimit == .limited)
+                        _AddTimeButton(
+                          gameId: _gameId,
+                          isEnabled: firstMovesAreMade,
+                        ),
                     ],
                   ),
         };
       },
       orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+/// "+15 sec" — the one action on the bar that helps the other player.
+///
+/// Labelled rather than a bare glyph, because a plus sign on a board played for
+/// money reads as adding a stake. The seconds are the server's constant; the
+/// button only asks.
+class _AddTimeButton extends ConsumerWidget {
+  const _AddTimeButton({required this._gameId, required this._isEnabled});
+
+  final String _gameId;
+  final bool _isEnabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return TextButton.icon(
+      onPressed: _isEnabled
+          ? () => ref.read(gameControllerProvider(_gameId).notifier).addTime()
+          : null,
+      icon: const Icon(Icons.more_time, size: 18),
+      label: Text(
+        context.t.game.controls.addTime,
+        style: AppText.caption.copyWith(fontWeight: FontWeight.w700),
+      ),
+      style: TextButton.styleFrom(
+        foregroundColor: Palette.yellowSoft,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
     );
   }
 }

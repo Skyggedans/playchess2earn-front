@@ -157,6 +157,22 @@ class RootShellRouteData extends ShellRouteData {
       location.startsWith('/reset-password/') ||
       location.startsWith('/emailconfirm/');
 
+  /// Route patterns whose page pins a bottom bar of its own.
+  ///
+  /// The game page's Game/Chat strip is drawn deliberately identical to
+  /// [MainTabBar] — two of them make one wall of matching chrome on the most
+  /// important screen in the product, costing the board the height and offering
+  /// two navigations where one is wanted. Not [_isFullBleed]: this page wants
+  /// the app bar (it carries the balance), the drawer, the gradient and the
+  /// refund toast. It declines exactly one thing.
+  ///
+  /// Matched on the route PATTERN rather than the location, because `/:id` is
+  /// the catch-all declared after fifteen literal routes — any hand-rolled "one
+  /// segment and not a reserved word" predicate would have to be kept in step
+  /// with all of them by hand, and would rot the first time one was added.
+  @visibleForTesting
+  static bool hasOwnBottomBar(String? fullPath) => fullPath == '/:id';
+
   /// Wraps the shell [navigator]. Full-bleed routes skip [MainScaffold], but
   /// still get a transparent [Material] ancestor: during a home→auth transition
   /// the outgoing page (with its create-game inputs) animates inside this bare
@@ -164,14 +180,20 @@ class RootShellRouteData extends ShellRouteData {
   /// widget found". The transparent wrapper adds no visual — the auth pages
   /// bring their own [Scaffold].
   @visibleForTesting
-  static Widget wrapShellChild(String location, Widget navigator) =>
-      _isFullBleed(location)
+  static Widget wrapShellChild(
+    String location,
+    String? fullPath,
+    Widget navigator,
+  ) => _isFullBleed(location)
       ? Material(type: MaterialType.transparency, child: navigator)
-      : MainScaffold(child: navigator);
+      : MainScaffold(
+          hasOwnBottomBar: hasOwnBottomBar(fullPath),
+          child: navigator,
+        );
 
   @override
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
-      wrapGates(state.uri.path, navigator);
+      wrapGates(state.uri.path, state.fullPath, navigator);
 
   /// The three gates and the app chrome, in the order that decides which wins.
   ///
@@ -182,11 +204,19 @@ class RootShellRouteData extends ShellRouteData {
   /// `errorBuilder` needs exactly this composition: a page rendered outside the
   /// shell would otherwise be the one page in the app with no walls in front
   /// of it.
-  static Widget wrapGates(String location, Widget navigator) => MaintenanceGate(
+  static Widget wrapGates(
+    String location,
+    String? fullPath,
+    Widget navigator,
+  ) => MaintenanceGate(
     location: location,
     child: GeoGate(
       location: location,
-      child: LockGate(location: location, navigator: navigator),
+      child: LockGate(
+        location: location,
+        fullPath: fullPath,
+        navigator: navigator,
+      ),
     ),
   );
 }
@@ -337,9 +367,11 @@ class LockGate extends ConsumerWidget {
     super.key,
     required this._location,
     required this._navigator,
+    this._fullPath,
   });
 
   final String _location;
+  final String? _fullPath;
   final Widget _navigator;
 
   @override
@@ -355,7 +387,7 @@ class LockGate extends ConsumerWidget {
       return const LockoutPage();
     }
 
-    return RootShellRouteData.wrapShellChild(_location, _navigator);
+    return RootShellRouteData.wrapShellChild(_location, _fullPath, _navigator);
   }
 }
 

@@ -37,5 +37,8 @@ abstract interface class GameCommandRepository {
 
   void resign();
 
+  /// Hand the opponent extra time on their clock.
+  void addTime();
+
   void sendMove(Move move);
 }

@@ -42,6 +42,16 @@ abstract class GameState with _$GameState {
     Money? rakeAmount,
     bool? isSettled,
 
+    /// How the game ended, as a rule rather than as a status, and who chose it
+    /// — see [GameConclusionReason]. [concludedBy] is a nickname, set only for
+    /// a resignation and an accepted draw offer, and null whenever a rule ended
+    /// the game on its own.
+    ///
+    /// Both are null on games that ended before the server recorded them; the
+    /// ending text falls back to reading the status.
+    GameConclusionReason? conclusionReason,
+    String? concludedBy,
+
     /// The platform's cut of a decisive result, in basis points — the rate, so
     /// a result can be quoted before it happens ("win by abandonment and this
     /// much lands on your balance").

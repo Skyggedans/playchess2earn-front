@@ -11,23 +11,14 @@ import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/game_connection.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// Terminal statuses where the post-game analysis replaces the live side rail.
-const _finishedStatuses = <GameStatus>{
-  GameStatus.aborted,
-  GameStatus.drawn,
-  GameStatus.finished,
-  GameStatus.forfeited,
-  GameStatus.resigned,
-  GameStatus.timedOut,
-};
-
-bool _isFinished(GameStatus? status) => _finishedStatuses.contains(status);
+bool _isFinished(GameStatus? status) => status?.isFinished ?? false;
 
 /// The game page lays out into three responsive tiers, mirroring the improved
 /// mockup's breakpoints:
@@ -221,10 +212,19 @@ class _Board extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return Column(
+      mainAxisSize: .min,
       children: [
-        BoardBlock(gameId: _gameId),
-        Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
+        Stack(
+          children: [
+            BoardBlock(gameId: _gameId),
+            Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
+          ],
+        ),
+        // Under the board, where the mockup puts it and where the player is
+        // already looking — on a wide layout the info bar's own pill is a long
+        // way from the pieces.
+        TurnBanner(gameId: _gameId),
       ],
     );
   }
@@ -237,6 +237,40 @@ class _Board extends StatelessWidget {
 /// slow. Offers a retry rather than an explanation, because the causes (a
 /// dropped socket, a payload this build cannot decode) are not things the
 /// person can act on differently.
+/// The board with a player at each end of it.
+///
+/// The side at the bottom is the one the board is oriented for, so a flip takes
+/// the seats with it — otherwise the clock under the board would belong to the
+/// pieces at the top of it.
+class _BoardSeats extends ConsumerWidget {
+  const _BoardSeats({required this._gameId});
+
+  final String _gameId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final own = ref.watch(gameStateFeedProvider(_gameId)).value?.ownSide;
+    final bottom = ref.watch(boardFlippedProvider(_gameId))
+        ? (own == .black ? GameSide.white : GameSide.black)
+        : (own == .black ? GameSide.black : GameSide.white);
+
+    final isTight = MediaQuery.sizeOf(context).width <= Breakpoints.smallPhone;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        BoardPlayerStrip(
+          gameId: _gameId,
+          side: bottom.opposite,
+          isTight: isTight,
+        ),
+        _Board(gameId: _gameId),
+        BoardPlayerStrip(gameId: _gameId, side: bottom, isTight: isTight),
+      ],
+    );
+  }
+}
+
 class _GameUnavailable extends StatelessWidget {
   const _GameUnavailable({required this.onRetry});
 
@@ -421,7 +455,10 @@ class _MobileLayout extends HookWidget {
         spacing: AppSpacing.gap,
         children: [
           _InfoBarSection(gameId: gameId),
-          _Board(gameId: gameId),
+          // The players hug the board rather than stacking above it: opponent
+          // over, you under, each with their own clock. The compact info bar
+          // drops its player rows at this width so nobody is drawn twice.
+          _BoardSeats(gameId: gameId),
           if (!isWaiting && !isFinished) MoveBarBlock(gameId: gameId),
           if (isFinished)
             AnalysisBlock(gameId: gameId)
@@ -597,9 +634,7 @@ class _BoardOverlay extends ConsumerWidget {
     // A draw offer is the one decision the game stops for, so it covers the
     // board rather than waiting to be noticed in the move card's footer. Not
     // for spectators: it is not their offer to answer.
-    if (status == .drawOffered &&
-        gameState != null &&
-        !gameState.isSpectator) {
+    if (status == .drawOffered && gameState != null && !gameState.isSpectator) {
       final authUser = ref.watch(currentUserProvider).value;
 
       // Until the signed-in user resolves there is no telling whose offer this

@@ -45,5 +45,7 @@ class GameCommandsUseCase {
 
   void resign() => _gameCommandRepository.resign();
 
+  void addTime() => _gameCommandRepository.addTime();
+
   void sendMove(Move move) => _gameCommandRepository.sendMove(move);
 }

@@ -11,10 +11,19 @@ void main() {
     // must — otherwise a page's inputs break while it animates out of the shell.
     await tester.pumpWidget(
       MaterialApp(
-        home: RootShellRouteData.wrapShellChild('/signin', const TextField()),
+        home: RootShellRouteData.wrapShellChild('/signin', null, const TextField()),
       ),
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  test('the game page is the one route that pins its own bottom bar', () {
+    // The pattern, not the location: `/:id` is the catch-all, and a predicate
+    // over locations would have to know every literal route that precedes it.
+    expect(RootShellRouteData.hasOwnBottomBar('/:id'), isTrue);
+    expect(RootShellRouteData.hasOwnBottomBar('/'), isFalse);
+    expect(RootShellRouteData.hasOwnBottomBar('/watch'), isFalse);
+    expect(RootShellRouteData.hasOwnBottomBar(null), isFalse);
   });
 }

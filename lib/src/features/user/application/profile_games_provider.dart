@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:intl/intl.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -17,6 +18,22 @@ part 'profile_games_provider.g.dart';
 /// Mirrored here so a long history produces a file rather than a 400, and the
 /// caller is told what it got instead of being handed a quietly short one.
 const int pgnExportLimit = 500;
+
+/// `playchess2earn-<name>-<date>.pgn`, in characters a file system will take.
+///
+/// The server names its own attachment, but the web half saves from bytes it
+/// already holds rather than from a navigation, so the name is chosen here.
+String pgnFilename(String name) {
+  final safe = name
+      .replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')
+      .split('_')
+      .where((part) => part.isNotEmpty)
+      .join('_');
+
+  final stamp = DateFormat('yyyyMMdd').format(DateTime.now());
+
+  return 'playchess2earn-${safe.isEmpty ? 'games' : safe}-$stamp.pgn';
+}
 
 /// One export: the document, and what the numbers behind it were.
 ///

@@ -111,6 +111,13 @@ Future<void> _pump(
   await tester.pump(const Duration(milliseconds: 100));
 }
 
+/// The draw button specifically — the action bar has more than one TextButton
+/// on it now that time can be given away.
+final _halfButton = find.ancestor(
+  of: find.text('½'),
+  matching: find.byType(TextButton),
+);
+
 void main() {
   testWidgets('the offer covers the board instead of hiding in the move card', (
     tester,
@@ -188,7 +195,7 @@ void main() {
       gameState: _game(offerNickname: 'you'),
     );
 
-    expect(tester.widget<TextButton>(find.byType(TextButton)).onPressed, isNull);
+    expect(tester.widget<TextButton>(_halfButton).onPressed, isNull);
   });
 
   testWidgets('with no offer pending the half button sends one', (
@@ -200,9 +207,6 @@ void main() {
       gameState: _game(status: .inProgress, offerNickname: null),
     );
 
-    expect(
-      tester.widget<TextButton>(find.byType(TextButton)).onPressed,
-      isNotNull,
-    );
+    expect(tester.widget<TextButton>(_halfButton).onPressed, isNotNull);
   });
 }

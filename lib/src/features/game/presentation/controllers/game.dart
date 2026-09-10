@@ -59,6 +59,8 @@ class GameController extends _$GameController {
 
   void resign() => _commands.resign();
 
+  void addTime() => _commands.addTime();
+
   @override
   Stream<GameState> build(String gameId) async* {
     final controller = StreamController<GameState>();

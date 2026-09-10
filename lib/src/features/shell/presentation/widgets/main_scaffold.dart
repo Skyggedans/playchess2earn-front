@@ -22,9 +22,17 @@ import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_tab_bar.dart';
 
 class MainScaffold extends ConsumerWidget {
-  const MainScaffold({super.key, required this.child});
+  const MainScaffold({
+    super.key,
+    required this.child,
+    this.hasOwnBottomBar = false,
+  });
 
   final Widget child;
+
+  /// Whether the page pins a bottom bar of its own, so the shell must not stack
+  /// the global one under it. See `RootShellRouteData.hasOwnBottomBar`.
+  final bool hasOwnBottomBar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,7 +54,11 @@ class MainScaffold extends ConsumerWidget {
     final isCompact = width <= Breakpoints.desktop;
     // The bottom bar is the phone's navigation, as in the mockup. A tablet has
     // room for the drawer and would only lose content height to it.
-    final hasTabBar = width <= Breakpoints.phone;
+    //
+    // A page carrying its own bar declines this one rather than stacking two
+    // identical strips of chrome, where no tap does what it looks like it does.
+    // Same rung as the page's own check, so the two cannot disagree.
+    final hasTabBar = width <= Breakpoints.phone && !hasOwnBottomBar;
     // The mark never leaves — only the word beside it, and only on the
     // smallest phones, which is where the mockup drops it too. It used to go
     // at 650, taking the mark with it and leaving the bar unbranded on every

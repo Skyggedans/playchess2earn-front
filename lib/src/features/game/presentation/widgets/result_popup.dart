@@ -1,19 +1,68 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:money2/money2.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/game_deadline.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_action_button.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
+import 'package:playchess2earn/src/features/user/integration/pgn.dart';
+
+/// The four endings the card has to tell apart.
+///
+/// One card used to serve all of them off six booleans and a seven-arm ternary,
+/// which is how an abort ended up wearing the draw's grey and offering a rematch
+/// of a game that never started. [watched] is the case the mockup does not draw
+/// and the code needs: a spectator, or a terminal frame that named no winner.
+enum _Outcome {
+  won,
+  lost,
+  drawn,
+  aborted,
+  watched;
+
+  static _Outcome of(GameState gameState) {
+    final winner = gameState.winnerSide;
+
+    if (gameState.status == .aborted) return .aborted;
+
+    if (gameState.status == .drawn) return .drawn;
+
+    if (gameState.isSpectator || winner == null) return .watched;
+
+    return winner == gameState.ownSide ? .won : .lost;
+  }
+
+  Color get color => switch (this) {
+    .won => Palette.green,
+    .lost => Palette.red,
+    // Gold, not grey: a draw and a refund are both outcomes where the money came
+    // back, and the mockup gives them the same tone for that reason.
+    .drawn || .aborted => Palette.yellow,
+    .watched => Palette.inkDim,
+  };
+
+  IconData get icon => switch (this) {
+    .won || .watched => Icons.emoji_events,
+    .lost => Icons.flag,
+    .drawn => Icons.check_circle_outline,
+    .aborted => Icons.shield_outlined,
+  };
+}
 
 /// The game-over result, presented as a centered popup card over a blurred,
-/// dimming scrim — outcome glyph, headline, the way it ended, the match score
-/// and the rematch actions. Mirrors the "Game — Finished" mockup.
+/// dimming scrim — outcome glyph, headline, how it ended, what it was worth and
+/// the way out. Mirrors the "Game — Finished" mockup.
 class ResultPopup extends ConsumerWidget {
   const ResultPopup({
     super.key,
@@ -31,14 +80,11 @@ class ResultPopup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game;
-    final spectator = _gameState.isSpectator;
-    final winner = _gameState.winnerSide;
-    final isAborted = _gameState.status == .aborted;
-    final isDraw = _gameState.status == .drawn;
-    final won = !spectator && winner != null && winner == _gameState.ownSide;
-    final lost = !spectator && winner != null && winner != _gameState.ownSide;
+    final outcome = _Outcome.of(_gameState);
+    final isForfeit = _gameState.status == .forfeited;
+    final isSpectator = _gameState.isSpectator;
 
-    final ratingDelta = spectator
+    final ratingDelta = isSpectator
         ? null
         : _gameState.ownSide == .white
         ? _gameState.whiteRatingDelta
@@ -46,29 +92,18 @@ class ResultPopup extends ConsumerWidget {
         ? _gameState.blackRatingDelta
         : null;
 
-    final outcomeColor = won
-        ? Palette.green
-        : lost
-        ? Palette.red
-        : Palette.inkDim;
-
-    final isForfeit = _gameState.status == .forfeited;
-
-    final headline = isAborted
-        ? l10n.gameAborted
-        : isDraw
-        ? l10n.draw
-        : isForfeit && lost
-        ? l10n.result.forfeitTitle
-        : isForfeit && won
-        ? l10n.result.abandonmentTitle
-        : won
-        ? l10n.result.youWon
-        : lost
-        ? l10n.result.youLost
-        : winner != null
-        ? l10n.sideIsVictorious(context: SideContext.values.byName(winner.name))
-        : l10n.result.gameOver;
+    final headline = switch (outcome) {
+      .aborted => l10n.gameAborted,
+      .drawn => l10n.draw,
+      .won => isForfeit ? l10n.result.abandonmentTitle : l10n.result.youWon,
+      .lost => isForfeit ? l10n.result.forfeitTitle : l10n.result.youLost,
+      .watched =>
+        _gameState.winnerSide == null
+            ? l10n.result.gameOver
+            : l10n.sideIsVictorious(
+                context: SideContext.values.byName(_gameState.winnerSide!.name),
+              ),
+    };
 
     final grace = _gameState.disconnectGrace;
 
@@ -76,7 +111,7 @@ class ResultPopup extends ConsumerWidget {
     // ("Black disconnected") doesn't explain the grace window that decided it.
     final forfeitNote = !isForfeit || grace == null
         ? null
-        : lost
+        : outcome == .lost
         ? l10n.result.forfeitSubtitle(grace: formatCountdown(grace))
         : l10n.result.opponentForfeitSubtitle(
             opponent:
@@ -116,12 +151,14 @@ class ResultPopup extends ConsumerWidget {
                         mainAxisSize: .min,
                         children: [
                           Icon(
-                            // A forfeit is not a trophy for the player who lost
-                            // it — the mockup's bolt says "connection", which is
-                            // what actually happened here.
-                            isForfeit && lost ? Icons.bolt : Icons.emoji_events,
+                            // A forfeit is not a flag somebody chose to raise —
+                            // the mockup's bolt says "connection", which is what
+                            // actually happened here.
+                            isForfeit && outcome == .lost
+                                ? Icons.bolt
+                                : outcome.icon,
                             size: 56,
-                            color: outcomeColor,
+                            color: outcome.color,
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -144,21 +181,22 @@ class ResultPopup extends ConsumerWidget {
                               ),
                             ),
                           ],
-                          if (!isAborted) ...[
-                            const SizedBox(height: 16),
+                          _ResultFigure(
+                            gameState: _gameState,
+                            outcome: outcome,
+                          ),
+                          if (outcome == .aborted) ...[
+                            const SizedBox(height: 6),
                             Text(
-                              '${_gameState.whitePlayerScore} – ${_gameState.blackPlayerScore}',
-                              style: AppText.display.copyWith(
-                                fontSize: 44,
-                                color: outcomeColor,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                              l10n.result.noRatingChange,
+                              textAlign: .center,
+                              style: AppText.caption.copyWith(
+                                color: Palette.inkDim,
                               ),
                             ),
                           ],
-                          if (!spectator &&
-                              !isAborted &&
+                          if (!isSpectator &&
+                              outcome != .aborted &&
                               ratingDelta != null &&
                               ratingDelta != 0) ...[
                             const SizedBox(height: 8),
@@ -180,7 +218,7 @@ class ResultPopup extends ConsumerWidget {
                           // exactly what the breakdown says (no winner ⇒ the
                           // refund row, no rake) — hiding it left the player
                           // with no statement of where the money went.
-                          if (!spectator)
+                          if (!isSpectator)
                             PayoutBreakdown(gameState: _gameState),
                           if (_gameState.rematchOffered) ...[
                             const SizedBox(height: 14),
@@ -194,56 +232,15 @@ class ResultPopup extends ConsumerWidget {
                               ),
                             ),
                           ],
-                          if (!spectator && !_meIsOfferer) ...[
-                            const SizedBox(height: 22),
-                            Row(
-                              spacing: 12,
-                              children: [
-                                GameActionButton(
-                                  label: l10n.rematch,
-                                  icon: Icons.refresh,
-                                  isPrimary: true,
-                                  onPressed: () => _gameState.rematchOffered
-                                      ? ref
-                                            .read(
-                                              gameControllerProvider(
-                                                _gameId,
-                                              ).notifier,
-                                            )
-                                            .acceptRematch()
-                                      : ref
-                                            .read(
-                                              gameControllerProvider(
-                                                _gameId,
-                                              ).notifier,
-                                            )
-                                            .offerRematch(),
-                                ),
-                                if (_gameState.rematchOffered)
-                                  GameActionButton(
-                                    label: context.t.common.decline,
-                                    icon: Icons.close,
-                                    isPrimary: false,
-                                    onPressed: () => ref
-                                        .read(
-                                          gameControllerProvider(
-                                            _gameId,
-                                          ).notifier,
-                                        )
-                                        .declineRematch(),
-                                  ),
-                              ],
-                            ),
-                          ],
-                          const SizedBox(height: 14),
-                          TextButton.icon(
-                            onPressed: _onDismiss,
-                            icon: const Icon(Icons.insights, size: 18),
-                            label: Text(context.t.analysis.viewAnalysis),
-                            style: TextButton.styleFrom(
-                              foregroundColor: Palette.yellowSoft,
-                            ),
+                          _ResultActions(
+                            gameId: _gameId,
+                            gameState: _gameState,
+                            outcome: outcome,
+                            meIsOfferer: _meIsOfferer,
+                            onDismiss: _onDismiss,
                           ),
+                          if (!isSpectator)
+                            _ShareLink(gameState: _gameState),
                         ],
                       ),
                     ),
@@ -258,3 +255,235 @@ class ResultPopup extends ConsumerWidget {
   }
 }
 
+/// The one number the card is really about.
+///
+/// The mockup puts money here, not the match score: on a board played for a
+/// stake, "+$8" is the result and "1 – 0" is a detail. The score is still what a
+/// spectator and a casual game get, because for them there is no money to show.
+class _ResultFigure extends StatelessWidget {
+  const _ResultFigure({required this.gameState, required this.outcome});
+
+  final GameState gameState;
+  final _Outcome outcome;
+
+  @override
+  Widget build(BuildContext context) {
+    final stake = gameState.stakeAmount;
+    final hasMoney =
+        !gameState.isSpectator && stake != null && !stake.isZero;
+
+    if (!hasMoney) {
+      // An aborted game with nothing staked has no figure worth the space.
+      if (outcome == .aborted) return const SizedBox.shrink();
+
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Text(
+          '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
+          style: AppText.display.copyWith(
+            fontSize: 44,
+            color: outcome.color,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      );
+    }
+
+    // The word rather than a number: nothing was won or lost, the stake simply
+    // came back, and "±0" would read as a result.
+    if (outcome == .aborted) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Text(
+          context.t.game.result.refund,
+          style: AppText.display.copyWith(fontSize: 26, color: outcome.color),
+        ),
+      );
+    }
+
+    final rake = gameState.rakeAmount ?? Money.fromNumWithCurrency(0, stake.currency);
+
+    final (String sign, Money amount) = switch (outcome) {
+      // What actually lands on the balance: the pot less the house cut.
+      .won => ('+', stake - rake),
+      .lost => ('−', stake),
+      _ => ('±', Money.fromNumWithCurrency(0, stake.currency)),
+    };
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          Text(
+            sign,
+            style: AppText.display.copyWith(fontSize: 44, color: outcome.color),
+          ),
+          const SizedBox(width: 2),
+          CoinAmount(
+            amount: formatMoneyNoTrailingZeroes(amount),
+            size: 28,
+            color: outcome.color,
+            style: AppText.display.copyWith(fontSize: 44, color: outcome.color),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The way out of the card, which is not the same way for every ending.
+///
+/// A rematch of a game that never started is not a thing to offer, so an abort
+/// gets the lobby and a fresh search instead — seeded from the terms of the
+/// board that just failed, because "one more like that" is what the button means.
+class _ResultActions extends ConsumerWidget {
+  const _ResultActions({
+    required this.gameId,
+    required this.gameState,
+    required this.outcome,
+    required this.meIsOfferer,
+    required this.onDismiss,
+  });
+
+  final String gameId;
+  final GameState gameState;
+  final _Outcome outcome;
+  final bool meIsOfferer;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.t.game;
+
+    // Dismissing the card *is* revealing the analysis underneath it, so the
+    // button that says so belongs in the row rather than trailing under it.
+    final analyze = GameActionButton(
+      label: l10n.result.analyze,
+      icon: Icons.insights,
+      isPrimary: false,
+      onPressed: onDismiss,
+    );
+
+    if (outcome == .aborted && !gameState.isSpectator) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 22),
+        child: Row(
+          spacing: 12,
+          children: [
+            GameActionButton(
+              label: l10n.result.backToLobby,
+              icon: Icons.home_outlined,
+              isPrimary: false,
+              onPressed: () => const HomeRoute().go(context),
+            ),
+            GameActionButton(
+              label: l10n.result.findNewGame,
+              icon: Icons.search,
+              isPrimary: true,
+              onPressed: () {
+                final terms = gameState.lobbyGame;
+
+                if (terms != null) {
+                  ref.read(newGameDraftProvider.notifier).update(terms);
+                }
+
+                const PlayRoute().go(context);
+              },
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (gameState.isSpectator || meIsOfferer) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: TextButton.icon(
+          onPressed: onDismiss,
+          icon: const Icon(Icons.insights, size: 18),
+          label: Text(l10n.result.analyze),
+          style: TextButton.styleFrom(foregroundColor: Palette.yellowSoft),
+        ),
+      );
+    }
+
+    final controller = gameControllerProvider(gameId).notifier;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: Row(
+        spacing: 12,
+        children: [
+          if (gameState.rematchOffered)
+            GameActionButton(
+              label: context.t.common.decline,
+              icon: Icons.close,
+              isPrimary: false,
+              onPressed: () => ref.read(controller).declineRematch(),
+            )
+          else
+            analyze,
+          GameActionButton(
+            label: l10n.rematch,
+            icon: Icons.refresh,
+            isPrimary: true,
+            onPressed: () => gameState.rematchOffered
+                ? ref.read(controller).acceptRematch()
+                : ref.read(controller).offerRematch(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The finished board as a file, which the profile's history could already do
+/// for a page of games and the board itself could not do for its own.
+class _ShareLink extends HookConsumerWidget {
+  const _ShareLink({required this.gameState});
+
+  final GameState gameState;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isBusy = useState(false);
+
+    Future<void> download() async {
+      final messenger = ScaffoldMessenger.of(context);
+      final l10n = context.t.game.result;
+      final id = gameState.id;
+
+      if (id == null) return;
+
+      isBusy.value = true;
+
+      try {
+        final export = await ref
+            .read(gamesPgnProvider.notifier)
+            .export(gameIds: [id], filename: pgnFilename(id));
+
+        if (export.pgn.trim().isEmpty) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.pgnEmpty)));
+        }
+      } on Object {
+        // Every failure reads the same to the person pressing it: no file.
+        messenger.showSnackBar(SnackBar(content: Text(l10n.pgnFailed)));
+      } finally {
+        if (context.mounted) isBusy.value = false;
+      }
+    }
+
+    return Opacity(
+      opacity: isBusy.value ? 0.5 : 1,
+      child: TextButton(
+        onPressed: isBusy.value ? null : download,
+        style: TextButton.styleFrom(foregroundColor: Palette.inkDim),
+        child: Text(
+          context.t.game.result.sharePgn,
+          style: AppText.caption.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}

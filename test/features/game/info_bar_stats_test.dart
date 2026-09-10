@@ -51,10 +51,15 @@ class _StubSpectatorsFeed extends SpectatorsFeed {
   );
 }
 
-GameState _game({num bet = 10, int? whiteRating = 1637, bool isSeated = true}) =>
-    GameState(
+GameState _game({
+  num bet = 10,
+  int? whiteRating = 1637,
+  bool isSeated = true,
+  int? rakeBps,
+}) => GameState(
       id: _gameId,
       receivedAt: DateTime.now(),
+      settlementRakeBps: rakeBps,
       timersUpdatedAt: DateTime.now(),
       ownSide: .white,
       currentSide: .white,
@@ -138,9 +143,22 @@ void main() {
   ) async {
     await _pumpAt(tester, 1600);
 
+    // No rate on the frame, so the gross pot is the honest answer.
     expect(find.text('20'), findsOneWidget);
     expect(find.text('312'), findsOneWidget);
     expect(find.text('6'), findsOneWidget);
+  });
+
+  testWidgets('the prize tile quotes what the winner actually takes', (
+    tester,
+  ) async {
+    await _pumpAt(tester, 1600, gameState: _game(rakeBps: 500));
+
+    // The number a player checks while deciding whether to keep playing had
+    // been the only one of the three the game quotes that ignored the rake.
+    // The rake is 5% of one stake, so the pot of 20 pays 19.50.
+    expect(find.text('19.50'), findsOneWidget);
+    expect(find.text('20'), findsNothing);
   });
 
   testWidgets('a casual board has no pot to show', (tester) async {

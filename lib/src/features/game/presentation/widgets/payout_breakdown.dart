@@ -29,6 +29,7 @@ class PayoutBreakdown extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
+    final rakeBps = _gameState.settlementRakeBps;
     final rake =
         _gameState.rakeAmount ?? Money.fromNumWithCurrency(0, stake.currency);
 
@@ -58,7 +59,16 @@ class PayoutBreakdown extends ConsumerWidget {
         ),
         _PayoutRow(label: l10n.pot, amount: pot),
         if (!isDrawn)
-          _PayoutRow(label: l10n.rake, amount: rake, isNegative: true),
+          _PayoutRow(
+            // The rate comes from the frame, not from the copy: the mockup says
+            // 10% and the server charges 5%, and only one of them is settling
+            // this game.
+            label: rakeBps == null
+                ? l10n.rake
+                : l10n.rakePercent(percent: formatBasisPoints(rakeBps)),
+            amount: rake,
+            isNegative: true,
+          ),
         _PayoutRow(
           label: isDrawn
               ? l10n.refunded

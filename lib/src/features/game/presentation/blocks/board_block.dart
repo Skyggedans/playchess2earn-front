@@ -19,14 +19,7 @@ const _startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 
 /// The evaluation bar / analysis board appear only once the game is finished —
 /// during play they would leak engine hints to the players.
-bool _isFinished(GameStatus? status) => const <GameStatus>[
-  .aborted,
-  .drawn,
-  .finished,
-  .forfeited,
-  .resigned,
-  .timedOut,
-].contains(status);
+bool _isFinished(GameStatus? status) => status?.isFinished ?? false;
 
 class BoardBlock extends ConsumerWidget {
   const BoardBlock({super.key, required this._gameId});
