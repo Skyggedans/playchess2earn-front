@@ -1,6 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/spectator_mapper.dart';
 import 'package:playchess2earn/src/features/game/data/models/spectator.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
+import 'package:playchess2earn/src/features/game/presentation/blocks/spectators_block.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+
+final _l10n = AppLocale.en.buildSync().game.spectators;
+
+class _StubSpectatorsFeed extends SpectatorsFeed {
+  _StubSpectatorsFeed(this._audience);
+
+  final GameAudience _audience;
+
+  @override
+  Stream<GameAudience> build(String gameId) => Stream.value(_audience);
+}
+
+Future<void> _pumpPanel(WidgetTester tester, GameAudience audience) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        spectatorsFeedProvider(
+          'g1',
+        ).overrideWith(() => _StubSpectatorsFeed(audience)),
+        currentUserProvider.overrideWith((ref) async => null),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const Scaffold(body: SpectatorsBlock(gameId: 'g1')),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pump();
+}
 
 void main() {
   group('the audience frame', () {
@@ -53,15 +96,23 @@ void main() {
   });
 
   group('the spectators panel', () {
-    test('an audience of guests is not the same as no audience', () {
+    testWidgets('an audience of guests is not reported as no audience', (
+      tester,
+    ) async {
       // The count includes guests and the named list structurally cannot, so
-      // "1 watching" over "nobody is watching" is a contradiction the panel has
+      // "3 watching" over "nobody is watching" is a contradiction the panel has
       // to resolve out loud rather than leave on screen.
-      final guestsOnly = GameAudienceModel.fromAny({'vw': 3, 'sp': []});
-      final nobody = GameAudienceModel.fromAny({'vw': 0, 'sp': []});
+      await _pumpPanel(tester, const GameAudience(viewers: 3));
 
-      expect(guestsOnly.viewers > 0 && guestsOnly.spectators.isEmpty, isTrue);
-      expect(nobody.viewers > 0, isFalse);
+      expect(find.text(_l10n.guestsOnly), findsOneWidget);
+      expect(find.text(_l10n.empty), findsNothing);
+    });
+
+    testWidgets('an empty board still says nobody is watching', (tester) async {
+      await _pumpPanel(tester, const GameAudience());
+
+      expect(find.text(_l10n.empty), findsOneWidget);
+      expect(find.text(_l10n.guestsOnly), findsNothing);
     });
   });
 }
