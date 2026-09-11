@@ -1,5 +1,10 @@
-/// A USD amount for the puzzle screens: no cents when the value is whole, two
-/// when it is not, and thousands grouped so a leaderboard column stays readable.
+/// The digits of a USD amount for the puzzle screens: no cents when the value
+/// is whole, two when it is not, and thousands grouped so a leaderboard column
+/// stays readable.
+///
+/// Digits only — the sign is dropped here on purpose and drawn by the widget
+/// that owns the figure (`SignedCoinAmount` on the hub, the result card's own
+/// glyph), so a caller can never print `−` twice or, worse, not at all.
 ///
 /// Deliberately local rather than reaching into the wallet feature's formatter —
 /// that one lives in its presentation layer, which is not a cross-feature
@@ -12,10 +17,6 @@ String puzzleAmount(double value) {
 
   return [_group(parts.first), ...parts.skip(1)].join('.');
 }
-
-/// The same, with an explicit sign — a ledger-style `+`/`−`.
-String puzzleSignedAmount(double value) =>
-    '${value < 0 ? '−' : '+'}${puzzleAmount(value)}';
 
 String _group(String digits) {
   final buffer = StringBuffer();

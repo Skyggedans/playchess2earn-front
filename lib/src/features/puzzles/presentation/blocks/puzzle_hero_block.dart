@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
-import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/signed_coin_amount.dart';
 
 /// The puzzles masthead: the headline and the three numbers that say how the
 /// player is doing — rating, day streak, and what they have made this week.
@@ -98,26 +97,12 @@ class PuzzleHeroBlock extends StatelessWidget {
             const _HeroDivider(),
             _HeroStat(
               label: t.earnedLabel,
-              value: Row(
-                mainAxisSize: .min,
-                children: [
-                  Text(
-                    '+',
-                    style: AppText.display.copyWith(
-                      fontSize: numberSize,
-                      color: Palette.green,
-                    ),
-                  ),
-                  CoinAmount(
-                    amount: puzzleAmount(_earned7d),
-                    size: 22,
-                    color: Palette.green,
-                    style: AppText.display.copyWith(
-                      fontSize: numberSize,
-                      color: Palette.green,
-                    ),
-                  ),
-                ],
+              value: SignedCoinAmount(
+                amount: _earned7d,
+                size: 22,
+                color: Palette.green,
+                showPlus: true,
+                style: AppText.display.copyWith(fontSize: numberSize),
               ),
             ),
           ],

@@ -5,8 +5,8 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
-import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_head.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/signed_coin_amount.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// Who made the most from puzzles this week, with the viewer's own row pinned
@@ -116,8 +116,8 @@ class _EarnerRow extends StatelessWidget {
             Flexible(flex: 2, child: solved),
           ],
           const SizedBox(width: 12),
-          CoinAmount(
-            amount: puzzleAmount(row.earned),
+          SignedCoinAmount(
+            amount: row.earned,
             size: 13,
             color: isYou ? Palette.yellow : Palette.green,
           ),

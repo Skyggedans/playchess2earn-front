@@ -232,12 +232,13 @@ void main() {
     expect(entity.replyUci, 'f8d8');
   });
 
-  test('amounts drop empty cents and group thousands', () {
+  test('amounts drop empty cents, group thousands and carry no sign', () {
+    // The sign belongs to the widget that draws the figure (see
+    // signed_coin_amount_test.dart); the formatter hands back digits only.
     expect(puzzleAmount(184), '184');
     expect(puzzleAmount(12640), '12,640');
     expect(puzzleAmount(19.5), '19.50');
-    expect(puzzleSignedAmount(-10), '−10');
-    expect(puzzleSignedAmount(9), '+9');
+    expect(puzzleAmount(-10), '10');
   });
 }
 

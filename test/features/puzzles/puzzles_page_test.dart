@@ -53,13 +53,16 @@ PuzzleHub _hub({
   bool isDuelPopular = false,
   String? resumableSessionId,
   List<PuzzleOpenSeat> openSeats = const [],
+  double earned7d = 184,
+  double netEarned = 642,
+  double youEarned = 642,
 }) => PuzzleHub(
   resumableSessionId: resumableSessionId,
   openSeats: openSeats,
   serverNow: _serverNow,
   rating: 1486,
   dayStreak: 12,
-  earned7d: 184,
+  earned7d: earned7d,
   isFreeAvailable: isFreeAvailable,
   modes: [
     _mode(.free, isAvailable: true),
@@ -68,16 +71,16 @@ PuzzleHub _hub({
     _mode(.race, isAvailable: isPaidEnabled),
     _mode(.tournament, isAvailable: isPaidEnabled),
   ],
-  stats: const PuzzleStats(
+  stats: PuzzleStats(
     rating: 1486,
     solved: 4127,
     winRatePercent: 63,
     dayStreak: 12,
     bestStreak: 31,
-    netEarned: 642,
+    netEarned: netEarned,
   ),
-  leaderboard: const PuzzleLeaderboard(
-    top: [
+  leaderboard: PuzzleLeaderboard(
+    top: const [
       PuzzleLeaderboardRow(
         rank: 1,
         nickname: 'kingslayer_x',
@@ -102,10 +105,13 @@ PuzzleHub _hub({
       rank: 24,
       nickname: 'winged004',
       solved: 4127,
-      earned: 642,
+      earned: youEarned,
     ),
   ),
 );
+
+/// The hub after a bad week: every money figure the page draws is in the red.
+PuzzleHub _hubInTheRed() => _hub(earned7d: -10, netEarned: -25, youEarned: -5);
 
 /// Pumps the hub at a **window** width, scaled the way the app is — so 1440
 /// here is the mockup's 1440, and `HubFrame` sees it as 1200 logical.
@@ -341,6 +347,28 @@ void main() {
     expect(find.text('1486'), findsWidgets);
     expect(find.text('12🔥'), findsOneWidget);
     expect(find.text('184'), findsOneWidget);
+    expect(find.text('+'), findsOneWidget);
+    expect(find.text('−'), findsNothing);
+  });
+
+  testWidgets('a week in the red is drawn as a loss, not a gain', (
+    tester,
+  ) async {
+    // The server can send a negative week; the hero used to draw a literal
+    // green '+' before the absolute value, so -10 read as +10.
+    await _pump(tester, _hubInTheRed());
+
+    expect(find.text('+'), findsNothing);
+    expect(find.text('10'), findsOneWidget);
+
+    final minus = find.descendant(
+      of: find.byType(PuzzleHeroBlock),
+      matching: find.text('−'),
+    );
+
+    expect(minus, findsOneWidget);
+    expect(tester.widget<Text>(minus).style?.color, Palette.red);
+    expect(tester.widget<Text>(find.text('10')).style?.color, Palette.red);
   });
 
   testWidgets('a real 1440 window keeps the frame\'s 54', (tester) async {
@@ -398,6 +426,45 @@ void main() {
     expect(find.text('31'), findsOneWidget);
     expect(find.text('kingslayer_x'), findsOneWidget);
     expect(find.text('You'), findsOneWidget);
+    expect(find.text('642'), findsNWidgets(2));
+    expect(find.text('−'), findsNothing);
+  });
+
+  testWidgets('a negative net and a negative row keep their minus, in red', (
+    tester,
+  ) async {
+    // Both tiles took `abs()` of the figure: a -25 lifetime and a -5 week on
+    // the board read as 25 and 5 earned, in gold.
+    await _pump(tester, _hubInTheRed());
+
+    final netMinus = find.descendant(
+      of: find.byType(MyPuzzleStatsBlock),
+      matching: find.text('−'),
+    );
+
+    final rowMinus = find.descendant(
+      of: find.byType(TopEarnersBlock),
+      matching: find.text('−'),
+    );
+
+    expect(netMinus, findsOneWidget);
+    expect(rowMinus, findsOneWidget);
+    expect(tester.widget<Text>(netMinus).style?.color, Palette.red);
+    expect(tester.widget<Text>(rowMinus).style?.color, Palette.red);
+    expect(find.text('642'), findsNothing);
+
+    final net = find.descendant(
+      of: find.byType(MyPuzzleStatsBlock),
+      matching: find.text('25'),
+    );
+
+    final row = find.descendant(
+      of: find.byType(TopEarnersBlock),
+      matching: find.text('5'),
+    );
+
+    expect(tester.widget<Text>(net).style?.color, Palette.red);
+    expect(tester.widget<Text>(row).style?.color, Palette.red);
   });
 
   testWidgets('a titled earner wears the same badge as everywhere else', (
