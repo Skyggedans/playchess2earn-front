@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 import '../../support/pump_at.dart';
 
@@ -48,6 +50,19 @@ PuzzleHub _hub({bool isPaidEnabled = false, bool isFreeAvailable = true}) =>
             nickname: 'kingslayer_x',
             solved: 8421,
             earned: 12640,
+          ),
+          PuzzleLeaderboardRow(
+            rank: 2,
+            nickname: 'lazymeercat616',
+            title: 'IM',
+            solved: 7204,
+            earned: 9310,
+          ),
+          PuzzleLeaderboardRow(
+            rank: 3,
+            nickname: 'angryswan732',
+            solved: 6890,
+            earned: 7455,
           ),
         ],
         you: PuzzleLeaderboardRow(
@@ -197,5 +212,73 @@ void main() {
     expect(find.text('31'), findsOneWidget);
     expect(find.text('kingslayer_x'), findsOneWidget);
     expect(find.text('You'), findsOneWidget);
+  });
+
+  testWidgets('a titled earner wears the same badge as everywhere else', (
+    tester,
+  ) async {
+    // The title has been on the wire since the row was modelled; the mockup
+    // draws it (data.jsx has IM and FM on four of five rows) and the row did
+    // not. One badge for the whole app, so it is the shared one.
+    await _pump(tester, _hub());
+
+    expect(find.byType(TitleBadge), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(TitleBadge), matching: find.text('IM')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the podium wears medals and the viewer keeps a yellow number', (
+    tester,
+  ) async {
+    await _pump(tester, _hub());
+
+    for (final rank in [1, 2, 3]) {
+      final digit = find.descendant(
+        of: find.byType(RankMedal),
+        matching: find.text('$rank'),
+      );
+
+      expect(digit, findsOneWidget);
+      expect(RankMedal.metalFor(rank), isNotNull);
+      expect(tester.widget<Text>(digit).style?.color, RankMedal.metalFor(rank));
+    }
+
+    // The viewer's own row is highlighted as a whole; a medal on top of that
+    // would be two accents fighting over one line, so its rank stays a digit.
+    expect(find.byType(RankMedal), findsNWidgets(3));
+    expect(tester.widget<Text>(find.text('24')).style?.color, Palette.yellow);
+  });
+
+  testWidgets('on a desktop the solve count shares the line with the name', (
+    tester,
+  ) async {
+    await _pump(tester, _hub(), width: 1440);
+
+    final name = tester.getCenter(find.text('kingslayer_x'));
+    final solved = tester.getCenter(find.text('8421 solved'));
+
+    expect(solved.dy, moreOrLessEquals(name.dy, epsilon: 1));
+    expect(solved.dx, greaterThan(name.dx));
+  });
+
+  testWidgets('on a phone the solve count moves under the name', (
+    tester,
+  ) async {
+    // The 390 frame has no room for a third column, and hiding the count was
+    // the old answer. It is the one number that says how the money was made,
+    // so it now takes a second line instead of leaving.
+    await _pump(tester, _hub(), width: 390);
+
+    final name = find.text('kingslayer_x');
+    final solved = find.text('8421 solved');
+
+    expect(solved, findsOneWidget);
+    expect(
+      tester.getTopLeft(solved).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(name).dy),
+    );
+    expect(tester.getTopLeft(solved).dx, tester.getTopLeft(name).dx);
   });
 }

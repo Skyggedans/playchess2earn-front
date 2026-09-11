@@ -11,7 +11,6 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/widgets/rank_medal.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 /// Who is winning the schedule.

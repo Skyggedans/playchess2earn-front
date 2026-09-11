@@ -4,8 +4,11 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 /// The place a player finished in, as a medal for the top three and a plain
 /// number for everyone else.
 ///
-/// Both the lobby's Top 10 and a finished tournament's table draw the same
-/// thing, which is why it is one widget: the podium is the same podium.
+/// The tournaments lobby's Top 10, a finished tournament's table and the puzzle
+/// hub's top earners all draw the same thing, which is why it is one widget in
+/// shared/: the podium is the same podium whichever board it stands on. The
+/// puzzles mockup colours the digit and draws no ring; the ring is kept so a
+/// rank reads the same across the app rather than matching each page's CSS.
 class RankMedal extends StatelessWidget {
   const RankMedal({super.key, required this._rank, this._width = 26});
 

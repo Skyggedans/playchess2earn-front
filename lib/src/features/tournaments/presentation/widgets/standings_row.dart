@@ -6,7 +6,6 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/widgets/rank_medal.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// Below this the name loses to its own decorations. Measured at a 390px

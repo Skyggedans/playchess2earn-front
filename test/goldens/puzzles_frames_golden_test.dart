@@ -73,6 +73,7 @@ const _hub = PuzzleHub(
       PuzzleLeaderboardRow(
         rank: 2,
         nickname: 'lazymeercat616',
+        title: 'IM',
         solved: 7204,
         earned: 9310,
       ),

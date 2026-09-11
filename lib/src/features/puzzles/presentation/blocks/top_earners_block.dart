@@ -56,6 +56,13 @@ class _EarnerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.puzzles.leaderboard;
     final isPhone = HubFrame.isPhone(context);
+    final solved = Text(
+      t.solved(count: row.solved),
+      style: AppText.caption.copyWith(fontSize: 12),
+      maxLines: 1,
+      overflow: .ellipsis,
+      textAlign: isPhone ? .start : .end,
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -68,47 +75,45 @@ class _EarnerRow extends StatelessWidget {
           : null,
       child: Row(
         children: [
-          SizedBox(
-            width: 26,
-            child: Text(
-              '${row.rank}',
-              textAlign: .center,
-              style: AppText.captionStrong.copyWith(
-                color: isYou ? Palette.yellow : Palette.inkFaint,
+          // The viewer's row is already highlighted as a whole; a medal on top
+          // of that would be two accents on one line, so it keeps its digit.
+          if (isYou)
+            SizedBox(
+              width: 26,
+              child: Text(
+                '${row.rank}',
+                textAlign: .center,
+                style: AppText.captionStrong.copyWith(color: Palette.yellow),
               ),
-            ),
-          ),
+            )
+          else
+            RankMedal(rank: row.rank),
           const SizedBox(width: 10),
           UserAvatar(avatarUrl: row.avatarUrl, size: 30),
           const SizedBox(width: 10),
-          // `1fr auto auto` in the mockup, and on a phone the two auto columns
-          // together are wider than the panel. Both give way under pressure,
-          // the name later than the count, instead of the row running over.
+          // `1fr auto auto` in the mockup. On the desktop frame the name and
+          // the count share the line and both give way under pressure, the
+          // name later than the count. The 390 frame has no room for a third
+          // column at all, so there the count drops to a second line under the
+          // name: it is the one number that says how the money was made, and
+          // hiding it was the old answer.
           Expanded(
             flex: 3,
-            child: Text(
-              isYou ? t.you : row.nickname,
-              style: isYou ? AppText.bodyBold : AppText.body,
-              maxLines: 1,
-              overflow: .ellipsis,
-            ),
+            child: isPhone
+                ? Column(
+                    crossAxisAlignment: .start,
+                    mainAxisSize: .min,
+                    children: [
+                      _EarnerName(row: row, isYou: isYou),
+                      const SizedBox(height: 2),
+                      solved,
+                    ],
+                  )
+                : _EarnerName(row: row, isYou: isYou),
           ),
-          // The mockup's `1fr auto auto` does not fit a 390 frame — its own two
-          // auto columns are wider than the panel there. The solve count is the
-          // one cell carrying neither identity nor money, so it is what gives:
-          // truncated to "8421 sol…" it says less than nothing.
           if (!isPhone) ...[
             const SizedBox(width: 8),
-            Flexible(
-              flex: 2,
-              child: Text(
-                t.solved(count: row.solved),
-                style: AppText.caption.copyWith(fontSize: 12),
-                maxLines: 1,
-                overflow: .ellipsis,
-                textAlign: .end,
-              ),
-            ),
+            Flexible(flex: 2, child: solved),
           ],
           const SizedBox(width: 12),
           CoinAmount(
@@ -118,6 +123,38 @@ class _EarnerRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The nickname with its title beside it, the way every other board draws a
+/// player: the badge hugs the name, and it is the name that yields first.
+class _EarnerName extends StatelessWidget {
+  const _EarnerName({required this.row, required this.isYou});
+
+  final PuzzleLeaderboardRow row;
+  final bool isYou;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.puzzles.leaderboard;
+
+    return Row(
+      mainAxisSize: .min,
+      children: [
+        Flexible(
+          child: Text(
+            isYou ? t.you : row.nickname,
+            style: isYou ? AppText.bodyBold : AppText.body,
+            maxLines: 1,
+            overflow: .ellipsis,
+          ),
+        ),
+        if (row.title != null) ...[
+          const SizedBox(width: 6),
+          TitleBadge(row.title!),
+        ],
+      ],
     );
   }
 }
