@@ -59,18 +59,24 @@ PuzzleHub _hub({bool isPaidEnabled = false, bool isFreeAvailable = true}) =>
       ),
     );
 
-Future<void> _pump(WidgetTester tester, PuzzleHub hub) => pumpAtWidth(
-  tester,
-  1400,
-  const PuzzlesPage(),
-  height: 2400,
-  settle: const Duration(milliseconds: 200),
-  scope: (shell) => ProviderScope(
-    retry: (_, _) => null,
-    overrides: [puzzleHubProvider.overrideWith((ref) async => hub)],
-    child: shell,
-  ),
-);
+/// Pumps the hub at a **window** width, scaled the way the app is — so 1440
+/// here is the mockup's 1440, and `HubFrame` sees it as 1200 logical.
+Future<void> _pump(WidgetTester tester, PuzzleHub hub, {double width = 1400}) =>
+    pumpAtWidth(
+      tester,
+      width,
+      const PuzzlesPage(),
+      height: 2400,
+      settle: const Duration(milliseconds: 200),
+      scope: (shell) => ProviderScope(
+        retry: (_, _) => null,
+        overrides: [puzzleHubProvider.overrideWith((ref) async => hub)],
+        child: shell,
+      ),
+    );
+
+double? _headlineSize(WidgetTester tester) =>
+    tester.widget<Text>(find.textContaining('Solve sharp')).style?.fontSize;
 
 void main() {
   testWidgets('the hub shows every arena from the mockup', (tester) async {
@@ -134,6 +140,31 @@ void main() {
     expect(find.text('1486'), findsWidgets);
     expect(find.text('12🔥'), findsOneWidget);
     expect(find.text('184'), findsOneWidget);
+  });
+
+  testWidgets('a real 1440 window keeps the frame\'s 54', (tester) async {
+    // `.fx-desktop h1` is 54 and `.fx-mobile h1` is 36 — rules of the frame,
+    // not of the hero's own column. Under the app's 1.2 scale the hero shares
+    // its row with the free card and is narrower than the phone rung on every
+    // desktop window from 1229 to 1483 real px, so a decision taken from the
+    // block's own room drew the mobile headline on the desktop frame.
+    await _pump(tester, _hub(), width: 1440);
+
+    expect(_headlineSize(tester), 54);
+  });
+
+  testWidgets('the headline changes frame at the phone rung of the window', (
+    tester,
+  ) async {
+    // `Breakpoints.phone` is 720 logical; under `GlobalUiScale` that is 864
+    // real px, and the rung is inclusive on the phone side.
+    await _pump(tester, _hub(), width: 864);
+
+    expect(_headlineSize(tester), 36);
+
+    await _pump(tester, _hub(), width: 865);
+
+    expect(_headlineSize(tester), 54);
   });
 
   testWidgets('the free card offers today’s puzzle while it is unclaimed', (
