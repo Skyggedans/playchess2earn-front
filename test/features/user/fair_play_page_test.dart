@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
+import 'package:playchess2earn/src/features/user/presentation/pages/fair_play_page.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
+
+/// A real router, because the page's one link is a route: `/fair-play` shows
+/// the page, and the profile tab it leads to is a marker.
+GoRouter _buildRouter() => GoRouter(
+  initialLocation: '/fair-play',
+  routes: [
+    GoRoute(
+      path: '/fair-play',
+      builder: (_, _) => const Scaffold(body: FairPlayPage()),
+    ),
+    GoRoute(
+      path: '/@me/:tab',
+      builder: (_, state) =>
+          Scaffold(body: Text('profile-${state.pathParameters['tab']}')),
+    ),
+  ],
+);
+
+Future<GoRouter> _pump(WidgetTester tester, {double width = 1440}) async {
+  tester.view.physicalSize = Size(width, 2400);
+  tester.view.devicePixelRatio = 1;
+
+  addTearDown(tester.view.reset);
+
+  final router = _buildRouter();
+
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          builder: (context, shell) => GlobalUiScale(child: shell),
+          routerConfig: router,
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+
+  return router;
+}
+
+void main() {
+  final t = AppLocale.en.buildSync().user.fairPlayPage;
+  final due = AppLocale.en.buildSync().user.profile.reputation;
+
+  testWidgets('says what the server does on a staked session', (tester) async {
+    await _pump(tester);
+
+    expect(find.text(t.title), findsOneWidget);
+    expect(find.text(t.lede), findsOneWidget);
+    expect(find.text(t.server.title), findsOneWidget);
+    expect(find.text(t.server.moves), findsOneWidget);
+    expect(find.text(t.server.solution), findsOneWidget);
+    expect(find.text(t.server.checks), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tells how a case is decided with the shared due-process card', (
+    tester,
+  ) async {
+    // The steps are the Reputation tab's, verbatim: one description of the
+    // process for the whole app, or the two would drift apart.
+    await _pump(tester);
+
+    expect(find.byType(DueProcessCard), findsOneWidget);
+    expect(find.text(due.dueTitle), findsOneWidget);
+    expect(find.text(due.due1), findsOneWidget);
+    expect(find.text(due.due4), findsOneWidget);
+  });
+
+  testWidgets('describes the refund as following a verdict, not a flag', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text(t.refund.title), findsOneWidget);
+    expect(find.text(t.refund.body), findsOneWidget);
+    expect(find.text(t.refund.later), findsOneWidget);
+    // The mockup's "caught cheating = instant full refund" is a promise no
+    // system keeps; the page must not make it either.
+    expect(find.textContaining('instant'), findsNothing);
+  });
+
+  testWidgets('the due-process card leads to the Tribunal tab', (tester) async {
+    final router = await _pump(tester);
+
+    await tester.ensureVisible(find.text(t.tribunal.cta));
+    await tester.tap(find.text(t.tribunal.cta));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/@me/tribunal',
+    );
+    expect(find.text('profile-tribunal'), findsOneWidget);
+  });
+
+  testWidgets('fits a 390 phone without overflowing', (tester) async {
+    await _pump(tester, width: 390);
+
+    expect(find.text(t.title), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

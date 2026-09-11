@@ -721,5 +721,23 @@
         "isAnAppeal": "This case IS an appeal. An appeal is decided by a fresh panel once, and that decision is final."
       }
     }
+  },
+  "fairPlayPage": {
+    "title": "Fair play",
+    "lede": "What protects a staked session, how a case is decided, and what happens to the money after a verdict.",
+    "server": {
+      "title": "What the server does, every staked session",
+      "moves": "Every move is validated on our servers. Your browser proposes a move; the server decides whether it counts.",
+      "solution": "The solution never reaches your browser — there is nothing on your device to read it out of.",
+      "checks": "Timing and device checks run on every staked session. Anything they catch opens a case; nothing is a hidden penalty."
+    },
+    "tribunal": {
+      "cta": "Open the Tribunal →"
+    },
+    "refund": {
+      "title": "After a confirmed case",
+      "body": "When a panel confirms a case over a staked game, the player who lost it gets the stake back — plus the fee taken on it — and the rating points that game cost are credited back. It is paid on the verdict, not on the flag, and it does not depend on the offender still having the money.",
+      "later": "That can be a while after the game. You are told when it lands: a notification, and a note the next time you are on the site."
+    }
   }
 }

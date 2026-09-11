@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
@@ -94,6 +99,63 @@ Future<void> _pump(WidgetTester tester, PuzzleHub hub, {double width = 1400}) =>
         child: shell,
       ),
     );
+
+/// Pumps the hub behind a real [GoRouter], for the tests about where its links
+/// lead. `/puzzles` is the page; the destinations are markers, so a test can
+/// tell arrival apart from the page merely re-rendering.
+///
+/// Wrapped the way [pumpAtWidth] wraps — theme, locale, [GlobalUiScale] — so
+/// the page lays out under the same width the app would hand it.
+Future<GoRouter> _pumpRouted(
+  WidgetTester tester,
+  PuzzleHub hub, {
+  double width = 1400,
+}) async {
+  tester.view.physicalSize = Size(width, 2400);
+  tester.view.devicePixelRatio = 1;
+
+  addTearDown(tester.view.reset);
+
+  final router = GoRouter(
+    initialLocation: '/puzzles',
+    routes: [
+      GoRoute(
+        path: '/puzzles',
+        builder: (_, _) => const Scaffold(body: PuzzlesPage()),
+      ),
+      GoRoute(
+        path: '/puzzles/:sessionId',
+        builder: (_, state) => Scaffold(
+          body: Text('session-${state.pathParameters['sessionId']}'),
+        ),
+      ),
+      GoRoute(
+        path: '/fair-play',
+        builder: (_, _) => const Scaffold(body: Text('fair-play')),
+      ),
+    ],
+  );
+
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: [puzzleHubProvider.overrideWith((ref) async => hub)],
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          builder: (context, shell) => GlobalUiScale(child: shell),
+          routerConfig: router,
+        ),
+      ),
+    ),
+  );
+
+  await tester.pump(const Duration(milliseconds: 200));
+
+  return router;
+}
 
 double? _headlineSize(WidgetTester tester) =>
     tester.widget<Text>(find.textContaining('Solve sharp')).style?.fontSize;
@@ -322,4 +384,60 @@ void main() {
     );
     expect(tester.getTopLeft(solved).dx, tester.getTopLeft(name).dx);
   });
+
+  testWidgets('the fair-play banner’s link opens the fair-play page', (
+    tester,
+  ) async {
+    // The mockup's "How it works →" had a string in the bundle and nothing
+    // drawn for it; now it is the one way from the hub to the page that says
+    // what the banner's claims rest on.
+    final router = await _pumpRouted(tester, _hub());
+
+    final link = find.text('How it works →');
+
+    expect(link, findsOneWidget);
+
+    await tester.ensureVisible(link);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/fair-play');
+    expect(find.text('fair-play'), findsOneWidget);
+  });
+
+  testWidgets('on a desktop the link shares the banner’s one line', (
+    tester,
+  ) async {
+    await _pump(tester, _hub(), width: 1440);
+
+    final link = tester.getCenter(find.text('How it works →'));
+    final text = tester.getCenter(find.textContaining('Every move is checked'));
+
+    expect(link.dy, moreOrLessEquals(text.dy, epsilon: 1));
+    expect(link.dx, greaterThan(text.dx));
+  });
+
+  testWidgets(
+    'on a phone the link takes the first row and the text the second',
+    (tester) async {
+      // `.fx-mobile .fairplay-banner` wraps: the shield and the link share the
+      // first row, the link pushed to the right edge, and the text takes a full
+      // row of its own beneath them.
+      await _pump(tester, _hub(), width: 390);
+
+      final shield = find.byIcon(Icons.verified_user_outlined);
+      final link = find.text('How it works →');
+      final text = find.textContaining('Every move is checked');
+
+      expect(
+        tester.getCenter(link).dy,
+        moreOrLessEquals(tester.getCenter(shield).dy, epsilon: 1),
+      );
+      expect(
+        tester.getTopLeft(text).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(link).dy),
+      );
+      expect(tester.getTopLeft(text).dx, tester.getTopLeft(shield).dx);
+    },
+  );
 }

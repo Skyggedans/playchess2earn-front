@@ -111,6 +111,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // The fair-play appeal screen. A literal single segment, so it must precede
     // the catch-all `/:id`, which would otherwise resolve it as a game id.
     TypedGoRoute<AppealRoute>(path: '/appeal'),
+    // The fair-play explainer. A literal single segment, so it must precede
+    // the catch-all `/:id` for the same reason [AppealRoute] does.
+    TypedGoRoute<FairPlayRoute>(path: '/fair-play'),
     // The public brand directory. A literal single segment, so it must precede
     // the catch-all `/:id` for the same reason [AppealRoute] does.
     TypedGoRoute<SponsorsRoute>(path: '/sponsors'),
@@ -716,6 +719,24 @@ class AppealRoute extends GoRouteData with $AppealRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const AppealPage();
+  }
+}
+
+/// The fair-play explainer (`/fair-play`): what the server does on a staked
+/// session, how a case is decided, and what a confirmed case pays back.
+///
+/// Where the puzzle hub's "How it works" leads. An ordinary shell page — it
+/// wants the app bar and the drawer — and not full-bleed, unlike the appeal:
+/// nobody reads it from behind a lock, they read it before staking.
+class FairPlayRoute extends GoRouteData with $FairPlayRoute {
+  const FairPlayRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const FairPlayPage();
   }
 }
 
