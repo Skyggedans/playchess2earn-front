@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/blocks/blocks.dart';
@@ -117,6 +118,21 @@ double _tileWidth(WidgetTester tester, String label) =>
 double? _headlineSize(WidgetTester tester) =>
     tester.widget<Text>(find.textContaining('Solve sharp')).style?.fontSize;
 
+/// The frame's bottom inset, read off the [Padding] that [PageContent] renders
+/// rather than the field it keeps to itself.
+double _bottomInset(WidgetTester tester) => tester
+    .widget<Padding>(
+      find
+          .descendant(
+            of: find.byType(PageContent),
+            matching: find.byType(Padding),
+          )
+          .first,
+    )
+    .padding
+    .resolve(.ltr)
+    .bottom;
+
 Iterable<double> _tops(WidgetTester tester, Finder finder) =>
     finder.evaluate().map((e) => tester.getTopLeft(find.byWidget(e.widget)).dy);
 
@@ -138,6 +154,12 @@ void main() {
       await _pumpFrame(tester, 1440);
 
       expect(_headlineSize(tester), 54);
+    });
+
+    testWidgets('the frame ends 56 below the last block', (tester) async {
+      await _pumpFrame(tester, 1440);
+
+      expect(_bottomInset(tester), 56);
     });
 
     testWidgets('the masthead splits 1.6fr to 1fr, as the mockup does', (
@@ -209,6 +231,12 @@ void main() {
       await _pumpFrame(tester, 390);
 
       expect(_headlineSize(tester), 36);
+    });
+
+    testWidgets('the frame ends 40 below the last block', (tester) async {
+      await _pumpFrame(tester, 390);
+
+      expect(_bottomInset(tester), 40);
     });
 
     testWidgets('the masthead stacks, the free card under the headline', (

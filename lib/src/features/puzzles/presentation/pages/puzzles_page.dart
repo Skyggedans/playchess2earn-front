@@ -45,11 +45,16 @@ class PuzzlesPage extends HookConsumerWidget {
       }
     }
 
+    final isPhone = HubFrame.isPhone(context);
+
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
         child: PageContent(
-          top: HubFrame.isPhone(context) ? 18 : 28,
+          // `.app-wrap` in frames.css: 28/56 on the desktop frame, 18/40 on
+          // the phone — the hub's own insets, not the shared page default.
+          top: isPhone ? 18 : 28,
+          bottom: isPhone ? 40 : 56,
           child: hub.when(
             loading: () => const _HubLoading(),
             error: (_, _) => const _HubError(),
