@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/puzzles/presentation/blocks/blocks.d
 import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 import '../../support/pump_at.dart';
 
@@ -30,13 +31,30 @@ PuzzleModeInfo _mode(
   isPopular: isPopular,
 );
 
+final _serverNow = DateTime(2026, 9, 11, 12);
+
+PuzzleOpenSeat _seat(String tableId, PuzzleMode mode, double stake) =>
+    PuzzleOpenSeat(
+      tableId: tableId,
+      mode: mode,
+      stake: stake,
+      pot: stake * 2,
+      seats: 2,
+      seatsTaken: 1,
+      openedAt: _serverNow.subtract(const Duration(seconds: 45)),
+      player: const PuzzleOpenSeatPlayer(nickname: 'rival', rating: 1500),
+    );
+
 PuzzleHub _hub({
   bool isPaidEnabled = false,
   bool isFreeAvailable = true,
   bool isDuelPopular = false,
   String? resumableSessionId,
+  List<PuzzleOpenSeat> openSeats = const [],
 }) => PuzzleHub(
   resumableSessionId: resumableSessionId,
+  openSeats: openSeats,
+  serverNow: _serverNow,
   rating: 1486,
   dayStreak: 12,
   earned7d: 184,
@@ -89,19 +107,36 @@ PuzzleHub _hub({
 
 /// Pumps the hub at a **window** width, scaled the way the app is — so 1440
 /// here is the mockup's 1440, and `HubFrame` sees it as 1200 logical.
-Future<void> _pump(WidgetTester tester, PuzzleHub hub, {double width = 1400}) =>
-    pumpAtWidth(
-      tester,
-      width,
-      const PuzzlesPage(),
-      height: 2400,
-      settle: const Duration(milliseconds: 200),
-      scope: (shell) => ProviderScope(
-        retry: (_, _) => null,
-        overrides: [puzzleHubProvider.overrideWith((ref) async => hub)],
-        child: shell,
-      ),
-    );
+///
+/// [availableUsd] stands in for the wallet — only the tests that open the
+/// entry dialog, which reads the balance, need it.
+Future<void> _pump(
+  WidgetTester tester,
+  PuzzleHub hub, {
+  double width = 1400,
+  double? availableUsd,
+}) => pumpAtWidth(
+  tester,
+  width,
+  const PuzzlesPage(),
+  height: 2400,
+  settle: const Duration(milliseconds: 200),
+  scope: (shell) => ProviderScope(
+    retry: (_, _) => null,
+    overrides: [
+      puzzleHubProvider.overrideWith((ref) async => hub),
+      if (availableUsd != null)
+        walletBalanceProvider.overrideWith(
+          (ref) => WalletBalance(
+            availableUsd: availableUsd,
+            pendingUsd: 0,
+            currency: 'USD',
+          ),
+        ),
+    ],
+    child: shell,
+  ),
+);
 
 /// Pumps the hub behind a real [GoRouter], for the tests about where its links
 /// lead. `/puzzles` is the page; the destinations are markers, so a test can
@@ -450,6 +485,27 @@ void main() {
     expect(fetches, hasLength(2));
     // And the refresh does not blank the page while it is in flight.
     expect(find.textContaining('Solve sharp'), findsOneWidget);
+  });
+
+  testWidgets('joining a live seat opens the entry dialog on its stake', (
+    tester,
+  ) async {
+    // The seat was opened at 25; making the player find 25 again in the
+    // dialog would be asking a question the card already answered.
+    await _pump(
+      tester,
+      _hub(isPaidEnabled: true, openSeats: [_seat('tbl-1', .duel, 25)]),
+      availableUsd: 100,
+    );
+
+    final join = find.text('Join · 25');
+
+    await tester.ensureVisible(join);
+    await tester.tap(join);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Start run · 25'), findsOneWidget);
   });
 
   testWidgets('a session left mid-way gets a strip at the top of the hub', (

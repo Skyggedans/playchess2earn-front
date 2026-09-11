@@ -15,17 +15,20 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 /// Only the stakes the server published are offered — the amount is never free
 /// text, and the server refuses anything it did not publish anyway.
 class PuzzleEntryDialog extends HookConsumerWidget {
-  const PuzzleEntryDialog({super.key, required this._mode});
+  const PuzzleEntryDialog({super.key, required this._mode, this._initialStake});
 
   final PuzzleModeInfo _mode;
+
+  /// The stake to arrive on — the one an open seat was waiting at, so joining
+  /// it does not ask the player to find the amount again. Honoured only when
+  /// it is one the server published; anything else falls back to the default.
+  final double? _initialStake;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.puzzles;
     final stakes = _mode.stakes;
-    final stake = useState<double>(
-      stakes.length > 1 ? stakes[1] : (stakes.firstOrNull ?? 0),
-    );
+    final stake = useState<double>(_openingStake(stakes));
 
     final isBusy = useState(false);
     final balance =
@@ -151,6 +154,16 @@ class PuzzleEntryDialog extends HookConsumerWidget {
     );
   }
 
+  /// The stake the dialog opens on: the seat's own when it is one on offer,
+  /// otherwise the second published stake — the first is the teaser.
+  double _openingStake(List<double> stakes) {
+    final initial = _initialStake;
+
+    if (initial != null && stakes.contains(initial)) return initial;
+
+    return stakes.length > 1 ? stakes[1] : (stakes.firstOrNull ?? 0);
+  }
+
   String _modeName(BuildContext context, PuzzleMode mode) {
     final t = context.t.puzzles.modes;
 
@@ -215,9 +228,13 @@ class _SummaryRow extends StatelessWidget {
   }
 }
 
-/// Opens the entry dialog for [mode].
-Future<void> showPuzzleEntryDialog(BuildContext context, PuzzleModeInfo mode) =>
-    showDialog<void>(
-      context: context,
-      builder: (_) => PuzzleEntryDialog(mode: mode),
-    );
+/// Opens the entry dialog for [mode], preselecting [initialStake] when it is
+/// one of the mode's published stakes.
+Future<void> showPuzzleEntryDialog(
+  BuildContext context,
+  PuzzleModeInfo mode, {
+  double? initialStake,
+}) => showDialog<void>(
+  context: context,
+  builder: (_) => PuzzleEntryDialog(mode: mode, initialStake: initialStake),
+);

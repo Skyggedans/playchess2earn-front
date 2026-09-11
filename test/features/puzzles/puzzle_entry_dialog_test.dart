@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
@@ -19,10 +20,19 @@ const _rush = PuzzleModeInfo(
   multiplierBps: 24000,
 );
 
+const _duel = PuzzleModeInfo(
+  key: PuzzleMode.duel,
+  seats: 2,
+  stakes: [5, 10, 25],
+  rakeBps: 600,
+  isAvailable: true,
+);
+
 Future<void> _pump(
   WidgetTester tester,
   double availableUsd, {
   PuzzleModeInfo mode = _rush,
+  double? initialStake,
 }) async {
   tester.view.physicalSize = const Size(900, 1600);
   tester.view.devicePixelRatio = 1;
@@ -44,13 +54,29 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: Scaffold(body: PuzzleEntryDialog(mode: mode)),
+          home: Scaffold(
+            body: PuzzleEntryDialog(mode: mode, initialStake: initialStake),
+          ),
         ),
       ),
     ),
   );
 
   await tester.pumpAndSettle();
+}
+
+/// The colour a stake chip paints its label in — the kit's primary when it is
+/// the selected one, its dim ink otherwise.
+Color? chipLabelColor(WidgetTester tester, String label) {
+  final chip = find.ancestor(
+    of: find.text(label),
+    matching: find.byType(AppFilterChip),
+  );
+
+  return tester
+      .widget<Text>(find.descendant(of: chip, matching: find.byType(Text)))
+      .style
+      ?.color;
 }
 
 void main() {
@@ -100,5 +126,30 @@ void main() {
     await _pump(tester, 100);
 
     expect(find.textContaining('held in escrow'), findsOneWidget);
+  });
+
+  testWidgets('a seat\'s stake arrives preselected when it is one on offer', (
+    tester,
+  ) async {
+    await _pump(tester, 100, mode: _duel, initialStake: 25);
+
+    final context = tester.element(find.byType(PuzzleEntryDialog));
+    final ui = UiKitTheme.of(context);
+
+    expect(chipLabelColor(tester, '25'), ui.primary);
+    expect(chipLabelColor(tester, '10'), ui.inkDim);
+    expect(find.text('Start run · 25'), findsOneWidget);
+  });
+
+  testWidgets('a stake the server did not publish falls back to the default', (
+    tester,
+  ) async {
+    await _pump(tester, 100, mode: _duel, initialStake: 7);
+
+    final context = tester.element(find.byType(PuzzleEntryDialog));
+    final ui = UiKitTheme.of(context);
+
+    expect(chipLabelColor(tester, '10'), ui.primary);
+    expect(find.text('Start run · 10'), findsOneWidget);
   });
 }

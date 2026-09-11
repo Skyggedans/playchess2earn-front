@@ -224,7 +224,9 @@ class _HubBody extends StatelessWidget {
             onJoin: (seat) {
               final mode = hub.modes.firstWhere((m) => m.key == seat.mode);
 
-              showPuzzleEntryDialog(context, mode);
+              // Joining a seat means playing at its stake — the dialog opens
+              // on that amount rather than asking the player to find it.
+              showPuzzleEntryDialog(context, mode, initialStake: seat.stake);
             },
           ),
         ],
