@@ -68,7 +68,6 @@ class LiveSeatsBlock extends HookWidget {
             title: t.title,
             subtitle: t.subtitle(count: _seats.length),
           ),
-          const SizedBox(height: 14),
           // `.live-row` is a scroller, not a wrap: the seats are a rail you
           // push sideways, so a phone keeps them one row deep instead of
           // stacking a card per line and pushing the page down.

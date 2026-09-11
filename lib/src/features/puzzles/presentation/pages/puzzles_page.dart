@@ -152,6 +152,12 @@ class _HubBody extends StatelessWidget {
           PuzzleResumeStrip(sessionId: resumableSessionId),
           SizedBox(height: isPhone ? 18 : 22),
         ],
+        // `.puz-hero { margin: 24px 0 36px }` sits on top of `.app-wrap`'s
+        // own inset, so the hero starts 52 below the nav, not 28. The margin
+        // is the hero's, not the page's: the mockup has no resume strip, and
+        // a strip is money already down, so it keeps the top of the page and
+        // the hero keeps its own room beneath it.
+        SizedBox(height: HubFrame.heroTopMargin(context)),
         masthead,
         SizedBox(height: isPhone ? 28 : 36),
         // `space-between` in the mockup, which on a phone is a promise the

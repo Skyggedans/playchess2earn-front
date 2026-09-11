@@ -141,6 +141,22 @@ double _bottomInset(WidgetTester tester) => tester
 Iterable<double> _tops(WidgetTester tester, Finder finder) =>
     finder.evaluate().map((e) => tester.getTopLeft(find.byWidget(e.widget)).dy);
 
+/// How far the hero's top edge sits below the frame's content top — the
+/// `.app-wrap` inset plus `.puz-hero`'s own top margin, which the mockup
+/// stacks rather than merging.
+double _heroInset(WidgetTester tester) =>
+    tester.getTopLeft(find.byType(PuzzleHeroBlock)).dy -
+    tester.getTopLeft(find.byType(PageContent)).dy;
+
+/// The inset a block's outermost box paints — the [Container] a
+/// [SurfaceCard] or a card renders, read off the widget rather than measured.
+EdgeInsets _boxInset(WidgetTester tester, Finder block) => tester
+    .widget<Container>(
+      find.descendant(of: block, matching: find.byType(Container)).first,
+    )
+    .padding!
+    .resolve(.ltr);
+
 void main() {
   group('desktop 1440', () {
     testWidgets('the four arenas fit one row', (tester) async {
@@ -165,6 +181,32 @@ void main() {
       await _pumpFrame(tester, 1440);
 
       expect(_bottomInset(tester), 56);
+    });
+
+    testWidgets(
+      'the hero starts 52 below the content top: 28 plus its own 24',
+      (tester) async {
+        await _pumpFrame(tester, 1440);
+
+        expect(_heroInset(tester), 52);
+      },
+    );
+
+    testWidgets('a card and a panel both inset 20', (tester) async {
+      await _pumpFrame(tester, 1440);
+
+      expect(
+        _boxInset(tester, find.byType(PuzzleModeCard).first),
+        const EdgeInsets.all(20),
+      );
+      expect(
+        _boxInset(tester, find.byType(FreePuzzleCard)),
+        const EdgeInsets.all(20),
+      );
+      expect(
+        _boxInset(tester, find.byType(MyPuzzleStatsBlock)),
+        const EdgeInsets.all(20),
+      );
     });
 
     testWidgets('the masthead splits 1.6fr to 1fr, as the mockup does', (
@@ -242,6 +284,36 @@ void main() {
       await _pumpFrame(tester, 390);
 
       expect(_bottomInset(tester), 40);
+    });
+
+    testWidgets(
+      'the hero starts 36 below the content top: 18 plus its own 18',
+      (tester) async {
+        await _pumpFrame(tester, 390);
+
+        expect(_heroInset(tester), 36);
+      },
+    );
+
+    testWidgets('the cards keep their 20 while the panels tighten to 16', (
+      tester,
+    ) async {
+      // `.fx-mobile .panel { padding: 16px }` names the panel alone;
+      // `.mode-card` and `.hero-free` stay at their own 20.
+      await _pumpFrame(tester, 390);
+
+      expect(
+        _boxInset(tester, find.byType(PuzzleModeCard).first),
+        const EdgeInsets.all(20),
+      );
+      expect(
+        _boxInset(tester, find.byType(FreePuzzleCard)),
+        const EdgeInsets.all(20),
+      );
+      expect(
+        _boxInset(tester, find.byType(MyPuzzleStatsBlock)),
+        const EdgeInsets.all(16),
+      );
     });
 
     testWidgets('the masthead stacks, the free card under the headline', (

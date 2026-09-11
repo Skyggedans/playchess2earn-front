@@ -33,7 +33,7 @@ class PuzzleModeCard extends StatelessWidget {
     final card = Opacity(
       opacity: isEnabled ? 1 : 0.55,
       child: Container(
-        padding: HubFrame.panelPadding(context),
+        padding: HubFrame.cardPadding,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: .topLeft,

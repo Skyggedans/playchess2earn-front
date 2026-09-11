@@ -29,7 +29,6 @@ class TopEarnersBlock extends StatelessWidget {
         mainAxisSize: .min,
         children: [
           PanelHead(title: t.title, subtitle: t.subtitle),
-          const SizedBox(height: 14),
           if (_leaderboard.top.isEmpty)
             EmptyState.line(t.empty)
           else

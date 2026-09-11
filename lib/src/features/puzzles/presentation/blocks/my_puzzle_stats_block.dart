@@ -27,7 +27,6 @@ class MyPuzzleStatsBlock extends StatelessWidget {
         mainAxisSize: .min,
         children: [
           PanelHead(title: t.title, subtitle: t.subtitle),
-          const SizedBox(height: 16),
           // `repeat(4, 1fr)`, falling to `1fr 1fr` on the mobile frame — a
           // pinned ladder, not a minimum tile, so the panel never invents a
           // three-across row the design has never had.

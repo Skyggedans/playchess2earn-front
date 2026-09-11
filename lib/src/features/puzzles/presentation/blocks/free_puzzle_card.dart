@@ -31,7 +31,7 @@ class FreePuzzleCard extends StatelessWidget {
     // rather than being another flat panel, which is what makes it read as the
     // one thing on the masthead you can act on.
     return Container(
-      padding: HubFrame.panelPadding(context),
+      padding: HubFrame.cardPadding,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: .topLeft,

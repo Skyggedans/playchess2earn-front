@@ -9,6 +9,10 @@ import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart'
 /// the strings have to keep. The subtitle takes what it needs and the title
 /// takes the rest, so a longer translation truncates instead of running off the
 /// edge — three panels were each one long word away from that.
+///
+/// `.panel-head { margin-bottom: 16px }` is the head's own, so the room under
+/// it is drawn here rather than by each of the three panels — two of which
+/// had drifted to 14.
 class PanelHead extends StatelessWidget {
   const PanelHead({super.key, required this._title, required this._subtitle});
 
@@ -17,22 +21,25 @@ class PanelHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: .end,
-      children: [
-        Expanded(
-          child: Text(
-            _title,
-            style: HubFrame.panelTitle(context),
-            maxLines: 1,
-            overflow: .ellipsis,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(
+        crossAxisAlignment: .end,
+        children: [
+          Expanded(
+            child: Text(
+              _title,
+              style: HubFrame.panelTitle(context),
+              maxLines: 1,
+              overflow: .ellipsis,
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        // `.muted` with no size of its own: the lede inherits the body's
-        // 16, the same dim ink — a caption would read as a footnote.
-        Text(_subtitle, style: AppText.bodyDim.copyWith(fontSize: 16)),
-      ],
+          const SizedBox(width: 12),
+          // `.muted` with no size of its own: the lede inherits the body's
+          // 16, the same dim ink — a caption would read as a footnote.
+          Text(_subtitle, style: AppText.bodyDim.copyWith(fontSize: 16)),
+        ],
+      ),
     );
   }
 }

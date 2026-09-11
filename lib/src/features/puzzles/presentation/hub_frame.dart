@@ -20,6 +20,15 @@ abstract final class HubFrame {
   static EdgeInsets panelPadding(BuildContext context) =>
       EdgeInsets.all(isPhone(context) ? 16 : 20);
 
+  /// Inset inside a card: `.mode-card` and `.hero-free` keep their 20 on both
+  /// frames — `frames.css` tightens only `.panel` on the phone.
+  static const EdgeInsets cardPadding = EdgeInsets.all(20);
+
+  /// `.puz-hero`'s own top margin — 24, and 18 on the mobile frame — which the
+  /// mockup stacks on top of the `.app-wrap` inset rather than merging into it.
+  static double heroTopMargin(BuildContext context) =>
+      isPhone(context) ? 18 : 24;
+
   /// `.section-head h2` — 26, and 23 on the mobile frame.
   static TextStyle sectionTitle(BuildContext context) =>
       AppText.h2.copyWith(fontSize: isPhone(context) ? 23 : 26);
