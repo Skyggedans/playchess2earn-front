@@ -8,7 +8,6 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
-import 'package:playchess2earn/src/features/sponsor/presentation/blocks/mission_card_block.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 import 'sponsor_fakes.dart';

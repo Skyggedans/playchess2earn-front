@@ -11,7 +11,7 @@ import 'package:playchess2earn/src/features/user/data/mappers/user_mapper.dart';
 void main() {
   Map<String, dynamic> userJson({String? email}) => {
     'id': 7,
-    if (email != null) 'email': email,
+    'email': ?email,
     'nickname': 'kingslayer_x',
     'rating': 1577,
     'reputation': 84,

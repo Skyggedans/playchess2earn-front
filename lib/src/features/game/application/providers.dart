@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:dio/dio.dart';
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
@@ -33,7 +32,6 @@ import 'package:playchess2earn/src/features/game/data/repositories/spectators_re
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_presence_repository.dart';

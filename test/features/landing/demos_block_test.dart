@@ -65,7 +65,7 @@ Future<void> _pump(
           liveGameStateProvider(
             board.id!,
           ).overrideWith((ref) => Stream.value(board)),
-        chatControllerProvider.overrideWith(_StubChatController.new),
+        chatControllerProvider.overrideWith2((_) => _StubChatController()),
         // Always overridden: without one the demo would reach the real endpoint
         // from a widget test. No puzzle means the endpoint is unreachable,
         // which is what puts the bundled fallback on screen.

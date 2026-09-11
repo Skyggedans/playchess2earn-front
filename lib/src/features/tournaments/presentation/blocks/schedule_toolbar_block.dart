@@ -53,13 +53,7 @@ class ScheduleToolbarBlock extends ConsumerWidget {
       narrow: (_) => Column(
         crossAxisAlignment: .stretch,
         children: [
-          Row(
-            children: [
-              view,
-              const Spacer(),
-              if (layout != null) layout,
-            ],
-          ),
+          Row(children: [view, const Spacer(), ?layout]),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: .spaceBetween,
@@ -71,7 +65,7 @@ class ScheduleToolbarBlock extends ConsumerWidget {
         spacing: 12,
         runSpacing: 12,
         crossAxisAlignment: .center,
-        children: [view, dates, if (layout != null) layout],
+        children: [view, dates, ?layout],
       ),
     );
   }

@@ -2,6 +2,7 @@
 // (uci / san / piece / FEN-after) using dartchess, emitting JSON for the DB
 // seeder. Run: `dart run tool/seed_games.dart > /tmp/seed_games.json`.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dartchess/dartchess.dart';
 
@@ -133,5 +134,5 @@ void main() {
     });
   }
 
-  print(const JsonEncoder.withIndent('  ').convert(out));
+  stdout.writeln(const JsonEncoder.withIndent('  ').convert(out));
 }

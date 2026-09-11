@@ -37,7 +37,7 @@ MaterialColor getMaterialColor(Color color) {
     900: color.lighten(0.2),
   };
 
-  return MaterialColor(color.value, shades);
+  return MaterialColor(color.toARGB32(), shades);
 }
 
 MaterialColor lerpMaterialColor(
@@ -58,7 +58,7 @@ MaterialColor lerpMaterialColor(
     900: Color.lerp(color[900], other[900], t)!,
   };
 
-  return MaterialColor(color.value, shades);
+  return MaterialColor(color.toARGB32(), shades);
 }
 
 /// Parses a `#rrggbb` colour — a brand accent, a theme override, anything

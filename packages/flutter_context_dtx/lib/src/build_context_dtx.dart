@@ -19,5 +19,5 @@ extension BuildContextDtx on BuildContext {
 
   SliverAnimatedListState get sliverAnimatedList => SliverAnimatedList.of(this);
 
-  bool get tickingEnabled => TickerMode.of(this);
+  bool get tickingEnabled => TickerMode.valuesOf(this).enabled;
 }

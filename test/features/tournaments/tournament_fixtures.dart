@@ -1,4 +1,3 @@
-import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 
 /// Shared arena fixtures, in the shape of `players_fixtures.dart`.

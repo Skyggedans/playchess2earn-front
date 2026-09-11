@@ -1,4 +1,3 @@
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +13,6 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
@@ -37,8 +35,7 @@ class _StubGameStateFeed extends GameStateFeed {
 /// analysis panel, and the layout is what is under test.
 class _StubGameAnalysisFeed extends GameAnalysisFeed {
   @override
-  Stream<GameAnalysis> build(String gameId, int round) =>
-      const Stream.empty();
+  Stream<GameAnalysis> build(String gameId, int round) => const Stream.empty();
 }
 
 /// No REST snapshot, no STOMP — the layout is what is under test.

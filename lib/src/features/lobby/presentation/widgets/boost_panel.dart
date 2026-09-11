@@ -251,7 +251,7 @@ class BoostPanel extends HookWidget {
                 alignment: .end,
                 spacing: 10,
                 runSpacing: 10,
-                children: [cancel, if (action != null) action],
+                children: [cancel, ?action],
               );
             },
           ),

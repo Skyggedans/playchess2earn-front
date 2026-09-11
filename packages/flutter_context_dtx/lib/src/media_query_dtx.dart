@@ -37,6 +37,9 @@ extension MediaQueryDtx on BuildContext {
 
   Brightness get platformBrightness => mediaQuery.platformBrightness;
 
+  TextScaler get textScaler => mediaQuery.textScaler;
+
+  @Deprecated('Use textScaler instead, as MediaQueryData.textScaleFactor is')
   double get textScaleFactor => mediaQuery.textScaleFactor;
 
   double get shortestScreenSide => screenSize.shortestSide;

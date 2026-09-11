@@ -48,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  double _presetOpacity(WidgetTester tester, String label) => tester
+  double presetOpacity(WidgetTester tester, String label) => tester
       .widget<Opacity>(
         find
             .ancestor(of: find.text(label), matching: find.byType(Opacity))
@@ -73,7 +73,7 @@ void main() {
 
     // Seeing the cap hold is the point of having set one.
     expect(find.text('25'), findsOneWidget);
-    expect(_presetOpacity(tester, '25'), lessThan(1));
+    expect(presetOpacity(tester, '25'), lessThan(1));
   });
 
   testWidgets('a locked preset names the cap it is over', (tester) async {

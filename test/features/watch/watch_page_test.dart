@@ -79,7 +79,7 @@ Future<void> _pump(
         watchHighlightsProvider.overrideWith(
           (ref) => Future.value(const WatchHighlights()),
         ),
-        chatControllerProvider.overrideWith(_StubChatController.new),
+        chatControllerProvider.overrideWith2((_) => _StubChatController()),
         for (final game in seeded)
           liveGameStateProvider(
             game.id!,

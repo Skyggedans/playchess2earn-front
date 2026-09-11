@@ -75,6 +75,7 @@ extension ThemeDtx on BuildContext {
 
   PopupMenuThemeData get popupMenuTheme => theme.popupMenuTheme;
 
+  @Deprecated('Use OverflowBar instead, as ThemeData.buttonBarTheme is')
   ButtonBarThemeData get buttonBarTheme => theme.buttonBarTheme;
 
   DividerThemeData get dividerTheme => theme.dividerTheme;

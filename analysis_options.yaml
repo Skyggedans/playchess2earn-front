@@ -10,6 +10,10 @@ linter:
     prefer_final_in_for_each: true
 
 analyzer:
+  exclude:
+    # A git submodule (our dartchess fork) with its own analysis_options;
+    # its findings are fixed in that repository, not around it from here.
+    - packages/dartchess/**
   language:
     strict-casts: true
     strict-inference: true

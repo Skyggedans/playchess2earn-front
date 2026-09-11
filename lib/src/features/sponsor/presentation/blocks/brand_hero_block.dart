@@ -30,7 +30,6 @@ class BrandHeroBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.sponsor.page;
     final accent = accentOf(page.accent);
-    final ink = onAccent(accent);
     final isWide = MediaQuery.sizeOf(context).width > Breakpoints.desktop;
 
     final info = _HeroInfo(page: page, accent: accent);

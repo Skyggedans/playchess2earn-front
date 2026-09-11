@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:playchess2earn/src/core/utils/formatters.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

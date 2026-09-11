@@ -7,7 +7,6 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/profile_section.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-import 'package:playchess2earn/src/features/user/application/profile_actions_provider.dart';
 import 'package:playchess2earn/src/features/user/application/providers.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/user_repository.dart';

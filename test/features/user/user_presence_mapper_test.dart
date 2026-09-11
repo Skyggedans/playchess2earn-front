@@ -11,8 +11,8 @@ void main() {
         'id': 7,
         'nickname': 'susanin',
         'reputation': 80,
-        if (presence != null) 'presence': presence,
-        if (reputationBand != null) 'reputationBand': reputationBand,
+        'presence': ?presence,
+        'reputationBand': ?reputationBand,
       });
 
   test('a payload with no presence leaves the entity with none', () {

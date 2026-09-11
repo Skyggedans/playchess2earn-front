@@ -92,6 +92,9 @@ class DepositAmountStep extends HookConsumerWidget {
         onOpened(intent);
       } catch (failure) {
         isSubmitting.value = false;
+
+        if (!context.mounted) return;
+
         error.value =
             responsibleRefusalText(context, failure) ?? t.deposit.cantOpen;
       }

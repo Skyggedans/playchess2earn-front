@@ -119,8 +119,4 @@ class _SlowRepository
 
   @override
   Future<MatchmakingState> cancelSearch() async => MatchmakingState.idle;
-
-  @override
-  Future<MatchmakingPoolStats> poolStats(Game draft) async =>
-      const MatchmakingPoolStats(searching: 1);
 }

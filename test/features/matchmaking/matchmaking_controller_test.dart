@@ -300,8 +300,4 @@ class _FakeRepository
 
     return initial;
   }
-
-  @override
-  Future<MatchmakingPoolStats> poolStats(Game draft) async =>
-      const MatchmakingPoolStats(searching: 1);
 }

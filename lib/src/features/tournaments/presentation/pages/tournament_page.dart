@@ -276,7 +276,7 @@ class _PageFrame extends HookWidget {
             child: tab.value == .arena
                 ? Column(
                     children: [
-                      if (nav != null) nav!,
+                      ?nav,
                       Expanded(
                         child: SingleChildScrollView(
                           controller: scroll,

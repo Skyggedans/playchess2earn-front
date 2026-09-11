@@ -35,8 +35,9 @@ String presenceLabel(
   // response and this frame, reads as "just now" rather than as the future.
   if (elapsed.inMinutes < 1) return t.lastSeenJustNow;
 
-  if (elapsed.inMinutes < 60)
+  if (elapsed.inMinutes < 60) {
     return t.lastSeenMinutes(minutes: elapsed.inMinutes);
+  }
 
   if (elapsed.inHours < 24) return t.lastSeenHours(hours: elapsed.inHours);
 

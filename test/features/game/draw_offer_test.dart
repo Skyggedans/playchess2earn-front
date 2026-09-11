@@ -1,4 +1,3 @@
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +10,6 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_controls.dart';
@@ -88,9 +86,9 @@ Future<void> _pump(
         gameStateFeedProvider(
           _gameId,
         ).overrideWith(() => _StubGameStateFeed(gameState)),
-        gamePresenceFeedProvider(
-          _gameId,
-        ).overrideWith((ref) => Stream.value(const GamePresence(gameId: _gameId))),
+        gamePresenceFeedProvider(_gameId).overrideWith(
+          (ref) => Stream.value(const GamePresence(gameId: _gameId)),
+        ),
         spectatorsFeedProvider(
           _gameId,
         ).overrideWith(() => _StubSpectatorsFeed()),
@@ -123,16 +121,9 @@ void main() {
   testWidgets('the offer covers the board instead of hiding in the move card', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      const GamePage(gameId: _gameId),
-      gameState: _game(),
-    );
+    await _pump(tester, const GamePage(gameId: _gameId), gameState: _game());
 
-    expect(
-      find.text(_l10n.title(nickname: 'qwerty56')),
-      findsOneWidget,
-    );
+    expect(find.text(_l10n.title(nickname: 'qwerty56')), findsOneWidget);
     expect(find.text(_l10n.accept), findsOneWidget);
     expect(find.text(_l10n.decline), findsOneWidget);
   });
@@ -140,11 +131,7 @@ void main() {
   testWidgets('a staked draw says the stake comes back, not that it is split', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      const GamePage(gameId: _gameId),
-      gameState: _game(),
-    );
+    await _pump(tester, const GamePage(gameId: _gameId), gameState: _game());
 
     expect(find.textContaining('Both stakes come back'), findsOneWidget);
   });

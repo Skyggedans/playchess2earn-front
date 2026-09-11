@@ -35,12 +35,12 @@ void main() {
     final start = _wash(tester);
 
     expect(start, isNotNull);
-    expect(start!.alpha, greaterThan(0));
+    expect(start!.a, greaterThan(0));
 
     await tester.pump(const Duration(milliseconds: 1200));
 
     // Faded out on its own, without anything asking it to.
-    expect(_wash(tester)?.alpha ?? 0, 0);
+    expect(_wash(tester)?.a ?? 0, 0);
   });
 
   testWidgets('the rank carries the mark the mockup puts beside it', (

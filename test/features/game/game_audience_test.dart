@@ -76,7 +76,7 @@ void main() {
     });
 
     test('an empty board is empty rather than absent', () {
-      expect(GameAudienceModel.fromAny(const []).viewers, 0);
+      expect(GameAudienceModel.fromAny(const <dynamic>[]).viewers, 0);
       expect(GameAudienceModel.fromAny({'vw': 0}).spectators, isEmpty);
     });
 
