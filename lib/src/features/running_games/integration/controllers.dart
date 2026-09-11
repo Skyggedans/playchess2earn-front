@@ -1,3 +1,5 @@
 // Public running-games controllers exposed for cross-feature composition.
-// Consumer: app bootstrap (warming the running-games stream at startup).
+// Consumers: app bootstrap (warming the running-games stream at startup) and
+// the app shell, whose phone drawer lists the games once the header's icon row
+// has folded into it.
 export 'package:playchess2earn/src/features/running_games/presentation/controllers/running_games.dart';

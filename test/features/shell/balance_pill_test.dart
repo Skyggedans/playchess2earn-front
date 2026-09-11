@@ -85,14 +85,16 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsNothing);
   });
 
-  testWidgets('a phone header drops the badge rather than overflowing', (
-    tester,
-  ) async {
-    // The bar already carries a burger, the mark, three icons and the avatar.
-    // The escrowed figure is still one tap away, inside the popover.
+  testWidgets('a phone keeps the badge', (tester) async {
+    // It used to be dropped below the small-phone rung to save the header,
+    // which took the one figure a player who cannot cover a stake most needs
+    // and did not save the header. The room is made in `MainScaffold` now
+    // (its phone test measures the whole row); the pill only says what is
+    // staked.
     await _pump(tester, balance: _staked, size: const Size(390, 844));
 
-    expect(find.byIcon(Icons.lock_outline), findsNothing);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.text('5.00'), findsOneWidget);
     expect(find.text('42.50'), findsOneWidget);
   });
 

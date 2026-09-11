@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/bundled_fonts.dart';
 
 /// Scoped to `test/goldens/` on purpose.
 ///
@@ -13,28 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  await _loadBundledFonts();
+  await loadBundledFonts();
 
   return testMain();
-}
-
-/// Registers every family the app declares in pubspec, read back out of the
-/// asset bundle the test runner builds.
-///
-/// A widget test otherwise draws in a placeholder face whose glyphs are all one
-/// square, which is fine for measuring boxes and useless for a picture meant to
-/// be held against a mockup.
-Future<void> _loadBundledFonts() async {
-  final manifest =
-      json.decode(await rootBundle.loadString('FontManifest.json')) as List;
-
-  for (final entry in manifest.cast<Map<String, dynamic>>()) {
-    final loader = FontLoader(entry['family'] as String);
-
-    for (final font in (entry['fonts'] as List).cast<Map<String, dynamic>>()) {
-      loader.addFont(rootBundle.load(font['asset'] as String));
-    }
-
-    await loader.load();
-  }
 }

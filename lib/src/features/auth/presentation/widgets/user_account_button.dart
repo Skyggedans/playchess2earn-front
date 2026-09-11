@@ -2,6 +2,7 @@ import 'package:flexible_dropdown/flexible_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -60,13 +61,21 @@ class _AccountButton extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final isHovered = useState(false);
+    final width = MediaQuery.sizeOf(context).width;
+    // The mockup's phone pass strips the button's padding along with the name
+    // (`tournaments-mobile.css`: `.avatar-btn { padding: 0 }`), and the phone
+    // header needs those 12 px: with them the mark in the title slot was being
+    // scaled away.
+    final isPhone = width <= Breakpoints.phone;
 
     return MouseRegion(
       onEnter: (_) => isHovered.value = true,
       onExit: (_) => isHovered.value = false,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+        padding: isPhone
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(4, 4, 8, 4),
         decoration: BoxDecoration(
           color: isHovered.value ? Palette.navy3 : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -79,7 +88,7 @@ class _AccountButton extends HookWidget {
           spacing: 8,
           children: [
             TileAvatar(name: _nickname, imageUrl: _avatarUrl, size: 32),
-            if (MediaQuery.sizeOf(context).width > _nameHiddenAtOrBelow) ...[
+            if (width > _nameHiddenAtOrBelow) ...[
               Text(_nickname, style: AppText.bodyBold),
               const Icon(
                 Icons.arrow_drop_down,

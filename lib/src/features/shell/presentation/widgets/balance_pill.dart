@@ -31,15 +31,18 @@ class BalancePill extends HookConsumerWidget {
     final balance = ref.watch(walletBalanceProvider).asData?.value;
     final available = balance?.availableUsd;
 
-    // The badge is the first thing to go on a phone: the header already carries
-    // a burger, the mark, three icons and the avatar, and one more number in
-    // the row overflows it. The figure is still one tap away in the popover.
-    final hasRoomForBadge =
-        MediaQuery.sizeOf(context).width > Breakpoints.smallPhone;
-
-    final escrow = hasRoomForBadge ? balance?.escrowUsd ?? 0 : 0.0;
+    // The badge shows whenever money is staked, on a phone too. It used to be
+    // dropped below the small-phone rung because the header overflowed with
+    // it — but the header overflowed without it as well; the room was found
+    // by folding the icon row into the drawer (`MainScaffold`), not by hiding
+    // the one figure a player who cannot cover a stake most needs.
+    final escrow = balance?.escrowUsd ?? 0;
 
     final label = available == null ? '—' : available.toStringAsFixed(2);
+
+    // The mockup's phone frame hugs the pill tighter (`frames.css`:
+    // `6px 6px 6px 12px` against the desktop `14`).
+    final isPhone = MediaQuery.sizeOf(context).width <= Breakpoints.phone;
 
     void alignPopover() {
       final box = pillKey.currentContext?.findRenderObject() as RenderBox?;
@@ -67,6 +70,7 @@ class BalancePill extends HookConsumerWidget {
             key: pillKey,
             label: label,
             escrowUsd: escrow,
+            isPhone: isPhone,
             onTap: () {
               alignPopover();
               onTap();
@@ -99,11 +103,13 @@ class _PillBody extends StatelessWidget {
     super.key,
     required this.label,
     required this.escrowUsd,
+    required this.isPhone,
     required this.onTap,
   });
 
   final String label;
   final double escrowUsd;
+  final bool isPhone;
   final VoidCallback onTap;
 
   @override
@@ -116,10 +122,14 @@ class _PillBody extends StatelessWidget {
         hoverColor: Palette.navy4,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 4, 5, 4),
+          padding: isPhone
+              ? const EdgeInsets.fromLTRB(12, 6, 6, 6)
+              : const EdgeInsets.fromLTRB(14, 4, 5, 4),
           child: Row(
             mainAxisSize: .min,
-            spacing: 10,
+            // The mockup closes the gaps up on a phone too (`homepage.css`
+            // ≤560: `gap: 7px`).
+            spacing: isPhone ? 8 : 10,
             children: [
               CoinAmount(amount: label, size: 15),
               if (escrowUsd > 0) _EscrowBadge(amountUsd: escrowUsd),
@@ -163,7 +173,12 @@ class _EscrowBadge extends StatelessWidget {
         const Icon(Icons.lock_outline, size: 11, color: Palette.inkDim),
         Text(
           amountUsd.toStringAsFixed(2),
-          style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+          // The mockup's `.bal-locked` is 11px: a footnote to the balance, not
+          // a second balance.
+          style: AppText.captionStrong.copyWith(
+            fontSize: 11,
+            color: Palette.inkDim,
+          ),
         ),
       ],
     );

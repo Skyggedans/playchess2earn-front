@@ -4,15 +4,15 @@ import 'package:playchess2earn/src/features/messages/integration/widgets.dart';
 import 'package:playchess2earn/src/features/notifications/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 
-/// Notifications, messages and running games.
+/// Notifications, messages and running games — the app bar's icon row.
 ///
-/// [_isCompact] shrinks the glyphs and their boxes rather than dropping the row:
-/// the mockup keeps all three at every width and only hides the *search* icon on
-/// a phone.
+/// Drawn at one size: above the phone rung there is room for it as the mockup
+/// draws it, and at or below that rung it is not in the bar at all — its three
+/// destinations fold into the drawer (`MainScaffold`), because a burger, the
+/// mark, the balance pill, three icons and the avatar do not fit a phone's
+/// header whatever the paddings.
 class MainIcons extends StatelessWidget {
-  const MainIcons({super.key, this._isCompact = false});
-
-  final bool _isCompact;
+  const MainIcons({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,18 +20,16 @@ class MainIcons extends StatelessWidget {
       data: IconButtonThemeData(
         style: context.theme.iconButtonTheme.style!.copyWith(
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-          iconSize: WidgetStatePropertyAll(_isCompact ? 17 : 19),
-          padding: WidgetStatePropertyAll(EdgeInsets.all(_isCompact ? 6 : 8)),
-          minimumSize: WidgetStatePropertyAll(
-            Size.square(_isCompact ? 34 : 40),
-          ),
+          iconSize: const WidgetStatePropertyAll(19),
+          padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
+          minimumSize: const WidgetStatePropertyAll(Size.square(40)),
         ),
       ),
-      child: Row(
+      child: const Row(
         children: [
-          const NotificationsButton(),
-          const MessagesButton(),
-          const RunningGamesButton(),
+          NotificationsButton(),
+          MessagesButton(),
+          RunningGamesButton(),
         ],
       ),
     );
