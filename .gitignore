@@ -79,3 +79,6 @@ web/firebase-config.js
 
 # Per-package build output (flutter test inside packages/)
 packages/*/build/
+
+# Golden diffs flutter_test writes next to a failing golden (never source)
+test/**/failures/
