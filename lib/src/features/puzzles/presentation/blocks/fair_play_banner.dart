@@ -81,8 +81,16 @@ class FairPlayBanner extends StatelessWidget {
 
 /// The banner's `.fp-link`: bold gold, never wrapped, and a hand cursor on the
 /// web — it is the one thing on the banner that does something.
+///
+/// The glyphs are 13 px tall; a thumb is not. The hit box is grown to the same
+/// 44 the live cards give their Join, and made opaque so the empty part counts
+/// — the text keeps its size and its place at the edge, only the target grows.
+/// Width is left alone: the label is already wider than a fingertip.
 class _HowItWorksLink extends StatelessWidget {
   const _HowItWorksLink({required this.label, required this.onTap});
+
+  /// The shortest a tap target gets on the hub (`GradientButton.minHeight`).
+  static const double minTapHeight = 44;
 
   final String label;
   final VoidCallback onTap;
@@ -93,12 +101,18 @@ class _HowItWorksLink extends StatelessWidget {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: onTap,
-        child: Text(
-          label,
-          softWrap: false,
-          style: AppText.actionStrong.copyWith(
-            fontSize: 13,
-            color: Palette.yellow,
+        behavior: .opaque,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: minTapHeight),
+          child: Center(
+            child: Text(
+              label,
+              softWrap: false,
+              style: AppText.actionStrong.copyWith(
+                fontSize: 13,
+                color: Palette.yellow,
+              ),
+            ),
           ),
         ),
       ),

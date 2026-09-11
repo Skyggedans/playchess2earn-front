@@ -130,6 +130,11 @@ class PuzzleModeCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            // The mockup's `.mode-cta` has a 44 px minimum on the phone frame.
+            // It is not reproduced here on purpose: the whole card is the tap
+            // target (the GestureDetector below wraps it), so the row is a
+            // label, not a button, and padding it would only push the card
+            // taller than its neighbours.
             if (isEnabled)
               Row(
                 mainAxisSize: .min,

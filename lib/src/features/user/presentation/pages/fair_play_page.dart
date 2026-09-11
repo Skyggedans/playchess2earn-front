@@ -7,7 +7,7 @@ import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
 
 /// What fair play actually is here, told in three cards: what the server does
-/// on every staked session, how a case is decided, and what a confirmed case
+/// on every puzzle session, how a case is decided, and what a confirmed case
 /// pays back.
 ///
 /// The puzzle hub's banner says "How it works" and this is where it leads. The
@@ -15,6 +15,12 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/du
 /// service behind it — and it deliberately stops short of the mockup's "caught
 /// cheating = instant full refund": a refund follows a verdict, and a verdict
 /// takes as long as a panel takes.
+///
+/// The first card is the puzzle server's: moves validated, solution withheld,
+/// time on the server clock — and nothing more, because that is all it does. A
+/// puzzle session opens no case. Cases, panels and refunds are the chess game's
+/// machinery, so the two cards that describe them sit under a heading that says
+/// so rather than letting a puzzle player read a chess promise as their own.
 ///
 /// The middle card is the Reputation tab's [DueProcessCard], not a retelling:
 /// one description of the process for the whole app, or the two drift apart.
@@ -41,7 +47,9 @@ class FairPlayPage extends StatelessWidget {
               _Masthead(title: t.title, lede: t.lede),
               const SizedBox(height: 24),
               const _ServerCard(),
-              const SizedBox(height: 18),
+              const SizedBox(height: 28),
+              _ScopeHeading(heading: t.chess.heading, note: t.chess.note),
+              const SizedBox(height: 14),
               DueProcessCard(
                 action: OutlinedButton(
                   onPressed: () =>
@@ -116,7 +124,7 @@ class _Masthead extends StatelessWidget {
   }
 }
 
-/// The three things the server does on a staked session — the banner's claims,
+/// The three things the server does on a puzzle session — the banner's claims,
 /// one per line, with room to say what each one means.
 class _ServerCard extends StatelessWidget {
   const _ServerCard();
@@ -135,6 +143,27 @@ class _ServerCard extends StatelessWidget {
           _PointRow(icon: Icons.timer_outlined, text: t.checks, isLast: true),
         ],
       ),
+    );
+  }
+}
+
+/// The line between the puzzle card and the chess cards: a section title and
+/// one sentence saying which of the two the reader's stake falls under.
+class _ScopeHeading extends StatelessWidget {
+  const _ScopeHeading({required this.heading, required this.note});
+
+  final String heading;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Text(heading, style: AppText.h3),
+        const SizedBox(height: 6),
+        Text(note, style: AppText.caption.copyWith(fontSize: 13, height: 1.45)),
+      ],
     );
   }
 }

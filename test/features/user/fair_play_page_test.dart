@@ -58,7 +58,7 @@ void main() {
   final t = AppLocale.en.buildSync().user.fairPlayPage;
   final due = AppLocale.en.buildSync().user.profile.reputation;
 
-  testWidgets('says what the server does on a staked session', (tester) async {
+  testWidgets('says what the server does on a puzzle session', (tester) async {
     await _pump(tester);
 
     expect(find.text(t.title), findsOneWidget);
@@ -68,6 +68,44 @@ void main() {
     expect(find.text(t.server.solution), findsOneWidget);
     expect(find.text(t.server.checks), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('and claims nothing the puzzle server does not do', (
+    tester,
+  ) async {
+    // There is no device check on any session, and a puzzle session opens no
+    // case: an illegal move is a 400, a replay finds an advanced ply, time is
+    // read from the server's own clock. The copy is held to exactly that.
+    await _pump(tester);
+
+    expect(find.textContaining('device check'), findsNothing);
+    expect(find.textContaining('opens a case'), findsNothing);
+    expect(t.server.checks, contains('server clock'));
+    expect(t.server.moves, contains('rejected'));
+  });
+
+  testWidgets('scopes cases and refunds to staked chess games', (tester) async {
+    // The due-process steps and the refund are the chess game's machinery. A
+    // puzzle player arriving from the hub's banner must read them as such,
+    // not as a promise about their run.
+    await _pump(tester);
+
+    final heading = find.text(t.chess.heading);
+
+    expect(heading, findsOneWidget);
+    expect(find.text(t.chess.note), findsOneWidget);
+    expect(t.chess.heading, contains('chess'));
+    expect(t.refund.title, contains('chess'));
+    expect(t.refund.body, contains('staked chess game'));
+    // The heading stands between the puzzle card and the chess cards.
+    expect(
+      tester.getTopLeft(heading).dy,
+      greaterThan(tester.getBottomLeft(find.text(t.server.checks)).dy),
+    );
+    expect(
+      tester.getTopLeft(heading).dy,
+      lessThan(tester.getTopLeft(find.byType(DueProcessCard)).dy),
+    );
   });
 
   testWidgets('tells how a case is decided with the shared due-process card', (

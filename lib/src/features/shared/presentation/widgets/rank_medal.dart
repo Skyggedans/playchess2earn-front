@@ -28,10 +28,14 @@ class RankMedal extends StatelessWidget {
     final metal = metalFor(_rank);
 
     if (metal == null) {
+      // `.rank { text-align: center }` — the digits sit under the medals, and
+      // a list that centres its own "you" row must centre these too or the two
+      // columns of numbers drift apart.
       return SizedBox(
         width: _width,
         child: Text(
           '$_rank',
+          textAlign: .center,
           style: AppText.captionStrong.copyWith(color: Palette.inkFaint),
         ),
       );

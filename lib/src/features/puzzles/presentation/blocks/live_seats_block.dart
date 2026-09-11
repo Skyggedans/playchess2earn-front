@@ -111,7 +111,7 @@ class LiveSeatsBlock extends HookWidget {
 enum _JoinTier {
   low(gradient: joinGreenGradient, foreground: Palette.onJoinGreen),
   mid(gradient: primaryGradient, foreground: Palette.onPrimary),
-  high(gradient: betGradient, foreground: Color(0xFFFFFFFF));
+  high(gradient: betGradient, foreground: Palette.onBet);
 
   const _JoinTier({required this.gradient, required this.foreground});
 

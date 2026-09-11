@@ -26,7 +26,7 @@
   },
   "fairPlay": {
     "title": "Fair-play protected.",
-    "body": "Every move is checked on our servers, and the solution never reaches your browser. Device and timing checks run on every staked session.",
+    "body": "Every move is checked on our servers, the solution never reaches your browser, and time is kept on the server clock.",
     "link": "How it works"
   },
   "modes": {

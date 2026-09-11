@@ -724,19 +724,23 @@
   },
   "fairPlayPage": {
     "title": "Fair play",
-    "lede": "What protects a staked session, how a case is decided, and what happens to the money after a verdict.",
+    "lede": "What protects a staked puzzle session — and, for staked chess games, how a case is decided and what happens to the money after a verdict.",
     "server": {
-      "title": "What the server does, every staked session",
-      "moves": "Every move is validated on our servers. Your browser proposes a move; the server decides whether it counts.",
+      "title": "What the server does, every puzzle session",
+      "moves": "Every move is validated on our servers. Your browser proposes a move; the server decides whether it counts — and an illegal one is rejected outright, not scored as a miss.",
       "solution": "The solution never reaches your browser — there is nothing on your device to read it out of.",
-      "checks": "Timing and device checks run on every staked session. Anything they catch opens a case; nothing is a hidden penalty."
+      "checks": "Time is kept on the server clock, from the moment a puzzle is served. Whatever your browser reports about elapsed time is logged, never scored."
+    },
+    "chess": {
+      "heading": "For staked chess games",
+      "note": "Cases, panels and refunds exist for chess games. A puzzle session has no case to open: what the server rejects never counts, and what it scores is its own record."
     },
     "tribunal": {
       "cta": "Open the Tribunal →"
     },
     "refund": {
-      "title": "After a confirmed case",
-      "body": "When a panel confirms a case over a staked game, the player who lost it gets the stake back — plus the fee taken on it — and the rating points that game cost are credited back. It is paid on the verdict, not on the flag, and it does not depend on the offender still having the money.",
+      "title": "After a confirmed case over a chess game",
+      "body": "When a panel confirms a case over a staked chess game, the player who lost it gets the stake back — plus the fee taken on it — and the rating points that game cost are credited back. It is paid on the verdict, not on the flag, and it does not depend on the offender still having the money.",
       "later": "That can be a while after the game. You are told when it lands: a notification, and a note the next time you are on the site."
     }
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -195,26 +197,48 @@ Future<GoRouter> _pumpRouted(
   return router;
 }
 
-/// Pumps the hub with a provider that counts how often it was asked.
-Future<void> _pumpCounting(WidgetTester tester, List<int> fetches) =>
-    pumpAtWidth(
-      tester,
-      1400,
-      const PuzzlesPage(),
-      height: 2400,
-      settle: const Duration(milliseconds: 200),
-      scope: (shell) => ProviderScope(
-        retry: (_, _) => null,
-        overrides: [
-          puzzleHubProvider.overrideWith((ref) async {
-            fetches.add(fetches.length);
+/// Pumps the hub with a provider that counts how often it was asked, and lets
+/// a test decide what the n-th ask (zero-based) gets back — a hub, a hub that
+/// takes its time, or a throw.
+///
+/// [availableUsd] is the wallet, for the tests that open the entry dialog.
+Future<void> _pumpCounting(
+  WidgetTester tester,
+  List<int> fetches, {
+  Future<PuzzleHub> Function(int n)? fetch,
+  double? availableUsd,
+}) => pumpAtWidth(
+  tester,
+  1400,
+  const PuzzlesPage(),
+  height: 2400,
+  settle: const Duration(milliseconds: 200),
+  scope: (shell) => ProviderScope(
+    retry: (_, _) => null,
+    overrides: [
+      puzzleHubProvider.overrideWith((ref) {
+        final n = fetches.length;
 
-            return _hub();
-          }),
-        ],
-        child: shell,
-      ),
-    );
+        fetches.add(n);
+
+        return fetch?.call(n) ?? Future.value(_hub());
+      }),
+      if (availableUsd != null)
+        walletBalanceProvider.overrideWith(
+          (ref) => WalletBalance(
+            availableUsd: availableUsd,
+            pendingUsd: 0,
+            currency: 'USD',
+          ),
+        ),
+    ],
+    child: shell,
+  ),
+);
+
+/// A hub with one open duel seat at 25, for the tests that go through Join.
+PuzzleHub _hubWithSeat() =>
+    _hub(isPaidEnabled: true, openSeats: [_seat('tbl-1', .duel, 25)]);
 
 double? _headlineSize(WidgetTester tester) =>
     tester.widget<Text>(find.textContaining('Solve sharp')).style?.fontSize;
@@ -470,8 +494,13 @@ void main() {
     // The live rail is a picture of the queue. Without this a table that
     // filled would keep ticking its ⏳ on the hub until the player left.
     final fetches = <int>[];
+    final second = Completer<PuzzleHub>();
 
-    await _pumpCounting(tester, fetches);
+    await _pumpCounting(
+      tester,
+      fetches,
+      fetch: (n) => n == 0 ? Future.value(_hub()) : second.future,
+    );
 
     expect(fetches, hasLength(1));
 
@@ -483,20 +512,105 @@ void main() {
     await tester.pump();
 
     expect(fetches, hasLength(2));
-    // And the refresh does not blank the page while it is in flight.
+    // The second answer has not come back yet, and the page is still the hub,
+    // not a spinner: a refresh in flight does not blank the page.
+    expect(second.isCompleted, isFalse);
+    expect(find.textContaining('Solve sharp'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    second.complete(_hub());
+    await tester.pump();
+
     expect(find.textContaining('Solve sharp'), findsOneWidget);
   });
+
+  testWidgets('a refresh that fails keeps the hub it had', (tester) async {
+    // Once a page refreshes on its own, a flaky connection would have swapped
+    // a hub with money on it — resume strip, arenas, live rail — for one line
+    // of "Something went wrong" every time a tick failed. The last good hub
+    // stays; the next tick asks again.
+    final fetches = <int>[];
+
+    await _pumpCounting(
+      tester,
+      fetches,
+      fetch: (n) => n == 0
+          ? Future.value(_hub(resumableSessionId: 'abc'))
+          : Future.error(Exception('offline')),
+    );
+
+    expect(find.byType(PuzzleResumeStrip), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+    await tester.pump();
+
+    expect(fetches, hasLength(2));
+    expect(find.textContaining('Solve sharp'), findsOneWidget);
+    expect(find.byType(PuzzleResumeStrip), findsOneWidget);
+    expect(find.textContaining('Something went wrong'), findsNothing);
+  });
+
+  testWidgets('the entry dialog survives a refresh', (tester) async {
+    // A player who has the dialog open when the tick lands must not lose it —
+    // nor the page beneath it. A rebuild that reset the hub's hooks, or a
+    // route popped on new data, would take both.
+    final fetches = <int>[];
+
+    await _pumpCounting(
+      tester,
+      fetches,
+      fetch: (_) => Future.value(_hubWithSeat()),
+      availableUsd: 100,
+    );
+
+    final join = find.text('Join · 25');
+
+    await tester.ensureVisible(join);
+    await tester.tap(join);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Start run · 25'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+
+    expect(fetches, hasLength(2));
+    expect(find.text('Start run · 25'), findsOneWidget);
+    expect(find.textContaining('Solve sharp'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Join on a seat in a mode this build does not know does nothing',
+    (tester) async {
+      // A newer backend mode decodes to `.unknown`, which the hub's mode list
+      // never carries. The card still draws; its Join must be a no-op, not a
+      // StateError out of the tap handler.
+      await _pump(
+        tester,
+        _hub(isPaidEnabled: true, openSeats: [_seat('tbl-9', .unknown, 25)]),
+        availableUsd: 100,
+      );
+
+      final join = find.text('Join · 25');
+
+      await tester.ensureVisible(join);
+      await tester.tap(join);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Start run · 25'), findsNothing);
+    },
+  );
 
   testWidgets('joining a live seat opens the entry dialog on its stake', (
     tester,
   ) async {
     // The seat was opened at 25; making the player find 25 again in the
     // dialog would be asking a question the card already answered.
-    await _pump(
-      tester,
-      _hub(isPaidEnabled: true, openSeats: [_seat('tbl-1', .duel, 25)]),
-      availableUsd: 100,
-    );
+    await _pump(tester, _hubWithSeat(), availableUsd: 100);
 
     final join = find.text('Join · 25');
 
@@ -617,4 +731,64 @@ void main() {
       expect(tester.getTopLeft(text).dx, tester.getTopLeft(shield).dx);
     },
   );
+
+  testWidgets('the banner’s link is a thumb-sized target, not a glyph box', (
+    tester,
+  ) async {
+    // 13 px text is the banner's one interactive thing. The hit box is padded
+    // to the same 44 the live cards give their Join — and a tap in that padding,
+    // well off the glyphs, still opens the page.
+    final router = await _pumpRouted(tester, _hub(), width: 390);
+
+    final tappable = find.ancestor(
+      of: find.text('How it works →'),
+      matching: find.byType(GestureDetector),
+    );
+
+    await tester.ensureVisible(tappable);
+
+    expect(tester.getSize(tappable).height, greaterThanOrEqualTo(44));
+
+    await tester.tapAt(tester.getTopLeft(tappable) + const Offset(2, 2));
+    await tester.pumpAndSettle();
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/fair-play');
+  });
+
+  testWidgets('a rank past the podium is centred under the medals', (
+    tester,
+  ) async {
+    // `.rank { text-align: center }`: the "you" row centres its own digits, so
+    // a top row that left-aligned its number would put two columns of digits
+    // in the same list at two x positions.
+    await _pump(
+      tester,
+      _hub().copyWith(
+        leaderboard: PuzzleLeaderboard(
+          top: [
+            ..._hub().leaderboard.top,
+            const PuzzleLeaderboardRow(
+              rank: 4,
+              nickname: 'fourth',
+              solved: 6000,
+              earned: 7000,
+            ),
+          ],
+          you: _hub().leaderboard.you,
+        ),
+      ),
+    );
+
+    final fourth = find.descendant(
+      of: find.byType(RankMedal),
+      matching: find.text('4'),
+    );
+
+    expect(fourth, findsOneWidget);
+    expect(tester.widget<Text>(fourth).textAlign, TextAlign.center);
+    expect(
+      tester.getCenter(fourth).dx,
+      moreOrLessEquals(tester.getCenter(find.text('24')).dx, epsilon: 1),
+    );
+  });
 }

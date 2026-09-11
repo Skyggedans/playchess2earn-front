@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -27,9 +28,10 @@ class PuzzlesPage extends HookConsumerWidget {
     // The live rail is a picture of the queue, and a queue moves: a table
     // that filled a minute ago would otherwise keep ticking its ⏳ here until
     // the player left the page. `when` keeps the last data while the refresh
-    // is in flight, so the page does not blink. It lives here rather than in
-    // the block because the block is only mounted while there are seats — a
-    // rail that emptied would never come back.
+    // is in flight — and when it fails — so the page does not blink and a
+    // dropped tick does not swap a hub with money on it for an error line. It
+    // lives here rather than in the block because the block is only mounted
+    // while there are seats — a rail that emptied would never come back.
     useInterval(
       () => ref.invalidate(puzzleHubProvider),
       const Duration(seconds: 30),
@@ -68,6 +70,9 @@ class PuzzlesPage extends HookConsumerWidget {
           top: isPhone ? 18 : 28,
           bottom: isPhone ? 40 : 56,
           child: hub.when(
+            // A refresh that fails keeps the hub it had: the next tick asks
+            // again, and the error screen is for a page that never loaded.
+            skipError: true,
             loading: () => const _HubLoading(),
             error: (_, _) => const _HubError(),
             data: (data) => _HubBody(
@@ -222,7 +227,14 @@ class _HubBody extends StatelessWidget {
             seats: hub.openSeats,
             serverNow: hub.serverNow,
             onJoin: (seat) {
-              final mode = hub.modes.firstWhere((m) => m.key == seat.mode);
+              // A seat in a mode this build does not know decodes to
+              // `.unknown`, which the hub's mode list never carries; its card
+              // still renders, and its Join must do nothing rather than throw.
+              final mode = hub.modes.firstWhereOrNull(
+                (m) => m.key == seat.mode,
+              );
+
+              if (mode == null) return;
 
               // Joining a seat means playing at its stake — the dialog opens
               // on that amount rather than asking the player to find it.

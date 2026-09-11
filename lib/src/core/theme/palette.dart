@@ -68,6 +68,10 @@ abstract final class Palette {
   static const bet1 = Color(0xFFF0407F);
   static const bet2 = Color(0xFF8B3BD6);
 
+  /// The ink on the bet run (`.tier-high { color: #fff }`): plain white, named
+  /// here so the ladder's third rung is a token like its other two.
+  static const onBet = Color(0xFFFFFFFF);
+
   // ---- podium metals (1st / 2nd / 3rd) ----
   //
   // The only three hues in the app that are not brand or status: a podium reads
