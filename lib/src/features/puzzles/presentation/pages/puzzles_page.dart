@@ -5,6 +5,7 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
@@ -22,6 +23,17 @@ class PuzzlesPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hub = ref.watch(puzzleHubProvider);
     final isBusy = useState(false);
+
+    // The live rail is a picture of the queue, and a queue moves: a table
+    // that filled a minute ago would otherwise keep ticking its ⏳ here until
+    // the player left the page. `when` keeps the last data while the refresh
+    // is in flight, so the page does not blink. It lives here rather than in
+    // the block because the block is only mounted while there are seats — a
+    // rail that emptied would never come back.
+    useInterval(
+      () => ref.invalidate(puzzleHubProvider),
+      const Duration(seconds: 30),
+    );
 
     Future<void> startFree() async {
       if (isBusy.value) return;
@@ -208,6 +220,7 @@ class _HubBody extends StatelessWidget {
           const SizedBox(height: 18),
           LiveSeatsBlock(
             seats: hub.openSeats,
+            serverNow: hub.serverNow,
             onJoin: (seat) {
               final mode = hub.modes.firstWhere((m) => m.key == seat.mode);
 

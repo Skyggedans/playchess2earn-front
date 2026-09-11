@@ -150,8 +150,12 @@ Future<void> _shoot(WidgetTester tester, double width, double height) async {
 
   // The coin and avatar glyphs are SVGs, parsed off the main thread: they lay
   // out at the right size on the first frame and only paint on a later one.
-  await tester.pumpAndSettle();
-  await tester.pump();
+  // Two timed pumps rather than `pumpAndSettle`: the live rail's ⏳ ticks
+  // every second, and a ticking clock never settles (see
+  // lobby_wait_ticker_test). Well under a second in total, so the waits still
+  // read the fixture's "45s".
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 300));
 }
 
 void main() {

@@ -45,6 +45,23 @@ String formatCoinAmountGrouped(double amount) {
 String formatSignedCoinAmount(double amount) =>
     '${amount < 0 ? '−' : '+'}${formatCoinAmount(amount)}';
 
+/// An elapsed span, the way the lobby writes one: `43s`, `8m 43s`, `2h 07m`.
+///
+/// Shared with the presence label, the your-game strip and the puzzle hub's
+/// open seats, so a waiting column, a "seen N ago" and a table's ⏳ cannot
+/// round the same duration three different ways.
+String fmtWait(int s) {
+  if (s < 60) {
+    return '${s}s';
+  }
+
+  if (s < 3600) {
+    return '${s ~/ 60}m ${(s % 60).toString().padLeft(2, '0')}s';
+  }
+
+  return '${s ~/ 3600}h ${((s % 3600) ~/ 60).toString().padLeft(2, '0')}m';
+}
+
 String formatDurationInHhMm(Duration value) {
   final hh = (value.inHours).toString().padLeft(2, '0');
   final mm = (value.inMinutes % 60).toString().padLeft(2, '0');

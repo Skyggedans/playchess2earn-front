@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
@@ -12,22 +13,6 @@ Color _waitColor(int s) => s >= 1800
     : s >= 300
     ? Palette.yellow
     : Palette.green;
-
-/// An elapsed span, the way the lobby writes one: `43s`, `8m 43s`, `2h 07m`.
-///
-/// Shared with the presence label and the your-game strip, so a waiting column
-/// and a "seen N ago" cannot round the same duration two different ways.
-String fmtWait(int s) {
-  if (s < 60) {
-    return '${s}s';
-  }
-
-  if (s < 3600) {
-    return '${s ~/ 60}m ${(s % 60).toString().padLeft(2, '0')}s';
-  }
-
-  return '${s ~/ 3600}h ${((s % 3600) ~/ 60).toString().padLeft(2, '0')}m';
-}
 
 /// Whether the creator is at the board, and if not, how long ago they were.
 ///

@@ -160,6 +160,27 @@ Future<GoRouter> _pumpRouted(
   return router;
 }
 
+/// Pumps the hub with a provider that counts how often it was asked.
+Future<void> _pumpCounting(WidgetTester tester, List<int> fetches) =>
+    pumpAtWidth(
+      tester,
+      1400,
+      const PuzzlesPage(),
+      height: 2400,
+      settle: const Duration(milliseconds: 200),
+      scope: (shell) => ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          puzzleHubProvider.overrideWith((ref) async {
+            fetches.add(fetches.length);
+
+            return _hub();
+          }),
+        ],
+        child: shell,
+      ),
+    );
+
 double? _headlineSize(WidgetTester tester) =>
     tester.widget<Text>(find.textContaining('Solve sharp')).style?.fontSize;
 
@@ -406,6 +427,29 @@ void main() {
 
     expect(router.routerDelegate.currentConfiguration.uri.path, '/fair-play');
     expect(find.text('fair-play'), findsOneWidget);
+  });
+
+  testWidgets('the hub asks the server again every thirty seconds', (
+    tester,
+  ) async {
+    // The live rail is a picture of the queue. Without this a table that
+    // filled would keep ticking its ⏳ on the hub until the player left.
+    final fetches = <int>[];
+
+    await _pumpCounting(tester, fetches);
+
+    expect(fetches, hasLength(1));
+
+    await tester.pump(const Duration(seconds: 29));
+
+    expect(fetches, hasLength(1));
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+
+    expect(fetches, hasLength(2));
+    // And the refresh does not blank the page while it is in flight.
+    expect(find.textContaining('Solve sharp'), findsOneWidget);
   });
 
   testWidgets('a session left mid-way gets a strip at the top of the hub', (

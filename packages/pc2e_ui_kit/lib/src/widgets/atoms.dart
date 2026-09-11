@@ -156,6 +156,51 @@ class BlueButton extends StatelessWidget {
   }
 }
 
+/// A gradient action the caller colours entirely.
+///
+/// For the buttons whose fill grades a value rather than naming a role — the
+/// puzzle hub's Join, green for a small stake and pink-violet for a large one.
+/// The kit knows no palette, so the run and the ink on it are parameters; the
+/// text is the compact 13/800 of [BlueButton], and there is no shadow, because
+/// a row of these is a rail, not a hero. [minHeight] is the design's floor for
+/// a tap target that a one-line label would otherwise fall short of.
+class GradientButton extends StatelessWidget {
+  const GradientButton({
+    super.key,
+    required this._onPressed,
+    required this._child,
+    required this._gradient,
+    required this._foreground,
+    this._minHeight,
+    this._isExpanded = false,
+  });
+
+  final VoidCallback? _onPressed;
+  final Widget _child;
+  final LinearGradient _gradient;
+  final Color _foreground;
+  final double? _minHeight;
+  final bool _isExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    return _PressableButton(
+      onPressed: _onPressed,
+      expand: _isExpanded,
+      minHeight: _minHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(gradient: _gradient, borderRadius: _brMd),
+      textStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w800,
+        color: _foreground,
+      ),
+      iconColor: _foreground,
+      child: _child,
+    );
+  }
+}
+
 class _PressableButton extends StatefulWidget {
   const _PressableButton({
     required this._onPressed,
@@ -164,6 +209,7 @@ class _PressableButton extends StatefulWidget {
     required this._padding,
     required this._textStyle,
     required this._iconColor,
+    this._minHeight,
     this._expand = false,
   });
 
@@ -173,6 +219,10 @@ class _PressableButton extends StatefulWidget {
   final EdgeInsets _padding;
   final TextStyle _textStyle;
   final Color _iconColor;
+
+  /// A floor on the painted box. When set, the label is centred inside it and
+  /// the box still hugs the label's width unless [_expand] says otherwise.
+  final double? _minHeight;
   final bool _expand;
 
   @override
@@ -185,6 +235,16 @@ class _PressableButtonState extends State<_PressableButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget._onPressed != null;
+    final minHeight = widget._minHeight;
+
+    final label = DefaultTextStyle.merge(
+      style: widget._textStyle,
+      textAlign: TextAlign.center,
+      child: IconTheme.merge(
+        data: IconThemeData(color: widget._iconColor, size: 16),
+        child: widget._child,
+      ),
+    );
 
     final content = AnimatedScale(
       scale: _down ? .99 : 1,
@@ -192,14 +252,13 @@ class _PressableButtonState extends State<_PressableButton> {
       child: Container(
         padding: widget._padding,
         decoration: widget._decoration,
-        child: DefaultTextStyle.merge(
-          style: widget._textStyle,
-          textAlign: TextAlign.center,
-          child: IconTheme.merge(
-            data: IconThemeData(color: widget._iconColor, size: 16),
-            child: widget._child,
-          ),
-        ),
+        constraints: minHeight == null
+            ? null
+            : BoxConstraints(minHeight: minHeight),
+        // A bare Align would take every pixel of width it is offered; the
+        // width factor keeps a non-expanding button as wide as its label
+        // while the floor still centres that label vertically.
+        child: minHeight == null ? label : Align(widthFactor: 1, child: label),
       ),
     );
 

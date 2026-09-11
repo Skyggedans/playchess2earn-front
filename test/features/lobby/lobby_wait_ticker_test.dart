@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
-import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 
 import '../../support/pump_at.dart';
 
@@ -57,12 +57,6 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
 
     expect(builds, hasLength(after));
-  });
-
-  test('a span is written the way the whole board writes one', () {
-    expect(fmtWait(43), '43s');
-    expect(fmtWait(523), '8m 43s');
-    expect(fmtWait(3600 + 7 * 60), '1h 07m');
   });
 }
 

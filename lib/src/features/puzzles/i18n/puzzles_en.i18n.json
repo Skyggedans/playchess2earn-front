@@ -170,6 +170,8 @@
     "title": "Live now",
     "subtitle": "{count} open seats",
     "join": "Join",
+    "rated": "rated",
+    "stake": "stake",
     "seats": "{taken}/{seats} seated"
   },
   "warmUp": {

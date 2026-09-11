@@ -7,6 +7,13 @@ import 'package:flutter/widgets.dart';
 /// (green / red) that genuinely can't be expressed as yellow or blue. Both the
 /// main [ThemeData] and the home screens build on these tokens, so there is no
 /// separate palette to keep in sync.
+///
+/// The one admitted exception is the **join / bet** pair: a cool green and a
+/// pink-to-violet that grade a stake's size on a live seat (design `hub.css`
+/// `.lc-join.tier-*`, `tokens.css` `--bet-1/--bet-2`). They are not status
+/// colours — nothing is right or wrong about a bigger stake — and the brand
+/// gold is already the middle rung of that ladder, so the two ends need hues of
+/// their own.
 abstract final class Palette {
   // ---- yellow (primary) + shades ----
   static const yellow = Color(0xFFE3B172);
@@ -49,6 +56,17 @@ abstract final class Palette {
   /// only borrow one of those and say something untrue. A dimmed green reads as
   /// present-but-quiet, which is exactly what it is.
   static const idle = Color(0xFF8A8F6A);
+
+  // ---- join / bet pair (the live-seat stake tiers) ----
+  //
+  // `joinGreen` is deliberately not [green]: the status green says "online" or
+  // "won", and a low-stake Join is neither. [onJoinGreen] is the ink the design
+  // sets on it (`#06250f`), dark enough to read on the light end of the run.
+  static const joinGreen = Color(0xFF46D07A);
+  static const joinGreenDeep = Color(0xFF2FA971);
+  static const onJoinGreen = Color(0xFF06250F);
+  static const bet1 = Color(0xFFF0407F);
+  static const bet2 = Color(0xFF8B3BD6);
 
   // ---- podium metals (1st / 2nd / 3rd) ----
   //
@@ -128,6 +146,22 @@ const LinearGradient secondaryGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
   colors: [Palette.blueBright, Palette.blueDeep],
+);
+
+/// The low-stake Join (design `.lc-join.tier-low`, 135°): a stake a newcomer
+/// can afford reads as the calm end of the ladder.
+const LinearGradient joinGreenGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Palette.joinGreen, Palette.joinGreenDeep],
+);
+
+/// The bet pill's pink-to-violet run (`--bet-1` → `--bet-2`, 135°): the high
+/// end of the stake ladder, and the only place these two hues appear.
+const LinearGradient betGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Palette.bet1, Palette.bet2],
 );
 
 const List<BoxShadow> surfaceShadow = [
