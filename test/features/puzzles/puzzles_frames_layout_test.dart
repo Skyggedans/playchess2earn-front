@@ -31,7 +31,7 @@ PuzzleModeInfo _mode(PuzzleMode key) => PuzzleModeInfo(
   isAvailable: true,
 );
 
-const _hub = PuzzleHub(
+final _hub = PuzzleHub(
   rating: 1486,
   dayStreak: 12,
   earned7d: 184,
@@ -65,12 +65,17 @@ const _hub = PuzzleHub(
   // assertion that it comes last would pass without ever seeing it.
   openSeats: [
     PuzzleOpenSeat(
-      mode: PuzzleMode.duel,
+      tableId: 'tbl-1',
+      mode: .duel,
       stake: 5,
       pot: 10,
       seats: 2,
       seatsTaken: 1,
-      openTables: 3,
+      openedAt: DateTime(2026, 8, 1, 10),
+      player: const PuzzleOpenSeatPlayer(
+        nickname: 'lazymeercat616',
+        rating: 1512,
+      ),
     ),
   ],
 );

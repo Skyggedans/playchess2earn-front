@@ -19,7 +19,11 @@ import '../support/pump_at.dart';
 ///
 /// The view is set to the full frame height rather than scrolled — the page is
 /// a scroll view, and a shorter viewport would photograph the top of it.
-const _hub = PuzzleHub(
+/// The server clock the fixture is frozen at; the open seats' waits are
+/// measured from it, so the picture never depends on the wall clock.
+final _serverNow = DateTime(2026, 9, 11, 12);
+
+final _hub = PuzzleHub(
   rating: 1486,
   dayStreak: 12,
   earned7d: 184,
@@ -93,30 +97,37 @@ const _hub = PuzzleHub(
       earned: 642,
     ),
   ),
+  serverNow: _serverNow,
+  // Only matched modes queue — a solo RUSH never has a seat to offer. Both
+  // tables opened 45.5 s ago so a wait rendered off the server clock reads
+  // "45s" whichever half-second the frame lands on.
   openSeats: [
     PuzzleOpenSeat(
-      mode: PuzzleMode.duel,
+      tableId: 'tbl-1',
+      mode: .duel,
       stake: 5,
       pot: 10,
       seats: 2,
       seatsTaken: 1,
-      openTables: 3,
+      openedAt: _serverNow.subtract(const Duration(milliseconds: 45500)),
+      player: const PuzzleOpenSeatPlayer(
+        nickname: 'lazymeercat616',
+        title: 'IM',
+        rating: 1512,
+      ),
     ),
     PuzzleOpenSeat(
-      mode: PuzzleMode.race,
+      tableId: 'tbl-2',
+      mode: .race,
       stake: 10,
       pot: 40,
-      seats: 8,
-      seatsTaken: 5,
-      openTables: 1,
-    ),
-    PuzzleOpenSeat(
-      mode: PuzzleMode.rush,
-      stake: 20,
-      pot: 20,
-      seats: 1,
-      seatsTaken: 0,
-      openTables: 4,
+      seats: 6,
+      seatsTaken: 3,
+      openedAt: _serverNow.subtract(const Duration(milliseconds: 45500)),
+      player: const PuzzleOpenSeatPlayer(
+        nickname: 'angryswan732',
+        rating: 1440,
+      ),
     ),
   ],
 );

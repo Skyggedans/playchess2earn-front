@@ -134,6 +134,83 @@ void main() {
     expect(puzzleSessionModelToEntity(model).remaining, Duration.zero);
   });
 
+  test('an open seat carries the table, its opener and when it opened', () {
+    // The B3 contract: one card per table, with the player waiting at it and
+    // an epoch stamp the ⏳ wait is measured from. `openTables` is a key kept
+    // on the wire one release for older bundles; this one must not trip on it.
+    final model = PuzzleHubModel.fromJson(
+      _hubJson(
+        serverNow: 1735689645500,
+        openSeats: const [
+          {
+            'tableId': 'tbl-7',
+            'mode': 'DUEL',
+            'stake': 5.0,
+            'pot': 10.0,
+            'seats': 2,
+            'seatsTaken': 1,
+            'openedAt': 1735689600000,
+            'player': {
+              'nickname': 'lazymeercat616',
+              'avatarUrl': 'https://cdn.example/a.png',
+              'title': 'IM',
+              'rating': 1512,
+            },
+            'openTables': 3,
+          },
+        ],
+      ),
+    );
+
+    final hub = puzzleHubModelToEntity(model);
+    final seat = hub.openSeats.single;
+
+    expect(seat.tableId, 'tbl-7');
+    expect(seat.mode, PuzzleMode.duel);
+    expect(seat.seatsTaken, 1);
+    expect(seat.openedAt, DateTime.fromMillisecondsSinceEpoch(1735689600000));
+    expect(seat.player.nickname, 'lazymeercat616');
+    expect(seat.player.avatarUrl, 'https://cdn.example/a.png');
+    expect(seat.player.title, 'IM');
+    expect(seat.player.rating, 1512);
+    expect(hub.serverNow, DateTime.fromMillisecondsSinceEpoch(1735689645500));
+  });
+
+  test('a seat whose player has no title or avatar still decodes', () {
+    final model = PuzzleHubModel.fromJson(
+      _hubJson(
+        serverNow: 1735689645500,
+        openSeats: const [
+          {
+            'tableId': 'tbl-8',
+            'mode': 'RACE',
+            'stake': 10.0,
+            'pot': 30.0,
+            'seats': 6,
+            'seatsTaken': 3,
+            'openedAt': 1735689600000,
+            'player': {'nickname': 'angryswan732', 'rating': 1440},
+          },
+        ],
+      ),
+    );
+
+    final player = puzzleHubModelToEntity(model).openSeats.single.player;
+
+    expect(player.title, isNull);
+    expect(player.avatarUrl, isNull);
+    expect(player.rating, 1440);
+  });
+
+  test('a hub from a server that predates serverNow has no clock', () {
+    // Older backends send neither `serverNow` nor per-table seats; the hub
+    // must still open, with nothing to measure a wait against.
+    final hub = puzzleHubModelToEntity(PuzzleHubModel.fromJson(_hubJson()));
+
+    expect(hub.serverNow, isNull);
+    expect(hub.openSeats, isEmpty);
+  });
+
   test('a move result renames the wire booleans to read as verdicts', () {
     final model = PuzzleMoveResultModel.fromJson(const {
       'correct': true,
@@ -163,3 +240,27 @@ void main() {
     expect(puzzleSignedAmount(9), '+9');
   });
 }
+
+/// The smallest `GET /puzzles/hub` body that decodes, with the parts under
+/// test swapped in.
+Map<String, dynamic> _hubJson({
+  int? serverNow,
+  List<Map<String, dynamic>>? openSeats,
+}) => {
+  'rating': 1486,
+  'dayStreak': 12,
+  'earned7d': 184.0,
+  'isFreeAvailable': true,
+  'modes': <Map<String, dynamic>>[],
+  'stats': {
+    'rating': 1486,
+    'solved': 4127,
+    'winRatePercent': 63,
+    'dayStreak': 12,
+    'bestStreak': 31,
+    'netEarned': 642.0,
+  },
+  'leaderboard': {'top': <Map<String, dynamic>>[]},
+  'serverNow': ?serverNow,
+  'openSeats': ?openSeats,
+};

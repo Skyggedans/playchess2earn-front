@@ -19,7 +19,10 @@ import 'puzzles_mapper.auto_mappr.dart';
       Field('startsAt', custom: PuzzlesMapper.startsAt),
     ],
   ),
-  MapType<PuzzleOpenSeatModel, PuzzleOpenSeat>(),
+  MapType<PuzzleOpenSeatPlayerModel, PuzzleOpenSeatPlayer>(),
+  MapType<PuzzleOpenSeatModel, PuzzleOpenSeat>(
+    fields: [Field('openedAt', custom: PuzzlesMapper.openedAt)],
+  ),
   MapType<PuzzleDemoModel, PuzzleDemo>(),
   MapType<PuzzleMoveResultModel, PuzzleMoveResult>(
     fields: [
@@ -31,7 +34,9 @@ import 'puzzles_mapper.auto_mappr.dart';
   MapType<PuzzleStatsModel, PuzzleStats>(),
   MapType<PuzzleLeaderboardRowModel, PuzzleLeaderboardRow>(),
   MapType<PuzzleLeaderboardModel, PuzzleLeaderboard>(),
-  MapType<PuzzleHubModel, PuzzleHub>(),
+  MapType<PuzzleHubModel, PuzzleHub>(
+    fields: [Field('serverNow', custom: PuzzlesMapper.hubServerNow)],
+  ),
 ], converters: _puzzleConverters)
 class PuzzlesMapper extends $PuzzlesMapper {
   static DateTime servedAt(PuzzleServeModel model) =>
@@ -50,6 +55,12 @@ class PuzzlesMapper extends $PuzzlesMapper {
         ? null
         : DateTime.fromMillisecondsSinceEpoch(deadline);
   }
+
+  static DateTime openedAt(PuzzleOpenSeatModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.openedAt);
+
+  static DateTime? hubServerNow(PuzzleHubModel model) =>
+      _millis(model.serverNow);
 
   static DateTime? _millis(int? value) =>
       value == null ? null : DateTime.fromMillisecondsSinceEpoch(value);

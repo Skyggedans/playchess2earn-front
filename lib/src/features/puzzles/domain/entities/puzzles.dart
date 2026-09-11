@@ -239,16 +239,36 @@ abstract class PuzzleDemo with _$PuzzleDemo {
   }) = _PuzzleDemo;
 }
 
-/// One open table in the live-now strip.
+/// The player waiting at an open table.
+///
+/// [title] is the verified one only: [rating] is the puzzle rating, and a
+/// chess-rating tier shown beside it would lie.
+@Freezed(fromJson: false, toJson: false)
+abstract class PuzzleOpenSeatPlayer with _$PuzzleOpenSeatPlayer {
+  const factory PuzzleOpenSeatPlayer({
+    required String nickname,
+    required int rating,
+    String? avatarUrl,
+    String? title,
+  }) = _PuzzleOpenSeatPlayer;
+}
+
+/// One open table in the live-now strip — a real table with a real player
+/// waiting at it, not a mode×stake bucket.
 @Freezed(fromJson: false, toJson: false)
 abstract class PuzzleOpenSeat with _$PuzzleOpenSeat {
   const factory PuzzleOpenSeat({
+    required String tableId,
     required PuzzleMode mode,
     required double stake,
     required double pot,
     required int seats,
     required int seatsTaken,
-    required int openTables,
+
+    /// When the table opened. How long it has waited is [PuzzleHub.serverNow]
+    /// minus this, never the device clock minus this.
+    required DateTime openedAt,
+    required PuzzleOpenSeatPlayer player,
   }) = _PuzzleOpenSeat;
 }
 
@@ -264,6 +284,10 @@ abstract class PuzzleHub with _$PuzzleHub {
     required PuzzleStats stats,
     required PuzzleLeaderboard leaderboard,
     @Default([]) List<PuzzleOpenSeat> openSeats,
+
+    /// The server's clock when the hub was assembled — what an open seat's
+    /// wait is measured against. Null from a backend that predates it.
+    DateTime? serverNow,
     String? resumableSessionId,
   }) = _PuzzleHub;
 }

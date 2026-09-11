@@ -253,17 +253,43 @@ abstract class PuzzleDemoModel with _$PuzzleDemoModel {
       _$PuzzleDemoModelFromJson(json);
 }
 
+/// The player waiting at an open table.
+///
+/// [title] is the verified one only, as the tournaments board shows it: the
+/// number beside it is the puzzle rating, and a chess-rating tier next to it
+/// would lie.
+@Freezed(copyWith: false, equal: false)
+abstract class PuzzleOpenSeatPlayerModel with _$PuzzleOpenSeatPlayerModel {
+  const factory PuzzleOpenSeatPlayerModel({
+    required String nickname,
+    required int rating,
+    String? avatarUrl,
+    String? title,
+  }) = _PuzzleOpenSeatPlayerModel;
+
+  factory PuzzleOpenSeatPlayerModel.fromJson(Map<String, dynamic> json) =>
+      _$PuzzleOpenSeatPlayerModelFromJson(json);
+}
+
 /// One open table in the live-now strip.
+///
+/// The server still sends an `openTables` count for one release; this build
+/// has no use for it and lets the decoder drop it.
 @Freezed(copyWith: false, equal: false)
 abstract class PuzzleOpenSeatModel with _$PuzzleOpenSeatModel {
   const factory PuzzleOpenSeatModel({
+    required String tableId,
     @JsonKey(unknownEnumValue: PuzzleModelMode.UNKNOWN)
     required PuzzleModelMode mode,
     required double stake,
     required double pot,
     required int seats,
     required int seatsTaken,
-    required int openTables,
+
+    /// Epoch ms the table opened; the wait is measured against
+    /// [PuzzleHubModel.serverNow], never the device clock.
+    required int openedAt,
+    required PuzzleOpenSeatPlayerModel player,
   }) = _PuzzleOpenSeatModel;
 
   factory PuzzleOpenSeatModel.fromJson(Map<String, dynamic> json) =>
@@ -318,6 +344,10 @@ abstract class PuzzleHubModel with _$PuzzleHubModel {
     required PuzzleStatsModel stats,
     required PuzzleLeaderboardModel leaderboard,
     @Default([]) List<PuzzleOpenSeatModel> openSeats,
+
+    /// Epoch ms the hub was assembled. Absent from a backend that predates
+    /// per-table seats, so it stays optional one release.
+    int? serverNow,
     String? resumableSessionId,
   }) = _PuzzleHubModel;
 

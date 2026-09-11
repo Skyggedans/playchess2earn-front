@@ -28,7 +28,6 @@ class LiveSeatsBlock extends StatelessWidget {
     if (_seats.isEmpty) return const SizedBox.shrink();
 
     final t = context.t.puzzles.live;
-    final open = _seats.fold(0, (sum, seat) => sum + seat.openTables);
 
     return SurfaceCard(
       padding: HubFrame.panelPadding(context),
@@ -36,9 +35,10 @@ class LiveSeatsBlock extends StatelessWidget {
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
+          // Every card is one table, so the count is the cards themselves.
           PanelHead(
             title: t.title,
-            subtitle: t.subtitle(count: open),
+            subtitle: t.subtitle(count: _seats.length),
           ),
           const SizedBox(height: 14),
           // `.live-row` is a scroller, not a wrap: the seats are a rail you
@@ -51,7 +51,7 @@ class LiveSeatsBlock extends StatelessWidget {
                 for (final seat in _seats) ...[
                   if (seat != _seats.first) const SizedBox(width: 12),
                   _SeatCard(
-                    key: ValueKey('${seat.mode}-${seat.stake}'),
+                    key: ValueKey(seat.tableId),
                     seat: seat,
                     onJoin: () => _onJoin(seat),
                   ),

@@ -164,14 +164,16 @@ void main() {
     await _pump(
       tester,
       LiveSeatsBlock(
-        seats: const [
+        seats: [
           PuzzleOpenSeat(
-            mode: PuzzleMode.duel,
+            tableId: 'tbl-1',
+            mode: .duel,
             stake: 10,
             pot: 20,
             seats: 2,
             seatsTaken: 1,
-            openTables: 2,
+            openedAt: DateTime(2026, 8, 1, 10),
+            player: const PuzzleOpenSeatPlayer(nickname: 'rival', rating: 1500),
           ),
         ],
         onJoin: (_) {},
