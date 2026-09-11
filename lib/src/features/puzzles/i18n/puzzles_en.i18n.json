@@ -20,6 +20,10 @@
     "taken": "Solved today — come back tomorrow",
     "playAnyway": "Solve another"
   },
+  "resume": {
+    "title": "A staked session is waiting for you",
+    "body": "You left a session mid-way. Your stake stays in escrow until it settles \u2014 pick it up where it was."
+  },
   "fairPlay": {
     "title": "Fair-play protected.",
     "body": "Every move is checked on our servers, and the solution never reaches your browser. Device and timing checks run on every staked session.",

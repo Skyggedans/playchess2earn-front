@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -33,7 +34,9 @@ PuzzleHub _hub({
   bool isPaidEnabled = false,
   bool isFreeAvailable = true,
   bool isDuelPopular = false,
+  String? resumableSessionId,
 }) => PuzzleHub(
+  resumableSessionId: resumableSessionId,
   rating: 1486,
   dayStreak: 12,
   earned7d: 184,
@@ -403,6 +406,80 @@ void main() {
 
     expect(router.routerDelegate.currentConfiguration.uri.path, '/fair-play');
     expect(find.text('fair-play'), findsOneWidget);
+  });
+
+  testWidgets('a session left mid-way gets a strip at the top of the hub', (
+    tester,
+  ) async {
+    // The server has said which session is still ours. Without this the only
+    // way back was the address bar, and every other Play on the hub answered
+    // 409 while the guard still held the old table.
+    await _pump(tester, _hub(resumableSessionId: 'abc'));
+
+    final strip = find.byType(PuzzleResumeStrip);
+
+    expect(strip, findsOneWidget);
+    expect(find.text('A staked session is waiting for you'), findsOneWidget);
+    expect(find.text('Resume session'), findsOneWidget);
+
+    // First thing on the page: above the hero, not tucked under the arenas.
+    expect(
+      tester.getBottomLeft(strip).dy,
+      lessThanOrEqualTo(
+        tester.getTopLeft(find.textContaining('Solve sharp')).dy,
+      ),
+    );
+  });
+
+  testWidgets('no session to pick up, no strip', (tester) async {
+    await _pump(tester, _hub());
+
+    expect(find.byType(PuzzleResumeStrip), findsNothing);
+    expect(find.text('Resume session'), findsNothing);
+  });
+
+  testWidgets('the strip’s button opens that session', (tester) async {
+    final router = await _pumpRouted(tester, _hub(resumableSessionId: 'abc'));
+
+    await tester.tap(find.text('Resume session'));
+    await tester.pumpAndSettle();
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/puzzles/abc');
+    expect(find.text('session-abc'), findsOneWidget);
+  });
+
+  testWidgets('on a phone the strip stacks its button under the copy', (
+    tester,
+  ) async {
+    // A 390 frame cannot hold two lines of copy and a button side by side; the
+    // button takes a full row beneath, the way the free card's does.
+    await _pump(tester, _hub(resumableSessionId: 'abc'), width: 390);
+
+    final title = find.text('A staked session is waiting for you');
+    final button = find.text('Resume session');
+
+    expect(
+      tester.getTopLeft(button).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(title).dy),
+    );
+  });
+
+  testWidgets('on a desktop the strip keeps its button on the copy’s line', (
+    tester,
+  ) async {
+    await _pump(tester, _hub(resumableSessionId: 'abc'), width: 1440);
+
+    final title = find.text('A staked session is waiting for you');
+    final button = find.text('Resume session');
+
+    expect(
+      tester.getCenter(button).dx,
+      greaterThan(tester.getCenter(title).dx),
+    );
+    expect(
+      tester.getTopLeft(button).dy,
+      lessThan(tester.getBottomLeft(title).dy),
+    );
   });
 
   testWidgets('on a desktop the link shares the banner’s one line', (

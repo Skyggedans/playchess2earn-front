@@ -124,9 +124,17 @@ class _HubBody extends StatelessWidget {
       ),
     );
 
+    final resumableSessionId = hub.resumableSessionId;
+
     return Column(
       crossAxisAlignment: .stretch,
       children: [
+        // Money already down comes before anything the page might sell: a
+        // session left mid-way is the first thing on the hub, above the hero.
+        if (resumableSessionId != null) ...[
+          PuzzleResumeStrip(sessionId: resumableSessionId),
+          SizedBox(height: isPhone ? 18 : 22),
+        ],
         masthead,
         SizedBox(height: isPhone ? 28 : 36),
         // `space-between` in the mockup, which on a phone is a promise the
