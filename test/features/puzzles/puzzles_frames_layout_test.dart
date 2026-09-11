@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_head.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
 
 import '../../support/pump_at.dart';
@@ -90,7 +92,11 @@ PuzzleHub _hubWithModes() => _hub.copyWith(
   ],
 );
 
-Future<void> _pumpFrame(WidgetTester tester, double width) => pumpAtWidth(
+Future<void> _pumpFrame(
+  WidgetTester tester,
+  double width, {
+  PuzzleHub? hub,
+}) => pumpAtWidth(
   tester,
   width,
   const PuzzlesPage(),
@@ -104,7 +110,9 @@ Future<void> _pumpFrame(WidgetTester tester, double width) => pumpAtWidth(
   scope: (shell) => ProviderScope(
     // Riverpod 3 retries a failed provider, which would hang pumpAndSettle.
     retry: (_, _) => null,
-    overrides: [puzzleHubProvider.overrideWith((ref) async => _hubWithModes())],
+    overrides: [
+      puzzleHubProvider.overrideWith((ref) async => hub ?? _hubWithModes()),
+    ],
     child: shell,
   ),
 );
@@ -156,6 +164,23 @@ EdgeInsets _boxInset(WidgetTester tester, Finder block) => tester
     )
     .padding!
     .resolve(.ltr);
+
+/// The y of a text's alphabetic baseline on the screen.
+double _baselineOf(WidgetTester tester, Finder finder) {
+  final box = tester.renderObject<RenderBox>(finder);
+
+  // Dry, because the wet one may only be asked during the parent's layout.
+  return tester.getTopLeft(finder).dy +
+      box.getDryBaseline(box.constraints, .alphabetic)!;
+}
+
+/// The coin glyph's height — its `size`; the width carries the SVG's aspect.
+double _coinSizeIn(WidgetTester tester, Finder block) => tester
+    .getSize(find.descendant(of: block, matching: find.byType(Coin)).first)
+    .height;
+
+double _ledeSize(WidgetTester tester, String text) =>
+    tester.widget<Text>(find.text(text)).style!.fontSize!;
 
 void main() {
   group('desktop 1440', () {
@@ -259,6 +284,67 @@ void main() {
         greaterThan(tester.getTopLeft(find.byType(MyPuzzleStatsBlock)).dy),
       );
     });
+
+    testWidgets('the ledes are body-size, the coins the mockup\'s, and the '
+        'panel head owns its 16', (tester) async {
+      await _pumpFrame(tester, 1440);
+
+      // `.muted` inherits the body's 16 (hub.jsx:73,86); the hero's Money is
+      // 16 and Net earned's is 20 (hub.jsx:55,91); `.panel-head` keeps 16
+      // beneath it (hub.css:48).
+      expect(_ledeSize(tester, '4 ways to earn'), 16);
+      expect(_ledeSize(tester, 'all time'), 16);
+      expect(_coinSizeIn(tester, find.byType(PuzzleHeroBlock)), 16);
+      expect(_coinSizeIn(tester, find.byType(MyPuzzleStatsBlock)), 20);
+      expect(
+        tester
+            .widget<Padding>(
+              find
+                  .descendant(
+                    of: find.byType(PanelHead).first,
+                    matching: find.byType(Padding),
+                  )
+                  .first,
+            )
+            .padding
+            .resolve(.ltr)
+            .bottom,
+        16,
+      );
+    });
+
+    testWidgets('a title and its lede share a baseline, as the mockup aligns '
+        'them', (tester) async {
+      // `.section-head` and `.panel-head` are `align-items: baseline`; with a
+      // 16px lede against a 26px title, bottom-aligning them drops the lede
+      // four pixels below the title's baseline.
+      await _pumpFrame(tester, 1440);
+
+      expect(
+        _baselineOf(tester, find.text('4 ways to earn')),
+        closeTo(_baselineOf(tester, find.text('Choose your arena')), .5),
+      );
+      expect(
+        _baselineOf(tester, find.text('all time')),
+        closeTo(_baselineOf(tester, find.text('Your puzzle stats')), .5),
+      );
+    });
+
+    testWidgets('a resume strip gives way to the hero\'s own margin, not to '
+        'both', (tester) async {
+      // Two adjacent margins collapse in the mockup's box model; stacking the
+      // strip's gap on the hero's 24 gave 46, wider than anything on the hub.
+      await _pumpFrame(
+        tester,
+        1440,
+        hub: _hubWithModes().copyWith(resumableSessionId: 'abc'),
+      );
+
+      final strip = tester.getRect(find.byType(PuzzleResumeStrip));
+      final hero = tester.getRect(find.byType(PuzzleHeroBlock));
+
+      expect(hero.top - strip.bottom, 24);
+    });
   });
 
   group('mobile 390', () {
@@ -361,6 +447,21 @@ void main() {
         tester.getTopLeft(find.byType(LiveSeatsBlock)).dy,
         greaterThan(tester.getTopLeft(find.byType(TopEarnersBlock)).dy),
       );
+    });
+
+    testWidgets('on the phone the strip and the hero are 18 apart', (
+      tester,
+    ) async {
+      await _pumpFrame(
+        tester,
+        390,
+        hub: _hubWithModes().copyWith(resumableSessionId: 'abc'),
+      );
+
+      final strip = tester.getRect(find.byType(PuzzleResumeStrip));
+      final hero = tester.getRect(find.byType(PuzzleHeroBlock));
+
+      expect(hero.top - strip.bottom, 18);
     });
   });
 }

@@ -23,8 +23,11 @@ class PanelHead extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
+      // `align-items: baseline`: a 16px lede bottom-aligned against a 19px
+      // title sits under its baseline, not on it.
       child: Row(
-        crossAxisAlignment: .end,
+        crossAxisAlignment: .baseline,
+        textBaseline: .alphabetic,
         children: [
           Expanded(
             child: Text(

@@ -148,24 +148,27 @@ class _HubBody extends StatelessWidget {
       children: [
         // Money already down comes before anything the page might sell: a
         // session left mid-way is the first thing on the hub, above the hero.
-        if (resumableSessionId != null) ...[
+        if (resumableSessionId != null)
           PuzzleResumeStrip(sessionId: resumableSessionId),
-          SizedBox(height: isPhone ? 18 : 22),
-        ],
         // `.puz-hero { margin: 24px 0 36px }` sits on top of `.app-wrap`'s
         // own inset, so the hero starts 52 below the nav, not 28. The margin
         // is the hero's, not the page's: the mockup has no resume strip, and
         // a strip is money already down, so it keeps the top of the page and
-        // the hero keeps its own room beneath it.
+        // the hero keeps its own room beneath it — its own and no more, the
+        // way two adjacent margins collapse into the larger in the mockup's
+        // box model rather than adding up to a gap wider than any on the hub.
         SizedBox(height: HubFrame.heroTopMargin(context)),
         masthead,
         SizedBox(height: isPhone ? 28 : 36),
         // `space-between` in the mockup, which on a phone is a promise the
         // strings have to keep. The lede takes what it needs and the title
         // takes the rest, so a longer translation truncates instead of
-        // running off the edge.
+        // running off the edge. `align-items: baseline`, too: a 16px lede
+        // bottom-aligned against a 26px title sits four pixels under its
+        // baseline.
         Row(
-          crossAxisAlignment: .end,
+          crossAxisAlignment: .baseline,
+          textBaseline: .alphabetic,
           children: [
             Expanded(
               child: Text(
