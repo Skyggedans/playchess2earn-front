@@ -421,7 +421,7 @@ void main() {
   ) async {
     await _pump(tester, _hub());
 
-    expect(find.text('4127'), findsOneWidget);
+    expect(find.text('4,127'), findsOneWidget);
     expect(find.text('63%'), findsOneWidget);
     expect(find.text('31'), findsOneWidget);
     expect(find.text('kingslayer_x'), findsOneWidget);
@@ -510,7 +510,7 @@ void main() {
     await _pump(tester, _hub(), width: 1440);
 
     final name = tester.getCenter(find.text('kingslayer_x'));
-    final solved = tester.getCenter(find.text('8421 solved'));
+    final solved = tester.getCenter(find.text('8,421 solved'));
 
     expect(solved.dy, moreOrLessEquals(name.dy, epsilon: 1));
     expect(solved.dx, greaterThan(name.dx));
@@ -525,7 +525,7 @@ void main() {
     await _pump(tester, _hub(), width: 390);
 
     final name = find.text('kingslayer_x');
-    final solved = find.text('8421 solved');
+    final solved = find.text('8,421 solved');
 
     expect(solved, findsOneWidget);
     expect(

@@ -240,6 +240,14 @@ void main() {
     expect(puzzleAmount(19.5), '19.50');
     expect(puzzleAmount(-10), '10');
   });
+
+  test('counts are grouped by thousands, like the mockup’s toLocaleString', () {
+    expect(puzzleCount(0), '0');
+    expect(puzzleCount(999), '999');
+    expect(puzzleCount(1000), '1,000');
+    expect(puzzleCount(4127), '4,127');
+    expect(puzzleCount(1234567), '1,234,567');
+  });
 }
 
 /// The smallest `GET /puzzles/hub` body that decodes, with the parts under

@@ -29,7 +29,9 @@ class PanelHead extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Text(_subtitle, style: AppText.caption),
+        // `.muted` with no size of its own: the lede inherits the body's
+        // 16, the same dim ink — a caption would read as a footnote.
+        Text(_subtitle, style: AppText.bodyDim.copyWith(fontSize: 16)),
       ],
     );
   }

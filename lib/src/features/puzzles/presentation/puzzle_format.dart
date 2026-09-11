@@ -18,6 +18,11 @@ String puzzleAmount(double value) {
   return [_group(parts.first), ...parts.skip(1)].join('.');
 }
 
+/// A count of puzzles for the hub — solved, all time or this week — grouped by
+/// thousands the way the mockup's `toLocaleString()` groups it, so `4,127`
+/// reads at a glance beside the money column that already does.
+String puzzleCount(int value) => _group('$value');
+
 String _group(String digits) {
   final buffer = StringBuffer();
 

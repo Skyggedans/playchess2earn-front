@@ -5,6 +5,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_head.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/signed_coin_amount.dart';
 
@@ -36,7 +37,7 @@ class MyPuzzleStatsBlock extends StatelessWidget {
             spacing: isPhone ? 10 : 12,
             runSpacing: isPhone ? 10 : 12,
             children: [
-              _StatTile(label: t.solved, value: '${_stats.solved}'),
+              _StatTile(label: t.solved, value: puzzleCount(_stats.solved)),
               _StatTile(
                 label: t.winRate,
                 value: '${_stats.winRatePercent}%',
@@ -95,7 +96,7 @@ class _MoneyStatTile extends StatelessWidget {
       label: label,
       value: SignedCoinAmount(
         amount: amount,
-        size: 18,
+        size: 20,
         color: accent,
         style: AppText.display.copyWith(fontSize: 26),
       ),

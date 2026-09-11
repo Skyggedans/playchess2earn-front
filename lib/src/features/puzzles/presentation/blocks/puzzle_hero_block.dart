@@ -99,7 +99,7 @@ class PuzzleHeroBlock extends StatelessWidget {
               label: t.earnedLabel,
               value: SignedCoinAmount(
                 amount: _earned7d,
-                size: 22,
+                size: 16,
                 color: Palette.green,
                 showPlus: true,
                 style: AppText.display.copyWith(fontSize: numberSize),

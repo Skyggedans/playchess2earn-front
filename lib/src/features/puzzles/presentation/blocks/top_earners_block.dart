@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_head.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/signed_coin_amount.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -57,7 +58,7 @@ class _EarnerRow extends StatelessWidget {
     final t = context.t.puzzles.leaderboard;
     final isPhone = HubFrame.isPhone(context);
     final solved = Text(
-      t.solved(count: row.solved),
+      t.solved(count: puzzleCount(row.solved)),
       style: AppText.caption.copyWith(fontSize: 12),
       maxLines: 1,
       overflow: .ellipsis,

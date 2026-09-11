@@ -170,7 +170,9 @@ class _HubBody extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Text(t.sectionLede, style: AppText.caption),
+            // `.muted` with no size of its own: the lede inherits the
+            // body's 16, the same dim ink — a caption would read as a footnote.
+            Text(t.sectionLede, style: AppText.bodyDim.copyWith(fontSize: 16)),
           ],
         ),
         const SizedBox(height: 14),
