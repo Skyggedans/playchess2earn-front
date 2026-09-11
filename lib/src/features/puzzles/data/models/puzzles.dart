@@ -73,6 +73,7 @@ abstract class PuzzleModeInfoModel with _$PuzzleModeInfoModel {
     required List<double> stakes,
     required int rakeBps,
     required bool available,
+    @JsonKey(name: 'popular') @Default(false) bool isPopular,
     int? durationSecs,
     int? targetSolves,
     int? multiplierBps,

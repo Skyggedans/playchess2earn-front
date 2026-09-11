@@ -54,6 +54,33 @@ void main() {
     expect(puzzleModesToEntities([model]).single.key, PuzzleMode.unknown);
   });
 
+  test('a mode the server has not flagged is not popular', () {
+    // The flag is newer than the DTO; a server that predates it sends no key,
+    // and the card must not light a badge on a field that was never there.
+    final model = PuzzleModeInfoModel.fromJson(const {
+      'key': 'DUEL',
+      'seats': 2,
+      'stakes': <double>[5, 10],
+      'rakeBps': 1000,
+      'available': true,
+    });
+
+    expect(puzzleModesToEntities([model]).single.isPopular, isFalse);
+  });
+
+  test('a mode the server flags popular carries the flag across', () {
+    final model = PuzzleModeInfoModel.fromJson(const {
+      'key': 'DUEL',
+      'seats': 2,
+      'stakes': <double>[5, 10],
+      'rakeBps': 1000,
+      'available': true,
+      'popular': true,
+    });
+
+    expect(puzzleModesToEntities([model]).single.isPopular, isTrue);
+  });
+
   test('a session maps its clock into absolute times', () {
     final model = PuzzleSessionModel.fromJson(const {
       'id': 'abc123',

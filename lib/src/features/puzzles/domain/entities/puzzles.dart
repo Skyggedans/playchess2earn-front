@@ -77,6 +77,7 @@ abstract class PuzzleModeInfo with _$PuzzleModeInfo {
     required List<double> stakes,
     required int rakeBps,
     required bool isAvailable,
+    @Default(false) bool isPopular,
     int? durationSecs,
     int? targetSolves,
     int? multiplierBps,

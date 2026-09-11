@@ -31,6 +31,7 @@ const _hub = PuzzleHub(
       stakes: [5, 10, 25, 50],
       rakeBps: 1000,
       isAvailable: true,
+      isPopular: true,
     ),
     PuzzleModeInfo(
       key: PuzzleMode.tournament,
@@ -52,6 +53,7 @@ const _hub = PuzzleHub(
       stakes: [5, 10, 25],
       rakeBps: 800,
       isAvailable: true,
+      isPopular: true,
     ),
   ],
   stats: PuzzleStats(

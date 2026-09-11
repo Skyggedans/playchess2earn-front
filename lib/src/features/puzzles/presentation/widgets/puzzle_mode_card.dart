@@ -25,6 +25,11 @@ class PuzzleModeCard extends StatelessWidget {
     final accent = _accent(_mode.key);
     final isEnabled = _mode.isAvailable;
 
+    // `.mode-card.hot` — the border warms towards the arena's own accent.
+    final borderColor = _mode.isPopular
+        ? Color.lerp(Palette.line, accent, .38)!
+        : Palette.line;
+
     final card = Opacity(
       opacity: isEnabled ? 1 : 0.55,
       child: Container(
@@ -36,7 +41,7 @@ class PuzzleModeCard extends StatelessWidget {
             colors: [Palette.navy2, Palette.navy1],
           ),
           borderRadius: AppRadii.brXl,
-          border: Border.all(color: Palette.line),
+          border: Border.all(color: borderColor),
         ),
         child: Column(
           crossAxisAlignment: .start,
@@ -44,13 +49,45 @@ class PuzzleModeCard extends StatelessWidget {
             Row(
               crossAxisAlignment: .start,
               children: [
-                GlyphBadge(
-                  icon: _icon(_mode.key),
-                  background: accent.withValues(alpha: .16),
-                  foreground: accent,
+                // `.mode-topL` — the glyph and the badge share one line, 9
+                // apart. The card has the mockup's room only at the mockup's
+                // scale; where a narrower window leaves none, the badge drops
+                // under the glyph rather than overflowing into the stakes.
+                Expanded(
+                  child: Wrap(
+                    spacing: 9,
+                    runSpacing: 6,
+                    crossAxisAlignment: .center,
+                    children: [
+                      GlyphBadge(
+                        icon: _icon(_mode.key),
+                        background: accent.withValues(alpha: .16),
+                        foreground: accent,
+                      ),
+                      if (_mode.isPopular)
+                        Pill(
+                          background: Palette.redFill16,
+                          foreground: Palette.red,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          child: Text(
+                            '🔥 ${t.popular.toUpperCase()}',
+                            softWrap: false,
+                            overflow: .clip,
+                            style: AppText.label.copyWith(
+                              fontSize: 10.5,
+                              letterSpacing: .5,
+                              color: Palette.red,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-                const Spacer(),
-                if (_mode.stakes.isNotEmpty)
+                if (_mode.stakes.isNotEmpty) ...[
+                  const SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: .end,
                     mainAxisSize: .min,
@@ -76,6 +113,7 @@ class PuzzleModeCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                ],
               ],
             ),
             const SizedBox(height: 12),

@@ -13,6 +13,7 @@ import '../../support/pump_at.dart';
 PuzzleModeInfo _mode(
   PuzzleMode key, {
   required bool isAvailable,
+  bool isPopular = false,
   List<double> stakes = const [5, 10, 25],
 }) => PuzzleModeInfo(
   key: key,
@@ -20,59 +21,63 @@ PuzzleModeInfo _mode(
   stakes: key == PuzzleMode.free ? const [] : stakes,
   rakeBps: 800,
   isAvailable: isAvailable,
+  isPopular: isPopular,
 );
 
-PuzzleHub _hub({bool isPaidEnabled = false, bool isFreeAvailable = true}) =>
-    PuzzleHub(
-      rating: 1486,
-      dayStreak: 12,
-      earned7d: 184,
-      isFreeAvailable: isFreeAvailable,
-      modes: [
-        _mode(PuzzleMode.free, isAvailable: true),
-        _mode(PuzzleMode.rush, isAvailable: isPaidEnabled),
-        _mode(PuzzleMode.duel, isAvailable: isPaidEnabled),
-        _mode(PuzzleMode.race, isAvailable: isPaidEnabled),
-        _mode(PuzzleMode.tournament, isAvailable: isPaidEnabled),
-      ],
-      stats: const PuzzleStats(
-        rating: 1486,
-        solved: 4127,
-        winRatePercent: 63,
-        dayStreak: 12,
-        bestStreak: 31,
-        netEarned: 642,
+PuzzleHub _hub({
+  bool isPaidEnabled = false,
+  bool isFreeAvailable = true,
+  bool isDuelPopular = false,
+}) => PuzzleHub(
+  rating: 1486,
+  dayStreak: 12,
+  earned7d: 184,
+  isFreeAvailable: isFreeAvailable,
+  modes: [
+    _mode(.free, isAvailable: true),
+    _mode(.rush, isAvailable: isPaidEnabled),
+    _mode(.duel, isAvailable: isPaidEnabled, isPopular: isDuelPopular),
+    _mode(.race, isAvailable: isPaidEnabled),
+    _mode(.tournament, isAvailable: isPaidEnabled),
+  ],
+  stats: const PuzzleStats(
+    rating: 1486,
+    solved: 4127,
+    winRatePercent: 63,
+    dayStreak: 12,
+    bestStreak: 31,
+    netEarned: 642,
+  ),
+  leaderboard: const PuzzleLeaderboard(
+    top: [
+      PuzzleLeaderboardRow(
+        rank: 1,
+        nickname: 'kingslayer_x',
+        solved: 8421,
+        earned: 12640,
       ),
-      leaderboard: const PuzzleLeaderboard(
-        top: [
-          PuzzleLeaderboardRow(
-            rank: 1,
-            nickname: 'kingslayer_x',
-            solved: 8421,
-            earned: 12640,
-          ),
-          PuzzleLeaderboardRow(
-            rank: 2,
-            nickname: 'lazymeercat616',
-            title: 'IM',
-            solved: 7204,
-            earned: 9310,
-          ),
-          PuzzleLeaderboardRow(
-            rank: 3,
-            nickname: 'angryswan732',
-            solved: 6890,
-            earned: 7455,
-          ),
-        ],
-        you: PuzzleLeaderboardRow(
-          rank: 24,
-          nickname: 'winged004',
-          solved: 4127,
-          earned: 642,
-        ),
+      PuzzleLeaderboardRow(
+        rank: 2,
+        nickname: 'lazymeercat616',
+        title: 'IM',
+        solved: 7204,
+        earned: 9310,
       ),
-    );
+      PuzzleLeaderboardRow(
+        rank: 3,
+        nickname: 'angryswan732',
+        solved: 6890,
+        earned: 7455,
+      ),
+    ],
+    you: PuzzleLeaderboardRow(
+      rank: 24,
+      nickname: 'winged004',
+      solved: 4127,
+      earned: 642,
+    ),
+  ),
+);
 
 /// Pumps the hub at a **window** width, scaled the way the app is — so 1440
 /// here is the mockup's 1440, and `HubFrame` sees it as 1200 logical.
@@ -132,6 +137,42 @@ void main() {
       PuzzleMode.rush,
       PuzzleMode.race,
     ]);
+  });
+
+  testWidgets('the popular badge lights on the mode the server named', (
+    tester,
+  ) async {
+    // The mockup hard-codes Duel and Race as hot; the app takes the flag from
+    // the wire instead, so a page that takes deposits never invents a crowd.
+    await _pump(tester, _hub(isPaidEnabled: true, isDuelPopular: true));
+
+    final badge = find.text('🔥 POPULAR');
+    final duel = find.byKey(const ValueKey(PuzzleMode.duel));
+
+    expect(badge, findsOneWidget);
+    expect(find.descendant(of: duel, matching: badge), findsOneWidget);
+
+    // `.mode-card.hot` also warms the border towards the arena's accent.
+    final border =
+        tester
+                .widgetList<Container>(
+                  find.descendant(of: duel, matching: find.byType(Container)),
+                )
+                .map((c) => c.decoration)
+                .whereType<BoxDecoration>()
+                .first
+                .border!
+            as Border;
+
+    expect(border.top.color, Color.lerp(Palette.line, Palette.yellow, .38));
+  });
+
+  testWidgets('and stays dark on every mode the server did not', (
+    tester,
+  ) async {
+    await _pump(tester, _hub(isPaidEnabled: true));
+
+    expect(find.text('🔥 POPULAR'), findsNothing);
   });
 
   testWidgets('a mode the server has not enabled reads as Soon, not Play', (

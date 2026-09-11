@@ -12,11 +12,13 @@ class Pill extends StatelessWidget {
     required this._child,
     this._background,
     this._foreground,
+    this._padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
   });
 
   final Widget _child;
   final Color? _background;
   final Color? _foreground;
+  final EdgeInsetsGeometry _padding;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,7 @@ class Pill extends StatelessWidget {
     final fg = _foreground ?? ui.primary;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: _padding,
       decoration: BoxDecoration(
         color: _background ?? ui.primaryFill(),
         borderRadius: const BorderRadius.all(Radius.circular(999)),
