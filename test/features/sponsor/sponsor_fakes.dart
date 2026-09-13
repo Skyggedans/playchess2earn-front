@@ -10,9 +10,14 @@ import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_
 class FakeSponsorRepository implements SponsorRepository {
   final List<String> pageCalls = [];
 
+  int directoryCalls = 0;
+  int packagesCalls = 0;
+  int placementsCalls = 0;
+
   SponsorProfile? nextPage;
   List<SponsorListing> nextDirectory = const [];
   List<SponsorPackage> nextPackages = const [];
+  List<SponsorPlacement> nextPlacements = const [];
 
   /// Thrown by every call until it is cleared.
   ///
@@ -34,6 +39,8 @@ class FakeSponsorRepository implements SponsorRepository {
 
   @override
   Future<List<SponsorListing>> directory({int page = 0}) async {
+    directoryCalls++;
+
     _maybeFail();
 
     return nextDirectory;
@@ -41,9 +48,20 @@ class FakeSponsorRepository implements SponsorRepository {
 
   @override
   Future<List<SponsorPackage>> packages() async {
+    packagesCalls++;
+
     _maybeFail();
 
     return nextPackages;
+  }
+
+  @override
+  Future<List<SponsorPlacement>> placements() async {
+    placementsCalls++;
+
+    _maybeFail();
+
+    return nextPlacements;
   }
 
   // ---- the brand's own side -------------------------------------------
@@ -585,6 +603,55 @@ BrandSummary brandSummaryFixture({
   myRole: myRole,
   canSpend: status.canSpend,
 );
+
+/// The three tiers as the server sends them: one self-serve, one featured,
+/// one priced in a conversation.
+List<SponsorPackage> sponsorPackagesFixture() => const [
+  SponsorPackage(
+    id: 'event',
+    name: 'Event Sponsor',
+    fromUsd: 500,
+    per: 'event',
+    isSelfServe: true,
+    features: [
+      'Branded tournament header & lobby badge',
+      'Pinned row in the sponsored table',
+      'Prize-fund contribution in escrow',
+    ],
+  ),
+  SponsorPackage(
+    id: 'series',
+    name: 'Series Partner',
+    fromUsd: 2500,
+    per: 'month',
+    isFeatured: true,
+    features: [
+      'Everything in Event Sponsor',
+      'Promo-code rewards for participants',
+    ],
+  ),
+  SponsorPackage(
+    id: 'title',
+    name: 'Title Partner',
+    features: [
+      'Everything in Series Partner',
+      'Board watermark in sponsored games',
+    ],
+  ),
+];
+
+/// The nine placements in the server's order — what the board draws.
+List<SponsorPlacement> sponsorPlacementsFixture() => const [
+  SponsorPlacement(id: 'tournamentBranding', isLive: true),
+  SponsorPlacement(id: 'tournamentSidebar', isLive: true),
+  SponsorPlacement(id: 'sponsorPage', isLive: true),
+  SponsorPlacement(id: 'promoCodes', isLive: true),
+  SponsorPlacement(id: 'boardWatermark'),
+  SponsorPlacement(id: 'winnerBadge'),
+  SponsorPlacement(id: 'puzzle'),
+  SponsorPlacement(id: 'broadcast'),
+  SponsorPlacement(id: 'dashboard', isLive: true),
+];
 
 /// What the fake was asked to write, so a test can assert the sum that left
 /// the dialog rather than the sum it typed.

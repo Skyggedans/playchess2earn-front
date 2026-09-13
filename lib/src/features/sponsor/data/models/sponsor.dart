@@ -90,6 +90,10 @@ List<SponsorPackageModel> deserializeSponsorPackageModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(SponsorPackageModel.fromJson).toList();
 
+List<SponsorPlacementModel> deserializeSponsorPlacementModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(SponsorPlacementModel.fromJson).toList();
+
 Map<String, dynamic> serializeBrandCreateRequest(BrandCreateRequest value) =>
     value.toJson();
 
@@ -300,6 +304,17 @@ abstract class SponsorPackageModel with _$SponsorPackageModel {
 
   factory SponsorPackageModel.fromJson(Map<String, dynamic> json) =>
       _$SponsorPackageModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorPlacementModel with _$SponsorPlacementModel {
+  const factory SponsorPlacementModel({
+    required String id,
+    @Default(false) bool live,
+  }) = _SponsorPlacementModel;
+
+  factory SponsorPlacementModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorPlacementModelFromJson(json);
 }
 
 @Freezed(copyWith: false, equal: false, toJson: false)

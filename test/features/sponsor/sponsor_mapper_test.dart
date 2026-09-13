@@ -49,6 +49,21 @@ void main() {
     expect(tier.fromUsd, isNull);
   });
 
+  test('a placement the server calls live is a predicate in Dart', () {
+    final placement = sponsorPlacementModelToEntity(
+      const SponsorPlacementModel(id: 'dashboard', live: true),
+    );
+
+    expect(placement.id, 'dashboard');
+    expect(placement.isLive, isTrue);
+  });
+
+  test('a placement with no live flag on the wire is not live', () {
+    final model = SponsorPlacementModel.fromJson(const {'id': 'puzzle'});
+
+    expect(sponsorPlacementModelToEntity(model).isLive, isFalse);
+  });
+
   test(
     'an event with no winner yet maps to a null winner, not an empty string',
     () {

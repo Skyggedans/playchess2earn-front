@@ -24,6 +24,7 @@ import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_quiz_use
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_directory_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_packages_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_page_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_placements_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/grant_consent_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/launch_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/register_brand_use_case.dart';
@@ -70,6 +71,12 @@ GetSponsorDirectoryUseCase getSponsorDirectoryUseCase(Ref ref) =>
 GetSponsorPackagesUseCase getSponsorPackagesUseCase(Ref ref) =>
     GetSponsorPackagesUseCase(repository: ref.read(sponsorRepositoryProvider));
 
+@riverpod
+GetSponsorPlacementsUseCase getSponsorPlacementsUseCase(Ref ref) =>
+    GetSponsorPlacementsUseCase(
+      repository: ref.read(sponsorRepositoryProvider),
+    );
+
 /// One brand's public page.
 @riverpod
 Future<SponsorProfile> sponsorPage(Ref ref, String slug) =>
@@ -89,6 +96,15 @@ Future<List<SponsorListing>> sponsorDirectory(Ref ref) =>
 @riverpod
 Future<List<SponsorPackage>> sponsorPackages(Ref ref) =>
     ref.read(getSponsorPackagesUseCaseProvider)();
+
+/// Where a brand shows up, and which of it is built.
+///
+/// Server-driven for the same reason the tiers are: it is the server that
+/// knows what shipped, and a client-side list of "which placement is real"
+/// would disagree with it the day a feature lands.
+@riverpod
+Future<List<SponsorPlacement>> sponsorPlacements(Ref ref) =>
+    ref.read(getSponsorPlacementsUseCaseProvider)();
 
 @riverpod
 GetMyBrandsUseCase getMyBrandsUseCase(Ref ref) =>

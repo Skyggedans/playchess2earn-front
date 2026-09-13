@@ -11,6 +11,10 @@ abstract interface class SponsorRepository {
   /// The partnership tiers, priced by the server.
   Future<List<SponsorPackage>> packages();
 
+  /// Where a brand shows up, with the server's word on which of it is live, in
+  /// the server's order.
+  Future<List<SponsorPlacement>> placements();
+
   /// Brands the viewer acts for. Empty is the ordinary case, not an error.
   Future<List<BrandSummary>> myBrands();
 

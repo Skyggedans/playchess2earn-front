@@ -152,6 +152,21 @@ abstract class SponsorPackage with _$SponsorPackage {
   }) = _SponsorPackage;
 }
 
+/// One surface a brand can appear on, and the server's word on whether it is
+/// built.
+///
+/// Only the id and the flag travel: title, body and preview art are this
+/// client's, keyed by [id], so an id this build has no words for is skipped
+/// rather than drawn blank. [isLive] is the server's claim, not the client's
+/// guess — the same reasoning as [SponsorPackage.isSelfServe].
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorPlacement with _$SponsorPlacement {
+  const factory SponsorPlacement({
+    required String id,
+    @Default(false) bool isLive,
+  }) = _SponsorPlacement;
+}
+
 /// A brand the viewer acts for, as the picker draws it.
 @Freezed(toJson: false, fromJson: false)
 abstract class BrandSummary with _$BrandSummary {

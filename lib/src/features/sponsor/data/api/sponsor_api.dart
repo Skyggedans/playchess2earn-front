@@ -25,6 +25,11 @@ abstract class SponsorApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/sponsors/placements')
+  Future<List<SponsorPlacementModel>> placements({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/sponsors/{slug}')
   Future<SponsorProfileModel> page({
     @Path() required String slug,

@@ -12,8 +12,8 @@ import 'sponsor_mapper.auto_mappr.dart';
 ///
 /// Timestamps cross as epoch milliseconds, so each one needs a custom field —
 /// the same shape `ResponsibleMapper` uses. The `verified` / `featured` /
-/// `selfServe` booleans are renamed on the way in, because a bare adjective on
-/// the wire reads as a predicate in Dart only once it is prefixed.
+/// `selfServe` / `live` booleans are renamed on the way in, because a bare
+/// adjective on the wire reads as a predicate in Dart only once it is prefixed.
 @AutoMappr([
   MapType<SponsorCompanyModel, SponsorCompany>(
     fields: [Field('isVerified', from: 'verified')],
@@ -38,6 +38,9 @@ import 'sponsor_mapper.auto_mappr.dart';
       Field('isFeatured', from: 'featured'),
       Field('isSelfServe', from: 'selfServe'),
     ],
+  ),
+  MapType<SponsorPlacementModel, SponsorPlacement>(
+    fields: [Field('isLive', from: 'live')],
   ),
   MapType<BrandSummaryModel, BrandSummary>(),
   MapType<BrandMemberModel, BrandMember>(
@@ -169,6 +172,11 @@ SponsorListing sponsorListingModelToEntity(SponsorListingModel source) =>
 
 SponsorPackage sponsorPackageModelToEntity(SponsorPackageModel source) =>
     const SponsorMapper().convert<SponsorPackageModel, SponsorPackage>(source);
+
+SponsorPlacement sponsorPlacementModelToEntity(SponsorPlacementModel source) =>
+    const SponsorMapper().convert<SponsorPlacementModel, SponsorPlacement>(
+      source,
+    );
 
 BrandSummary brandSummaryModelToEntity(BrandSummaryModel source) =>
     const SponsorMapper().convert<BrandSummaryModel, BrandSummary>(source);

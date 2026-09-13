@@ -102,6 +102,41 @@ void main() {
     expect(page.person?.nickname, 'A K');
     expect(page.person?.role, 'OWNER');
   });
+
+  test(
+    'the placement board the server really sends decodes and keeps its order',
+    () {
+      final placements = deserializeSponsorPlacementModelList(
+        (jsonDecode(_placementsPayload) as List).cast<Map<String, dynamic>>(),
+      ).map(sponsorPlacementModelToEntity).toList();
+
+      expect(placements.map((placement) => placement.id), [
+        'tournamentBranding',
+        'tournamentSidebar',
+        'sponsorPage',
+        'promoCodes',
+        'boardWatermark',
+        'winnerBadge',
+        'puzzle',
+        'broadcast',
+        'dashboard',
+      ]);
+      expect(
+        placements
+            .where((placement) => placement.isLive)
+            .map((placement) => placement.id),
+        [
+          'tournamentBranding',
+          'tournamentSidebar',
+          'sponsorPage',
+          'promoCodes',
+          'dashboard',
+        ],
+      );
+      // The wide tile is last so it closes the grid rather than splitting it.
+      expect(placements.last.id, 'dashboard');
+    },
+  );
 }
 
 /// Captured from a running backend on 2026-08-22. Do not hand-edit — re-capture.
@@ -155,4 +190,11 @@ const String _realPayload = r'''
     "role": "OWNER"
   }
 }
+''';
+
+/// Pinned on 2026-09-13 to the string SponsorServiceTest (backend) asserts the
+/// app's ObjectMapper emits for the placement board — the backend was not
+/// curl'ed for this one. Do not hand-edit — re-pin when that test changes.
+const String _placementsPayload = r'''
+[{"id":"tournamentBranding","live":true},{"id":"tournamentSidebar","live":true},{"id":"sponsorPage","live":true},{"id":"promoCodes","live":true},{"id":"boardWatermark","live":false},{"id":"winnerBadge","live":false},{"id":"puzzle","live":false},{"id":"broadcast","live":false},{"id":"dashboard","live":true}]
 ''';
