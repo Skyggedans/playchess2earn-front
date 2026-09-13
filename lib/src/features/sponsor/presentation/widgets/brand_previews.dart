@@ -1,6 +1,6 @@
 /// The live placements, drawn as small previews of the real surfaces.
 ///
-/// Plain strings rather than a [Brand]: the launch page draws the brand about
+/// Plain strings rather than a `Brand`: the launch page draws the brand about
 /// to sponsor and the public pitch draws a sample one, and both must be the
 /// same picture.
 library;

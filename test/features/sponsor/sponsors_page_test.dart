@@ -239,6 +239,12 @@ void main() {
       expect(find.text('Page opens, joins, code copies'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_forward_rounded), findsNWidgets(4));
       expect(find.text('Register a brand'), findsOneWidget);
+      expect(
+        find.text(
+          'Registering is free — you fund an event only when you launch one.',
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('Impressions'), findsNothing);
       // Under the tier cards, above the placement board.
       expect(

@@ -43,6 +43,9 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
+/// Opaque on purpose: the hero paints the accent behind the logo, but a
+/// directory row or a preview tile does not, and a light accent's navy
+/// initial would vanish on navy.
 class _Initial extends StatelessWidget {
   const _Initial({required this.name, required this.size, required this.tone});
 
@@ -55,7 +58,7 @@ class _Initial extends StatelessWidget {
     final letter = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
 
     return ColoredBox(
-      color: onAccent(tone).withValues(alpha: 0.10),
+      color: Color.alphaBlend(onAccent(tone).withValues(alpha: 0.10), tone),
       child: Center(
         child: Text(
           letter,

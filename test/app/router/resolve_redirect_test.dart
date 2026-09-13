@@ -108,6 +108,27 @@ void main() {
       );
     });
 
+    test('the brand workspace bounces a guest to sign-in and back', () {
+      expect(
+        resolveRedirect(
+          location: '/brand',
+          isLoading: false,
+          isSignedIn: false,
+          needsOnboarding: false,
+        ),
+        '/signin?from=%2Fbrand',
+      );
+      expect(
+        resolveRedirect(
+          location: '/brand',
+          isLoading: false,
+          isSignedIn: true,
+          needsOnboarding: false,
+        ),
+        isNull,
+      );
+    });
+
     test('a signed-in user on a protected route stays put', () {
       expect(
         resolveRedirect(
