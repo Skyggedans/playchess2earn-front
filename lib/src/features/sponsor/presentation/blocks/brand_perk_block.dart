@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/dotted_code_chip.dart';
 
 /// The brand's offer to players.
 ///
@@ -75,31 +76,6 @@ class BrandPerkBlock extends HookWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// The promo code, drawn as the design's dashed chip.
-class DottedCodeChip extends StatelessWidget {
-  const DottedCodeChip({super.key, required this.code, required this.tone});
-
-  final String code;
-  final Color tone;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.10),
-        borderRadius: AppRadii.brSm,
-        border: Border.all(color: tone.withValues(alpha: 0.55)),
-      ),
-      child: Text(
-        code,
-        textAlign: .center,
-        style: AppText.bodyBold.copyWith(color: tone, letterSpacing: 1.5),
       ),
     );
   }

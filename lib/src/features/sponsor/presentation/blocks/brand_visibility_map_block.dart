@@ -5,8 +5,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
-import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
-import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_previews.dart';
 
 /// Where this brand shows up — the design's second state of the launch screen.
 ///
@@ -40,25 +39,29 @@ class BrandVisibilityMap extends StatelessWidget {
       _Placement(
         title: t.lobby,
         body: t.lobbyBody,
-        preview: _LobbyRow(brand: _brand),
+        preview: BrandLobbyRow(name: _brand.name, accent: _brand.accent),
         onOpen: id == null ? null : () => const TournamentsRoute().go(context),
       ),
       _Placement(
         title: t.header,
         body: t.headerBody,
-        preview: _HeaderBand(brand: _brand),
+        preview: BrandHeaderBand(name: _brand.name, accent: _brand.accent),
         onOpen: id == null ? null : () => TournamentRoute(id).go(context),
       ),
       _Placement(
         title: t.rail,
         body: t.railBody,
-        preview: _RailCard(brand: _brand),
+        preview: BrandRailCard(name: _brand.name, accent: _brand.accent),
         onOpen: id == null ? null : () => TournamentRoute(id).go(context),
       ),
       _Placement(
         title: t.hub,
         body: t.hubBody,
-        preview: _Hub(brand: _brand),
+        preview: BrandHub(
+          name: _brand.name,
+          logoUrl: _brand.logoUrl,
+          accent: _brand.accent,
+        ),
         onOpen: () => SponsorRoute(_brand.slug).go(context),
       ),
       // Drawn, but not built. They ship as a stated roadmap rather than being
@@ -168,145 +171,5 @@ class _Placement extends StatelessWidget {
     if (open == null) return card;
 
     return InkWell(borderRadius: AppRadii.brLg, onTap: open, child: card);
-  }
-}
-
-/// The lobby's row, as the badge makes it look.
-class _LobbyRow extends StatelessWidget {
-  const _LobbyRow({required this.brand});
-
-  final Brand brand;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = accentOf(brand.accent);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.07),
-        borderRadius: AppRadii.brSm,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(shape: .circle, color: accent),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              brand.name,
-              style: AppText.captionStrong,
-              overflow: .ellipsis,
-            ),
-          ),
-          Pill(child: Text(context.t.tournaments.row.sponsored)),
-        ],
-      ),
-    );
-  }
-}
-
-/// The band across the top of the event's page.
-class _HeaderBand extends StatelessWidget {
-  const _HeaderBand({required this.brand});
-
-  final Brand brand;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = accentOf(brand.accent);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      color: accent.withValues(alpha: 0.16),
-      child: Row(
-        children: [
-          Pill(child: Text(context.t.tournaments.row.sponsored)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              brand.name.toUpperCase(),
-              style: AppText.captionStrong.copyWith(
-                color: accent,
-                letterSpacing: 1.4,
-              ),
-              overflow: .ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The card beside the arena chat.
-class _RailCard extends StatelessWidget {
-  const _RailCard({required this.brand});
-
-  final Brand brand;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = accentOf(brand.accent);
-
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Palette.navy2,
-        border: Border.all(color: Palette.line),
-        borderRadius: AppRadii.brSm,
-      ),
-      child: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          Text(
-            context.t.tournaments.sponsorCard.title.toUpperCase(),
-            style: AppText.label,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            brand.name.toUpperCase(),
-            style: AppText.captionStrong.copyWith(
-              color: accent,
-              letterSpacing: 1.4,
-            ),
-            overflow: .ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The public page every other placement points at.
-class _Hub extends StatelessWidget {
-  const _Hub({required this.brand});
-
-  final Brand brand;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        BrandLogo(
-          name: brand.name,
-          logoUrl: brand.logoUrl,
-          accent: brand.accent,
-          size: 34,
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            brand.name,
-            style: AppText.captionStrong,
-            overflow: .ellipsis,
-          ),
-        ),
-      ],
-    );
   }
 }
