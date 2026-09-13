@@ -43,9 +43,14 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
-/// Opaque on purpose: the hero paints the accent behind the logo, but a
-/// directory row or a preview tile does not, and a light accent's navy
-/// initial would vanish on navy.
+/// The box is opaque on purpose: the hero paints the accent behind the logo,
+/// but a directory row or a preview tile does not, and a translucent wash
+/// would be a different colour on each — a light accent's navy initial
+/// vanished on navy. It is the accent under a ten-percent wash of its
+/// on-accent colour, and the letter is chosen against that box by contrast,
+/// not against the accent by [onAccent]'s luminance split: the house gold
+/// sits just under the split and was handed an off-white letter that barely
+/// read on its own gold.
 class _Initial extends StatelessWidget {
   const _Initial({required this.name, required this.size, required this.tone});
 
@@ -56,16 +61,14 @@ class _Initial extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final letter = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
+    final box = Color.alphaBlend(onAccent(tone).withValues(alpha: 0.10), tone);
 
     return ColoredBox(
-      color: Color.alphaBlend(onAccent(tone).withValues(alpha: 0.10), tone),
+      color: box,
       child: Center(
         child: Text(
           letter,
-          style: AppText.h3.copyWith(
-            fontSize: size * 0.42,
-            color: onAccent(tone),
-          ),
+          style: AppText.h3.copyWith(fontSize: size * 0.42, color: inkOn(box)),
         ),
       ),
     );
