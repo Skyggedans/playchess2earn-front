@@ -57,7 +57,8 @@
   "directory": {
     "title": "Sponsors",
     "subtitle": "Brands backing chess on PlayChess2Earn.",
-    "empty": "No sponsors yet."
+    "empty": "No sponsors yet.",
+    "loadFailed": "Could not load the sponsor directory."
   },
   "packages": {
     "title": "Partnership packages — self-serve",
@@ -69,7 +70,8 @@
     "perMonth": "/ month",
     "startNow": "Start now",
     "talkToUs": "Talk to us",
-    "notSelfServeHint": "Not self-serve yet — these placements are still being built."
+    "notSelfServeHint": "Not self-serve yet — these placements are still being built.",
+    "loadFailed": "Could not load the partnership packages."
   },
   "flow": {
     "pick": "Pick a package",
@@ -88,6 +90,9 @@
     "subtitle": "Where a brand shows up, and what is live today.",
     "live": "live",
     "planned": "planned",
+    "trackable": "trackable",
+    "selfServe": "self-serve",
+    "loadFailed": "Could not load the placements.",
     "tournamentBranding": "Tournament branding",
     "tournamentBrandingBody": "Header, lobby badge and the pinned sponsored table.",
     "tournamentSidebar": "Sponsor card in the rail",
@@ -95,7 +100,7 @@
     "sponsorPage": "Sponsor page",
     "sponsorPageBody": "A public page of your own, listing every event you funded.",
     "dashboard": "Sponsor dashboard",
-    "dashboardBody": "Players reached, page opens, tournament joins and code copies — per event and per month.",
+    "dashboardBody": "Players reached, page opens, tournament entries and code copies — for the brand, with the last seven days of opens.",
     "boardWatermark": "Board watermark",
     "boardWatermarkBody": "A subtle logo on the board in sponsored games.",
     "winnerBadge": "Winner profile badge",
@@ -103,7 +108,20 @@
     "puzzle": "Puzzle of the Day",
     "puzzleBody": "A daily branded puzzle, with streak prizes you fund.",
     "broadcast": "Broadcast overlay",
-    "broadcastBody": "Featured games and streams carry a \"presented by\" bar."
+    "broadcastBody": "Featured games and streams carry a \"presented by\" bar.",
+    "promoCodes": "Promo-code rewards",
+    "promoCodesBody": "A code every visitor can copy from your page, plus one-per-player codes from your own pool as quiz rewards — copies are counted, redemptions never (they happen at your till).",
+    "sample": {
+      "brand": "Nordwing",
+      "event": "Spring Marathon",
+      "code": "NW-CHESS15",
+      "codeHint": "15% off flights · copy it from the brand page",
+      "nickname": "dr_caro_kann",
+      "champion": "Nordwing Champion '26",
+      "puzzle": "Mate in 2 — daily puzzle",
+      "presentedBy": "presented by",
+      "onAir": "● LIVE"
+    }
   },
   "brands": {
     "title": "My brands",

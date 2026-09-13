@@ -104,17 +104,19 @@ class _Tier extends StatelessWidget {
           if (price == null)
             Text(t.custom, style: AppText.h3.copyWith(color: Palette.yellow))
           else
-            Row(
+            // Wrapped rather than a Row: on a narrow phone the unit may not
+            // fit beside the sum, and it should drop under it, not off the
+            // card.
+            Wrap(
               crossAxisAlignment: .end,
+              spacing: 6,
               children: [
                 Text(t.from, style: AppText.caption),
-                const SizedBox(width: 6),
                 CoinAmount(
                   amount: formatSponsorMoney(price),
                   size: 16,
                   style: AppText.h3.copyWith(color: Palette.yellow),
                 ),
-                const SizedBox(width: 6),
                 Text(_per(context, tier.per), style: AppText.caption),
               ],
             ),

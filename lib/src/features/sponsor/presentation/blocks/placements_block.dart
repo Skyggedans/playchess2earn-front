@@ -3,41 +3,32 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_previews.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/placement_previews.dart';
 
 /// Where a brand shows up — and, honestly, what of it exists today.
 ///
-/// The design draws eight placements as though all eight were built. Four are;
-/// four are not. They ship as one grid with a `planned` chip on the four,
-/// rather than being quietly dropped: a brand deciding whether to sponsor
-/// deserves to see the roadmap, and it must not mistake it for the product.
+/// The list, its order and the live flag come from the server, so the page and
+/// the product cannot disagree the day a placement ships. The copy and the
+/// preview art stay here, keyed by id: an id this build has no picture for is
+/// skipped rather than drawn blank, and the ones that are not built yet ship
+/// with a `planned` chip rather than being dropped — a brand deciding whether
+/// to sponsor deserves to see the roadmap, and must not mistake it for the
+/// product.
 class PlacementsBlock extends StatelessWidget {
-  const PlacementsBlock({super.key});
+  const PlacementsBlock({super.key, required this.placements});
+
+  final List<SponsorPlacement> placements;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.sponsor.placements;
 
-    final tiles = [
-      _Placement(
-        title: t.tournamentBranding,
-        body: t.tournamentBrandingBody,
-        isLive: true,
-      ),
-      _Placement(
-        title: t.tournamentSidebar,
-        body: t.tournamentSidebarBody,
-        isLive: true,
-      ),
-      _Placement(title: t.sponsorPage, body: t.sponsorPageBody, isLive: true),
-      _Placement(title: t.dashboard, body: t.dashboardBody, isLive: true),
-      _Placement(
-        title: t.boardWatermark,
-        body: t.boardWatermarkBody,
-        isLive: false,
-      ),
-      _Placement(title: t.winnerBadge, body: t.winnerBadgeBody, isLive: false),
-      _Placement(title: t.puzzle, body: t.puzzleBody, isLive: false),
-      _Placement(title: t.broadcast, body: t.broadcastBody, isLive: false),
+    final tiles = <(_PlacementKind, bool)>[
+      for (final placement in placements)
+        if (_PlacementKind.fromId(placement.id) case final kind?)
+          (kind, placement.isLive),
     ];
 
     return Column(
@@ -47,6 +38,10 @@ class PlacementsBlock extends StatelessWidget {
         const SizedBox(height: 8),
         Text(t.subtitle, style: AppText.caption),
         const SizedBox(height: 20),
+        // Wrapped rather than gridded: the previews and the captions are
+        // different heights and a fixed aspect ratio clips whichever one the
+        // next translation makes longest. A run is as tall as its tallest tile
+        // and no taller.
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.isNarrowerThan(Breakpoints.phone)
@@ -55,41 +50,103 @@ class PlacementsBlock extends StatelessWidget {
                 ? 2
                 : 3;
 
-            return GridView.count(
-              crossAxisCount: columns,
-              childAspectRatio: 1.9,
-              crossAxisSpacing: 18,
-              mainAxisSpacing: 18,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              children: tiles,
+            final tileWidth =
+                (constraints.maxWidth - _gap * (columns - 1)) / columns;
+
+            return Wrap(
+              spacing: _gap,
+              runSpacing: _gap,
+              children: [
+                for (final (kind, isLive) in tiles)
+                  SizedBox(
+                    key: ValueKey('placement-${kind.name}'),
+                    width: kind.isWide ? constraints.maxWidth : tileWidth,
+                    child: _PlacementTile(kind: kind, isLive: isLive),
+                  ),
+              ],
             );
           },
         ),
       ],
     );
   }
+
+  static const double _gap = 16;
 }
 
-class _Placement extends StatelessWidget {
-  const _Placement({
-    required this.title,
-    required this.body,
-    required this.isLive,
-  });
+/// The placements this build can draw. The server's ids are these names.
+enum _PlacementKind {
+  tournamentBranding,
+  tournamentSidebar,
+  sponsorPage,
+  promoCodes,
+  boardWatermark,
+  winnerBadge,
+  puzzle,
+  broadcast,
+  dashboard;
 
-  final String title;
-  final String body;
+  static _PlacementKind? fromId(String id) => values.asNameMap()[id];
+
+  /// The dashboard spans the row: four figures and a chart do not fit a third.
+  bool get isWide => this == .dashboard;
+}
+
+class _PlacementTile extends StatelessWidget {
+  const _PlacementTile({required this.kind, required this.isLive});
+
+  final _PlacementKind kind;
   final bool isLive;
+
+  /// The mockup's sample brand accent, a lime the house gold is not.
+  static const String _sampleAccent = '#c9d645';
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.sponsor.placements;
+    final brand = t.sample.brand;
+
+    final (title, body) = switch (kind) {
+      .tournamentBranding => (t.tournamentBranding, t.tournamentBrandingBody),
+      .tournamentSidebar => (t.tournamentSidebar, t.tournamentSidebarBody),
+      .sponsorPage => (t.sponsorPage, t.sponsorPageBody),
+      .promoCodes => (t.promoCodes, t.promoCodesBody),
+      .boardWatermark => (t.boardWatermark, t.boardWatermarkBody),
+      .winnerBadge => (t.winnerBadge, t.winnerBadgeBody),
+      .puzzle => (t.puzzle, t.puzzleBody),
+      .broadcast => (t.broadcast, t.broadcastBody),
+      .dashboard => (t.dashboard, t.dashboardBody),
+    };
+
+    // The word on the chip when the placement is live, instead of "live".
+    final highlight = switch (kind) {
+      .promoCodes => t.trackable,
+      .dashboard => t.selfServe,
+      _ => null,
+    };
+
+    final chip = !isLive ? t.planned : highlight ?? t.live;
+
+    final Widget preview = switch (kind) {
+      .tournamentBranding => TournamentBrandingPreview(
+        name: brand,
+        accent: _sampleAccent,
+      ),
+      .tournamentSidebar => BrandRailCard(name: brand, accent: _sampleAccent),
+      .sponsorPage => BrandHub(name: brand, accent: _sampleAccent),
+      .promoCodes => const PromoCodePreview(accent: _sampleAccent),
+      .boardWatermark => BoardWatermarkPreview(name: brand),
+      .winnerBadge => const WinnerBadgePreview(),
+      .puzzle => PuzzlePreview(name: brand, accent: _sampleAccent),
+      .broadcast => BroadcastPreview(name: brand, accent: _sampleAccent),
+      .dashboard => const DashboardPreview(),
+    };
 
     return SurfaceCard(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
+      color: isLive ? null : Palette.navy2,
       child: Column(
-        crossAxisAlignment: .start,
+        crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
           Row(
@@ -105,17 +162,17 @@ class _Placement extends StatelessWidget {
               Pill(
                 background: isLive ? null : Palette.navy3,
                 foreground: isLive ? null : Palette.inkFaint,
-                child: Text(isLive ? t.live : t.planned),
+                child: Text(chip),
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Opacity(opacity: isLive ? 1 : 0.55, child: preview),
           const SizedBox(height: 10),
-          Flexible(
-            child: Text(
-              body,
-              style: AppText.caption.copyWith(
-                color: isLive ? Palette.inkDim : Palette.inkFaint,
-              ),
+          Text(
+            body,
+            style: AppText.caption.copyWith(
+              color: isLive ? Palette.inkDim : Palette.inkFaint,
             ),
           ),
         ],

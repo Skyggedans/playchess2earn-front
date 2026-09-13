@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/packages_block.dart';
@@ -16,6 +17,9 @@ import 'package:url_launcher/url_launcher.dart';
 ///
 /// Public and indexed: this is the crawl path to every sponsor page, and the
 /// destination of the "Sponsor slot open" prompt on an unsponsored tournament.
+/// Which is why a section that fails to load says so and offers a retry rather
+/// than vanishing — a crawler, or a brand, must never be shown a page with a
+/// hole where the pitch was.
 class SponsorsPage extends ConsumerWidget {
   const SponsorsPage({super.key});
 
@@ -26,8 +30,9 @@ class SponsorsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t.sponsor.directory;
+    final t = context.t.sponsor;
     final packages = ref.watch(sponsorPackagesProvider);
+    final placements = ref.watch(sponsorPlacementsProvider);
     final directory = ref.watch(sponsorDirectoryProvider);
 
     return ColoredBox(
@@ -39,8 +44,11 @@ class SponsorsPage extends ConsumerWidget {
             crossAxisAlignment: .stretch,
             children: [
               packages.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => const SizedBox.shrink(),
+                loading: () => const PfCardSpinner(),
+                error: (_, _) => PfError(
+                  t.packages.loadFailed,
+                  onRetry: () => ref.invalidate(sponsorPackagesProvider),
+                ),
                 data: (tiers) => PackagesBlock(
                   packages: tiers,
                   // The only self-serve tier is a sponsored event, and
@@ -51,17 +59,30 @@ class SponsorsPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 40),
-              const PlacementsBlock(),
+              placements.when(
+                loading: () => const PfCardSpinner(),
+                error: (_, _) => PfError(
+                  t.placements.loadFailed,
+                  onRetry: () => ref.invalidate(sponsorPlacementsProvider),
+                ),
+                data: (items) => PlacementsBlock(placements: items),
+              ),
               const SizedBox(height: 40),
-              Text(t.title, style: AppText.h3),
+              Text(t.directory.title, style: AppText.h3),
               const SizedBox(height: 8),
-              Text(t.subtitle, style: AppText.caption),
+              Text(t.directory.subtitle, style: AppText.caption),
               const SizedBox(height: 20),
               directory.when(
-                loading: () => const SizedBox.shrink(),
-                error: (_, _) => const SizedBox.shrink(),
+                loading: () => const PfCardSpinner(),
+                error: (_, _) => PfError(
+                  t.directory.loadFailed,
+                  onRetry: () => ref.invalidate(sponsorDirectoryProvider),
+                ),
                 data: (brands) => brands.isEmpty
-                    ? EmptyState.line(t.empty, padding: EdgeInsets.zero)
+                    ? EmptyState.line(
+                        t.directory.empty,
+                        padding: EdgeInsets.zero,
+                      )
                     : _Directory(brands: brands),
               ),
             ],
