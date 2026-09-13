@@ -56,8 +56,10 @@ class SelfServeFlowBlock extends StatelessWidget {
                 );
               }
 
+              // Top-aligned, not centred: a title that wraps to a second
+              // line must not lift its badge above its neighbours'.
               return Row(
-                crossAxisAlignment: .center,
+                crossAxisAlignment: .start,
                 children: [
                   for (final (index, step) in steps.indexed) ...[
                     if (index > 0) const _Arrow(),
@@ -165,8 +167,9 @@ class _Arrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Two down so the 18px icon sits on the 22px badges' centre line.
     return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 9),
+      padding: EdgeInsets.fromLTRB(9, 2, 9, 0),
       child: Icon(
         Icons.arrow_forward_rounded,
         size: 18,
