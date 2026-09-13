@@ -157,16 +157,20 @@ class _StepBadge extends StatelessWidget {
   }
 }
 
+/// The arrow between two steps. An icon rather than the mockup's →: Lato has
+/// no glyph for it, so a host without a fallback face — the goldens among
+/// them — draws a box where the arrow was.
 class _Arrow extends StatelessWidget {
   const _Arrow();
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 9),
-      child: Text(
-        '→',
-        style: AppText.body.copyWith(fontSize: 19, color: Palette.inkFaint),
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 9),
+      child: Icon(
+        Icons.arrow_forward_rounded,
+        size: 18,
+        color: Palette.inkFaint,
       ),
     );
   }

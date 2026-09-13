@@ -268,9 +268,23 @@ class BroadcastPreview extends StatelessWidget {
             border: Border.all(color: Palette.line),
             borderRadius: const BorderRadius.vertical(top: AppRadii.sm),
           ),
-          child: Text(
-            s.onAir,
-            style: AppText.label.copyWith(color: Palette.red),
+          // A drawn dot rather than the mockup's ●: Lato has no glyph for it,
+          // so a host without a fallback face — the goldens among them —
+          // draws a box where the dot was.
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: Palette.red,
+                  shape: .circle,
+                ),
+              ),
+              const SizedBox(width: 5),
+              Text(s.onAir, style: AppText.label.copyWith(color: Palette.red)),
+            ],
           ),
         ),
         Container(

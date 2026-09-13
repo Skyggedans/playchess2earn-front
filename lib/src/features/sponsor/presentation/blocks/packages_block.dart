@@ -127,9 +127,12 @@ class _Tier extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: .start,
                 children: [
-                  Text(
-                    '✓',
-                    style: AppText.caption.copyWith(color: Palette.green),
+                  // An icon rather than the mockup's ✓: Lato has no glyph for
+                  // it, so a host without a fallback face — the goldens among
+                  // them — draws a box where the tick was.
+                  const Padding(
+                    padding: EdgeInsets.only(top: 1),
+                    child: Icon(Icons.check, size: 14, color: Palette.green),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Text(feature, style: AppText.caption)),

@@ -237,7 +237,7 @@ void main() {
       );
       expect(find.text('Go live & track'), findsOneWidget);
       expect(find.text('Page opens, joins, code copies'), findsOneWidget);
-      expect(find.text('→'), findsNWidgets(4));
+      expect(find.byIcon(Icons.arrow_forward_rounded), findsNWidgets(4));
       expect(find.text('Register a brand'), findsOneWidget);
       expect(find.textContaining('Impressions'), findsNothing);
       // Under the tier cards, above the placement board.
@@ -257,7 +257,7 @@ void main() {
   ) async {
     await _pump(tester, _repository(), width: 390);
 
-    expect(find.text('→'), findsNothing);
+    expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
     expect(find.text('Pick a package'), findsOneWidget);
   });
 
