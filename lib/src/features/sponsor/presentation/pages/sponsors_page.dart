@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/packages_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/placements_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/self_serve_flow_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -51,12 +52,17 @@ class SponsorsPage extends ConsumerWidget {
                 ),
                 data: (tiers) => PackagesBlock(
                   packages: tiers,
-                  // The only self-serve tier is a sponsored event, and
-                  // buying it *is* creating one — there is no separate
-                  // checkout to send anybody to.
-                  onStart: (_) => const TournamentsRoute().go(context),
+                  // Buying the self-serve tier is launching an event under a
+                  // brand, and that starts in the brand workspace: register
+                  // one, or pick one, and launch from there. The router walks
+                  // a signed-out visitor through sign-in and back.
+                  onStart: (_) => const BrandsRoute().go(context),
                   onTalk: () => launchUrl(_contact),
                 ),
+              ),
+              const SizedBox(height: 26),
+              SelfServeFlowBlock(
+                onRegister: () => const BrandsRoute().go(context),
               ),
               const SizedBox(height: 40),
               placements.when(

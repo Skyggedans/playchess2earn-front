@@ -71,6 +71,8 @@
     "startNow": "Start now",
     "talkToUs": "Talk to us",
     "notSelfServeHint": "Not self-serve yet — these placements are still being built.",
+    "registerBrand": "Register a brand",
+    "registerHint": "Registering is free — you fund an event only when you launch one.",
     "loadFailed": "Could not load the partnership packages."
   },
   "flow": {
@@ -78,8 +80,8 @@
     "pickHint": "Fixed pricing, no calls",
     "brand": "Upload logo & accent",
     "brandHint": "Live preview of every placement",
-    "events": "Choose events",
-    "eventsHint": "Calendar of upcoming arenas",
+    "events": "Launch an event",
+    "eventsHint": "The tournament wizard, with your brand on it",
     "fund": "Fund in escrow",
     "fundHint": "Unused budget comes back",
     "live": "Go live & track",

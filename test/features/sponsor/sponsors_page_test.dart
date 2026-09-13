@@ -1,8 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/placements_block.dart';
@@ -67,6 +72,61 @@ Future<void> _pump(
   );
 
   await tester.pumpAndSettle();
+}
+
+/// Pumps the page behind a real [GoRouter], for the tests about where its
+/// buttons lead. `/sponsors` is the page; the destinations are markers, so a
+/// test can tell arrival apart from the page merely re-rendering.
+///
+/// Wrapped the way [pumpAtWidth] wraps — theme, locale, [GlobalUiScale] — so
+/// the page lays out under the same width the app would hand it.
+Future<GoRouter> _pumpRouted(
+  WidgetTester tester,
+  FakeSponsorRepository repository,
+) async {
+  tester.view.physicalSize = const Size(1440, 4000);
+  tester.view.devicePixelRatio = 1;
+
+  addTearDown(tester.view.reset);
+
+  final router = GoRouter(
+    initialLocation: '/sponsors',
+    routes: [
+      GoRoute(
+        path: '/sponsors',
+        builder: (_, _) => const Scaffold(body: SponsorsPage()),
+      ),
+      GoRoute(
+        path: '/brand',
+        builder: (_, _) => const Scaffold(body: Text('brands')),
+      ),
+      GoRoute(
+        path: '/sponsor/:slug',
+        builder: (_, state) =>
+            Scaffold(body: Text('sponsor-${state.pathParameters['slug']}')),
+      ),
+    ],
+  );
+
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: [sponsorRepositoryProvider.overrideWith((ref) => repository)],
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          builder: (context, shell) => GlobalUiScale(child: shell),
+          routerConfig: router,
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+
+  return router;
 }
 
 void main() {
@@ -164,6 +224,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'the five steps sit under the tiers and say what self-serve means',
+    (tester) async {
+      await _pump(tester, _repository());
+
+      expect(find.text('Pick a package'), findsOneWidget);
+      expect(find.text('Launch an event'), findsOneWidget);
+      expect(
+        find.text('The tournament wizard, with your brand on it'),
+        findsOneWidget,
+      );
+      expect(find.text('Go live & track'), findsOneWidget);
+      expect(find.text('Page opens, joins, code copies'), findsOneWidget);
+      expect(find.text('→'), findsNWidgets(4));
+      expect(find.text('Register a brand'), findsOneWidget);
+      expect(find.textContaining('Impressions'), findsNothing);
+      // Under the tier cards, above the placement board.
+      expect(
+        tester.getTopLeft(find.text('Pick a package')).dy,
+        greaterThan(tester.getBottomLeft(find.text('Start now')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Brand placements')).dy,
+        greaterThan(tester.getBottomLeft(find.text('Register a brand')).dy),
+      );
+    },
+  );
+
+  testWidgets('on a phone the steps stack and lose their arrows', (
+    tester,
+  ) async {
+    await _pump(tester, _repository(), width: 390);
+
+    expect(find.text('→'), findsNothing);
+    expect(find.text('Pick a package'), findsOneWidget);
+  });
+
+  testWidgets(
+    'the steps and the register button survive a failed request for the tiers',
+    (tester) async {
+      final repository = _repository()..failWith = Exception('offline');
+
+      await _pump(tester, repository);
+
+      expect(find.text('Try again'), findsNWidgets(3));
+      expect(find.text('Register a brand'), findsOneWidget);
+      expect(find.text('Pick a package'), findsOneWidget);
+    },
+  );
+
   testWidgets('each section shows a spinner while it loads', (tester) async {
     await pumpAtWidth(
       tester,
@@ -233,4 +343,43 @@ void main() {
       expect(find.text('Try again'), findsNWidgets(2));
     },
   );
+
+  testWidgets('Start now goes to the brand workspace', (tester) async {
+    final router = await _pumpRouted(tester, _repository());
+    final start = find.text('Start now');
+
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/brand');
+    expect(find.text('brands'), findsOneWidget);
+  });
+
+  testWidgets('Register a brand goes to the brand workspace', (tester) async {
+    final router = await _pumpRouted(tester, _repository());
+    final register = find.text('Register a brand');
+
+    await tester.ensureVisible(register);
+    await tester.tap(register);
+    await tester.pumpAndSettle();
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/brand');
+    expect(find.text('brands'), findsOneWidget);
+  });
+
+  testWidgets("a directory entry opens the brand's page", (tester) async {
+    final router = await _pumpRouted(tester, _repository());
+    final entry = find.text('Kestrel Air');
+
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/sponsor/kestrel',
+    );
+    expect(find.text('sponsor-kestrel'), findsOneWidget);
+  });
 }
