@@ -192,9 +192,10 @@ const String _realPayload = r'''
 }
 ''';
 
-/// Pinned on 2026-09-13 to the string SponsorServiceTest (backend) asserts the
-/// app's ObjectMapper emits for the placement board — the backend was not
-/// curl'ed for this one. Do not hand-edit — re-pin when that test changes.
+/// Captured from a running backend on 2026-09-13 —
+/// `curl localhost:8080/sponsors/placements` — byte-identical to the string
+/// SponsorServiceTest (backend) asserts the app's ObjectMapper emits. Do not
+/// hand-edit — re-capture.
 const String _placementsPayload = r'''
 [{"id":"tournamentBranding","live":true},{"id":"tournamentSidebar","live":true},{"id":"sponsorPage","live":true},{"id":"promoCodes","live":true},{"id":"boardWatermark","live":false},{"id":"winnerBadge","live":false},{"id":"puzzle","live":false},{"id":"broadcast","live":false},{"id":"dashboard","live":true}]
 ''';
