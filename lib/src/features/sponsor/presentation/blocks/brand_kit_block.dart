@@ -36,7 +36,8 @@ class BrandKitBlock extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.sponsor.brand.kit;
     final isBusy = useState(false);
-    final error = useState<String?>(null);
+    final logoError = useState<String?>(null);
+    final accentError = useState<String?>(null);
 
     Future<void> pickLogo() async {
       if (isBusy.value) return;
@@ -53,7 +54,7 @@ class BrandKitBlock extends HookConsumerWidget {
       if (bytes == null) return;
 
       if (bytes.length > _maxBytes) {
-        error.value = t.logoTooBig;
+        logoError.value = t.logoTooBig;
 
         return;
       }
@@ -61,13 +62,13 @@ class BrandKitBlock extends HookConsumerWidget {
       final contentType = sniffImageContentType(bytes);
 
       if (contentType == null || contentType == 'image/webp') {
-        error.value = t.logoWrongType;
+        logoError.value = t.logoWrongType;
 
         return;
       }
 
       isBusy.value = true;
-      error.value = null;
+      logoError.value = null;
 
       try {
         await ref.read(uploadBrandLogoUseCaseProvider)(
@@ -80,7 +81,7 @@ class BrandKitBlock extends HookConsumerWidget {
         ref.invalidate(brandProvider(brand.slug));
         ref.invalidate(sponsorPageProvider(brand.slug));
       } catch (_) {
-        error.value = t.logoFailed;
+        logoError.value = t.logoFailed;
       } finally {
         isBusy.value = false;
       }
@@ -94,7 +95,7 @@ class BrandKitBlock extends HookConsumerWidget {
       if (isBusy.value) return;
 
       isBusy.value = true;
-      error.value = null;
+      accentError.value = null;
 
       try {
         await ref.read(updateBrandUseCaseProvider)(
@@ -106,14 +107,15 @@ class BrandKitBlock extends HookConsumerWidget {
         ref.invalidate(sponsorPageProvider(brand.slug));
         ref.invalidate(myBrandsProvider);
       } catch (_) {
-        error.value = t.accentFailed;
+        accentError.value = t.accentFailed;
       } finally {
         isBusy.value = false;
       }
     }
 
     final isEditable = brand.myRole.canEditBrand && !isBusy.value;
-    final message = error.value;
+    final logoMessage = logoError.value;
+    final accentMessage = accentError.value;
 
     return SurfaceCard(
       padding: const EdgeInsets.all(18),
@@ -148,9 +150,12 @@ class BrandKitBlock extends HookConsumerWidget {
               ),
             ],
           ),
-          if (message != null) ...[
+          if (logoMessage != null) ...[
             const SizedBox(height: 8),
-            Text(message, style: AppText.caption.copyWith(color: Palette.red)),
+            Text(
+              logoMessage,
+              style: AppText.caption.copyWith(color: Palette.red),
+            ),
           ],
           const SizedBox(height: 16),
           Row(
@@ -179,6 +184,16 @@ class BrandKitBlock extends HookConsumerWidget {
             isEnabled: isEditable,
             onPick: pickAccent,
           ),
+          // Its own line, under the swatches: the slot above the accent row
+          // belongs to the logo, and a refused accent must be read next to
+          // what was just tapped.
+          if (accentMessage != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              accentMessage,
+              style: AppText.caption.copyWith(color: Palette.red),
+            ),
+          ],
           if (brand.perkCode != null) ...[
             const SizedBox(height: 16),
             Text(t.perkCode, style: AppText.caption),

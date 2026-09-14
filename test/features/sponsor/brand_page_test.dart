@@ -204,6 +204,32 @@ void main() {
     expect(repository.lastEdit?.perkCode, isNull);
   });
 
+  testWidgets('a refused accent write is reported under the swatches', (
+    tester,
+  ) async {
+    // The kit's logo has its own failure line above the accent row; an accent
+    // that would not save must say so next to the swatches the user just
+    // tapped, not up by the logo.
+    final repository = FakeSponsorRepository();
+
+    await _pump(tester, repository);
+
+    repository.failWith = Exception('nope');
+
+    await tester.tap(find.byKey(const ValueKey('#5b6cf0')));
+    await tester.pumpAndSettle();
+
+    final message = find.text('Could not save that accent.');
+
+    expect(message, findsOneWidget);
+    expect(
+      tester.getTopLeft(message).dy,
+      greaterThanOrEqualTo(
+        tester.getBottomLeft(find.byType(AccentSwatchRow)).dy,
+      ),
+    );
+  });
+
   testWidgets('an analyst sees the kit\'s accent but cannot change it', (
     tester,
   ) async {
