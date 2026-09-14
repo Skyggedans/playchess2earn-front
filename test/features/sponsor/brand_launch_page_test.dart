@@ -139,6 +139,10 @@ Future<void> _runWizard(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Where the page's own rail says the launch is.
+LaunchStep _railStep(WidgetTester tester) =>
+    tester.widget<LaunchStepper>(find.byType(LaunchStepper)).current;
+
 /// The pre-flight with a billing member and room to spend.
 BrandBudget _spendable() => const BrandBudget(
   heldBy: 'm.lindqvist',
@@ -394,6 +398,63 @@ void main() {
     final stepper = tester.widget<LaunchStepper>(find.byType(LaunchStepper));
 
     expect(stepper.current, LaunchStep.live);
+  });
+
+  testWidgets('the rail follows the wizard behind the modal', (tester) async {
+    // The design's seven steps are one storyboard, so the rail on the page has
+    // to move as the organizer walks the wizard — it used to sit on the brand
+    // until the event existed and then jump straight to the seventh step.
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    await _pump(tester, repository, createUseCase: _FakeCreateTournament());
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    // The page stays in the tree behind the dialog's translucent barrier, so
+    // its rail can be read while the wizard is open.
+    expect(_railStep(tester), LaunchStep.format);
+
+    final name = find
+        .descendant(
+          of: find.byType(TournamentCreateDialog),
+          matching: find.byType(TextFormField),
+        )
+        .first;
+
+    await tester.enterText(name, 'Friday Night Blitz');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(_railStep(tester), LaunchStep.prizes);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(_railStep(tester), LaunchStep.sponsorship);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('backing out of the wizard puts the rail back on the brand', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    await _pump(tester, repository, createUseCase: _FakeCreateTournament());
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    expect(_railStep(tester), LaunchStep.format);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(_railStep(tester), LaunchStep.brand);
   });
 
   testWidgets('backing out of the wizard leaves the pre-flight standing', (

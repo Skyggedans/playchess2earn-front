@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/controllers.dart';
 
 /// Where the brand is in the seven-step launch.
 ///
@@ -9,7 +10,8 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 /// storyboard opens on the lobby and closes on the live row, and the five in
 /// between are the ordinary create wizard. The rail is drawn so the storyboard
 /// reads true; inventing two extra wizard steps to match the drawing would have
-/// been the other way round.
+/// been the other way round. The five in the middle light as the wizard
+/// reports where it is — see [ofWizardStep].
 enum LaunchStep {
   brand,
   format,
@@ -18,6 +20,17 @@ enum LaunchStep {
   rules,
   review,
   live;
+
+  /// The rail's step for where the wizard is: its five steps map one to one,
+  /// and its created step is the live row.
+  static LaunchStep ofWizardStep(TournamentWizardStep step) => switch (step) {
+    .format => .format,
+    .prizes => .prizes,
+    .sponsorship => .sponsorship,
+    .rules => .rules,
+    .review => .review,
+    .done => .live,
+  };
 
   String label(BuildContext context) {
     final t = context.t.sponsor.launch.steps;

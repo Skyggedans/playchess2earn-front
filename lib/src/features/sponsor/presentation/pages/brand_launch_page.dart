@@ -21,9 +21,10 @@ import 'package:playchess2earn/src/features/tournaments/integration/dialogs.dart
 /// The design draws seven steps. Five of them are the ordinary create wizard,
 /// and the other two are states around it — the storyboard opens on the lobby
 /// and closes on the live row. So this page owns the first and the last, and
-/// hands the middle to the wizard with the brand already attached. Inventing
-/// two extra wizard steps to match the drawing would have been the wrong way to
-/// make the picture true.
+/// hands the middle to the wizard with the brand already attached — following
+/// it from behind the modal so the rail up here moves with the one inside.
+/// Inventing two extra wizard steps to match the drawing would have been the
+/// wrong way to make the picture true.
 class BrandLaunchPage extends HookConsumerWidget {
   const BrandLaunchPage({super.key, required this.slug, this.campaignId});
 
@@ -38,6 +39,10 @@ class BrandLaunchPage extends HookConsumerWidget {
     final brand = ref.watch(brandProvider(slug));
     final createdId = useState<String?>(null);
 
+    // Where the wizard is, relayed from behind the modal so the rail keeps up;
+    // back on the brand when the organizer backs out.
+    final reached = useState(LaunchStep.brand);
+
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
@@ -51,7 +56,9 @@ class BrandLaunchPage extends HookConsumerWidget {
               const SizedBox(height: 8),
               Text(t.subtitle, style: AppText.caption),
               const SizedBox(height: 20),
-              LaunchStepper(current: createdId.value == null ? .brand : .live),
+              LaunchStepper(
+                current: createdId.value == null ? reached.value : .live,
+              ),
               const SizedBox(height: 24),
               brand.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -63,6 +70,7 @@ class BrandLaunchPage extends HookConsumerWidget {
                     ? _Preflight(
                         brand: data,
                         initialCampaignId: campaignId,
+                        onStep: (step) => reached.value = step,
                         onCreated: (id) => createdId.value = id,
                       )
                     : _Live(brand: data, tournamentId: createdId.value!),
@@ -78,6 +86,7 @@ class BrandLaunchPage extends HookConsumerWidget {
 class _Preflight extends HookConsumerWidget {
   const _Preflight({
     required this.brand,
+    required this.onStep,
     required this.onCreated,
     this.initialCampaignId,
   });
@@ -86,6 +95,10 @@ class _Preflight extends HookConsumerWidget {
 
   /// Seeds the picker when the flow was entered from a campaign's own screen.
   final int? initialCampaignId;
+
+  /// Told where the wizard is, so the page can light the step behind the
+  /// modal — and `.brand` again when the organizer backs out of it.
+  final ValueChanged<LaunchStep> onStep;
 
   /// Handed the new tournament's id so the page can light its last step.
   final ValueChanged<String> onCreated;
@@ -179,9 +192,15 @@ class _Preflight extends HookConsumerWidget {
       final created = await showTournamentCreateDialog(
         context,
         closesOnCreate: true,
+        onStepChanged: (step) => onStep(LaunchStep.ofWizardStep(step)),
       );
 
-      if (created == null) return;
+      // Backing out leaves the pre-flight standing, and the rail says so.
+      if (created == null) {
+        onStep(.brand);
+
+        return;
+      }
 
       onCreated(created);
     }

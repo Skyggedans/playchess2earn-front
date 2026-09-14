@@ -27,13 +27,21 @@ import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wiz
 /// confirmation, so the caller decides where the organizer lands. Two
 /// confirmations for one event would be one too many, and the storyboard's
 /// seventh step belongs to the page that drew the first six.
+///
+/// [onStepChanged] tells the caller which step the wizard is on — on open, and
+/// on every change after it — so a rail drawn behind the modal can keep up
+/// with the one inside it.
 Future<String?> showTournamentCreateDialog(
   BuildContext context, {
   bool closesOnCreate = false,
+  ValueChanged<TournamentWizardStep>? onStepChanged,
 }) => showDialog<String>(
   context: context,
   barrierColor: Palette.overlayScrim,
-  builder: (_) => TournamentCreateDialog(closesOnCreate: closesOnCreate),
+  builder: (_) => TournamentCreateDialog(
+    closesOnCreate: closesOnCreate,
+    onStepChanged: onStepChanged,
+  ),
 );
 
 /// Format → prizes → sponsorship → rules → review, then the created event.
@@ -42,10 +50,18 @@ Future<String?> showTournamentCreateDialog(
 /// decide the next thing: the field cannot be priced before the format is
 /// chosen, and nothing can be reviewed until it is.
 class TournamentCreateDialog extends HookConsumerWidget {
-  const TournamentCreateDialog({super.key, this.closesOnCreate = false});
+  const TournamentCreateDialog({
+    super.key,
+    this.closesOnCreate = false,
+    this._onStepChanged,
+  });
 
   /// Pop with the new tournament's id instead of drawing the created step.
   final bool closesOnCreate;
+
+  /// Told which step the wizard is on: the first as soon as it opens, then
+  /// every change, the created step included.
+  final ValueChanged<TournamentWizardStep>? _onStepChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,6 +70,21 @@ class TournamentCreateDialog extends HookConsumerWidget {
     final created = useState<Tournament?>(null);
     final draft = ref.watch(tournamentCreateControllerProvider);
     final controller = ref.read(tournamentCreateControllerProvider.notifier);
+
+    // After the frame, not from inside it: an effect runs during build, and
+    // the listener answers by setting state on a page behind the modal — a
+    // sibling route, which a build in progress is not allowed to dirty.
+    useEffect(() {
+      final listener = _onStepChanged;
+
+      if (listener == null) return null;
+
+      final current = step.value;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) => listener(current));
+
+      return null;
+    }, [step.value]);
 
     Future<void> submit() async {
       if (isBusy.value) return;
