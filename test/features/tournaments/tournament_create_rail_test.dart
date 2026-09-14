@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -24,8 +25,8 @@ void main() {
   TournamentCreateController controller() =>
       container.read(tournamentCreateControllerProvider.notifier);
 
-  Future<void> open(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1000, 800);
+  Future<void> open(WidgetTester tester, {double width = 1000}) async {
+    tester.view.physicalSize = Size(width, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -138,6 +139,55 @@ void main() {
 
     expect(colorOf(tester, '◆'), Palette.inkDim);
     expect(colorOf(tester, '3'), Palette.inkFaint);
+  });
+
+  testWidgets('a dark accent keeps the rung readable', (tester) async {
+    // The rail is navy, and a brand may bring a navy of its own: the ring's
+    // wash keeps the brand, the number and the marker take the ink that
+    // reads there — as the lobby tag and the hero band already do.
+    await open(tester);
+
+    controller().selectSponsorBrand(
+      sponsorId: 42,
+      name: 'NORDWING',
+      accent: '#1f3a8a',
+    );
+    await tester.pumpAndSettle();
+
+    final accent = sponsorAccent('#1f3a8a');
+    final ink = inkOn(Palette.navy2);
+
+    expect(colorOf(tester, '◆'), ink);
+    expect(colorOf(tester, '3'), ink);
+    expect(colorOf(tester, '3'), isNot(accent));
+
+    final ring = tester.widget<Container>(
+      find.ancestor(of: label('3'), matching: find.byType(Container)).first,
+    );
+
+    expect(
+      (ring.decoration! as BoxDecoration).color,
+      accent.withValues(alpha: 0.16),
+    );
+  });
+
+  testWidgets('the phone strip marks the optional rung from any step', (
+    tester,
+  ) async {
+    // The strip names only the step you are on, but the ◆ is not a label: an
+    // organizer on the first step can still see which rung is not a gate.
+    //
+    // Just under the dialog's 720 breakpoint rather than at a phone's 390:
+    // the strip is the same either way, and the format step's time-control
+    // row — not the rail's — still overflows a true phone width.
+    await open(tester, width: 700);
+
+    final steps = t.tournaments.wizard.steps;
+
+    expect(find.text(steps.format), findsOneWidget);
+    expect(find.text(steps.sponsorship), findsNothing);
+    expect(find.text(steps.optional), findsNothing);
+    expect(find.text('◆'), findsOneWidget);
   });
 
   testWidgets('a credited brand paints the rung in the house gold', (

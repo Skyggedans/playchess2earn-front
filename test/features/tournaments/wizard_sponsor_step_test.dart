@@ -3,6 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/src/core/theme/palette.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
@@ -133,6 +135,72 @@ void main() {
     );
 
     expect(amount.text.style?.color, sponsorAccent('#c9d645'));
+  });
+
+  testWidgets('a dark accent keeps the preview readable', (tester) async {
+    // The wash still carries the brand; the wordmark and the chip's text take
+    // the ink that reads on the dialog's navy, as the lobby tag and the band
+    // do. A brand may well pick a navy of its own.
+    await pump(
+      tester,
+      brands: [brandSummaryFixture().copyWith(accent: '#1f3a8a')],
+    );
+    await toggleOn(tester);
+
+    controller().setSponsorAmount(500);
+    await tester.pumpAndSettle();
+
+    final tone = sponsorAccent('#1f3a8a');
+    final ink = inkOn(Palette.navy1);
+
+    final wordmark = tester.renderObject<RenderParagraph>(
+      find.text('NORDWING').last,
+    );
+
+    expect(wordmark.text.style?.color, ink);
+    expect(wordmark.text.style?.color, isNot(tone));
+
+    final amount = tester.renderObject<RenderParagraph>(
+      find.text('500 to pool'),
+    );
+
+    expect(amount.text.style?.color, ink);
+
+    final pillBox = tester.widget<Container>(
+      find
+          .descendant(of: find.byType(Pill), matching: find.byType(Container))
+          .first,
+    );
+
+    expect(
+      (pillBox.decoration! as BoxDecoration).color,
+      tone.withValues(alpha: 0.14),
+    );
+  });
+
+  testWidgets('the preview sits right under the brand chips', (tester) async {
+    // As the design frame stacks it: the chips, then the logo box and the
+    // wordmark, and only then the kit caption and the credit-instead action —
+    // not two rows of secondary text between the choice and its preview.
+    await pump(tester, brands: [brandSummaryFixture()]);
+    await toggleOn(tester);
+
+    final chip = tester.getBottomLeft(find.byKey(const ValueKey(42))).dy;
+
+    final preview = tester
+        .getTopLeft(
+          find.byWidgetPredicate(
+            (widget) => widget is BrandLogo && widget.size == 40,
+          ),
+        )
+        .dy;
+
+    final caption = tester.getTopLeft(find.textContaining('brand kit')).dy;
+    final credit = tester.getTopLeft(find.text('Credit a brand instead')).dy;
+
+    expect(preview, greaterThan(chip));
+    expect(preview, lessThan(caption));
+    expect(caption, lessThan(credit));
   });
 
   testWidgets('the chip follows the amount, and goes when it is zero', (

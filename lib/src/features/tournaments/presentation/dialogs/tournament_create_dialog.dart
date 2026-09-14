@@ -6,6 +6,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
@@ -296,6 +297,8 @@ class _RailStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = this.accent;
+
     final color =
         accent ??
         (isCurrent
@@ -303,6 +306,17 @@ class _RailStep extends StatelessWidget {
             : isDone
             ? Palette.green
             : Palette.inkFaint);
+
+    // The rail is navy, and a brand may bring a navy of its own: painted on
+    // ours its number is a shape, not a digit. The ring's wash keeps the
+    // brand; the number and the marker take whatever ink reads on it.
+    final ink = accent == null ? color : accentInkOn(accent, Palette.navy2);
+    final marker = accent == null ? Palette.inkDim : ink;
+
+    // In the strip only the step you are on is named — five labels in a row
+    // do not fit a phone, and the numbers carry the sequence. The ◆ is not a
+    // label: it stays, so the rung reads as optional from any step.
+    final isLabelled = !isCompact || isCurrent;
 
     final rung = Row(
       children: [
@@ -315,30 +329,21 @@ class _RailStep extends StatelessWidget {
             shape: .circle,
           ),
           child: isDone
-              ? Icon(Icons.check_rounded, size: 13, color: color)
-              : Text(
-                  '${index + 1}',
-                  style: AppText.badge.copyWith(color: color),
-                ),
+              ? Icon(Icons.check_rounded, size: 13, color: ink)
+              : Text('${index + 1}', style: AppText.badge.copyWith(color: ink)),
         ),
         const SizedBox(width: 10),
-        // In the strip only the step you are on is named — five labels in a
-        // row do not fit a phone, and the numbers carry the sequence.
-        if (!isCompact || isCurrent) ...[
-          if (isOptional) ...[
-            Text(
-              '◆',
-              style: AppText.badge.copyWith(color: accent ?? Palette.inkDim),
-            ),
-            const SizedBox(width: 6),
-          ],
+        if (isOptional) ...[
+          Text('◆', style: AppText.badge.copyWith(color: marker)),
+          if (isLabelled) const SizedBox(width: 6),
+        ],
+        if (isLabelled)
           Text(
             label,
             style: AppText.captionStrong.copyWith(
               color: isCurrent ? Palette.ink : Palette.inkDim,
             ),
           ),
-        ],
       ],
     );
 

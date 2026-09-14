@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
@@ -482,6 +483,18 @@ class WizardSponsorStep extends HookConsumerWidget {
       _select(controller, first);
     }
 
+    // On the draft's id, not on the picker's list: the launch flow seeds the
+    // brand before the wizard opens, while the list may still be loading, and
+    // the preview is of what will be created either way.
+    final preview = draft.sponsorId == null
+        ? null
+        : _SponsorPreview(
+            name: draft.sponsorName ?? '',
+            logoUrl: draft.sponsorLogoUrl,
+            accent: draft.sponsorAccent,
+            amount: draft.sponsorAmount,
+          );
+
     return WizardStepFrame(
       title: t.title,
       subtitle: t.subtitle,
@@ -496,7 +509,7 @@ class WizardSponsorStep extends HookConsumerWidget {
           ),
         ),
         if (hasSponsor) ...[
-          if (brands.isEmpty || isCreditOnly.value)
+          if (brands.isEmpty || isCreditOnly.value) ...[
             _CreditOnly(
               name: draft.sponsorName ?? '',
               hasBrands: brands.isNotEmpty,
@@ -507,26 +520,20 @@ class WizardSponsorStep extends HookConsumerWidget {
                       isCreditOnly.value = false;
                       _select(controller, brands.first);
                     },
-            )
-          else
+            ),
+            // A brand seeded before its list arrived has no chips to sit
+            // under; its preview stands on its own.
+            ?preview,
+          ] else
             _BrandPicker(
               brands: brands,
               selectedId: draft.sponsorId,
+              preview: preview,
               onSelect: (brand) => _select(controller, brand),
               onCreditInstead: () {
                 isCreditOnly.value = true;
                 controller.setSponsorCredit('');
               },
-            ),
-          // On the draft's id, not on the picker's list: the launch flow seeds
-          // the brand before the wizard opens, while the list may still be
-          // loading, and the preview is of what will be created either way.
-          if (draft.sponsorId != null)
-            _SponsorPreview(
-              name: draft.sponsorName ?? '',
-              logoUrl: draft.sponsorLogoUrl,
-              accent: draft.sponsorAccent,
-              amount: draft.sponsorAmount,
             ),
           if (!isCreditOnly.value && brands.isNotEmpty) ...[
             WizardField(
@@ -572,6 +579,7 @@ class _BrandPicker extends StatelessWidget {
   const _BrandPicker({
     required this.brands,
     required this.selectedId,
+    required this.preview,
     required this.onSelect,
     required this.onCreditInstead,
   });
@@ -582,6 +590,12 @@ class _BrandPicker extends StatelessWidget {
   /// group and its regional entity may well see two brands with one name, and
   /// the picker lit both.
   final int? selectedId;
+
+  /// The picked brand as the event will wear it, drawn right under the chips
+  /// as the design frame stacks it — before the kit caption and the
+  /// credit-instead action, not after them.
+  final Widget? preview;
+
   final void Function(BrandSummary brand) onSelect;
   final VoidCallback onCreditInstead;
 
@@ -614,6 +628,7 @@ class _BrandPicker extends StatelessWidget {
             ],
           ),
         ),
+        ?preview,
         if (selected != null)
           WizardField(
             label: '',
@@ -724,6 +739,11 @@ class _SponsorPreview extends StatelessWidget {
     final t = context.t.tournaments.wizard.sponsor;
     final tone = sponsorAccent(accent);
 
+    // The step sits on the dialog's navy, and a brand may well pick a navy of
+    // its own: the wash keeps the brand, the wordmark and the chip's text
+    // take the ink that reads there — as the lobby tag and the band do.
+    final ink = accentInkOn(tone, Palette.navy1);
+
     return WizardField(
       label: '',
       child: Row(
@@ -740,7 +760,7 @@ class _SponsorPreview extends StatelessWidget {
                   style: AppText.brand.copyWith(
                     fontSize: 14,
                     letterSpacing: 1.6,
-                    color: tone,
+                    color: ink,
                   ),
                   overflow: .ellipsis,
                 ),
@@ -748,14 +768,14 @@ class _SponsorPreview extends StatelessWidget {
                   const SizedBox(height: 6),
                   Pill(
                     background: tone.withValues(alpha: 0.14),
-                    foreground: tone,
+                    foreground: ink,
                     child: Row(
                       mainAxisSize: .min,
                       children: [
                         const Text('+'),
                         const SizedBox(width: 1),
                         // The mark is the coin, never a glyph in the template.
-                        Coin(size: 11, color: tone),
+                        Coin(size: 11, color: ink),
                         const SizedBox(width: 2),
                         Text(t.addsToPool(amount: formatMoney(amount))),
                       ],
