@@ -31,6 +31,7 @@ class TournamentSponsorBlock extends StatelessWidget {
 
     final accent = sponsorAccent(_tournament.sponsorAccent);
     final slug = _tournament.sponsorSlug;
+    final about = _tournament.sponsorAbout;
     final boost = _tournament.prize.sponsorBoost;
 
     final card = SurfaceCard(
@@ -52,6 +53,17 @@ class TournamentSponsorBlock extends StatelessWidget {
             name.toUpperCase(),
             style: AppText.h3.copyWith(color: accent, letterSpacing: 1.6),
           ),
+          // The storyboard's two lines under the wordmark: the brand in its
+          // own words, cut rather than allowed to push the money line away.
+          if (about != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              about,
+              style: AppText.caption.copyWith(color: Palette.ink),
+              maxLines: 2,
+              overflow: .ellipsis,
+            ),
+          ],
           const SizedBox(height: 10),
           Text(
             boost > 0 ? t.adds(amount: formatMoney(boost)) : t.creditOnly,

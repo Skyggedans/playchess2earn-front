@@ -38,6 +38,48 @@ void main() {
     expect(find.byType(InkWell), findsNothing);
   });
 
+  testWidgets(
+    'a brand with a story tells it under the wordmark, in two lines',
+    (tester) async {
+      // The storyboard's card has two lines of the brand's own text; a long
+      // story is cut rather than allowed to push the money line off the card.
+      const about =
+          'Nordic routes, chess on board. Every seat on every flight comes '
+          'with a board, a clock and an opponent who has read the same book.';
+
+      await _pump(
+        tester,
+        _tournament(
+          sponsorSlug: 'nordwing',
+          sponsorBoost: 500,
+          sponsorAbout: about,
+        ),
+      );
+
+      final blurb = find.text(about);
+
+      expect(blurb, findsOneWidget);
+      expect(tester.widget<Text>(blurb).maxLines, 2);
+      expect(
+        tester.getTopLeft(blurb).dy,
+        greaterThan(tester.getBottomLeft(find.text('NORDWING')).dy),
+      );
+      expect(
+        tester.getTopLeft(blurb).dy,
+        lessThan(tester.getTopLeft(find.textContaining('Adds')).dy),
+      );
+    },
+  );
+
+  testWidgets('a brand that wrote nothing gets no empty line', (tester) async {
+    await _pump(tester, _tournament(sponsorSlug: 'nordwing'));
+
+    expect(
+      find.byWidgetPredicate((w) => w is Text && w.maxLines == 2),
+      findsNothing,
+    );
+  });
+
   testWidgets('an unsponsored tournament draws nothing at all', (tester) async {
     await _pump(tester, _tournament(sponsorName: null));
 
@@ -68,6 +110,7 @@ Future<void> _pump(WidgetTester tester, Tournament tournament) async {
 Tournament _tournament({
   String? sponsorName = 'Nordwing',
   String? sponsorSlug,
+  String? sponsorAbout,
   double sponsorBoost = 0,
 }) {
   final now = DateTime.utc(2026, 8, 23, 18);
@@ -100,6 +143,7 @@ Tournament _tournament({
     sponsorName: sponsorName,
     sponsorAccent: '#c9d645',
     sponsorSlug: sponsorSlug,
+    sponsorAbout: sponsorAbout,
     prize: TournamentPrizePool(
       model: .free,
       pool: sponsorBoost,

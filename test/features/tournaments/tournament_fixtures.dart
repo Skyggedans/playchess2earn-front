@@ -20,6 +20,7 @@ Tournament tournamentFixture({
   String? sponsorName,
   String? sponsorAccent,
   String? sponsorSlug,
+  String? sponsorAbout,
   String? sponsorLogoUrl,
 }) {
   final now = serverNow ?? fixtureNow;
@@ -63,6 +64,7 @@ Tournament tournamentFixture({
     sponsorName: sponsorName,
     sponsorAccent: sponsorAccent,
     sponsorSlug: sponsorSlug,
+    sponsorAbout: sponsorAbout,
     sponsorLogoUrl: sponsorLogoUrl,
     me: me,
     chatOnline: chatOnline,

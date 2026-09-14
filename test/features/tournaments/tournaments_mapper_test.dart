@@ -163,6 +163,18 @@ void main() {
     });
   });
 
+  group('the sponsor card', () {
+    test("the brand's own words cross to the arena, and their absence too", () {
+      expect(
+        tournamentModelToEntity(
+          _detail(sponsorAbout: 'Nordic routes, chess on board.'),
+        ).sponsorAbout,
+        'Nordic routes, chess on board.',
+      );
+      expect(tournamentModelToEntity(_detail()).sponsorAbout, isNull);
+    });
+  });
+
   group('encoding the wizard draft', () {
     test('a sponsor with no name never escrows money', () {
       // A half-filled sponsorship step must not send a contribution for a
@@ -322,6 +334,49 @@ void main() {
     });
   });
 }
+
+/// The arena detail as an older or a newer server sends it — only the
+/// sponsor's words vary here.
+TournamentDetailModel _detail({String? sponsorAbout}) => TournamentDetailModel(
+  id: 'tourney000001',
+  name: 'Friday Night Blitz',
+  slug: 'fnb9xk2',
+  visibility: .PUBLIC,
+  status: .SCHEDULED,
+  source: .COMMUNITY,
+  organizer: const TournamentOrganizerModel(nickname: 'organizer'),
+  variant: .CLASSIC,
+  speed: .BLITZ,
+  timeBaseMs: 180000,
+  timeIncrementMs: 0,
+  startsAt: 1_700_000_000_000,
+  endsAt: 1_700_003_600_000,
+  durationMins: 60,
+  playerCount: 12,
+  maxPlayers: 100,
+  minPlayers: 2,
+  boardsLive: 0,
+  rated: true,
+  allowVoice: true,
+  recordingMode: .OFF,
+  clubOnly: false,
+  minGamesPlayed: 0,
+  minReputation: 0,
+  prize: const TournamentPrizePoolModel(
+    model: .FREE,
+    pool: 0,
+    entryFee: 0,
+    rakeBps: 1200,
+    places: [],
+    sponsorBoost: 0,
+    escrowed: false,
+    paidOut: false,
+  ),
+  serverNow: 1_700_000_000_000,
+  sponsorName: 'NORDWING',
+  sponsorSlug: 'nordwing',
+  sponsorAbout: sponsorAbout,
+);
 
 TournamentCardModel _card({
   int startsAt = 1_700_000_000_000,

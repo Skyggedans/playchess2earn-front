@@ -309,6 +309,10 @@ abstract class Tournament with _$Tournament {
     /// Set only for a registered brand, so the header can link to its page.
     String? sponsorSlug,
 
+    /// The brand's own words, read as they stand today — a blurb is prose,
+    /// not the mark the event ran under. Null for a credit-only sponsor.
+    String? sponsorAbout,
+
     /// Present only for the organizer, so they can share the private link.
     String? inviteToken,
     TournamentMe? me,

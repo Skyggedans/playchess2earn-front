@@ -241,6 +241,7 @@ abstract class TournamentDetailModel with _$TournamentDetailModel {
     String? sponsorLogoUrl,
     String? sponsorAccent,
     String? sponsorSlug,
+    String? sponsorAbout,
     String? inviteToken,
     TournamentMeModel? me,
     @Default(0) int chatOnline,
