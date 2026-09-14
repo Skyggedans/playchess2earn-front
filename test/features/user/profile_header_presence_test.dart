@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_header.dart';
 
 import 'profile_fixtures.dart';
 
-/// The header's two figures that used to be answered by the client itself.
+/// The header's two figures that used to be answered by the client itself,
+/// and the one action only the owner gets.
 ///
 /// `active` was hardcoded to an empty string for every profile but your own, so
 /// a profile never said whether the person was there — while the leaderboard
@@ -21,6 +23,7 @@ Future<void> _pump(
   WidgetTester tester, {
   String active = '',
   bool isOnline = false,
+  bool isOwn = false,
   int? reputation = 80,
   ReputationBand? band = ReputationBand.good,
 }) async {
@@ -45,7 +48,7 @@ Future<void> _pump(
                   reputationBand: band,
                 ),
                 userId: 7,
-                isOwn: false,
+                isOwn: isOwn,
                 onReputationTap: () {},
               ),
             ),
@@ -121,5 +124,33 @@ void main() {
     await _pump(tester, reputation: null);
 
     expect(find.byType(ReputationChip), findsNothing);
+  });
+
+  testWidgets('the owner can create a tournament from their own header', (
+    tester,
+  ) async {
+    await _pump(tester, isOwn: true);
+
+    expect(find.text('Create tournament'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+  });
+
+  testWidgets('the owner\'s Create tournament opens the same wizard', (
+    tester,
+  ) async {
+    await _pump(tester, isOwn: true);
+
+    await tester.tap(find.text('Create tournament'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TournamentCreateDialog), findsOneWidget);
+  });
+
+  testWidgets('a visitor is not offered to create a tournament', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text('Create tournament'), findsNothing);
   });
 }

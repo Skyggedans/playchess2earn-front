@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/messages/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/dialogs.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
@@ -67,7 +68,7 @@ class ProfileHeader extends StatelessWidget {
               );
 
               final Widget actions = isOwn
-                  ? _OwnActions()
+                  ? const _OwnActions()
                   : _VisitorActions(
                       userId: userId,
                       nickname: user.name,
@@ -309,23 +310,54 @@ class ReputationChip extends StatelessWidget {
   }
 }
 
+/// What the owner can do from their own header: open the create wizard the
+/// lobby offers, and reach their settings.
+///
+/// Create tournament is the lobby's button in the lobby's shape — the same
+/// `showTournamentCreateDialog` behind it, so an organizer who starts from
+/// their profile lands in exactly the wizard they would have found under
+/// Tournaments. There is no "my tournaments" list to put it next to: nothing on
+/// the server answers that query yet, so the action stands alone.
 class _OwnActions extends StatelessWidget {
+  const _OwnActions();
+
   @override
   Widget build(BuildContext context) {
-    return GhostButton(
-      onPressed: () => context.go('/settings'),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          const Icon(Icons.settings_outlined, size: 16),
-          const SizedBox(width: 8),
-          Text(
-            context.t.user.profile.actions.settings,
-            style: AppText.bodyStrong,
+    final t = context.t.user.profile.actions;
+
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      crossAxisAlignment: .center,
+      children: [
+        GoldButton(
+          onPressed: () => showTournamentCreateDialog(context),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              const Icon(Icons.add_rounded, size: 17),
+              const SizedBox(width: 8),
+              Text(
+                t.createTournament,
+                style: AppText.bodyStrong.copyWith(color: Palette.onPrimary),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        GhostButton(
+          onPressed: () => context.go('/settings'),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              const Icon(Icons.settings_outlined, size: 16),
+              const SizedBox(width: 8),
+              Text(t.settings, style: AppText.bodyStrong),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

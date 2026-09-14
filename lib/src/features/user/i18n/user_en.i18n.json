@@ -28,6 +28,7 @@
       "reputationChip": "{score} · {band}"
     },
     "actions": {
+      "createTournament": "Create tournament",
       "settings": "Settings",
       "challenge": "Challenge",
       "message": "Message",
