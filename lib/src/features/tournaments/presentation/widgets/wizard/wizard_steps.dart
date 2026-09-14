@@ -130,7 +130,13 @@ class _TimeControlEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        Row(
+        // A Wrap, not a Row: the box, the two fields and the badge run to
+        // about 460px, and a phone hands the step under 300 — the badge
+        // drops to a second line there instead of running off the edge.
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          crossAxisAlignment: .center,
           children: [
             // The same ∞ box the create-game form draws, so an unlimited
             // tournament is proposed the same way an unlimited game is.
@@ -141,10 +147,10 @@ class _TimeControlEditor extends StatelessWidget {
                 onTap: () => onLimitChanged(.unlimited),
               ),
             ),
-            const SizedBox(width: 10),
             Opacity(
               opacity: isTimed ? 1 : .5,
               child: Row(
+                mainAxisSize: .min,
                 children: [
                   SizedBox(
                     width: 110,
@@ -181,7 +187,6 @@ class _TimeControlEditor extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 14),
             SpeedBadge(speed: speed, isTimed: isTimed, tone: speedTone(speed)),
           ],
         ),

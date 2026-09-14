@@ -28,9 +28,9 @@ void main() {
 
   TournamentDraft draft() => container.read(tournamentCreateControllerProvider);
 
-  Future<void> pump(WidgetTester tester) => pumpAtWidth(
+  Future<void> pump(WidgetTester tester, {double width = 900}) => pumpAtWidth(
     tester,
-    900,
+    width,
     const SingleChildScrollView(child: WizardFormatStep()),
     scope: (shell) =>
         UncontrolledProviderScope(container: container, child: shell),
@@ -126,6 +126,25 @@ void main() {
     expect(draft().timeBaseMs, 1800000);
     expect(draft().timeIncrementMs, 20000);
     expect(draft().timeLimit, GameTimeLimit.limited);
+  });
+
+  testWidgets('on a phone the badge drops under the fields, nothing is cut', (
+    tester,
+  ) async {
+    // The ∞ box, two steppers and the badge need about 460px; a 390 phone
+    // hands the step under 300 once scaled. The header wraps instead of
+    // running off the edge — and the badge lands on its own line, below.
+    await pump(tester, width: 390);
+
+    final badge = t.game.gameRating.blitz.toUpperCase();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.text(badge)).dy,
+      greaterThan(
+        tester.getBottomLeft(find.text(t.tournaments.wizard.format.minutes)).dy,
+      ),
+    );
   });
 
   testWidgets('the live badge and the heading paint a speed in one tone', (

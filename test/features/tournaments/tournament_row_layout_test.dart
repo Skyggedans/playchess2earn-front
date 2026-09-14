@@ -227,6 +227,22 @@ void main() {
       expect(tag.text.style!.color, isNot(sponsorAccent('#1f3a8a')));
     });
 
+    testWidgets('the clock keeps its full text whenever it fits', (
+      tester,
+    ) async {
+      // The clock yields only when it must: with room for the chip and the
+      // prize beside it, none of it is cut. (Under the test font the clock
+      // alone is about 170px, so this is a real squeeze, not a wide desk.)
+      await _pumpAt(tester, 380, card: _credited.copyWith(prizePool: 185));
+
+      final clock = tester.renderObject<RenderParagraph>(
+        find.textContaining(' – '),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(clock.didExceedMaxLines, isFalse);
+    });
+
     testWidgets('the phone card fits the width the sponsored group leaves', (
       tester,
     ) async {
