@@ -4,6 +4,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
@@ -357,9 +358,11 @@ class _SponsorTag extends StatelessWidget {
     final t = context.t.tournaments.row;
     final slug = this.slug;
 
+    // The row sits on the sponsored group's card, and a dark accent would
+    // vanish into it: the wash keeps the brand, the ink stays readable.
     final pill = Pill(
       background: accent.withValues(alpha: 0.16),
-      foreground: accent,
+      foreground: accentInkOn(accent, Palette.navy2),
       child: Text(t.sponsored),
     );
 

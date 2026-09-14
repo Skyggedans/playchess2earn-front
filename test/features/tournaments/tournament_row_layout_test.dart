@@ -7,6 +7,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/palette.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
@@ -207,6 +208,23 @@ void main() {
       final tag = tester.renderObject<RenderParagraph>(find.text('Sponsored'));
 
       expect(tag.text.style!.color, accent);
+    });
+
+    testWidgets('a dark accent keeps the tag readable on the card', (
+      tester,
+    ) async {
+      // The wash still carries the brand; the ink falls back to what reads
+      // on navy, as the hero band does.
+      await _pumpAt(
+        tester,
+        1000,
+        card: _credited.copyWith(sponsorAccent: '#1f3a8a'),
+      );
+
+      final tag = tester.renderObject<RenderParagraph>(find.text('Sponsored'));
+
+      expect(tag.text.style!.color, inkOn(Palette.navy2));
+      expect(tag.text.style!.color, isNot(sponsorAccent('#1f3a8a')));
     });
 
     testWidgets('the brand tint beats the running-now tint', (tester) async {
