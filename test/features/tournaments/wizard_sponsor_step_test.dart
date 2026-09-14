@@ -175,6 +175,29 @@ void main() {
     expect(isChipSelected(tester, 7), isTrue);
   });
 
+  testWidgets('switching a picked brand to a credit drops the preview', (
+    tester,
+  ) async {
+    await pump(tester, brands: [brandSummaryFixture()]);
+    await toggleOn(tester);
+
+    controller().setSponsorAmount(500);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BrandLogo), findsNWidgets(2));
+    expect(find.byType(Pill), findsOneWidget);
+
+    await tester.tap(find.text('Credit a brand instead'));
+    await tester.pumpAndSettle();
+
+    // The id goes with the brand, and the preview with the id: a credited
+    // name must not wear the kit — or the money — of the brand it replaced.
+    expect(draft().sponsorId, isNull);
+    expect(draft().sponsorAmount, 0);
+    expect(find.byType(BrandLogo), findsNothing);
+    expect(find.byType(Pill), findsNothing);
+  });
+
   testWidgets('a credited brand gets no logo box and no chip', (tester) async {
     await pump(tester);
     await toggleOn(tester);
