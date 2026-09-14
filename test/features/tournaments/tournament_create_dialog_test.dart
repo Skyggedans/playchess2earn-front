@@ -10,12 +10,17 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
+import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
+import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 
+import '../sponsor/sponsor_fakes.dart';
 import 'tournament_fixtures.dart';
 
 /// Answers the wizard's one write when the test says so, not before: the
@@ -65,6 +70,8 @@ Future<TournamentCreateController> _open(
   WidgetTester tester,
   _FakeCreateTournament create, {
   bool closesOnCreate = false,
+  List<BrandSummary>? brands,
+  FakeSponsorRepository? sponsorRepository,
 }) async {
   tester.view.physicalSize = const Size(1000, 900);
   tester.view.devicePixelRatio = 1;
@@ -77,6 +84,16 @@ Future<TournamentCreateController> _open(
         // wizard walks to the review with nothing but a name.
         currentUserProvider.overrideWith((ref) async => null),
         createTournamentUseCaseProvider.overrideWith((ref) => create),
+        // The deposit dialog a short wallet is offered reads these; with no
+        // network it draws its empty state, which is all the test needs.
+        walletNetworksProvider.overrideWith((ref) async => const []),
+        walletActiveDepositIntentsProvider.overrideWith(
+          (ref) async => const [],
+        ),
+        if (brands != null)
+          myBrandsProvider.overrideWith((ref) async => brands),
+        if (sponsorRepository != null)
+          sponsorRepositoryProvider.overrideWith((ref) => sponsorRepository),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -233,6 +250,136 @@ void main() {
       expect(_dialog, findsNothing);
     });
   });
+
+  testWidgets(
+    'a wallet that is short is offered the deposit, over the wizard',
+    (tester) async {
+      await _run(tester, (create) async {
+        await _open(tester, create);
+        await _toReview(tester);
+        await _submit(tester);
+
+        create.pending.completeError(
+          _refused({
+            'error': 'TOURNAMENT_INSUFFICIENT_FUNDS',
+            'message': 'Not enough money to fund the prize',
+          }),
+        );
+        await tester.pumpAndSettle();
+
+        // The sentence names the fix, and the fix is a button beside it.
+        expect(
+          find.text(t.tournaments.createRefused.insufficientFunds),
+          findsOneWidget,
+        );
+
+        final topUp = find.text(t.tournaments.wizard.review.topUp);
+
+        expect(topUp, findsOneWidget);
+
+        await tester.tap(topUp);
+        await tester.pumpAndSettle();
+
+        // Over the wizard, not instead of it: the draft is still there for
+        // the next attempt once the money has landed.
+        expect(find.byType(WalletDepositDialog), findsOneWidget);
+        expect(_dialog, findsOneWidget);
+
+        Navigator.of(tester.element(find.byType(WalletDepositDialog))).pop();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(WalletDepositDialog), findsNothing);
+        expect(_dialog, findsOneWidget);
+        expect(topUp, findsOneWidget);
+      });
+    },
+  );
+
+  testWidgets('a refusal a deposit does not fix offers no deposit', (
+    tester,
+  ) async {
+    await _run(tester, (create) async {
+      await _open(tester, create);
+      await _toReview(tester);
+      await _submit(tester);
+
+      create.pending.completeError(
+        _refused({
+          'error': 'SPONSOR_INSUFFICIENT_FUNDS',
+          'message': 'NORDWING does not have enough to fund the contribution',
+        }),
+      );
+      await tester.pumpAndSettle();
+
+      // The brand's wallet is short, not the organizer's: topping up their
+      // own would fix nothing, so nothing offers it.
+      expect(
+        find.text(t.tournaments.createRefused.sponsorInsufficientFunds),
+        findsOneWidget,
+      );
+      expect(find.text(t.tournaments.wizard.review.topUp), findsNothing);
+    });
+  });
+
+  testWidgets(
+    'a campaign that is gone comes off the draft, and is read again',
+    (tester) async {
+      final repository = FakeSponsorRepository();
+
+      await _run(tester, (create) async {
+        final controller = await _open(
+          tester,
+          create,
+          brands: [brandSummaryFixture()],
+          sponsorRepository: repository,
+        );
+
+        // The launch page's pre-flight: brand and campaign seeded before the
+        // wizard opened. Somebody is reading the campaigns behind the modal.
+        controller
+          ..selectSponsorBrand(
+            sponsorId: 42,
+            name: 'NORDWING',
+            logoUrl: null,
+            accent: '#c9d645',
+          )
+          ..setSponsorCampaign(7);
+
+        final container = ProviderScope.containerOf(tester.element(_dialog));
+        final campaigns = container.listen(
+          brandCampaignsProvider('nordwing'),
+          (_, _) {},
+        );
+
+        addTearDown(campaigns.close);
+        await tester.pumpAndSettle();
+
+        expect(repository.campaignsCalls, 1);
+
+        await _toReview(tester);
+        await _submit(tester);
+
+        create.pending.completeError(
+          _refused({
+            'error': 'SPONSOR_CAMPAIGN_NOT_LIVE',
+            'message': 'That campaign is not running',
+          }, statusCode: 403),
+        );
+        await tester.pumpAndSettle();
+
+        // What the server documents as the client's move: the stale campaign
+        // is off the draft — the next attempt is the brand's own budget — and
+        // whoever shows the campaigns has been told to look again.
+        expect(controller.state.campaignId, isNull);
+        expect(controller.state.sponsorId, 42);
+        expect(repository.campaignsCalls, 2);
+        expect(
+          find.text(t.tournaments.createRefused.sponsorCampaignNotLive),
+          findsOneWidget,
+        );
+      });
+    },
+  );
 
   testWidgets('a refusal the client has no sentence for keeps the server\'s', (
     tester,

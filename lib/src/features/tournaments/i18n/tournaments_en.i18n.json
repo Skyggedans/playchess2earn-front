@@ -110,14 +110,14 @@
   "createRefused": {
     "sponsorNotAllowed": "You can't spend on behalf of that brand — pick one you act for.",
     "sponsorNoBillingMember": "That brand has nobody set to be billed yet. Name a billing member on the brand's members page first.",
-    "sponsorCampaignNotLive": "That campaign isn't running. Reload the brand's campaigns and pick a live one.",
+    "sponsorCampaignNotLive": "That campaign isn't running any more, so it's been taken off this event. Try again and the brand's own budget covers the contribution — or pick a live campaign afresh on the launch page.",
     "sponsorBoostBelowMin": "The brand's contribution is under the campaign's minimum for one event.",
     "sponsorBoostAboveMax": "The brand's contribution is over the campaign's maximum for one event.",
     "sponsorCampaignBudgetExceeded": "The campaign doesn't have that much left to commit — lower the contribution.",
     "sponsorInsufficientFunds": "The brand's wallet can't cover its contribution. The organizer's balance isn't the problem.",
     "insufficientFunds": "Your wallet can't cover the prize fund you're guaranteeing — top up, or lower the fund.",
     "dailyQuota": "You've created as many tournaments as anyone may in a day. Try again tomorrow.",
-    "campaignChanged": "The campaign changed while you were setting this up — nothing was created or held. Check the sponsorship step and try again."
+    "campaignChanged": "The campaign changed while you were setting this up — nothing was created or held, and it's been taken off this event. Try again and the brand's own budget covers the contribution."
   },
   "liveRow": {
     "joinedPool": "{count} joined · pool"
@@ -374,6 +374,7 @@
       "noDeposit": "No deposit · pool from entries",
       "createAndDeposit": "Create & deposit",
       "createFree": "Create tournament",
+      "topUp": "Top up",
       "sponsorCredit": "{brand} · credited, no prize money"
     },
     "created": {

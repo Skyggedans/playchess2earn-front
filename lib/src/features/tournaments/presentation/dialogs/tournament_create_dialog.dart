@@ -11,12 +11,15 @@ import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/enums/tournament_create_refusal.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_refusals.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_steps.dart';
+import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 
 /// Opens the five-step create wizard.
 ///
@@ -77,6 +80,10 @@ class TournamentCreateDialog extends HookConsumerWidget {
     // Cleared when the step changes and when the next attempt starts: a
     // sentence about the last attempt must not follow them around the wizard.
     final error = useState<String?>(null);
+
+    // The refusal behind the sentence, for the one the footer can act on:
+    // an organizer whose wallet is short is offered the deposit right here.
+    final refusal = useState<TournamentCreateRefusal?>(null);
     final draft = ref.watch(tournamentCreateControllerProvider);
     final controller = ref.read(tournamentCreateControllerProvider.notifier);
 
@@ -97,7 +104,34 @@ class TournamentCreateDialog extends HookConsumerWidget {
 
     void goTo(TournamentWizardStep next) {
       error.value = null;
+      refusal.value = null;
       step.value = next;
+    }
+
+    /// The deposit dialog over the wizard, on the same navigator: the draft
+    /// stays where it is, and the organizer comes back to a Create button.
+    Future<void> topUp() => showDialog<void>(
+      context: context,
+      barrierColor: Palette.overlayScrim,
+      builder: (_) => WalletDepositDialog(prefillUsd: draft.deposit),
+    );
+
+    /// What the server documents as the client's move after these two: the
+    /// campaign named in the draft is not the one that will take the event,
+    /// so it comes off the draft and the brand's list is read again — the
+    /// next attempt is funded from the brand's own budget, or the organizer
+    /// picks a live campaign afresh on the launch page.
+    void dropCampaign() {
+      controller.setSponsorCampaign(null);
+
+      final slug = ref
+          .read(myBrandsProvider)
+          .value
+          ?.where((brand) => brand.id == draft.sponsorId)
+          .firstOrNull
+          ?.slug;
+
+      if (slug != null) ref.invalidate(brandCampaignsProvider(slug));
     }
 
     Future<void> submit() async {
@@ -105,6 +139,7 @@ class TournamentCreateDialog extends HookConsumerWidget {
 
       isBusy.value = true;
       error.value = null;
+      refusal.value = null;
 
       try {
         final tournament = await ref
@@ -138,6 +173,14 @@ class TournamentCreateDialog extends HookConsumerWidget {
               final message? => t.errors.createWithReason(reason: message),
               null => t.errors.create,
             };
+
+        final refused = TournamentCreateRefusal.fromCode(apiErrorCodeOf(cause));
+
+        refusal.value = refused;
+
+        if (refused == .sponsorCampaignNotLive || refused == .campaignChanged) {
+          dropCampaign();
+        }
       } finally {
         if (context.mounted) isBusy.value = false;
       }
@@ -167,6 +210,7 @@ class TournamentCreateDialog extends HookConsumerWidget {
             isBusy: isBusy.value,
             canContinue: controller.canLeave(step.value),
             error: error.value,
+            onTopUp: refusal.value == .insufficientFunds ? topUp : null,
             onBack: () => goTo(_previous(step.value)),
             onCancel: () => Navigator.of(context).pop(created.value?.id),
             onNext: () => goTo(_next(step.value)),
@@ -450,6 +494,7 @@ class _Bar extends StatelessWidget {
     required this.onNext,
     required this.onSubmit,
     this.error,
+    this.onTopUp,
   });
 
   final TournamentWizardStep step;
@@ -461,6 +506,9 @@ class _Bar extends StatelessWidget {
   /// the review step — inline, not in a snackbar, so it is still there when
   /// the organizer has read it and is looking for what to change.
   final String? error;
+
+  /// Set when the refusal is one a deposit fixes: the sentence gets a button.
+  final VoidCallback? onTopUp;
 
   final VoidCallback onBack;
   final VoidCallback onCancel;
@@ -573,7 +621,7 @@ class _Bar extends StatelessWidget {
         crossAxisAlignment: .stretch,
         children: [
           if (isLast && error != null) ...[
-            Text(error, style: AppText.caption.copyWith(color: Palette.red)),
+            _Refusal(text: error, onTopUp: onTopUp),
             const SizedBox(height: 12),
           ],
           buttons,
@@ -731,6 +779,39 @@ class _Figure extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         CoinAmount(amount: formatMoney(amount), size: 13),
+      ],
+    );
+  }
+}
+
+/// The refusal in the footer, and — when a deposit is the fix — the way to it.
+class _Refusal extends StatelessWidget {
+  const _Refusal({required this.text, required this.onTopUp});
+
+  final String text;
+  final VoidCallback? onTopUp;
+
+  @override
+  Widget build(BuildContext context) {
+    final onTopUp = this.onTopUp;
+    final sentence = Text(
+      text,
+      style: AppText.caption.copyWith(color: Palette.red),
+    );
+
+    if (onTopUp == null) return sentence;
+
+    return Wrap(
+      crossAxisAlignment: .center,
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        sentence,
+        GhostButton(
+          onPressed: onTopUp,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Text(context.t.tournaments.wizard.review.topUp),
+        ),
       ],
     );
   }

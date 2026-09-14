@@ -95,8 +95,13 @@ class FakeSponsorRepository implements SponsorRepository {
   final List<int> cancelled = [];
   SponsorCampaignRequestLog? lastCampaignWrite;
 
+  /// How many times the campaigns were read — a refusal that names a stale
+  /// campaign must make the reader look again.
+  int campaignsCalls = 0;
+
   @override
   Future<List<SponsorCampaign>> campaigns(String slug) async {
+    campaignsCalls += 1;
     _maybeFail();
 
     return nextCampaigns;
