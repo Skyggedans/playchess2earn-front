@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/shared/domain/time_control_presets.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -510,12 +511,22 @@ class WizardSponsorStep extends HookConsumerWidget {
           else
             _BrandPicker(
               brands: brands,
-              selectedName: draft.sponsorName,
+              selectedId: draft.sponsorId,
               onSelect: (brand) => _select(controller, brand),
               onCreditInstead: () {
                 isCreditOnly.value = true;
                 controller.setSponsorCredit('');
               },
+            ),
+          // On the draft's id, not on the picker's list: the launch flow seeds
+          // the brand before the wizard opens, while the list may still be
+          // loading, and the preview is of what will be created either way.
+          if (draft.sponsorId != null)
+            _SponsorPreview(
+              name: draft.sponsorName ?? '',
+              logoUrl: draft.sponsorLogoUrl,
+              accent: draft.sponsorAccent,
+              amount: draft.sponsorAmount,
             ),
           if (!isCreditOnly.value && brands.isNotEmpty) ...[
             WizardField(
@@ -560,13 +571,17 @@ class WizardSponsorStep extends HookConsumerWidget {
 class _BrandPicker extends StatelessWidget {
   const _BrandPicker({
     required this.brands,
-    required this.selectedName,
+    required this.selectedId,
     required this.onSelect,
     required this.onCreditInstead,
   });
 
   final List<BrandSummary> brands;
-  final String? selectedName;
+
+  /// The draft's brand id. By id and not by name: an organizer who acts for a
+  /// group and its regional entity may well see two brands with one name, and
+  /// the picker lit both.
+  final int? selectedId;
   final void Function(BrandSummary brand) onSelect;
   final VoidCallback onCreditInstead;
 
@@ -574,7 +589,7 @@ class _BrandPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.tournaments.wizard.sponsor;
     final selected = brands
-        .where((brand) => brand.name == selectedName)
+        .where((brand) => brand.id == selectedId)
         .firstOrNull;
 
     return Column(
@@ -588,8 +603,9 @@ class _BrandPicker extends StatelessWidget {
             children: [
               for (final brand in brands)
                 _BrandChip(
+                  key: ValueKey(brand.id),
                   brand: brand,
-                  isSelected: brand.name == selectedName,
+                  isSelected: brand.id == selectedId,
                   // A brand that cannot spend is shown and refused rather than
                   // hidden: "waiting on review" is a more useful answer than a
                   // brand that silently is not in the list.
@@ -621,8 +637,14 @@ class _BrandPicker extends StatelessWidget {
   }
 }
 
+/// One brand to pick: its logo box and its name.
+///
+/// The logo rather than a coloured dot, as the design frame draws it — the
+/// organizer is choosing whose mark goes on the event, and a dot in the accent
+/// says nothing a logo does not say better.
 class _BrandChip extends StatelessWidget {
   const _BrandChip({
+    super.key,
     required this.brand,
     required this.isSelected,
     required this.onTap,
@@ -654,10 +676,11 @@ class _BrandChip extends StatelessWidget {
           child: Row(
             mainAxisSize: .min,
             children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(color: accent, shape: .circle),
+              BrandLogo(
+                name: brand.name,
+                logoUrl: brand.logoUrl,
+                accent: brand.accent,
+                size: 28,
               ),
               const SizedBox(width: 9),
               Text(
@@ -669,6 +692,80 @@ class _BrandChip extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The brand as the event will wear it: the logo box, the wordmark in the
+/// brand's accent, and — once the contribution is more than nothing — what it
+/// adds to the pool, as the design's "+◎500 to pool" chip.
+///
+/// Drawn from the draft rather than from the picked [BrandSummary], so it is
+/// the same preview whether the brand came from the picker or was seeded by
+/// the launch flow, and so an accent chosen in the wizard repaints it at once.
+class _SponsorPreview extends StatelessWidget {
+  const _SponsorPreview({
+    required this.name,
+    required this.logoUrl,
+    required this.accent,
+    required this.amount,
+  });
+
+  final String name;
+  final String? logoUrl;
+
+  /// The kit's `#rrggbb`, or null for the house gold.
+  final String? accent;
+  final double amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard.sponsor;
+    final tone = sponsorAccent(accent);
+
+    return WizardField(
+      label: '',
+      child: Row(
+        children: [
+          BrandLogo(name: name, logoUrl: logoUrl, accent: accent, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: .start,
+              mainAxisSize: .min,
+              children: [
+                Text(
+                  name.toUpperCase(),
+                  style: AppText.brand.copyWith(
+                    fontSize: 14,
+                    letterSpacing: 1.6,
+                    color: tone,
+                  ),
+                  overflow: .ellipsis,
+                ),
+                if (amount > 0) ...[
+                  const SizedBox(height: 6),
+                  Pill(
+                    background: tone.withValues(alpha: 0.14),
+                    foreground: tone,
+                    child: Row(
+                      mainAxisSize: .min,
+                      children: [
+                        const Text('+'),
+                        const SizedBox(width: 1),
+                        // The mark is the coin, never a glyph in the template.
+                        Coin(size: 11, color: tone),
+                        const SizedBox(width: 2),
+                        Text(t.addsToPool(amount: formatMoney(amount))),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

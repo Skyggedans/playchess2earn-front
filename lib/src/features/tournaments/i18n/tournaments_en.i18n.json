@@ -232,7 +232,8 @@
       "prizes": "Prizes",
       "sponsorship": "Sponsorship",
       "rules": "Rules",
-      "review": "Review"
+      "review": "Review",
+      "optional": "optional"
     },
     "format": {
       "title": "Format & visibility",
@@ -293,7 +294,8 @@
       "brandCannotSpend": "{brand} cannot fund an event yet — it is still waiting on review.",
       "creditOnly": "Credit a brand instead",
       "creditOnlyNote": "The header and the badge still appear, but the contribution is zero: prize money needs a registered brand to charge.",
-      "creditOnlyBrand": "Brand name"
+      "creditOnlyBrand": "Brand name",
+      "addsToPool": "{amount} to pool"
     },
     "rules": {
       "title": "Rules & access",

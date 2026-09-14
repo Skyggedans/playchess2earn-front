@@ -129,14 +129,14 @@ class TournamentCreateDialog extends HookConsumerWidget {
           narrow: (_) => Column(
             crossAxisAlignment: .stretch,
             children: [
-              _Rail(current: step.value, isCompact: true),
+              _Rail(current: step.value, draft: draft, isCompact: true),
               Expanded(child: body()),
             ],
           ),
           wide: (_) => Row(
             crossAxisAlignment: .stretch,
             children: [
-              _Rail(current: step.value),
+              _Rail(current: step.value, draft: draft),
               Expanded(child: body()),
             ],
           ),
@@ -170,10 +170,36 @@ class _StepBody extends StatelessWidget {
   }
 }
 
+/// The rail's caption for a step.
+extension on TournamentWizardStep {
+  String label(BuildContext context) {
+    final t = context.t.tournaments.wizard.steps;
+
+    return switch (this) {
+      .format => t.format,
+      .prizes => t.prizes,
+      .sponsorship => t.sponsorship,
+      .rules => t.rules,
+      .review => t.review,
+      // Not a rung: the created screen replaces the wizard rather than
+      // joining its sequence, and the rail never lists it.
+      .done => '',
+    };
+  }
+}
+
 class _Rail extends StatelessWidget {
-  const _Rail({required this.current, this.isCompact = false});
+  const _Rail({
+    required this.current,
+    required this.draft,
+    this.isCompact = false,
+  });
 
   final TournamentWizardStep current;
+
+  /// Read for the sponsor: once one is attached, its rung is painted in the
+  /// brand's accent, so the rail says "this event is sponsored" from any step.
+  final TournamentDraft draft;
 
   /// A horizontal strip of steps instead of a column, for a narrow window.
   final bool isCompact;
@@ -182,23 +208,26 @@ class _Rail extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.tournaments.wizard;
 
-    final steps = <(TournamentWizardStep, String)>[
-      (.format, t.steps.format),
-      (.prizes, t.steps.prizes),
-      (.sponsorship, t.steps.sponsorship),
-      (.rules, t.steps.rules),
-      (.review, t.steps.review),
-    ];
+    final sponsorAccentTone = draft.sponsorName != null
+        ? sponsorAccent(draft.sponsorAccent)
+        : null;
 
-    final railSteps = steps.indexed.map(
-      (entry) => _RailStep(
-        index: entry.$1,
-        label: entry.$2.$2,
-        isCurrent: entry.$2.$1 == current,
-        isDone: entry.$2.$1.index < current.index,
-        isCompact: isCompact,
-      ),
-    );
+    final railSteps = TournamentWizardStep.values
+        .where((step) => step != .done)
+        .indexed
+        .map(
+          (entry) => _RailStep(
+            index: entry.$1,
+            label: entry.$2.label(context),
+            isCurrent: entry.$2 == current,
+            isDone: entry.$2.index < current.index,
+            // The design marks the sponsorship frame as the one that is new
+            // and optional; it is also the only step a brand can claim.
+            isOptional: entry.$2 == .sponsorship,
+            accent: entry.$2 == .sponsorship ? sponsorAccentTone : null,
+            isCompact: isCompact,
+          ),
+        );
 
     if (isCompact) {
       // The wordmark and the footnote go, as they do in the mockup — on a phone
@@ -245,6 +274,8 @@ class _RailStep extends StatelessWidget {
     required this.label,
     required this.isCurrent,
     required this.isDone,
+    this.isOptional = false,
+    this.accent,
     this.isCompact = false,
   });
 
@@ -252,45 +283,83 @@ class _RailStep extends StatelessWidget {
   final String label;
   final bool isCurrent;
   final bool isDone;
+
+  /// Marked with the design's ◆ and captioned "optional": a step that is not
+  /// a gate, so an organizer with no brand can see that from the rail alone.
+  final bool isOptional;
+
+  /// A brand's colour for the ring, the fill and the number instead of the
+  /// current-yellow / done-green / upcoming-grey, once a sponsor is attached.
+  final Color? accent;
+
   final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
-    final color = isCurrent
-        ? Palette.yellow
-        : isDone
-        ? Palette.green
-        : Palette.inkFaint;
+    final color =
+        accent ??
+        (isCurrent
+            ? Palette.yellow
+            : isDone
+            ? Palette.green
+            : Palette.inkFaint);
+
+    final rung = Row(
+      children: [
+        Container(
+          width: 22,
+          height: 22,
+          alignment: .center,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.16),
+            shape: .circle,
+          ),
+          child: isDone
+              ? Icon(Icons.check_rounded, size: 13, color: color)
+              : Text(
+                  '${index + 1}',
+                  style: AppText.badge.copyWith(color: color),
+                ),
+        ),
+        const SizedBox(width: 10),
+        // In the strip only the step you are on is named — five labels in a
+        // row do not fit a phone, and the numbers carry the sequence.
+        if (!isCompact || isCurrent) ...[
+          if (isOptional) ...[
+            Text(
+              '◆',
+              style: AppText.badge.copyWith(color: accent ?? Palette.inkDim),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            style: AppText.captionStrong.copyWith(
+              color: isCurrent ? Palette.ink : Palette.inkDim,
+            ),
+          ),
+        ],
+      ],
+    );
+
+    if (isCompact) {
+      return Padding(padding: const EdgeInsets.only(right: 16), child: rung);
+    }
 
     return Padding(
-      padding: isCompact
-          ? const EdgeInsets.only(right: 16)
-          : const EdgeInsets.only(bottom: 14),
-      child: Row(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: .start,
         children: [
-          Container(
-            width: 22,
-            height: 22,
-            alignment: .center,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.16),
-              shape: .circle,
-            ),
-            child: isDone
-                ? Icon(Icons.check_rounded, size: 13, color: color)
-                : Text(
-                    '${index + 1}',
-                    style: AppText.badge.copyWith(color: color),
-                  ),
-          ),
-          const SizedBox(width: 10),
-          // In the strip only the step you are on is named — five labels in a
-          // row do not fit a phone, and the numbers carry the sequence.
-          if (!isCompact || isCurrent)
-            Text(
-              label,
-              style: AppText.captionStrong.copyWith(
-                color: isCurrent ? Palette.ink : Palette.inkDim,
+          rung,
+          // Under the label rather than beside it: the rail is 240 wide, and
+          // "Sponsorship" with its marker and this caption on one line is not.
+          if (isOptional)
+            Padding(
+              padding: const EdgeInsets.only(left: 32, top: 2),
+              child: Text(
+                context.t.tournaments.wizard.steps.optional,
+                style: AppText.captionFaint,
               ),
             ),
         ],
