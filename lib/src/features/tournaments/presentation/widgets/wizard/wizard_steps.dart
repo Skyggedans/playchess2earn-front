@@ -120,6 +120,10 @@ class _TimeControlEditor extends StatelessWidget {
     final t = context.t.tournaments.wizard.format;
 
     final isTimed = timeLimit == .limited;
+    final speed = GameSpeedClass.fromTimeControl(
+      baseMs ~/ 60000,
+      incrementMs ~/ 1000,
+    );
 
     return Column(
       crossAxisAlignment: .start,
@@ -176,13 +180,7 @@ class _TimeControlEditor extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 14),
-            SpeedBadge(
-              speed: GameSpeedClass.fromTimeControl(
-                baseMs ~/ 60000,
-                incrementMs ~/ 1000,
-              ),
-              isTimed: isTimed,
-            ),
+            SpeedBadge(speed: speed, isTimed: isTimed, tone: speedTone(speed)),
           ],
         ),
         const SizedBox(height: 14),

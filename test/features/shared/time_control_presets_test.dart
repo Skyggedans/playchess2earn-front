@@ -6,7 +6,7 @@ import 'package:playchess2earn/src/features/shared/domain/time_control_presets.d
 ///
 /// The wizard groups it by speed bucket at render time; these pin that the
 /// grouping is a partition (nothing lost, nothing counted twice) and that no
-/// bucket ends up an empty heading.
+/// bucket ends up a heading over one lone chip.
 void main() {
   test('the buckets together hold every preset exactly once', () {
     final grouped = GameSpeedClass.values.expand(popularTimeControlsOf);
@@ -14,12 +14,12 @@ void main() {
     expect(grouped, unorderedEquals(popularTimeControls));
   });
 
-  test('no bucket is an empty heading', () {
+  test('no bucket is a heading over a lone chip', () {
     for (final speed in GameSpeedClass.values) {
       expect(
         popularTimeControlsOf(speed),
-        isNotEmpty,
-        reason: '$speed has no preset to offer',
+        hasLength(greaterThanOrEqualTo(2)),
+        reason: '$speed has fewer than two presets to offer',
       );
     }
   });

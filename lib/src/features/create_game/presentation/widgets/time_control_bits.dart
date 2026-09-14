@@ -66,15 +66,25 @@ class NoLimitBox extends StatelessWidget {
 }
 
 /// The speed class of a time control — or `UNLIMITED`, when there is none.
+///
+/// Painted in the game module's speed colour unless the host hands in its own
+/// [tone] — the tournament wizard does, so the badge agrees with the speed
+/// headings drawn a few pixels below it in the schedule's palette.
 class SpeedBadge extends StatelessWidget {
-  const SpeedBadge({super.key, required this._speed, required this._isTimed});
+  const SpeedBadge({
+    super.key,
+    required this._speed,
+    required this._isTimed,
+    this._tone,
+  });
 
   final GameSpeedClass _speed;
   final bool _isTimed;
+  final Color? _tone;
 
   @override
   Widget build(BuildContext context) {
-    final color = _isTimed ? _speed.color : Palette.inkDim;
+    final color = _isTimed ? _tone ?? _speed.color : Palette.inkDim;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),

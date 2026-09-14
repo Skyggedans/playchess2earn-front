@@ -14,6 +14,7 @@ import '../../support/pump_at.dart';
 /// preset added for the wizard (3+0, 30+20) is a chip here too. These pin
 /// that every entry of the shared list is offered, and that the new ones
 /// round-trip into the draft exactly like the six that were always there.
+
 /// Mounts the section over a mutable draft and hands back a reader for it.
 Future<Game Function()> _pump(WidgetTester tester) async {
   var game = Game.defaults().copyWith(

@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.da
 import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_steps.dart';
 
 import '../../support/pump_at.dart';
@@ -125,5 +126,22 @@ void main() {
     expect(draft().timeBaseMs, 1800000);
     expect(draft().timeIncrementMs, 20000);
     expect(draft().timeLimit, GameTimeLimit.limited);
+  });
+
+  testWidgets('the live badge and the heading paint a speed in one tone', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await tester.tap(find.widgetWithText(AppFilterChip, '30+20'));
+    await tester.pump();
+
+    // The badge beside the steppers now reads CLASSICAL. The Classical heading
+    // a few pixels below is the same speed, so it must be the same colour —
+    // the schedule's, not the in-game palette the badge defaults to.
+    final badge = colorOf(tester, t.home.speed.classical.toUpperCase());
+
+    expect(badge, speedTone(.classical));
+    expect(badge, colorOf(tester, t.home.speed.classical));
   });
 }
