@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/controllers.dart';
 
 /// Where the brand is in the seven-step launch.
@@ -48,13 +50,18 @@ enum LaunchStep {
 }
 
 class LaunchStepper extends StatelessWidget {
-  const LaunchStepper({super.key, required this.current});
+  const LaunchStepper({super.key, required this.current, this.accent});
 
   final LaunchStep current;
+
+  /// The brand's `#rrggbb`, painted onto the contribution step — the one the
+  /// storyboard marks as new — so the rail shows whose launch this is.
+  final String? accent;
 
   @override
   Widget build(BuildContext context) {
     final isPhone = MediaQuery.sizeOf(context).width <= Breakpoints.phone;
+    final brandTone = parseAccent(accent);
 
     return Wrap(
       spacing: 10,
@@ -67,6 +74,10 @@ class LaunchStepper extends StatelessWidget {
             label: step.label(context),
             isDone: step.index < current.index,
             isCurrent: step == current,
+            // The storyboard highlights the sponsorship frame as the new,
+            // optional one — the wizard's own rail marks it the same way.
+            isNew: step == .sponsorship,
+            accent: step == .sponsorship ? brandTone : null,
             // A seven-item rail with labels does not fit a phone; the numbers
             // still carry the position, which is what the rail is for.
             showsLabel: !isPhone,
@@ -82,6 +93,8 @@ class _Dot extends StatelessWidget {
     required this.label,
     required this.isDone,
     required this.isCurrent,
+    required this.isNew,
+    required this.accent,
     required this.showsLabel,
   });
 
@@ -89,15 +102,31 @@ class _Dot extends StatelessWidget {
   final String label;
   final bool isDone;
   final bool isCurrent;
+
+  /// The storyboard's `◆` — the step the launch flow added.
+  final bool isNew;
+
+  /// Paints the dot in the brand's colour instead of the rail's own three.
+  final Color? accent;
+
   final bool showsLabel;
 
   @override
   Widget build(BuildContext context) {
-    final tone = isCurrent
+    final accent = this.accent;
+
+    // The brand's accent wins over the rail's state colours, as it does on
+    // the wizard's rung: whose launch this is reads before where it is. A
+    // dark accent keeps its ring and gets ink that reads on the page.
+    final tone = accent != null
+        ? accentInkOn(accent, Palette.navy1)
+        : isCurrent
         ? Palette.yellow
         : isDone
         ? Palette.green
         : Palette.inkFaint;
+
+    final fill = accent ?? Palette.yellow;
 
     return Row(
       mainAxisSize: .min,
@@ -107,18 +136,30 @@ class _Dot extends StatelessWidget {
           height: 22,
           decoration: BoxDecoration(
             shape: .circle,
-            color: isCurrent ? Palette.yellow : Colors.transparent,
-            border: Border.all(color: tone, width: isCurrent ? 0 : 1.5),
+            color: isCurrent ? fill : Colors.transparent,
+            border: Border.all(
+              color: accent ?? tone,
+              width: isCurrent ? 0 : 1.5,
+            ),
           ),
           child: Center(
             child: Text(
               isDone ? '✓' : '$index',
               style: AppText.badge.copyWith(
-                color: isCurrent ? Palette.onPrimary : tone,
+                color: isCurrent ? inkOn(fill) : tone,
               ),
             ),
           ),
         ),
+        if (isNew) ...[
+          const SizedBox(width: 7),
+          Text(
+            '◆',
+            style: AppText.badge.copyWith(
+              color: accent == null ? Palette.inkDim : tone,
+            ),
+          ),
+        ],
         if (showsLabel) ...[
           const SizedBox(width: 7),
           Text(label, style: AppText.captionFaint.copyWith(color: tone)),

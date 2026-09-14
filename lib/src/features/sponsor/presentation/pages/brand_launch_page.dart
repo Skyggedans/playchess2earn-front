@@ -59,6 +59,7 @@ class BrandLaunchPage extends HookConsumerWidget {
               const SizedBox(height: 20),
               LaunchStepper(
                 current: createdId.value == null ? reached.value : .live,
+                accent: brand.value?.accent,
               ),
               const SizedBox(height: 24),
               brand.when(
