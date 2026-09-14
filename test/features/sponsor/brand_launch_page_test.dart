@@ -128,8 +128,14 @@ Future<void> _runWizard(WidgetTester tester) async {
     await tester.pumpAndSettle();
   }
 
-  // By button, not by text: the rail's own heading reads the same words.
-  await tester.tap(find.widgetWithText(GoldButton, 'Create tournament'));
+  // By button, not by text: the rail's own heading reads the same words, and
+  // the label carries whatever the brand is putting in — 500 here, 150 there.
+  await tester.tap(
+    find.descendant(
+      of: find.byType(TournamentCreateDialog),
+      matching: find.byType(GoldButton),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 

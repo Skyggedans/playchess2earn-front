@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
@@ -394,50 +395,207 @@ class _Bar extends StatelessWidget {
   final VoidCallback onNext;
   final VoidCallback onSubmit;
 
+  /// Below this the footer stacks. A phone cannot seat Back, two split
+  /// figures and "Create & deposit 1,350" on one line, and a footer that
+  /// overflows is one that hides the amount it exists to show.
+  static const double _stackBelow = 500;
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.wizard;
     final isLast = step == .review;
     final deposit = draft.deposit;
+    final sponsorDeposit = draft.sponsorDeposit;
+
+    // The split: one figure per payer, so the single number on the CTA never
+    // hides who is charged for which part of it.
+    final figures = <Widget>[
+      if (isLast && deposit > 0)
+        _Figure(label: t.review.youWillDeposit, amount: deposit),
+      if (isLast && sponsorDeposit > 0)
+        _Figure(
+          label: t.review.brandAdds(brand: draft.sponsorName ?? ''),
+          amount: sponsorDeposit,
+        ),
+      if (isLast && draft.prizeModel == .paidEntry)
+        Text(t.review.noDeposit, style: AppText.captionFaint),
+    ];
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: Palette.line)),
       ),
-      child: Row(
-        children: [
-          GhostButton(
-            onPressed: step == .format ? onCancel : onBack,
-            child: Text(step == .format ? t.cancel : t.back),
-          ),
-          const Spacer(),
-          if (isLast && deposit > 0) ...[
-            Text(t.review.youWillDeposit, style: AppText.captionFaint),
-            const SizedBox(width: 8),
-            CoinAmount(amount: formatMoney(deposit), size: 13),
-            const SizedBox(width: 14),
-          ],
-          if (isLast && draft.prizeModel == .paidEntry) ...[
-            Text(t.review.noDeposit, style: AppText.captionFaint),
-            const SizedBox(width: 14),
-          ],
-          GoldButton(
-            onPressed: !canContinue || isBusy
-                ? null
-                : isLast
-                ? onSubmit
-                : onNext,
-            child: Text(
-              isLast
-                  ? deposit > 0
-                        ? t.review.createAndDeposit
-                        : t.review.createFree
-                  : t.continueLabel,
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < _stackBelow) {
+            return Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                if (figures.isNotEmpty) ...[
+                  Wrap(
+                    crossAxisAlignment: .center,
+                    spacing: 14,
+                    runSpacing: 4,
+                    children: figures,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                _CreateButton(
+                  step: step,
+                  draft: draft,
+                  isEnabled: canContinue && !isBusy,
+                  isExpanded: true,
+                  onNext: onNext,
+                  onSubmit: onSubmit,
+                ),
+                const SizedBox(height: 8),
+                _BackButton(
+                  step: step,
+                  isExpanded: true,
+                  onBack: onBack,
+                  onCancel: onCancel,
+                ),
+              ],
+            );
+          }
+
+          return Row(
+            children: [
+              _BackButton(step: step, onBack: onBack, onCancel: onCancel),
+              // Wrapped, not spaced: the figures are the part of the footer
+              // that may take a second line, never the buttons.
+              Expanded(
+                child: Wrap(
+                  alignment: .end,
+                  crossAxisAlignment: .center,
+                  spacing: 14,
+                  runSpacing: 4,
+                  children: figures,
+                ),
+              ),
+              const SizedBox(width: 14),
+              _CreateButton(
+                step: step,
+                draft: draft,
+                isEnabled: canContinue && !isBusy,
+                onNext: onNext,
+                onSubmit: onSubmit,
+              ),
+            ],
+          );
+        },
       ),
+    );
+  }
+}
+
+/// Cancel on the first step, Back on every other.
+class _BackButton extends StatelessWidget {
+  const _BackButton({
+    required this.step,
+    required this.onBack,
+    required this.onCancel,
+    this.isExpanded = false,
+  });
+
+  final TournamentWizardStep step;
+  final VoidCallback onBack;
+  final VoidCallback onCancel;
+  final bool isExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard;
+    final isFirst = step == .format;
+
+    return GhostButton(
+      onPressed: isFirst ? onCancel : onBack,
+      expand: isExpanded,
+      child: Text(isFirst ? t.cancel : t.back),
+    );
+  }
+}
+
+/// Continue on every step but the last. There it creates, naming the one
+/// figure creating locks in escrow across both holds — when there is one.
+class _CreateButton extends StatelessWidget {
+  const _CreateButton({
+    required this.step,
+    required this.draft,
+    required this.isEnabled,
+    required this.onNext,
+    required this.onSubmit,
+    this.isExpanded = false,
+  });
+
+  final TournamentWizardStep step;
+  final TournamentDraft draft;
+  final bool isEnabled;
+  final VoidCallback onNext;
+  final VoidCallback onSubmit;
+  final bool isExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard;
+    final isLast = step == .review;
+    final escrowTotal = draft.escrowTotal;
+
+    return GoldButton(
+      onPressed: !isEnabled
+          ? null
+          : isLast
+          ? onSubmit
+          : onNext,
+      expand: isExpanded,
+      child: switch (step) {
+        .review when escrowTotal > 0 => Row(
+          mainAxisSize: .min,
+          mainAxisAlignment: .center,
+          children: [
+            // The words yield before the figure does: a clipped amount is a
+            // wrong amount.
+            Flexible(
+              child: Text(t.review.createAndDeposit, overflow: .ellipsis),
+            ),
+            const SizedBox(width: 6),
+            // Grouped, as the design writes it — the one place in the wizard
+            // a thousands separator appears.
+            CoinAmount(
+              amount: formatCoinAmountGrouped(escrowTotal),
+              size: 13,
+              color: Palette.onPrimary,
+            ),
+          ],
+        ),
+        .review => Text(t.review.createFree),
+        _ => Text(t.continueLabel),
+      },
+    );
+  }
+}
+
+/// One half of the split: who pays, and how much.
+class _Figure extends StatelessWidget {
+  const _Figure({required this.label, required this.amount});
+
+  final String label;
+  final double amount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: .min,
+      children: [
+        // Squeezed, the label loses its tail and still reads; the amount
+        // must not.
+        Flexible(
+          child: Text(label, style: AppText.captionFaint, overflow: .ellipsis),
+        ),
+        const SizedBox(width: 8),
+        CoinAmount(amount: formatMoney(amount), size: 13),
+      ],
     );
   }
 }

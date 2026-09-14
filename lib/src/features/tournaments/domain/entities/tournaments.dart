@@ -734,6 +734,10 @@ abstract class TournamentDraft with _$TournamentDraft {
   /// What the brand is being asked for. Zero unless one is attached.
   double get sponsorDeposit => sponsorId == null ? 0 : sponsorAmount;
 
+  /// The one figure the CTA shows — what creating locks in escrow across both
+  /// holds; [deposit] and [sponsorDeposit] say who pays which part.
+  double get escrowTotal => deposit + sponsorDeposit;
+
   /// The pool a full field would build, less the platform fee. An estimate the
   /// wizard shows; the server recomputes it from the real field.
   double projectedPool(int rakeBps) => prizeModel == .paidEntry

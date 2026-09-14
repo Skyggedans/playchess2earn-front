@@ -287,6 +287,9 @@ void main() {
 
         expect(draft.deposit, 850);
         expect(draft.sponsorDeposit, 500);
+        // The CTA's one figure: both holds together, since creating locks
+        // both in escrow at once.
+        expect(draft.escrowTotal, 1350);
       },
     );
 
@@ -301,6 +304,7 @@ void main() {
 
       expect(draft.deposit, 850);
       expect(draft.sponsorDeposit, 0);
+      expect(draft.escrowTotal, 850);
     });
 
     test('a paid-entry draft deposits nothing of its own', () {
@@ -313,6 +317,7 @@ void main() {
       );
 
       expect(draft.deposit, 0);
+      expect(draft.escrowTotal, 0);
       expect(draft.projectedPool(1200), 880);
     });
   });
