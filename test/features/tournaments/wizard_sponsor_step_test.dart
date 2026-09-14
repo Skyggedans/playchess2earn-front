@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +13,7 @@ import 'package:playchess2earn/src/features/sponsor/domain/brand_accents.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/accent_swatch_row.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo_box.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -95,7 +99,7 @@ void main() {
   }
 
   testWidgets('attaching a brand draws its logo, not a dot', (tester) async {
-    await pump(tester, brands: [brandSummaryFixture()]);
+    await pump(tester, brands: [brandSummaryFixture(logoUrl: _logo)]);
 
     expect(find.byType(BrandLogo), findsNothing);
 
@@ -111,6 +115,44 @@ void main() {
         .toList();
 
     expect(logos, containsAll([28.0, 40.0]));
+  });
+
+  testWidgets(
+    'a brand without a logo is offered the dashed box, and fills it',
+    (tester) async {
+      // The design frame's logo box is an affordance as much as a picture: a
+      // kit with no logo yet gets the dashed ✦ box right here, and a pick
+      // writes the kit and repaints the draft without leaving the wizard.
+      final picker = _RecordingFilePicker(answer: _png);
+
+      FilePicker.platform = picker;
+
+      await pump(tester, brands: [brandSummaryFixture()]);
+      await toggleOn(tester);
+
+      repository.nextBrand = brandFixture().copyWith(logoUrl: _logo);
+
+      expect(find.text('✦'), findsOneWidget);
+      expect(draft().sponsorLogoUrl, isNull);
+
+      await tester.tap(find.byKey(BrandLogoBox.uploadKey));
+      await tester.pumpAndSettle();
+
+      expect(picker.pickCalls, 1);
+      expect(repository.lastLogoBytes, _png);
+      expect(draft().sponsorLogoUrl, _logo);
+      expect(find.text('✦'), findsNothing);
+    },
+  );
+
+  testWidgets('a role that may not edit the kit gets no logo box', (
+    tester,
+  ) async {
+    await pump(tester, brands: [brandSummaryFixture(myRole: .analyst)]);
+    await toggleOn(tester);
+
+    expect(find.text('✦'), findsNothing);
+    expect(find.byKey(BrandLogoBox.uploadKey), findsNothing);
   });
 
   testWidgets('the preview names the brand in its own accent', (tester) async {
@@ -203,7 +245,7 @@ void main() {
     // As the design frame stacks it: the chips, then the logo box and the
     // wordmark, and only then the kit caption and the credit-instead action —
     // not two rows of secondary text between the choice and its preview.
-    await pump(tester, brands: [brandSummaryFixture()]);
+    await pump(tester, brands: [brandSummaryFixture(logoUrl: _logo)]);
     await toggleOn(tester);
 
     final chip = tester.getBottomLeft(find.byKey(const ValueKey(42))).dy;
@@ -267,7 +309,7 @@ void main() {
   testWidgets('switching a picked brand to a credit drops the preview', (
     tester,
   ) async {
-    await pump(tester, brands: [brandSummaryFixture()]);
+    await pump(tester, brands: [brandSummaryFixture(logoUrl: _logo)]);
     await toggleOn(tester);
 
     controller().setSponsorAmount(500);
@@ -420,3 +462,52 @@ void main() {
     expect(draft().sponsorAccent, '#c9d645');
   });
 }
+
+const String _logo = 'https://cdn.example.com/nw.png';
+
+/// Records that the box asked for a file, and answers with [answer].
+class _RecordingFilePicker extends FilePicker {
+  _RecordingFilePicker({this.answer});
+
+  final Uint8List? answer;
+
+  var pickCalls = 0;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    dynamic Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    pickCalls += 1;
+
+    final bytes = answer;
+
+    if (bytes == null) return null;
+
+    return FilePickerResult([
+      PlatformFile(name: 'logo.png', size: bytes.length, bytes: bytes),
+    ]);
+  }
+}
+
+Uint8List get _png => Uint8List.fromList([
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  ...List.filled(56, 0),
+]);

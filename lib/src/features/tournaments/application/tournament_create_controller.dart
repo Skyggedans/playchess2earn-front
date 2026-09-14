@@ -130,6 +130,12 @@ class TournamentCreateController extends _$TournamentCreateController {
   void setSponsorAccent(String? hex) =>
       state = state.copyWith(sponsorAccent: hex);
 
+  /// The kit's logo, once the organizer gave the brand one from the wizard.
+  /// As with the accent, the kit is the truth for a registered brand; this
+  /// keeps the preview honest until the brand list catches up.
+  void setSponsorLogoUrl(String? url) =>
+      state = state.copyWith(sponsorLogoUrl: url);
+
   /// Books the event against one of the brand's campaigns, or none.
   ///
   /// Separate from [selectSponsorBrand] because the two are chosen at different

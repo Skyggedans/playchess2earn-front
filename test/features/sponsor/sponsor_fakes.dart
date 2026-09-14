@@ -592,12 +592,14 @@ Brand brandFixture({
 BrandSummary brandSummaryFixture({
   String slug = 'nordwing',
   String name = 'NORDWING',
+  String? logoUrl,
   SponsorStatus status = SponsorStatus.verified,
   SponsorRole myRole = SponsorRole.owner,
 }) => BrandSummary(
   id: 42,
   slug: slug,
   name: name,
+  logoUrl: logoUrl,
   accent: '#c9d645',
   status: status,
   myRole: myRole,

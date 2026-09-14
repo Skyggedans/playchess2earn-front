@@ -488,6 +488,13 @@ class WizardSponsorStep extends HookConsumerWidget {
       _select(controller, first);
     }
 
+    // The same id looked up in the list, for what the draft does not carry:
+    // the brand's slug to write its kit through, and whether this organizer
+    // may. Null while the list has not caught up with a seeded draft.
+    final brand = brands
+        .where((brand) => brand.id == draft.sponsorId)
+        .firstOrNull;
+
     // On the draft's id, not on the picker's list: the launch flow seeds the
     // brand before the wizard opens, while the list may still be loading, and
     // the preview is of what will be created either way.
@@ -498,14 +505,12 @@ class WizardSponsorStep extends HookConsumerWidget {
             logoUrl: draft.sponsorLogoUrl,
             accent: draft.sponsorAccent,
             amount: draft.sponsorAmount,
+            slug: brand?.slug,
+            isKitEditable: brand?.myRole.canEditBrand ?? false,
+            onLogoUploaded: (url) => ref
+                .read(tournamentCreateControllerProvider.notifier)
+                .setSponsorLogoUrl(url),
           );
-
-    // The same id looked up in the list, for what the draft does not carry:
-    // the brand's slug to write its kit through, and whether this organizer
-    // may. Null while the list has not caught up with a seeded draft.
-    final brand = brands
-        .where((brand) => brand.id == draft.sponsorId)
-        .firstOrNull;
 
     final accent = _AccentField(draft: draft, brand: brand);
 
@@ -733,12 +738,15 @@ class _BrandChip extends StatelessWidget {
 /// Drawn from the draft rather than from the picked [BrandSummary], so it is
 /// the same preview whether the brand came from the picker or was seeded by
 /// the launch flow, and so an accent chosen in the wizard repaints it at once.
-class _SponsorPreview extends StatelessWidget {
+class _SponsorPreview extends HookWidget {
   const _SponsorPreview({
     required this.name,
     required this.logoUrl,
     required this.accent,
     required this.amount,
+    required this.slug,
+    required this.isKitEditable,
+    required this.onLogoUploaded,
   });
 
   final String name;
@@ -748,10 +756,21 @@ class _SponsorPreview extends StatelessWidget {
   final String? accent;
   final double amount;
 
+  /// The brand's slug to write its kit through; null until the list has it.
+  final String? slug;
+
+  /// Whether this organizer's role may change the kit — the logo box offers
+  /// an upload only then.
+  final bool isKitEditable;
+
+  /// The kit's new logo url, for the draft to carry on the event.
+  final ValueChanged<String?> onLogoUploaded;
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.wizard.sponsor;
     final tone = sponsorAccent(accent);
+    final logoError = useState<String?>(null);
 
     // The step sits on the dialog's navy, and a brand may well pick a navy of
     // its own: the wash keeps the brand, the wordmark and the chip's text
@@ -762,7 +781,15 @@ class _SponsorPreview extends StatelessWidget {
       label: '',
       child: Row(
         children: [
-          BrandLogo(name: name, logoUrl: logoUrl, accent: accent, size: 40),
+          BrandLogoBox(
+            name: name,
+            logoUrl: logoUrl,
+            accent: accent,
+            slug: slug,
+            isEditable: isKitEditable,
+            onUploaded: onLogoUploaded,
+            onError: (message) => logoError.value = message,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -778,6 +805,13 @@ class _SponsorPreview extends StatelessWidget {
                   ),
                   overflow: .ellipsis,
                 ),
+                if (logoError.value case final message?) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    message,
+                    style: AppText.caption.copyWith(color: Palette.red),
+                  ),
+                ],
                 if (amount > 0) ...[
                   const SizedBox(height: 6),
                   Pill(
