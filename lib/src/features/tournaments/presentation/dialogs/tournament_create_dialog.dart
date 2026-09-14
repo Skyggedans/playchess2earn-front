@@ -5,14 +5,17 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/tournament_refusals.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_steps.dart';
 
 /// Opens the five-step create wizard.
@@ -68,6 +71,12 @@ class TournamentCreateDialog extends HookConsumerWidget {
     final step = useState(TournamentWizardStep.format);
     final isBusy = useState(false);
     final created = useState<Tournament?>(null);
+
+    // Why the last attempt was refused, in the organizer's words, for the
+    // footer of the review step — where what was refused can still be changed.
+    // Cleared when the step changes and when the next attempt starts: a
+    // sentence about the last attempt must not follow them around the wizard.
+    final error = useState<String?>(null);
     final draft = ref.watch(tournamentCreateControllerProvider);
     final controller = ref.read(tournamentCreateControllerProvider.notifier);
 
@@ -86,31 +95,49 @@ class TournamentCreateDialog extends HookConsumerWidget {
       return null;
     }, [step.value]);
 
+    void goTo(TournamentWizardStep next) {
+      error.value = null;
+      step.value = next;
+    }
+
     Future<void> submit() async {
       if (isBusy.value) return;
 
       isBusy.value = true;
+      error.value = null;
 
       try {
         final tournament = await ref
             .read(createTournamentUseCaseProvider)
             .call(draft);
 
+        if (!context.mounted) return;
+
         created.value = tournament;
 
         if (closesOnCreate) {
-          if (context.mounted) Navigator.of(context).pop(tournament.id);
+          Navigator.of(context).pop(tournament.id);
 
           return;
         }
 
         step.value = .done;
-      } catch (_) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.t.tournaments.errors.create)),
-          );
-        }
+      } on Object catch (cause) {
+        if (!context.mounted) return;
+
+        final t = context.t.tournaments;
+
+        // The player's own limits first — they are one feature's sentence on
+        // every money action. Then the reasons a create is refused for; then
+        // the server's own wording, which beats "something went wrong" for
+        // the validations that stay uncoded.
+        error.value =
+            responsibleRefusalText(context, cause) ??
+            tournamentCreateRefusalText(context, cause) ??
+            switch (apiErrorMessageOf(cause)) {
+              final message? => t.errors.createWithReason(reason: message),
+              null => t.errors.create,
+            };
       } finally {
         if (context.mounted) isBusy.value = false;
       }
@@ -139,39 +166,46 @@ class TournamentCreateDialog extends HookConsumerWidget {
             draft: draft,
             isBusy: isBusy.value,
             canContinue: controller.canLeave(step.value),
-            onBack: () => step.value = _previous(step.value),
+            error: error.value,
+            onBack: () => goTo(_previous(step.value)),
             onCancel: () => Navigator.of(context).pop(created.value?.id),
-            onNext: () => step.value = _next(step.value),
+            onNext: () => goTo(_next(step.value)),
             onSubmit: submit,
           ),
       ],
     );
 
-    return Dialog(
-      backgroundColor: Palette.navy1,
-      insetPadding: const EdgeInsets.all(24),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brXl),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 940, maxHeight: 720),
-        child: AdaptiveArea(
-          at: Breakpoints.phone,
-          // The mockup collapses the 240px rail into a horizontal strip of
-          // steps at 720. Without this the dialog kept a fixed rail inside a
-          // Row at any width: on a 390px phone, after the inset and the step
-          // padding, the form itself was left about fifty pixels.
-          narrow: (_) => Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              _Rail(current: step.value, draft: draft, isCompact: true),
-              Expanded(child: body()),
-            ],
-          ),
-          wide: (_) => Row(
-            crossAxisAlignment: .stretch,
-            children: [
-              _Rail(current: step.value, draft: draft),
-              Expanded(child: body()),
-            ],
+    // Locked while it posts: Escape and a tap on the barrier both go through
+    // `maybePop`, and a dialog that closes on either mid-call leaves the
+    // organizer not knowing whether their money was taken.
+    return PopScope(
+      canPop: !isBusy.value,
+      child: Dialog(
+        backgroundColor: Palette.navy1,
+        insetPadding: const EdgeInsets.all(24),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brXl),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 940, maxHeight: 720),
+          child: AdaptiveArea(
+            at: Breakpoints.phone,
+            // The mockup collapses the 240px rail into a horizontal strip of
+            // steps at 720. Without this the dialog kept a fixed rail inside a
+            // Row at any width: on a 390px phone, after the inset and the step
+            // padding, the form itself was left about fifty pixels.
+            narrow: (_) => Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                _Rail(current: step.value, draft: draft, isCompact: true),
+                Expanded(child: body()),
+              ],
+            ),
+            wide: (_) => Row(
+              crossAxisAlignment: .stretch,
+              children: [
+                _Rail(current: step.value, draft: draft),
+                Expanded(child: body()),
+              ],
+            ),
           ),
         ),
       ),
@@ -415,12 +449,19 @@ class _Bar extends StatelessWidget {
     required this.onCancel,
     required this.onNext,
     required this.onSubmit,
+    this.error,
   });
 
   final TournamentWizardStep step;
   final TournamentDraft draft;
   final bool isBusy;
   final bool canContinue;
+
+  /// Why the last attempt to create was refused, said above the buttons on
+  /// the review step — inline, not in a snackbar, so it is still there when
+  /// the organizer has read it and is looking for what to change.
+  final String? error;
+
   final VoidCallback onBack;
   final VoidCallback onCancel;
   final VoidCallback onNext;
@@ -452,87 +493,111 @@ class _Bar extends StatelessWidget {
         Text(t.review.noDeposit, style: AppText.captionFaint),
     ];
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Palette.line)),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth < _stackBelow) {
-            return Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                if (figures.isNotEmpty) ...[
-                  Wrap(
-                    crossAxisAlignment: .center,
-                    spacing: 14,
-                    runSpacing: 4,
-                    children: figures,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                _CreateButton(
-                  step: step,
-                  draft: draft,
-                  isEnabled: canContinue && !isBusy,
-                  isExpanded: true,
-                  onNext: onNext,
-                  onSubmit: onSubmit,
-                ),
-                const SizedBox(height: 8),
-                _BackButton(
-                  step: step,
-                  isExpanded: true,
-                  onBack: onBack,
-                  onCancel: onCancel,
-                ),
-              ],
-            );
-          }
+    final error = this.error;
 
-          return Row(
+    final buttons = LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < _stackBelow) {
+          return Column(
+            crossAxisAlignment: .stretch,
             children: [
-              _BackButton(step: step, onBack: onBack, onCancel: onCancel),
-              // Wrapped, not spaced: the figures are the part of the footer
-              // that may take a second line, never the buttons.
-              Expanded(
-                child: Wrap(
-                  alignment: .end,
+              if (figures.isNotEmpty) ...[
+                Wrap(
                   crossAxisAlignment: .center,
                   spacing: 14,
                   runSpacing: 4,
                   children: figures,
                 ),
-              ),
-              const SizedBox(width: 14),
+                const SizedBox(height: 12),
+              ],
               _CreateButton(
                 step: step,
                 draft: draft,
-                isEnabled: canContinue && !isBusy,
+                isEnabled: canContinue,
+                isBusy: isBusy,
+                isExpanded: true,
                 onNext: onNext,
                 onSubmit: onSubmit,
               ),
+              const SizedBox(height: 8),
+              _BackButton(
+                step: step,
+                isEnabled: !isBusy,
+                isExpanded: true,
+                onBack: onBack,
+                onCancel: onCancel,
+              ),
             ],
           );
-        },
+        }
+
+        return Row(
+          children: [
+            _BackButton(
+              step: step,
+              isEnabled: !isBusy,
+              onBack: onBack,
+              onCancel: onCancel,
+            ),
+            // Wrapped, not spaced: the figures are the part of the footer
+            // that may take a second line, never the buttons.
+            Expanded(
+              child: Wrap(
+                alignment: .end,
+                crossAxisAlignment: .center,
+                spacing: 14,
+                runSpacing: 4,
+                children: figures,
+              ),
+            ),
+            const SizedBox(width: 14),
+            _CreateButton(
+              step: step,
+              draft: draft,
+              isEnabled: canContinue,
+              isBusy: isBusy,
+              onNext: onNext,
+              onSubmit: onSubmit,
+            ),
+          ],
+        );
+      },
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Palette.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          if (isLast && error != null) ...[
+            Text(error, style: AppText.caption.copyWith(color: Palette.red)),
+            const SizedBox(height: 12),
+          ],
+          buttons,
+        ],
       ),
     );
   }
 }
 
-/// Cancel on the first step, Back on every other.
+/// Cancel on the first step, Back on every other — and neither while the
+/// wizard is posting, when leaving the step would lose the answer.
 class _BackButton extends StatelessWidget {
   const _BackButton({
     required this.step,
     required this.onBack,
     required this.onCancel,
+    this.isEnabled = true,
     this.isExpanded = false,
   });
 
   final TournamentWizardStep step;
   final VoidCallback onBack;
   final VoidCallback onCancel;
+  final bool isEnabled;
   final bool isExpanded;
 
   @override
@@ -541,7 +606,11 @@ class _BackButton extends StatelessWidget {
     final isFirst = step == .format;
 
     return GhostButton(
-      onPressed: isFirst ? onCancel : onBack,
+      onPressed: !isEnabled
+          ? null
+          : isFirst
+          ? onCancel
+          : onBack,
       expand: isExpanded,
       child: Text(isFirst ? t.cancel : t.back),
     );
@@ -557,6 +626,7 @@ class _CreateButton extends StatelessWidget {
     required this.isEnabled,
     required this.onNext,
     required this.onSubmit,
+    this.isBusy = false,
     this.isExpanded = false,
   });
 
@@ -565,6 +635,12 @@ class _CreateButton extends StatelessWidget {
   final bool isEnabled;
   final VoidCallback onNext;
   final VoidCallback onSubmit;
+
+  /// Posting: a spinner where the label was. Not dimmed as a disabled button
+  /// is — a dimmed spinner reads as a button that cannot be pressed rather
+  /// than one that is working — and the tap is a no-op while the call is out.
+  final bool isBusy;
+
   final bool isExpanded;
 
   @override
@@ -573,6 +649,28 @@ class _CreateButton extends StatelessWidget {
     final isLast = step == .review;
     final escrowTotal = draft.escrowTotal;
 
+    final label = switch (step) {
+      .review when escrowTotal > 0 => Row(
+        mainAxisSize: .min,
+        mainAxisAlignment: .center,
+        children: [
+          // The words yield before the figure does: a clipped amount is a
+          // wrong amount.
+          Flexible(child: Text(t.review.createAndDeposit, overflow: .ellipsis)),
+          const SizedBox(width: 6),
+          // Grouped, as the design writes it — the one place in the wizard
+          // a thousands separator appears.
+          CoinAmount(
+            amount: formatCoinAmountGrouped(escrowTotal),
+            size: 13,
+            color: Palette.onPrimary,
+          ),
+        ],
+      ),
+      .review => Text(t.review.createFree),
+      _ => Text(t.continueLabel),
+    };
+
     return GoldButton(
       onPressed: !isEnabled
           ? null
@@ -580,29 +678,24 @@ class _CreateButton extends StatelessWidget {
           ? onSubmit
           : onNext,
       expand: isExpanded,
-      child: switch (step) {
-        .review when escrowTotal > 0 => Row(
-          mainAxisSize: .min,
-          mainAxisAlignment: .center,
-          children: [
-            // The words yield before the figure does: a clipped amount is a
-            // wrong amount.
-            Flexible(
-              child: Text(t.review.createAndDeposit, overflow: .ellipsis),
-            ),
-            const SizedBox(width: 6),
-            // Grouped, as the design writes it — the one place in the wizard
-            // a thousands separator appears.
-            CoinAmount(
-              amount: formatCoinAmountGrouped(escrowTotal),
-              size: 13,
-              color: Palette.onPrimary,
-            ),
-          ],
-        ),
-        .review => Text(t.review.createFree),
-        _ => Text(t.continueLabel),
-      },
+      child: isBusy
+          ? Stack(
+              alignment: .center,
+              children: [
+                // The label stays, unseen, so the button keeps its width: a
+                // button that shrinks to a spinner shifts the whole footer.
+                Opacity(opacity: 0, child: label),
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Palette.onPrimary,
+                  ),
+                ),
+              ],
+            )
+          : label,
     );
   }
 }

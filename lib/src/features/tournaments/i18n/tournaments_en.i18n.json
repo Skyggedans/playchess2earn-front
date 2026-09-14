@@ -104,7 +104,20 @@
     "join": "Could not join this tournament",
     "leave": "Could not leave this tournament",
     "create": "Could not create the tournament",
+    "createWithReason": "Could not create the tournament: {reason}",
     "notFound": "This tournament no longer exists"
+  },
+  "createRefused": {
+    "sponsorNotAllowed": "You can't spend on behalf of that brand — pick one you act for.",
+    "sponsorNoBillingMember": "That brand has nobody set to be billed yet. Name a billing member on the brand's members page first.",
+    "sponsorCampaignNotLive": "That campaign isn't running. Reload the brand's campaigns and pick a live one.",
+    "sponsorBoostBelowMin": "The brand's contribution is under the campaign's minimum for one event.",
+    "sponsorBoostAboveMax": "The brand's contribution is over the campaign's maximum for one event.",
+    "sponsorCampaignBudgetExceeded": "The campaign doesn't have that much left to commit — lower the contribution.",
+    "sponsorInsufficientFunds": "The brand's wallet can't cover its contribution. The organizer's balance isn't the problem.",
+    "insufficientFunds": "Your wallet can't cover the prize fund you're guaranteeing — top up, or lower the fund.",
+    "dailyQuota": "You've created as many tournaments as anyone may in a day. Try again tomorrow.",
+    "campaignChanged": "The campaign changed while you were setting this up — nothing was created or held. Check the sponsorship step and try again."
   },
   "sponsorCard": {
     "title": "Official sponsor",

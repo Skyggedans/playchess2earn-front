@@ -1,0 +1,401 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
+
+import 'tournament_fixtures.dart';
+
+/// Answers the wizard's one write when the test says so, not before: the
+/// dialog's locked state exists only between the tap and the answer, and a
+/// use case that answers at once would never let a test see it.
+class _FakeCreateTournament implements CreateTournamentUseCase {
+  final List<Completer<Tournament>> answers = [];
+
+  /// The call the dialog is waiting on right now.
+  Completer<Tournament> get pending => answers.last;
+
+  @override
+  Future<Tournament> call(TournamentDraft draft) {
+    final answer = Completer<Tournament>();
+
+    answers.add(answer);
+
+    return answer.future;
+  }
+
+  /// Nothing left hanging: a call still unanswered when a failed test tears
+  /// down keeps the dialog's route pending, and the runner sits on it for
+  /// minutes before giving up.
+  void settle() {
+    for (final answer in answers.where((a) => !a.isCompleted)) {
+      answer.complete(tournamentFixture());
+    }
+  }
+}
+
+DioException _refused(Map<String, dynamic> body, {int statusCode = 400}) {
+  final request = RequestOptions(path: '/tournaments');
+
+  return DioException(
+    requestOptions: request,
+    response: Response<dynamic>(
+      requestOptions: request,
+      statusCode: statusCode,
+      data: body,
+    ),
+  );
+}
+
+/// Opens the wizard over a fake that answers on demand, and hands back the
+/// wizard's own controller so a test can shape the draft behind it.
+Future<TournamentCreateController> _open(
+  WidgetTester tester,
+  _FakeCreateTournament create, {
+  bool closesOnCreate = false,
+}) async {
+  tester.view.physicalSize = const Size(1000, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        // Nobody is signed in, so the sponsor step lists no brands and the
+        // wizard walks to the review with nothing but a name.
+        currentUserProvider.overrideWith((ref) async => null),
+        createTournamentUseCaseProvider.overrideWith((ref) => create),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showTournamentCreateDialog(
+                  context,
+                  closesOnCreate: closesOnCreate,
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+
+  final controller = ProviderScope.containerOf(
+    tester.element(find.byType(TournamentCreateDialog)),
+  ).read(tournamentCreateControllerProvider.notifier);
+
+  controller.setName('Friday Night Blitz');
+
+  await tester.pumpAndSettle();
+
+  return controller;
+}
+
+/// Format → prizes → sponsorship → rules → review.
+Future<void> _toReview(WidgetTester tester) async {
+  for (final _ in Iterable<int>.generate(4)) {
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+  }
+}
+
+Finder get _dialog => find.byType(TournamentCreateDialog);
+
+Finder get _cta =>
+    find.descendant(of: _dialog, matching: find.byType(GoldButton));
+
+Finder get _spinner =>
+    find.descendant(of: _cta, matching: find.byType(CircularProgressIndicator));
+
+/// Taps the CTA and lets the spinner start. Pumped by duration rather than
+/// settled: the spinner is animating for as long as the call is pending, and
+/// a settle would wait for it forever.
+Future<void> _submit(WidgetTester tester) async {
+  await tester.tap(_cta);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+/// The footer's Back button's tap target: null when the button is locked.
+VoidCallback? _backOnTap(WidgetTester tester) => tester
+    .widget<GestureDetector>(
+      find
+          .ancestor(
+            of: find.text(t.tournaments.wizard.back),
+            matching: find.byType(GestureDetector),
+          )
+          .first,
+    )
+    .onTap;
+
+Future<void> _pressEscape(WidgetTester tester) async {
+  await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+Future<void> _tapBarrier(WidgetTester tester) async {
+  // The dialog is inset 24 from every edge: the corner is barrier.
+  await tester.tapAt(const Offset(5, 5));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+/// Runs [body] with the fake, then answers whatever it left unanswered and
+/// closes the dialog if it is still up — on a failed expectation too. A test
+/// that ends with the wizard open and a call pending hangs the runner for
+/// minutes before it gives up on the route.
+Future<void> _run(
+  WidgetTester tester,
+  Future<void> Function(_FakeCreateTournament create) body,
+) async {
+  final create = _FakeCreateTournament();
+
+  try {
+    await body(create);
+  } finally {
+    create.settle();
+    await tester.pump();
+
+    if (_dialog.evaluate().isNotEmpty) {
+      Navigator.of(tester.element(_dialog)).pop();
+      await tester.pumpAndSettle();
+    }
+  }
+}
+
+void main() {
+  testWidgets('a coded refusal is said in the organizer\'s words, inline', (
+    tester,
+  ) async {
+    await _run(tester, (create) async {
+      await _open(tester, create);
+      await _toReview(tester);
+      await _submit(tester);
+
+      create.pending.completeError(
+        _refused({
+          'error': 'SPONSOR_BOOST_ABOVE_MAX',
+          'message': 'NORDWING cannot contribute more than 1000 to one event',
+        }),
+      );
+      await tester.pumpAndSettle();
+
+      // The sentence is the client's own, not the server's, and it sits in
+      // the wizard's footer: the organizer is still on the review step with
+      // everything they typed, and can fix the number and try again.
+      expect(_dialog, findsOneWidget);
+      expect(
+        find.descendant(
+          of: _dialog,
+          matching: find.text(t.tournaments.createRefused.sponsorBoostAboveMax),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.textContaining('NORDWING cannot contribute'), findsNothing);
+
+      // Unlocked again: the CTA is a label, and Back is a button.
+      expect(_spinner, findsNothing);
+      expect(_backOnTap(tester), isNotNull);
+
+      // The control for the locked case below: unlocked, Escape closes it.
+      await _pressEscape(tester);
+      await tester.pumpAndSettle();
+
+      expect(_dialog, findsNothing);
+    });
+  });
+
+  testWidgets('a refusal the client has no sentence for keeps the server\'s', (
+    tester,
+  ) async {
+    await _run(tester, (create) async {
+      await _open(tester, create);
+      await _toReview(tester);
+      await _submit(tester);
+
+      create.pending.completeError(
+        _refused({'message': 'The start must be at least an hour away'}),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          t.tournaments.errors.createWithReason(
+            reason: 'The start must be at least an hour away',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(_dialog, findsOneWidget);
+    });
+  });
+
+  testWidgets('a failure with no body at all is still explained', (
+    tester,
+  ) async {
+    await _run(tester, (create) async {
+      await _open(tester, create);
+      await _toReview(tester);
+      await _submit(tester);
+
+      create.pending.completeError(Exception('offline'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.tournaments.errors.create), findsOneWidget);
+      expect(_dialog, findsOneWidget);
+    });
+  });
+
+  testWidgets(
+    'the player\'s own limit is the responsible feature\'s sentence',
+    (tester) async {
+      await _run(tester, (create) async {
+        await _open(tester, create);
+        await _toReview(tester);
+        await _submit(tester);
+
+        create.pending.completeError(
+          _refused({
+            'error': 'RG_TIMEOUT_ACTIVE',
+            'message': 'x',
+          }, statusCode: 423),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(t.responsible.refused.timeoutActive), findsOneWidget);
+      });
+    },
+  );
+
+  testWidgets('while it posts, the dialog is locked', (tester) async {
+    await _run(tester, (create) async {
+      await _open(tester, create);
+      await _toReview(tester);
+
+      final labelBefore = tester.getSize(_cta);
+
+      await _submit(tester);
+
+      // The CTA spins where its label was, and keeps the label's width: a
+      // button that shrinks to a spinner shifts the whole footer.
+      expect(_spinner, findsOneWidget);
+      expect(tester.getSize(_cta), labelBefore);
+      expect(create.answers, hasLength(1));
+
+      // Back is locked, and so are the two ways out that bypass the buttons.
+      expect(_backOnTap(tester), isNull);
+
+      await _pressEscape(tester);
+
+      expect(_dialog, findsOneWidget);
+
+      await _tapBarrier(tester);
+
+      expect(_dialog, findsOneWidget);
+
+      // A second tap on the CTA does not post twice.
+      await tester.tap(_cta, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(create.answers, hasLength(1));
+
+      create.pending.complete(tournamentFixture());
+      await tester.pumpAndSettle();
+
+      // Created: the wizard's own last step, and the lock is gone with it.
+      expect(find.text(t.tournaments.wizard.created.title), findsOneWidget);
+      expect(_spinner, findsNothing);
+    });
+  });
+
+  testWidgets('a caller that closes on create gets the id', (tester) async {
+    await _run(tester, (create) async {
+      await _open(tester, create, closesOnCreate: true);
+      await _toReview(tester);
+      await _submit(tester);
+
+      expect(_spinner, findsOneWidget);
+
+      create.pending.complete(tournamentFixture());
+      await tester.pumpAndSettle();
+
+      expect(_dialog, findsNothing);
+    });
+  });
+
+  testWidgets('the sentence goes when the step changes, and on the next try', (
+    tester,
+  ) async {
+    await _run(tester, (create) async {
+      await _open(tester, create);
+      await _toReview(tester);
+      await _submit(tester);
+
+      create.pending.completeError(
+        _refused({
+          'error': 'TOURNAMENT_DAILY_QUOTA',
+          'message': 'x',
+        }, statusCode: 429),
+      );
+      await tester.pumpAndSettle();
+
+      final sentence = find.text(t.tournaments.createRefused.dailyQuota);
+
+      expect(sentence, findsOneWidget);
+
+      // Back to the rules and forward again: a sentence about the last
+      // attempt must not follow the organizer around the wizard.
+      await tester.tap(find.text(t.tournaments.wizard.back));
+      await tester.pumpAndSettle();
+
+      expect(sentence, findsNothing);
+
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(sentence, findsNothing);
+
+      // A second attempt clears the slate before it is answered.
+      await _submit(tester);
+
+      create.pending.completeError(
+        _refused({
+          'error': 'SPONSOR_CAMPAIGN_CHANGED',
+          'message': 'x',
+        }, statusCode: 409),
+      );
+      await tester.pumpAndSettle();
+
+      expect(sentence, findsNothing);
+      expect(
+        find.text(t.tournaments.createRefused.campaignChanged),
+        findsOneWidget,
+      );
+      expect(create.answers, hasLength(2));
+    });
+  });
+}
