@@ -282,6 +282,8 @@
       "totalDepositDesc": "Held in escrow, released to the winners automatically",
       "entryFee": "Entry fee per player",
       "perPlayer": "/ player",
+      "entryFeeRange": "Between {min} and {max} per player.",
+      "fundOverCap": "A prize fund can be at most {max}.",
       "platformFee": "Platform fee",
       "projected": "Projected pool at {count} players",
       "projectedSub": "{count} × {fee} − {rake}% fee",

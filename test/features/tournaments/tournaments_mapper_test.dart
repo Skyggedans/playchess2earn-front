@@ -175,6 +175,58 @@ void main() {
     });
   });
 
+  group('the config', () {
+    test(
+      'a server that predates the gates still hands the form its window',
+      () {
+        // Only the keys an older server sends; the gates fall back to the
+        // numbers the form always drew, so nothing throws and nothing shrinks.
+        final config = tournamentConfigModelToEntity(
+          TournamentConfigModel.fromJson({
+            'paidEnabled': true,
+            'rakeBps': 1200,
+            'splitBps': [5000, 3000, 2000],
+            'minEntryFee': 1,
+            'maxEntryFee': 500,
+            'maxPrizeFund': 100000,
+            'minDurationMins': 10,
+            'maxDurationMins': 480,
+            'minPlayers': 2,
+            'maxPlayers': 1000,
+          }),
+        );
+
+        expect(config.ratingMin, 600);
+        expect(config.ratingMax, 2800);
+        expect(config.reputationLevels, [0, 50, 80]);
+      },
+    );
+
+    test('the gates the server publishes reach the form as sent', () {
+      final config = tournamentConfigModelToEntity(
+        TournamentConfigModel.fromJson({
+          'paidEnabled': true,
+          'rakeBps': 1200,
+          'splitBps': [5000, 3000, 2000],
+          'minEntryFee': 1,
+          'maxEntryFee': 500,
+          'maxPrizeFund': 100000,
+          'minDurationMins': 10,
+          'maxDurationMins': 480,
+          'minPlayers': 2,
+          'maxPlayers': 1000,
+          'ratingMin': 800,
+          'ratingMax': 2600,
+          'reputationLevels': [0, 40, 90],
+        }),
+      );
+
+      expect(config.ratingMin, 800);
+      expect(config.ratingMax, 2600);
+      expect(config.reputationLevels, [0, 40, 90]);
+    });
+  });
+
   group('encoding the wizard draft', () {
     test('a sponsor with no name never escrows money', () {
       // A half-filled sponsorship step must not send a contribution for a

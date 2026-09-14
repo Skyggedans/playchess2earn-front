@@ -539,6 +539,11 @@ abstract class TournamentConfigModel with _$TournamentConfigModel {
     required int maxDurationMins,
     required int minPlayers,
     required int maxPlayers,
+    // Defaulted, not required: a server that predates the gates still
+    // answers, and the form draws the window it always drew.
+    @Default(600) int ratingMin,
+    @Default(2800) int ratingMax,
+    @Default([0, 50, 80]) List<int> reputationLevels,
   }) = _TournamentConfigModel;
 
   factory TournamentConfigModel.fromJson(Map<String, dynamic> json) =>

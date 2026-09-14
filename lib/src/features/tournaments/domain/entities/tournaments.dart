@@ -662,6 +662,14 @@ abstract class TournamentConfig with _$TournamentConfig {
     required int maxDurationMins,
     required int minPlayers,
     required int maxPlayers,
+
+    /// The rating window a field may be gated by — the slider's ends.
+    required int ratingMin,
+    required int ratingMax,
+
+    /// The reputation levels a field may be gated by, lowest first — the
+    /// chips, in that order.
+    required List<int> reputationLevels,
   }) = _TournamentConfig;
 
   const TournamentConfig._();
@@ -671,6 +679,24 @@ abstract class TournamentConfig with _$TournamentConfig {
 
   /// The split as whole percents, best place first — "50 / 30 / 20".
   List<int> get splitPercents => splitBps.map((bps) => bps ~/ 100).toList();
+
+  /// What the form draws before the config has answered: the server's own
+  /// defaults, so the first frame and the settled one agree in the usual case.
+  static const TournamentConfig fallback = TournamentConfig(
+    isPaidEnabled: false,
+    rakeBps: 1200,
+    splitBps: [5000, 3000, 2000],
+    minEntryFee: 1,
+    maxEntryFee: 500,
+    maxPrizeFund: 100000,
+    minDurationMins: 10,
+    maxDurationMins: 480,
+    minPlayers: 2,
+    maxPlayers: 1000,
+    ratingMin: 600,
+    ratingMax: 2800,
+    reputationLevels: [0, 50, 80],
+  );
 }
 
 /// The create wizard's draft, as the domain sees it.

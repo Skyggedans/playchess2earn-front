@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -315,21 +317,21 @@ class WizardPrizesStep extends ConsumerWidget {
             children: [
               if (!isMoneyOff) ...[
                 WizardOption(
-                title: t.fund,
-                description: t.fundDesc,
-                icon: Icons.emoji_events_rounded,
-                isSelected: draft.prizeModel == .funded,
-                onTap: () => controller.setPrizeModel(.funded),
-              ),
-              const SizedBox(height: 10),
-              WizardOption(
-                title: t.paid,
-                description: t.paidDesc,
-                icon: Icons.confirmation_number_rounded,
-                isSelected: draft.prizeModel == .paidEntry,
-                onTap: () => controller.setPrizeModel(.paidEntry),
-              ),
-              const SizedBox(height: 10),
+                  title: t.fund,
+                  description: t.fundDesc,
+                  icon: Icons.emoji_events_rounded,
+                  isSelected: draft.prizeModel == .funded,
+                  onTap: () => controller.setPrizeModel(.funded),
+                ),
+                const SizedBox(height: 10),
+                WizardOption(
+                  title: t.paid,
+                  description: t.paidDesc,
+                  icon: Icons.confirmation_number_rounded,
+                  isSelected: draft.prizeModel == .paidEntry,
+                  onTap: () => controller.setPrizeModel(.paidEntry),
+                ),
+                const SizedBox(height: 10),
               ],
               WizardOption(
                 title: t.free,
@@ -370,6 +372,14 @@ class WizardPrizesStep extends ConsumerWidget {
                   description: t.totalDepositDesc,
                   amount: draft.deposit,
                 ),
+                if (config case final config?
+                    when draft.deposit > config.maxPrizeFund) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    t.fundOverCap(max: formatMoney(config.maxPrizeFund)),
+                    style: AppText.caption.copyWith(color: Palette.red),
+                  ),
+                ],
               ],
             ),
           ),
@@ -387,6 +397,16 @@ class WizardPrizesStep extends ConsumerWidget {
                     onChanged: controller.setEntryFee,
                   ),
                 ),
+                const SizedBox(height: 6),
+                // The server's own floor and ceiling for a fee, said before
+                // the fee is typed rather than refused after.
+                Text(
+                  t.entryFeeRange(
+                    min: formatMoney(config?.minEntryFee ?? 1),
+                    max: formatMoney(config?.maxEntryFee ?? 500),
+                  ),
+                  style: AppText.captionFaint,
+                ),
                 const SizedBox(height: 14),
                 WizardTotalRow(
                   title: t.projected(count: draft.maxPlayers),
@@ -403,9 +423,7 @@ class WizardPrizesStep extends ConsumerWidget {
                   filled: draft.entryFee > 0 ? 1 - rakeBps / 10000 : 0,
                   caption: config == null
                       ? ''
-                      : t.split(
-                          split: config.splitPercents.join(' / '),
-                        ),
+                      : t.split(split: config.splitPercents.join(' / ')),
                 ),
               ],
             ),
@@ -418,7 +436,6 @@ class WizardPrizesStep extends ConsumerWidget {
       ],
     );
   }
-
 }
 
 /// The mockup's `pool-bar`: how much of the entries survives the rake, and how
@@ -1002,6 +1019,12 @@ class WizardRulesStep extends ConsumerWidget {
     final draft = ref.watch(tournamentCreateControllerProvider);
     final controller = ref.read(tournamentCreateControllerProvider.notifier);
 
+    // The bounds are the server's, not the form's: the same numbers `create`
+    // refuses outside of, so the organizer cannot type a duration or a gate
+    // the server will send straight back.
+    final config =
+        ref.watch(tournamentConfigProvider).value ?? TournamentConfig.fallback;
+
     return WizardStepFrame(
       title: t.title,
       subtitle: t.subtitle,
@@ -1022,8 +1045,8 @@ class WizardRulesStep extends ConsumerWidget {
                     child: WizardNumberInput(
                       value: draft.durationMins,
                       suffix: t.duration,
-                      min: 10,
-                      max: 480,
+                      min: config.minDurationMins,
+                      max: config.maxDurationMins,
                       onChanged: controller.setDuration,
                     ),
                   ),
@@ -1032,8 +1055,8 @@ class WizardRulesStep extends ConsumerWidget {
                     child: WizardNumberInput(
                       value: draft.maxPlayers,
                       suffix: t.maxPlayers,
-                      min: 2,
-                      max: 1000,
+                      min: config.minPlayers,
+                      max: config.maxPlayers,
                       onChanged: controller.setMaxPlayers,
                     ),
                   ),
@@ -1068,7 +1091,7 @@ class WizardRulesStep extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Row(
-                      children: const [0, 50, 80]
+                      children: config.reputationLevels
                           .map(
                             (level) => Padding(
                               padding: const EdgeInsets.only(right: 8),
@@ -1096,6 +1119,8 @@ class WizardRulesStep extends ConsumerWidget {
               _RatingRange(
                 min: draft.ratingMin,
                 max: draft.ratingMax,
+                floor: config.ratingMin,
+                ceiling: config.ratingMax,
                 onChanged: controller.setRatingRange,
               ),
               const SizedBox(height: 10),
@@ -1238,7 +1263,8 @@ class _StartsChips extends StatelessWidget {
             AppFilterChip(
               label: t.startIn1h,
               selected: isSame(inAnHour),
-              onTap: () => _onChanged(DateTime.now().add(const Duration(hours: 1))),
+              onTap: () =>
+                  _onChanged(DateTime.now().add(const Duration(hours: 1))),
             ),
             AppFilterChip(
               label: t.startTonight,
@@ -1317,24 +1343,35 @@ class _RatingRange extends ConsumerWidget {
   const _RatingRange({
     required this.min,
     required this.max,
+    required this.floor,
+    required this.ceiling,
     required this.onChanged,
   });
 
-  static const double _floor = 600;
-  static const double _ceiling = 2800;
-
-  /// The gradations the mockup prints under the track.
-  static const _ticks = [600, 1200, 1800, 2400, 2800];
-
   final int? min;
   final int? max;
+
+  /// The window the config publishes — the ends of the track.
+  final int floor;
+  final int ceiling;
   final void Function({int? min, int? max}) onChanged;
+
+  /// The gradations under the track: every 600 from the floor, and the
+  /// ceiling — the mockup's 600 · 1200 · 1800 · 2400 · 2800 for the default
+  /// window, and the same rhythm for any other.
+  List<int> get ticks => [
+    ...Iterable<int>.generate(
+      math.max(0, (ceiling - floor - 1) ~/ 600 + 1),
+      (index) => floor + index * 600,
+    ),
+    ceiling,
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.tournaments.wizard.rules;
-    final low = (min ?? _floor).toDouble();
-    final high = (max ?? _ceiling).toDouble();
+    final low = (min ?? floor).toDouble().clamp(floor, ceiling).toDouble();
+    final high = (max ?? ceiling).toDouble().clamp(floor, ceiling).toDouble();
 
     // Where the organizer's own rating falls in the window they are drawing.
     // Setting a floor above yourself is a real mistake to make, and the mockup
@@ -1350,14 +1387,21 @@ class _RatingRange extends ConsumerWidget {
         ),
         RangeSlider(
           values: RangeValues(low, high),
-          min: _floor,
-          max: _ceiling,
-          divisions: 88,
+          min: floor.toDouble(),
+          max: ceiling.toDouble(),
+          // A stop every 25 points, whatever the window.
+          divisions: math.max(1, (ceiling - floor) ~/ 25),
           labels: RangeLabels('${low.round()}', '${high.round()}'),
           onChanged: (values) =>
               onChanged(min: values.start.round(), max: values.end.round()),
         ),
-        _RatingScale(mine: mine, youLabel: t.ratingYou),
+        _RatingScale(
+          mine: mine,
+          youLabel: t.ratingYou,
+          floor: floor,
+          ceiling: ceiling,
+          ticks: ticks,
+        ),
       ],
     );
   }
@@ -1365,10 +1409,19 @@ class _RatingRange extends ConsumerWidget {
 
 /// The tick labels under the slider, and the organizer's own place on it.
 class _RatingScale extends StatelessWidget {
-  const _RatingScale({required this._mine, required this._youLabel});
+  const _RatingScale({
+    required this._mine,
+    required this._youLabel,
+    required this._floor,
+    required this._ceiling,
+    required this._ticks,
+  });
 
   final int? _mine;
   final String _youLabel;
+  final int _floor;
+  final int _ceiling;
+  final List<int> _ticks;
 
   @override
   Widget build(BuildContext context) {
@@ -1383,16 +1436,13 @@ class _RatingScale extends StatelessWidget {
 
         double xFor(int rating) =>
             inset +
-            span *
-                ((rating - _RatingRange._floor) /
-                        (_RatingRange._ceiling - _RatingRange._floor))
-                    .clamp(0.0, 1.0);
+            span * ((rating - _floor) / (_ceiling - _floor)).clamp(0.0, 1.0);
 
         return SizedBox(
           height: mine == null ? 16 : 32,
           child: Stack(
             children: [
-              for (final tick in _RatingRange._ticks)
+              for (final tick in _ticks)
                 Positioned(
                   left: xFor(tick) - 18,
                   width: 36,
