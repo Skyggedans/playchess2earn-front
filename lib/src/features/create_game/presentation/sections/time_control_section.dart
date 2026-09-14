@@ -7,16 +7,7 @@ import 'package:playchess2earn/src/features/create_game/presentation/widgets/fie
 import 'package:playchess2earn/src/features/create_game/presentation/widgets/time_control_bits.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
-
-/// Popular `base + increment` presets (minutes, seconds).
-const _popularTimes = <(int, int)>[
-  (1, 0),
-  (3, 2),
-  (5, 0),
-  (10, 0),
-  (15, 10),
-  (30, 0),
-];
+import 'package:playchess2earn/src/features/shared/domain/time_control_presets.dart';
 
 /// Unlimited/limited time toggle with base + increment steppers and a row of
 /// popular presets. Reads `timeLimit`, `time` and `timeIncrement` off the draft;
@@ -165,13 +156,16 @@ class TimeControlSection extends StatelessWidget {
                           spacing: 7,
                           runSpacing: 7,
                           children: [
-                            for (final p in _popularTimes)
+                            for (final (minutes, seconds)
+                                in popularTimeControls)
                               _PopularChip(
-                                base: p.$1,
-                                inc: p.$2,
+                                base: minutes,
+                                inc: seconds,
                                 selected:
-                                    _timed && _base == p.$1 && _inc == p.$2,
-                                onTap: () => _setPreset(p.$1, p.$2),
+                                    _timed &&
+                                    _base == minutes &&
+                                    _inc == seconds,
+                                onTap: () => _setPreset(minutes, seconds),
                               ),
                           ],
                         ),

@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
+import 'package:playchess2earn/src/features/shared/domain/time_control_presets.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
@@ -18,6 +19,7 @@ import 'package:playchess2earn/src/features/tournaments/domain/entities/tourname
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/prize_podium.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_atoms.dart';
 
 export 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_atoms.dart';
@@ -113,16 +115,6 @@ class _TimeControlEditor extends StatelessWidget {
   onChanged;
   final ValueChanged<GameTimeLimit> onLimitChanged;
 
-  /// The presets the create-game form offers, so the two speak one vocabulary.
-  static const List<(int, int)> _popular = [
-    (1, 0),
-    (3, 2),
-    (5, 0),
-    (10, 0),
-    (15, 10),
-    (30, 0),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.wizard.format;
@@ -193,26 +185,84 @@ class _TimeControlEditor extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
+        // The presets the create-game form offers, grouped the way the design
+        // frame groups them — bullet to classical, a heading per bucket — so
+        // an organizer who knows their speed goes straight to its chips
+        // instead of scanning one flat row for theirs.
+        Column(
+          crossAxisAlignment: .start,
+          spacing: 12,
+          children: [
+            for (final speed in GameSpeedClass.values)
+              _SpeedGroup(
+                key: ValueKey(speed),
+                speed: speed,
+                isTimed: isTimed,
+                baseMs: baseMs,
+                incrementMs: incrementMs,
+                onPick: (minutes, seconds) => onChanged(
+                  baseMs: minutes * 60000,
+                  incrementMs: seconds * 1000,
+                  timeLimit: .limited,
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One speed bucket of the preset list: its glyph and name in the schedule's
+/// tone — the same tone the lobby paints that bucket's rows in — over the
+/// presets that land in it.
+class _SpeedGroup extends StatelessWidget {
+  const _SpeedGroup({
+    super.key,
+    required this._speed,
+    required this._isTimed,
+    required this._baseMs,
+    required this._incrementMs,
+    required this._onPick,
+  });
+
+  final GameSpeedClass _speed;
+  final bool _isTimed;
+  final int _baseMs;
+  final int _incrementMs;
+  final void Function(int minutes, int seconds) _onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .start,
+      spacing: 6,
+      children: [
+        Row(
+          spacing: 5,
+          children: [
+            SpeedGlyph(speed: _speed, size: 14),
+            Text(
+              _speed.label(context),
+              style: AppText.captionStrong.copyWith(color: speedTone(_speed)),
+            ),
+          ],
+        ),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: _popular
-              .map(
-                (preset) => AppFilterChip(
-                  label: '${preset.$1}+${preset.$2}',
-                  selected:
-                      isTimed &&
-                      baseMs == preset.$1 * 60000 &&
-                      incrementMs == preset.$2 * 1000,
-                  onTap: () => onChanged(
-                    baseMs: preset.$1 * 60000,
-                    incrementMs: preset.$2 * 1000,
-                    timeLimit: .limited,
-                  ),
-                ),
-              )
-              .toList(),
+          children: [
+            for (final (minutes, seconds) in popularTimeControlsOf(_speed))
+              AppFilterChip(
+                label: '$minutes+$seconds',
+                selected:
+                    _isTimed &&
+                    _baseMs == minutes * 60000 &&
+                    _incrementMs == seconds * 1000,
+                onTap: () => _onPick(minutes, seconds),
+              ),
+          ],
         ),
       ],
     );
