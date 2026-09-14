@@ -495,6 +495,15 @@ class WizardSponsorStep extends HookConsumerWidget {
             amount: draft.sponsorAmount,
           );
 
+    // The same id looked up in the list, for what the draft does not carry:
+    // the brand's slug to write its kit through, and whether this organizer
+    // may. Null while the list has not caught up with a seeded draft.
+    final brand = brands
+        .where((brand) => brand.id == draft.sponsorId)
+        .firstOrNull;
+
+    final accent = _AccentField(draft: draft, brand: brand);
+
     return WizardStepFrame(
       title: t.title,
       subtitle: t.subtitle,
@@ -513,7 +522,9 @@ class WizardSponsorStep extends HookConsumerWidget {
             _CreditOnly(
               name: draft.sponsorName ?? '',
               hasBrands: brands.isNotEmpty,
-              onChanged: controller.setSponsorCredit,
+              // The name, not the whole credit: this fires per keystroke, and
+              // an accent picked below must survive the next letter.
+              onChanged: controller.setSponsorCreditName,
               onUseBrand: brands.isEmpty
                   ? null
                   : () {
@@ -524,11 +535,13 @@ class WizardSponsorStep extends HookConsumerWidget {
             // A brand seeded before its list arrived has no chips to sit
             // under; its preview stands on its own.
             ?preview,
+            accent,
           ] else
             _BrandPicker(
               brands: brands,
               selectedId: draft.sponsorId,
               preview: preview,
+              accent: accent,
               onSelect: (brand) => _select(controller, brand),
               onCreditInstead: () {
                 isCreditOnly.value = true;
@@ -580,6 +593,7 @@ class _BrandPicker extends StatelessWidget {
     required this.brands,
     required this.selectedId,
     required this.preview,
+    required this.accent,
     required this.onSelect,
     required this.onCreditInstead,
   });
@@ -596,15 +610,17 @@ class _BrandPicker extends StatelessWidget {
   /// credit-instead action, not after them.
   final Widget? preview;
 
+  /// The accent swatches, right under the preview as the design frame stacks
+  /// them. They carry the kit caption too, so it is said once, under the one
+  /// thing here the organizer can change.
+  final Widget accent;
+
   final void Function(BrandSummary brand) onSelect;
   final VoidCallback onCreditInstead;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.wizard.sponsor;
-    final selected = brands
-        .where((brand) => brand.id == selectedId)
-        .firstOrNull;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -629,14 +645,7 @@ class _BrandPicker extends StatelessWidget {
           ),
         ),
         ?preview,
-        if (selected != null)
-          WizardField(
-            label: '',
-            child: Text(
-              t.brandLocked(brand: selected.name),
-              style: AppText.captionFaint,
-            ),
-          ),
+        accent,
         WizardField(
           label: '',
           child: Align(
@@ -785,6 +794,105 @@ class _SponsorPreview extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The design's four accent swatches, and where a pick lands.
+///
+/// A registered brand's accent is its kit's — the server snapshots the kit
+/// onto the event and ignores whatever the draft says — so a pick here writes
+/// the kit, once, for every event the brand will fund, and only for a role
+/// that may edit it. The draft follows at once so the rail and the preview
+/// repaint without waiting for the brand list to come back.
+///
+/// A credited name has no kit. Its accent is the draft's alone, and the server
+/// honours it because there is no brand to overrule it.
+///
+/// A brand the list does not know yet (seeded by the launch flow before the
+/// list arrived) has nothing to write against: the row is inert until the
+/// list catches up, and enables itself when it does.
+class _AccentField extends HookConsumerWidget {
+  const _AccentField({required this.draft, required this.brand});
+
+  final TournamentDraft draft;
+
+  /// The draft's brand as the organizer's list knows it, or null.
+  final BrandSummary? brand;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.tournaments.wizard.sponsor;
+    final isBusy = useState(false);
+    final error = useState<String?>(null);
+    final picked = brand;
+    final isCredit = draft.sponsorId == null;
+    final isEditable = picked != null && picked.myRole.canEditBrand;
+
+    Future<void> pick(String hex) async {
+      if (isCredit) {
+        ref
+            .read(tournamentCreateControllerProvider.notifier)
+            .setSponsorAccent(hex);
+
+        return;
+      }
+
+      if (picked == null || isBusy.value) return;
+
+      isBusy.value = true;
+      error.value = null;
+
+      try {
+        await ref.read(updateBrandUseCaseProvider)(
+          picked.slug,
+          BrandEdit(accent: hex),
+        );
+
+        if (!context.mounted) return;
+
+        // The list is `keepAlive`; left alone it would offer the old accent
+        // on the next event. The notifier is read here, not captured above:
+        // it is autoDispose, and the wizard may have closed meanwhile.
+        ref.invalidate(myBrandsProvider);
+        ref
+            .read(tournamentCreateControllerProvider.notifier)
+            .setSponsorAccent(hex);
+      } catch (_) {
+        if (context.mounted) error.value = t.accentFailed;
+      } finally {
+        if (context.mounted) isBusy.value = false;
+      }
+    }
+
+    final caption = switch ((isCredit, isEditable)) {
+      (true, _) => null,
+      (false, true) => t.accentSaves(brand: picked!.name),
+      (false, false) => t.brandLocked(brand: draft.sponsorName ?? ''),
+    };
+
+    final message = error.value;
+
+    return WizardField(
+      label: t.accent,
+      child: Column(
+        crossAxisAlignment: .start,
+        mainAxisSize: .min,
+        children: [
+          AccentSwatchRow(
+            selected: draft.sponsorAccent,
+            isEnabled: isCredit || (isEditable && !isBusy.value),
+            onPick: pick,
+          ),
+          if (message != null) ...[
+            const SizedBox(height: 8),
+            Text(message, style: AppText.caption.copyWith(color: Palette.red)),
+          ] else if (caption != null) ...[
+            const SizedBox(height: 8),
+            Text(caption, style: AppText.captionFaint),
+          ],
         ],
       ),
     );

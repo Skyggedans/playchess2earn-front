@@ -121,6 +121,15 @@ class TournamentCreateController extends _$TournamentCreateController {
   void setSponsorAmount(double amount) =>
       state = state.copyWith(sponsorAmount: amount < 0 ? 0 : amount);
 
+  /// The accent the event will wear, as `#rrggbb`.
+  ///
+  /// For a credited name this is the whole story — the server paints what the
+  /// draft says, there being no brand kit to overrule it. For a registered
+  /// brand it only keeps the wizard's preview honest: the kit is the truth,
+  /// and the caller has already written the pick there.
+  void setSponsorAccent(String? hex) =>
+      state = state.copyWith(sponsorAccent: hex);
+
   /// Books the event against one of the brand's campaigns, or none.
   ///
   /// Separate from [selectSponsorBrand] because the two are chosen at different
@@ -141,6 +150,22 @@ class TournamentCreateController extends _$TournamentCreateController {
     sponsorName: name,
     sponsorLogoUrl: null,
     sponsorAccent: null,
+    sponsorAmount: 0,
+    campaignId: null,
+  );
+
+  /// The credited name as it is typed.
+  ///
+  /// [setSponsorCredit] minus the accent clear. The name field fires this per
+  /// keystroke, and an accent picked for the credit must survive the next
+  /// letter — so it assumes credit mode was already entered through
+  /// `setSponsorCredit('')`, which is where the brand's kit was dropped. The
+  /// rest is cleared again all the same, because a keystroke arriving with a
+  /// brand id still attached would name a payer the organizer never picked.
+  void setSponsorCreditName(String name) => state = state.copyWith(
+    sponsorId: null,
+    sponsorName: name,
+    sponsorLogoUrl: null,
     sponsorAmount: 0,
     campaignId: null,
   );

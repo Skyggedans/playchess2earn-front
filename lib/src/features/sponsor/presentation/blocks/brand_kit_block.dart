@@ -4,11 +4,13 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/features/shared/domain/image_kind.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/shared/domain/image_kind.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/accent_swatch_row.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 
 /// The logo, the accent and the player perk — everything the brand's own
@@ -84,6 +86,33 @@ class BrandKitBlock extends HookConsumerWidget {
       }
     }
 
+    /// One write per pick, and the read side told to look again: the page's
+    /// own kit, the public page's band, and the wizard's brand list — which
+    /// is `keepAlive`, and would otherwise draw the old accent until the
+    /// next sign-in.
+    Future<void> pickAccent(String hex) async {
+      if (isBusy.value) return;
+
+      isBusy.value = true;
+      error.value = null;
+
+      try {
+        await ref.read(updateBrandUseCaseProvider)(
+          brand.slug,
+          BrandEdit(accent: hex),
+        );
+
+        ref.invalidate(brandProvider(brand.slug));
+        ref.invalidate(sponsorPageProvider(brand.slug));
+        ref.invalidate(myBrandsProvider);
+      } catch (_) {
+        error.value = t.accentFailed;
+      } finally {
+        isBusy.value = false;
+      }
+    }
+
+    final isEditable = brand.myRole.canEditBrand && !isBusy.value;
     final message = error.value;
 
     return SurfaceCard(
@@ -109,9 +138,7 @@ class BrandKitBlock extends HookConsumerWidget {
                   mainAxisSize: .min,
                   children: [
                     GhostButton(
-                      onPressed: brand.myRole.canEditBrand && !isBusy.value
-                          ? pickLogo
-                          : null,
+                      onPressed: isEditable ? pickLogo : null,
                       child: Text(t.uploadLogo),
                     ),
                     const SizedBox(height: 6),
@@ -142,6 +169,15 @@ class BrandKitBlock extends HookConsumerWidget {
               const SizedBox(width: 10),
               Text(brand.accent ?? '—', style: AppText.captionStrong),
             ],
+          ),
+          const SizedBox(height: 10),
+          // The design's four, under the swatch that shows what is in force:
+          // a brand picks from the accents known to read under a wordmark,
+          // not from a wheel.
+          AccentSwatchRow(
+            selected: brand.accent,
+            isEnabled: isEditable,
+            onPick: pickAccent,
           ),
           if (brand.perkCode != null) ...[
             const SizedBox(height: 16),

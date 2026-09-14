@@ -182,6 +182,7 @@
       "logoWrongType": "A logo must be a PNG or JPEG image.",
       "logoFailed": "Could not upload that logo.",
       "accent": "Accent",
+      "accentFailed": "Could not save that accent.",
       "perkCode": "Player perk code",
       "perkDescription": "What the code gives"
     },

@@ -157,6 +157,74 @@ void main() {
     expect(model.sponsorAmount, 300);
   });
 
+  test('a picked accent survives the amount and goes with the sponsor', () {
+    selectNordwing();
+
+    controller().setSponsorAccent('#5b6cf0');
+    controller().setSponsorAmount(300);
+
+    expect(draft().sponsorAccent, '#5b6cf0');
+
+    controller().clearSponsor();
+
+    expect(draft().sponsorAccent, isNull);
+  });
+
+  test('typing a credited name keeps the accent picked for it', () {
+    // The name field fires per keystroke, so a pick that vanished on the next
+    // letter would be no pick at all.
+    controller().setSponsorCredit('');
+    controller().setSponsorAccent('#5b6cf0');
+
+    controller().setSponsorCreditName('NORD');
+
+    final result = draft();
+
+    expect(result.sponsorName, 'NORD');
+    expect(result.sponsorId, isNull);
+    expect(result.sponsorAccent, '#5b6cf0');
+  });
+
+  test('naming a credit still drops everything a brand had but the accent', () {
+    selectNordwing();
+    controller().setSponsorAmount(300);
+    controller().setSponsorCampaign(7);
+    controller().setSponsorAccent('#5b6cf0');
+
+    controller().setSponsorCreditName('NORDWING');
+
+    final result = draft();
+
+    expect(result.sponsorId, isNull);
+    expect(result.sponsorLogoUrl, isNull);
+    expect(result.sponsorAmount, 0);
+    expect(result.campaignId, isNull);
+    expect(result.sponsorAccent, '#5b6cf0');
+  });
+
+  test('switching to a credit still clears a picked accent', () {
+    // Entering credit mode is a fresh start: the accent picked for a brand
+    // must not travel to a name that has no kit.
+    selectNordwing();
+    controller().setSponsorAccent('#5b6cf0');
+
+    controller().setSponsorCredit('X');
+
+    expect(draft().sponsorAccent, isNull);
+  });
+
+  test('a credit-only sponsor sends its accent over the wire', () {
+    // No brand kit to overrule it: the server paints what the draft says.
+    controller().setSponsorCredit('');
+    controller().setSponsorAccent('#5b6cf0');
+    controller().setSponsorCreditName('NORDWING');
+
+    final model = tournamentDraftToModel(draft());
+
+    expect(model.sponsorId, isNull);
+    expect(model.sponsorAccent, '#5b6cf0');
+  });
+
   test('the sponsorship step can be left with no sponsor at all', () {
     expect(controller().canLeave(.sponsorship), isTrue);
   });

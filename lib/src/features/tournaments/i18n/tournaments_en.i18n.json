@@ -282,6 +282,8 @@
       "brand": "Brand",
       "brandPlaceholder": "Pick a brand",
       "accent": "Brand accent",
+      "accentSaves": "Saved to {brand}'s brand kit",
+      "accentFailed": "Could not save the accent.",
       "contribution": "Prize contribution",
       "contributionHint": "added on top of the pool",
       "note": "The contribution is escrowed from {brand}'s budget and paid to the winners automatically. Anything the field does not win comes back.",

@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_ki
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_members_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_reach_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/pages/brand_page.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/accent_swatch_row.dart';
 
 import 'sponsor_fakes.dart';
 
@@ -180,6 +181,46 @@ void main() {
 
     expect(find.text('View public page'), findsOneWidget);
     expect(find.text('Submit for review'), findsNothing);
+  });
+
+  testWidgets('picking a swatch writes the accent to the brand kit', (
+    tester,
+  ) async {
+    // The kit is the truth every surface paints from, so a pick here is a
+    // write, not a preview: the same PUT the edit form sends, carrying only
+    // the accent.
+    final repository = FakeSponsorRepository();
+
+    await _pump(tester, repository);
+
+    expect(repository.lastEdit, isNull);
+
+    await tester.tap(find.byKey(const ValueKey('#5b6cf0')));
+    await tester.pumpAndSettle();
+
+    expect(repository.lastEdit?.accent, '#5b6cf0');
+    // Only the accent: a partial edit must not wipe what it did not carry.
+    expect(repository.lastEdit?.name, isNull);
+    expect(repository.lastEdit?.perkCode, isNull);
+  });
+
+  testWidgets('an analyst sees the kit\'s accent but cannot change it', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextBrand = brandFixture(myRole: .analyst);
+
+    await _pump(tester, repository);
+
+    final row = tester.widget<AccentSwatchRow>(find.byType(AccentSwatchRow));
+
+    expect(row.isEnabled, isFalse);
+    expect(row.selected, '#c9d645');
+
+    await tester.tap(find.byKey(const ValueKey('#5b6cf0')));
+    await tester.pumpAndSettle();
+
+    expect(repository.lastEdit, isNull);
   });
 
   testWidgets('a suspended brand keeps the link to its page', (tester) async {

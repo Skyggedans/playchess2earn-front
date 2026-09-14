@@ -6,7 +6,9 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/brand_accents.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/accent_swatch_row.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -22,8 +24,14 @@ import '../sponsor/sponsor_fakes.dart';
 /// accent, with a "+◎500 to pool" chip once the contribution is more than
 /// nothing — not a coloured dot beside a name. And a brand is picked by id:
 /// two brands may well share a name, and a picker keyed on the name lit both.
+///
+/// Under it, the design's four accent swatches. Where a pick lands depends on
+/// who the sponsor is: a registered brand's accent is its kit's, so the pick
+/// writes the kit (and only for a role that may); a credited name has no kit,
+/// so the pick is the draft's alone.
 void main() {
   late ProviderContainer container;
+  late FakeSponsorRepository repository;
 
   TournamentDraft draft() => container.read(tournamentCreateControllerProvider);
 
@@ -34,8 +42,13 @@ void main() {
     WidgetTester tester, {
     List<BrandSummary> brands = const [],
   }) async {
+    repository = FakeSponsorRepository();
+
     container = ProviderContainer(
-      overrides: [myBrandsProvider.overrideWith((ref) async => brands)],
+      overrides: [
+        myBrandsProvider.overrideWith((ref) async => brands),
+        sponsorRepositoryProvider.overrideWith((ref) => repository),
+      ],
     );
 
     addTearDown(container.dispose);
@@ -72,6 +85,14 @@ void main() {
 
   bool isChipSelected(WidgetTester tester, int id) =>
       chipBox(tester, id).border!.top.width == 2;
+
+  AccentSwatchRow swatches(WidgetTester tester) =>
+      tester.widget<AccentSwatchRow>(find.byType(AccentSwatchRow));
+
+  Future<void> pickSwatch(WidgetTester tester, String hex) async {
+    await tester.tap(find.byKey(ValueKey(hex)));
+    await tester.pumpAndSettle();
+  }
 
   testWidgets('attaching a brand draws its logo, not a dot', (tester) async {
     await pump(tester, brands: [brandSummaryFixture()]);
@@ -275,5 +296,127 @@ void main() {
     expect(draft().sponsorName, '');
     expect(find.byType(BrandLogo), findsNothing);
     expect(find.byType(Pill), findsNothing);
+  });
+
+  testWidgets('no sponsor, no swatches', (tester) async {
+    await pump(tester, brands: [brandSummaryFixture()]);
+
+    expect(find.byType(AccentSwatchRow), findsNothing);
+  });
+
+  testWidgets('a pick on a registered brand writes its kit and repaints', (
+    tester,
+  ) async {
+    await pump(tester, brands: [brandSummaryFixture()]);
+    await toggleOn(tester);
+
+    expect(swatches(tester).isEnabled, isTrue);
+    expect(swatches(tester).selected, '#c9d645');
+    expect(find.text("Saved to NORDWING's brand kit"), findsOneWidget);
+
+    await pickSwatch(tester, '#5b6cf0');
+
+    // The kit is the truth every surface paints from, so the pick is a
+    // write — and the draft follows at once, so the rail and the preview
+    // repaint without waiting for the list to come back.
+    expect(repository.lastEdit?.accent, '#5b6cf0');
+    expect(draft().sponsorAccent, '#5b6cf0');
+    expect(swatches(tester).selected, '#5b6cf0');
+
+    final wordmark = tester.renderObject<RenderParagraph>(
+      find.text('NORDWING').last,
+    );
+
+    expect(wordmark.text.style?.color, sponsorAccent('#5b6cf0'));
+  });
+
+  testWidgets('a refused kit write says so and leaves the draft alone', (
+    tester,
+  ) async {
+    await pump(tester, brands: [brandSummaryFixture()]);
+    await toggleOn(tester);
+
+    repository.failWith = Exception('nope');
+
+    await pickSwatch(tester, '#5b6cf0');
+
+    expect(draft().sponsorAccent, '#c9d645');
+    expect(find.text('Could not save the accent.'), findsOneWidget);
+    expect(find.text("Saved to NORDWING's brand kit"), findsNothing);
+  });
+
+  testWidgets('a role that may not edit the kit sees the swatches locked', (
+    tester,
+  ) async {
+    // Finance may spend for the brand, so the toggle picks it — but the kit
+    // is the owner's and the manager's to change.
+    await pump(tester, brands: [brandSummaryFixture(myRole: .finance)]);
+    await toggleOn(tester);
+
+    expect(draft().sponsorId, 42);
+    expect(swatches(tester).isEnabled, isFalse);
+    expect(
+      find.textContaining("come from NORDWING's brand kit"),
+      findsOneWidget,
+    );
+    expect(find.text("Saved to NORDWING's brand kit"), findsNothing);
+
+    await pickSwatch(tester, '#5b6cf0');
+
+    expect(repository.lastEdit, isNull);
+    expect(draft().sponsorAccent, '#c9d645');
+  });
+
+  testWidgets('a credited sponsor keeps its accent while the name is typed', (
+    tester,
+  ) async {
+    await pump(tester);
+    await toggleOn(tester);
+
+    expect(swatches(tester).isEnabled, isTrue);
+    expect(swatches(tester).selected, isNull);
+
+    await pickSwatch(tester, '#38cc5d');
+
+    // No kit to write: the draft is the whole story.
+    expect(repository.lastEdit, isNull);
+    expect(draft().sponsorAccent, '#38cc5d');
+
+    // The name field fires per keystroke, and each one used to clear the
+    // accent along with the brand it assumed was being replaced.
+    await tester.enterText(find.byType(TextFormField), 'NORD');
+    await tester.pumpAndSettle();
+
+    expect(draft().sponsorName, 'NORD');
+    expect(draft().sponsorId, isNull);
+    expect(draft().sponsorAccent, '#38cc5d');
+    expect(swatches(tester).selected, '#38cc5d');
+  });
+
+  testWidgets('a brand seeded before its list arrives gets inert swatches', (
+    tester,
+  ) async {
+    // The launch flow seeds the brand before the wizard opens; the list may
+    // still be empty. Nothing to write against, so nothing to pick — and
+    // nothing to throw on.
+    await pump(tester);
+
+    controller().selectSponsorBrand(
+      sponsorId: 42,
+      name: 'NORDWING',
+      accent: '#c9d645',
+    );
+    await tester.pumpAndSettle();
+
+    for (final hex in brandAccentPresets) {
+      expect(find.byKey(ValueKey(hex)), findsOneWidget, reason: '$hex missing');
+    }
+
+    expect(swatches(tester).isEnabled, isFalse);
+
+    await pickSwatch(tester, '#5b6cf0');
+
+    expect(repository.lastEdit, isNull);
+    expect(draft().sponsorAccent, '#c9d645');
   });
 }
