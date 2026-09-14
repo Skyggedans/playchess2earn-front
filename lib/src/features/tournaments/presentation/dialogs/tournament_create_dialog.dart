@@ -639,6 +639,8 @@ class _CreateButton extends StatelessWidget {
   /// Posting: a spinner where the label was. Not dimmed as a disabled button
   /// is — a dimmed spinner reads as a button that cannot be pressed rather
   /// than one that is working — and the tap is a no-op while the call is out.
+  /// A screen reader is told the same in its own terms: still the button's
+  /// name, and disabled for now.
   final bool isBusy;
 
   final bool isExpanded;
@@ -679,21 +681,31 @@ class _CreateButton extends StatelessWidget {
           : onNext,
       expand: isExpanded,
       child: isBusy
-          ? Stack(
-              alignment: .center,
-              children: [
-                // The label stays, unseen, so the button keeps its width: a
-                // button that shrinks to a spinner shifts the whole footer.
-                Opacity(opacity: 0, child: label),
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Palette.onPrimary,
+          ? Semantics(
+              enabled: false,
+              child: Stack(
+                alignment: .center,
+                children: [
+                  // The label stays, unseen but still named, so the button
+                  // keeps its width — a button that shrinks to a spinner
+                  // shifts the whole footer — and keeps its name: a fully
+                  // transparent label drops out of the semantics tree unless
+                  // told otherwise.
+                  Opacity(
+                    opacity: 0,
+                    alwaysIncludeSemantics: true,
+                    child: label,
                   ),
-                ),
-              ],
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Palette.onPrimary,
+                    ),
+                  ),
+                ],
+              ),
             )
           : label,
     );

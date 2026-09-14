@@ -129,6 +129,11 @@ Finder get _cta =>
 Finder get _spinner =>
     find.descendant(of: _cta, matching: find.byType(CircularProgressIndicator));
 
+/// The CTA's tap target, whose semantics node is the one a screen reader
+/// lands on: the label and the button's actions merge into it.
+Finder get _ctaTap =>
+    find.descendant(of: _cta, matching: find.byType(GestureDetector));
+
 /// Taps the CTA and lets the spinner start. Pumped by duration rather than
 /// settled: the spinner is animating for as long as the call is pending, and
 /// a settle would wait for it forever.
@@ -292,44 +297,63 @@ void main() {
   );
 
   testWidgets('while it posts, the dialog is locked', (tester) async {
-    await _run(tester, (create) async {
-      await _open(tester, create);
-      await _toReview(tester);
+    // Released before the test ends, not in a tear-down: the binding checks
+    // for a live handle before tear-downs run.
+    final semantics = tester.ensureSemantics();
 
-      final labelBefore = tester.getSize(_cta);
+    try {
+      await _run(tester, (create) async {
+        await _open(tester, create);
+        await _toReview(tester);
 
-      await _submit(tester);
+        final labelBefore = tester.getSize(_cta);
 
-      // The CTA spins where its label was, and keeps the label's width: a
-      // button that shrinks to a spinner shifts the whole footer.
-      expect(_spinner, findsOneWidget);
-      expect(tester.getSize(_cta), labelBefore);
-      expect(create.answers, hasLength(1));
+        await _submit(tester);
 
-      // Back is locked, and so are the two ways out that bypass the buttons.
-      expect(_backOnTap(tester), isNull);
+        // The CTA spins where its label was, and keeps the label's width: a
+        // button that shrinks to a spinner shifts the whole footer.
+        expect(_spinner, findsOneWidget);
+        expect(tester.getSize(_cta), labelBefore);
+        expect(create.answers, hasLength(1));
 
-      await _pressEscape(tester);
+        // Unseen is not unnamed: a screen reader still hears which button this
+        // is, and that it cannot be pressed right now.
+        expect(
+          tester.getSemantics(_ctaTap),
+          isSemantics(
+            label: t.tournaments.wizard.review.createFree,
+            hasEnabledState: true,
+            isEnabled: false,
+          ),
+        );
 
-      expect(_dialog, findsOneWidget);
+        // Back is locked, and so are the two ways out that bypass the buttons.
+        expect(_backOnTap(tester), isNull);
 
-      await _tapBarrier(tester);
+        await _pressEscape(tester);
 
-      expect(_dialog, findsOneWidget);
+        expect(_dialog, findsOneWidget);
 
-      // A second tap on the CTA does not post twice.
-      await tester.tap(_cta, warnIfMissed: false);
-      await tester.pump(const Duration(milliseconds: 100));
+        await _tapBarrier(tester);
 
-      expect(create.answers, hasLength(1));
+        expect(_dialog, findsOneWidget);
 
-      create.pending.complete(tournamentFixture());
-      await tester.pumpAndSettle();
+        // A second tap on the CTA does not post twice.
+        await tester.tap(_cta, warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // Created: the wizard's own last step, and the lock is gone with it.
-      expect(find.text(t.tournaments.wizard.created.title), findsOneWidget);
-      expect(_spinner, findsNothing);
-    });
+        expect(create.answers, hasLength(1));
+
+        create.pending.complete(tournamentFixture());
+        await tester.pumpAndSettle();
+
+        // Created: the wizard's own last step, and the lock is gone with it.
+        expect(find.text(t.tournaments.wizard.created.title), findsOneWidget);
+        expect(_spinner, findsNothing);
+      });
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('a caller that closes on create gets the id', (tester) async {
@@ -347,7 +371,7 @@ void main() {
     });
   });
 
-  testWidgets('the sentence goes when the step changes, and on the next try', (
+  testWidgets('the sentence goes on the next try, and when the step changes', (
     tester,
   ) async {
     await _run(tester, (create) async {
@@ -367,20 +391,13 @@ void main() {
 
       expect(sentence, findsOneWidget);
 
-      // Back to the rules and forward again: a sentence about the last
-      // attempt must not follow the organizer around the wizard.
-      await tester.tap(find.text(t.tournaments.wizard.back));
-      await tester.pumpAndSettle();
-
-      expect(sentence, findsNothing);
-
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
-
-      expect(sentence, findsNothing);
-
-      // A second attempt clears the slate before it is answered.
+      // A second attempt clears the slate as it starts, not once it is
+      // answered — asserted while the call is still out, with the organizer
+      // on the same step, so nothing but the attempt can have removed it.
       await _submit(tester);
+
+      expect(sentence, findsNothing);
+      expect(create.answers, hasLength(2));
 
       create.pending.completeError(
         _refused({
@@ -390,12 +407,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(sentence, findsNothing);
-      expect(
-        find.text(t.tournaments.createRefused.campaignChanged),
-        findsOneWidget,
-      );
-      expect(create.answers, hasLength(2));
+      final second = find.text(t.tournaments.createRefused.campaignChanged);
+
+      expect(second, findsOneWidget);
+
+      // Back to the rules and forward again: a sentence about the last
+      // attempt must not follow the organizer around the wizard.
+      await tester.tap(find.text(t.tournaments.wizard.back));
+      await tester.pumpAndSettle();
+
+      expect(second, findsNothing);
+
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(second, findsNothing);
     });
   });
 }
