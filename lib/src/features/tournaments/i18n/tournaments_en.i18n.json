@@ -119,6 +119,9 @@
     "dailyQuota": "You've created as many tournaments as anyone may in a day. Try again tomorrow.",
     "campaignChanged": "The campaign changed while you were setting this up — nothing was created or held. Check the sponsorship step and try again."
   },
+  "liveRow": {
+    "joinedPool": "{count} joined · pool"
+  },
   "sponsorCard": {
     "title": "Official sponsor",
     "adds": "Adds {amount} to this tournament's prize pool.",

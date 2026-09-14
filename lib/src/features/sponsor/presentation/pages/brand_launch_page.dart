@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/campaig
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/launch_stepper.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/blocks.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/controllers.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/dialogs.dart';
 
@@ -341,6 +342,10 @@ class _Live extends StatelessWidget {
           Text(t.title, style: AppText.h2),
           const SizedBox(height: 8),
           Text(t.body(brand: brand.name), style: AppText.caption),
+          const SizedBox(height: 16),
+          // The storyboard's seventh frame: the event drawn the way the lobby
+          // draws it, so the organizer sees what their players will.
+          TournamentLiveRowBlock(tournamentId: tournamentId),
           const SizedBox(height: 16),
           Align(
             alignment: .centerLeft,

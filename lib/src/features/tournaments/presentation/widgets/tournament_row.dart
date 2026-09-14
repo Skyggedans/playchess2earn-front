@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/sponsor_tag.dart';
 
 /// One row of the lobby schedule.
 ///
@@ -79,7 +78,7 @@ class TournamentRow extends StatelessWidget {
                   child: Row(
                     children: [
                       if (accent != null) ...[
-                        _BrandDot(accent: accent),
+                        BrandDot(accent: accent),
                         const SizedBox(width: 8),
                       ],
                       Flexible(
@@ -99,7 +98,7 @@ class TournamentRow extends StatelessWidget {
                       ],
                       if (accent != null) ...[
                         const SizedBox(width: 8),
-                        _SponsorTag(accent: accent, slug: _card.sponsorSlug),
+                        SponsorTag(accent: accent, slug: _card.sponsorSlug),
                       ],
                     ],
                   ),
@@ -196,7 +195,7 @@ class _CompactBody extends StatelessWidget {
             SpeedGlyph(speed: card.speed, size: 16),
             const SizedBox(width: 8),
             if (accent != null) ...[
-              _BrandDot(accent: accent),
+              BrandDot(accent: accent),
               const SizedBox(width: 8),
             ],
             Expanded(
@@ -284,7 +283,7 @@ class _CompactBody extends StatelessWidget {
         ),
         if (accent != null) ...[
           const SizedBox(height: 6),
-          _SponsorTag(accent: accent, slug: card.sponsorSlug),
+          SponsorTag(accent: accent, slug: card.sponsorSlug),
         ],
         // The mockup's fourth line: the call to action across the whole card.
         // It used to be a label in the corner of the meta row, which on a phone
@@ -339,59 +338,6 @@ class _CardCta extends StatelessWidget {
 
 /// The 8px brand mark before the name — the same dot the brand's own preview
 /// promises it in the lobby.
-class _BrandDot extends StatelessWidget {
-  const _BrandDot({required this.accent});
-
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(shape: .circle, color: accent),
-    );
-  }
-}
-
-/// `spf-tag` — the Sponsored pill in the brand's accent.
-///
-/// A registered brand has a page here, and the tag is the way to it: a link
-/// of its own inside a row that otherwise expands as one. A credit-only
-/// sponsor — a name the organizer typed — gets the tag and no link, because a
-/// link leading nowhere would say the organizer bought something they did not.
-class _SponsorTag extends StatelessWidget {
-  const _SponsorTag({required this.accent, required this.slug});
-
-  final Color accent;
-  final String? slug;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.tournaments.row;
-    final slug = this.slug;
-
-    // The row sits on the sponsored group's card, and a dark accent would
-    // vanish into it: the wash keeps the brand, the ink stays readable.
-    final pill = Pill(
-      background: accent.withValues(alpha: 0.16),
-      foreground: accentInkOn(accent, Palette.navy2),
-      child: Text(t.sponsored),
-    );
-
-    if (slug == null) return pill;
-
-    return Tooltip(
-      message: t.aboutSponsor,
-      child: InkWell(
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-        onTap: () => SponsorRoute(slug).go(context),
-        child: pill,
-      ),
-    );
-  }
-}
-
 class _StatusChip extends StatelessWidget {
   const _StatusChip({required this.status});
 

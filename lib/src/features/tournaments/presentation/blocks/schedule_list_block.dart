@@ -1,16 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/lobby_brand_band.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/now_line.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_row.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_row_detail.dart';
@@ -196,6 +192,7 @@ class _SponsoredGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t.tournaments.row;
     final brands = _byBrand(items).values.toList();
 
     return SurfaceCard(
@@ -206,7 +203,14 @@ class _SponsoredGroup extends StatelessWidget {
         children: [
           for (final (index, cards) in brands.indexed) ...[
             if (index > 0) const SizedBox(height: 14),
-            _LobbyBrandBand(card: cards.first, count: cards.length),
+            LobbyBrandBand(
+              name: cards.first.sponsorName!,
+              accent: cards.first.sponsorAccent,
+              slug: cards.first.sponsorSlug,
+              caption: cards.length == 1
+                  ? cards.first.name
+                  : t.events(n: cards.length),
+            ),
             const SizedBox(height: 6),
             ...cards.map(
               (card) => _ExpandableRow(
@@ -254,94 +258,6 @@ class _SponsoredGroup extends StatelessWidget {
 /// wordmark takes what it needs while it fits and is cut when it does not,
 /// and the caption keeps [_captionMinWidth] either way: a band that named the
 /// brand and nothing else would not say what it is a band over.
-class _LobbyBrandBand extends StatelessWidget {
-  const _LobbyBrandBand({required this.card, required this.count});
-
-  /// Any of the brand's cards — they all name the same brand.
-  final TournamentCard card;
-  final int count;
-
-  static const double _padding = 12;
-  static const double _gap = 10;
-  static const double _captionMinWidth = 120;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.tournaments.row;
-    final accent = sponsorAccent(card.sponsorAccent);
-    final slug = card.sponsorSlug;
-
-    // Only a registered brand has a page. A credit-only sponsor is a name on
-    // the band and nothing else, and a band that led nowhere would be worse
-    // than one that stays put.
-    return InkWell(
-      borderRadius: AppRadii.brSm,
-      onTap: slug == null ? null : () => SponsorRoute(slug).go(context),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isSplit = constraints.maxWidth > brandBandWrapWidth;
-          final inner = constraints.maxWidth - 2 * _padding;
-          final copyWidth = isSplit ? inner * brandBandStop : inner;
-
-          return Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _padding,
-              vertical: 8,
-            ),
-            decoration: BoxDecoration(
-              gradient: brandBandGradient(
-                accent,
-                isSplit: isSplit,
-                surface: Palette.navy3,
-              ),
-              borderRadius: AppRadii.brSm,
-            ),
-            child: Align(
-              alignment: .centerLeft,
-              child: SizedBox(
-                width: copyWidth,
-                child: Row(
-                  children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: math.max(
-                          0,
-                          copyWidth - _gap - _captionMinWidth,
-                        ),
-                      ),
-                      child: Text(
-                        card.sponsorName!.toUpperCase(),
-                        style: AppText.brand.copyWith(
-                          fontSize: 13,
-                          letterSpacing: 1.6,
-                          color: onAccentDim(accent),
-                        ),
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: _gap),
-                    Expanded(
-                      child: Text(
-                        count == 1 ? card.name : t.events(n: count),
-                        style: AppText.captionStrong.copyWith(
-                          color: onAccent(accent),
-                        ),
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _DayGroup extends StatelessWidget {
   const _DayGroup({
     required this.date,

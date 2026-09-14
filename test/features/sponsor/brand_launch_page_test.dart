@@ -11,10 +11,16 @@ import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_visibility_map_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/pages/brand_launch_page.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/launch_stepper.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournament_live_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournaments_repository.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_live_row_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/lobby_brand_band.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/sponsor_tag.dart';
 
 import 'sponsor_fakes.dart';
 
@@ -23,12 +29,44 @@ import 'sponsor_fakes.dart';
 class _FakeCreateTournament implements CreateTournamentUseCase {
   TournamentDraft? lastDraft;
 
+  /// What the wizard was handed back — the live row reads it as the lobby
+  /// would, through `getTournament`.
+  Tournament? created;
+
   @override
   Future<Tournament> call(TournamentDraft draft) async {
     lastDraft = draft;
 
-    return _created(draft);
+    return created = _created(draft);
   }
+}
+
+/// The seventh step reads the event it just created; this answers with the
+/// fake's copy, or refuses when nothing was created.
+class _CreatedRepository implements TournamentsRepository {
+  _CreatedRepository(this._create);
+
+  final _FakeCreateTournament? _create;
+
+  @override
+  Future<Tournament> getTournament(String tournamentId) async {
+    final created = _create?.created;
+
+    if (created == null) throw StateError('nothing created');
+
+    return created;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
+/// No arena frames — the snapshot is the whole story on the launch page.
+class _NoFrames extends TournamentLiveController {
+  @override
+  Stream<TournamentLiveStandings> build(String tournamentId) =>
+      const Stream.empty();
 }
 
 Tournament _created(TournamentDraft draft) {
@@ -59,6 +97,11 @@ Tournament _created(TournamentDraft draft) {
     isClubOnly: draft.isClubOnly,
     minGamesPlayed: draft.minGamesPlayed,
     minReputation: draft.minReputation,
+    sponsorName: draft.sponsorName,
+    sponsorLogoUrl: draft.sponsorLogoUrl,
+    sponsorAccent: draft.sponsorAccent,
+    // The fixture brand's page; the draft carries the id, not the slug.
+    sponsorSlug: draft.sponsorId == null ? null : 'nordwing',
     prize: TournamentPrizePool(
       model: draft.prizeModel,
       pool: draft.sponsorAmount,
@@ -94,6 +137,18 @@ Future<void> _pump(
         currentUserProvider.overrideWith((ref) async => null),
         if (createUseCase != null)
           createTournamentUseCaseProvider.overrideWith((ref) => createUseCase),
+        // The seventh step's live row reads the created event back and would
+        // otherwise open a socket for its frames.
+        getTournamentUseCaseProvider.overrideWith(
+          (ref) => GetTournamentUseCase(
+            repository: _CreatedRepository(
+              createUseCase is _FakeCreateTournament ? createUseCase : null,
+            ),
+          ),
+        ),
+        tournamentLiveControllerProvider(
+          'tourney000001',
+        ).overrideWith(_NoFrames.new),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -200,6 +255,42 @@ void main() {
     // The brand and its money went with it.
     expect(create.lastDraft?.sponsorId, 42);
     expect(create.lastDraft?.sponsorAmount, 500);
+  });
+
+  testWidgets('the seventh step draws the event the way the lobby will', (
+    tester,
+  ) async {
+    // The storyboard's last frame is the lobby: the brand's band over the
+    // row, the Sponsored tag, and who has joined against the pool. The page
+    // the organizer lands on shows exactly that, read back from the server.
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    final create = _FakeCreateTournament();
+
+    await _pump(tester, repository, createUseCase: create);
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    await _runWizard(tester);
+
+    final row = find.byType(TournamentLiveRowBlock);
+
+    expect(row, findsOneWidget);
+    expect(
+      find.descendant(of: row, matching: find.byType(LobbyBrandBand)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('NORDWING')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.byType(SponsorTag)),
+      findsOneWidget,
+    );
+    expect(find.text('0 joined · pool'), findsOneWidget);
   });
 
   testWidgets('the pre-flight maps where the brand will show up', (
