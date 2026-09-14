@@ -227,9 +227,16 @@ class _CompactBody extends StatelessWidget {
         const SizedBox(height: 6),
         Row(
           children: [
-            Text(
-              formatTimeRange(card.startsAt, card.endsAt),
-              style: AppText.captionMedium,
+            // The clock gives way first: a phone card inside the sponsored
+            // group leaves this line under 270px, and the chip and the prize
+            // are the facts a glance is after.
+            Flexible(
+              child: Text(
+                formatTimeRange(card.startsAt, card.endsAt),
+                style: AppText.captionMedium,
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
             ),
             const SizedBox(width: 10),
             _StatusChip(status: card.status),

@@ -227,6 +227,18 @@ void main() {
       expect(tag.text.style!.color, isNot(sponsorAccent('#1f3a8a')));
     });
 
+    testWidgets('the phone card fits the width the sponsored group leaves', (
+      tester,
+    ) async {
+      // A 390 phone reaches the layout as 325 once scaled; the group's card
+      // and the row's own padding leave the compact body about 270. The clock
+      // line used to overflow there under the test font.
+      await _pumpAt(tester, 270, card: _credited.copyWith(prizePool: 12500));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Sponsored'), findsOneWidget);
+    });
+
     testWidgets('the brand tint beats the running-now tint', (tester) async {
       // Two tints on one row would read as a third colour nobody chose; a
       // sponsored event stays in its brand while it runs.
