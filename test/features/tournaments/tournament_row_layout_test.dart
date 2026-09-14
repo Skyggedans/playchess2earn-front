@@ -60,15 +60,23 @@ final _branded = _credited.copyWith(sponsorSlug: 'nordwing');
 double _glyphSize(WidgetTester tester) =>
     tester.widget<Icon>(find.byIcon(SpeedGlyph.iconFor(.blitz))).size!;
 
-/// The row's own box — the one with the speed-coloured left border. Every
-/// other `Container` in the row is a chip or a dot.
+/// The row's own box — the one with the 3px speed-coloured left border and
+/// nothing on the other three sides. The card's CTA also draws a border once
+/// the player is in or the event is over, but on all four sides.
 Container _rowBox(WidgetTester tester) => tester.widget<Container>(
-  find.byWidgetPredicate(
-    (w) =>
-        w is Container &&
-        w.decoration is BoxDecoration &&
-        (w.decoration as BoxDecoration).border != null,
-  ),
+  find.byWidgetPredicate((w) {
+    if (w is! Container) return false;
+
+    final decoration = w.decoration;
+
+    if (decoration is! BoxDecoration) return false;
+
+    final border = decoration.border;
+
+    return border is Border &&
+        border.left.width == 3 &&
+        border.top == BorderSide.none;
+  }),
 );
 
 Color? _rowTint(WidgetTester tester) =>
@@ -172,6 +180,16 @@ void main() {
         expect(_dot(accent), findsOneWidget);
       },
     );
+
+    testWidgets('a joined phone card keeps the tint under its bordered CTA', (
+      tester,
+    ) async {
+      // Once the player is in, the CTA draws a border of its own; the tint
+      // must still be read off the row's box, not the button's.
+      await _pumpAt(tester, 390, card: _credited.copyWith(isJoined: true));
+
+      expect(_rowTint(tester), accent.withValues(alpha: 0.07));
+    });
 
     testWidgets('an unsponsored row has neither tint nor dot', (tester) async {
       await _pumpAt(tester, 1000);
