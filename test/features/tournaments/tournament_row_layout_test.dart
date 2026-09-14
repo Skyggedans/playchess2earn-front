@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_row.dart';
 
@@ -38,14 +42,58 @@ final _card = TournamentCard(
   serverNow: _serverNow,
 );
 
+/// The brand's kit colour, as the lobby receives it — a hex string, not a
+/// `Color`, because that is what the row has to parse.
+const _accentHex = '#c9d645';
+
+/// A sponsor the organizer merely thanked: a name and a colour, no account.
+final _credited = _card.copyWith(
+  sponsorName: 'Nordwing',
+  sponsorAccent: _accentHex,
+);
+
+/// A registered brand: the same, plus a page of its own to link to.
+final _branded = _credited.copyWith(sponsorSlug: 'nordwing');
+
 /// The compact body draws the speed glyph a notch smaller than the full row —
 /// the cheapest honest signal for which of the two branches rendered.
 double _glyphSize(WidgetTester tester) =>
     tester.widget<Icon>(find.byIcon(SpeedGlyph.iconFor(.blitz))).size!;
 
+/// The row's own box — the one with the speed-coloured left border. Every
+/// other `Container` in the row is a chip or a dot.
+Container _rowBox(WidgetTester tester) => tester.widget<Container>(
+  find.byWidgetPredicate(
+    (w) =>
+        w is Container &&
+        w.decoration is BoxDecoration &&
+        (w.decoration as BoxDecoration).border != null,
+  ),
+);
+
+Color? _rowTint(WidgetTester tester) =>
+    (_rowBox(tester).decoration as BoxDecoration?)?.color;
+
+/// The 8px brand dot before the name.
+Finder _dot(Color accent) => find.byWidgetPredicate(
+  (w) =>
+      w is Container &&
+      w.decoration is BoxDecoration &&
+      (w.decoration as BoxDecoration).shape == .circle &&
+      (w.decoration as BoxDecoration).color == accent,
+);
+
+/// Every `InkWell` above the sponsor tag, nearest first.
+Finder _tagInkWells() =>
+    find.ancestor(of: find.byType(Pill), matching: find.byType(InkWell));
+
 /// The row is given a known *area*, not a known window: that is the width it
 /// actually decides on, and the difference is the point of the change.
-Future<void> _pumpAt(WidgetTester tester, double area) async {
+Future<void> _pumpAt(
+  WidgetTester tester,
+  double area, {
+  TournamentCard? card,
+}) async {
   tester.view.physicalSize = const Size(1440, 900);
   tester.view.devicePixelRatio = 1;
 
@@ -62,7 +110,7 @@ Future<void> _pumpAt(WidgetTester tester, double area) async {
             alignment: .topLeft,
             child: SizedBox(
               width: area,
-              child: TournamentRow(card: _card, onTap: () {}),
+              child: TournamentRow(card: card ?? _card, onTap: () {}),
             ),
           ),
         ),
@@ -100,5 +148,94 @@ void main() {
     await _pumpAt(tester, 900);
 
     expect(_glyphSize(tester), 18);
+  });
+
+  group('a sponsored row carries the brand', () {
+    final accent = sponsorAccent(_accentHex);
+
+    testWidgets(
+      'the wide row is tinted in the accent and starts with its dot',
+      (tester) async {
+        await _pumpAt(tester, 1000, card: _credited);
+
+        expect(_rowTint(tester), accent.withValues(alpha: 0.07));
+        expect(_dot(accent), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'the phone card is tinted in the accent and starts with its dot',
+      (tester) async {
+        await _pumpAt(tester, 390, card: _credited);
+
+        expect(_rowTint(tester), accent.withValues(alpha: 0.07));
+        expect(_dot(accent), findsOneWidget);
+      },
+    );
+
+    testWidgets('an unsponsored row has neither tint nor dot', (tester) async {
+      await _pumpAt(tester, 1000);
+
+      expect(_rowTint(tester), isNull);
+      expect(_dot(accent), findsNothing);
+      expect(find.byType(Pill), findsNothing);
+    });
+
+    testWidgets('the sponsor tag reads in the accent, not the house gold', (
+      tester,
+    ) async {
+      await _pumpAt(tester, 1000, card: _credited);
+
+      final tag = tester.renderObject<RenderParagraph>(find.text('Sponsored'));
+
+      expect(tag.text.style!.color, accent);
+    });
+
+    testWidgets('the brand tint beats the running-now tint', (tester) async {
+      // Two tints on one row would read as a third colour nobody chose; a
+      // sponsored event stays in its brand while it runs.
+      await _pumpAt(tester, 1000, card: _credited.copyWith(status: .running));
+
+      expect(_rowTint(tester), accent.withValues(alpha: 0.07));
+      expect(_rowTint(tester), isNot(Palette.yellowFill08));
+    });
+
+    testWidgets('a running row without a sponsor keeps the yellow wash', (
+      tester,
+    ) async {
+      await _pumpAt(tester, 1000, card: _card.copyWith(status: .running));
+
+      expect(_rowTint(tester), Palette.yellowFill08);
+    });
+  });
+
+  group('the sponsor tag is the one place the row does not expand', () {
+    testWidgets('a credited sponsor gets the tag and no link', (tester) async {
+      // No account here means no page to link to; the only InkWell above the
+      // tag is the row's own.
+      await _pumpAt(tester, 1000, card: _credited);
+
+      expect(_tagInkWells(), findsOneWidget);
+      expect(find.byType(Tooltip), findsNothing);
+    });
+
+    testWidgets("a registered brand's tag links to its page", (tester) async {
+      await _pumpAt(tester, 1000, card: _branded);
+
+      expect(_tagInkWells(), findsNWidgets(2));
+      expect(find.byType(Tooltip), findsOneWidget);
+
+      final link = tester.widget<InkWell>(_tagInkWells().first);
+
+      expect(link.onTap, isNotNull);
+      expect(link.borderRadius, const BorderRadius.all(Radius.circular(999)));
+    });
+
+    testWidgets('the phone card links its tag the same way', (tester) async {
+      await _pumpAt(tester, 390, card: _branded);
+
+      expect(_tagInkWells(), findsNWidgets(2));
+      expect(find.byType(Tooltip), findsOneWidget);
+    });
   });
 }

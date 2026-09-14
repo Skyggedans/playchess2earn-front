@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -12,6 +13,12 @@ import 'package:playchess2earn/src/features/tournaments/presentation/widgets/spe
 /// The whole row is the tap target and expands the detail panel; the call to
 /// action on the right is a label, not a second button — a row that both
 /// expands and navigates from two places is a row people mis-tap.
+///
+/// The one exception is the sponsor tag. A sponsored row is washed in the
+/// brand's accent, starts with the brand's dot and wears the tag in the same
+/// colour — and when the brand has a page here, the tag is the way through
+/// to it. That link is the placement a sponsorship buys in the lobby, so it
+/// has to be pressable on its own; it is small and says what it does.
 class TournamentRow extends StatelessWidget {
   const TournamentRow({
     super.key,
@@ -26,9 +33,15 @@ class TournamentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.tournaments;
     final tone = speedTone(_card.speed);
     final isPast = _card.hasEnded;
+
+    // The brand's wash beats the running-now wash: two tints on one row would
+    // read as a third colour nobody chose, and the status chip already says
+    // what is live.
+    final accent = _card.isSponsored
+        ? sponsorAccent(_card.sponsorAccent)
+        : null;
 
     return InkWell(
       onTap: _onTap,
@@ -38,7 +51,9 @@ class TournamentRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color: _card.isRunningNow ? Palette.yellowFill08 : null,
+            color:
+                accent?.withValues(alpha: 0.07) ??
+                (_card.isRunningNow ? Palette.yellowFill08 : null),
             borderRadius: AppRadii.brMd,
             border: Border(left: BorderSide(color: tone, width: 3)),
           ),
@@ -46,7 +61,8 @@ class TournamentRow extends StatelessWidget {
           // becomes a card: name and status first, the numbers underneath.
           child: AdaptiveArea(
             at: Breakpoints.phone,
-            narrow: (_) => _CompactBody(card: _card, isOpen: _isOpen),
+            narrow: (_) =>
+                _CompactBody(card: _card, accent: accent, isOpen: _isOpen),
             wide: (_) => Row(
               children: [
                 SizedBox(
@@ -61,6 +77,10 @@ class TournamentRow extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
+                      if (accent != null) ...[
+                        _BrandDot(accent: accent),
+                        const SizedBox(width: 8),
+                      ],
                       Flexible(
                         child: Text(
                           _card.name,
@@ -76,9 +96,9 @@ class TournamentRow extends StatelessWidget {
                           color: Palette.inkFaint,
                         ),
                       ],
-                      if (_card.isSponsored) ...[
+                      if (accent != null) ...[
                         const SizedBox(width: 8),
-                        Pill(child: Text(t.row.sponsored)),
+                        _SponsorTag(accent: accent, slug: _card.sponsorSlug),
                       ],
                     ],
                   ),
@@ -150,14 +170,21 @@ class TournamentRow extends StatelessWidget {
 
 /// The same row on a phone: what it is and when, then the numbers.
 class _CompactBody extends StatelessWidget {
-  const _CompactBody({required this.card, required this.isOpen});
+  const _CompactBody({
+    required this.card,
+    required this.accent,
+    required this.isOpen,
+  });
 
   final TournamentCard card;
+
+  /// The sponsor's colour, or null for a row nobody sponsors.
+  final Color? accent;
   final bool isOpen;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.tournaments;
+    final accent = this.accent;
 
     return Column(
       crossAxisAlignment: .start,
@@ -167,6 +194,10 @@ class _CompactBody extends StatelessWidget {
           children: [
             SpeedGlyph(speed: card.speed, size: 16),
             const SizedBox(width: 8),
+            if (accent != null) ...[
+              _BrandDot(accent: accent),
+              const SizedBox(width: 8),
+            ],
             Expanded(
               child: Text(
                 card.name,
@@ -237,9 +268,9 @@ class _CompactBody extends StatelessWidget {
             ),
           ],
         ),
-        if (card.isSponsored) ...[
+        if (accent != null) ...[
           const SizedBox(height: 6),
-          Pill(child: Text(t.row.sponsored)),
+          _SponsorTag(accent: accent, slug: card.sponsorSlug),
         ],
         // The mockup's fourth line: the call to action across the whole card.
         // It used to be a label in the corner of the meta row, which on a phone
@@ -287,6 +318,59 @@ class _CardCta extends StatelessWidget {
       child: Text(
         label,
         style: AppText.captionStrong.copyWith(fontSize: 14, color: foreground),
+      ),
+    );
+  }
+}
+
+/// The 8px brand mark before the name — the same dot the brand's own preview
+/// promises it in the lobby.
+class _BrandDot extends StatelessWidget {
+  const _BrandDot({required this.accent});
+
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 8,
+      height: 8,
+      decoration: BoxDecoration(shape: .circle, color: accent),
+    );
+  }
+}
+
+/// `spf-tag` — the Sponsored pill in the brand's accent.
+///
+/// A registered brand has a page here, and the tag is the way to it: a link
+/// of its own inside a row that otherwise expands as one. A credit-only
+/// sponsor — a name the organizer typed — gets the tag and no link, because a
+/// link leading nowhere would say the organizer bought something they did not.
+class _SponsorTag extends StatelessWidget {
+  const _SponsorTag({required this.accent, required this.slug});
+
+  final Color accent;
+  final String? slug;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.row;
+    final slug = this.slug;
+
+    final pill = Pill(
+      background: accent.withValues(alpha: 0.16),
+      foreground: accent,
+      child: Text(t.sponsored),
+    );
+
+    if (slug == null) return pill;
+
+    return Tooltip(
+      message: t.aboutSponsor,
+      child: InkWell(
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        onTap: () => SponsorRoute(slug).go(context),
+        child: pill,
       ),
     );
   }
