@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
@@ -13,41 +11,6 @@ Color? parseAccent(String? hex) => parseHexColor(hex);
 
 /// The brand accent, or the house gold when the brand has not chosen one.
 Color accentOf(String? hex) => parseAccent(hex) ?? Palette.yellow;
-
-/// Text that stays readable on [background].
-///
-/// The design's hero paints dark navy text on a lime block, which works because
-/// lime is light. A brand picks its own accent, and a dark one would leave the
-/// wordmark unreadable — so the foreground follows the accent's luminance
-/// rather than being hardcoded to match one example brand.
-Color onAccent(Color background) =>
-    background.computeLuminance() > 0.5 ? Palette.navy0 : Palette.ink;
-
-/// The same, softened for secondary copy.
-Color onAccentDim(Color background) =>
-    onAccent(background).withValues(alpha: 0.75);
-
-/// The readable ink for text painted ON [background]: navy or off-white,
-/// whichever contrasts more (WCAG 2 ratio).
-///
-/// Unlike [onAccent] it decides by contrast, not by a luminance split, so a
-/// mid-tone like the house gold gets a dark letter. The split at 0.5 is wrong
-/// for anything between roughly 0.17 and 0.5: navy already beats off-white
-/// there by a wide margin, and off-white on the house gold is 1.6:1.
-Color inkOn(Color background) =>
-    _contrastRatio(Palette.navy0, background) >=
-        _contrastRatio(Palette.ink, background)
-    ? Palette.navy0
-    : Palette.ink;
-
-/// WCAG 2 contrast: the lighter luminance over the darker, each lifted by
-/// 0.05 so black on black is 1:1 rather than a division by zero.
-double _contrastRatio(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
-}
 
 /// Money without trailing noise: `1500`, not `1500.00`.
 ///

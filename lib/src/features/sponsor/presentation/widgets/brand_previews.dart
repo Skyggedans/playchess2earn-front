@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 
@@ -46,14 +47,23 @@ class BrandLobbyRow extends StatelessWidget {
               overflow: .ellipsis,
             ),
           ),
-          Pill(child: Text(context.t.tournaments.row.sponsored)),
+          Pill(
+            background: tone.withValues(alpha: 0.16),
+            foreground: tone,
+            child: Text(context.t.tournaments.row.sponsored),
+          ),
         ],
       ),
     );
   }
 }
 
-/// The band across the top of the event's page.
+/// The band across the top of the event's page: the wordmark and the event's
+/// title on the brand's own colour, as the real header paints them.
+///
+/// Always the split band — the header a desktop shows — with the copy kept
+/// on the accent, short of the hard stop: a title running across the edge
+/// into the navy would read on neither.
 class BrandHeaderBand extends StatelessWidget {
   const BrandHeaderBand({super.key, required this.name, this.accent});
 
@@ -67,23 +77,40 @@ class BrandHeaderBand extends StatelessWidget {
     final tone = accentOf(accent);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      color: tone.withValues(alpha: 0.16),
-      child: Row(
-        children: [
-          Pill(child: Text(context.t.tournaments.row.sponsored)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              name.toUpperCase(),
-              style: AppText.captionStrong.copyWith(
-                color: tone,
-                letterSpacing: 1.4,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: brandBandGradient(tone, surface: Palette.navy3),
+        borderRadius: AppRadii.brSm,
+      ),
+      child: Align(
+        alignment: .centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: brandBandStop,
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            children: [
+              Text(
+                name.toUpperCase(),
+                style: AppText.brand.copyWith(
+                  fontSize: 12,
+                  letterSpacing: 1.6,
+                  color: onAccentDim(tone),
+                ),
+                overflow: .ellipsis,
               ),
-              overflow: .ellipsis,
-            ),
+              const SizedBox(height: 2),
+              Text(
+                context.t.sponsor.placements.sampleEvent,
+                style: AppText.captionStrong.copyWith(
+                  fontSize: 12,
+                  color: onAccent(tone),
+                ),
+                overflow: .ellipsis,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

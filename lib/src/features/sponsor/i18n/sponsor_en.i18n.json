@@ -113,6 +113,7 @@
     "broadcastBody": "Featured games and streams carry a \"presented by\" bar.",
     "promoCodes": "Promo-code rewards",
     "promoCodesBody": "A code every visitor can copy from your page, plus one-per-player codes from your own pool as quiz rewards — copies are counted, redemptions never (they happen at your till).",
+    "sampleEvent": "Scandinavian Defence Rapid",
     "sample": {
       "brand": "Nordwing",
       "code": "NW-CHESS15",
@@ -478,7 +479,7 @@
       "lobby": "Lobby row",
       "lobbyBody": "The event's row in the lobby carries a Sponsored badge in your accent.",
       "header": "Tournament header",
-      "headerBody": "A band across the top of the event: badge, wordmark, accent.",
+      "headerBody": "A band across the top of the event: wordmark, title, accent.",
       "rail": "Card in the rail",
       "railBody": "A card of your own beside the arena chat, linking back to your page.",
       "hub": "Your brand page",

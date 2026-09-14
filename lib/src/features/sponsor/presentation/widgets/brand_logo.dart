@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 
 /// A brand's logo, or its initial when it has not uploaded one.

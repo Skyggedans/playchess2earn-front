@@ -5,8 +5,10 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/now_line.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_row.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_row_detail.dart';
@@ -44,7 +46,8 @@ class ScheduleListBlock extends HookConsumerWidget {
 
     void toggle(String id) => openId.value = openId.value == id ? null : id;
 
-    void toggleDay(DateTime day) => collapsed.value = collapsed.value.contains(day)
+    void toggleDay(DateTime day) =>
+        collapsed.value = collapsed.value.contains(day)
         ? ({...collapsed.value}..remove(day))
         : {...collapsed.value, day};
 
@@ -170,6 +173,12 @@ class _ExpandableRow extends StatelessWidget {
   }
 }
 
+/// The sponsored events, under the brands that fund them.
+///
+/// One band per brand, in the order the schedule first meets them, each over
+/// its own rows: the group used to open with a generic line — a badge, the
+/// funded note, a link to the sponsors index — which named no one. The band
+/// is the brand's own colour and, for a registered brand, its page.
 class _SponsoredGroup extends StatelessWidget {
   const _SponsoredGroup({
     required this.items,
@@ -185,7 +194,7 @@ class _SponsoredGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.tournaments;
+    final brands = _byBrand(items).values.toList();
 
     return SurfaceCard(
       padding: const EdgeInsets.all(12),
@@ -193,36 +202,116 @@ class _SponsoredGroup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
-            child: Row(
-              children: [
-                Pill(child: Text(t.row.sponsored)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(t.prizeModel.fundedNote, style: AppText.caption),
-                ),
-                TextButton(
-                  onPressed: () => const SponsorsRoute().go(context),
-                  child: Text(
-                    t.row.aboutSponsors,
-                    style: AppText.captionStrong.copyWith(
-                      color: Palette.yellow,
-                    ),
-                  ),
-                ),
-              ],
+          for (final (index, cards) in brands.indexed) ...[
+            if (index > 0) const SizedBox(height: 14),
+            _LobbyBrandBand(card: cards.first, count: cards.length),
+            const SizedBox(height: 6),
+            ...cards.map(
+              (card) => _ExpandableRow(
+                card: card,
+                isOpen: openId == card.id,
+                onToggle: () => onToggle(card.id),
+                onOpen: () => onOpen(card),
+              ),
             ),
-          ),
-          ...items.map(
-            (card) => _ExpandableRow(
-              card: card,
-              isOpen: openId == card.id,
-              onToggle: () => onToggle(card.id),
-              onOpen: () => onOpen(card),
-            ),
-          ),
+          ],
         ],
+      ),
+    );
+  }
+
+  /// Groups by brand — its slug, or its name for a credit-only sponsor that
+  /// has no page — keeping the order the schedule first shows each one.
+  static Map<String, List<TournamentCard>> _byBrand(
+    List<TournamentCard> items,
+  ) {
+    final groups = <String, List<TournamentCard>>{};
+
+    for (final card in items) {
+      groups
+          .putIfAbsent(
+            card.sponsorSlug ?? card.sponsorName!,
+            () => <TournamentCard>[],
+          )
+          .add(card);
+    }
+
+    return groups;
+  }
+}
+
+/// The brand's band over its rows: the wordmark on the accent, and beside it
+/// the one event it funds or how many.
+///
+/// Wide, the copy stays on the accent, short of the hard stop — a caption
+/// running across the edge into the navy would read on neither. On a phone
+/// the band goes solid, as the event header does, and the copy takes the
+/// whole width.
+class _LobbyBrandBand extends StatelessWidget {
+  const _LobbyBrandBand({required this.card, required this.count});
+
+  /// Any of the brand's cards — they all name the same brand.
+  final TournamentCard card;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.row;
+    final accent = sponsorAccent(card.sponsorAccent);
+    final slug = card.sponsorSlug;
+
+    final copy = Row(
+      children: [
+        Text(
+          card.sponsorName!.toUpperCase(),
+          style: AppText.brand.copyWith(
+            fontSize: 13,
+            letterSpacing: 1.6,
+            color: onAccentDim(accent),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            count == 1 ? card.name : t.events(n: count),
+            style: AppText.captionStrong.copyWith(color: onAccent(accent)),
+            overflow: .ellipsis,
+          ),
+        ),
+      ],
+    );
+
+    // Only a registered brand has a page. A credit-only sponsor is a name on
+    // the band and nothing else, and a band that led nowhere would be worse
+    // than one that stays put.
+    return InkWell(
+      borderRadius: AppRadii.brSm,
+      onTap: slug == null ? null : () => SponsorRoute(slug).go(context),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isSplit = constraints.maxWidth > brandBandWrapWidth;
+
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              gradient: brandBandGradient(
+                accent,
+                isSplit: isSplit,
+                surface: Palette.navy3,
+              ),
+              borderRadius: AppRadii.brSm,
+            ),
+            child: isSplit
+                ? Align(
+                    alignment: .centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: brandBandStop,
+                      child: copy,
+                    ),
+                  )
+                : copy,
+          );
+        },
       ),
     );
   }

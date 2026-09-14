@@ -3,6 +3,7 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
@@ -10,10 +11,10 @@ import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_l
 /// The brand band: variant A's hero.
 ///
 /// The design paints the accent across the left 63% and lets the page surface
-/// take the rest — a hard gradient stop rather than a fade, so the wordmark
-/// sits on flat colour and stays legible. Below the tablet breakpoint the split
-/// stops making sense (the right third has nothing in it) and the band goes
-/// solid, with the call to action moving underneath.
+/// take the rest — [brandBandGradient], the same band the event header and
+/// the lobby group wear. Below the tablet breakpoint the split stops making
+/// sense (the right third has nothing in it) and the band goes solid, with the
+/// call to action moving underneath.
 class BrandHeroBlock extends StatelessWidget {
   const BrandHeroBlock({
     super.key,
@@ -23,8 +24,6 @@ class BrandHeroBlock extends StatelessWidget {
 
   final SponsorProfile page;
   final VoidCallback onBecomeSponsor;
-
-  static const double _accentStop = 0.63;
 
   @override
   Widget build(BuildContext context) {
@@ -42,12 +41,7 @@ class BrandHeroBlock extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: const Alignment(-1, -0.35),
-          end: const Alignment(1, 0.35),
-          colors: [accent, accent, Palette.navy2],
-          stops: isWide ? const [0, _accentStop, _accentStop] : const [0, 1, 1],
-        ),
+        gradient: brandBandGradient(accent, isSplit: isWide),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 26),

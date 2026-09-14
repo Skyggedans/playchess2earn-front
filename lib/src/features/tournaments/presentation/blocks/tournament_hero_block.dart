@@ -5,14 +5,20 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 
 /// What a tournament is, what it pays, and the one thing to do about it.
+///
+/// A sponsored event wears its brand: the header opens with a solid band in
+/// the accent, and the title moves up into it. The body keeps the organizer's
+/// credit and everything below.
 class TournamentHeroBlock extends StatelessWidget {
   const TournamentHeroBlock({
     super.key,
@@ -33,7 +39,7 @@ class TournamentHeroBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          if (_tournament.isSponsored) _SponsorRibbon(tournament: _tournament),
+          if (_tournament.isSponsored) _BrandBand(tournament: _tournament),
           Padding(
             padding: const EdgeInsets.all(22),
             child: Column(
@@ -52,26 +58,10 @@ class TournamentHeroBlock extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: .start,
                         children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  _tournament.name,
-                                  style: AppText.h2,
-                                  overflow: .ellipsis,
-                                ),
-                              ),
-                              if (_tournament.visibility.isPrivate) ...[
-                                const SizedBox(width: 8),
-                                const Icon(
-                                  Icons.lock_rounded,
-                                  size: 16,
-                                  color: Palette.inkFaint,
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 4),
+                          if (!_tournament.isSponsored) ...[
+                            _Title(tournament: _tournament, ink: Palette.ink),
+                            const SizedBox(height: 4),
+                          ],
                           ProfileLink(
                             nickname: _tournament.organizer.nickname,
                             child: Text(
@@ -129,72 +119,107 @@ class TournamentHeroBlock extends StatelessWidget {
   }
 }
 
-/// The width below which the sponsor strip stacks. A phone hands it about
-/// 314; the narrowest desktop column is more than twice that.
-const double _ribbonWrapWidth = 480;
+/// The event's name, with the lock when it is private.
+///
+/// Drawn in the body for a plain event and inside the band for a sponsored
+/// one, so it takes the ink that reads where it lands.
+class _Title extends StatelessWidget {
+  const _Title({required this.tournament, required this.ink});
 
-class _SponsorRibbon extends StatelessWidget {
-  const _SponsorRibbon({required this.tournament});
+  final Tournament tournament;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            tournament.name,
+            style: AppText.h2.copyWith(color: ink),
+            overflow: .ellipsis,
+          ),
+        ),
+        if (tournament.visibility.isPrivate) ...[
+          const SizedBox(width: 8),
+          Icon(Icons.lock_rounded, size: 16, color: ink.withValues(alpha: 0.6)),
+        ],
+      ],
+    );
+  }
+}
+
+const double _bandPadding = 22;
+const double _bandGap = 12;
+
+/// The brand band: the sponsor's logo, wordmark and the event's title on the
+/// accent, and the credit — badge, what the brand adds, the link to its page
+/// — on the surface beyond the hard stop.
+///
+/// Wide, the accent covers the left 63% and the credit sits on the navy
+/// third, so it keeps the accent-on-navy colours the rest of the page uses
+/// for the brand. The credit is given exactly the navy third's width: a hard
+/// stop is a visible edge, and a caption crossing it would read on neither
+/// side. Narrow, the band goes solid and everything on it takes the ink that
+/// reads on the accent.
+///
+/// Measured against what the band needs, not against the phone breakpoint:
+/// the page's gutter comes from the window, so beside the chat rail a 1440px
+/// desktop hands this band about 670px — well over [brandBandWrapWidth].
+class _BrandBand extends StatelessWidget {
+  const _BrandBand({required this.tournament});
 
   final Tournament tournament;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.tournaments.hero;
     final accent = sponsorAccent(tournament.sponsorAccent);
-
     final slug = tournament.sponsorSlug;
 
-    final credit = [
-      Pill(child: Text(context.t.tournaments.row.sponsored)),
-      Text(
-        t.sponsoredBy(brand: tournament.sponsorName!.toUpperCase()),
-        style: AppText.captionStrong.copyWith(color: accent),
-      ),
-      if (tournament.prize.sponsorBoost > 0)
-        Text(
-          t.sponsorAdds(amount: formatMoney(tournament.prize.sponsorBoost)),
-          style: AppText.caption,
-        ),
-    ];
+    final band = LayoutBuilder(
+      builder: (context, constraints) {
+        final isSplit = constraints.maxWidth > brandBandWrapWidth;
+        final brand = _BandBrand(tournament: tournament, accent: accent);
 
-    final link = Text(
-      t.aboutSponsor,
-      style: AppText.captionStrong.copyWith(color: accent),
-    );
+        final credit = _BandCredit(
+          tournament: tournament,
+          accent: accent,
+          isOnAccent: !isSplit,
+        );
 
-    final band = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-      width: double.infinity,
-      color: accent.withValues(alpha: 0.16),
-      // Wide, the link sits at the far end of the strip. On a phone that Row
-      // ran the brand straight into it — "NORDWINGAbout the sponsor →" — so
-      // there it wraps onto its own line instead of overprinting the name it
-      // belongs to.
-      //
-      // Measured against what the strip needs, not against the phone
-      // breakpoint: the page's gutter comes from the window, so beside the
-      // chat rail a 1440px desktop hands this strip about 670px — under that
-      // breakpoint, with room to spare for both halves.
-      child: LayoutBuilder(
-        builder: (context, constraints) =>
-            constraints.maxWidth <= _ribbonWrapWidth
-            ? Wrap(
-                spacing: 12,
-                runSpacing: 6,
-                crossAxisAlignment: .center,
-                children: [...credit, if (slug != null) link],
-              )
-            : Row(
-                children: [
-                  for (final part in credit) ...[
-                    part,
-                    if (part != credit.last) const SizedBox(width: 12),
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            horizontal: _bandPadding,
+            vertical: 14,
+          ),
+          decoration: BoxDecoration(
+            gradient: brandBandGradient(
+              accent,
+              isSplit: isSplit,
+              surface: Palette.navy3,
+            ),
+          ),
+          child: isSplit
+              ? Row(
+                  children: [
+                    Expanded(child: brand),
+                    const SizedBox(width: _bandGap),
+                    SizedBox(
+                      width:
+                          constraints.maxWidth * (1 - brandBandStop) -
+                          _bandPadding -
+                          _bandGap,
+                      child: credit,
+                    ),
                   ],
-                  if (slug != null) ...[const Spacer(), link],
-                ],
-              ),
-      ),
+                )
+              : Column(
+                  crossAxisAlignment: .start,
+                  children: [brand, const SizedBox(height: 10), credit],
+                ),
+        );
+      },
     );
 
     // Only a registered brand has a page. A credit-only sponsor is a name on
@@ -203,6 +228,110 @@ class _SponsorRibbon extends StatelessWidget {
     if (slug == null) return band;
 
     return InkWell(onTap: () => SponsorRoute(slug).go(context), child: band);
+  }
+}
+
+/// The brand's logo, its wordmark and, under the wordmark, the event's title
+/// — the part of the band that always sits on the accent.
+class _BandBrand extends StatelessWidget {
+  const _BandBrand({required this.tournament, required this.accent});
+
+  final Tournament tournament;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        BrandLogo(
+          name: tournament.sponsorName!,
+          logoUrl: tournament.sponsorLogoUrl,
+          accent: tournament.sponsorAccent,
+          size: 40,
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            children: [
+              Text(
+                tournament.sponsorName!.toUpperCase(),
+                style: AppText.brand.copyWith(
+                  fontSize: 13,
+                  letterSpacing: 1.6,
+                  color: onAccentDim(accent),
+                ),
+              ),
+              const SizedBox(height: 2),
+              _Title(tournament: tournament, ink: onAccent(accent)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The badge, what the brand adds, and the way to its page.
+///
+/// Stacked to the right on the split band's navy third; wrapped in a line
+/// under the brand when the band is solid.
+class _BandCredit extends StatelessWidget {
+  const _BandCredit({
+    required this.tournament,
+    required this.accent,
+    required this.isOnAccent,
+  });
+
+  final Tournament tournament;
+  final Color accent;
+
+  /// Whether the credit sits on the accent itself rather than on the surface
+  /// beyond the stop — which decides the ink.
+  final bool isOnAccent;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.hero;
+    final ink = isOnAccent ? onAccent(accent) : accent;
+    final dim = isOnAccent ? onAccentDim(accent) : AppText.caption.color;
+
+    final parts = [
+      Pill(
+        background: ink.withValues(alpha: 0.16),
+        foreground: ink,
+        child: Text(context.t.tournaments.row.sponsored),
+      ),
+      if (tournament.prize.sponsorBoost > 0)
+        Text(
+          t.sponsorAdds(amount: formatMoney(tournament.prize.sponsorBoost)),
+          style: AppText.caption.copyWith(color: dim),
+          textAlign: isOnAccent ? .start : .end,
+        ),
+      if (tournament.sponsorSlug != null)
+        Text(t.aboutSponsor, style: AppText.captionStrong.copyWith(color: ink)),
+    ];
+
+    if (isOnAccent) {
+      return Wrap(
+        spacing: 12,
+        runSpacing: 6,
+        crossAxisAlignment: .center,
+        children: parts,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: .end,
+      mainAxisSize: .min,
+      children: [
+        for (final (index, part) in parts.indexed) ...[
+          if (index > 0) const SizedBox(height: 6),
+          part,
+        ],
+      ],
+    );
   }
 }
 

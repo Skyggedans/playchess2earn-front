@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_previews.dart';
@@ -38,10 +39,7 @@ class TournamentBrandingPreview extends StatelessWidget {
       crossAxisAlignment: .stretch,
       mainAxisSize: .min,
       children: [
-        ClipRRect(
-          borderRadius: AppRadii.brSm,
-          child: BrandHeaderBand(name: name, accent: accent),
-        ),
+        BrandHeaderBand(name: name, accent: accent),
         const SizedBox(height: 8),
         BrandLobbyRow(name: name, accent: accent),
       ],
