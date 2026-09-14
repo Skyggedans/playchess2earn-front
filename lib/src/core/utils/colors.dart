@@ -104,6 +104,22 @@ Color inkOn(Color background) =>
     ? Palette.navy0
     : Palette.ink;
 
+/// A brand's accent as ink on [surface] — or, when the accent itself does not
+/// read there, the ink that does.
+///
+/// The sponsor surfaces write the brand's name, its badge and its link in the
+/// accent on navy, and a brand may well pick a navy of its own: painted on
+/// ours it is a shape, not a word. The floor is AA's for large text, 3:1 —
+/// below it nothing reads at any size, and above it the brand keeps its
+/// colour, which is the point of the accent.
+Color accentInkOn(Color accent, Color surface) =>
+    _contrastRatio(accent, surface) >= _accentInkFloor
+    ? accent
+    : inkOn(surface);
+
+/// WCAG AA for large or bold text.
+const double _accentInkFloor = 3;
+
 /// WCAG 2 contrast: the lighter luminance over the darker, each lifted by
 /// 0.05 so black on black is 1:1 rather than a division by zero.
 double _contrastRatio(Color a, Color b) {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -247,6 +249,11 @@ class _SponsoredGroup extends StatelessWidget {
 /// running across the edge into the navy would read on neither. On a phone
 /// the band goes solid, as the event header does, and the copy takes the
 /// whole width.
+///
+/// The band is one line. A brand's name may run to eighty characters, so the
+/// wordmark takes what it needs while it fits and is cut when it does not,
+/// and the caption keeps [_captionMinWidth] either way: a band that named the
+/// brand and nothing else would not say what it is a band over.
 class _LobbyBrandBand extends StatelessWidget {
   const _LobbyBrandBand({required this.card, required this.count});
 
@@ -254,32 +261,15 @@ class _LobbyBrandBand extends StatelessWidget {
   final TournamentCard card;
   final int count;
 
+  static const double _padding = 12;
+  static const double _gap = 10;
+  static const double _captionMinWidth = 120;
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.row;
     final accent = sponsorAccent(card.sponsorAccent);
     final slug = card.sponsorSlug;
-
-    final copy = Row(
-      children: [
-        Text(
-          card.sponsorName!.toUpperCase(),
-          style: AppText.brand.copyWith(
-            fontSize: 13,
-            letterSpacing: 1.6,
-            color: onAccentDim(accent),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            count == 1 ? card.name : t.events(n: count),
-            style: AppText.captionStrong.copyWith(color: onAccent(accent)),
-            overflow: .ellipsis,
-          ),
-        ),
-      ],
-    );
 
     // Only a registered brand has a page. A credit-only sponsor is a name on
     // the band and nothing else, and a band that led nowhere would be worse
@@ -290,9 +280,14 @@ class _LobbyBrandBand extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final isSplit = constraints.maxWidth > brandBandWrapWidth;
+          final inner = constraints.maxWidth - 2 * _padding;
+          final copyWidth = isSplit ? inner * brandBandStop : inner;
 
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: _padding,
+              vertical: 8,
+            ),
             decoration: BoxDecoration(
               gradient: brandBandGradient(
                 accent,
@@ -301,15 +296,45 @@ class _LobbyBrandBand extends StatelessWidget {
               ),
               borderRadius: AppRadii.brSm,
             ),
-            child: isSplit
-                ? Align(
-                    alignment: .centerLeft,
-                    child: FractionallySizedBox(
-                      widthFactor: brandBandStop,
-                      child: copy,
+            child: Align(
+              alignment: .centerLeft,
+              child: SizedBox(
+                width: copyWidth,
+                child: Row(
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: math.max(
+                          0,
+                          copyWidth - _gap - _captionMinWidth,
+                        ),
+                      ),
+                      child: Text(
+                        card.sponsorName!.toUpperCase(),
+                        style: AppText.brand.copyWith(
+                          fontSize: 13,
+                          letterSpacing: 1.6,
+                          color: onAccentDim(accent),
+                        ),
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                      ),
                     ),
-                  )
-                : copy,
+                    const SizedBox(width: _gap),
+                    Expanded(
+                      child: Text(
+                        count == 1 ? card.name : t.events(n: count),
+                        style: AppText.captionStrong.copyWith(
+                          color: onAccent(accent),
+                        ),
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           );
         },
       ),

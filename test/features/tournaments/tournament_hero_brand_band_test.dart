@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/core/theme/text_styles.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
@@ -154,7 +155,41 @@ void main() {
       );
     });
 
-    testWidgets('keeps the organizer credit in the body', (tester) async {
+    testWidgets(
+      'inks the credit in the off-white when the accent does not read on navy',
+      (tester) async {
+        // A brand's own navy: on the band's navy third it is a shape, not a
+        // word.
+        await _pump(
+          tester,
+          tournamentFixture(
+            sponsorName: 'Nordwing',
+            sponsorAccent: '#1f3a8a',
+            sponsorSlug: 'nordwing',
+          ),
+        );
+
+        final accent = sponsorAccent('#1f3a8a');
+
+        expect(_textColor(tester, 'Sponsored'), isNot(accent));
+        expect(_textColor(tester, 'Sponsored'), Palette.ink);
+        expect(_textColor(tester, 'About the sponsor →'), Palette.ink);
+        // The band itself is still the brand's.
+        expect(
+          (tester.widget<Container>(_band).decoration! as BoxDecoration)
+              .gradient,
+          isA<LinearGradient>().having(
+            (g) => g.colors.first,
+            'the accent',
+            accent,
+          ),
+        );
+      },
+    );
+
+    testWidgets('keeps the organizer credit in the body, without the trophy', (
+      tester,
+    ) async {
       await _pump(tester, tournamentFixture(sponsorName: 'Nordwing'));
 
       expect(find.text('by organizer'), findsOneWidget);
@@ -162,6 +197,9 @@ void main() {
         find.descendant(of: _band, matching: find.text('by organizer')),
         findsNothing,
       );
+      // The band carries the logo; a trophy beside a one-line credit would be
+      // an orphan.
+      expect(find.byType(GlyphBadge), findsNothing);
     });
   });
 
@@ -173,6 +211,7 @@ void main() {
 
       expect(_band, findsNothing);
       expect(find.byType(BrandLogo), findsNothing);
+      expect(find.byType(GlyphBadge), findsOneWidget);
       expect(find.byType(Pill), findsNothing);
       expect(find.text('Friday Night Blitz'), findsOneWidget);
       expect(_textColor(tester, 'Friday Night Blitz'), AppText.h2.color);

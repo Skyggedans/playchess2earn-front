@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -157,6 +158,49 @@ void main() {
 
     expect(_gradientOf(tester, 'NORDWING').stops, [0, 1, 1]);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a long brand name gives way to the caption, not over it', (
+    tester,
+  ) async {
+    // The backend allows a name of eighty characters; the band gets one line.
+    // The name takes what it needs while it fits, and is cut when it does not
+    // — the caption keeps its room either way.
+    const wordmark = 'SCANDINAVIAN AIRLINE CONSORTIUM HOLDINGS';
+
+    final wordy = [
+      for (final (id, name) in [('wordy-1', 'Wordy Open'), ('wordy-2', 'Cup')])
+        _card(
+          id: id,
+          name: name,
+          sponsorName: 'Scandinavian Airline Consortium Holdings',
+        ),
+    ];
+
+    for (final (width, isCut) in [(1440.0, false), (480.0, true)]) {
+      await _pump(tester, wordy, width: width);
+
+      expect(tester.takeException(), isNull, reason: 'at $width');
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text(wordmark))
+            .didExceedMaxLines,
+        isCut,
+        reason: 'at $width',
+      );
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text('2 events'))
+            .didExceedMaxLines,
+        isFalse,
+        reason: 'at $width',
+      );
+      expect(
+        tester.getRect(find.text('2 events')).left,
+        greaterThan(tester.getRect(find.text(wordmark)).right),
+        reason: 'at $width',
+      );
+    }
   });
 
   testWidgets('the generic sponsors header is gone', (tester) async {

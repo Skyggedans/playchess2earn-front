@@ -49,6 +49,27 @@ void main() {
     }
   });
 
+  group('accentInkOn', () {
+    test('keeps an accent that reads on the surface', () {
+      expect(accentInkOn(lime, Palette.navy3), lime);
+      expect(accentInkOn(Palette.yellow, Palette.navy3), Palette.yellow);
+      expect(accentInkOn(Palette.blue, Palette.navy3), Palette.blue);
+    });
+
+    // A brand may well pick a navy of its own; painted on ours it is a shape,
+    // not a word. The floor is AA's for large text — below it nothing reads.
+    test('swaps a dark accent on navy for the off-white', () {
+      final darkBlue = parseHexColor('#1f3a8a')!;
+
+      expect(contrast(darkBlue, Palette.navy3), lessThan(3));
+      expect(accentInkOn(darkBlue, Palette.navy3), Palette.ink);
+    });
+
+    test('swaps a light accent on a light surface for the navy', () {
+      expect(accentInkOn(lime, Palette.ink), Palette.navy0);
+    });
+  });
+
   group('brandBandGradient', () {
     test('paints the accent flat to the stop and the surface after it', () {
       final gradient = brandBandGradient(lime);

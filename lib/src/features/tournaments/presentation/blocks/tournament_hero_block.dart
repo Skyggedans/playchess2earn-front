@@ -18,7 +18,9 @@ import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 ///
 /// A sponsored event wears its brand: the header opens with a solid band in
 /// the accent, and the title moves up into it. The body keeps the organizer's
-/// credit and everything below.
+/// credit and everything below — but not the trophy, which belongs beside a
+/// title: the band carries the brand's logo, and a 46px glyph next to a
+/// one-line credit is an orphan.
 class TournamentHeroBlock extends StatelessWidget {
   const TournamentHeroBlock({
     super.key,
@@ -31,8 +33,6 @@ class TournamentHeroBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.tournaments.hero;
-
     return SurfaceCard(
       padding: EdgeInsets.zero,
       clip: true,
@@ -45,35 +45,30 @@ class TournamentHeroBlock extends StatelessWidget {
             child: Column(
               crossAxisAlignment: .start,
               children: [
-                Row(
-                  crossAxisAlignment: .start,
-                  children: [
-                    const GlyphBadge(
-                      icon: Icons.emoji_events_rounded,
-                      boxSize: 46,
-                      iconSize: 24,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          if (!_tournament.isSponsored) ...[
+                if (_tournament.isSponsored)
+                  _Organizer(tournament: _tournament)
+                else
+                  Row(
+                    crossAxisAlignment: .start,
+                    children: [
+                      const GlyphBadge(
+                        icon: Icons.emoji_events_rounded,
+                        boxSize: 46,
+                        iconSize: 24,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: [
                             _Title(tournament: _tournament, ink: Palette.ink),
                             const SizedBox(height: 4),
+                            _Organizer(tournament: _tournament),
                           ],
-                          ProfileLink(
-                            nickname: _tournament.organizer.nickname,
-                            child: Text(
-                              t.by(nickname: _tournament.organizer.nickname),
-                              style: AppText.caption,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 const SizedBox(height: 16),
                 _Chips(tournament: _tournament),
                 const SizedBox(height: 20),
@@ -145,6 +140,26 @@ class _Title extends StatelessWidget {
           Icon(Icons.lock_rounded, size: 16, color: ink.withValues(alpha: 0.6)),
         ],
       ],
+    );
+  }
+}
+
+/// The organizer's credit, linking to their profile.
+class _Organizer extends StatelessWidget {
+  const _Organizer({required this.tournament});
+
+  final Tournament tournament;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.hero;
+
+    return ProfileLink(
+      nickname: tournament.organizer.nickname,
+      child: Text(
+        t.by(nickname: tournament.organizer.nickname),
+        style: AppText.caption,
+      ),
     );
   }
 }
@@ -275,8 +290,9 @@ class _BandBrand extends StatelessWidget {
 
 /// The badge, what the brand adds, and the way to its page.
 ///
-/// Stacked to the right on the split band's navy third; wrapped in a line
-/// under the brand when the band is solid.
+/// Stacked to the right on the split band's navy third, in the accent — or in
+/// the off-white when the accent is a navy of its own and would not read
+/// there; wrapped in a line under the brand when the band is solid.
 class _BandCredit extends StatelessWidget {
   const _BandCredit({
     required this.tournament,
@@ -294,7 +310,10 @@ class _BandCredit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.tournaments.hero;
-    final ink = isOnAccent ? onAccent(accent) : accent;
+    final ink = isOnAccent
+        ? onAccent(accent)
+        : accentInkOn(accent, Palette.navy3);
+
     final dim = isOnAccent ? onAccentDim(accent) : AppText.caption.color;
 
     final parts = [

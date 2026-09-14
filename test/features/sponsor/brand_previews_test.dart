@@ -110,5 +110,16 @@ void main() {
         tone.withValues(alpha: 0.16),
       );
     });
+
+    testWidgets('the badge reads in the off-white when the accent is a navy', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const BrandLobbyRow(name: 'Nordwing', accent: '#1f3a8a'),
+      );
+
+      expect(_textColor(tester, 'Sponsored'), Palette.ink);
+    });
   });
 }

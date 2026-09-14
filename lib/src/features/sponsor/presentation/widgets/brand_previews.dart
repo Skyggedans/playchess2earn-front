@@ -14,6 +14,10 @@ import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 
 /// The lobby's row, as the badge makes it look.
+///
+/// The badge is in the accent — or in the off-white when the accent is a navy
+/// of its own and would not read on ours; the tint behind it stays the
+/// brand's.
 class BrandLobbyRow extends StatelessWidget {
   const BrandLobbyRow({super.key, required this.name, this.accent});
 
@@ -49,7 +53,7 @@ class BrandLobbyRow extends StatelessWidget {
           ),
           Pill(
             background: tone.withValues(alpha: 0.16),
-            foreground: tone,
+            foreground: accentInkOn(tone, Palette.navy2),
             child: Text(context.t.tournaments.row.sponsored),
           ),
         ],
