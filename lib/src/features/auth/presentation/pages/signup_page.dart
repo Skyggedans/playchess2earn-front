@@ -338,6 +338,8 @@ class SignUpPage extends HookConsumerWidget {
       WalletNoAccountException() => t.errorWalletNoAccount,
       WalletProviderException() => t.errorWalletProvider,
       WalletSignatureRejectedException() => null,
+      ProviderEmailNotVerifiedException() => t.errorProviderEmailNotVerified,
+      AccountDisabledException() => t.errorAccountDisabled,
       EmailAlreadyInUseException() => t.errorEmailTaken,
       NicknameAlreadyInUseException() => t.errorNicknameTaken,
       WeakPasswordException() => t.passwordTooWeak,

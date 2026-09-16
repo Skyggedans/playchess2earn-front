@@ -168,4 +168,38 @@ void main() {
 
     expect(identical(AuthErrorMapper.map(original), original), isTrue);
   });
+
+  group('the code on the OAuth callback URL', () {
+    // Google vouches for the account but not the address; there is no link of
+    // ours to re-send, so this must not collapse into EMAIL_NOT_CONFIRMED.
+    test('an unverified provider e-mail is its own failure', () {
+      expect(
+        AuthErrorMapper.fromOAuthCallbackError('EMAIL_NOT_VERIFIED'),
+        isA<ProviderEmailNotVerifiedException>(),
+      );
+    });
+
+    test('a closed account is the same failure as over HTTP', () {
+      expect(
+        AuthErrorMapper.fromOAuthCallbackError('ACCOUNT_DISABLED'),
+        isA<AccountDisabledException>(),
+      );
+    });
+
+    // Google's word for Cancel on the consent screen; nothing went wrong.
+    test('backing out at Google reads as a cancellation', () {
+      expect(
+        AuthErrorMapper.fromOAuthCallbackError('access_denied'),
+        isA<SignInCancelledException>(),
+      );
+    });
+
+    // No status to fall back on here — the URL carries only the code.
+    test('an unknown code is unknown, and keeps the code for the log', () {
+      final error = AuthErrorMapper.fromOAuthCallbackError('OAUTH_FAILED');
+
+      expect(error, isA<UnknownAuthException>());
+      expect(error.cause, 'OAUTH_FAILED');
+    });
+  });
 }

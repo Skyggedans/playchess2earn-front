@@ -62,6 +62,25 @@ abstract final class AuthErrorMapper {
     }
   }
 
+  /// The code on the OAuth callback URL (`/auth.html?error=<CODE>`), which is
+  /// where the server reports a Google sign-in it could not finish.
+  ///
+  /// Not an HTTP body: the popup is *redirected* there, so the query string is
+  /// the only channel back to the opener — there is no status to fall back on,
+  /// which is why a code we do not know lands on [UnknownAuthException] rather
+  /// than being read as a credentials failure.
+  static AuthException fromOAuthCallbackError(String code) {
+    return switch (code) {
+      'EMAIL_NOT_VERIFIED' => ProviderEmailNotVerifiedException(code),
+      'ACCOUNT_DISABLED' => AccountDisabledException(code),
+      // Google's own code for "the user pressed Cancel on the consent screen";
+      // the server forwards it untouched. A decision, not a failure — shown
+      // like a closed popup, i.e. not at all.
+      'access_denied' => SignInCancelledException(code),
+      _ => UnknownAuthException(code),
+    };
+  }
+
   static AuthException? _fromErrorCode(DioException error) {
     return switch (_body(error)?['error']) {
       'EMAIL_TAKEN' => EmailAlreadyInUseException(error),

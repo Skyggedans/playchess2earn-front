@@ -9,17 +9,33 @@ import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 import 'package:playchess2earn/src/features/auth/data/models/auth.dart';
 import 'package:playchess2earn/src/features/auth/data/network/auth_error_mapper.dart';
+import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
+
+/// The browser leg of the OAuth flow: opens [url], waits for the popup to land
+/// on the callback page and resolves with that page's full URL.
+///
+/// Shaped like [FlutterWebAuth2.authenticate] so the real thing is the default
+/// and a test can hand in a canned callback instead of a browser.
+typedef WebAuthenticate =
+    Future<String> Function({
+      required String url,
+      required String callbackUrlScheme,
+    });
 
 class GoogleSignInDataSource {
+  GoogleSignInDataSource({this._authenticate = FlutterWebAuth2.authenticate});
+
+  final WebAuthenticate _authenticate;
+
   Future<SignInResponse> signIn() async {
     try {
-      return await _authenticate();
+      return await _run();
     } on PlatformException catch (error) {
       throw AuthErrorMapper.map(error);
     }
   }
 
-  Future<SignInResponse> _authenticate() async {
+  Future<SignInResponse> _run() async {
     String device = 'web';
 
     if (!kIsWeb) {
@@ -44,13 +60,32 @@ class GoogleSignInDataSource {
       AppConfig.googleauthurl,
     ).replace(queryParameters: params).toString();
 
-    final response = await FlutterWebAuth2.authenticate(
+    final callback = await _authenticate(
       url: url,
       callbackUrlScheme: !kIsWeb ? AppConfig.callbackurlscheme : 'pc2e',
     );
 
-    final redirectUri = Uri.parse(response);
+    return _parseCallback(callback);
+  }
 
-    return SignInResponse.fromJson(redirectUri.queryParameters);
+  /// The popup lands on the same page whether the sign-in worked or not — it
+  /// has no other way to report back to the opener — so the query carries
+  /// either the tokens or an `error` code, never both.
+  SignInResponse _parseCallback(String callback) {
+    final query = Uri.parse(callback).queryParameters;
+    final code = query['error'];
+
+    if (code != null) throw AuthErrorMapper.fromOAuthCallbackError(code);
+
+    // A callback with neither is a broken redirect. Letting the JSON cast throw
+    // its own TypeError here reads the same to the user ("unknown error") but
+    // is untyped, and untyped is exactly what must never leave a data source.
+    final accessToken = query['accessToken'];
+
+    if (accessToken == null || accessToken.isEmpty) {
+      throw UnknownAuthException(callback);
+    }
+
+    return SignInResponse.fromJson(query);
   }
 }

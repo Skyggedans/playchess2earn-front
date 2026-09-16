@@ -241,6 +241,7 @@ class SignInPage extends HookConsumerWidget {
 
     return switch (error) {
       EmailNotConfirmedException() => t.errorEmailNotConfirmed,
+      ProviderEmailNotVerifiedException() => t.errorProviderEmailNotVerified,
       AccountDisabledException() => t.errorAccountDisabled,
       WalletUnavailableException() => t.errorWalletUnavailable,
       WalletRequestPendingException() => t.errorWalletPending,

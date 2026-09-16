@@ -28,6 +28,17 @@ class EmailNotConfirmedException extends AuthException {
   const EmailNotConfirmedException([super.cause]);
 }
 
+/// Google vouched for the account but not for its e-mail address, and linking
+/// it to an existing account of ours needs a verified one.
+///
+/// Distinct from [EmailNotConfirmedException] even though both read "e-mail not
+/// verified": that one has a link of ours to re-send, this one has nothing of
+/// ours to re-send — the address is unverified on Google's side, so the way out
+/// is to verify it there, or to sign in another way.
+class ProviderEmailNotVerifiedException extends AuthException {
+  const ProviderEmailNotVerifiedException([super.cause]);
+}
+
 /// The account was closed. Nothing the sign-in form can do about it.
 class AccountDisabledException extends AuthException {
   const AccountDisabledException([super.cause]);
