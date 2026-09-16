@@ -1,0 +1,35 @@
+# Build context for the web image (see Dockerfile). Everything the build does
+# not read stays out: the context was ~2.7 GB of caches and artefacts, and the
+# dev TLS key pair (pc2e.key / .certs) and screenshots have no business in an
+# image layer, even a builder-stage one.
+.git
+.github
+.githooks
+.idea
+.vscode
+.claude
+.codegraph
+.local_ai
+.playwright-mcp
+.remember
+.certs
+*.key
+*.pem
+*.png
+*.jpg
+*.iml
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+design/
+docs/
+deploy/
+android/
+ios/
+linux/
+macos/
+clean_setup.sh
+deps.dot
+deps.svg
+*.patch
