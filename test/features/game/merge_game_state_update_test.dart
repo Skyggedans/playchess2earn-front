@@ -12,6 +12,7 @@ GameState _live() => GameState(
   id: 'g1',
   receivedAt: DateTime(2026, 8, 8, 12),
   status: .inProgress,
+  currentRoundNumber: 1,
   ownSide: .white,
   isSpectator: false,
   disconnectGrace: const Duration(seconds: 20),
@@ -23,6 +24,9 @@ GameState _finished() => GameState(
   id: 'g1',
   receivedAt: DateTime(2026, 8, 8, 12, 1),
   status: .forfeited,
+  currentRoundNumber: 1,
+  conclusionReason: .disconnect,
+  concludedBy: 'bob',
   winnerSide: .white,
   whiteRatingDelta: 162,
   stakeAmount: _usdt('10'),
@@ -47,10 +51,12 @@ void main() {
 
     // A rematch offer, for instance, says nothing about the finished game's
     // money — the result card is still on screen and must keep its numbers.
+    // Same round: the offer is about the board that just finished.
     final rematchOffer = GameState(
       id: 'g1',
       receivedAt: DateTime(2026, 8, 8, 12, 2),
       status: .forfeited,
+      currentRoundNumber: 1,
       winnerSide: .white,
       rematchOffered: true,
     );
@@ -61,6 +67,34 @@ void main() {
     expect(merged.rakeAmount, _usdt('0.50'));
     expect(merged.isSettled, isTrue);
     expect(merged.whiteRatingDelta, 162);
+  });
+
+  test('a new round carries nothing of how the last one ended', () {
+    final settled = _merge(previous: _live(), incoming: _finished());
+
+    // The START frame of the rematch round: a fresh board, nothing concluded,
+    // nothing settled. Keeping the previous round's values here is how "Draw
+    // by agreement" sat under round 2's moves and the card claimed a payout
+    // nobody had played for.
+    final nextRound = GameState(
+      id: 'g1',
+      receivedAt: DateTime(2026, 8, 8, 12, 3),
+      status: .started,
+      currentRoundNumber: 2,
+      disconnectGrace: const Duration(seconds: 20),
+      settlementRakeBps: 500,
+    );
+
+    final merged = _merge(previous: settled, incoming: nextRound);
+
+    expect(merged.currentRoundNumber, 2);
+    expect(merged.conclusionReason, isNull);
+    expect(merged.concludedBy, isNull);
+    expect(merged.stakeAmount, isNull);
+    expect(merged.rakeAmount, isNull);
+    expect(merged.isSettled, isNull);
+    expect(merged.whiteRatingDelta, isNull);
+    expect(merged.blackRatingDelta, isNull);
   });
 
   test('the grace window and rake rate survive a frame that omits them', () {

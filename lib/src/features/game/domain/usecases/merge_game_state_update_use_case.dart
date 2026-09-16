@@ -4,11 +4,30 @@ class MergeGameStateUpdateUseCase {
   const MergeGameStateUpdateUseCase();
 
   GameState call({required GameState previous, required GameState incoming}) {
-    var merged = previous.copyWith(
+    // A rematch round is a new board on the same id. What the last round
+    // settled for, and how it ended, is the result card's business — not the
+    // next round's, whose frames say nothing about either. Carrying them over
+    // put "Draw by agreement" under round 2's moves and a payout on its card.
+    final isNewRound =
+        incoming.currentRoundNumber != previous.currentRoundNumber;
+
+    final previousRound = isNewRound
+        ? previous.copyWith(
+            conclusionReason: null,
+            concludedBy: null,
+            stakeAmount: null,
+            rakeAmount: null,
+            isSettled: null,
+            whiteRatingDelta: null,
+            blackRatingDelta: null,
+          )
+        : previous;
+
+    var merged = previousRound.copyWith(
       currentSide: incoming.currentSide,
       halfMoves: incoming.halfMoves,
       fullMoves: incoming.fullMoves,
-      evaluation: incoming.evaluation ?? previous.evaluation,
+      evaluation: incoming.evaluation ?? previousRound.evaluation,
       lastMove: incoming.lastMove,
       offerNickname: incoming.offerNickname,
       receivedAt: incoming.receivedAt,
@@ -18,24 +37,28 @@ class MergeGameStateUpdateUseCase {
       winnerSide: incoming.winnerSide,
       // Settled only on the finishing frame; keep the last known value so a
       // later non-settling frame (e.g. a rematch offer) can't wipe it.
-      whiteRatingDelta: incoming.whiteRatingDelta ?? previous.whiteRatingDelta,
-      blackRatingDelta: incoming.blackRatingDelta ?? previous.blackRatingDelta,
+      whiteRatingDelta:
+          incoming.whiteRatingDelta ?? previousRound.whiteRatingDelta,
+      blackRatingDelta:
+          incoming.blackRatingDelta ?? previousRound.blackRatingDelta,
       // Same rule for what the game settled for — the amounts arrive with the
       // result and must survive every frame after it, or the payout breakdown
       // disappears from the result card.
-      stakeAmount: incoming.stakeAmount ?? previous.stakeAmount,
-      rakeAmount: incoming.rakeAmount ?? previous.rakeAmount,
-      isSettled: incoming.isSettled ?? previous.isSettled,
+      stakeAmount: incoming.stakeAmount ?? previousRound.stakeAmount,
+      rakeAmount: incoming.rakeAmount ?? previousRound.rakeAmount,
+      isSettled: incoming.isSettled ?? previousRound.isSettled,
       // The ending obeys the same rule: it arrives on the finishing frame, and a
       // later one that omits it (a rematch offer, say) must not blank the line
       // the result card explains the result with.
-      conclusionReason: incoming.conclusionReason ?? previous.conclusionReason,
-      concludedBy: incoming.concludedBy ?? previous.concludedBy,
+      conclusionReason:
+          incoming.conclusionReason ?? previousRound.conclusionReason,
+      concludedBy: incoming.concludedBy ?? previousRound.concludedBy,
       // Configuration the frame carries: keep the last value rather than let a
       // frame that omits it blank the countdown and the prospective payout.
-      disconnectGrace: incoming.disconnectGrace ?? previous.disconnectGrace,
+      disconnectGrace:
+          incoming.disconnectGrace ?? previousRound.disconnectGrace,
       settlementRakeBps:
-          incoming.settlementRakeBps ?? previous.settlementRakeBps,
+          incoming.settlementRakeBps ?? previousRound.settlementRakeBps,
     );
 
     if (previous.status == .waitingForOpponent &&
