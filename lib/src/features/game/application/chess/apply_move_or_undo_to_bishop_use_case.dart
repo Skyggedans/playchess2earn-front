@@ -20,9 +20,17 @@ class ApplyMoveOrUndoToBishopUseCase {
 
     final lastMove = incoming.lastMove;
 
-    if (lastMove != null) {
-      loadMove(bishopGame, lastMove);
-    }
+    if (lastMove == null) return;
+
+    // Every frame carries the last move, not only the one that made it: the
+    // evaluation that follows each move, the terminal frame, a rematch offer,
+    // the snapshot on each SUBSCRIBE. Bishop resolves a SAN against the side to
+    // move, so replaying one the board already holds plays a phantom move
+    // whenever the same SAN is legal for the other side (a recapture, O-O) —
+    // which is how 18…Qxf3+ became 19.Qxf3 and left white without a move.
+    if (!_isUnseen(bishopGame, lastMove, previous)) return;
+
+    loadMove(bishopGame, lastMove);
   }
 
   void loadMove(bishop.Game bishopGame, Move move) {
@@ -37,5 +45,17 @@ class ApplyMoveOrUndoToBishopUseCase {
     if (bishopMove != null) {
       bishopGame.makeMove(bishopMove);
     }
+  }
+
+  /// Whether [move] is the ply the board is waiting for. The server numbers
+  /// plies from 1 within a round, and bishop's history starts with the initial
+  /// position, so the next ply is `history.length`. A frame without a number
+  /// falls back to comparing against the last move seen.
+  bool _isUnseen(bishop.Game bishopGame, Move move, GameState previous) {
+    final number = move.number;
+
+    if (number != null) return number == bishopGame.history.length;
+
+    return move.uci != previous.lastMove?.uci;
   }
 }
