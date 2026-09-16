@@ -1,0 +1,141 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/errors/stomp_error_code.dart';
+import 'package:playchess2earn/src/core/errors/stomp_exception.dart';
+import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+
+const _gameId = 'g1';
+
+const _e4 = Move(number: 1, from: 'e2', to: 'e4', san: 'e4', uci: 'e2e4');
+const _e5 = Move(number: 2, from: 'e7', to: 'e5', san: 'e5', uci: 'e7e5');
+const _nf3 = Move(number: 3, from: 'g1', to: 'f3', san: 'Nf3', uci: 'g1f3');
+
+const _fenAfterE5 = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq';
+
+/// The wire, without the wire: frames go in through [frames], the lobby
+/// record the feed loads first is a plain classic board.
+class _FakeGameRepository implements GameRepository {
+  final frames = StreamController<GameState>.broadcast();
+
+  @override
+  Future<Game> getById(String id) async => Game.defaults().copyWith(id: id);
+
+  @override
+  Stream<GameState> watchState() => frames.stream;
+}
+
+/// The snapshot the server pushes on SUBSCRIBE: the full move list so far.
+GameState _snapshot(List<Move> moves) => GameState(
+  id: _gameId,
+  receivedAt: DateTime(2026, 9, 16, 17, 37),
+  status: .inProgress,
+  currentRoundNumber: 1,
+  currentSide: moves.length.isEven ? .white : .black,
+  moves: moves,
+  lastMove: moves.lastOrNull,
+);
+
+/// The short frame that follows a move: only the move itself.
+GameState _moveFrame(Move move) => GameState(
+  id: _gameId,
+  receivedAt: DateTime(2026, 9, 16, 17, 38),
+  status: .inProgress,
+  currentRoundNumber: 1,
+  currentSide: move.number!.isEven ? .white : .black,
+  lastMove: move,
+);
+
+Future<void> _settle() async {
+  for (final _ in Iterable<int>.generate(5)) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
+
+void main() {
+  late _FakeGameRepository repository;
+  late ProviderContainer container;
+
+  setUp(() {
+    repository = _FakeGameRepository();
+    container = ProviderContainer(
+      overrides: [
+        currentUserProvider.overrideWith((ref) async => null),
+        gameRepositoryProvider(_gameId).overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(repository.frames.close);
+  });
+
+  Future<GameState> firstFrame(GameState frame) async {
+    container.listen(gameStateFeedProvider(_gameId), (_, _) {});
+
+    // The feed subscribes only once the lobby record has loaded.
+    await _settle();
+    repository.frames.add(frame);
+
+    return container.read(gameStateFeedProvider(_gameId).future);
+  }
+
+  GameState? current() => container.read(gameStateFeedProvider(_gameId)).value;
+
+  test('a move frame after a refused command is still applied', () async {
+    await firstFrame(_snapshot(const [_e4]));
+
+    // Any refused command at the board lands in the same stream as the
+    // frames — the info bar's Rematch while an offer is pending, say.
+    repository.frames.addError(
+      StompException(StompErrorCode.offerAlreadySent, 'Offer has been sent'),
+    );
+    await _settle();
+
+    repository.frames.add(_moveFrame(_e5));
+    await _settle();
+
+    expect(current()?.history.length, 2);
+    expect(current()?.fen, startsWith(_fenAfterE5));
+  });
+
+  test('the feed keeps applying frames after it is rebuilt', () async {
+    await firstFrame(_snapshot(const [_e4]));
+
+    repository.frames.add(_moveFrame(_e5));
+    await _settle();
+
+    // The page's Retry button.
+    container.invalidate(gameStateFeedProvider(_gameId));
+    await _settle();
+
+    repository.frames.add(_moveFrame(_nf3));
+    await _settle();
+
+    final state = container.read(gameStateFeedProvider(_gameId));
+
+    expect(state.isLoading, isFalse);
+    expect(state.value?.history.length, 3);
+    expect(state.value?.history.last.san, 'Nf3');
+  });
+
+  test(
+    'a snapshot with more moves than the board replays the missing plies',
+    () async {
+      await firstFrame(_snapshot(const [_e4]));
+
+      // The client was away for one move (a reconnect) and the SUBSCRIBE
+      // snapshot carries both plies; only the last move alone could not tell
+      // the board what it missed.
+      repository.frames.add(_snapshot(const [_e4, _e5, _nf3]));
+      await _settle();
+
+      expect(current()?.history.length, 3);
+      expect(current()?.history.map((m) => m.san), ['e4', 'e5', 'Nf3']);
+    },
+  );
+}

@@ -225,16 +225,29 @@ class GameStateFeed extends _$GameStateFeed {
       }
     });
 
+    // The last frame merged by THIS build. Kept here rather than read back via
+    // `future`: awaiting the provider's own future from inside the stream that
+    // completes it deadlocked the feed after every rebuild (the page's Retry),
+    // and a refused command's error in the stream made that await throw for
+    // every frame after it — the board froze on its last position both times.
+    GameState? previous;
+
     yield* watchGameState().asyncMap((gameState) async {
       final bishopGame = await ref.watch(
         bishopGameProvider(gameId, gameState.currentRoundNumber),
       );
 
+      // A rebuild starts over with the state it held, not from nothing.
+      final previousState = previous ?? state.value;
+
       GameState newState;
 
-      if (state != const AsyncLoading<GameState>()) {
-        // At least one GameState has been received
-        final previousState = await future;
+      if (previousState != null) {
+        // A rebuilt feed can meet a board that was disposed along with it:
+        // replay what this round already held before applying the frame.
+        if (previousState.currentRoundNumber == gameState.currentRoundNumber) {
+          applyMoveOrUndo.sync(bishopGame, previousState.history);
+        }
 
         applyMoveOrUndo(
           bishopGame: bishopGame,
@@ -244,10 +257,8 @@ class GameStateFeed extends _$GameStateFeed {
 
         newState = mergeUpdate(previous: previousState, incoming: gameState);
       } else {
-        // No GameState has been received yet, starting the game from scratch
-        for (final move in gameState.moves) {
-          applyMoveOrUndo.loadMove(bishopGame, move);
-        }
+        // The first frame: bring the board level with the snapshot.
+        applyMoveOrUndo.sync(bishopGame, gameState.moves);
 
         newState = gameState;
       }
@@ -271,6 +282,8 @@ class GameStateFeed extends _$GameStateFeed {
 
         ref.invalidate(walletBalanceProvider);
       }
+
+      previous = newState;
 
       return newState;
     });

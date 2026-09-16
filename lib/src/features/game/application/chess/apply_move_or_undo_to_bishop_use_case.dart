@@ -18,6 +18,15 @@ class ApplyMoveOrUndoToBishopUseCase {
       return;
     }
 
+    // A full frame (the snapshot on SUBSCRIBE, a rematch frame) names every ply
+    // of the round; when it holds more than the board does — a reconnect that
+    // missed a move — the last move alone could not say what was missed.
+    if (incoming.moves.length >= bishopGame.history.length) {
+      sync(bishopGame, incoming.moves);
+
+      return;
+    }
+
     final lastMove = incoming.lastMove;
 
     if (lastMove == null) return;
@@ -31,6 +40,14 @@ class ApplyMoveOrUndoToBishopUseCase {
     if (!_isUnseen(bishopGame, lastMove, previous)) return;
 
     loadMove(bishopGame, lastMove);
+  }
+
+  /// Brings [bishopGame] level with [moves]: plays the plies the board does
+  /// not hold yet, and nothing when it already holds them all.
+  void sync(bishop.Game bishopGame, Iterable<Move> moves) {
+    moves.skip(bishopGame.history.length - 1).forEach((move) {
+      loadMove(bishopGame, move);
+    });
   }
 
   void loadMove(bishop.Game bishopGame, Move move) {
