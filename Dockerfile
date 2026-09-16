@@ -28,6 +28,18 @@ RUN dart run tool/gen_config.dart prod \
     && dart run build_runner build --delete-conflicting-outputs \
     && flutter build web --dart-define-from-file=config.json
 
+# Cache-buster for the two entry files that are NOT content-hashed. nginx now
+# serves them `no-cache`, but browsers that cached them under the old
+# 1-year-immutable rule never revalidate — a `?v=` query is the only thing
+# that reaches them. BUILD_ID is the git sha when the build passes it
+# (scripts/deploy.sh does), a timestamp otherwise.
+ARG BUILD_ID
+RUN V="${BUILD_ID:-$(date +%s)}" \
+    && sed -i "s|\"flutter_bootstrap.js\"|\"flutter_bootstrap.js?v=$V\"|" build/web/index.html \
+    && sed -i "s|\"mainJsPath\":\"main.dart.js\"|\"mainJsPath\":\"main.dart.js?v=$V\"|" build/web/flutter_bootstrap.js \
+    && grep -q "flutter_bootstrap.js?v=$V" build/web/index.html \
+    && grep -q "main.dart.js?v=$V" build/web/flutter_bootstrap.js
+
 
 FROM nginx:1.30-alpine AS runner
 

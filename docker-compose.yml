@@ -3,6 +3,11 @@ services:
     build:
       context: .
       target: runner
+      args:
+        # Stamped into index.html / flutter_bootstrap.js as ?v=…; empty means
+        # "use the build time". scripts/deploy.sh in the backend checkout
+        # passes the git sha.
+        - BUILD_ID=${BUILD_ID:-}
     ports:
       # Loopback only: the host nginx (TLS) is the only client. A 0.0.0.0 bind
       # would publish the plain-HTTP site on the public interface, past any
