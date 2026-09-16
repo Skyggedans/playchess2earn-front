@@ -937,6 +937,13 @@ class _Clock extends HookWidget {
     final won = _phase == .finished && _gameState.winnerSide == _side;
     final drawn = _gameState.status == .drawn;
 
+    // The server charges nobody until both sides have moved (the first two
+    // plies are free, and no deadline is armed while the game is still
+    // `started`), so a clock that counted before that showed time the player
+    // was not losing and then jumped back up on black's first move. Mirror the
+    // server: highlight the side to move, but tick only once both have moved.
+    final isRunning = active && _gameState.history.length >= 2;
+
     final baseTime = _side == .white
         ? _gameState.whitePlayerTime
         : _gameState.blackPlayerTime;
@@ -949,7 +956,7 @@ class _Clock extends HookWidget {
       remaining.value = baseTime;
 
       return null;
-    }, [baseTime, active]);
+    }, [baseTime, isRunning]);
 
     useInterval(
       () {
@@ -957,7 +964,7 @@ class _Clock extends HookWidget {
 
         remaining.value = left.isNegative ? Duration.zero : left;
       },
-      active && limited && remaining.value > Duration.zero
+      isRunning && limited && remaining.value > Duration.zero
           ? const Duration(milliseconds: 500)
           : Duration.zero,
     );
