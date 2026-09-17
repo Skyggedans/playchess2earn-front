@@ -97,6 +97,51 @@ void main() {
     expect(game.moveHistorySan.last, 'Qxf3+');
   });
 
+  // The server writes moves the way scalachess does, bishop resolves them
+  // its own way; what the SAN cannot say, the UCI can.
+  group('a move the server wrote', () {
+    bishop.Game crazyhouseAfterQxd5() {
+      final game = bishop.Game(variant: bishop.CommonVariants.crazyhouse());
+
+      for (final (index, san) in ['e4', 'd5', 'exd5', 'Qxd5'].indexed) {
+        _apply.loadMove(game, Move(number: index + 1, san: san));
+      }
+
+      return game;
+    }
+
+    test('as a pawn drop with the piece letter is played', () {
+      final game = crazyhouseAfterQxd5();
+
+      _apply.loadMove(
+        game,
+        const Move(number: 5, to: 'e3', san: 'P@e3', uci: 'P@e3'),
+      );
+
+      expect(game.history.length, 6);
+      expect(game.fen.split(' ').first.split('/')[5], '4P3');
+    });
+
+    test('as a drop by UCI alone is played', () {
+      final game = crazyhouseAfterQxd5();
+
+      _apply.loadMove(game, const Move(number: 5, to: 'e3', uci: 'P@e3'));
+
+      expect(game.history.length, 6);
+    });
+
+    test('with a disambiguation bishop does not expect is played by UCI', () {
+      final game = bishop.Game(variant: bishop.Variant.standard());
+
+      _apply.loadMove(
+        game,
+        const Move(number: 1, from: 'g1', to: 'f3', san: 'Ngf3', uci: 'g1f3'),
+      );
+
+      expect(game.moveHistorySan, ['Nf3']);
+    });
+  });
+
   // A Chess960 back rank is drawn by the server; the client's board built
   // from the variant alone starts from a rank of its own, and every move of
   // the round would then be played on the wrong board.

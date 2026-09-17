@@ -4,8 +4,13 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 class MapBishopLegalMovesUseCase {
   const MapBishopLegalMovesUseCase();
 
-  IMap<String, ISet<String>> call(bishop.Game game) =>
-      game.algebraicMoves().fold(IMap(), (map, move) {
+  /// The squares each piece on the board may move to. A drop (`p@e4`) has
+  /// no square to move from and is not in the map; the board draws what it
+  /// holds, and a hand is not a square.
+  IMap<String, ISet<String>> call(bishop.Game game) => game
+      .algebraicMoves()
+      .where((move) => !move.contains('@'))
+      .fold(IMap(), (map, move) {
         final fromSquare = move.substring(0, 2);
         final toSquare = move.substring(2, 4);
 

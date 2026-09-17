@@ -14,7 +14,15 @@ bishop.Variant mapGameVariantToBishopVariant(GameVariant gameVariant) =>
       .chess960 => bishop.CommonVariants.chess960(),
       .antiChess => bishop.CommonVariants.antichess(),
       .atomic => bishop.CommonVariants.atomic(),
-      .crazyHouse => bishop.CommonVariants.crazyhouse(),
+      // A pawn dropped on its second rank opens with two squares on lichess
+      // and on the server; bishop's default ties the double step to a piece
+      // that has never moved, and a dropped one has.
+      .crazyHouse => bishop.CommonVariants.crazyhouse().copyWith(
+        firstMoveOptions: bishop.FirstMoveOptions.ranks(
+          [bishop.Bishop.rank2],
+          [bishop.Bishop.rank7],
+        ),
+      ),
       .horde => bishop.CommonVariants.horde(),
       .kingOfTheHill => bishop.CommonVariants.kingOfTheHill(),
       .racingKings => bishop.CommonVariants.racingKings(),

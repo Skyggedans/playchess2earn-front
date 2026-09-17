@@ -2,7 +2,6 @@ import 'package:bishop/bishop.dart' as bishop;
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/board_fen.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 
 /// A frame the client's board disagreed with, and what was done about it.
 class BoardDesync {
@@ -54,21 +53,15 @@ class CheckBoardAgainstFrameUseCase {
 
   final ApplyMoveOrUndoToBishopUseCase _applyMoveOrUndo;
 
-  /// Variants whose board the client does not yet build the way the server
-  /// does — crazyhouse drops are not applied — so every frame of theirs
-  /// would disagree.
-  static const uncheckedVariants = {GameVariant.crazyHouse};
-
   /// The disagreement, after the repair; null when the board matches the
   /// frame, or when the frame carries no board to match.
   BoardDesync? call({
     required bishop.Game bishopGame,
     required GameState incoming,
-    required GameVariant variant,
   }) {
     final serverFen = incoming.fen;
 
-    if (serverFen == null || uncheckedVariants.contains(variant)) return null;
+    if (serverFen == null) return null;
 
     final clientFen = bishopGame.fen;
 

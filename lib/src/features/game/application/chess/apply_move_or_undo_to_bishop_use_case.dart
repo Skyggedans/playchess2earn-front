@@ -74,19 +74,35 @@ class ApplyMoveOrUndoToBishopUseCase {
     });
   }
 
+  /// Plays [move] as the server wrote it: by SAN, and by UCI when bishop
+  /// does not resolve the SAN — scalachess and bishop disambiguate three
+  /// candidates differently, and a UCI names the squares outright.
   void loadMove(bishop.Game bishopGame, Move move) {
-    bishop.Move? bishopMove;
+    final san = move.san;
+    final uci = move.uci ?? _uciOf(move);
 
-    if (move.san != null) {
-      bishopMove = bishopGame.getMoveSan(move.san!);
-    } else {
-      bishopMove = bishopGame.getMove('${move.from}${move.to}'.toLowerCase());
-    }
+    final bishopMove =
+        (san == null ? null : bishopGame.getMoveSan(_sanForBishop(san))) ??
+        (uci == null ? null : bishopGame.getMove(_algebraicForBishop(uci)));
 
     if (bishopMove != null) {
       bishopGame.makeMove(bishopMove);
     }
   }
+
+  String? _uciOf(Move move) {
+    final (from, to) = (move.from, move.to);
+
+    return from == null || to == null ? null : '$from$to'.toLowerCase();
+  }
+
+  /// The server writes a pawn drop with its letter (`P@e4`), bishop without.
+  String _sanForBishop(String san) =>
+      san.startsWith('P@') ? san.substring(1) : san;
+
+  /// The server writes a drop's UCI as `N@e4`, bishop's algebraic is `n@e4`.
+  String _algebraicForBishop(String uci) =>
+      uci.contains('@') ? uci.toLowerCase() : uci;
 
   /// Whether [move] is the ply the board is waiting for. The server numbers
   /// plies from 1 within a round, and bishop's history starts with the initial

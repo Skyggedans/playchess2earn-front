@@ -24,10 +24,15 @@ class MapBishopHistoryToMovesUseCase {
             cast<String>(parts[2]),
           );
 
+          final move = state.move!;
+
           return Move(
             number: state.fullMoves + state.moveNumber - 1,
-            from: bishopGame.size.squareName(state.move!.from),
-            to: bishopGame.size.squareName(state.move!.to),
+            // A dropped piece comes from the hand, which is no square.
+            from: move is bishop.DropMove
+                ? null
+                : bishopGame.size.squareName(move.from),
+            to: bishopGame.size.squareName(move.to),
             san: moveSan,
             uci: moveAlgebraic,
           );

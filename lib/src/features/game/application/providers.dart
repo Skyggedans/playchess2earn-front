@@ -236,7 +236,7 @@ class GameStateFeed extends _$GameStateFeed {
     // Load the lobby game eagerly on page open. The Bishop game needs this
     // data, and waiting for the first websocket state before fetching it makes
     // the page fragile when the initial websocket event is delayed.
-    final game = await ref.watch(gameByIdProvider(gameId).future);
+    await ref.watch(gameByIdProvider(gameId).future);
 
     final watchGameState = ref.watch(watchGameStateUseCaseProvider(gameId));
     final requestSnapshot = ref.watch(
@@ -301,11 +301,7 @@ class GameStateFeed extends _$GameStateFeed {
 
       // Here, and not later: `gameState.fen` is still the server's board,
       // and the enrichment below replaces it with the client's.
-      final desync = checkBoard(
-        bishopGame: bishopGame,
-        incoming: gameState,
-        variant: game.variant,
-      );
+      final desync = checkBoard(bishopGame: bishopGame, incoming: gameState);
 
       if (desync != null) {
         _handleDesync(desync, requestSnapshot);
