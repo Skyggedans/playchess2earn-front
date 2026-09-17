@@ -1,0 +1,147 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
+import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
+import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
+import 'package:playchess2earn/src/features/shared/domain/session/session_gateway.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:stomp_dart_client/stomp_dart_client.dart';
+
+class _RecordingSink implements ClientErrorSink {
+  final List<ClientErrorReport> reports = [];
+
+  @override
+  void report(ClientErrorReport report) => reports.add(report);
+}
+
+/// A signed-out session that counts how often the socket asks it to refresh.
+class _FakeSessionGateway implements SessionGateway {
+  int refreshIfExpiredCalls = 0;
+
+  @override
+  String? get accessToken => null;
+
+  @override
+  Future<String?> readAccessToken() async => null;
+
+  @override
+  Future<String?> refreshAccessToken() async => null;
+
+  @override
+  Future<String?> refreshIfExpired() async {
+    refreshIfExpiredCalls++;
+
+    return null;
+  }
+
+  @override
+  Future<void> clearSession() async {}
+}
+
+/// The authorized client as its provider builds it: no token, so it never
+/// touches the network, reporting into [sink] and refreshing via [session].
+({
+  ChanneledStompClient client,
+  _RecordingSink sink,
+  _FakeSessionGateway session,
+})
+_harness() {
+  final sink = _RecordingSink();
+  final session = _FakeSessionGateway();
+
+  final container = ProviderContainer(
+    overrides: [
+      clientErrorSinkProvider.overrideWithValue(sink),
+      sessionGatewayProvider.overrideWithValue(session),
+      sessionAccessTokenProvider.overrideWithValue(null),
+    ],
+  );
+
+  addTearDown(container.dispose);
+  container.listen(authorizedChanneledStompClientProvider, (_, _) {});
+
+  return (
+    client: container.read(authorizedChanneledStompClientProvider),
+    sink: sink,
+    session: session,
+  );
+}
+
+void main() {
+  test('an unexpected drop is reported as a realtime error from stomp', () {
+    final h = _harness();
+
+    h.client.debugSimulateConnect();
+    h.client.debugDropSocket();
+
+    expect(h.sink.reports, hasLength(1));
+    expect(h.sink.reports.single.kind, ClientErrorKind.realtime);
+    expect(h.sink.reports.single.source, 'stomp');
+  });
+
+  /// On the web a post-connect close arrives as `done`, never as an error, so
+  /// the error handler's refresh never ran for an expired token: the socket
+  /// reconnected anonymously, was denied its subscriptions and closed again,
+  /// every five seconds. The drop is the moment to refresh.
+  test('an unexpected drop refreshes an expired token', () async {
+    final h = _harness();
+
+    h.client.debugSimulateConnect();
+    h.client.debugDropSocket();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(h.session.refreshIfExpiredCalls, 1);
+  });
+
+  test('a close the client asked for neither reports nor refreshes', () async {
+    final h = _harness();
+
+    h.client.debugSimulateConnect();
+    h.client.disconnect();
+    h.client.debugDropSocket();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(h.sink.reports, isEmpty);
+    expect(h.session.refreshIfExpiredCalls, 0);
+  });
+
+  test('a drop the server declared as maintenance is not reported', () async {
+    final h = _harness();
+
+    h.client.debugSimulateConnect();
+    h.client.debugReceiveStompError(
+      StompFrame(
+        command: 'ERROR',
+        headers: {
+          'message':
+              'MAINTENANCE: the platform is down for scheduled maintenance',
+        },
+      ),
+    );
+    h.client.debugDropSocket();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(h.sink.reports, isEmpty);
+    expect(
+      h.session.refreshIfExpiredCalls,
+      1,
+      reason: 'the token question is separate from the report',
+    );
+  });
+
+  test('a socket error still refreshes, as before', () async {
+    final h = _harness();
+
+    h.client.debugFailSocket(Exception('refused'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(h.session.refreshIfExpiredCalls, 1);
+    expect(
+      h.sink.reports,
+      isEmpty,
+      reason: 'a connection that never came up is not a drop',
+    );
+  });
+}

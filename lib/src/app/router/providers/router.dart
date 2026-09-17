@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:playchess2earn/src/app/router/current_route_observer.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/app/router/seo_route_observer.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/current_route.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
@@ -139,8 +141,11 @@ GoRouter router(Ref ref) {
     //
     // Wrapped in the shell composition so the not-found page is not the one page
     // in the app that renders with no gates in front of it.
-    errorBuilder: (context, state) =>
-        RootShellRouteData.wrapGates(state.uri.path, state.fullPath, const NotFoundPage()),
+    errorBuilder: (context, state) => RootShellRouteData.wrapGates(
+      state.uri.path,
+      state.fullPath,
+      const NotFoundPage(),
+    ),
   );
 
   // Keep the document head (title/meta/canonical) in sync with the active
@@ -148,7 +153,17 @@ GoRouter router(Ref ref) {
   // client-side navigation. Inert off the web.
   final detachSeoMeta = attachSeoMetaUpdates(router);
 
+  // Where the user is, for the client error reporter. Resolved on each
+  // change rather than captured: the notifier is what the container holds
+  // at that moment. Detached on dispose, so a change delivered late never
+  // reaches for a ref that is gone.
+  final detachCurrentRoute = attachCurrentRouteUpdates(
+    router,
+    (pattern) => ref.read(currentRouteProvider.notifier).set(pattern),
+  );
+
   ref.onDispose(detachSeoMeta);
+  ref.onDispose(detachCurrentRoute);
   ref.onDispose(router.dispose);
 
   return router;

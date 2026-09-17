@@ -107,35 +107,43 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
 }
 
 class ChanneledStompClient {
+  /// [onUnexpectedDrop] fires once per established connection that went away
+  /// without [disconnect], [reconnectNow] or [dispose] asking for it, with the
+  /// STOMP ERROR frame's message when one preceded the close, or the socket
+  /// error when there was one. A CONNECT the server refused never fires it:
+  /// there was no connection to lose.
+  ///
+  /// [debugCreateClient] is a test-only seam: it builds the package's client
+  /// over [config], so a test can stand in one whose transport it controls.
   ChanneledStompClient(
     String url, {
     Map<String, String> headers = const {},
     bool startConnected = true,
     this._subscribeToErrors = true,
-    void Function(dynamic error)? onWebSocketError,
+    this._onWebSocketError,
+    this._onUnexpectedDrop,
+    StompClient Function(StompConfig config)? debugCreateClient,
   }) {
-    _plainClient = StompClient(
-      config: StompConfig.sockJS(
-        url: url,
-        connectionTimeout: const Duration(seconds: 30),
-        heartbeatIncoming: const Duration(seconds: 15),
-        heartbeatOutgoing: const Duration(seconds: 15),
-        reconnectDelay: reconnectDelay,
-        stompConnectHeaders: headers,
-        onConnect: _onConnect,
-        onDisconnect: _onDisconnect,
-        // A dropped network never sends a DISCONNECT frame — the socket just
-        // closes, which surfaces here and nowhere else. Without this the client
-        // silently believes it is still connected and, worse, keeps its channels
-        // marked as subscribed, so the reconnect never re-subscribes them.
-        onWebSocketDone: _onSocketClosed,
-        onStompError: _onStompError,
-        onWebSocketError: (error) {
-          _onSocketClosed();
-          onWebSocketError?.call(error);
-        },
-      ),
+    final config = StompConfig.sockJS(
+      url: url,
+      connectionTimeout: const Duration(seconds: 30),
+      heartbeatIncoming: const Duration(seconds: 15),
+      heartbeatOutgoing: const Duration(seconds: 15),
+      reconnectDelay: reconnectDelay,
+      stompConnectHeaders: headers,
+      onConnect: _onConnect,
+      onDisconnect: _onDisconnect,
+      // A dropped network never sends a DISCONNECT frame — the socket just
+      // closes, which surfaces here and nowhere else. Without this the client
+      // silently believes it is still connected and, worse, keeps its channels
+      // marked as subscribed, so the reconnect never re-subscribes them.
+      onWebSocketDone: _onSocketDone,
+      onStompError: _onStompError,
+      onWebSocketError: _onSocketError,
     );
+
+    _plainClient =
+        debugCreateClient?.call(config) ?? StompClient(config: config);
 
     if (startConnected) {
       _plainClient.activate();
@@ -143,6 +151,8 @@ class ChanneledStompClient {
   }
 
   final bool _subscribeToErrors;
+  final void Function(dynamic error)? _onWebSocketError;
+  final void Function(String reason, Object? error)? _onUnexpectedDrop;
 
   /// How long the client waits between reconnect attempts after the socket
   /// drops. Fixed (the package has no backoff) and exposed so a UI counting
@@ -160,6 +170,17 @@ class ChanneledStompClient {
   // Starts true: there is no connection to lose until the first one is made.
   bool _hasReportedDrop = true;
 
+  // Whether the close now under way is one this client asked for. The package
+  // reports a deactivate() the same way it reports a dead network — a receipt
+  // or a closed socket, later and asynchronously — so the intent is recorded
+  // here, before the close, and consulted when it lands.
+  bool _isClosingIntentionally = false;
+
+  // The ERROR frame's message, kept for the close the server sends right
+  // after it: the frame and the close are one incident, and the frame is the
+  // half that says why.
+  String? _pendingDropReason;
+
   bool get isConnected => _plainClient.connected;
 
   /// Connection state changes: true on every (re)connect, false on disconnect.
@@ -174,15 +195,18 @@ class ChanneledStompClient {
   /// Goes through deactivate() first: activate() alone leaves the pending
   /// reconnect timer armed, which would then open a second connection.
   void reconnectNow() {
+    _isClosingIntentionally = true;
     _plainClient.deactivate();
     _plainClient.activate();
   }
 
   void disconnect() {
+    _isClosingIntentionally = true;
     _plainClient.deactivate();
   }
 
   void dispose() {
+    _isClosingIntentionally = true;
     _subscribedChannels.values.forEach((unsubscribe) => unsubscribe.call());
 
     _subscribedChannels.clear();
@@ -249,6 +273,8 @@ class ChanneledStompClient {
     _log.info('STOMP connected: $frame');
 
     _hasReportedDrop = false;
+    _isClosingIntentionally = false;
+    _pendingDropReason = null;
 
     _channels.values
         .where(
@@ -264,7 +290,34 @@ class ChanneledStompClient {
   void _onDisconnect(StompFrame frame) {
     _log.info('STOMP disconnected: $frame');
 
+    // The package hands every handler the same callbacks, and a DISCONNECT
+    // receipt can arrive for a handler reconnectNow() already replaced —
+    // after the new handshake, on a slow network. The live handler is marked
+    // not-connected before its receipt is delivered, so a receipt that finds
+    // a connection up belongs to a dead handler: ignoring it keeps the new
+    // connection's subscriptions and reports no drop that did not happen.
+    if (_plainClient.connected) return;
+
     _onSocketClosed();
+  }
+
+  void _onSocketError(dynamic error) {
+    _onSocketClosed(reason: 'socket error', error: error);
+    _onWebSocketError?.call(error);
+  }
+
+  /// The socket closed under the client. Looked at one microtask later, not
+  /// now: the package marks a handler not-connected only after this callback
+  /// returns, so a live handler's close reads as connected here and as gone
+  /// by then — while the close of a handler reconnectNow() already replaced
+  /// (its socket goes last, after the receipt [_onDisconnect] ignores) still
+  /// finds the new connection up, and is nothing to act on.
+  void _onSocketDone() {
+    scheduleMicrotask(() {
+      if (_plainClient.connected) return;
+
+      _onSocketClosed();
+    });
   }
 
   /// The connection is gone, however it went: a clean DISCONNECT, a closed
@@ -273,8 +326,9 @@ class ChanneledStompClient {
   /// already believe are subscribed.
   ///
   /// A single drop can arrive twice (a socket error is followed by the socket
-  /// closing), so it is reported once per connection actually lost.
-  void _onSocketClosed() {
+  /// closing), so it is reported once per connection actually lost — and
+  /// handed to [_onUnexpectedDrop] only when nobody here asked for the close.
+  void _onSocketClosed({String reason = 'closed', Object? error}) {
     if (_hasReportedDrop) return;
 
     _hasReportedDrop = true;
@@ -282,6 +336,10 @@ class ChanneledStompClient {
     _subscribedChannels.clear();
 
     _emitConnectionState(false);
+
+    if (!_isClosingIntentionally) {
+      _onUnexpectedDrop?.call(_pendingDropReason ?? reason, error);
+    }
   }
 
   // dispose() calls deactivate() then closes the controller, but the STOMP
@@ -304,8 +362,31 @@ class ChanneledStompClient {
   /// does — no DISCONNECT frame, just a dead transport.
   void debugDropSocket() => _onSocketClosed();
 
+  /// Test-only seam: the package's done callback as it is delivered — before
+  /// the handler marks itself gone, so the close is judged a microtask later.
+  void debugSocketDone() => _onSocketDone();
+
+  /// Test-only seam: the transport failing with [error], as a refused or
+  /// reset socket does.
+  void debugFailSocket(Object error) => _onSocketError(error);
+
+  /// Test-only seam: an ERROR frame arriving from the server.
+  void debugReceiveStompError(StompFrame frame) => _onStompError(frame);
+
+  /// Test-only seam: the receipt for a DISCONNECT the client sent.
+  void debugReceiveDisconnect() =>
+      _onDisconnect(StompFrame(command: 'RECEIPT'));
+
+  /// An ERROR frame is the server's last word before it closes the socket
+  /// (STOMP 1.2 requires the close), so the message is only remembered here
+  /// and reported once, by the close that follows. A refused CONNECT lands
+  /// here too, and stays silent: with no connection up, the close is not a
+  /// drop — a declared outage answering every attempt would otherwise be a
+  /// report every five seconds.
   void _onStompError(StompFrame frame) {
     _log.info('STOMP error: $frame');
+
+    _pendingDropReason = frame.headers['message'] ?? frame.body;
 
     // if (frame.headers as Map
     //     case {

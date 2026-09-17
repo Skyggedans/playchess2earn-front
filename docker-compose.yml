@@ -4,9 +4,11 @@ services:
       context: .
       target: runner
       args:
-        # Stamped into index.html / flutter_bootstrap.js as ?v=…; empty means
-        # "use the build time". scripts/deploy.sh in the backend checkout
-        # passes the git sha.
+        # Stamped into index.html / flutter_bootstrap.js as ?v=…, baked into
+        # the app as the buildId of its client-error reports and used to name
+        # that build's source map (/usr/share/pc2e/maps/<BUILD_ID>.map); empty
+        # means "the build time" for the first and "dev" for the others.
+        # scripts/deploy.sh in the backend checkout passes the git sha.
         - BUILD_ID=${BUILD_ID:-}
     ports:
       # Loopback only: the host nginx (TLS) is the only client. A 0.0.0.0 bind

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
+import 'package:playchess2earn/src/core/network/api/client_error_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/maintenance_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/redirect_interceptor.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
@@ -59,6 +61,11 @@ Dio createDio(Ref ref, {Iterable<Interceptor> interceptors = const []}) {
     MaintenanceInterceptor(ref.read(maintenanceReporterProvider)),
   );
   dio.interceptors.addAll(interceptors);
+  // Last on purpose: a caller's TokenInterceptor hands a failed post-refresh
+  // replay on with `handler.next`, which only the interceptors after it see.
+  dio.interceptors.add(
+    ClientErrorInterceptor(ref.read(clientErrorSinkProvider)),
+  );
 
   // if (!kIsWeb) {
   //   final cookieRepo = ref.watch(cookieRepositoryProvider);

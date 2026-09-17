@@ -1,10 +1,66 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
+import 'package:stomp_dart_client/stomp_dart_client.dart';
 
 // `startConnected: false` keeps the client off the network (activate() is never
 // called), so these exercise the connection-controller lifecycle in isolation.
 ChanneledStompClient _client() =>
     ChanneledStompClient('http://localhost:1234', startConnected: false);
+
+/// A client that records every drop it did not ask for, as (reason, error).
+({ChanneledStompClient client, List<(String, Object?)> drops}) _watched() {
+  final drops = <(String, Object?)>[];
+
+  final client = ChanneledStompClient(
+    'http://localhost:1234',
+    startConnected: false,
+    onUnexpectedDrop: (reason, error) => drops.add((reason, error)),
+  );
+
+  return (client: client, drops: drops);
+}
+
+/// The package's client with a transport the test controls: activating and
+/// deactivating touch no network, and [isConnected] is whatever the test says
+/// — the package's own answer is only ever true with a socket behind it.
+class _FakeStompClient extends StompClient {
+  _FakeStompClient({required super.config});
+
+  bool isConnected = false;
+
+  @override
+  bool get connected => isConnected;
+
+  @override
+  void activate() {}
+
+  @override
+  void deactivate() {}
+}
+
+/// A watched client over a [_FakeStompClient], so `reconnectNow()` can be
+/// called and the transport can read as connected.
+({
+  ChanneledStompClient client,
+  List<(String, Object?)> drops,
+  _FakeStompClient transport,
+})
+_faked() {
+  final drops = <(String, Object?)>[];
+  late final _FakeStompClient transport;
+
+  final client = ChanneledStompClient(
+    'http://localhost:1234',
+    startConnected: false,
+    onUnexpectedDrop: (reason, error) => drops.add((reason, error)),
+    debugCreateClient: (config) => transport = _FakeStompClient(config: config),
+  );
+
+  return (client: client, drops: drops, transport: transport);
+}
+
+StompFrame _errorFrame(String message) =>
+    StompFrame(command: 'ERROR', headers: {'message': message});
 
 void main() {
   test('a disconnect while active emits false on connectionChanges', () async {
@@ -78,5 +134,230 @@ void main() {
 
     expect(() => client.debugEmitConnectionState(false), returnsNormally);
     expect(() => client.debugEmitConnectionState(true), returnsNormally);
+  });
+
+  group('onUnexpectedDrop', () {
+    test('a socket that dies under a live connection is reported once', () {
+      final h = _watched();
+
+      h.client.debugSimulateConnect();
+      // A socket error and the socket closing both land for the same drop.
+      h.client.debugDropSocket();
+      h.client.debugDropSocket();
+
+      expect(h.drops, [('closed', null)]);
+
+      h.client.dispose();
+    });
+
+    /// A refused CONNECT (a declared outage, a dead backend) closes the socket
+    /// too; only losing a connection that was actually up is an incident.
+    test('a socket that never connected is not a drop', () {
+      final h = _watched();
+
+      h.client.debugDropSocket();
+
+      expect(h.drops, isEmpty);
+
+      h.client.dispose();
+    });
+
+    test('a socket error carries the error and says so', () {
+      final h = _watched();
+      final error = Exception('reset by peer');
+
+      h.client.debugSimulateConnect();
+      h.client.debugFailSocket(error);
+
+      expect(h.drops, [('socket error', error)]);
+
+      h.client.dispose();
+    });
+
+    test('the caller-supplied socket error handler still runs', () {
+      final seen = <Object?>[];
+
+      final client = ChanneledStompClient(
+        'http://localhost:1234',
+        startConnected: false,
+        onWebSocketError: seen.add,
+      );
+
+      final error = Exception('reset by peer');
+
+      client.debugFailSocket(error);
+
+      expect(seen, [error]);
+
+      client.dispose();
+    });
+
+    // disconnect() deactivates a client that never had a transport — a no-op
+    // for the package, so nothing here touches the network.
+    test('a close the client asked for is not a drop', () {
+      final h = _watched();
+
+      h.client.debugSimulateConnect();
+      h.client.disconnect();
+      h.client.debugDropSocket();
+
+      expect(h.drops, isEmpty);
+
+      h.client.dispose();
+    });
+
+    test('dispose is a close the client asked for', () {
+      final h = _watched();
+
+      h.client.debugSimulateConnect();
+      h.client.dispose();
+      h.client.debugDropSocket();
+
+      expect(h.drops, isEmpty);
+    });
+
+    test('a connection after an asked-for close is watched again', () {
+      final h = _watched();
+
+      h.client.debugSimulateConnect();
+      h.client.disconnect();
+      h.client.debugDropSocket();
+      h.client.debugSimulateConnect();
+      h.client.debugDropSocket();
+
+      expect(h.drops, [('closed', null)]);
+
+      h.client.dispose();
+    });
+
+    /// The server answers an ERROR frame by closing the socket, so the frame
+    /// and the close are one incident: one call, with the frame's words.
+    test('a STOMP ERROR frame lends its message to the close that follows', () {
+      final h = _watched();
+
+      h.client.debugSimulateConnect();
+      h.client.debugReceiveStompError(_errorFrame('Access is denied'));
+      h.client.debugDropSocket();
+
+      expect(h.drops, [('Access is denied', null)]);
+
+      h.client.dispose();
+    });
+
+    test('an ERROR frame without a message header falls back to the body', () {
+      final h = _watched();
+
+      h.client.debugSimulateConnect();
+      h.client.debugReceiveStompError(
+        StompFrame(command: 'ERROR', body: 'Session closed'),
+      );
+      h.client.debugDropSocket();
+
+      expect(h.drops, [('Session closed', null)]);
+
+      h.client.dispose();
+    });
+
+    test('the ERROR message is forgotten on the next connection', () {
+      final h = _watched();
+
+      h.client.debugSimulateConnect();
+      h.client.debugReceiveStompError(_errorFrame('Access is denied'));
+      h.client.debugDropSocket();
+      h.client.debugSimulateConnect();
+      h.client.debugDropSocket();
+
+      expect(h.drops, [('Access is denied', null), ('closed', null)]);
+
+      h.client.dispose();
+    });
+
+    /// A DISCONNECT receipt for a handler that is already gone is how the
+    /// package reports a clean close; with no live transport it is a close.
+    test('a DISCONNECT receipt for a dead handler is a close', () {
+      final h = _watched();
+
+      h.client.debugSimulateConnect();
+      h.client.debugReceiveDisconnect();
+
+      expect(h.drops, [('closed', null)]);
+
+      h.client.dispose();
+    });
+  });
+
+  /// reconnectNow() replaces the handler, and the package hands every handler
+  /// the same callbacks: on a slow network the old one's receipt and close can
+  /// land after the new handshake. Neither is a drop of the connection that is
+  /// up.
+  group('a handler reconnectNow() replaced', () {
+    test('its DISCONNECT receipt after the new handshake is ignored', () {
+      final h = _faked();
+
+      h.client.debugSimulateConnect();
+      h.client.reconnectNow();
+      h.client.debugSimulateConnect();
+      h.transport.isConnected = true;
+      h.client.debugReceiveDisconnect();
+
+      expect(h.drops, isEmpty);
+
+      h.client.dispose();
+    });
+
+    test('its socket closing after the new handshake is ignored', () async {
+      final h = _faked();
+      final events = <bool>[];
+      final sub = h.client.connectionChanges.listen(events.add);
+
+      h.client.debugSimulateConnect();
+      h.client.reconnectNow();
+      h.client.debugSimulateConnect();
+      h.transport.isConnected = true;
+      h.client.debugReceiveDisconnect();
+      h.client.debugSocketDone();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(h.drops, isEmpty);
+      expect(events, [true, true], reason: 'the new connection stays up');
+
+      await sub.cancel();
+      h.client.dispose();
+    });
+
+    /// The package marks a handler not-connected only after the done callback
+    /// returns, so a live handler's close reads as connected at the callback
+    /// and as gone a microtask later — which is when it is looked at.
+    test('a live handler closing is still a drop', () async {
+      final h = _faked();
+
+      h.client.debugSimulateConnect();
+      h.transport.isConnected = true;
+      h.client.debugSocketDone();
+      h.transport.isConnected = false;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(h.drops, [('closed', null)]);
+
+      h.client.dispose();
+    });
+
+    test(
+      'a live handler closing after an ERROR frame keeps its words',
+      () async {
+        final h = _faked();
+
+        h.client.debugSimulateConnect();
+        h.transport.isConnected = true;
+        h.client.debugReceiveStompError(_errorFrame('Access is denied'));
+        h.client.debugSocketDone();
+        h.transport.isConnected = false;
+        await Future<void>.delayed(Duration.zero);
+
+        expect(h.drops, [('Access is denied', null)]);
+
+        h.client.dispose();
+      },
+    );
   });
 }

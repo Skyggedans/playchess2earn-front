@@ -113,6 +113,10 @@ dev_dependencies:
   retrofit_generator: ^10.0.6
   riverpod_generator: ^4.0.3
   riverpod_lint: ^3.1.0
+  # tool/symbolicate.dart reads a release build's source map; source_span
+  # only to build a tiny map in its test.
+  source_maps: ^0.10.13
+  source_span: ^1.10.2
 
 flutter:
   uses-material-design: true

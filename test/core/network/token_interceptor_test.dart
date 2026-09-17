@@ -2,7 +2,17 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
+import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
+import 'package:playchess2earn/src/core/network/api/client_error_interceptor.dart';
 import 'package:playchess2earn/src/core/network/session/token_interceptor.dart';
+
+class _RecordingSink implements ClientErrorSink {
+  final List<ClientErrorReport> reports = [];
+
+  @override
+  void report(ClientErrorReport report) => reports.add(report);
+}
 
 /// Answers every request with [statusCode], so a test can make the original
 /// request (and its post-refresh retry) 401 without a live backend.
@@ -33,11 +43,23 @@ class _StatusAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-({Dio dio, _StatusAdapter retryAdapter, List<String> events}) _harness({
+/// [retryStatus] is what the post-refresh replay answers. [sink], when given,
+/// puts the error reporter after the token interceptor — where `createDio`
+/// registers it.
+({
+  Dio dio,
+  _StatusAdapter retryAdapter,
+  List<String> events,
+  _RecordingSink sink,
+})
+_harness({
   required String? refreshedToken,
+  int retryStatus = 401,
+  bool isReporting = false,
 }) {
   final events = <String>[];
-  final retryAdapter = _StatusAdapter(401);
+  final retryAdapter = _StatusAdapter(retryStatus);
+  final sink = _RecordingSink();
 
   final retryDio = Dio(BaseOptions(baseUrl: 'http://test.local'))
     ..httpClientAdapter = retryAdapter;
@@ -57,7 +79,11 @@ class _StatusAdapter implements HttpClientAdapter {
       ),
     );
 
-  return (dio: dio, retryAdapter: retryAdapter, events: events);
+  if (isReporting) {
+    dio.interceptors.add(ClientErrorInterceptor(sink));
+  }
+
+  return (dio: dio, retryAdapter: retryAdapter, events: events, sink: sink);
 }
 
 void main() {
@@ -95,5 +121,36 @@ void main() {
 
     expect(harness.retryAdapter.calls, 0, reason: 'nothing to retry with');
     expect(harness.events, ['refresh', 'clear']);
+  });
+
+  /// The replay goes through a bare Dio, so its failure is only visible to
+  /// the interceptors after this one — which is where the reporter must sit
+  /// for a 5xx on the replay to be reported at all. The original 401 is a
+  /// decision, not a defect, so exactly one report.
+  test('a 5xx on the post-refresh replay is reported once', () async {
+    final harness = _harness(
+      refreshedToken: 'fresh',
+      retryStatus: 500,
+      isReporting: true,
+    );
+
+    await expectLater(
+      harness.dio.get<void>('/wallet/balance'),
+      throwsA(
+        isA<DioException>().having(
+          (e) => e.response?.statusCode,
+          'statusCode',
+          500,
+        ),
+      ),
+    );
+
+    expect(harness.retryAdapter.calls, 1);
+    expect(harness.sink.reports, hasLength(1));
+
+    final report = harness.sink.reports.single;
+
+    expect(report.httpStatus, 500);
+    expect(report.source, 'GET /wallet/balance');
   });
 }

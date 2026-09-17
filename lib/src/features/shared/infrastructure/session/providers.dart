@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
@@ -31,6 +32,7 @@ Dio authorizedDio(Ref ref) {
 ChanneledStompClient authorizedChanneledStompClient(Ref ref) {
   final session = ref.watch(sessionGatewayProvider);
   final accessToken = ref.watch(sessionAccessTokenProvider);
+  final sink = ref.read(clientErrorSinkProvider);
 
   final uri = Uri.parse(
     AppConfig.websocketurl,
@@ -41,6 +43,16 @@ ChanneledStompClient authorizedChanneledStompClient(Ref ref) {
     startConnected: accessToken != null,
     onWebSocketError: (error) async {
       await session.refreshIfExpired();
+    },
+    // The server checks the token at the handshake only, and on the web a
+    // post-connect close arrives as `done`, never as an error — so the
+    // handler above never ran for a token that expired mid-session: the
+    // socket reconnected anonymously, was denied its subscriptions, and was
+    // closed again, every five seconds. A drop is the moment to refresh; a
+    // new token rebuilds this provider with it in the URL.
+    onUnexpectedDrop: (reason, error) {
+      reportStompDrop(sink, reason, error);
+      unawaited(session.refreshIfExpired());
     },
   );
 

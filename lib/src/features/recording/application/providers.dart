@@ -36,3 +36,8 @@ GetRecordingRoomTokenUseCase getRecordingRoomTokenUseCase(Ref ref) {
 ProbeMediaDevicesUseCase probeMediaDevicesUseCase(Ref ref) {
   return const ProbeMediaDevicesUseCase();
 }
+
+/// The LiveKit signalling URL, as a provider so a test can point the room at
+/// one: the dart-define is empty under `flutter test`.
+@riverpod
+String liveKitUrl(Ref ref) => AppConfig.livekiturl;

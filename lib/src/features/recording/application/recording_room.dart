@@ -7,7 +7,10 @@ import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
 import 'package:livekit_client/livekit_client.dart'
     as livekit
     show ConnectionState;
-import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
+import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
+import 'package:playchess2earn/src/core/diagnostics/expected_errors.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -58,6 +61,13 @@ class RecordingRoom extends _$RecordingRoom {
   /// itself as connecting, so the room's own state cannot cover that window.
   bool _isConnecting = false;
 
+  /// Whether the room has been joined and not left since — the only room
+  /// there is to drop. A join that fails says so on the way out with
+  /// disconnect events of its own (`signalingConnectionFailure`, then
+  /// `joinFailure`), and `connect()` already reports the exception those
+  /// describe; counting them too would be three rows for one attempt.
+  bool _isJoined = false;
+
   @override
   RecordingRoomState build(String gameId) {
     // Hold the token use case (and its repository + Dio) alive for the
@@ -69,7 +79,31 @@ class RecordingRoom extends _$RecordingRoom {
 
     final room = Room();
 
-    ref.onDispose(() => unawaited(_disposeRoom(room)));
+    _isJoined = false;
+
+    // A drop arrives long after build(), maybe as the page is leaving, so the
+    // handler holds the sink rather than a ref it might find unmounted.
+    final sink = ref.read(clientErrorSinkProvider);
+
+    // One subscription for both events: the emitter delivers each one in
+    // order, so "joined" is always known before the disconnect it explains.
+    final listener = room.createListener()
+      ..on<RoomEvent>((event) {
+        switch (event) {
+          case RoomConnectedEvent():
+            _isJoined = true;
+          case RoomDisconnectedEvent(:final reason):
+            if (!_isJoined) return;
+
+            _isJoined = false;
+            _reportUnexpectedDisconnect(sink, reason);
+        }
+      });
+
+    ref.onDispose(() {
+      unawaited(listener.dispose());
+      unawaited(_disposeRoom(room));
+    });
 
     return RecordingRoomState(room: room);
   }
@@ -87,7 +121,9 @@ class RecordingRoom extends _$RecordingRoom {
       return;
     }
 
-    if (AppConfig.livekiturl.isEmpty) {
+    final url = ref.read(liveKitUrlProvider);
+
+    if (url.isEmpty) {
       state = state._copyWith(error: .livekitNotConfigured);
 
       return;
@@ -101,7 +137,7 @@ class RecordingRoom extends _$RecordingRoom {
         gameId,
       );
 
-      await room.connect(AppConfig.livekiturl, token);
+      await room.connect(url, token);
 
       final error = isSpectator ? null : await _publishMedia(room);
 
@@ -110,10 +146,27 @@ class RecordingRoom extends _$RecordingRoom {
         error: error,
         clearError: error == null,
       );
-    } catch (_) {
+    } catch (error, stack) {
       // A failed attempt leaves the room disconnected, so the next consumer to
       // ask drives a retry rather than the panel staying dark forever.
       state = state._copyWith(isConnecting: false, error: .streamUnavailable);
+
+      // The panel only ever shows "stream unavailable"; without this nobody
+      // learns whether the token endpoint or the SFU is the one failing. A
+      // refused token (a 4xx) or a fetch cancelled by our own teardown is not
+      // news.
+      if (!isExpectedClientError(error)) {
+        ref
+            .read(clientErrorSinkProvider)
+            .report(
+              ClientErrorReport.fromError(
+                .realtime,
+                error,
+                stack,
+                source: 'livekit:connect',
+              ),
+            );
+      }
     } finally {
       _isConnecting = false;
     }
@@ -148,6 +201,37 @@ class RecordingRoom extends _$RecordingRoom {
       _ => null,
     };
   }
+}
+
+/// Reports a room that went away when nobody here asked it to.
+///
+/// The server deletes the room at round end (each rematch round gets its
+/// own), a second tab of the same player evicts the first, moderation removes
+/// a participant, and hanging up is our own doing — all routine, and the next
+/// `connect()` rejoins. What remains is the SFU shutting down, the signalling
+/// link failing, reconnects running out or a join going wrong, which is what
+/// the panel silently shows as a spinner today.
+void _reportUnexpectedDisconnect(
+  ClientErrorSink sink,
+  DisconnectReason? reason,
+) {
+  if (reason
+      case .clientInitiated ||
+          .roomDeleted ||
+          .duplicateIdentity ||
+          .participantRemoved ||
+          null) {
+    return;
+  }
+
+  sink.report(
+    ClientErrorReport.fromError(
+      .realtime,
+      'disconnected: ${reason.name}',
+      null,
+      source: 'livekit:room',
+    ),
+  );
 }
 
 Future<void> _disposeRoom(Room room) async {

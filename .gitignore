@@ -82,3 +82,7 @@ packages/*/build/
 
 # Golden diffs flutter_test writes next to a failing golden (never source)
 test/**/failures/
+
+# Browser-session dumps the Playwright MCP writes during a browser pass: the
+# console logs carry the session's JWTs
+.playwright-mcp/

@@ -9,6 +9,9 @@ import 'package:playchess2earn/firebase_options.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/client_error_hooks.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
+import 'package:playchess2earn/src/core/diagnostics/zone_guard.dart';
 import 'package:playchess2earn/src/core/network/api/maintenance_interceptor.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/currencies.dart';
@@ -20,6 +23,7 @@ import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/diagnostics/integration/providers.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/push_messaging_provider.dart';
@@ -32,75 +36,102 @@ import 'package:playchess2earn/src/features/shared/infrastructure/session/provid
 import 'package:playchess2earn/src/features/user/application/providers.dart';
 import 'package:playchess2earn/src/features/user/application/referral_claim_provider.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  Logger.root.level = Level.ALL;
+void main() {
+  ProviderContainer? container;
 
-  await initPlatformSpecifics();
-  await _initFirebase();
+  // The whole of startup runs inside the guard, `ensureInitialized` included:
+  // `runApp` has to share a zone with it, and on the web the zone is the only
+  // thing that ever hears about an uncaught async error.
+  runGuardedForClientErrors(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    Logger.root.level = Level.ALL;
 
-  runApp(
-    ProviderScope(
+    final scope = ProviderContainer(
       observers: [AppObserver()],
-      // Deterministic client errors (4xx) won't change on a repeat — retrying
-      // them just masks the failure as a perpetual loading state (e.g. a game
-      // opened with a non-existent id 404s, and the default backoff would spin
-      // for ~10 attempts before settling). Skip retry for those so the error
-      // surfaces at once; everything else keeps the default exponential backoff.
-      //
-      // A declared outage is the same kind of pointless: the platform has said
-      // it is down, the maintenance wall is already up saying so, and every
-      // provider behind it would otherwise sit in an exponential backoff loop
-      // hammering a server that has told us not to. Only the DECLARED case is
-      // skipped — an ordinary 5xx still retries, because that is a hiccup and a
-      // repeat may well work.
-      retry: (retryCount, error) {
-        if (error is DioException) {
-          final status = error.response?.statusCode;
+      retry: _retry,
+      overrides: _overrides,
+    );
 
-          if (status != null && status >= 400 && status < 500) {
-            return null;
-          }
+    container = scope;
 
-          if (isDeclaredMaintenanceError(error)) {
-            return null;
-          }
-        }
+    // Hooks go in before Firebase, so its init warning is the first thing
+    // they hear, and before `runApp`, so no frame is built unwatched.
+    scope.read(clientErrorHooksProvider);
 
-        return ProviderContainer.defaultRetry(retryCount, error);
-      },
-      overrides: [
-        // Wire the network layer's neutral outage contract to the maintenance
-        // feature's notifier. Same shape as the session wiring below, and the
-        // only place `core/network` and the maintenance feature meet.
-        maintenanceReporterProvider.overrideWith(
-          (ref) => ref.watch(maintenanceSignalProvider.notifier),
+    await initPlatformSpecifics();
+    await _initFirebase();
+
+    runApp(
+      UncontrolledProviderScope(
+        container: scope,
+        child: TranslationProvider(
+          child: const _EagerInitialization(child: ChessApp()),
         ),
-        // Wire the neutral session contract to the auth feature's implementation.
-        // This is the only place auth and shared/infrastructure meet.
-        sessionGatewayProvider.overrideWith(
-          (ref) => ref.watch(authSessionGatewayProvider),
-        ),
-        sessionAccessTokenProvider.overrideWith(
-          (ref) => ref.watch(authSessionAccessTokenProvider),
-        ),
-        // Expose the signed-in user via a neutral provider so non-auth
-        // features can read it without importing auth/application.
-        currentUserProvider.overrideWith(
-          (ref) => ref.watch(authControllerProvider.future),
-        ),
-        // Wire the neutral UserRepository contract to the user feature's
-        // concrete implementation.
-        userRepositoryProvider.overrideWith(
-          (ref) => ref.watch(userUserRepositoryProvider),
-        ),
-      ],
-      child: TranslationProvider(
-        child: const _EagerInitialization(child: ChessApp()),
       ),
-    ),
-  );
+    );
+  }, sink: () => container?.read(clientErrorSinkProvider));
 }
+
+// Deterministic client errors (4xx) won't change on a repeat — retrying
+// them just masks the failure as a perpetual loading state (e.g. a game
+// opened with a non-existent id 404s, and the default backoff would spin
+// for ~10 attempts before settling). Skip retry for those so the error
+// surfaces at once; everything else keeps the default exponential backoff.
+//
+// A declared outage is the same kind of pointless: the platform has said
+// it is down, the maintenance wall is already up saying so, and every
+// provider behind it would otherwise sit in an exponential backoff loop
+// hammering a server that has told us not to. Only the DECLARED case is
+// skipped — an ordinary 5xx still retries, because that is a hiccup and a
+// repeat may well work.
+Duration? _retry(int retryCount, Object error) {
+  if (error is DioException) {
+    final status = error.response?.statusCode;
+
+    if (status != null && status >= 400 && status < 500) {
+      return null;
+    }
+
+    if (isDeclaredMaintenanceError(error)) {
+      return null;
+    }
+  }
+
+  return ProviderContainer.defaultRetry(retryCount, error);
+}
+
+final _overrides = [
+  // Wire the network layer's neutral outage contract to the maintenance
+  // feature's notifier. Same shape as the session wiring below, and the
+  // only place `core/network` and the maintenance feature meet.
+  maintenanceReporterProvider.overrideWith(
+    (ref) => ref.watch(maintenanceSignalProvider.notifier),
+  ),
+  // Wire the hooks' neutral sink to the diagnostics feature's reporter —
+  // the same shape again, and the only place `core/diagnostics` and the
+  // diagnostics feature meet.
+  clientErrorSinkProvider.overrideWith(
+    (ref) => ref.watch(clientErrorReporterProvider.notifier),
+  ),
+  // Wire the neutral session contract to the auth feature's implementation.
+  // This is the only place auth and shared/infrastructure meet.
+  sessionGatewayProvider.overrideWith(
+    (ref) => ref.watch(authSessionGatewayProvider),
+  ),
+  sessionAccessTokenProvider.overrideWith(
+    (ref) => ref.watch(authSessionAccessTokenProvider),
+  ),
+  // Expose the signed-in user via a neutral provider so non-auth
+  // features can read it without importing auth/application.
+  currentUserProvider.overrideWith(
+    (ref) => ref.watch(authControllerProvider.future),
+  ),
+  // Wire the neutral UserRepository contract to the user feature's
+  // concrete implementation.
+  userRepositoryProvider.overrideWith(
+    (ref) => ref.watch(userUserRepositoryProvider),
+  ),
+];
 
 /// Initialise Firebase and register the background push handler. Optional infra:
 /// a misconfiguration (or a desktop platform without FCM) must not block
