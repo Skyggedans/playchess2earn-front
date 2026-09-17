@@ -157,6 +157,9 @@ GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>
       .FINISH => .finished,
       .FORFEIT => .forfeited,
       .OFFER_DRAW => .drawOffered,
+      // The server has it and never sends it: an offer rides on the finished
+      // round's own status with the `ro` flag. Were it sent, the round is over.
+      .OFFER_REMATCH => .finished,
       .OFFER_REVERT_MOVE => .revertMoveOffered,
       .PROGRESS => .inProgress,
       .RESIGN => .resigned,

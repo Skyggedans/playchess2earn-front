@@ -42,6 +42,7 @@ enum GameStateModelStatus {
   FINISH,
   FORFEIT,
   OFFER_DRAW,
+  OFFER_REMATCH,
   OFFER_REVERT_MOVE,
   PROGRESS,
   RESIGN,
@@ -159,7 +160,9 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'l') StompGameModel? lobby,
     @JsonKey(name: 'm') List<StompMoveModel>? moves,
     @JsonKey(name: 'on') String? offerNickname,
-    @JsonKey(name: 's') GameStateModelStatus? status,
+    // A status this build does not know is no status, not a lost frame.
+    @JsonKey(name: 's', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    GameStateModelStatus? status,
     @JsonKey(name: 'wt') int? whitePlayerTime,
     @JsonKey(name: 'bt') int? blackPlayerTime,
     @JsonKey(name: 't') int? time,

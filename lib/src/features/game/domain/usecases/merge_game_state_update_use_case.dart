@@ -32,7 +32,9 @@ class MergeGameStateUpdateUseCase {
       offerNickname: incoming.offerNickname,
       receivedAt: incoming.receivedAt,
       rematchOffered: incoming.rematchOffered,
-      status: incoming.status,
+      // Every frame carries a status; one this build does not know arrives
+      // as none and the last one stands.
+      status: incoming.status ?? previousRound.status,
       currentRoundNumber: incoming.currentRoundNumber,
       winnerSide: incoming.winnerSide,
       // The series score rides on the frame that ends a round; a frame that

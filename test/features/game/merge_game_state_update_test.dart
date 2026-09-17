@@ -37,6 +37,20 @@ GameState _finished() => GameState(
 );
 
 void main() {
+  test('a frame without a status keeps the last one', () {
+    // Every frame the server sends carries a status; one this build does
+    // not know arrives as none, and the board it describes is still live.
+    final merged = _merge(
+      previous: _live(),
+      incoming: GameState(
+        receivedAt: DateTime(2026, 8, 8, 12, 2),
+        currentRoundNumber: 1,
+      ),
+    );
+
+    expect(merged.status, GameStatus.inProgress);
+  });
+
   test('the result frame brings the settlement through', () {
     final merged = _merge(previous: _live(), incoming: _finished());
 

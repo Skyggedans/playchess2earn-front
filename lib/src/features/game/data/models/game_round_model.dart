@@ -14,6 +14,7 @@ part 'game_round_model.g.dart';
 abstract class GameRoundModel with _$GameRoundModel {
   const factory GameRoundModel({
     required int number,
+    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
     GameStateModelStatus? status,
     GameModelSide? winnerSide,
     String? fen,
