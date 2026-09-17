@@ -1,0 +1,14 @@
+{
+  "gameId": "9je9uqI5",
+  "origin": "synthesized",
+  "me": "A K",
+  "expect": {
+    "status": "TIMEOUT",
+    "winnerSide": "BLACK",
+    "currentRoundNumber": 2,
+    "plies": 18,
+    "whitePlayerScore": 0,
+    "blackPlayerScore": 1
+  },
+  "notes": "Played 2026-09-16, before the recorder existed: synthesized by the backend's Game9je9uqI5FixtureTest from the moves, timestamps, evaluations and final clocks GET /game/9je9uqI5 and /rounds reported. Round 1 is a 3-ply agreed draw; round 2 (the rematch) is the incident: the evaluation frame after 18…Qxf3+ repeats lm, before 99966b1d the client replayed it as 19.Qxf3, white had no legal move and lost on time. Per-move clocks are recomputed from the timestamps (they land on the stored bt=165738); who offered the rematch is a synthesis assumption (the loser or black)."
+}
