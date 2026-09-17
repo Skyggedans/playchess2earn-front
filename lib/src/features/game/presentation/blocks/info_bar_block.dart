@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/video_block.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/extensions/game_enum_extensions.dart';
+import 'package:playchess2earn/src/features/game/presentation/extensions/game_state_extensions.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/head_to_head_anchor.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_rating_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
@@ -760,7 +761,7 @@ class _ScoreChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(7),
         ),
         child: Text(
-          '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
+          gameState.seriesScore,
           style: AppText.label.copyWith(
             fontSize: 11.5,
             letterSpacing: 0,
@@ -1523,7 +1524,7 @@ class _CenterBadge extends StatelessWidget {
               borderRadius: BorderRadius.circular(7),
             ),
             child: Text(
-              '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
+              gameState.seriesScore,
               style: AppText.label.copyWith(
                 fontSize: 11.5,
                 letterSpacing: 0,

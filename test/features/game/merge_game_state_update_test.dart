@@ -97,6 +97,41 @@ void main() {
     expect(merged.blackRatingDelta, isNull);
   });
 
+  test('the frame that ends a round brings the series score with it', () {
+    final decisive = GameState(
+      id: 'g1',
+      receivedAt: DateTime(2026, 8, 8, 12, 1),
+      status: .resigned,
+      currentRoundNumber: 1,
+      winnerSide: .black,
+      whitePlayerScore: 0,
+      blackPlayerScore: 1,
+    );
+
+    final merged = _merge(previous: _live(), incoming: decisive);
+
+    expect(merged.whitePlayerScore, 0);
+    expect(merged.blackPlayerScore, 1);
+  });
+
+  test('a frame that says nothing about the score keeps the last one', () {
+    final scored = _live().copyWith(whitePlayerScore: 2, blackPlayerScore: 1);
+
+    // The evaluation frame, an offer — frames from before the score rode on
+    // every one of them, or from a server that still omits it.
+    final silent = GameState(
+      id: 'g1',
+      receivedAt: DateTime(2026, 8, 8, 12, 1),
+      status: .inProgress,
+      currentRoundNumber: 1,
+    );
+
+    final merged = _merge(previous: scored, incoming: silent);
+
+    expect(merged.whitePlayerScore, 2);
+    expect(merged.blackPlayerScore, 1);
+  });
+
   test('the grace window and rake rate survive a frame that omits them', () {
     final update = GameState(
       id: 'g1',

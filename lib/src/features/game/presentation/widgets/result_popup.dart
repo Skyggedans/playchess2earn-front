@@ -1,5 +1,4 @@
 import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -13,6 +12,7 @@ import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/dialogs/dispute_dialog.dart';
+import 'package:playchess2earn/src/features/game/presentation/extensions/game_state_extensions.dart';
 import 'package:playchess2earn/src/features/game/presentation/game_deadline.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_action_button.dart';
@@ -240,8 +240,7 @@ class ResultPopup extends ConsumerWidget {
                             meIsOfferer: _meIsOfferer,
                             onDismiss: _onDismiss,
                           ),
-                          if (!isSpectator)
-                            _ShareLink(gameState: _gameState),
+                          if (!isSpectator) _ShareLink(gameState: _gameState),
                           // Only where it is the question a player actually has:
                           // a forfeit is the one ending where the result may not
                           // have been theirs to lose.
@@ -286,8 +285,7 @@ class _ResultFigure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stake = gameState.stakeAmount;
-    final hasMoney =
-        !gameState.isSpectator && stake != null && !stake.isZero;
+    final hasMoney = !gameState.isSpectator && stake != null && !stake.isZero;
 
     if (!hasMoney) {
       // An aborted game with nothing staked has no figure worth the space.
@@ -296,7 +294,7 @@ class _ResultFigure extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: Text(
-          '${gameState.whitePlayerScore} – ${gameState.blackPlayerScore}',
+          gameState.seriesScore,
           style: AppText.display.copyWith(
             fontSize: 44,
             color: outcome.color,
@@ -318,7 +316,8 @@ class _ResultFigure extends StatelessWidget {
       );
     }
 
-    final rake = gameState.rakeAmount ?? Money.fromNumWithCurrency(0, stake.currency);
+    final rake =
+        gameState.rakeAmount ?? Money.fromNumWithCurrency(0, stake.currency);
 
     final (String sign, Money amount) = switch (outcome) {
       // What actually lands on the balance: the pot less the house cut.

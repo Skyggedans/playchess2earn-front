@@ -35,6 +35,12 @@ class MergeGameStateUpdateUseCase {
       status: incoming.status,
       currentRoundNumber: incoming.currentRoundNumber,
       winnerSide: incoming.winnerSide,
+      // The series score rides on the frame that ends a round; a frame that
+      // says nothing about it (an evaluation, an offer) keeps the last one.
+      whitePlayerScore:
+          incoming.whitePlayerScore ?? previousRound.whitePlayerScore,
+      blackPlayerScore:
+          incoming.blackPlayerScore ?? previousRound.blackPlayerScore,
       // Settled only on the finishing frame; keep the last known value so a
       // later non-settling frame (e.g. a rematch offer) can't wipe it.
       whiteRatingDelta:

@@ -29,8 +29,11 @@ abstract class GameState with _$GameState {
     @Default([]) List<Move> moves,
     @Default(0) int halfMoves,
     @Default(1) int fullMoves,
-    @Default(0) int whitePlayerScore,
-    @Default(0) int blackPlayerScore,
+    /// The series score, one win per decisive round. Null until a frame has
+    /// carried it — absent is not the same as nil–nil, and a frame that omits
+    /// it must not reset the last one seen.
+    int? whitePlayerScore,
+    int? blackPlayerScore,
     @Default(0) int currentRoundNumber,
     @Default(false) bool rematchOffered,
     int? whiteRatingDelta,
