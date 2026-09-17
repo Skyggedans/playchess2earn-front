@@ -17,6 +17,8 @@ abstract class GameRoundModel with _$GameRoundModel {
     GameStateModelStatus? status,
     GameModelSide? winnerSide,
     String? fen,
+    GameStateModelConclusionReason? conclusionReason,
+    String? concludedBy,
   }) = _GameRoundModel;
 
   factory GameRoundModel.fromJson(Map<String, dynamic> json) =>

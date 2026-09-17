@@ -1,4 +1,6 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
+import 'package:playchess2earn/src/features/game/data/models/game.dart';
 import 'package:playchess2earn/src/features/game/data/models/game_round_model.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -27,6 +29,9 @@ class GameRoundMapper extends $GameRoundMapper {
 
 const _gameRoundConverters = [
   TypeConverter<GameModelSide, GameSide>(decodeGameSide),
+  TypeConverter<GameStateModelConclusionReason, GameConclusionReason>(
+    gameStateModelConclusionReasonToEntity,
+  ),
 ];
 
 GameRound gameRoundModelToGameRound(GameRoundModel source) =>

@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
+import 'package:playchess2earn/src/features/game/presentation/extensions/game_state_extensions.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_ending_text.dart';
 
 /// Thin adapter between the game page and the standalone `analysis` feature: it
@@ -99,15 +100,14 @@ class AnalysisBlock extends ConsumerWidget {
         ? l10n.sideIsVictorious(context: SideContext.values.byName(winner.name))
         : l10n.result.gameOver;
 
-    // Reuse the game-level ending label by projecting the round onto the state.
+    // Reuse the game-level ending label by projecting the round onto the state
+    // — with the round's own ending, or every earlier round of a series read
+    // as ended the way the last one did.
     final endingText = gameEndingLabel(
       context,
-      gameState.copyWith(
-        status: status,
-        winnerSide: winner,
-        checkmate: isCheckmate,
-        stalemate: isStalemate,
-      ),
+      gameState
+          .forRound(round)
+          .copyWith(checkmate: isCheckmate, stalemate: isStalemate),
     );
 
     final (whiteScore, blackScore) = switch (outcome) {
