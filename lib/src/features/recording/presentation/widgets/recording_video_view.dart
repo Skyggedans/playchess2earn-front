@@ -101,12 +101,12 @@ class _LiveVideo extends HookConsumerWidget {
     // Rebuild on room events (participants joining, tracks publishing, ...).
     useListenable(room);
 
-    // Drive the shared connection once, when the game allows it. connect() is
+    // Drive the shared connection whenever the game allows it — not once: the
+    // server deletes the LiveKit room when a round ends and creates a new one
+    // for the rematch, and this panel stays mounted through both. connect() is
     // idempotent, so the info-bar tiles can call it too without coordinating.
-    final hasRequestedConnect = useRef(false);
-
-    if (_connect && !hasRequestedConnect.value) {
-      hasRequestedConnect.value = true;
+    useEffect(() {
+      if (!_connect) return null;
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {
@@ -117,7 +117,9 @@ class _LiveVideo extends HookConsumerWidget {
           );
         }
       });
-    }
+
+      return null;
+    }, [_connect]);
 
     final connectionError = switch (roomState.error) {
       null => null,

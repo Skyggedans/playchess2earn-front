@@ -54,7 +54,9 @@ class RecordingRoomState {
 /// them watch it; torn down when the page leaves.
 @riverpod
 class RecordingRoom extends _$RecordingRoom {
-  bool _hasConnected = false;
+  /// A connect in flight: the token round-trip runs before the room reports
+  /// itself as connecting, so the room's own state cannot cover that window.
+  bool _isConnecting = false;
 
   @override
   RecordingRoomState build(String gameId) {
@@ -73,16 +75,17 @@ class RecordingRoom extends _$RecordingRoom {
   }
 
   /// Connect and (for players) publish camera + mic. Idempotent — the first
-  /// caller wins, so any consumer can drive it without coordinating.
+  /// caller wins while the room is joined or being joined, so any consumer can
+  /// drive it without coordinating. A room the server has since deleted (each
+  /// round of a rematch gets its own) reads as disconnected again, and the next
+  /// call joins the new one; a once-only latch here left round 2 dark.
   Future<void> connect({required bool isSpectator}) async {
     final room = state.room;
 
-    if (_hasConnected ||
+    if (_isConnecting ||
         room.connectionState != livekit.ConnectionState.disconnected) {
       return;
     }
-
-    _hasConnected = true;
 
     if (AppConfig.livekiturl.isEmpty) {
       state = state._copyWith(error: .livekitNotConfigured);
@@ -90,6 +93,7 @@ class RecordingRoom extends _$RecordingRoom {
       return;
     }
 
+    _isConnecting = true;
     state = state._copyWith(isConnecting: true, clearError: true);
 
     try {
@@ -107,10 +111,11 @@ class RecordingRoom extends _$RecordingRoom {
         clearError: error == null,
       );
     } catch (_) {
-      // Don't latch the guard on a failed attempt — let a remount or another
-      // consumer drive a retry rather than staying dark forever.
-      _hasConnected = false;
+      // A failed attempt leaves the room disconnected, so the next consumer to
+      // ask drives a retry rather than the panel staying dark forever.
       state = state._copyWith(isConnecting: false, error: .streamUnavailable);
+    } finally {
+      _isConnecting = false;
     }
   }
 

@@ -44,10 +44,12 @@ class RecordingMiniTile extends HookConsumerWidget {
 
     useListenable(room);
 
-    final hasRequestedConnect = useRef(false);
-
-    if (isConnectable && !hasRequestedConnect.value) {
-      hasRequestedConnect.value = true;
+    // Ask for the room whenever the game becomes joinable — not once: the
+    // server deletes the LiveKit room when a round ends and creates a new one
+    // for the rematch, and this tile stays mounted through both. connect() is
+    // idempotent, so asking again for a room already joined costs nothing.
+    useEffect(() {
+      if (!isConnectable) return null;
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {
@@ -58,7 +60,9 @@ class RecordingMiniTile extends HookConsumerWidget {
           );
         }
       });
-    }
+
+      return null;
+    }, [isConnectable]);
 
     final participant = recordingParticipantFor(room, nickname);
 
