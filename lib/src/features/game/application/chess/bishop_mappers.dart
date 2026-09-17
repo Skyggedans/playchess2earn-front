@@ -44,16 +44,79 @@ const atomicVariantName = 'Atomic Chess';
 /// explodes the other king wins whatever check the mover was in; a capture
 /// next to one's own king is suicide. So for atomic the unfiltered moves are
 /// tried on the board one by one and kept by those rules.
+///
+/// Three more rules bishop gets wrong, in any variant, are applied on top:
+/// castling needs the rook still on its square (bishop keeps the right
+/// after the rook is blown up), the king may not cross a square the other
+/// side attacks (bishop misses it when the rook stands next to the king, as
+/// in Chess960), and a pawn that left its back rank with two squares — a
+/// horde pawn — gives no en passant.
 List<bishop.Move> legalMovesOf(bishop.Game game) {
-  if (game.variant.name != atomicVariantName) return game.generateLegalMoves();
-
   final me = game.turn;
   final them = 1 - me;
 
-  return game
-      .generatePlayerMoves(me, _unfiltered)
-      .where((move) => _isAtomicLegal(game, move, me, them))
+  final moves = game.variant.name == atomicVariantName
+      ? game
+            .generatePlayerMoves(me, _unfiltered)
+            .where((move) => _isAtomicLegal(game, move, me, them))
+      : game.generateLegalMoves();
+
+  return moves
+      .where(
+        (move) =>
+            move is! bishop.StandardMove ||
+            (_isCastlingSound(game, move, me, them) &&
+                _isEnPassantSound(game, move)),
+      )
       .toList();
+}
+
+bool _isCastlingSound(
+  bishop.Game game,
+  bishop.StandardMove move,
+  int me,
+  int them,
+) {
+  if (!move.castling) return true;
+
+  final rook = game.board[move.castlingPieceSquare!];
+
+  if (rook.isEmpty ||
+      rook.colour != me ||
+      rook.type != game.variant.pieceIndex('R')) {
+    return false;
+  }
+
+  final size = game.size;
+  final options = game.variant.castlingOptions;
+  final isKingside =
+      move.castlingDir == bishop.Castling.k ||
+      move.castlingDir == bishop.Castling.bk;
+
+  final targetFile = isKingside ? options.kTarget : options.qTarget;
+
+  if (targetFile == null) return true;
+
+  final fromFile = size.file(move.from);
+  final rank = size.rank(move.from);
+  final step = targetFile > fromFile ? 1 : -1;
+
+  // Every square the king crosses, the destination included; the one it
+  // stands on is bishop's to check.
+  final crossed = Iterable<int>.generate(
+    (targetFile - fromFile).abs(),
+    (k) => size.square(fromFile + step * (k + 1), rank),
+  );
+
+  return crossed.every((square) => !game.isAttacked(square, them));
+}
+
+bool _isEnPassantSound(bishop.Game game, bishop.StandardMove move) {
+  if (!move.enPassant) return true;
+
+  final rank = game.size.rank(move.to);
+
+  return rank != bishop.Bishop.rank2 && rank != bishop.Bishop.rank7;
 }
 
 bool _isAtomicLegal(bishop.Game game, bishop.Move move, int me, int them) {

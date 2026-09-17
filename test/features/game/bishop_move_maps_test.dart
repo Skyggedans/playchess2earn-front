@@ -150,4 +150,57 @@ void main() {
       expect(moves['e1'], contains('d2'));
     });
   });
+
+  // Three rules bishop gets wrong that the random games turned up, each
+  // once in a few hundred games; the server refuses all three.
+  group('moves bishop offers and the server refuses', () {
+    IMap<String, ISet<String>> legalMovesAt(GameVariant variant, String fen) =>
+        const MapBishopLegalMovesUseCase()(
+          bishop.Game(
+            variant: mapGameVariantToBishopVariant(variant),
+            fen: fen,
+          ),
+        );
+
+    test('castling with a rook that was blown up', () {
+      // White's Rxh7 exploded the rook on h8; bishop kept the right.
+      final moves = legalMovesAt(
+        .atomic,
+        'rnbqk3/pppp1p2/4p2b/2P5/6P1/8/PP1PPP2/RNBQKBN1 b Qkq - 0 6',
+      );
+
+      expect(moves['e8'], isNot(contains('g8')));
+      expect(moves['e8'], containsAll(['e7', 'f8']));
+
+      // The queen where the rook stood is no rook.
+      final withQueen = legalMovesAt(
+        .atomic,
+        'q3k3/2p2p1r/4p2n/2PP3p/5PPP/1P1B1R1b/3RK3/8 b q - 0 28',
+      );
+
+      expect(withQueen['e8'], isNot(contains('c8')));
+    });
+
+    test('castling through a square the other side attacks, in Chess960', () {
+      // The queen on f6 covers d8, which the king would cross.
+      final moves = legalMovesAt(
+        .chess960,
+        'q2rkbrn/p1p2p2/2nppQp1/7p/P1P1PPP1/1PpPB3/5K1P/3b1BRN b kq - 0 13',
+      );
+
+      expect(moves['e8'], isNot(contains('d8')));
+      expect(moves['e8'], contains('d7'));
+    });
+
+    test('taking en passant a pawn that came from its first rank', () {
+      // Horde lets a pawn leave the first rank with two squares; that gives
+      // no en passant, on lichess or the server.
+      final moves = legalMovesAt(
+        .horde,
+        'b7/3p4/1P1k3r/p4P1P/4P1P1/PPPP1PPp/2PPPP1P/PPP1PP1P b - g2 0 35',
+      );
+
+      expect(moves['h3'] ?? const ISet<String>.empty(), isNot(contains('g2')));
+    });
+  });
 }
