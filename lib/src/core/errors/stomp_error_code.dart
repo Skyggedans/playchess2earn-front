@@ -9,6 +9,11 @@ enum StompErrorCode {
   unableToCancelGame('UNABLE_TO_CANCEL_GAME'),
   unableToConfirmOffer('UNABLE_TO_CONFIRM_OFFER'),
   unableToRevertMove('UNABLE_TO_REVERT_MOVE'),
+
+  /// The command was computed from a board another write has since replaced
+  /// (the game row is optimistically locked on the server). The current frame
+  /// is republished alongside, so the board resyncs; the player may resend.
+  gameStateStale('GAME_STATE_STALE'),
   chatMessageEmpty('CHAT_MESSAGE_EMPTY'),
   chatMessageTooLong('CHAT_MESSAGE_TOO_LONG'),
   chatRateLimited('CHAT_RATE_LIMITED'),

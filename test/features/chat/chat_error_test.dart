@@ -41,6 +41,16 @@ void main() {
         StompErrorCode.moveNotValid,
       );
     });
+
+    test('a command refused as stale has a name', () {
+      // The game row is optimistically locked on the server: a move computed
+      // from a board another write replaced comes back as this, with the
+      // current frame republished alongside.
+      expect(
+        StompErrorCode.fromCode('GAME_STATE_STALE'),
+        StompErrorCode.gameStateStale,
+      );
+    });
   });
 
   group('the message stream survives a refusal', () {
