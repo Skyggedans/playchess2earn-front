@@ -96,4 +96,61 @@ void main() {
     expect(game.moveHistorySan.length, 18);
     expect(game.moveHistorySan.last, 'Qxf3+');
   });
+
+  // A Chess960 back rank is drawn by the server; the client's board built
+  // from the variant alone starts from a rank of its own, and every move of
+  // the round would then be played on the wrong board.
+  group('a round-start frame', () {
+    const startFen = 'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w KQkq - 0 1';
+
+    GameState roundStart({
+      String? fen = startFen,
+      List<Move> moves = const [],
+    }) => GameState(
+      id: 'g1',
+      receivedAt: DateTime(2026, 9, 17, 19, 30),
+      status: .started,
+      moves: moves,
+      fen: fen,
+    );
+
+    test('seeds a fresh board with its position', () {
+      final game = bishop.Game(variant: bishop.CommonVariants.chess960());
+
+      _apply.seed(game, roundStart());
+
+      expect(
+        game.fen,
+        startsWith('bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w'),
+      );
+      expect(game.history.length, 1);
+      expect(game.getMoveSan('O-O'), isNull);
+      expect(game.getMove('g1g2'), isNull);
+      expect(game.generateLegalMoves(), isNotEmpty);
+    });
+
+    test('leaves a board that already holds a move alone', () {
+      final game = _afterBf3();
+      final fen = game.fen;
+
+      _apply.seed(game, roundStart());
+
+      expect(game.fen, fen);
+    });
+
+    test('is not a mid-round snapshot', () {
+      final game = bishop.Game(variant: bishop.Variant.standard());
+      final fen = game.fen;
+
+      _apply.seed(
+        game,
+        roundStart(
+          fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+          moves: const [_bf3],
+        ),
+      );
+
+      expect(game.fen, fen);
+    });
+  });
 }

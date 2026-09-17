@@ -272,6 +272,10 @@ class GameStateFeed extends _$GameStateFeed {
       // A rebuild starts over with the state it held, not from nothing.
       final previousState = previous ?? state.value;
 
+      // A round's first frame says where its board starts; a Chess960 board
+      // built from the variant alone would start somewhere else.
+      applyMoveOrUndo.seed(bishopGame, gameState);
+
       GameState newState;
 
       if (previousState != null) {

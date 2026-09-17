@@ -221,17 +221,36 @@ void main() {
     });
   });
 
-  group('a variant the client cannot yet mirror', () {
+  group('a Chess960 round', () {
     setUp(() => setUpGame(variant: .chess960));
 
+    test('starts from the back rank the server drew', () async {
+      const startFen =
+          'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w KQkq - 0 1';
+
+      await firstFrame(_snapshot(const [], startFen));
+
+      expect(
+        current()?.fen,
+        startsWith('bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w'),
+      );
+      expect(desyncReports(), isEmpty);
+      expect(repository.snapshotRequests, 0);
+    });
+  });
+
+  group('a variant the client cannot yet mirror', () {
+    setUp(() => setUpGame(variant: .crazyHouse));
+
     test('is not compared', () async {
-      // The client's Chess960 board starts from a back rank of its own, so
-      // every frame would disagree; until the board is seeded from the frame
-      // the check would only shout.
-      await firstFrame(
-        _snapshot(
-          const [],
-          'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w KQkq - 0 1',
+      // Crazyhouse drops are not applied by the client yet, so every frame
+      // after one would disagree; until they are, the check would only shout.
+      await firstFrame(_snapshot(const [_e4], _fenAfterE4));
+
+      await send(
+        _frame(
+          const Move(number: 2, to: 'e5', san: 'P@e5', uci: 'P@e5'),
+          'rnbqkbnr/pppppppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR/ w KQkq - 0 2',
         ),
       );
 

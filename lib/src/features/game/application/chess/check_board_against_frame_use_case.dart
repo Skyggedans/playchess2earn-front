@@ -55,12 +55,9 @@ class CheckBoardAgainstFrameUseCase {
   final ApplyMoveOrUndoToBishopUseCase _applyMoveOrUndo;
 
   /// Variants whose board the client does not yet build the way the server
-  /// does — Chess960 starts from a back rank of its own, crazyhouse drops are
-  /// not applied — so every frame of theirs would disagree.
-  static const uncheckedVariants = {
-    GameVariant.chess960,
-    GameVariant.crazyHouse,
-  };
+  /// does — crazyhouse drops are not applied — so every frame of theirs
+  /// would disagree.
+  static const uncheckedVariants = {GameVariant.crazyHouse};
 
   /// The disagreement, after the repair; null when the board matches the
   /// frame, or when the frame carries no board to match.

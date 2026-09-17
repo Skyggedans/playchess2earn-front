@@ -1,4 +1,5 @@
 import 'package:bishop/bishop.dart' as bishop;
+import 'package:playchess2earn/src/features/game/application/chess/board_fen.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 
 class ApplyMoveOrUndoToBishopUseCase {
@@ -40,6 +41,29 @@ class ApplyMoveOrUndoToBishopUseCase {
     if (!_isUnseen(bishopGame, lastMove, previous)) return;
 
     loadMove(bishopGame, lastMove);
+  }
+
+  /// Starts a fresh board from the position the round's first frame carries.
+  ///
+  /// A board built from the variant alone starts where the variant says —
+  /// which for Chess960 is a back rank of its own, drawn by bishop, while the
+  /// one the round is played on was drawn by the server. Only a board that
+  /// holds no move yet, and only a frame that is the start of a round: a
+  /// mid-round snapshot carries the current position, not the starting one.
+  void seed(bishop.Game bishopGame, GameState frame) {
+    final fen = frame.fen;
+
+    if (fen == null || frame.lastMove != null || frame.moves.isNotEmpty) {
+      return;
+    }
+
+    if (bishopGame.history.length != 1) return;
+
+    if (boardOf(bishopGame.fen) == boardOf(fen)) return;
+
+    // `setup` appends the position to the history rather than replacing it.
+    bishopGame.history.clear();
+    bishopGame.setup(fen: fen);
   }
 
   /// Brings [bishopGame] level with [moves]: plays the plies the board does
