@@ -7,9 +7,8 @@ import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 /// of the board ("You resigned", not "White resigned").
 ///
 /// Prefers the reason the server recorded. Falls back to reading the status for
-/// games that ended before it did so, and for the analysis panel, which projects
-/// a past round onto a copy of the state and cannot know the reason of a round
-/// it is only replaying.
+/// games — and rounds, which carry their own reason since the rounds endpoint
+/// exposed it — that ended before the server stamped one.
 String gameEndingLabel(BuildContext context, GameState gameState) {
   final l10n = context.t.game.ending;
   final reason = gameState.conclusionReason;

@@ -15,15 +15,23 @@ class _FeedController extends GameStateFeed {
   Stream<GameState> build(String gameId) => frames.stream;
 }
 
-GameState _finished({bool rematchOffered = false, String? offerNickname}) =>
-    GameState(
-      id: _gameId,
-      receivedAt: DateTime(2026, 9, 16, 17, 35),
-      status: .drawn,
-      currentRoundNumber: 1,
-      rematchOffered: rematchOffered,
-      offerNickname: offerNickname,
-    );
+/// A drawn board seen by white ("you"), unless [isSpectator].
+GameState _finished({
+  bool rematchOffered = false,
+  String? offerNickname,
+  bool isSpectator = false,
+}) => GameState(
+  id: _gameId,
+  receivedAt: DateTime(2026, 9, 16, 17, 35),
+  status: .drawn,
+  currentRoundNumber: 1,
+  ownSide: isSpectator ? null : .white,
+  isSpectator: isSpectator,
+  whitePlayerNickname: 'you',
+  blackPlayerNickname: 'them',
+  rematchOffered: rematchOffered,
+  offerNickname: offerNickname,
+);
 
 Future<void> _settle() async {
   for (final _ in Iterable<int>.generate(3)) {
@@ -79,9 +87,39 @@ void main() {
     expect(dismissed(), isFalse);
   });
 
+  test('my own offer does not bring the card back on me', () async {
+    feed.frames.add(_finished());
+    await _settle();
+
+    dismiss();
+
+    // The info bar's Rematch sent it; there is nothing on the card for the
+    // offerer to do but wait.
+    feed.frames.add(_finished(rematchOffered: true, offerNickname: 'you'));
+    await _settle();
+
+    expect(dismissed(), isTrue);
+  });
+
+  test('a spectator is not asked to answer an offer', () async {
+    feed.frames.add(_finished(isSpectator: true));
+    await _settle();
+
+    dismiss();
+
+    feed.frames.add(
+      _finished(isSpectator: true, rematchOffered: true, offerNickname: 'them'),
+    );
+    await _settle();
+
+    expect(dismissed(), isTrue);
+  });
+
   test('the next round starts with the card away', () async {
     feed.frames.add(_finished(rematchOffered: true, offerNickname: 'them'));
     await _settle();
+
+    dismiss();
 
     feed.frames.add(
       GameState(

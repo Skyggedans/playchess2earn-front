@@ -314,11 +314,23 @@ class ResultPopupDismissed extends _$ResultPopupDismissed {
         state = false;
       }
 
-      final isOfferNew =
-          next.value?.rematchOffered == true &&
-          prev?.value?.rematchOffered != true;
+      // Only for the player the offer is addressed to: the offerer has
+      // nothing on the card to do but wait, and a spectator nothing at all.
+      final game = next.value;
 
-      if (isOfferNew) {
+      final ownNickname = switch (game?.ownSide) {
+        .white => game?.whitePlayerNickname,
+        .black => game?.blackPlayerNickname,
+        null => null,
+      };
+
+      final isOfferToMe =
+          game?.rematchOffered == true &&
+          prev?.value?.rematchOffered != true &&
+          game?.isSpectator == false &&
+          game?.offerNickname != ownNickname;
+
+      if (isOfferToMe) {
         state = false;
       }
     });
