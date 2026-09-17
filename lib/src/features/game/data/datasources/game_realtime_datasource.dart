@@ -11,4 +11,8 @@ class GameRealtimeDataSource {
       return StompGameStateModel.fromJson(data as Map<String, dynamic>);
     });
   }
+
+  /// The server publishes the full state per SUBSCRIBE; asking again is a
+  /// resubscribe. The snapshot arrives through [watchState] like any frame.
+  void requestSnapshot() => _stateChannel.resubscribe();
 }

@@ -30,6 +30,9 @@ class _FakeGameRepository implements GameRepository {
 
   @override
   Stream<GameState> watchState() => frames.stream;
+
+  @override
+  void requestSnapshot() {}
 }
 
 /// The snapshot the server pushes on SUBSCRIBE: the full move list so far.

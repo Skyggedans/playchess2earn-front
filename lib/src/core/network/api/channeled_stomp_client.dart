@@ -63,6 +63,12 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
 
   bool get isConnected => _client.isConnected;
 
+  /// Asks the server for the current state of the destination again: the
+  /// backend re-publishes it per SUBSCRIBE frame, so dropping and retaking the
+  /// subscription is the cheapest way to a fresh snapshot — no reconnect, and
+  /// nothing else on the socket notices.
+  void resubscribe() => _client.resubscribe(this);
+
   void onRxData(StompFrame frame) {
     if (frame.command == 'MESSAGE' &&
         frame.body != null &&
@@ -427,5 +433,19 @@ class ChanneledStompClient {
 
   void _unsubscribeChannel(StompClientChannel channel) {
     _subscribedChannels[channel]?.call();
+  }
+
+  /// Retakes [channel]'s subscription so the server publishes its snapshot
+  /// again. Nothing happens while disconnected: the reconnect resubscribes
+  /// every channel anyway, snapshot included.
+  void resubscribe(StompClientChannel channel) {
+    if (!_subscribedChannels.containsKey(channel)) return;
+
+    _unsubscribeChannel(channel);
+    _subscribedChannels.remove(channel);
+
+    if (_plainClient.connected) {
+      _subscribeChannel(channel);
+    }
   }
 }

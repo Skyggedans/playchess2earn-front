@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/game/application/chess/build_game_state_from_bishop_state_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/check_board_against_frame_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/enrich_game_state_from_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
@@ -44,6 +47,7 @@ import 'package:playchess2earn/src/features/game/domain/usecases/file_dispute_us
 import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/get_game_by_id_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/merge_game_state_update_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/usecases/request_game_snapshot_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/watch_game_presence_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/watch_game_state_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/watch_spectators_use_case.dart';
@@ -133,6 +137,13 @@ ApplyMoveOrUndoToBishopUseCase applyMoveOrUndoToBishopUseCase(Ref ref) =>
     const ApplyMoveOrUndoToBishopUseCase();
 
 @riverpod
+CheckBoardAgainstFrameUseCase checkBoardAgainstFrameUseCase(Ref ref) {
+  return CheckBoardAgainstFrameUseCase(
+    applyMoveOrUndo: ref.read(applyMoveOrUndoToBishopUseCaseProvider),
+  );
+}
+
+@riverpod
 MergeGameStateUpdateUseCase mergeGameStateUpdateUseCase(Ref ref) =>
     const MergeGameStateUpdateUseCase();
 
@@ -158,6 +169,15 @@ WatchGameStateUseCase watchGameStateUseCase(Ref ref, String gameId) {
   // watch (not read): a stream use case whose repo holds the /topic/game STOMP
   // subscription — it must stay alive while a consumer watches this provider.
   return WatchGameStateUseCase(
+    repository: ref.watch(gameRepositoryProvider(gameId)),
+  );
+}
+
+@riverpod
+RequestGameSnapshotUseCase requestGameSnapshotUseCase(Ref ref, String gameId) {
+  // watch (not read): the snapshot must be asked of the repository that holds
+  // the live subscription, not one that was disposed with a rebuilt feed.
+  return RequestGameSnapshotUseCase(
     repository: ref.watch(gameRepositoryProvider(gameId)),
   );
 }
@@ -204,15 +224,27 @@ class GameStateFeed extends _$GameStateFeed {
   /// would hammer the wallet for nothing.
   bool _hasRefreshedBalance = false;
 
+  /// The `(round, ply)` a board desync was last acted on: one report and at
+  /// most one snapshot per ply. A board that cannot be repaired — a notation
+  /// the client does not resolve — disagrees with every frame of the ply,
+  /// and without this it would ask for a snapshot per frame, and report
+  /// each one.
+  (int, int?)? _handledDesync;
+
   @override
   Stream<GameState> build(String gameId) async* {
     // Load the lobby game eagerly on page open. The Bishop game needs this
     // data, and waiting for the first websocket state before fetching it makes
     // the page fragile when the initial websocket event is delayed.
-    await ref.watch(gameByIdProvider(gameId).future);
+    final game = await ref.watch(gameByIdProvider(gameId).future);
 
     final watchGameState = ref.watch(watchGameStateUseCaseProvider(gameId));
+    final requestSnapshot = ref.watch(
+      requestGameSnapshotUseCaseProvider(gameId),
+    );
+
     final applyMoveOrUndo = ref.read(applyMoveOrUndoToBishopUseCaseProvider);
+    final checkBoard = ref.read(checkBoardAgainstFrameUseCaseProvider);
     final mergeUpdate = ref.read(mergeGameStateUpdateUseCaseProvider);
     final enrichFromBishop = ref.read(enrichGameStateFromBishopUseCaseProvider);
     final assignPlayerSide = ref.read(assignPlayerSideUseCaseProvider);
@@ -263,6 +295,18 @@ class GameStateFeed extends _$GameStateFeed {
         newState = gameState;
       }
 
+      // Here, and not later: `gameState.fen` is still the server's board,
+      // and the enrichment below replaces it with the client's.
+      final desync = checkBoard(
+        bishopGame: bishopGame,
+        incoming: gameState,
+        variant: game.variant,
+      );
+
+      if (desync != null) {
+        _handleDesync(desync, requestSnapshot);
+      }
+
       ref
           .read(bishopNavigatorProvider(gameId).notifier)
           .handleGameUpdated(bishopGame);
@@ -293,6 +337,32 @@ class GameStateFeed extends _$GameStateFeed {
 
       return newState;
     });
+  }
+
+  void _handleDesync(
+    BoardDesync desync,
+    RequestGameSnapshotUseCase requestSnapshot,
+  ) {
+    final key = (desync.round, desync.ply);
+
+    if (key == _handledDesync) return;
+
+    _handledDesync = key;
+
+    ref
+        .read(clientErrorSinkProvider)
+        .report(
+          ClientErrorReport.fromError(
+            .realtime,
+            desync.message,
+            null,
+            source: 'game:frames',
+          ),
+        );
+
+    if (!desync.isRepaired) {
+      requestSnapshot();
+    }
   }
 }
 
