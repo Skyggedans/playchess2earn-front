@@ -294,15 +294,25 @@ class GameStateFeed extends _$GameStateFeed {
 /// game, revealing the inline analysis underneath. Lives in a provider (not
 /// widget state) so it survives the responsive layout swapping the board's
 /// subtree, and resets when the game leaves a terminal state — e.g. a rematch
-/// starts on the same game id.
+/// starts on the same game id — or when a rematch offer arrives: the offer
+/// keeps the finished status, and the only Accept and Decline are on the card,
+/// so a pair whose card was closed had no way to take it up short of a reload.
 @riverpod
 class ResultPopupDismissed extends _$ResultPopupDismissed {
   @override
   bool build(String gameId) {
-    ref.listen(gameStateFeedProvider(gameId), (_, next) {
+    ref.listen(gameStateFeedProvider(gameId), (prev, next) {
       final status = next.value?.status;
 
       if (status != null && !status.isFinished) {
+        state = false;
+      }
+
+      final isOfferNew =
+          next.value?.rematchOffered == true &&
+          prev?.value?.rematchOffered != true;
+
+      if (isOfferNew) {
         state = false;
       }
     });

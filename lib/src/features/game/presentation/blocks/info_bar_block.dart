@@ -25,6 +25,7 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
 import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/follows.dart';
@@ -1603,11 +1604,7 @@ class _Controls extends HookConsumerWidget {
         spacing: 5,
         children: [
           switch (_phase) {
-            .finished => _AmberButton(
-              icon: Icons.refresh,
-              label: context.t.game.rematch,
-              onPressed: controller.offerRematch,
-            ),
+            .finished => _RematchControl(gameId: _gameId, gameState: gameState),
             .waiting => _CancelTableButton(gameId: _gameId),
             .live =>
               isConfirmingResign.value
@@ -1766,6 +1763,52 @@ class _ResignConfirm extends StatelessWidget {
           child: Text(l10n.cancel),
         ),
       ],
+    );
+  }
+}
+
+/// The finished board's one control, and what it does depends on whether an
+/// offer is standing: this player's own can be withdrawn, the opponent's can be
+/// taken up. It used to send OFFER regardless, which the server refuses while
+/// an offer stands — so after closing the result card a player had a button
+/// that did nothing. An aborted board has none: the abort already refunded the
+/// stakes and took its commission, and the server refuses a rematch there.
+class _RematchControl extends ConsumerWidget {
+  const _RematchControl({required this._gameId, required this._gameState});
+
+  final String _gameId;
+  final GameState _gameState;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (_gameState.status == .aborted) return const SizedBox.shrink();
+
+    final l10n = context.t.game;
+    final controller = ref.watch(gameControllerProvider(_gameId).notifier);
+
+    if (!_gameState.rematchOffered) {
+      return _AmberButton(
+        icon: Icons.refresh,
+        label: l10n.rematch,
+        onPressed: controller.offerRematch,
+      );
+    }
+
+    final nickname = ref.watch(currentUserProvider).value?.nickname;
+    final isMyOffer = nickname != null && _gameState.offerNickname == nickname;
+
+    if (isMyOffer) {
+      return _AmberButton(
+        icon: Icons.undo,
+        label: l10n.rematchWithdraw,
+        onPressed: controller.declineRematch,
+      );
+    }
+
+    return _AmberButton(
+      icon: Icons.check,
+      label: l10n.rematchAccept,
+      onPressed: controller.acceptRematch,
     );
   }
 }

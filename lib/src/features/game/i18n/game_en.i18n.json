@@ -92,8 +92,10 @@
     "opponentOffline": "opponent offline"
   },
   "rematch": "Rematch",
+  "rematchAccept": "Accept rematch",
   "rematchOfferSent": "Rematch offer sent",
   "rematchOffered": "Your opponent wants to play a new game with you",
+  "rematchWithdraw": "Withdraw offer",
   "result": {
     "gameOver": "Game over",
     "youLost": "You lost",
