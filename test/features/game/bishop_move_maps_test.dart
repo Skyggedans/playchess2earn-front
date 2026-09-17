@@ -1,10 +1,12 @@
 import 'package:bishop/bishop.dart' as bishop;
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 
 const _apply = ApplyMoveOrUndoToBishopUseCase();
 
@@ -55,5 +57,97 @@ void main() {
     expect(history.last.to, 'e3');
     expect(history.last.san, endsWith('@e3'));
     expect(history.last.number, 5);
+  });
+
+  // bishop counts what is missing against the variant's start position and
+  // trips over a piece the start position never had — a promoted queen in
+  // horde — and over a finished game's state; the feed died with it.
+  group('captured pieces', () {
+    test('are counted against the game\'s own start position', () {
+      final game = bishop.Game(
+        variant: mapGameVariantToBishopVariant(.classic),
+      );
+
+      for (final (index, san) in ['e4', 'd5', 'exd5', 'Qxd5'].indexed) {
+        _apply.loadMove(game, Move(number: index + 1, san: san));
+      }
+
+      final captured = getCapturedPiecesFromBishop(game);
+
+      expect(captured[.whitePawn], 1);
+      expect(captured[.blackPawn], 1);
+      expect(captured.containsKey(.whiteQueen), isFalse);
+    });
+
+    test('survive a promotion the start position never had', () {
+      final game = bishop.Game(
+        variant: mapGameVariantToBishopVariant(.horde),
+        fen: '4k3/1P6/8/8/8/8/8/8 w - - 0 1',
+      );
+
+      _apply.loadMove(game, const Move(number: 1, san: 'b8=Q+'));
+
+      // The pawn left the board; the queen it became is not a missing one.
+      expect(getCapturedPiecesFromBishop(game), {Piece.whitePawn: 1}.lock);
+    });
+
+    test('are counted for a game that has ended', () {
+      final game = bishop.Game(
+        variant: mapGameVariantToBishopVariant(.classic),
+      );
+
+      for (final (index, san) in ['f3', 'e5', 'g4', 'Qh4#'].indexed) {
+        _apply.loadMove(game, Move(number: index + 1, san: san));
+      }
+
+      expect(game.gameOver, isTrue);
+      expect(getCapturedPiecesFromBishop(game), isEmpty);
+    });
+  });
+
+  // bishop's atomic keeps the standard king's idea of check; lichess and the
+  // server play it differently, and the board must offer what the server
+  // accepts and nothing it refuses.
+  group('atomic legal moves', () {
+    IMap<String, ISet<String>> legalMovesAt(String fen) =>
+        const MapBishopLegalMovesUseCase()(
+          bishop.Game(
+            variant: mapGameVariantToBishopVariant(.atomic),
+            fen: fen,
+          ),
+        );
+
+    test('a king may step next to the other king', () {
+      final moves = legalMovesAt(
+        '1r3b2/p2n2r1/2B2p2/2p4p/P4k2/1P5P/R2P1K2/5Q2 w - - 5 29',
+      );
+
+      expect(moves['f2'], containsAll(['g3', 'f3']));
+    });
+
+    test('a capture that explodes the other king is offered out of check', () {
+      final moves = legalMovesAt(
+        '2qk1bnr/pp1Qpppp/3p4/2p5/1PP3b1/P4P2/3PPKPP/RNB2BNR b - - 1 7',
+      );
+
+      expect(moves['g4'], contains('f3'));
+      expect(moves['g4'], isNot(contains('h3')));
+    });
+
+    test('a capture next to its own king is not offered', () {
+      final moves = legalMovesAt('k7/8/8/8/8/8/Q2n4/4K3 w - - 0 1');
+
+      expect(moves['a2'], isNot(contains('d2')));
+      expect(moves['a2'], contains('a1'));
+      expect(moves['e1'], isNot(contains('d2')));
+      expect(moves['e1'], contains('d1'));
+    });
+
+    test('a king never captures', () {
+      final moves = legalMovesAt('k7/8/8/8/8/8/4p3/4K3 w - - 0 1');
+
+      expect(moves['e1'], isNot(contains('e2')));
+      expect(moves['e1'], contains('d2'));
+    });
   });
 }

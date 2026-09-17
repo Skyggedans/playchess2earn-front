@@ -13,7 +13,7 @@ class BuildGameStateFromBishopStateUseCase {
   }) {
     return GameState(
       id: base.id,
-      capturedPieces: getCapturedPiecesFromBishop(bishopState),
+      capturedPieces: getCapturedPiecesFromBishop(bishopGame, bishopState),
       currentSide: mapBishopColourToGameSide(bishopState.turn),
       evaluation: base.evaluation,
       fen: bishopState.fen(bishopGame),

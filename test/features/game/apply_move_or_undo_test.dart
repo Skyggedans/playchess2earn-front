@@ -1,6 +1,7 @@
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -128,6 +129,30 @@ void main() {
       _apply.loadMove(game, const Move(number: 5, to: 'e3', uci: 'P@e3'));
 
       expect(game.history.length, 6);
+    });
+
+    // bishop's atomic keeps the standard king: it may not step next to the
+    // other king, and may not explode it while in check — lichess and the
+    // server allow both. What the server played is on the board whatever
+    // bishop makes of it; the server is the one that rules on legality.
+    test('that bishop holds illegal is still played', () {
+      final game = bishop.Game(
+        variant: mapGameVariantToBishopVariant(.atomic),
+        fen: '1r3b2/p2n2r1/2B2p2/2p4p/P4k2/1P5P/R2P1K2/5Q2 w - - 5 29',
+      );
+
+      expect(game.getMoveSan('Kg3'), isNull);
+
+      _apply.loadMove(
+        game,
+        const Move(number: 57, from: 'f2', to: 'g3', san: 'Kg3', uci: 'f2g3'),
+      );
+
+      expect(game.history.length, 2);
+      expect(
+        game.fen,
+        startsWith('1r3b2/p2n2r1/2B2p2/2p4p/P4k2/1P4KP/R2P4/5Q2 b'),
+      );
     });
 
     test('with a disambiguation bishop does not expect is played by UCI', () {

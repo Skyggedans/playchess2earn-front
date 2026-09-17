@@ -1,5 +1,6 @@
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 
 class MapBishopLegalMovesUseCase {
   const MapBishopLegalMovesUseCase();
@@ -7,8 +8,8 @@ class MapBishopLegalMovesUseCase {
   /// The squares each piece on the board may move to. A drop (`p@e4`) has
   /// no square to move from and is not in the map; the board draws what it
   /// holds, and a hand is not a square.
-  IMap<String, ISet<String>> call(bishop.Game game) => game
-      .algebraicMoves()
+  IMap<String, ISet<String>> call(bishop.Game game) => legalMovesOf(game)
+      .map(game.toAlgebraic)
       .where((move) => !move.contains('@'))
       .fold(IMap(), (map, move) {
         final fromSquare = move.substring(0, 2);

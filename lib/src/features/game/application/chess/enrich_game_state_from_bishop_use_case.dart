@@ -15,7 +15,7 @@ class EnrichGameStateFromBishopUseCase {
 
   GameState call({required GameState state, required bishop.Game bishopGame}) {
     return state.copyWith(
-      capturedPieces: getCapturedPiecesFromBishop(bishopGame.state),
+      capturedPieces: getCapturedPiecesFromBishop(bishopGame),
       checkmate: bishopGame.checkmate,
       fen: bishopGame.fen,
       history: _mapHistoryToMoves(bishopGame),

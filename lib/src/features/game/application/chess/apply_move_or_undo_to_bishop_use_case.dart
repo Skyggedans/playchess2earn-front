@@ -77,18 +77,42 @@ class ApplyMoveOrUndoToBishopUseCase {
   /// Plays [move] as the server wrote it: by SAN, and by UCI when bishop
   /// does not resolve the SAN — scalachess and bishop disambiguate three
   /// candidates differently, and a UCI names the squares outright.
+  ///
+  /// A move bishop holds illegal is played all the same, found among the
+  /// moves it would generate without the legality filter: the server ruled
+  /// on legality when it accepted the move, and its rules are not always
+  /// bishop's — atomic lets kings touch and lets a capture explode the
+  /// other king out of check. A board that refuses the server's move is
+  /// wrong from then on; one that plays it is right.
   void loadMove(bishop.Game bishopGame, Move move) {
     final san = move.san;
     final uci = move.uci ?? _uciOf(move);
+    final algebraic = uci == null ? null : _algebraicForBishop(uci);
 
     final bishopMove =
         (san == null ? null : bishopGame.getMoveSan(_sanForBishop(san))) ??
-        (uci == null ? null : bishopGame.getMove(_algebraicForBishop(uci)));
+        (algebraic == null ? null : bishopGame.getMove(algebraic)) ??
+        (algebraic == null ? null : _pseudoLegalMove(bishopGame, algebraic));
 
     if (bishopMove != null) {
       bishopGame.makeMove(bishopMove);
     }
   }
+
+  bishop.Move? _pseudoLegalMove(bishop.Game bishopGame, String algebraic) {
+    final moves = bishopGame
+        .generatePlayerMoves(bishopGame.turn, _unfiltered)
+        .where((m) => bishopGame.toAlgebraic(m) == algebraic);
+
+    return moves.isEmpty ? null : moves.first;
+  }
+
+  static const _unfiltered = bishop.MoveGenParams(
+    captures: true,
+    quiet: true,
+    castling: true,
+    legal: false,
+  );
 
   String? _uciOf(Move move) {
     final (from, to) = (move.from, move.to);
