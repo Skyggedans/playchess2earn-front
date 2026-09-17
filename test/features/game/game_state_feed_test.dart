@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 const _gameId = 'g1';
 
@@ -58,20 +59,43 @@ Future<void> _settle() async {
   }
 }
 
+/// A settled frame of [round]: what ends a staked board.
+GameState _settled(int round) => GameState(
+  id: _gameId,
+  receivedAt: DateTime(2026, 9, 16, 17, 40),
+  status: .resigned,
+  currentRoundNumber: round,
+  winnerSide: .black,
+  isSettled: true,
+);
+
 void main() {
   late _FakeGameRepository repository;
   late ProviderContainer container;
+  var balanceReads = 0;
 
   setUp(() {
     repository = _FakeGameRepository();
+    balanceReads = 0;
     container = ProviderContainer(
       overrides: [
         currentUserProvider.overrideWith((ref) async => null),
         gameRepositoryProvider(_gameId).overrideWithValue(repository),
+        walletBalanceProvider.overrideWith((ref) async {
+          balanceReads++;
+
+          return const WalletBalance(
+            availableUsd: 0,
+            pendingUsd: 0,
+            currency: 'USDT',
+          );
+        }),
       ],
     );
     addTearDown(container.dispose);
     addTearDown(repository.frames.close);
+    // Somebody is showing the balance, so an invalidation re-reads it.
+    container.listen(walletBalanceProvider, (_, _) {});
   });
 
   Future<GameState> firstFrame(GameState frame) async {
@@ -122,6 +146,36 @@ void main() {
     expect(state.value?.history.length, 3);
     expect(state.value?.history.last.san, 'Nf3');
   });
+
+  test(
+    'every settled round refreshes the balance, not only the first',
+    () async {
+      await firstFrame(_snapshot(const [_e4]));
+      await _settle();
+
+      final before = balanceReads;
+
+      repository.frames.add(_settled(1));
+      await _settle();
+
+      expect(balanceReads, before + 1);
+
+      // The rematch: a new board on the same page, then its own settlement.
+      repository.frames.add(
+        GameState(
+          id: _gameId,
+          receivedAt: DateTime(2026, 9, 16, 17, 41),
+          status: .started,
+          currentRoundNumber: 2,
+        ),
+      );
+      await _settle();
+      repository.frames.add(_settled(2));
+      await _settle();
+
+      expect(balanceReads, before + 2);
+    },
+  );
 
   test(
     'a snapshot with more moves than the board replays the missing plies',

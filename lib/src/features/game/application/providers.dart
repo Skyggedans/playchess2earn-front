@@ -283,6 +283,12 @@ class GameStateFeed extends _$GameStateFeed {
         ref.invalidate(walletBalanceProvider);
       }
 
+      // A rematch round settles again on the same page; arm the refresh for
+      // it once the board is live, or the second payout leaves the pill stale.
+      if (newState.status?.isFinished == false) {
+        _hasRefreshedBalance = false;
+      }
+
       previous = newState;
 
       return newState;
