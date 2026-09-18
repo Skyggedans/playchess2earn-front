@@ -1,0 +1,125 @@
+name: Tests
+
+# Formatting, analysis and the whole test suite on every push to master and
+# every pull request. Until this existed the ~2350 tests ran only on whichever
+# workstation happened to run them; the pre-commit hooks check style and
+# feature boundaries, never the tests.
+#
+# The setup steps are mirrored in replay.yml — keep the two in step.
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - 'design/**'
+      - 'docs/**'
+      - 'deploy/**'
+      - '**.md'
+      - 'android/**'
+      - 'ios/**'
+      - 'linux/**'
+      - 'macos/**'
+      - 'windows/**'
+      - 'Dockerfile'
+      - 'nginx*.conf'
+      - '.zed/**'
+      - '.vscode/**'
+  pull_request:
+    paths-ignore:
+      - 'design/**'
+      - 'docs/**'
+      - 'deploy/**'
+      - '**.md'
+      - 'android/**'
+      - 'ios/**'
+      - 'linux/**'
+      - 'macos/**'
+      - 'windows/**'
+      - 'Dockerfile'
+      - 'nginx*.conf'
+      - '.zed/**'
+      - '.vscode/**'
+  workflow_dispatch:
+
+# A newer push to the same ref supersedes the run in flight.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # packages/dartchess is a path dependency_override; without it
+          # `flutter pub get` has nothing to resolve it to.
+          submodules: true
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # In step with the Dockerfile's ARG FLUTTER_VERSION: the version the
+          # app is developed, tested and shipped with.
+          flutter-version: 3.44.2
+          channel: stable
+          cache: true
+          pub-cache: true
+          # The action's default key is per Flutter version only; keyed on the
+          # lockfile so a dependency change refreshes the pub cache.
+          pub-cache-key: flutter-pub-:os:-:channel:-:version:-:arch:-${{ hashFiles('pubspec.lock') }}
+
+      - run: flutter --version
+
+      - name: Dependencies
+        # Fails loudly when pubspec.yaml and the tracked lockfile disagree,
+        # instead of resolving something the lockfile does not say.
+        run: flutter pub get --enforce-lockfile
+
+      # Before code generation, on purpose: only tracked files exist at this
+      # point, so a generator's output style can never fail the gate. The
+      # vendored flutter_context_dtx and the dartchess submodule are not ours
+      # to format.
+      - name: Formatting
+        run: |
+          dart format --output=none --set-exit-if-changed \
+            lib test tool packages/pc2e_responsive packages/pc2e_ui_kit \
+          || { echo "::error::Run: dart format lib test tool packages/pc2e_responsive packages/pc2e_ui_kit"; exit 1; }
+
+      # slang is run from its CLI, not build_runner (no slang_build_runner in
+      # the pubspec); tool/gen_config.dart is NOT run here — it rewrites the
+      # tracked lib/app_config.dart and the tests do not need config.json.
+      - name: Generate translations
+        run: dart run slang
+
+      - name: Generate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Analyze
+        run: flutter analyze
+
+      # From the repo root: test/web/*_seo_test.dart and piece_mark_test.dart
+      # read web/ and lib/ relative to the working directory.
+      - name: Tests
+        run: |
+          mkdir -p build/test-results
+          flutter test --reporter github \
+            --file-reporter json:build/test-results/flutter-test.json
+
+      # A root `flutter test` does not descend into workspace members.
+      - name: Tests (pc2e_responsive)
+        working-directory: packages/pc2e_responsive
+        run: flutter test --reporter github
+
+      - name: Upload golden diffs and the test log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-test-failures
+          path: |
+            test/**/failures/**
+            build/test-results/flutter-test.json
+          if-no-files-found: ignore
+          retention-days: 7
