@@ -179,7 +179,9 @@ class GameControls extends HookConsumerWidget {
                         // earned an OFFER_ALREADY_SENT from the server.
                         onPressed: firstMovesAreMade && !isOfferPending
                             ? () => ref
-                                  .read(gameControllerProvider(_gameId).notifier)
+                                  .read(
+                                    gameControllerProvider(_gameId).notifier,
+                                  )
                                   .offerDraw()
                             : null,
                         child: Text(

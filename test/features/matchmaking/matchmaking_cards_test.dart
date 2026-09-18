@@ -373,21 +373,21 @@ MatchmakingPairing _pairing({
   bool opponentAccepted = false,
   Duration? window,
 }) => MatchmakingPairing(
-      id: 'p1',
-      opponent: const User(
-        id: 2,
-        email: 'qwerty56@example.com',
-        nickname: 'qwerty56',
-      ),
-      opponentRating: 1269,
-      yourRating: 1486,
-      bet: Money.fromNum(10, isoCode: 'USDT'),
-      payout: Money.fromNum(19.5, isoCode: 'USDT'),
-      expiresAt: expiresAt ?? DateTime.now().add(const Duration(seconds: 8)),
-      youAccepted: youAccepted,
-      opponentAccepted: opponentAccepted,
-      window: window,
-    );
+  id: 'p1',
+  opponent: const User(
+    id: 2,
+    email: 'qwerty56@example.com',
+    nickname: 'qwerty56',
+  ),
+  opponentRating: 1269,
+  yourRating: 1486,
+  bet: Money.fromNum(10, isoCode: 'USDT'),
+  payout: Money.fromNum(19.5, isoCode: 'USDT'),
+  expiresAt: expiresAt ?? DateTime.now().add(const Duration(seconds: 8)),
+  youAccepted: youAccepted,
+  opponentAccepted: opponentAccepted,
+  window: window,
+);
 
 Future<void> _pump(WidgetTester tester, Widget card) async {
   tester.view.physicalSize = const Size(900, 1400);
@@ -410,5 +410,4 @@ Future<void> _pump(WidgetTester tester, Widget card) async {
   );
 
   await tester.pump();
-
 }

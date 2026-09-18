@@ -26,7 +26,9 @@ class TurnBanner extends ConsumerWidget {
     final gameState = ref.watch(gameStateFeedProvider(_gameId)).value;
     final side = gameState?.currentSide;
 
-    if (gameState == null || side == null || !(gameState.status?.isLive ?? false)) {
+    if (gameState == null ||
+        side == null ||
+        !(gameState.status?.isLive ?? false)) {
       return const SizedBox.shrink();
     }
 

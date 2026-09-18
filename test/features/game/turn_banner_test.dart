@@ -61,20 +61,14 @@ Future<void> _pump(WidgetTester tester, GameState gameState) async {
 
 void main() {
   testWidgets('your own move pulses', (tester) async {
-    await _pump(
-      tester,
-      _state(status: .inProgress, currentSide: .white),
-    );
+    await _pump(tester, _state(status: .inProgress, currentSide: .white));
 
     expect(find.text(_l10n.yourMove), findsOneWidget);
     expect(find.byType(PulsingDot), findsOneWidget);
   });
 
   testWidgets('the opponent thinking is named and quiet', (tester) async {
-    await _pump(
-      tester,
-      _state(status: .inProgress, currentSide: .black),
-    );
+    await _pump(tester, _state(status: .inProgress, currentSide: .black));
 
     expect(find.text(_l10n.thinking(nickname: 'qwerty56')), findsOneWidget);
     expect(find.byType(PulsingDot), findsNothing);

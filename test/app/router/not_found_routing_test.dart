@@ -38,7 +38,11 @@ Future<void> _pump(WidgetTester tester, String location) async {
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: RootShellRouteData.wrapGates(location, null, const NotFoundPage()),
+          home: RootShellRouteData.wrapGates(
+            location,
+            null,
+            const NotFoundPage(),
+          ),
         ),
       ),
     ),

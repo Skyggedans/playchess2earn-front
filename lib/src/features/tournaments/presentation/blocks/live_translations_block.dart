@@ -127,7 +127,9 @@ class _Dots extends StatelessWidget {
             ),
           ),
         IconButton(
-          onPressed: _current < _count - 1 ? () => _onSelect(_current + 1) : null,
+          onPressed: _current < _count - 1
+              ? () => _onSelect(_current + 1)
+              : null,
           icon: const Icon(Icons.chevron_right_rounded, size: 20),
         ),
       ],

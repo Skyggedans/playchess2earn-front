@@ -118,7 +118,11 @@ class _Panel extends ConsumerWidget {
                 children: [
                   if (hasMatchSection) ...[
                     _SectionLabel(label: l10n.thisMatch),
-                    _MatchRounds(gameId: gameId, gameState: gameState, rounds: rounds),
+                    _MatchRounds(
+                      gameId: gameId,
+                      gameState: gameState,
+                      rounds: rounds,
+                    ),
                     _SectionLabel(label: l10n.title),
                   ],
                   record.when(

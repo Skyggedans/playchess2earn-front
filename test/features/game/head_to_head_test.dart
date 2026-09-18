@@ -116,20 +116,21 @@ void main() {
     expect(find.text('1269'), findsOneWidget);
   });
 
-  testWidgets('a draw makes the score fractional, and a whole one stays whole', (
-    tester,
-  ) async {
-    await _open(
-      tester,
-      record: _record(whiteScore: 12.5, blackScore: 29, boards: 42),
-    );
+  testWidgets(
+    'a draw makes the score fractional, and a whole one stays whole',
+    (tester) async {
+      await _open(
+        tester,
+        record: _record(whiteScore: 12.5, blackScore: 29, boards: 42),
+      );
 
-    await tester.tap(find.byIcon(Icons.keyboard_arrow_down));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.keyboard_arrow_down));
+      await tester.pumpAndSettle();
 
-    expect(find.text('12.5'), findsOneWidget);
-    expect(find.text('29'), findsOneWidget);
-  });
+      expect(find.text('12.5'), findsOneWidget);
+      expect(find.text('29'), findsOneWidget);
+    },
+  );
 
   testWidgets('deltas are signed, not the old hardcoded plus-or-minus zero', (
     tester,
@@ -199,11 +200,7 @@ void main() {
   testWidgets('an empty seat has no pairing, so the chip stays plain', (
     tester,
   ) async {
-    await _open(
-      tester,
-      record: _record(),
-      gameState: _game(isSeated: false),
-    );
+    await _open(tester, record: _record(), gameState: _game(isSeated: false));
 
     expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
     expect(find.text('0 – 1'), findsOneWidget);

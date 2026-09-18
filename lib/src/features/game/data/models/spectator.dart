@@ -33,7 +33,8 @@ abstract class SpectatorModel with _$SpectatorModel {
 abstract class GameAudienceModel with _$GameAudienceModel {
   const factory GameAudienceModel({
     @JsonKey(name: 'vw') @Default(0) int viewers,
-    @JsonKey(name: 'sp') @Default(<SpectatorModel>[])
+    @JsonKey(name: 'sp')
+    @Default(<SpectatorModel>[])
     List<SpectatorModel> spectators,
   }) = _GameAudienceModel;
 

@@ -308,7 +308,10 @@ class _ScheduleEmpty extends ConsumerWidget {
           ? t.subtitle
           : t.nextUp(
               name: next.name,
-              when: formatLead(context, next.startsAt.difference(next.serverNow)),
+              when: formatLead(
+                context,
+                next.startsAt.difference(next.serverNow),
+              ),
             ),
       icon: Icons.emoji_events_rounded,
       size: .full,

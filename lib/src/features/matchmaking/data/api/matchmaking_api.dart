@@ -41,4 +41,3 @@ abstract class MatchmakingApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 }
-

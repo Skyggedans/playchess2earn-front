@@ -218,10 +218,7 @@ class _StatsGrid extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Row(
               children: [
-                Expanded(
-                  flex: 3,
-                  child: Text(label, style: AppText.caption),
-                ),
+                Expanded(flex: 3, child: Text(label, style: AppText.caption)),
                 Expanded(
                   flex: 2,
                   child: Text(
@@ -235,11 +232,7 @@ class _StatsGrid extends StatelessWidget {
                 for (final cell in cells)
                   Expanded(
                     flex: 2,
-                    child: Text(
-                      cell,
-                      textAlign: .end,
-                      style: AppText.caption,
-                    ),
+                    child: Text(cell, textAlign: .end, style: AppText.caption),
                   ),
               ],
             ),

@@ -63,11 +63,7 @@ void main() {
       expect(
         await _label(
           tester,
-          _state(
-            status: .resigned,
-            reason: .resignation,
-            winner: .black,
-          ),
+          _state(status: .resigned, reason: .resignation, winner: .black),
         ),
         _ending.youResigned,
       );
@@ -77,11 +73,7 @@ void main() {
       expect(
         await _label(
           tester,
-          _state(
-            status: .resigned,
-            reason: .resignation,
-            winner: .white,
-          ),
+          _state(status: .resigned, reason: .resignation, winner: .white),
         ),
         _ending.opponentResigned(nickname: 'qwerty56'),
       );
@@ -130,68 +122,64 @@ void main() {
       );
     });
 
-    testWidgets('checkmate, timeout, disconnect and abort each say what they are', (
-      tester,
-    ) async {
-      expect(
-        await _label(
-          tester,
-          _state(status: .finished, reason: .checkmate, winner: .white),
-        ),
-        _ending.checkmate,
-      );
-      expect(
-        await _label(
-          tester,
-          _state(status: .timedOut, reason: .timeout, winner: .black),
-        ),
-        _ending.youTimedOut,
-      );
-      expect(
-        await _label(
-          tester,
-          _state(status: .forfeited, reason: .disconnect, winner: .black),
-        ),
-        _ending.youDisconnected,
-      );
-      expect(
-        await _label(tester, _state(status: .aborted, reason: .aborted)),
-        _ending.aborted,
-      );
-    });
+    testWidgets(
+      'checkmate, timeout, disconnect and abort each say what they are',
+      (tester) async {
+        expect(
+          await _label(
+            tester,
+            _state(status: .finished, reason: .checkmate, winner: .white),
+          ),
+          _ending.checkmate,
+        );
+        expect(
+          await _label(
+            tester,
+            _state(status: .timedOut, reason: .timeout, winner: .black),
+          ),
+          _ending.youTimedOut,
+        );
+        expect(
+          await _label(
+            tester,
+            _state(status: .forfeited, reason: .disconnect, winner: .black),
+          ),
+          _ending.youDisconnected,
+        );
+        expect(
+          await _label(tester, _state(status: .aborted, reason: .aborted)),
+          _ending.aborted,
+        );
+      },
+    );
   });
 
   group('a game that ended before the server named endings', () {
     testWidgets('falls back to reading the status', (tester) async {
       expect(
-        await _label(
-          tester,
-          _state(status: .resigned, winner: .white),
-        ),
+        await _label(tester, _state(status: .resigned, winner: .white)),
         contains(_game.sideResigned(context: SideContext.black)),
       );
-      expect(
-        await _label(tester, _state(status: .aborted)),
-        _game.gameAborted,
-      );
+      expect(await _label(tester, _state(status: .aborted)), _game.gameAborted);
     });
 
-    testWidgets('a terminal frame with no winner says nothing rather than throwing', (
-      tester,
-    ) async {
-      // Four arms used to reach for winnerSide! and crash on exactly this.
-      for (final status in [
-        GameStatus.resigned,
-        GameStatus.timedOut,
-        GameStatus.forfeited,
-      ]) {
-        expect(await _label(tester, _state(status: status)), '');
-      }
+    testWidgets(
+      'a terminal frame with no winner says nothing rather than throwing',
+      (tester) async {
+        // Four arms used to reach for winnerSide! and crash on exactly this.
+        for (final status in [
+          GameStatus.resigned,
+          GameStatus.timedOut,
+          GameStatus.forfeited,
+        ]) {
+          expect(await _label(tester, _state(status: status)), '');
+        }
 
-      expect(
-        await _label(tester, _state(status: .finished, isCheckmate: true)),
-        '',
-      );
-    });
+        expect(
+          await _label(tester, _state(status: .finished, isCheckmate: true)),
+          '',
+        );
+      },
+    );
   });
 }

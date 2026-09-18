@@ -39,10 +39,7 @@ class SponsorSlotBlock extends StatelessWidget {
           const SizedBox(height: 8),
           Text(t.title, style: AppText.h3),
           const SizedBox(height: 8),
-          Text(
-            t.body(from: formatMoney(_from)),
-            style: AppText.captionFaint,
-          ),
+          Text(t.body(from: formatMoney(_from)), style: AppText.captionFaint),
           const SizedBox(height: 14),
           GoldButton(
             onPressed: () => const SponsorsRoute().go(context),

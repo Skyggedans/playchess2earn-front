@@ -115,15 +115,17 @@ class _ReceivedCard extends ConsumerWidget {
               label: l10n.decline,
               icon: Icons.close,
               isPrimary: false,
-              onPressed: () =>
-                  ref.read(gameControllerProvider(gameId).notifier).declineDraw(),
+              onPressed: () => ref
+                  .read(gameControllerProvider(gameId).notifier)
+                  .declineDraw(),
             ),
             GameActionButton(
               label: l10n.accept,
               icon: Icons.handshake_outlined,
               isPrimary: true,
-              onPressed: () =>
-                  ref.read(gameControllerProvider(gameId).notifier).acceptDraw(),
+              onPressed: () => ref
+                  .read(gameControllerProvider(gameId).notifier)
+                  .acceptDraw(),
             ),
           ],
         ),
@@ -185,8 +187,9 @@ class _SentCard extends ConsumerWidget {
               isPrimary: false,
               // The same CANCEL the decline sends: the server lets either side
               // take the offer off the table.
-              onPressed: () =>
-                  ref.read(gameControllerProvider(gameId).notifier).declineDraw(),
+              onPressed: () => ref
+                  .read(gameControllerProvider(gameId).notifier)
+                  .declineDraw(),
             ),
           ],
         ),

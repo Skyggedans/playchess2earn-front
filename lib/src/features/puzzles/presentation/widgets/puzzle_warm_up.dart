@@ -106,14 +106,11 @@ class PuzzleWarmUp extends HookConsumerWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  switch ((isSolved.value, isWrong.value)) {
-                    (true, _) => t.solved,
-                    (_, true) => t.wrong,
-                    _ => t.prompt,
-                  },
-                  style: AppText.caption,
-                ),
+                child: Text(switch ((isSolved.value, isWrong.value)) {
+                  (true, _) => t.solved,
+                  (_, true) => t.wrong,
+                  _ => t.prompt,
+                }, style: AppText.caption),
               ),
               TextButton(
                 onPressed: next,

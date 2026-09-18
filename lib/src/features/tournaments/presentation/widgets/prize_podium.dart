@@ -22,11 +22,7 @@ class PrizePodium extends StatelessWidget {
     if (_prizes.isEmpty) return const SizedBox.shrink();
 
     // 2nd, 1st, 3rd — the order they stand in, not the order they finished.
-    final order = [
-      if (_prizes.length > 1) 2,
-      1,
-      if (_prizes.length > 2) 3,
-    ];
+    final order = [if (_prizes.length > 1) 2, 1, if (_prizes.length > 2) 3];
 
     return Row(
       crossAxisAlignment: .end,

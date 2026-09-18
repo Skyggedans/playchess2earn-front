@@ -11,7 +11,11 @@ void main() {
     // must — otherwise a page's inputs break while it animates out of the shell.
     await tester.pumpWidget(
       MaterialApp(
-        home: RootShellRouteData.wrapShellChild('/signin', null, const TextField()),
+        home: RootShellRouteData.wrapShellChild(
+          '/signin',
+          null,
+          const TextField(),
+        ),
       ),
     );
 

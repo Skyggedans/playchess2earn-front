@@ -102,4 +102,3 @@ class _RankDelta extends StatelessWidget {
     );
   }
 }
-

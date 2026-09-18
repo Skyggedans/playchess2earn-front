@@ -61,28 +61,28 @@ GameState _game({
   bool isSeated = true,
   int? rakeBps,
 }) => GameState(
-      id: _gameId,
-      receivedAt: DateTime.now(),
-      settlementRakeBps: rakeBps,
-      timersUpdatedAt: DateTime.now(),
-      ownSide: .white,
-      currentSide: .white,
-      whitePlayerNickname: 'you',
-      blackPlayerNickname: 'qwerty56',
-      whitePlayerTime: const Duration(minutes: 5),
-      blackPlayerTime: const Duration(minutes: 5),
-      status: .inProgress,
-      isSpectator: false,
-      lobbyGame: Game.defaults().copyWith(
-        timeLimit: .limited,
-        recordable: false,
-        bet: Money.fromNum(bet, isoCode: 'USDT'),
-        whitePlayer: User(id: 1, nickname: 'you', rating: whiteRating),
-        blackPlayer: isSeated
-            ? const User(id: 2, nickname: 'qwerty56', rating: 1720)
-            : null,
-      ),
-    );
+  id: _gameId,
+  receivedAt: DateTime.now(),
+  settlementRakeBps: rakeBps,
+  timersUpdatedAt: DateTime.now(),
+  ownSide: .white,
+  currentSide: .white,
+  whitePlayerNickname: 'you',
+  blackPlayerNickname: 'qwerty56',
+  whitePlayerTime: const Duration(minutes: 5),
+  blackPlayerTime: const Duration(minutes: 5),
+  status: .inProgress,
+  isSpectator: false,
+  lobbyGame: Game.defaults().copyWith(
+    timeLimit: .limited,
+    recordable: false,
+    bet: Money.fromNum(bet, isoCode: 'USDT'),
+    whitePlayer: User(id: 1, nickname: 'you', rating: whiteRating),
+    blackPlayer: isSeated
+        ? const User(id: 2, nickname: 'qwerty56', rating: 1720)
+        : null,
+  ),
+);
 
 Future<void> _pumpAt(
   WidgetTester tester,
@@ -101,9 +101,7 @@ Future<void> _pumpAt(
         gameStateFeedProvider(
           _gameId,
         ).overrideWith(() => _StubGameStateFeed(gameState ?? _game())),
-        gamePresenceFeedProvider(
-          _gameId,
-        ).overrideWith(
+        gamePresenceFeedProvider(_gameId).overrideWith(
           (ref) => Stream.value(const GamePresence(gameId: _gameId)),
         ),
         spectatorsFeedProvider(
@@ -175,10 +173,7 @@ void main() {
   testWidgets('the pot names the stake behind it', (tester) async {
     await _pumpAt(tester, 1600);
 
-    expect(
-      find.byTooltip(_l10n.stakeEach(amount: '10')),
-      findsOneWidget,
-    );
+    expect(find.byTooltip(_l10n.stakeEach(amount: '10')), findsOneWidget);
   });
 
   testWidgets('an unrated player gets a dash, not an invented 1500', (

@@ -192,7 +192,11 @@ void main() {
               theme: darkTheme,
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
               supportedLocales: AppLocaleUtils.supportedLocales,
-              home: RootShellRouteData.wrapGates('/', null, const Text('page body')),
+              home: RootShellRouteData.wrapGates(
+                '/',
+                null,
+                const Text('page body'),
+              ),
             ),
           ),
         ),

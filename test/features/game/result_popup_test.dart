@@ -36,7 +36,11 @@ class _FakeGamesPgn extends GamesPgn {
   }) async {
     exported = gameIds;
 
-    return (pgn: '[Event "x"]', requested: gameIds.length, sent: gameIds.length);
+    return (
+      pgn: '[Event "x"]',
+      requested: gameIds.length,
+      sent: gameIds.length,
+    );
   }
 }
 
@@ -143,18 +147,24 @@ void main() {
       expect(_figureSign('−'), findsOneWidget);
     });
 
-    testWidgets('a draw is gold, not the grey every other ending used to wear', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _finished(status: .drawn, winner: null, reason: .agreement, rake: '0'),
-      );
+    testWidgets(
+      'a draw is gold, not the grey every other ending used to wear',
+      (tester) async {
+        await _pump(
+          tester,
+          _finished(
+            status: .drawn,
+            winner: null,
+            reason: .agreement,
+            rake: '0',
+          ),
+        );
 
-      expect(find.text(_game.draw), findsWidgets);
-      expect(_iconColour(tester, Icons.check_circle_outline), Palette.yellow);
-      expect(_figureSign('±'), findsOneWidget);
-    });
+        expect(find.text(_game.draw), findsWidgets);
+        expect(_iconColour(tester, Icons.check_circle_outline), Palette.yellow);
+        expect(_figureSign('±'), findsOneWidget);
+      },
+    );
 
     testWidgets('an abort is a gold shield over the word refund', (
       tester,
@@ -196,7 +206,9 @@ void main() {
       expect(find.text(_result.backToLobby), findsNothing);
     });
 
-    testWidgets('the share link exports this game and no other', (tester) async {
+    testWidgets('the share link exports this game and no other', (
+      tester,
+    ) async {
       final pgn = _FakeGamesPgn();
 
       await _pump(

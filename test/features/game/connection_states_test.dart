@@ -412,5 +412,4 @@ void main() {
       expect(find.byType(GhostButton), findsNothing);
     });
   });
-
 }

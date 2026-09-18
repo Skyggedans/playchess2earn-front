@@ -60,11 +60,7 @@ class AnalysisView extends ConsumerWidget {
         moves: analysis.moves,
         navigation: navigation,
       ),
-      AnalysisMoves(
-        gameId: gameId,
-        analysis: analysis,
-        navigation: navigation,
-      ),
+      AnalysisMoves(gameId: gameId, analysis: analysis, navigation: navigation),
       AccuracyTable(
         result: result,
         white: analysis.white ?? const PlayerAccuracy(),

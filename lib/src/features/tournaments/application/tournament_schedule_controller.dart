@@ -179,17 +179,26 @@ class TournamentScheduleController extends _$TournamentScheduleController {
 
   void today() => state = state.copyWith(anchor: DateTime.now(), page: 0);
 
-  void setVariant(GameVariant? variant) =>
-      state = state.copyWith(variant: variant, clearVariant: variant == null, page: 0);
+  void setVariant(GameVariant? variant) => state = state.copyWith(
+    variant: variant,
+    clearVariant: variant == null,
+    page: 0,
+  );
 
   void setSpeed(GameSpeedClass? speed) =>
       state = state.copyWith(speed: speed, clearSpeed: speed == null, page: 0);
 
-  void setSource(TournamentSource? source) =>
-      state = state.copyWith(source: source, clearSource: source == null, page: 0);
+  void setSource(TournamentSource? source) => state = state.copyWith(
+    source: source,
+    clearSource: source == null,
+    page: 0,
+  );
 
-  void setPrizeModel(TournamentPrizeModel? model) =>
-      state = state.copyWith(prizeModel: model, clearPrizeModel: model == null, page: 0);
+  void setPrizeModel(TournamentPrizeModel? model) => state = state.copyWith(
+    prizeModel: model,
+    clearPrizeModel: model == null,
+    page: 0,
+  );
 
   void setDuration(TournamentDurationBand? band) =>
       state = state.copyWith(duration: band, clearDuration: band == null);
@@ -208,5 +217,6 @@ class TournamentScheduleController extends _$TournamentScheduleController {
       state = state.copyWith(isJoinedOnly: isJoinedOnly, page: 0);
 
   /// Moves within the current result set — the one change that keeps the page.
-  void setPage(int page) => state = state.copyWith(page: page.clamp(0, 1 << 20));
+  void setPage(int page) =>
+      state = state.copyWith(page: page.clamp(0, 1 << 20));
 }
