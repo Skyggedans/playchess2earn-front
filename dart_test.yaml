@@ -1,0 +1,3 @@
+tags:
+  golden:
+    description: Pixel goldens under test/goldens, rasterised on Linux with the bundled fonts at DPR 1.

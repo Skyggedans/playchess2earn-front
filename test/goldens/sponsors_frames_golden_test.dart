@@ -1,3 +1,9 @@
+// Pixel goldens: rasterised on Linux with the bundled fonts at DPR 1. The tag
+// lets a host that renders differently leave them out with one flag,
+// `flutter test --exclude-tags golden`, instead of editing the files.
+@Tags(['golden'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
