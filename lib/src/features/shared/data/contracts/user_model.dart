@@ -5,7 +5,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'user_model.freezed.dart';
 part 'user_model.g.dart';
 
-enum Role { ANONYMOUS, USER, MODERATOR, ADMIN }
+/// Mirrors the backend's `UserRole`. SERVICE marks an account the platform
+/// runs for itself (the deploy canary's players), always alongside USER.
+enum Role { ANONYMOUS, USER, MODERATOR, ADMIN, SERVICE }
 
 /// The signed-in user's standing account lock — mirrors the backend
 /// `AccountLockDto`. Present only on `GET /user/@me`; the backend never sends it
