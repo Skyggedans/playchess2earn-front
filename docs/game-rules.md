@@ -25,6 +25,7 @@ half of that table.
 | GR-CLOCK-02 | Only the side to move is on the clock, counting down from the value the frame carried, measured from when the frame landed. | test/features/game/clock_start_test.dart | `once both have moved, the side to move is on the clock` |
 | GR-CLOCK-03 | Giving time (+15 s) credits the opponent's clock, never your own. | — | — |
 | GR-CLOCK-04 | A timer deadline settles nothing on a board that is no longer in progress; it is dropped, never carried into the next round. | — | — |
+| GR-CLOCK-05 | Giving time is additive: every delivered gift counts, at most five per player per round, and the client asks once per answer. | test/features/game/game_controls_test.dart | `+15 asks once per answer` |
 | GR-ROUND-01 | A rematch is a question about a finished board: it cannot be offered while the board is still being played. | — | — |
 | GR-ROUND-02 | An aborted board is not replayed. | test/features/game/info_bar_rematch_control_test.dart | `an aborted board has no rematch to offer` |
 | GR-ROUND-03 | Every real conclusion — checkmate, timeout, draw, resignation, forfeit — can be replayed. | test/features/game/result_popup_test.dart | `a played game offers the analysis and a rematch` |
@@ -48,6 +49,7 @@ half of that table.
 | GR-FRAME-06 | A short frame never wipes the fields it omits. | test/features/game/merge_game_state_update_test.dart | `the grace window and rake rate survive a frame that omits them` |
 | GR-FRAME-07 | A round starts from the position the server drew, and only a board that has not moved takes it. | test/features/game/apply_move_or_undo_test.dart | `leaves a board that already holds a move alone` |
 | GR-FRAME-08 | A status this build does not know does not drop the frame: the last known status stays and the rest of the frame is applied. | test/features/game/merge_game_state_update_test.dart | `a frame without a status keeps the last one` |
+| GR-FRAME-09 | The game row alone rebuilds the board: a takeback rewinds the recorded moves as well as the position. | — | — |
 | GR-INTER-01 | A command whose write lost the race is refused as GAME_STATE_STALE and the current frame is republished. | test/features/chat/chat_error_test.dart | `a command refused as stale has a name` |
 | GR-INTER-02 | A refused command lands on `/topic/game/{id}/errors` and does not kill the frame feed. | test/features/game/game_state_feed_test.dart | `a move frame after a refused command is still applied` |
 | GR-INTER-03 | The sender of an offer cannot accept it; they may withdraw it. | test/features/game/info_bar_rematch_control_test.dart | `my own offer turns the button into Withdraw` |
@@ -55,6 +57,12 @@ half of that table.
 | GR-INTER-05 | An accepted draw ends the game by agreement and names who proposed it. | — | — |
 | GR-INTER-06 | A draw decline needs a standing offer and cannot touch a finished board. | — | — |
 | GR-INTER-07 | A spectator is never asked to answer an offer. | test/features/game/draw_offer_test.dart | `a spectator has no offer to answer` |
+| GR-INTER-08 | An interaction delivered twice is applied once: the second delivery is refused before it writes anything. | — | — |
+| GR-INTER-09 | A move delivered twice is applied once: the second delivery is refused before it writes anything. | — | — |
+| GR-INTER-10 | Only the player whose turn it is may move. | — | — |
+| GR-INTER-11 | A move names its ply; a move for a ply the board is not at is refused. | test/features/game/game_command_ply_test.dart | `a move names its ply` |
+| GR-INTER-12 | A move made over a standing offer declines it. | — | — |
+| GR-INTER-13 | A finished board carries only a rematch offer: a stale draw or takeback offer never blocks a rematch. | test/features/game/result_popup_test.dart | `a finished board that kept my draw offer's name still offers a rematch` |
 | GR-PRES-01 | A player's last session dropping arms one grace window in every live game they sit in. | test/features/game/game_deadline_test.dart | `the grace window binds when it ends before the flag falls` |
 | GR-PRES-02 | Coming back before the window expires cancels the forfeit; nothing counts down against a connected player. | test/features/game/game_deadline_test.dart | `nothing counts down while the player is connected` |
 | GR-PRES-03 | The clock keeps running while offline: a flag that falls before the window is the deadline. | test/features/game/game_deadline_test.dart | `a short clock beats the grace window` |

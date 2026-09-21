@@ -412,7 +412,10 @@ class _ResultActions extends ConsumerWidget {
       );
     }
 
-    if (gameState.isSpectator || meIsOfferer) {
+    // The offerer of a *rematch* has nothing to do here but wait. The name
+    // on the row may also be a draw or takeback offer the game ended over —
+    // that one never blocks a rematch, on the server or here.
+    if (gameState.isSpectator || (gameState.rematchOffered && meIsOfferer)) {
       return Padding(
         padding: const EdgeInsets.only(top: 14),
         child: TextButton.icon(

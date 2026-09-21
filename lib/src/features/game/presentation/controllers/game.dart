@@ -48,7 +48,22 @@ class GameController extends _$GameController {
     Piece? promotion,
     bool? isDrop,
   }) async {
-    _commands.move(from, to, uci, promotion: promotion, isDrop: isDrop);
+    // The ply this move is: the plies the board holds, plus one. The server
+    // refuses a move naming another ply, which is how a frame delivered twice,
+    // or replayed from an earlier position that has become legal again, is
+    // told from a move. Counted from the board's history, not `halfMoves` —
+    // after enrichment that field is bishop's fifty-move clock, which a pawn
+    // move or a capture resets to zero. No frame yet: send none, unchecked.
+    final plies = state.value?.history.length;
+
+    _commands.move(
+      from,
+      to,
+      uci,
+      promotion: promotion,
+      isDrop: isDrop,
+      number: plies == null ? null : plies + 1,
+    );
   }
 
   void offerDraw() => _commands.offerDraw();

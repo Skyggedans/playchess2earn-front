@@ -20,6 +20,9 @@ abstract interface class GameCommandRepository {
 
   void declineRevertMove();
 
+  /// [number] is the ply this move is, counted from the last frame; the
+  /// server refuses a move naming another ply, which is how a frame
+  /// delivered twice is told from a move. Null sends none — not checked.
   void move(
     String from,
     String to,
@@ -27,6 +30,7 @@ abstract interface class GameCommandRepository {
     String? san,
     Piece? promotion,
     bool? isDrop,
+    int? number,
   });
 
   void offerDraw();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -210,6 +212,9 @@ class GameControls extends HookConsumerWidget {
                         _AddTimeButton(
                           gameId: _gameId,
                           isEnabled: firstMovesAreMade,
+                          opponentClock: gameState.ownSide == .black
+                              ? gameState.whitePlayerTime
+                              : gameState.blackPlayerTime,
                         ),
                     ],
                   ),
@@ -225,17 +230,63 @@ class GameControls extends HookConsumerWidget {
 /// Labelled rather than a bare glyph, because a plus sign on a board played for
 /// money reads as adding a stake. The seconds are the server's constant; the
 /// button only asks.
-class _AddTimeButton extends ConsumerWidget {
-  const _AddTimeButton({required this._gameId, required this._isEnabled});
+class _AddTimeButton extends HookConsumerWidget {
+  const _AddTimeButton({
+    required this._gameId,
+    required this._isEnabled,
+    required this._opponentClock,
+  });
+
+  /// How long the button waits for an answer that never shows on the clock
+  /// — a gift the server declined silently, past the per-round cap — before
+  /// it asks again.
+  static const _answerTimeout = Duration(seconds: 3);
 
   final String _gameId;
   final bool _isEnabled;
 
+  /// The clock the gift lands on, as the last frame reported it. Going up
+  /// is the answer: a move or an evaluation frame only takes from it.
+  final Duration _opponentClock;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // One ask per answer. A gift of time is additive on the server — every
+    // delivered press counts, up to the cap — so a double tap must not be
+    // two presses: after a tap the button waits for the frame that shows the
+    // other clock higher than when it asked, or for the answer timeout.
+    final isPending = useState(false);
+    final clockAtAsk = useRef<Duration?>(null);
+
+    useEffect(() {
+      final asked = clockAtAsk.value;
+
+      if (asked != null && _opponentClock > asked) {
+        clockAtAsk.value = null;
+        isPending.value = false;
+      }
+
+      return null;
+    }, [_opponentClock]);
+
+    useEffect(() {
+      if (!isPending.value) return null;
+
+      final timer = Timer(_answerTimeout, () {
+        clockAtAsk.value = null;
+        isPending.value = false;
+      });
+
+      return timer.cancel;
+    }, [isPending.value]);
+
     return TextButton.icon(
-      onPressed: _isEnabled
-          ? () => ref.read(gameControllerProvider(_gameId).notifier).addTime()
+      onPressed: _isEnabled && !isPending.value
+          ? () {
+              clockAtAsk.value = _opponentClock;
+              isPending.value = true;
+              ref.read(gameControllerProvider(_gameId).notifier).addTime();
+            }
           : null,
       icon: const Icon(Icons.more_time, size: 18),
       label: Text(

@@ -3,6 +3,13 @@ enum StompErrorCode {
   gameNotStarted('GAME_NOT_STARTED'),
   moveNotValid('MOVE_NOT_VALID'),
   noPieceAtSquare('NO_PIECE_AT_SQUARE'),
+
+  /// The move was sent by the player whose turn it is not.
+  notYourTurn('NOT_YOUR_TURN'),
+
+  /// The move names a ply the board is not at: a frame delivered twice, or
+  /// replayed from an earlier position. The board resyncs from the frames.
+  moveOutOfOrder('MOVE_OUT_OF_ORDER'),
   offerAlreadySent('OFFER_ALREADY_SENT'),
   offerSentToSelf('OFFER_SENT_TO_SELF'),
   userNotInGame('USER_NOT_IN_GAME'),

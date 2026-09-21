@@ -78,6 +78,7 @@ Future<void> _pump(
   WidgetTester tester,
   GameState gameState, {
   _FakeGamesPgn? pgn,
+  bool meIsOfferer = false,
 }) async {
   tester.view.physicalSize = const Size(900, 1600);
   tester.view.devicePixelRatio = 1;
@@ -104,7 +105,7 @@ Future<void> _pump(
             body: ResultPopup(
               gameId: 'g1',
               gameState: gameState,
-              meIsOfferer: false,
+              meIsOfferer: meIsOfferer,
               onDismiss: () {},
             ),
           ),
@@ -213,6 +214,41 @@ void main() {
         expect(find.text(_result.backToLobby), findsNothing);
       },
     );
+
+    testWidgets(
+      "GR-INTER-13: a finished board that kept my draw offer's name still offers a rematch",
+      (tester) async {
+        // I offered a draw; my flag fell first. The row still carries my name
+        // as the offerer — of a draw, not of a rematch — and the server accepts
+        // my rematch offer over it; so must the card.
+        await _pump(
+          tester,
+          _finished(
+            status: .timedOut,
+            winner: .black,
+          ).copyWith(offerNickname: 'you', rematchOffered: false),
+          meIsOfferer: true,
+        );
+
+        expect(find.text(_game.rematch), findsOneWidget);
+      },
+    );
+
+    testWidgets('my own standing rematch offer leaves me only the analysis', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _finished(
+          status: .finished,
+          winner: .white,
+        ).copyWith(offerNickname: 'you', rematchOffered: true),
+        meIsOfferer: true,
+      );
+
+      expect(find.text(_result.analyze), findsOneWidget);
+      expect(find.text(_game.rematch), findsNothing);
+    });
 
     testWidgets('the share link exports this game and no other', (
       tester,

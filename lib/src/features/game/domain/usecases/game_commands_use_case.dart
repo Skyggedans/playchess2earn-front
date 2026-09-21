@@ -29,12 +29,14 @@ class GameCommandsUseCase {
     String uci, {
     Piece? promotion,
     bool? isDrop,
+    int? number,
   }) => _gameCommandRepository.move(
     from,
     to,
     uci,
     promotion: promotion,
     isDrop: isDrop,
+    number: number,
   );
 
   void offerDraw() => _gameCommandRepository.offerDraw();

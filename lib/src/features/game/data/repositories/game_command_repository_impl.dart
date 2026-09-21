@@ -69,6 +69,7 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
     String? san,
     Piece? promotion,
     bool? isDrop,
+    int? number,
   }) {
     _sendMove(
       StompMoveModel(
@@ -78,6 +79,7 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
         san: san,
         promotion: promotion?.symbol,
         isDrop: isDrop,
+        number: number,
       ),
     );
   }
