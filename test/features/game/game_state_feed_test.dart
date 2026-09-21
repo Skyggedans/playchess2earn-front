@@ -8,6 +8,8 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/position_evaluation.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
@@ -179,6 +181,54 @@ void main() {
       expect(balanceReads, before + 2);
     },
   );
+
+  test('a frame from a round the board has already left is dropped', () async {
+    await firstFrame(_snapshot(const [_e4]));
+    repository.frames.add(_moveFrame(_e5));
+    await _settle();
+
+    // The rematch: round 2 opens on the same page.
+    repository.frames.add(
+      GameState(
+        id: _gameId,
+        receivedAt: DateTime(2026, 9, 21, 11, 30),
+        status: .started,
+        currentRoundNumber: 2,
+        currentSide: .white,
+      ),
+    );
+    await _settle();
+    repository.frames.add(
+      _moveFrame(_e4).copyWith(currentRoundNumber: 2, currentSide: .black),
+    );
+    await _settle();
+
+    expect(current()?.currentRoundNumber, 2);
+    expect(current()?.history.length, 1);
+
+    // Round 1's last evaluation frame, published while the board was still
+    // round 1 and delivered after round 2's frames overtook it — the e2e
+    // scenario met one. It says the round is over; it is not news.
+    repository.frames.add(
+      GameState(
+        id: _gameId,
+        receivedAt: DateTime(2026, 9, 21, 11, 31),
+        status: .resigned,
+        currentRoundNumber: 1,
+        winnerSide: .white,
+        conclusionReason: .resignation,
+        lastMove: _e5,
+        evaluation: const PositionEvaluation(cp: 51),
+      ),
+    );
+    await _settle();
+
+    expect(current()?.currentRoundNumber, 2);
+    expect(current()?.status, GameStatus.inProgress);
+    expect(current()?.winnerSide, isNull);
+    expect(current()?.conclusionReason, isNull);
+    expect(current()?.history.length, 1);
+  });
 
   test(
     'a snapshot with more moves than the board replays the missing plies',

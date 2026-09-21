@@ -264,7 +264,22 @@ class GameStateFeed extends _$GameStateFeed {
     // every frame after it — the board froze on its last position both times.
     GameState? previous;
 
-    yield* watchGameState().asyncMap((gameState) async {
+    // A frame from a round the board has already left — round 1's last
+    // evaluation, published while the board was still round 1 and delivered
+    // after the rematch's frames overtook it — is not news. Merged, it would
+    // read as a round change back: the last ending on the card again, the
+    // board swapped for the old round's, and a desync report for a board
+    // that was right. Every frame carries its round; one without says 0.
+    bool isBehind(GameState incoming) {
+      final held = (previous ?? state.value)?.currentRoundNumber ?? 0;
+
+      return incoming.currentRoundNumber > 0 &&
+          incoming.currentRoundNumber < held;
+    }
+
+    yield* watchGameState().where((frame) => !isBehind(frame)).asyncMap((
+      gameState,
+    ) async {
       final bishopGame = await ref.watch(
         bishopGameProvider(gameId, gameState.currentRoundNumber),
       );
