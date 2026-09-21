@@ -83,12 +83,6 @@ GameState _moveFrame(Move move) => GameState(
   lastMove: move,
 );
 
-Future<void> _settle() async {
-  for (final _ in Iterable<int>.generate(5)) {
-    await Future<void>.delayed(Duration.zero);
-  }
-}
-
 /// Waits until the controller's own state — the one `move()` counts from —
 /// holds [plies]; the feed applies a frame across several async steps and the
 /// controller re-emits it one more step later.
