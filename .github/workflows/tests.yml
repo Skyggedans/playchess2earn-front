@@ -9,35 +9,43 @@ name: Tests
 on:
   push:
     branches: [master]
-    paths-ignore:
-      - 'design/**'
-      - 'docs/**'
-      - 'deploy/**'
-      - '**.md'
-      - 'android/**'
-      - 'ios/**'
-      - 'linux/**'
-      - 'macos/**'
-      - 'windows/**'
-      - 'Dockerfile'
-      - 'nginx*.conf'
-      - '.zed/**'
-      - '.vscode/**'
+    # `paths`, not `paths-ignore`: the contract test reads docs/game-rules.md, so an edit to
+    # that one document must run the suite while the rest of docs/ still does not.
+    paths:
+      - '**'
+      - '!design/**'
+      - '!docs/**'
+      - '!deploy/**'
+      - '!**.md'
+      - '!android/**'
+      - '!ios/**'
+      - '!linux/**'
+      - '!macos/**'
+      - '!windows/**'
+      - '!Dockerfile'
+      - '!nginx*.conf'
+      - '!.zed/**'
+      - '!.vscode/**'
+      - 'docs/game-rules.md'
   pull_request:
-    paths-ignore:
-      - 'design/**'
-      - 'docs/**'
-      - 'deploy/**'
-      - '**.md'
-      - 'android/**'
-      - 'ios/**'
-      - 'linux/**'
-      - 'macos/**'
-      - 'windows/**'
-      - 'Dockerfile'
-      - 'nginx*.conf'
-      - '.zed/**'
-      - '.vscode/**'
+    # `paths`, not `paths-ignore`: the contract test reads docs/game-rules.md, so an edit to
+    # that one document must run the suite while the rest of docs/ still does not.
+    paths:
+      - '**'
+      - '!design/**'
+      - '!docs/**'
+      - '!deploy/**'
+      - '!**.md'
+      - '!android/**'
+      - '!ios/**'
+      - '!linux/**'
+      - '!macos/**'
+      - '!windows/**'
+      - '!Dockerfile'
+      - '!nginx*.conf'
+      - '!.zed/**'
+      - '!.vscode/**'
+      - 'docs/game-rules.md'
   workflow_dispatch:
 
 # A newer push to the same ref supersedes the run in flight.
@@ -99,6 +107,12 @@ jobs:
 
       - name: Analyze
         run: flutter analyze
+
+      # The game-rules contract on its own line: docs/game-rules.md and the
+      # tests it names, in seconds, before the whole suite. A redesign that
+      # deleted or renamed a contract test fails here by the rule's id.
+      - name: Game rules contract
+        run: flutter test --tags game-rules --reporter github
 
       # From the repo root: test/web/*_seo_test.dart and piece_mark_test.dart
       # read web/ and lib/ relative to the working directory.
