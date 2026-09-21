@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,14 +125,18 @@ void main() {
     expect(find.text(_l10n.rematch), findsNothing);
   });
 
-  testWidgets('my own offer turns the button into Withdraw', (tester) async {
+  testWidgets('GR-INTER-03: my own offer turns the button into Withdraw', (
+    tester,
+  ) async {
     await _pump(tester, _finished(rematchOffered: true, offerNickname: 'you'));
 
     expect(find.text(_l10n.rematchWithdraw), findsOneWidget);
     expect(find.text(_l10n.rematch), findsNothing);
   });
 
-  testWidgets('an aborted board has no rematch to offer', (tester) async {
+  testWidgets('GR-ROUND-02: an aborted board has no rematch to offer', (
+    tester,
+  ) async {
     // The abort already refunded and took its commission; the server refuses
     // a rematch there and the result card offers a new game instead.
     await _pump(tester, _finished(status: .aborted));

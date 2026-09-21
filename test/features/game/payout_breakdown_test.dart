@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -125,7 +132,7 @@ void main() {
     expect(find.text(_l10n.rake), findsNothing);
   });
 
-  testWidgets('an aborted game still says where the stake went', (
+  testWidgets('GR-SCORE-06: an aborted game still says where the stake went', (
     tester,
   ) async {
     // The result modal used to drop the breakdown on an abort, so the player

@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -162,7 +169,9 @@ void main() {
     expect(find.text(_l10n.accept), findsNothing);
   });
 
-  testWidgets('a spectator has no offer to answer', (tester) async {
+  testWidgets('GR-INTER-07: a spectator has no offer to answer', (
+    tester,
+  ) async {
     await _pump(
       tester,
       const GamePage(gameId: _gameId),
@@ -174,17 +183,18 @@ void main() {
     expect(find.text(_l10n.accept), findsNothing);
   });
 
-  testWidgets('the half button is locked while an offer is on the table', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      const GameControls(gameId: _gameId),
-      gameState: _game(offerNickname: 'you'),
-    );
+  testWidgets(
+    'GR-INTER-04: the half button is locked while an offer is on the table',
+    (tester) async {
+      await _pump(
+        tester,
+        const GameControls(gameId: _gameId),
+        gameState: _game(offerNickname: 'you'),
+      );
 
-    expect(tester.widget<TextButton>(_halfButton).onPressed, isNull);
-  });
+      expect(tester.widget<TextButton>(_halfButton).onPressed, isNull);
+    },
+  );
 
   testWidgets('with no offer pending the half button sends one', (
     tester,

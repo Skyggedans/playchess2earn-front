@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'dart:async';
 
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
@@ -42,7 +49,7 @@ void main() {
       );
     });
 
-    test('a command refused as stale has a name', () {
+    test('GR-INTER-01: a command refused as stale has a name', () {
       // The game row is optimistically locked on the server: a move computed
       // from a board another write replaced comes back as this, with the
       // current frame republished alongside.

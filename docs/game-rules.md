@@ -1,0 +1,66 @@
+# The game-rules contract — client side
+
+The rules of a game that a redesign of a screen must not change by accident,
+and the test in this repository that pins each one. The wording of a rule is
+owned by the backend repository's `docs/game-rules.md` (the same ids, the
+backend column, the policy and the list of gaps); this file is the client's
+half of that table.
+
+- A contract test's name starts with its rule id (`GR-FRAME-01: …`) and its
+  file carries `@Tags(['game-rules'])` + `library;` at the top, so
+  `flutter test --tags game-rules` runs the contract alone, in seconds. The
+  tagged files may hold ordinary tests too; the prefix is what makes one a
+  contract test.
+- `test/game_rules_contract_test.dart` keeps this table and the tests in
+  step: a row whose test is missing or renamed, a `GR-…:` test with no row,
+  an id on two tests, or a prefixed test in an untagged file, all fail.
+- A contract test may be extended. It may not be deleted, weakened or renamed
+  away from its rule; when a rule genuinely changes, its row here — and in the
+  backend's copy — changes in the same commit.
+- `—` means the rule is pinned on the server only.
+
+| ID | Rule | Test file | Test |
+|---|---|---|---|
+| GR-CLOCK-01 | No clock runs until both sides have made their first move. | test/features/game/clock_start_test.dart | `black's clock waits for black's own first move too` |
+| GR-CLOCK-02 | Only the side to move is on the clock, counting down from the value the frame carried, measured from when the frame landed. | test/features/game/clock_start_test.dart | `once both have moved, the side to move is on the clock` |
+| GR-CLOCK-03 | Giving time (+15 s) credits the opponent's clock, never your own. | — | — |
+| GR-CLOCK-04 | A timer deadline settles nothing on a board that is no longer in progress; it is dropped, never carried into the next round. | — | — |
+| GR-ROUND-01 | A rematch is a question about a finished board: it cannot be offered while the board is still being played. | — | — |
+| GR-ROUND-02 | An aborted board is not replayed. | test/features/game/info_bar_rematch_control_test.dart | `an aborted board has no rematch to offer` |
+| GR-ROUND-03 | Every real conclusion — checkmate, timeout, draw, resignation, forfeit — can be replayed. | test/features/game/result_popup_test.dart | `a played game offers the analysis and a rematch` |
+| GR-ROUND-04 | A rematch cannot be confirmed twice. | — | — |
+| GR-ROUND-05 | A new round starts with nothing left over from the last one: no ending, no settlement. | test/features/game/merge_game_state_update_test.dart | `a new round carries nothing of how the last one ended` |
+| GR-ROUND-06 | Each round carries its own ending, never the series' current one. | test/features/game/game_round_ending_test.dart | `a past round is projected with its own ending, not the current one` |
+| GR-ROUND-07 | A frame from a round the board has already left is dropped. | test/features/game/game_state_feed_test.dart | `a frame from a round the board has already left is dropped` |
+| GR-ROUND-08 | A staked series has a finite number of rematches; a casual one is never capped. | — | — |
+| GR-SCORE-01 | A decisive round credits exactly one win to the winner. | — | — |
+| GR-SCORE-02 | The frame that ends a round carries the series score. | test/features/game/merge_game_state_update_test.dart | `the frame that ends a round brings the series score with it` |
+| GR-SCORE-03 | A decisive staked game pays the pot to the winner minus the rake and consumes the loser's stake. | — | — |
+| GR-SCORE-04 | A draw refunds both stakes and takes no rake. | — | — |
+| GR-SCORE-05 | What a round settled for is final: a second settlement pays nothing, a later frame wipes nothing. | test/features/game/merge_game_state_update_test.dart | `a later frame cannot wipe what the game settled for` |
+| GR-SCORE-06 | An aborted game refunds both stakes in full, takes no rake, and says so. | test/features/game/payout_breakdown_test.dart | `an aborted game still says where the stake went` |
+| GR-SCORE-07 | A game is rated when money is on it or a tournament holds the money; the client reads the server's flag, never `stake > 0`. | test/features/user/recent_game_mapper_test.dart | `a free tournament game is rated, because the server said so` |
+| GR-FRAME-01 | Evaluation, terminal and offer frames repeat the last move; a move the board already holds is never played again. | test/features/game/apply_move_or_undo_test.dart | `a frame that repeats the last move leaves the board alone` |
+| GR-FRAME-02 | The board is held to the server's FEN: a board that drifted is undone to the frame and reported once. | test/features/game/board_desync_test.dart | `is undone back to the frame and reported once` |
+| GR-FRAME-03 | A frame the board cannot be brought level with asks the server for a snapshot, once per ply. | test/features/game/board_desync_test.dart | `asks the server for a snapshot, once per ply` |
+| GR-FRAME-04 | A snapshot with more moves than the board replays exactly the missing plies, in order. | test/features/game/game_state_feed_test.dart | `a snapshot with more moves than the board replays the missing plies` |
+| GR-FRAME-05 | The server is the referee: a move it accepted is played even when the client engine calls it illegal. | test/features/game/apply_move_or_undo_test.dart | `that bishop holds illegal is still played` |
+| GR-FRAME-06 | A short frame never wipes the fields it omits. | test/features/game/merge_game_state_update_test.dart | `the grace window and rake rate survive a frame that omits them` |
+| GR-FRAME-07 | A round starts from the position the server drew, and only a board that has not moved takes it. | test/features/game/apply_move_or_undo_test.dart | `leaves a board that already holds a move alone` |
+| GR-FRAME-08 | A status this build does not know does not drop the frame: the last known status stays and the rest of the frame is applied. | test/features/game/merge_game_state_update_test.dart | `a frame without a status keeps the last one` |
+| GR-INTER-01 | A command whose write lost the race is refused as GAME_STATE_STALE and the current frame is republished. | test/features/chat/chat_error_test.dart | `a command refused as stale has a name` |
+| GR-INTER-02 | A refused command lands on `/topic/game/{id}/errors` and does not kill the frame feed. | test/features/game/game_state_feed_test.dart | `a move frame after a refused command is still applied` |
+| GR-INTER-03 | The sender of an offer cannot accept it; they may withdraw it. | test/features/game/info_bar_rematch_control_test.dart | `my own offer turns the button into Withdraw` |
+| GR-INTER-04 | While an offer stands, no second one can be sent. | test/features/game/draw_offer_test.dart | `the half button is locked while an offer is on the table` |
+| GR-INTER-05 | An accepted draw ends the game by agreement and names who proposed it. | — | — |
+| GR-INTER-06 | A draw decline needs a standing offer and cannot touch a finished board. | — | — |
+| GR-INTER-07 | A spectator is never asked to answer an offer. | test/features/game/draw_offer_test.dart | `a spectator has no offer to answer` |
+| GR-PRES-01 | A player's last session dropping arms one grace window in every live game they sit in. | test/features/game/game_deadline_test.dart | `the grace window binds when it ends before the flag falls` |
+| GR-PRES-02 | Coming back before the window expires cancels the forfeit; nothing counts down against a connected player. | test/features/game/game_deadline_test.dart | `nothing counts down while the player is connected` |
+| GR-PRES-03 | The clock keeps running while offline: a flag that falls before the window is the deadline. | test/features/game/game_deadline_test.dart | `a short clock beats the grace window` |
+| GR-PRES-04 | An expired grace window ends the game as a forfeit won by the side still at the board, settled like any loss. | test/features/game/game_ending_text_test.dart | `checkmate, timeout, disconnect and abort each say what they are` |
+| GR-PRES-05 | A late forfeit never overwrites a game that already ended. | — | — |
+| GR-PRES-06 | A win by abandonment may be claimed only by a player at the board, and only once the window has run out. | test/features/game/connection_states_test.dart | `the claim is locked until their window runs out` |
+| GR-PRES-07 | A stale game is voided with both stakes refunded, and nobody is blamed for the platform's own outage. | — | — |
+| GR-PRES-08 | Service accounts play only each other. | — | — |
+| GR-PRES-09 | A locked account cannot sit at a board. | test/app/router/lock_gate_test.dart | `every route is covered, including the catch-all game route` |

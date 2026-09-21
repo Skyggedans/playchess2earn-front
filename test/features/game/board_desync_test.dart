@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'dart:async';
 
 import 'package:bishop/bishop.dart' as bishop;
@@ -137,40 +144,43 @@ void main() {
   group('a board that holds a ply the server never sent', () {
     setUp(setUpGame);
 
-    test('is undone back to the frame and reported once', () async {
-      await firstFrame(_snapshot(const [_e4], _fenAfterE4));
-      await send(_frame(_e5, _fenAfterE5));
+    test(
+      'GR-FRAME-02: is undone back to the frame and reported once',
+      () async {
+        await firstFrame(_snapshot(const [_e4], _fenAfterE4));
+        await send(_frame(_e5, _fenAfterE5));
 
-      // Whatever put it there — the phantom 19.Qxf3 of 9je9uqI5 was a SAN
-      // replayed for the wrong side — the board is a ply ahead of the server.
-      final bishop.Game board = await container.read(
-        bishopGameProvider(_gameId, 1),
-      );
+        // Whatever put it there — the phantom 19.Qxf3 of 9je9uqI5 was a SAN
+        // replayed for the wrong side — the board is a ply ahead of the server.
+        final bishop.Game board = await container.read(
+          bishopGameProvider(_gameId, 1),
+        );
 
-      board.makeMove(board.getMoveSan('Nf3')!);
+        board.makeMove(board.getMoveSan('Nf3')!);
 
-      // The evaluation frame that follows a move repeats it.
-      await send(_frame(_e5, _fenAfterE5));
+        // The evaluation frame that follows a move repeats it.
+        await send(_frame(_e5, _fenAfterE5));
 
-      expect(current()?.history.length, 2);
-      expect(current()?.fen, startsWith('rnbqkbnr/pppp1ppp/8/4p3/4P3/8'));
-      expect(current()?.legalMoves.keys, contains('g1'));
-      expect(repository.snapshotRequests, 0);
+        expect(current()?.history.length, 2);
+        expect(current()?.fen, startsWith('rnbqkbnr/pppp1ppp/8/4p3/4P3/8'));
+        expect(current()?.legalMoves.keys, contains('g1'));
+        expect(repository.snapshotRequests, 0);
 
-      final reports = desyncReports();
+        final reports = desyncReports();
 
-      expect(reports, hasLength(1));
-      expect(reports.single.kind, ClientErrorKind.realtime);
-      expect(reports.single.message, startsWith('board desync'));
-      expect(reports.single.message.split('\n').first, isNot(contains('/')));
-      expect(reports.single.message, contains(_fenAfterE5));
-    });
+        expect(reports, hasLength(1));
+        expect(reports.single.kind, ClientErrorKind.realtime);
+        expect(reports.single.message, startsWith('board desync'));
+        expect(reports.single.message.split('\n').first, isNot(contains('/')));
+        expect(reports.single.message, contains(_fenAfterE5));
+      },
+    );
   });
 
   group('a board the frame cannot be applied to', () {
     setUp(setUpGame);
 
-    test('asks the server for a snapshot, once per ply', () async {
+    test('GR-FRAME-03: asks the server for a snapshot, once per ply', () async {
       await firstFrame(_snapshot(const [_e4], _fenAfterE4));
 
       // Black's reply never arrived; the move frame alone cannot say what

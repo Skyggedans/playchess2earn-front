@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
@@ -30,7 +37,7 @@ GameState _state({
 );
 
 void main() {
-  test('nothing counts down while the player is connected', () {
+  test('GR-PRES-02: nothing counts down while the player is connected', () {
     final deadline = gameDeadline(
       gameState: _state(ownClock: const Duration(minutes: 5)),
       offlineSince: null,
@@ -39,20 +46,23 @@ void main() {
     expect(deadline, isNull);
   });
 
-  test('the grace window binds when it ends before the flag falls', () {
-    final deadline = gameDeadline(
-      gameState: _state(
-        ownClock: const Duration(minutes: 5),
-        grace: const Duration(seconds: 60),
-      ),
-      offlineSince: _now,
-    );
+  test(
+    'GR-PRES-01: the grace window binds when it ends before the flag falls',
+    () {
+      final deadline = gameDeadline(
+        gameState: _state(
+          ownClock: const Duration(minutes: 5),
+          grace: const Duration(seconds: 60),
+        ),
+        offlineSince: _now,
+      );
 
-    expect(deadline!.isGraceWindow, isTrue);
-    expect(deadline.at, _now.add(const Duration(seconds: 60)));
-  });
+      expect(deadline!.isGraceWindow, isTrue);
+      expect(deadline.at, _now.add(const Duration(seconds: 60)));
+    },
+  );
 
-  test('a short clock beats the grace window', () {
+  test('GR-PRES-03: a short clock beats the grace window', () {
     final deadline = gameDeadline(
       gameState: _state(
         ownClock: const Duration(seconds: 20),

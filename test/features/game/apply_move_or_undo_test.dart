@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
@@ -58,26 +65,29 @@ void main() {
   // legal for the other side too the repeat played a phantom move: after
   // 18…Qxf3+ the board gained 19.Qxf3, white had no legal move left and lost
   // on time.
-  test('a frame that repeats the last move leaves the board alone', () {
-    final game = _afterBf3();
+  test(
+    'GR-FRAME-01: a frame that repeats the last move leaves the board alone',
+    () {
+      final game = _afterBf3();
 
-    _apply(
-      bishopGame: game,
-      incoming: _frame(lastMove: _qxf3),
-      previous: _frame(lastMove: _bf3),
-    );
+      _apply(
+        bishopGame: game,
+        incoming: _frame(lastMove: _qxf3),
+        previous: _frame(lastMove: _bf3),
+      );
 
-    final fen = game.fen;
+      final fen = game.fen;
 
-    _apply(
-      bishopGame: game,
-      incoming: _frame(lastMove: _qxf3),
-      previous: _frame(lastMove: _qxf3),
-    );
+      _apply(
+        bishopGame: game,
+        incoming: _frame(lastMove: _qxf3),
+        previous: _frame(lastMove: _qxf3),
+      );
 
-    expect(game.moveHistorySan.length, 18);
-    expect(game.fen, fen);
-  });
+      expect(game.moveHistorySan.length, 18);
+      expect(game.fen, fen);
+    },
+  );
 
   test('the terminal frame repeating the last move leaves the board alone', () {
     final game = _afterBf3();
@@ -135,7 +145,7 @@ void main() {
     // other king, and may not explode it while in check — lichess and the
     // server allow both. What the server played is on the board whatever
     // bishop makes of it; the server is the one that rules on legality.
-    test('that bishop holds illegal is still played', () {
+    test('GR-FRAME-05: that bishop holds illegal is still played', () {
       final game = bishop.Game(
         variant: mapGameVariantToBishopVariant(.atomic),
         fen: '1r3b2/p2n2r1/2B2p2/2p4p/P4k2/1P5P/R2P1K2/5Q2 w - - 5 29',
@@ -199,7 +209,7 @@ void main() {
       expect(game.generateLegalMoves(), isNotEmpty);
     });
 
-    test('leaves a board that already holds a move alone', () {
+    test('GR-FRAME-07: leaves a board that already holds a move alone', () {
       final game = _afterBf3();
       final fen = game.fen;
 

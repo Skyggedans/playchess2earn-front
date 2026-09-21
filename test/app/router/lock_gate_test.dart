@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -83,23 +90,24 @@ void main() {
     expect(find.text('page body'), findsNothing);
   });
 
-  testWidgets('every route is covered, including the catch-all game route', (
-    tester,
-  ) async {
-    for (final location in ['/players', '/settings', '/some-game-id', '/']) {
-      await _pump(
-        tester,
-        location: location,
-        auth: AsyncData<User?>(_lockedUser),
-      );
+  testWidgets(
+    'GR-PRES-09: every route is covered, including the catch-all game route',
+    (tester) async {
+      for (final location in ['/players', '/settings', '/some-game-id', '/']) {
+        await _pump(
+          tester,
+          location: location,
+          auth: AsyncData<User?>(_lockedUser),
+        );
 
-      expect(
-        find.byType(LockoutPage),
-        findsOneWidget,
-        reason: 'locked at $location',
-      );
-    }
-  });
+        expect(
+          find.byType(LockoutPage),
+          findsOneWidget,
+          reason: 'locked at $location',
+        );
+      }
+    },
+  );
 
   // The sign-out escape hatch: without this a locked player could never leave
   // the screen, because Log out routes through /signin.

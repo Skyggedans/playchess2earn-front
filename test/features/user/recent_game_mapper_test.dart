@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
@@ -37,19 +44,22 @@ void main() {
     fairPlayRatingRestored: ratingRestored,
   );
 
-  test('a free tournament game is rated, because the server said so', () {
-    // The mapper used to read `stake > 0`, which is half the backend's rule: a
-    // tournament game carries no stake because the tournament holds the money.
-    // Every arena game came through as casual, and GamePlayers hides a casual
-    // game's rating delta — so the change it had genuinely earned was hidden
-    // behind the wrong label.
-    final row = recentGameFromProfile(
-      game(stake: 0, isRated: true, isTournament: true),
-    );
+  test(
+    'GR-SCORE-07: a free tournament game is rated, because the server said so',
+    () {
+      // The mapper used to read `stake > 0`, which is half the backend's rule: a
+      // tournament game carries no stake because the tournament holds the money.
+      // Every arena game came through as casual, and GamePlayers hides a casual
+      // game's rating delta — so the change it had genuinely earned was hidden
+      // behind the wrong label.
+      final row = recentGameFromProfile(
+        game(stake: 0, isRated: true, isTournament: true),
+      );
 
-    expect(row.kind, GameKind.tournament);
-    expect(row.ratingDelta, 12);
-  });
+      expect(row.kind, GameKind.tournament);
+      expect(row.ratingDelta, 12);
+    },
+  );
 
   test('a staked game outside a tournament is rated', () {
     expect(

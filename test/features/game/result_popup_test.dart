@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -196,15 +203,16 @@ void main() {
       expect(find.text(_game.rematch), findsNothing);
     });
 
-    testWidgets('a played game offers the analysis and a rematch', (
-      tester,
-    ) async {
-      await _pump(tester, _finished(status: .finished, winner: .white));
+    testWidgets(
+      'GR-ROUND-03: a played game offers the analysis and a rematch',
+      (tester) async {
+        await _pump(tester, _finished(status: .finished, winner: .white));
 
-      expect(find.text(_result.analyze), findsOneWidget);
-      expect(find.text(_game.rematch), findsOneWidget);
-      expect(find.text(_result.backToLobby), findsNothing);
-    });
+        expect(find.text(_result.analyze), findsOneWidget);
+        expect(find.text(_game.rematch), findsOneWidget);
+        expect(find.text(_result.backToLobby), findsNothing);
+      },
+    );
 
     testWidgets('the share link exports this game and no other', (
       tester,

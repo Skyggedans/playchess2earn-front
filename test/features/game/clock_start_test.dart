@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -121,31 +128,33 @@ void main() {
     expect(_running, findsNothing);
   });
 
-  testWidgets("black's clock waits for black's own first move too", (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      _game(
-        status: .started,
-        history: const IListConst([_e4]),
-        currentSide: .black,
-      ),
-    );
+  testWidgets(
+    "GR-CLOCK-01: black's clock waits for black's own first move too",
+    (tester) async {
+      await _pump(
+        tester,
+        _game(
+          status: .started,
+          history: const IListConst([_e4]),
+          currentSide: .black,
+        ),
+      );
 
-    expect(find.text('05:00'), findsNWidgets(2));
-    expect(_running, findsNothing);
-  });
+      expect(find.text('05:00'), findsNWidgets(2));
+      expect(_running, findsNothing);
+    },
+  );
 
-  testWidgets('once both have moved, the side to move is on the clock', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      _game(status: .inProgress, history: const IListConst([_e4, _e5])),
-    );
+  testWidgets(
+    'GR-CLOCK-02: once both have moved, the side to move is on the clock',
+    (tester) async {
+      await _pump(
+        tester,
+        _game(status: .inProgress, history: const IListConst([_e4, _e5])),
+      );
 
-    expect(_running, findsOneWidget);
-    expect(find.text('05:00'), findsOneWidget);
-  });
+      expect(_running, findsOneWidget);
+      expect(find.text('05:00'), findsOneWidget);
+    },
+  );
 }

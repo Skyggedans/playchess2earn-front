@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -37,7 +44,7 @@ GameState _finished() => GameState(
 );
 
 void main() {
-  test('a frame without a status keeps the last one', () {
+  test('GR-FRAME-08: a frame without a status keeps the last one', () {
     // Every frame the server sends carries a status; one this build does
     // not know arrives as none, and the board it describes is still live.
     final merged = _merge(
@@ -60,7 +67,7 @@ void main() {
     expect(merged.isSettled, isTrue);
   });
 
-  test('a later frame cannot wipe what the game settled for', () {
+  test('GR-SCORE-05: a later frame cannot wipe what the game settled for', () {
     final settled = _merge(previous: _live(), incoming: _finished());
 
     // A rematch offer, for instance, says nothing about the finished game's
@@ -83,50 +90,56 @@ void main() {
     expect(merged.whiteRatingDelta, 162);
   });
 
-  test('a new round carries nothing of how the last one ended', () {
-    final settled = _merge(previous: _live(), incoming: _finished());
+  test(
+    'GR-ROUND-05: a new round carries nothing of how the last one ended',
+    () {
+      final settled = _merge(previous: _live(), incoming: _finished());
 
-    // The START frame of the rematch round: a fresh board, nothing concluded,
-    // nothing settled. Keeping the previous round's values here is how "Draw
-    // by agreement" sat under round 2's moves and the card claimed a payout
-    // nobody had played for.
-    final nextRound = GameState(
-      id: 'g1',
-      receivedAt: DateTime(2026, 8, 8, 12, 3),
-      status: .started,
-      currentRoundNumber: 2,
-      disconnectGrace: const Duration(seconds: 20),
-      settlementRakeBps: 500,
-    );
+      // The START frame of the rematch round: a fresh board, nothing concluded,
+      // nothing settled. Keeping the previous round's values here is how "Draw
+      // by agreement" sat under round 2's moves and the card claimed a payout
+      // nobody had played for.
+      final nextRound = GameState(
+        id: 'g1',
+        receivedAt: DateTime(2026, 8, 8, 12, 3),
+        status: .started,
+        currentRoundNumber: 2,
+        disconnectGrace: const Duration(seconds: 20),
+        settlementRakeBps: 500,
+      );
 
-    final merged = _merge(previous: settled, incoming: nextRound);
+      final merged = _merge(previous: settled, incoming: nextRound);
 
-    expect(merged.currentRoundNumber, 2);
-    expect(merged.conclusionReason, isNull);
-    expect(merged.concludedBy, isNull);
-    expect(merged.stakeAmount, isNull);
-    expect(merged.rakeAmount, isNull);
-    expect(merged.isSettled, isNull);
-    expect(merged.whiteRatingDelta, isNull);
-    expect(merged.blackRatingDelta, isNull);
-  });
+      expect(merged.currentRoundNumber, 2);
+      expect(merged.conclusionReason, isNull);
+      expect(merged.concludedBy, isNull);
+      expect(merged.stakeAmount, isNull);
+      expect(merged.rakeAmount, isNull);
+      expect(merged.isSettled, isNull);
+      expect(merged.whiteRatingDelta, isNull);
+      expect(merged.blackRatingDelta, isNull);
+    },
+  );
 
-  test('the frame that ends a round brings the series score with it', () {
-    final decisive = GameState(
-      id: 'g1',
-      receivedAt: DateTime(2026, 8, 8, 12, 1),
-      status: .resigned,
-      currentRoundNumber: 1,
-      winnerSide: .black,
-      whitePlayerScore: 0,
-      blackPlayerScore: 1,
-    );
+  test(
+    'GR-SCORE-02: the frame that ends a round brings the series score with it',
+    () {
+      final decisive = GameState(
+        id: 'g1',
+        receivedAt: DateTime(2026, 8, 8, 12, 1),
+        status: .resigned,
+        currentRoundNumber: 1,
+        winnerSide: .black,
+        whitePlayerScore: 0,
+        blackPlayerScore: 1,
+      );
 
-    final merged = _merge(previous: _live(), incoming: decisive);
+      final merged = _merge(previous: _live(), incoming: decisive);
 
-    expect(merged.whitePlayerScore, 0);
-    expect(merged.blackPlayerScore, 1);
-  });
+      expect(merged.whitePlayerScore, 0);
+      expect(merged.blackPlayerScore, 1);
+    },
+  );
 
   test('a frame that says nothing about the score keeps the last one', () {
     final scored = _live().copyWith(whitePlayerScore: 2, blackPlayerScore: 1);
@@ -146,16 +159,19 @@ void main() {
     expect(merged.blackPlayerScore, 1);
   });
 
-  test('the grace window and rake rate survive a frame that omits them', () {
-    final update = GameState(
-      id: 'g1',
-      receivedAt: DateTime(2026, 8, 8, 12, 1),
-      status: .inProgress,
-    );
+  test(
+    'GR-FRAME-06: the grace window and rake rate survive a frame that omits them',
+    () {
+      final update = GameState(
+        id: 'g1',
+        receivedAt: DateTime(2026, 8, 8, 12, 1),
+        status: .inProgress,
+      );
 
-    final merged = _merge(previous: _live(), incoming: update);
+      final merged = _merge(previous: _live(), incoming: update);
 
-    expect(merged.disconnectGrace, const Duration(seconds: 20));
-    expect(merged.settlementRakeBps, 500);
-  });
+      expect(merged.disconnectGrace, const Duration(seconds: 20));
+      expect(merged.settlementRakeBps, 500);
+    },
+  );
 }

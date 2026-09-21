@@ -1,3 +1,10 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/game_round_mapper.dart';
 import 'package:playchess2earn/src/features/game/data/models/game_round_model.dart';
@@ -34,7 +41,7 @@ void main() {
   });
 
   test(
-    'a past round is projected with its own ending, not the current one',
+    'GR-ROUND-06: a past round is projected with its own ending, not the current one',
     () {
       const round1 = GameRound(
         number: 1,
