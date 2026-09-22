@@ -50,6 +50,7 @@ half of that table.
 | GR-FRAME-07 | A round starts from the position the server drew, and only a board that has not moved takes it. | test/features/game/apply_move_or_undo_test.dart | `leaves a board that already holds a move alone` |
 | GR-FRAME-08 | A status this build does not know does not drop the frame: the last known status stays and the rest of the frame is applied. | test/features/game/merge_game_state_update_test.dart | `a frame without a status keeps the last one` |
 | GR-FRAME-09 | The game row alone rebuilds the board: a takeback rewinds the recorded moves as well as the position. | — | — |
+| GR-FRAME-10 | A snapshot names the position the round started from, so a board joining mid-round can be rebuilt on the rank the server drew. | test/features/game/board_desync_test.dart | `a mid-round snapshot seeds the board from the start position it names` |
 | GR-INTER-01 | A command whose write lost the race is refused as GAME_STATE_STALE and the current frame is republished. | test/features/chat/chat_error_test.dart | `a command refused as stale has a name` |
 | GR-INTER-02 | A refused command lands on `/topic/game/{id}/errors` and does not kill the frame feed. | test/features/game/game_state_feed_test.dart | `a move frame after a refused command is still applied` |
 | GR-INTER-03 | The sender of an offer cannot accept it; they may withdraw it. | test/features/game/info_bar_rematch_control_test.dart | `my own offer turns the button into Withdraw` |

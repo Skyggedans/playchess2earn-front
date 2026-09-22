@@ -153,6 +153,9 @@ abstract class StompGameStateModel with _$StompGameStateModel {
   const factory StompGameStateModel({
     String? id,
     @JsonKey(name: 'f') String? fen,
+    // The position the round started from, on a snapshot; a round from
+    // before the server recorded it sends none.
+    @JsonKey(name: 'sf') String? startFen,
     @JsonKey(name: 'bp') String? blackPlayerNickname,
     @JsonKey(name: 'c') GameStateModelSide? currentSide,
     @JsonKey(name: 'tl') GameModelTimeLimit? timeLimit,

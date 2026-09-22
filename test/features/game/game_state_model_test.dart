@@ -23,4 +23,16 @@ void main() {
     expect(model.status, isNull);
     expect(model.currentRoundNumber, 2);
   });
+
+  test('the start position a snapshot names is read', () {
+    final model = StompGameStateModel.fromJson({
+      'id': 'g1',
+      'f': 'bbqnnrkr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/BBQNNRKR w KQkq - 0 2',
+      'sf': 'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w KQkq - 0 1',
+      'hm': 2,
+    });
+
+    expect(model.startFen, startsWith('bbqnnrkr/pppppppp/'));
+    expect(model.fen, startsWith('bbqnnrkr/pppp1ppp/'));
+  });
 }

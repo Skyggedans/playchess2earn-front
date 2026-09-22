@@ -20,6 +20,8 @@ class MergeGameStateUpdateUseCase {
             isSettled: null,
             whiteRatingDelta: null,
             blackRatingDelta: null,
+            // A new round starts somewhere of its own.
+            startFen: null,
           )
         : previous;
 
@@ -29,6 +31,8 @@ class MergeGameStateUpdateUseCase {
       fullMoves: incoming.fullMoves,
       evaluation: incoming.evaluation ?? previousRound.evaluation,
       lastMove: incoming.lastMove,
+      // Named on the snapshot; the frames that follow say nothing about it.
+      startFen: incoming.startFen ?? previousRound.startFen,
       offerNickname: incoming.offerNickname,
       receivedAt: incoming.receivedAt,
       rematchOffered: incoming.rematchOffered,

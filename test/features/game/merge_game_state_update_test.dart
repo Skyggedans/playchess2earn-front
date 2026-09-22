@@ -174,4 +174,45 @@ void main() {
       expect(merged.settlementRakeBps, 500);
     },
   );
+
+  test(
+    "the round's start position survives the frames that follow, and not a round change",
+    () {
+      final snapshot = GameState(
+        id: 'g1',
+        receivedAt: DateTime(2026, 9, 22, 10, 0),
+        status: .inProgress,
+        currentRoundNumber: 1,
+        startFen: 'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w KQkq - 0 1',
+      );
+
+      final moveFrame = GameState(
+        id: 'g1',
+        receivedAt: DateTime(2026, 9, 22, 10, 1),
+        status: .inProgress,
+        currentRoundNumber: 1,
+      );
+
+      final nextRound = GameState(
+        id: 'g1',
+        receivedAt: DateTime(2026, 9, 22, 10, 2),
+        status: .started,
+        currentRoundNumber: 2,
+      );
+
+      final afterMove = const MergeGameStateUpdateUseCase()(
+        previous: snapshot,
+        incoming: moveFrame,
+      );
+
+      expect(afterMove.startFen, snapshot.startFen);
+      expect(
+        const MergeGameStateUpdateUseCase()(
+          previous: afterMove,
+          incoming: nextRound,
+        ).startFen,
+        isNull,
+      );
+    },
+  );
 }

@@ -80,6 +80,11 @@ abstract class GameState with _$GameState {
     /// did not say — which is not the same as nobody being here.
     int? viewers,
     String? fen,
+
+    /// Where this round's board started, as the snapshot named it. A board
+    /// built from the variant alone starts where the variant says — for
+    /// Chess960, a rank of its own — and could not replay the round without it.
+    String? startFen,
     GameSide? ownSide,
   }) = _GameState;
 }

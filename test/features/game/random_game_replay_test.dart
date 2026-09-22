@@ -180,6 +180,7 @@ class _RandomGame {
     currentRoundNumber: 1,
     currentSide: .white,
     fen: startFen,
+    startFen: startFen,
   );
 
   dc.Position _initial() => switch (variant) {

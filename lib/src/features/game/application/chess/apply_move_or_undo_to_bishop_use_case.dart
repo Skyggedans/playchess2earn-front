@@ -43,19 +43,20 @@ class ApplyMoveOrUndoToBishopUseCase {
     loadMove(bishopGame, lastMove);
   }
 
-  /// Starts a fresh board from the position the round's first frame carries.
+  /// Starts a fresh board from the position the round started from.
   ///
   /// A board built from the variant alone starts where the variant says —
   /// which for Chess960 is a back rank of its own, drawn by bishop, while the
-  /// one the round is played on was drawn by the server. Only a board that
-  /// holds no move yet, and only a frame that is the start of a round: a
-  /// mid-round snapshot carries the current position, not the starting one.
+  /// one the round is played on was drawn by the server. A snapshot names the
+  /// start (`sf`) whatever ply it is at, and the move list is replayed on it;
+  /// a frame from an older server names none, and then only a round's first
+  /// frame can say — its position is the start. Only a board that holds no
+  /// move yet takes either.
   void seed(bishop.Game bishopGame, GameState frame) {
-    final fen = frame.fen;
+    final isRoundStart = frame.lastMove == null && frame.moves.isEmpty;
+    final fen = frame.startFen ?? (isRoundStart ? frame.fen : null);
 
-    if (fen == null || frame.lastMove != null || frame.moves.isNotEmpty) {
-      return;
-    }
+    if (fen == null) return;
 
     if (bishopGame.history.length != 1) return;
 

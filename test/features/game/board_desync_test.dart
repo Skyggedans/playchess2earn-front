@@ -67,16 +67,18 @@ class _FakeGameRepository implements GameRepository {
 }
 
 /// The snapshot the server pushes on SUBSCRIBE: the full move list so far.
-GameState _snapshot(List<Move> moves, String fen) => GameState(
-  id: _gameId,
-  receivedAt: DateTime(2026, 9, 17, 18, 0),
-  status: .inProgress,
-  currentRoundNumber: 1,
-  currentSide: moves.length.isEven ? .white : .black,
-  moves: moves,
-  lastMove: moves.lastOrNull,
-  fen: fen,
-);
+GameState _snapshot(List<Move> moves, String fen, {String? startFen}) =>
+    GameState(
+      id: _gameId,
+      receivedAt: DateTime(2026, 9, 17, 18, 0),
+      status: .inProgress,
+      currentRoundNumber: 1,
+      currentSide: moves.length.isEven ? .white : .black,
+      moves: moves,
+      lastMove: moves.lastOrNull,
+      fen: fen,
+      startFen: startFen,
+    );
 
 /// A short frame: the move, and the board the server holds after it.
 GameState _frame(Move move, String fen) => GameState(
@@ -247,5 +249,28 @@ void main() {
       expect(desyncReports(), isEmpty);
       expect(repository.snapshotRequests, 0);
     });
+
+    test(
+      'GR-FRAME-10: a mid-round snapshot seeds the board from the start position it names',
+      () async {
+        // A reconnect after 1.e4 e5: the snapshot carries the current position,
+        // the two plies, and where the round started. Without the last a board
+        // built from the variant alone could not replay the first ply.
+        const startFen =
+            'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w KQkq - 0 1';
+
+        const afterE4E5 =
+            'bbqnnrkr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/BBQNNRKR w KQkq - 0 2';
+
+        await firstFrame(
+          _snapshot(const [_e4, _e5], afterE4E5, startFen: startFen),
+        );
+
+        expect(current()?.fen, startsWith('bbqnnrkr/pppp1ppp/8/4p3/4P3/8'));
+        expect(current()?.history, hasLength(2));
+        expect(desyncReports(), isEmpty);
+        expect(repository.snapshotRequests, 0);
+      },
+    );
   });
 }
