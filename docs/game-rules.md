@@ -66,6 +66,7 @@ half of that table.
 | GR-INTER-12 | A move made over a standing offer declines it. | — | — |
 | GR-INTER-13 | A finished board carries only a rematch offer: a stale draw or takeback offer never blocks a rematch. | test/features/game/result_popup_test.dart | `a finished board that kept my draw offer's name still offers a rematch` |
 | GR-INTER-14 | A resignation is accepted on any board under way — over a standing draw or takeback offer, and after a takeback — and the offer falls with it; a board still at START is aborted, not resigned. | test/features/game/game_controls_test.dart | `the flag stays offered while an offer stands` |
+| GR-INTER-15 | A board can be aborted only while fewer than two plies are on it; a takeback that leaves more does not reopen the abort. | test/features/game/game_controls_test.dart | `the abort is not offered once both have moved, takeback or not` |
 | GR-PRES-01 | A player's last session dropping arms one grace window in every live game they sit in. | test/features/game/game_deadline_test.dart | `the grace window binds when it ends before the flag falls` |
 | GR-PRES-02 | Coming back before the window expires cancels the forfeit; nothing counts down against a connected player. | test/features/game/game_deadline_test.dart | `nothing counts down while the player is connected` |
 | GR-PRES-03 | The clock keeps running while offline: a flag that falls before the window is the deadline. | test/features/game/game_deadline_test.dart | `a short clock beats the grace window` |

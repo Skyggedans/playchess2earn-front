@@ -106,6 +106,10 @@ Future<void> _pump(
 
   await tester.pumpWidget(
     ProviderScope(
+      // A new scope per pump: a test that pumps a second board would otherwise
+      // update the first scope in place, and a scope keeps the overrides it
+      // was born with — the second board never reached the widget.
+      key: UniqueKey(),
       overrides: [
         gameStateFeedProvider(_gameId).overrideWith(
           () => states == null
@@ -322,6 +326,33 @@ void main() {
 
       expect(commands.resignCalls, 1);
     });
+
+    testWidgets(
+      'GR-INTER-15: the abort is not offered once both have moved, takeback or not',
+      (tester) async {
+        // The server aborts only a board with fewer than two plies on it; a
+        // takeback that leaves more does not reopen the abort — the status
+        // alone used to, and a losing player could void a staked game
+        // instead of losing it.
+        await _pump(
+          tester,
+          _game(status: .moveReverted, fullMoves: 4),
+          commands: _RecordingCommands(),
+        );
+
+        expect(find.byIcon(Icons.clear), findsNothing);
+        expect(_flagButton(tester).onPressed, isNotNull);
+
+        await _pump(
+          tester,
+          _game(status: .moveReverted, fullMoves: 1),
+          commands: _RecordingCommands(),
+        );
+
+        expect(find.byIcon(Icons.clear), findsOneWidget);
+        expect(_flagButton(tester).onPressed, isNull);
+      },
+    );
 
     testWidgets('GR-INTER-14: the flag stays offered while an offer stands', (
       tester,
