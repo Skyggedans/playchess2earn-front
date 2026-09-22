@@ -51,6 +51,7 @@ half of that table.
 | GR-FRAME-08 | A status this build does not know does not drop the frame: the last known status stays and the rest of the frame is applied. | test/features/game/merge_game_state_update_test.dart | `a frame without a status keeps the last one` |
 | GR-FRAME-09 | The game row alone rebuilds the board: a takeback rewinds the recorded moves as well as the position. | — | — |
 | GR-FRAME-10 | A snapshot names the position the round started from, so a board joining mid-round can be rebuilt on the rank the server drew. | test/features/game/board_desync_test.dart | `a mid-round snapshot seeds the board from the start position it names` |
+| GR-FRAME-11 | A granted takeback takes exactly the last ply off the board: the REVERT_MOVE frame undoes one move, and the snapshot that repeats it undoes nothing more. | test/features/game/takeback_test.dart | `a takeback frame takes exactly the last ply off the board` |
 | GR-INTER-01 | A command whose write lost the race is refused as GAME_STATE_STALE and the current frame is republished. | test/features/chat/chat_error_test.dart | `a command refused as stale has a name` |
 | GR-INTER-02 | A refused command lands on `/topic/game/{id}/errors` and does not kill the frame feed. | test/features/game/game_state_feed_test.dart | `a move frame after a refused command is still applied` |
 | GR-INTER-03 | The sender of an offer cannot accept it; they may withdraw it. | test/features/game/info_bar_rematch_control_test.dart | `my own offer turns the button into Withdraw` |
@@ -64,6 +65,7 @@ half of that table.
 | GR-INTER-11 | A move names its ply; a move for a ply the board is not at is refused. | test/features/game/game_command_ply_test.dart | `a move names its ply` |
 | GR-INTER-12 | A move made over a standing offer declines it. | — | — |
 | GR-INTER-13 | A finished board carries only a rematch offer: a stale draw or takeback offer never blocks a rematch. | test/features/game/result_popup_test.dart | `a finished board that kept my draw offer's name still offers a rematch` |
+| GR-INTER-14 | A resignation is accepted on any board under way — over a standing draw or takeback offer, and after a takeback — and the offer falls with it; a board still at START is aborted, not resigned. | test/features/game/game_controls_test.dart | `the flag stays offered while an offer stands` |
 | GR-PRES-01 | A player's last session dropping arms one grace window in every live game they sit in. | test/features/game/game_deadline_test.dart | `the grace window binds when it ends before the flag falls` |
 | GR-PRES-02 | Coming back before the window expires cancels the forfeit; nothing counts down against a connected player. | test/features/game/game_deadline_test.dart | `nothing counts down while the player is connected` |
 | GR-PRES-03 | The clock keeps running while offline: a flag that falls before the window is the deadline. | test/features/game/game_deadline_test.dart | `a short clock beats the grace window` |

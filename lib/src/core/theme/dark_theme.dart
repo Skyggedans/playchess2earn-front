@@ -174,7 +174,12 @@ final darkTheme = ThemeData(
   ),
   popupMenuTheme: PopupMenuThemeData(
     color: Colors.transparent,
-    labelTextStyle: WidgetStatePropertyAll(TextStyle(color: _backgroundSwatch)),
+    // The family too: a menu label's default style is this one, not the
+    // text theme's, so without it every popup rendered in the platform's
+    // font instead of the app's.
+    labelTextStyle: WidgetStatePropertyAll(
+      TextStyle(fontFamily: uiFontFamily, color: _backgroundSwatch),
+    ),
     surfaceTintColor: _backgroundSwatch,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
   ),

@@ -26,6 +26,8 @@ import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 const _gameId = 'g1';
 final _l10n = AppLocale.en.buildSync().game.controls;
+final _confirmationL10n = AppLocale.en.buildSync().game.gameControls;
+final _commonL10n = AppLocale.en.buildSync().common;
 
 class _StubGameStateFeed extends GameStateFeed {
   _StubGameStateFeed(this._gameState);
@@ -48,19 +50,37 @@ class _LiveGameStateFeed extends GameStateFeed {
 
 class _RecordingCommands extends Fake implements GameCommandRepository {
   int addTimeCalls = 0;
+  int offerRevertMoveCalls = 0;
+  int acceptRevertMoveCalls = 0;
+  int declineRevertMoveCalls = 0;
+  int resignCalls = 0;
 
   @override
   void addTime() => addTimeCalls++;
+
+  @override
+  void offerRevertMove() => offerRevertMoveCalls++;
+
+  @override
+  void acceptRevertMove() => acceptRevertMoveCalls++;
+
+  @override
+  void declineRevertMove() => declineRevertMoveCalls++;
+
+  @override
+  void resign() => resignCalls++;
 }
 
 GameState _game({
   GameTimeLimit timeLimit = GameTimeLimit.limited,
   GameStatus status = GameStatus.inProgress,
   int fullMoves = 4,
+  String? offerNickname,
 }) => GameState(
   id: _gameId,
   receivedAt: DateTime.now(),
   status: status,
+  offerNickname: offerNickname,
   ownSide: .white,
   isSpectator: false,
   fullMoves: fullMoves,
@@ -200,6 +220,134 @@ void main() {
 
     expect(_addTimeButton(tester).onPressed, isNotNull);
   });
+
+  group('the take-back button', () {
+    testWidgets('asks first, and Send sends the request', (tester) async {
+      final commands = _RecordingCommands();
+
+      await _pump(tester, _game(), commands: commands);
+      await tester.tap(find.byIcon(Icons.reply));
+      await tester.pump();
+
+      expect(find.text(_confirmationL10n.offerRevertMove), findsOneWidget);
+      expect(commands.offerRevertMoveCalls, 0);
+
+      await tester.tap(find.text(_commonL10n.send));
+      await tester.pump();
+
+      expect(commands.offerRevertMoveCalls, 1);
+      expect(find.byIcon(Icons.reply), findsOneWidget);
+    });
+
+    testWidgets('Cancel sends nothing', (tester) async {
+      final commands = _RecordingCommands();
+
+      await _pump(tester, _game(), commands: commands);
+      await tester.tap(find.byIcon(Icons.reply));
+      await tester.pump();
+      await tester.tap(find.text(_commonL10n.cancel));
+      await tester.pump();
+
+      expect(commands.offerRevertMoveCalls, 0);
+      expect(find.text(_confirmationL10n.offerRevertMove), findsNothing);
+      expect(find.byIcon(Icons.reply), findsOneWidget);
+    });
+  });
+
+  group("the opponent's take-back request", () {
+    testWidgets('is granted with Accept', (tester) async {
+      final commands = _RecordingCommands();
+
+      await _pump(
+        tester,
+        _game(status: .revertMoveOffered, offerNickname: 'qwerty56'),
+        commands: commands,
+      );
+
+      expect(
+        find.text(_confirmationL10n.revertMoveOfferReceived),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(_commonL10n.accept));
+      await tester.pump();
+
+      expect(commands.acceptRevertMoveCalls, 1);
+      expect(commands.declineRevertMoveCalls, 0);
+    });
+
+    testWidgets('is refused with Decline', (tester) async {
+      final commands = _RecordingCommands();
+
+      await _pump(
+        tester,
+        _game(status: .revertMoveOffered, offerNickname: 'qwerty56'),
+        commands: commands,
+      );
+      await tester.tap(find.text(_commonL10n.decline));
+      await tester.pump();
+
+      expect(commands.declineRevertMoveCalls, 1);
+      expect(commands.acceptRevertMoveCalls, 0);
+    });
+
+    testWidgets('is not put to its own sender', (tester) async {
+      await _pump(
+        tester,
+        _game(status: .revertMoveOffered, offerNickname: 'you'),
+        commands: _RecordingCommands(),
+      );
+
+      expect(
+        find.text(_confirmationL10n.revertMoveOfferReceived),
+        findsNothing,
+      );
+      expect(find.text(_commonL10n.accept), findsNothing);
+    });
+  });
+
+  group('the flag', () {
+    testWidgets('asks first, and Send resigns', (tester) async {
+      final commands = _RecordingCommands();
+
+      await _pump(tester, _game(), commands: commands);
+      await tester.tap(find.byIcon(Icons.flag));
+      await tester.pump();
+
+      expect(find.text(_confirmationL10n.resign), findsOneWidget);
+      expect(commands.resignCalls, 0);
+
+      await tester.tap(find.text(_commonL10n.send));
+      await tester.pump();
+
+      expect(commands.resignCalls, 1);
+    });
+
+    testWidgets('GR-INTER-14: the flag stays offered while an offer stands', (
+      tester,
+    ) async {
+      // The server takes a resignation on any board under way — over a draw
+      // offer, over a takeback request its sender cannot withdraw, after a
+      // takeback — and the offer falls with it; hiding the flag would leave
+      // the player behind an offer they can do nothing about.
+      final boards = [
+        _game(status: .drawOffered, offerNickname: 'you'),
+        _game(status: .drawOffered, offerNickname: 'qwerty56'),
+        _game(status: .revertMoveOffered, offerNickname: 'you'),
+        _game(status: .moveReverted),
+      ];
+
+      for (final board in boards) {
+        await _pump(tester, board, commands: _RecordingCommands());
+
+        expect(
+          _flagButton(tester).onPressed,
+          isNotNull,
+          reason: '${board.status} with offer by ${board.offerNickname}',
+        );
+      }
+    });
+  });
 }
 
 TextButton _addTimeButton(WidgetTester tester) => tester.widget<TextButton>(
@@ -207,4 +355,8 @@ TextButton _addTimeButton(WidgetTester tester) => tester.widget<TextButton>(
     of: find.text(_l10n.addTime),
     matching: find.byType(TextButton),
   ),
+);
+
+IconButton _flagButton(WidgetTester tester) => tester.widget<IconButton>(
+  find.ancestor(of: find.byIcon(Icons.flag), matching: find.byType(IconButton)),
 );
