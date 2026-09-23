@@ -52,10 +52,12 @@ class RealityCheckHost extends HookConsumerWidget {
         ref.watch(runningGamesProvider).value?.isNotEmpty ?? false;
     final session = ref.read(realityCheckSessionProvider.notifier);
 
+    // A hook's effect runs inside build, and a provider may not change while
+    // the tree is building (riverpod asserts it in a debug build — the web
+    // E2E ran into it on the first game page it opened), so the sitting
+    // starts just after the build that saw the game.
     useEffect(() {
-      if (isPlaying) {
-        session.observePlay();
-      }
+      if (isPlaying) Future<void>(session.observePlay);
 
       return null;
     }, [isPlaying]);
