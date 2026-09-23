@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
@@ -311,6 +312,39 @@ void main() {
   });
 
   group('the flag', () {
+    testWidgets('the flag and its Send carry the keys the e2e test drives', (
+      tester,
+    ) async {
+      final commands = _RecordingCommands();
+
+      await _pump(tester, _game(), commands: commands);
+
+      expect(
+        find.descendant(
+          of: find.byKey(E2eKeys.gameResign),
+          matching: find.byIcon(Icons.flag),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(E2eKeys.gameResignConfirm), findsNothing);
+
+      await tester.tap(find.byKey(E2eKeys.gameResign));
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byKey(E2eKeys.gameResignConfirm),
+          matching: find.text(_commonL10n.send),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(E2eKeys.gameResignConfirm));
+      await tester.pump();
+
+      expect(commands.resignCalls, 1);
+    });
+
     testWidgets('asks first, and Send resigns', (tester) async {
       final commands = _RecordingCommands();
 

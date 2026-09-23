@@ -8,6 +8,7 @@ import 'package:money2/money2.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/domain/entities/page.dart' as domain;
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
@@ -17,6 +18,8 @@ import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dar
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_board.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_game_card.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -197,6 +200,29 @@ void main() {
     expect(find.text(board.sortPrefix), findsNothing);
     expect(find.byTooltip(board.filterButton), findsNothing);
     expect(find.text(board.colPlayer), findsNothing);
+  });
+
+  group("each row's Join is keyed by the creator's nickname", () {
+    for (final (layout, width) in [
+      (LobbyTable, 1100.0),
+      (LobbyGameCard, 400.0),
+    ]) {
+      testWidgets('in the $layout', (tester) async {
+        await _pump(tester, width: width);
+
+        expect(find.byType(layout), findsWidgets);
+
+        for (final index in [0, 15]) {
+          expect(
+            find.descendant(
+              of: find.byKey(E2eKeys.lobbyJoin('player$index')),
+              matching: find.text(board.join),
+            ),
+            findsOneWidget,
+          );
+        }
+      });
+    }
   });
 
   testWidgets('tapping a number asks for that page', (tester) async {

@@ -4,13 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/anti_cheat_block.dart';
-import 'package:playchess2earn/src/features/landing/presentation/blocks/faq_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/fair_play_block.dart';
+import 'package:playchess2earn/src/features/landing/presentation/blocks/faq_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/final_cta_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/footer_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/public_nav_block.dart';
@@ -80,6 +81,14 @@ void main() {
       // than landing-local copies, so it can't drift from the standard app bar.
       expect(find.byType(MainLogo), findsOneWidget);
       expect(find.byType(UserAccountButton), findsOneWidget);
+      // Signed out, it is the "Sign in" the e2e test starts from.
+      expect(
+        find.descendant(
+          of: find.byKey(E2eKeys.signInEntry),
+          matching: find.text('Sign in'),
+        ),
+        findsOneWidget,
+      );
 
       // The old landing-only CTAs are gone — the hero carries those now.
       expect(find.text('Start playing'), findsNothing);

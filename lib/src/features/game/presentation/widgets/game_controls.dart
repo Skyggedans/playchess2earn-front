@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:linear_timer/linear_timer.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
@@ -28,6 +29,7 @@ class GameControls extends HookConsumerWidget {
     bool isRequest = true,
     ValueNotifier<Widget?>? holder,
     VoidCallback? onDeny,
+    Key? confirmKey,
   }) {
     return Column(
       children: [
@@ -51,6 +53,7 @@ class GameControls extends HookConsumerWidget {
             mainAxisAlignment: .spaceAround,
             children: [
               TextButton.icon(
+                key: confirmKey,
                 icon: const Icon(Icons.check),
                 label: Text(
                   isRequest ? context.t.common.send : context.t.common.accept,
@@ -104,6 +107,7 @@ class GameControls extends HookConsumerWidget {
       ref,
       context.t.game.gameControls.resign,
       holder: holder,
+      confirmKey: E2eKeys.gameResignConfirm,
       () => ref.read(gameControllerProvider(_gameId).notifier).resign(),
     );
   }
@@ -194,6 +198,7 @@ class GameControls extends HookConsumerWidget {
                         ),
                       ),
                       IconButton(
+                        key: E2eKeys.gameResign,
                         icon: const Icon(Icons.flag),
                         onPressed: firstMovesAreMade
                             ? () => confirmationHolder.value =

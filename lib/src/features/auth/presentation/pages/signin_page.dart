@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
@@ -179,6 +180,7 @@ class SignInPage extends HookConsumerWidget {
                       : null,
                 ),
               AuthTextField(
+                key: E2eKeys.signInEmail,
                 label: t.signIn.email,
                 controller: userNameController,
                 hint: 'you@example.com',
@@ -196,6 +198,7 @@ class SignInPage extends HookConsumerWidget {
               ),
               const SizedBox(height: 14),
               AuthPasswordField(
+                key: E2eKeys.signInPassword,
                 label: t.signIn.password,
                 controller: passwordController,
                 autofillHints: const [AutofillHints.password],
@@ -216,6 +219,7 @@ class SignInPage extends HookConsumerWidget {
               ),
               const SizedBox(height: 18),
               GoldButton(
+                key: E2eKeys.signInSubmit,
                 expand: true,
                 onPressed: isBusy.value ? null : submitPassword,
                 child:

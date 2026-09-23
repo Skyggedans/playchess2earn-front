@@ -6,6 +6,7 @@ import 'package:money2/money2.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
@@ -126,6 +127,7 @@ class ResultPopup extends ConsumerWidget {
     // A page-level modal: blur + dim the whole page behind the card, which
     // scrolls/centres so it can't overflow on short viewports.
     return BackdropFilter(
+      key: E2eKeys.gameResult,
       filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
       child: ColoredBox(
         color: Palette.overlayScrim,

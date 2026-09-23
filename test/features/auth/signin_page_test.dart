@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
@@ -147,6 +148,34 @@ Future<void> _submitGoogle(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the form carries the keys the e2e test signs in with', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(
+      find.descendant(
+        of: find.byKey(E2eKeys.signInEmail),
+        matching: find.byType(TextFormField),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(E2eKeys.signInPassword),
+        matching: find.byType(TextFormField),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(E2eKeys.signInSubmit),
+        matching: find.text('Sign in'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a rejected password says so, and offers nothing to re-send', (
     tester,
   ) async {

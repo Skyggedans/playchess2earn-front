@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_flash.dart';
@@ -133,7 +134,10 @@ class LobbyGameCard extends StatelessWidget {
                       onTap: _onBoost,
                       isDense: true,
                     )
-                  : JoinButton(onTap: () => _onJoin(_game.id)),
+                  : JoinButton(
+                      key: E2eKeys.lobbyJoin(_game.name),
+                      onTap: () => _onJoin(_game.id),
+                    ),
             ],
           ),
           const SizedBox(height: 9),

@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
@@ -142,6 +143,23 @@ void main() {
       // The pot less the rake — what actually lands on the balance.
       expect(_figureSign('+'), findsOneWidget);
       expect(find.text('9.50'), findsWidgets);
+    });
+
+    testWidgets('the card carries the key the e2e test waits for', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _finished(status: .resigned, winner: .black, reason: .resignation),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(E2eKeys.gameResult),
+          matching: find.text(_result.youLost),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a loss is a red flag over the stake it cost', (tester) async {
