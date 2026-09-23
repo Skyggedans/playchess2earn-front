@@ -244,10 +244,14 @@ class LobbyController extends _$LobbyController {
   ///
   /// They ride the controller's own lifecycle for everything it refetches, but
   /// accepting and cancelling change the list without changing this state.
+  ///
+  /// Told through [LobbyListRevision], not `ref.invalidate`: both reads watch
+  /// this controller, and riverpod refuses (in a debug build) to let a provider
+  /// invalidate one of its own dependents — it throws a
+  /// `CircularDependencyError` after the server has already seated you, so the
+  /// board never left the lobby for the game you had just joined.
   void _invalidateSideReads() {
-    ref
-      ..invalidate(myWaitingGameProvider)
-      ..invalidate(lobbyTopRowsProvider);
+    ref.read(lobbyListRevisionProvider.notifier).bump();
   }
 
   /// Raises the waiting game [id]'s priority bid by [amount] and lands on the
@@ -421,6 +425,21 @@ class LobbyController extends _$LobbyController {
 /// aims at is #1, and the cheapest aims at #3.
 const _topRowCount = 3;
 
+/// Counts the changes to the waiting list that no board refetch reported — an
+/// accept, a cancel.
+///
+/// [lobbyTopRows] and [myWaitingGame] describe the whole list, so they watch
+/// this beside [LobbyController]: the controller bumps it where it used to
+/// invalidate them, which riverpod does not allow a provider to do to its own
+/// dependents.
+@riverpod
+class LobbyListRevision extends _$LobbyListRevision {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
 /// The real top of the waiting list — positions 1 to [_topRowCount] — with no
 /// filter and no ordering of its own.
 ///
@@ -442,7 +461,9 @@ Future<Lobby> lobbyTopRows(Ref ref) {
   // Re-runs whenever the board refetches — a boost, a sort, a page — which is
   // often enough for a number that moves when somebody bids. Deliberately not
   // on every realtime frame: that is a request per move in a busy lobby.
-  ref.watch(lobbyControllerProvider);
+  ref
+    ..watch(lobbyControllerProvider)
+    ..watch(lobbyListRevisionProvider);
 
   return ref
       .read(getLobbyGamesUseCaseProvider)
@@ -460,8 +481,10 @@ Future<Lobby> lobbyTopRows(Ref ref) {
 /// backend passes `@me` through as a literal nickname, which matches nobody.
 @riverpod
 Future<Lobby> myWaitingGame(Ref ref) {
-  ref.watch(lobbyRepositoryProvider);
-  ref.watch(lobbyControllerProvider);
+  ref
+    ..watch(lobbyRepositoryProvider)
+    ..watch(lobbyControllerProvider)
+    ..watch(lobbyListRevisionProvider);
 
   return ref
       .read(getLobbyGamesUseCaseProvider)
