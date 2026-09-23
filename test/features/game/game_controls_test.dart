@@ -12,6 +12,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
+import 'package:patrol_finders/patrol_finders.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
@@ -24,6 +25,8 @@ import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_u
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_controls.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+
+import '../../support/patrol_config.dart';
 
 const _gameId = 'g1';
 final _l10n = AppLocale.en.buildSync().game.controls;
@@ -343,6 +346,40 @@ void main() {
       await tester.pump();
 
       expect(commands.resignCalls, 1);
+    });
+
+    // The recipe `E2eKeys` hands the Patrol e2e test, run as written: on the
+    // game page every action is taken with `SettlePolicy.noSettle`.
+    testWidgets('the e2e recipe resigns: flag, then Send, without settling', (
+      tester,
+    ) async {
+      final commands = _RecordingCommands();
+      final $ = PatrolTester(
+        tester: tester,
+        config: const PatrolTesterConfig(settlePolicy: .noSettle),
+      );
+
+      await _pump(tester, _game(), commands: commands);
+      await $(E2eKeys.gameResign).tap();
+      await $(E2eKeys.gameResignConfirm).tap();
+
+      expect(commands.resignCalls, 1);
+    });
+
+    // Why the recipe says so: settling after the flag pumps through the
+    // confirmation's five-second countdown, which withdraws it, so there is
+    // no Send left to tap.
+    testWidgets('settling after the flag outlives the confirmation', (
+      tester,
+    ) async {
+      final commands = _RecordingCommands();
+      final $ = PatrolTester(tester: tester, config: patrolConfig);
+
+      await _pump(tester, _game(), commands: commands);
+      await $(E2eKeys.gameResign).tap();
+
+      expect($(E2eKeys.gameResignConfirm), findsNothing);
+      expect(commands.resignCalls, 0);
     });
 
     testWidgets('asks first, and Send resigns', (tester) async {

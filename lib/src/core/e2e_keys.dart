@@ -7,7 +7,19 @@ import 'package:flutter/foundation.dart';
 /// widgets without importing another feature's presentation. A key here is a
 /// contract: rename or move the widget, keep the key on it.
 ///
-/// The first-game flow, with the finder for each step (Patrol `$`):
+/// The first-game flow, with the finder for each step (Patrol `$`).
+///
+/// **Run the whole test with `SettlePolicy.noSettle`** —
+/// `patrolTest(..., config: const PatrolTesterConfig(settlePolicy:
+/// SettlePolicy.noSettle))`. The lobby and the game page never settle (the
+/// lobby ticks every second, the game clocks every half second), so Patrol's
+/// default `trySettle` burns its whole timeout after every action there, and
+/// on the game page that is fatal: settling after the resign flag pumps
+/// through the confirmation's five-second countdown, which withdraws it, and
+/// the Send tap then times out. Under `noSettle` every action still first
+/// waits (up to `visibleTimeout`) for its target to be visible, so waiting is
+/// done by the next finder, not by settling. `game_controls_test.dart` runs
+/// the resign steps below exactly as written, and pins the trap.
 ///
 /// 1. Signed-out start: `/` redirects to `/welcome`.
 ///    `await $(E2eKeys.signInEntry).tap();` — the header's "Sign in". It sits
@@ -23,18 +35,26 @@ import 'package:flutter/foundation.dart';
 ///    board lists the waiting public games — no further navigation.
 /// 3. The lobby row of black's game, found by the creator's nickname (the id
 ///    is the server's, unknown when the test is compiled):
-///    `await $(E2eKeys.lobbyJoin(blackNickname)).scrollTo().tap();`
-///    The key sits on the row's Join button, one per row, never on siblings,
-///    so it cannot collide; it names one row as long as black has one waiting
-///    game on the page, which the black script arranges (add `.first` if a
-///    run ever leaves two). Your own row offers Boost instead, never this key.
-///    Joining navigates to `/<gameId>`; the board is `ValueKey('board-container')`.
+///    `await $(E2eKeys.lobbyJoin(blackNickname)).waitUntilExists();`
+///    `await $(E2eKeys.lobbyJoin(blackNickname)).scrollTo(step: 300).tap();`
+///    The wait covers sign-in's navigation and the lobby's first fetch (the
+///    rows are a plain column, built whether on screen or not); `scrollTo`
+///    then drags the first `Scrollable` on the page — pass `view:` if that
+///    is not the page. The key sits on the row's Join button, one per row,
+///    never on siblings, so it cannot collide; it names one row as long as
+///    black has one waiting game on the page, which the black script
+///    arranges (add `.first` if a run ever leaves two). Your own row offers
+///    Boost instead, never this key. Joining navigates to `/<gameId>`:
+///    `await $(const ValueKey('board-container')).waitUntilVisible();`
 /// 4. Resign after the moves (the flag is enabled once both sides have moved):
-///    `await $(E2eKeys.gameResign).scrollTo().tap();`
+///    `await $(E2eKeys.gameResign).tap();`
 ///    `await $(E2eKeys.gameResignConfirm).tap();` — within five seconds, the
-///    confirmation withdraws itself after that.
+///    confirmation withdraws itself after that; with `noSettle` the second
+///    tap follows the first at once.
 ///    Both live in the game controls, which every layout shows (beside the
-///    move list, or under the compact move bar on a phone).
+///    move list, or under the compact move bar on a phone). Give the browser
+///    a desktop-size window so they are on screen without scrolling; `tap()`
+///    only waits for a target to become visible, it does not scroll to it.
 /// 5. The ending: `await $(E2eKeys.gameResult).waitUntilVisible();` and then
 ///    `$(E2eKeys.gameResult).$(t.game.result.youLost)` for the headline.
 abstract final class E2eKeys {
