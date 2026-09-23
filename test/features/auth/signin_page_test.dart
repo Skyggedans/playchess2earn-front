@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:patrol_finders/patrol_finders.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
@@ -15,6 +16,8 @@ import 'package:playchess2earn/src/features/auth/domain/repositories/token_repos
 import 'package:playchess2earn/src/features/auth/domain/usecases/resend_confirmation_use_case.dart';
 import 'package:playchess2earn/src/features/auth/presentation/pages/signin_page.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/user_repository.dart';
+
+import '../../support/patrol_config.dart';
 
 /// Fails every sign-in with a chosen error, so a test can drive the page's
 /// banner without a server.
@@ -88,12 +91,14 @@ class _RecordingUserRepository implements UserRepository {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
-Future<void> _pump(
+Future<PatrolTester> _pump(
   WidgetTester tester, {
   AuthException? error,
   AuthException? googleError,
   UserRepository? userRepository,
 }) async {
+  final $ = PatrolTester(tester: tester, config: patrolConfig);
+
   await tester.binding.setSurfaceSize(const Size(1000, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -101,7 +106,7 @@ Future<void> _pump(
     routes: [GoRoute(path: '/', builder: (_, _) => const SignInPage())],
   );
 
-  await tester.pumpWidget(
+  await $.pumpWidget(
     ProviderScope(
       overrides: [
         routerProvider.overrideWithValue(router),
@@ -130,123 +135,95 @@ Future<void> _pump(
     ),
   );
 
-  await tester.pump();
+  await $.pump();
+
+  return $;
 }
 
-Future<void> _submit(WidgetTester tester) async {
-  await tester.enterText(find.byType(TextFormField).first, 'alex@x.com');
-  await tester.enterText(find.byType(TextFormField).last, 'Str0ngPass');
-  await tester.tap(find.text('Sign in'));
-  await tester.pump();
-  await tester.pump();
-}
-
-Future<void> _submitGoogle(WidgetTester tester) async {
-  await tester.tap(find.text('Google'));
-  await tester.pump();
-  await tester.pump();
+/// Types a password sign-in and sends it, by the keys the e2e test uses.
+Future<void> _submit(PatrolTester $) async {
+  await $(E2eKeys.signInEmail).enterText('alex@x.com');
+  await $(E2eKeys.signInPassword).enterText('Str0ngPass');
+  await $(E2eKeys.signInSubmit).tap();
 }
 
 void main() {
   testWidgets('the form carries the keys the e2e test signs in with', (
     tester,
   ) async {
-    await _pump(tester);
+    final $ = await _pump(tester);
 
-    expect(
-      find.descendant(
-        of: find.byKey(E2eKeys.signInEmail),
-        matching: find.byType(TextFormField),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(E2eKeys.signInPassword),
-        matching: find.byType(TextFormField),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(E2eKeys.signInSubmit),
-        matching: find.text('Sign in'),
-      ),
-      findsOneWidget,
-    );
+    expect($(E2eKeys.signInEmail).$(TextFormField), findsOneWidget);
+    expect($(E2eKeys.signInPassword).$(TextFormField), findsOneWidget);
+    expect($(E2eKeys.signInSubmit).$('Sign in'), findsOneWidget);
   });
 
   testWidgets('a rejected password says so, and offers nothing to re-send', (
     tester,
   ) async {
-    await _pump(tester, error: const InvalidCredentialsException());
-    await _submit(tester);
+    final $ = await _pump(tester, error: const InvalidCredentialsException());
 
-    expect(find.text('Incorrect e-mail or password'), findsOneWidget);
-    expect(find.text('Send the link again'), findsNothing);
+    await _submit($);
+
+    expect($('Incorrect e-mail or password'), findsOneWidget);
+    expect($('Send the link again'), findsNothing);
   });
 
   testWidgets('an unconfirmed address offers a fresh link instead of a retry', (
     tester,
   ) async {
-    await _pump(tester, error: const EmailNotConfirmedException());
-    await _submit(tester);
+    final $ = await _pump(tester, error: const EmailNotConfirmedException());
+
+    await _submit($);
 
     expect(
-      find.text(
-        'Confirm your e-mail to sign in. We sent a link when you signed up.',
-      ),
+      $('Confirm your e-mail to sign in. We sent a link when you signed up.'),
       findsOneWidget,
     );
-    expect(find.text('Send the link again'), findsOneWidget);
+    expect($('Send the link again'), findsOneWidget);
   });
 
   testWidgets('re-sending mails the address that was typed', (tester) async {
     final userRepository = _RecordingUserRepository();
 
-    await _pump(
+    final $ = await _pump(
       tester,
       error: const EmailNotConfirmedException(),
       userRepository: userRepository,
     );
-    await _submit(tester);
 
-    await tester.tap(find.text('Send the link again'));
-    await tester.pump();
-    await tester.pump();
+    await _submit($);
+    await $('Send the link again').tap();
 
     expect(userRepository.resent, ['alex@x.com']);
-    expect(
-      find.text('Sent. Check your inbox — and your spam folder.'),
-      findsOneWidget,
-    );
+    expect($('Sent. Check your inbox — and your spam folder.'), findsOneWidget);
     // The offer is spent: leaving it live invites a second, pointless request.
-    expect(find.text('Send the link again'), findsNothing);
+    expect($('Send the link again'), findsNothing);
   });
 
   testWidgets('a closed account says so, with nothing to retype or re-send', (
     tester,
   ) async {
-    await _pump(tester, error: const AccountDisabledException());
-    await _submit(tester);
+    final $ = await _pump(tester, error: const AccountDisabledException());
+
+    await _submit($);
 
     expect(
-      find.text(
-        "This account has been closed. Contact support if that's unexpected.",
-      ),
+      $("This account has been closed. Contact support if that's unexpected."),
       findsOneWidget,
     );
-    expect(find.text('Send the link again'), findsNothing);
+    expect($('Send the link again'), findsNothing);
   });
 
   testWidgets('an offline attempt blames the connection, not the password', (
     tester,
   ) async {
-    await _pump(tester, error: const NetworkException());
-    await _submit(tester);
+    final $ = await _pump(tester, error: const NetworkException());
+
+    await _submit($);
 
     expect(
-      find.text('No connection. Check your internet and try again'),
+      $('No connection. Check your internet and try again'),
       findsOneWidget,
     );
   });
@@ -257,16 +234,20 @@ void main() {
   testWidgets('an unverified Google e-mail says so, with nothing to re-send', (
     tester,
   ) async {
-    await _pump(tester, googleError: const ProviderEmailNotVerifiedException());
-    await _submitGoogle(tester);
+    final $ = await _pump(
+      tester,
+      googleError: const ProviderEmailNotVerifiedException(),
+    );
+
+    await $('Google').tap();
 
     expect(
-      find.text(
+      $(
         "Google hasn't verified the e-mail on that account. "
         'Verify it with Google first, or sign in another way.',
       ),
       findsOneWidget,
     );
-    expect(find.text('Send the link again'), findsNothing);
+    expect($('Send the link again'), findsNothing);
   });
 }

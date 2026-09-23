@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:patrol_finders/patrol_finders.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
@@ -24,6 +25,8 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/user/domain/entities/follow.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/follows.dart';
+
+import '../../support/patrol_config.dart';
 
 const _gameId = 'g1';
 
@@ -71,12 +74,16 @@ GameState _game({
   ),
 );
 
-Future<void> _pump(WidgetTester tester, GameState gameState) async {
+/// The info bar over [gameState], a second into its life. A clock screen:
+/// the plates tick every 500 ms, so nothing here may wait for a settle.
+Future<PatrolTester> _pump(WidgetTester tester, GameState gameState) async {
+  final $ = PatrolTester(tester: tester, config: clockScreenConfig);
+
   tester.view.physicalSize = const Size(1600, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(
+  await $.pumpWidget(
     ProviderScope(
       overrides: [
         currentUserProvider.overrideWith((ref) async => null),
@@ -105,9 +112,11 @@ Future<void> _pump(WidgetTester tester, GameState gameState) async {
     ),
   );
 
-  await tester.pump();
+  await $.pump();
   // Past the 500 ms tick, so a running clock has re-read the wall clock.
-  await tester.pump(const Duration(milliseconds: 700));
+  await $.pump(const Duration(milliseconds: 700));
+
+  return $;
 }
 
 /// A clock plate that has been counting down from 05:00 for ~90 s. The exact
@@ -122,16 +131,19 @@ void main() {
   // is still START. A clock that ticked before that showed time the player
   // was not losing, then jumped back up on black's first move.
   testWidgets('no clock runs before white has moved', (tester) async {
-    await _pump(tester, _game(status: .started, history: const IListConst([])));
+    final $ = await _pump(
+      tester,
+      _game(status: .started, history: const IListConst([])),
+    );
 
-    expect(find.text('05:00'), findsNWidgets(2));
-    expect(_running, findsNothing);
+    expect($('05:00'), findsNWidgets(2));
+    expect($(_running), findsNothing);
   });
 
   testWidgets(
     "GR-CLOCK-01: black's clock waits for black's own first move too",
     (tester) async {
-      await _pump(
+      final $ = await _pump(
         tester,
         _game(
           status: .started,
@@ -140,21 +152,21 @@ void main() {
         ),
       );
 
-      expect(find.text('05:00'), findsNWidgets(2));
-      expect(_running, findsNothing);
+      expect($('05:00'), findsNWidgets(2));
+      expect($(_running), findsNothing);
     },
   );
 
   testWidgets(
     'GR-CLOCK-02: once both have moved, the side to move is on the clock',
     (tester) async {
-      await _pump(
+      final $ = await _pump(
         tester,
         _game(status: .inProgress, history: const IListConst([_e4, _e5])),
       );
 
-      expect(_running, findsOneWidget);
-      expect(find.text('05:00'), findsOneWidget);
+      expect($(_running), findsOneWidget);
+      expect($('05:00'), findsOneWidget);
     },
   );
 }

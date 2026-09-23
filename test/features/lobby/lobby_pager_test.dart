@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
+import 'package:patrol_finders/patrol_finders.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/domain/entities/page.dart' as domain;
@@ -23,6 +24,8 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_tab
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+
+import '../../support/patrol_config.dart';
 
 Game _game(int index) => Game.defaults().copyWith(
   id: 'g$index',
@@ -79,11 +82,16 @@ class _StaticRepository implements LobbyRepository {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-Future<_StaticRepository> _pump(
+/// The board over [lobby], and the repository it reads. The Awaiting column
+/// ticks every second, so this is a clock screen: actions pump one frame and
+/// the test pumps whatever else it needs.
+Future<(PatrolTester, _StaticRepository)> _pump(
   WidgetTester tester, {
   Lobby? lobby,
   double width = 1100,
 }) async {
+  final $ = PatrolTester(tester: tester, config: clockScreenConfig);
+
   tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
 
@@ -92,7 +100,7 @@ Future<_StaticRepository> _pump(
   final page = lobby ?? _lobby();
   final repository = _StaticRepository(page);
 
-  await tester.pumpWidget(
+  await $.pumpWidget(
     ProviderScope(
       overrides: [
         authorizedDioProvider.overrideWith((ref) => Dio()),
@@ -115,9 +123,9 @@ Future<_StaticRepository> _pump(
     ),
   );
 
-  await tester.pump(const Duration(milliseconds: 100));
+  await $.pump(const Duration(milliseconds: 100));
 
-  return repository;
+  return ($, repository);
 }
 
 /// A page number in the pager, not a rank in a row.
@@ -133,40 +141,37 @@ void main() {
     // "Showing 17–32 of 45" — all three page-absolute. The old pager took its
     // "to" from the rows left after a client-side chip, so with a filter on it
     // described a slice of a page as a slice of the lobby.
-    await _pump(tester);
+    final ($, _) = await _pump(tester);
 
-    expect(
-      find.text(board.showing(from: 17, to: 32, total: 45)),
-      findsOneWidget,
-    );
+    expect($(board.showing(from: 17, to: 32, total: 45)), findsOneWidget);
   });
 
   testWidgets('an empty lobby counts from zero, not from one', (tester) async {
-    await _pump(tester, lobby: _lobby(number: 0, rowCount: 0));
+    final ($, _) = await _pump(tester, lobby: _lobby(number: 0, rowCount: 0));
 
-    expect(find.text(board.showing(from: 0, to: 0, total: 45)), findsOneWidget);
+    expect($(board.showing(from: 0, to: 0, total: 45)), findsOneWidget);
   });
 
   testWidgets('the pages are named, not just the one you are on', (
     tester,
   ) async {
-    await _pump(tester);
+    final ($, _) = await _pump(tester);
 
     // Scoped to the pager: a row's rank is drawn as a bare number too.
     for (final page in ['1', '2', '3']) {
-      expect(_pagerButton(page), findsOneWidget);
+      expect($(_pagerButton(page)), findsOneWidget);
     }
   });
 
   testWidgets('one page is not a pager', (tester) async {
     // "Showing 1–3 of 3" beside a lone "1" button describes a choice nobody
     // has. The mockup only ever draws the pager over three pages.
-    await _pump(
+    final ($, _) = await _pump(
       tester,
       lobby: _lobby(number: 0, rowCount: 3, totalPages: 1, totalElements: 3),
     );
 
-    expect(find.byType(PagerButton), findsNothing);
+    expect($(PagerButton), findsNothing);
     expect(
       find.textContaining(board.showing(from: 1, to: 3, total: 3)),
       findsNothing,
@@ -176,30 +181,30 @@ void main() {
   testWidgets('an empty lobby draws no chips and no pager', (tester) async {
     // `design/home-lobby.jsx:206-221` returns a different tree entirely: the
     // filter row and the pager describe rows, and there are none.
-    await _pump(
+    final ($, _) = await _pump(
       tester,
       lobby: _lobby(number: 0, rowCount: 0, totalPages: 0, totalElements: 0),
     );
 
-    expect(find.byType(PagerButton), findsNothing);
-    expect(find.byType(AppFilterChip), findsNothing);
-    expect(find.text(board.liveUpdates), findsOneWidget);
-    expect(find.text(board.gamesWaiting(count: 0)), findsNothing);
+    expect($(PagerButton), findsNothing);
+    expect($(AppFilterChip), findsNothing);
+    expect($(board.liveUpdates), findsOneWidget);
+    expect($(board.gamesWaiting(count: 0)), findsNothing);
   });
 
   testWidgets('an empty lobby is bare on a desktop too', (tester) async {
     // The bare tree is a property of the lobby, not of how wide the header is.
     // Guarding only the stacked branch left a desktop showing "Sort: Newest"
     // and a filter gear over nothing, with the table's column names above it.
-    await _pump(
+    final ($, _) = await _pump(
       tester,
       lobby: _lobby(number: 0, rowCount: 0, totalPages: 0, totalElements: 0),
       width: 1400,
     );
 
-    expect(find.text(board.sortPrefix), findsNothing);
+    expect($(board.sortPrefix), findsNothing);
     expect(find.byTooltip(board.filterButton), findsNothing);
-    expect(find.text(board.colPlayer), findsNothing);
+    expect($(board.colPlayer), findsNothing);
   });
 
   group("each row's Join is keyed by the creator's nickname", () {
@@ -208,37 +213,63 @@ void main() {
       (LobbyGameCard, 400.0),
     ]) {
       testWidgets('in the $layout', (tester) async {
-        await _pump(tester, width: width);
+        final ($, _) = await _pump(tester, width: width);
 
-        expect(find.byType(layout), findsWidgets);
+        expect($(layout), findsWidgets);
 
+        // The e2e test's own expression: the row is found by the nickname
+        // and scrolled into view, the last of sixteen included — in steps
+        // longer than the default, which run out on sixteen cards.
         for (final index in [0, 15]) {
-          expect(
-            find.descendant(
-              of: find.byKey(E2eKeys.lobbyJoin('player$index')),
-              matching: find.text(board.join),
-            ),
-            findsOneWidget,
-          );
+          final join = await $(
+            E2eKeys.lobbyJoin('player$index'),
+          ).scrollTo(step: 300);
+
+          expect(join.$(board.join), findsOneWidget);
+          expect(join.visible, isTrue);
         }
       });
     }
   });
 
-  testWidgets('tapping a number asks for that page', (tester) async {
-    final repository = await _pump(tester);
+  testWidgets('two waiting games of one creator share the key, not a crash', (
+    tester,
+  ) async {
+    // The rows are siblings; their Join buttons are not, so the same key on
+    // both is two matches for the finder rather than a duplicate-key error.
+    final twins = Lobby(
+      filteredTopic: '/topic/lobby/filter/test',
+      page: domain.Page<Game, LobbySorting>(
+        content: [
+          _game(0).copyWith(creatorNickname: 'twin'),
+          _game(1).copyWith(creatorNickname: 'twin'),
+        ].lock,
+        number: 0,
+        totalPages: 1,
+        totalElements: 2,
+      ),
+    );
 
-    await tester.tap(_pagerButton('3'));
-    await tester.pump(const Duration(milliseconds: 100));
+    final ($, _) = await _pump(tester, lobby: twins);
+
+    expect($.tester.takeException(), isNull);
+    expect($(E2eKeys.lobbyJoin('twin')), findsNWidgets(2));
+  });
+
+  testWidgets('tapping a number asks for that page', (tester) async {
+    final ($, repository) = await _pump(tester);
+
+    await $(_pagerButton('3')).tap();
+    await $.pump(const Duration(milliseconds: 100));
 
     expect(repository.lastPageNumber, 2);
   });
 
   testWidgets('the page you are on is not a link to itself', (tester) async {
-    final repository = await _pump(tester);
+    final ($, repository) = await _pump(tester);
 
-    await tester.tap(_pagerButton('2'));
-    await tester.pump(const Duration(milliseconds: 100));
+    await $(_pagerButton('2')).tap();
+    await $.pump(const Duration(milliseconds: 100));
 
     // Only the build's own fetch, never a second one for the same page.
     expect(repository.lastPageNumber, 0);
