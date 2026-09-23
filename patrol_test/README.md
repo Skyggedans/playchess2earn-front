@@ -55,7 +55,10 @@ cd ../playchess2earn-back && scripts/e2e-stack.sh down
 ```
 
 Drop `--web-headless` to watch the browser. `LANG` matters: without a UTF-8
-locale Patrol's test discovery can report "Total: 0".
+locale Patrol's test discovery can report "Total: 0". For a video and trace of
+a failure add `--web-video retain-on-failure --web-trace retain-on-failure` and
+absolute `--web-results-dir` / `--web-report-dir`: Patrol runs Playwright from
+its own package in the pub cache, so a relative directory ends up there.
 
 `e2e.json` is the define file for this setup (the backend on `:18080`, flavor
 `dev`, placeholder Google ids). It is tracked on purpose; the developer
