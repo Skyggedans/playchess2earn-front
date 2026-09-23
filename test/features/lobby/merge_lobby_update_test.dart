@@ -158,10 +158,7 @@ void main() {
   test('a withdrawn game leaves the page whatever the filter', () {
     final merged = merge(
       previous: _lobby([_game(id: 'a')]),
-      update: _game(
-        id: 'a',
-        variant: .chess960,
-      ).copyWith(status: .canceled),
+      update: _game(id: 'a', variant: .chess960).copyWith(status: .canceled),
       pageSize: 16,
       filter: const LobbyFilter(variant: .classic),
     );
