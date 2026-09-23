@@ -9,7 +9,9 @@
 /// ## Building the app from an end-to-end test
 ///
 /// ```dart
-/// final container = createAppContainer(extraOverrides: [...]);
+/// final container = createAppContainer(
+///   extraOverrides: [...e2eOverrides, ...],
+/// );
 ///
 /// await $.pumpWidget(buildApp(container));
 /// ```
@@ -20,6 +22,13 @@
 ///   `runZonedGuarded`; a Patrol / integration binding already exists in a
 ///   different zone, and `runApp` from the guard's zone trips the framework's
 ///   zone-mismatch check.
+/// * **Pass [e2eOverrides], or framework errors stop failing the test.** The
+///   app eagerly starts `talkerProvider`, which takes `FlutterError.onError`
+///   for itself and does NOT chain to the handler it replaced — in a test,
+///   the binding's. Without the override a build exception, an overflow or a
+///   failed assertion is printed by Talker and the test passes regardless.
+///   [e2eOverrides] swaps in the same Talker without the takeover, so the
+///   binding keeps the handler and a framework error fails the test.
 /// * **Firebase is not needed and may stay uninitialised.** Nothing but push
 ///   touches it: `pushMessagingProvider` (started eagerly below) bails out on
 ///   web before reaching Firebase unless the build defines `FCM_VAPID_KEY`
@@ -36,13 +45,15 @@
 ///   one after the engine has created its browser history, fails a debug
 ///   assertion ("Cannot set URL strategy a second time or after the app has
 ///   been initialized").
-/// * **The client-error hooks are optional, and safe.** `main()` reads
-///   `clientErrorHooksProvider` before `runApp`. A test that skips it leaves
-///   `FlutterError.onError` to the test binding alone, which is the simplest
-///   choice. A test that reads it gets hooks that chain to the binding's
-///   handler (so a framework error still fails the test) and ship WARNING+ log
-///   records to the backend's client-error endpoint — harmless against a
-///   throwaway backend. The binding restores its own handler after the test.
+/// * **The client-error hooks are optional.** `main()` reads
+///   `clientErrorHooksProvider` before `runApp`; a test may skip it. A test
+///   that reads it (with [e2eOverrides], and before the first pump, as
+///   `main()` does) gets hooks that chain to whatever handler they found —
+///   the binding's, so a framework error still fails the test — and that ship
+///   WARNING+ log records to the backend's client-error endpoint, harmless
+///   against a throwaway backend. Read WITHOUT [e2eOverrides] they chain to
+///   Talker's handler instead, and the binding hears nothing. The binding
+///   restores its own `FlutterError.onError` after the test either way.
 /// * **Do not dispose the container**, just as `main()` never does: the root
 ///   observer's dispose log reads Talker from a container riverpod is already
 ///   tearing down, which riverpod refuses with a `StateError` per provider.
@@ -58,7 +69,8 @@
 /// `sessionAccessTokenProvider`, `currentUserProvider`,
 /// `userRepositoryProvider`): a debug-mode [ProviderContainer] refuses a
 /// provider overridden twice. Override what the wiring points AT instead —
-/// `authControllerProvider`, `maintenanceSignalProvider` and so on.
+/// `authControllerProvider`, `maintenanceSignalProvider` and so on. Nor may
+/// they override `talkerProvider` a second time: [e2eOverrides] already does.
 library;
 
 import 'package:dio/dio.dart';
@@ -103,6 +115,14 @@ ProviderContainer createAppContainer({
     overrides: [..._overrides, ...extraOverrides],
   );
 }
+
+/// What a test that owns the binding passes to [createAppContainer], ahead of
+/// its own overrides: the app's Talker without its takeover of
+/// `FlutterError.onError`, so framework errors still reach the binding and
+/// fail the test. `main()` never passes it.
+final List<Override> e2eOverrides = [
+  talkerProvider.overrideWith((ref) => createTalker()),
+];
 
 /// The whole app over [container], ready for `runApp` or `pumpWidget`.
 Widget buildApp(ProviderContainer container) {

@@ -6,9 +6,10 @@ import 'package:talker/talker.dart';
 
 part 'talker.g.dart';
 
-@riverpod
-Talker talker(Ref ref) {
-  final talker = Talker(
+/// The app's Talker, debug-only printing to the console (`stdout` natively,
+/// `debugPrint` on the web), and nothing else: it touches no global hook.
+Talker createTalker() {
+  return Talker(
     settings: TalkerSettings(
       enabled: kDebugMode,
       useHistory: true,
@@ -21,7 +22,17 @@ Talker talker(Ref ref) {
           .forEach((v) => !kIsWeb ? stdout.writeln(v) : debugPrint(v)),
     ),
   );
+}
 
+/// [createTalker], plus ownership of `FlutterError.onError` for as long as it
+/// lives: framework errors go to Talker and NOT to the handler it replaced.
+///
+/// A test binding's handler is the one it replaces in a test, so a test that
+/// must fail on a framework error overrides this provider with a plain
+/// [createTalker] (see `e2eOverrides` in `bootstrap.dart`).
+@riverpod
+Talker talker(Ref ref) {
+  final talker = createTalker();
   final defaultOnError = FlutterError.onError;
 
   FlutterError.onError = (details) {

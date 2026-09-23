@@ -1,14 +1,18 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/bootstrap.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/client_error_hooks.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/utils/app_observer.dart';
+import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/auth/infrastructure/session/providers.dart';
-import 'package:playchess2earn/src/features/diagnostics/integration/providers.dart';
+import 'package:playchess2earn/src/features/diagnostics/application/client_error_reporter.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
@@ -21,6 +25,17 @@ class _FakeSessionGateway implements SessionGateway {
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());
 }
+
+/// The diagnostics reporter, keeping what it is handed instead of posting it.
+class _RecordingReporter extends ClientErrorReporter {
+  final List<ClientErrorReport> reports = [];
+
+  @override
+  void report(ClientErrorReport report) => reports.add(report);
+}
+
+FlutterErrorDetails _frameworkError() =>
+    FlutterErrorDetails(exception: StateError('a framework error'));
 
 DioException _status(int status, {Object? body}) {
   final options = RequestOptions(path: '/x');
@@ -106,6 +121,78 @@ void main() {
       expect(appRetry(0, _status(503)), isNotNull);
       expect(appRetry(2, Exception('x')), isNotNull);
     });
+  });
+
+  // Each test hands `FlutterError.onError` back to the binding BEFORE it
+  // asserts: should the handler under test be Talker's, a failed expectation
+  // would be reported into Talker and swallowed, and the test would hang
+  // instead of failing.
+  group('e2eOverrides', () {
+    testWidgets(
+      'without them, the app\'s Talker takes the binding\'s handler',
+      (tester) async {
+        final bindingHandler = FlutterError.onError;
+
+        _container().listen(talkerProvider, (_, _) {});
+
+        final handler = FlutterError.onError;
+
+        FlutterError.onError = bindingHandler;
+
+        expect(handler, isNot(same(bindingHandler)));
+      },
+    );
+
+    testWidgets('with them, a framework error still reaches the binding', (
+      tester,
+    ) async {
+      final bindingHandler = FlutterError.onError;
+
+      _container(
+        extraOverrides: e2eOverrides,
+      ).listen(talkerProvider, (_, _) {});
+
+      final handler = FlutterError.onError;
+
+      FlutterError.reportError(_frameworkError());
+
+      final seen = tester.takeException();
+
+      FlutterError.onError = bindingHandler;
+
+      expect(handler, same(bindingHandler));
+      expect(seen, isA<StateError>());
+    });
+
+    testWidgets(
+      'with them, the client-error hooks report and chain to the binding',
+      (tester) async {
+        final bindingHandler = FlutterError.onError;
+        final previousPlatformOnError = PlatformDispatcher.instance.onError;
+
+        addTearDown(
+          () => PlatformDispatcher.instance.onError = previousPlatformOnError,
+        );
+
+        final reporter = _RecordingReporter();
+
+        _container(
+          extraOverrides: [
+            ...e2eOverrides,
+            clientErrorReporterProvider.overrideWith(() => reporter),
+          ],
+        ).read(clientErrorHooksProvider);
+
+        FlutterError.reportError(_frameworkError());
+
+        final seen = tester.takeException();
+
+        FlutterError.onError = bindingHandler;
+
+        expect(seen, isA<StateError>());
+        expect(reporter.reports.map((r) => r.kind), [ClientErrorKind.flutter]);
+      },
+    );
   });
 
   test('buildApp puts the given container at the root', () {
