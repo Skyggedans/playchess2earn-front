@@ -120,4 +120,88 @@ void main() {
       isNotNull,
     );
   });
+  // Found by the web E2E: black's game was on the page from the REST read,
+  // the filtered topic said "posted" once more, and the lobby drew it twice.
+  test('a game already on the page is replaced, not drawn twice', () {
+    final merged = merge(
+      previous: _lobby([_game(id: 'a'), _game(id: 'b')]),
+      update: _game(id: 'a', time: const Duration(minutes: 5)),
+      pageSize: 16,
+    );
+
+    expect(merged?.page.content.map((game) => game.id), ['a', 'b']);
+    expect(merged?.page.content.first.time, const Duration(minutes: 5));
+    expect(merged?.page.totalElements, 2);
+  });
+
+  test('a game on a full page is replaced where it stands', () {
+    final merged = merge(
+      previous: _lobby([_game(id: 'a'), _game(id: 'b')]),
+      update: _game(id: 'a'),
+      pageSize: 2,
+    );
+
+    expect(merged?.page.content.map((game) => game.id), ['a', 'b']);
+  });
+
+  test('a joined game leaves the page, and the count with it', () {
+    final merged = merge(
+      previous: _lobby([_game(id: 'a'), _game(id: 'b')]),
+      update: _game(id: 'a').copyWith(status: .accepted),
+      pageSize: 16,
+    );
+
+    expect(merged?.page.content.map((game) => game.id), ['b']);
+    expect(merged?.page.totalElements, 1);
+  });
+
+  test('a withdrawn game leaves the page whatever the filter', () {
+    final merged = merge(
+      previous: _lobby([_game(id: 'a')]),
+      update: _game(
+        id: 'a',
+        variant: .chess960,
+      ).copyWith(status: .canceled),
+      pageSize: 16,
+      filter: const LobbyFilter(variant: .classic),
+    );
+
+    expect(merged?.page.content, isEmpty);
+  });
+
+  test(
+    'a game that left the list and was never on the page changes nothing',
+    () {
+      expect(
+        merge(
+          previous: _lobby([_game(id: 'a')]),
+          update: _game(id: 'z').copyWith(status: .accepted),
+          pageSize: 16,
+        ),
+        isNull,
+      );
+    },
+  );
+
+  test('a new game on a page with room is counted', () {
+    final merged = merge(
+      previous: _lobby([_game(id: 'a')]),
+      update: _game(id: 'b'),
+      pageSize: 16,
+    );
+
+    expect(merged?.page.content.map((game) => game.id), ['a', 'b']);
+    expect(merged?.page.totalElements, 2);
+  });
+
+  test('a new game on a full page waits for the next refetch', () {
+    expect(
+      merge(
+        previous: _lobby([_game(id: 'a')]),
+        update: _game(id: 'b'),
+        pageSize: 1,
+      ),
+      isNull,
+    );
+  });
 }

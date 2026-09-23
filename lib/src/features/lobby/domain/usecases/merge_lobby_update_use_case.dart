@@ -1,4 +1,3 @@
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
@@ -7,10 +6,20 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class
 class MergeLobbyUpdateUseCase {
   const MergeLobbyUpdateUseCase();
 
-  /// Returns merged [Lobby] if the [update] either fits an empty slot on the
-  /// current page or replaces an existing game on it. Returns `null` when the
-  /// page is full and the update does not match any existing game, and when the
-  /// update does not answer the active [filter].
+  /// Returns the page with [update] applied, or `null` when it changes
+  /// nothing on it.
+  ///
+  /// The backend broadcasts a game on every transition — posted, joined,
+  /// withdrawn — and the filtered topic says "posted" again for each viewer
+  /// whose filter it matches, so one game arrives here several times:
+  ///
+  /// - A game that has left the waiting list (joined or withdrawn) leaves the
+  ///   page, whatever the filter; it stayed as a Join button nobody could use.
+  /// - A game already on the page is replaced where it stands. It used to be
+  ///   appended again whenever the page had room, which in a lobby of fewer
+  ///   than a page of games — every lobby so far — drew the same row twice.
+  /// - A new game joins the end of the page if it answers the active [filter]
+  ///   and there is room; a full page leaves it to the next refetch.
   ///
   /// The filter check is what keeps the two paths honest. The page came back
   /// from a filtered query, but `/topic/lobby` is the unfiltered firehose — so
@@ -22,28 +31,41 @@ class MergeLobbyUpdateUseCase {
     required int pageSize,
     LobbyFilter? filter,
   }) {
-    if (filter != null && !_matches(update, filter)) {
-      return null;
-    }
+    final page = previous.page;
+    final index = page.content.indexWhere((game) => game.id == update.id);
+    final hasLeftTheList =
+        update.status == .accepted || update.status == .canceled;
 
-    if (previous.page.content.length < pageSize) {
+    if (hasLeftTheList) {
+      if (index < 0) return null;
+
       return previous.copyWith(
-        page: previous.page.copyWith(
-          content: [...previous.page.content, update].lock,
+        page: page.copyWith(
+          content: page.content.removeAt(index),
+          totalElements: page.totalElements > 0 ? page.totalElements - 1 : 0,
         ),
       );
     }
 
-    final retained = previous.page.content.retainWhere(
-      (game) => game.id != update.id,
-    );
+    if (filter != null && !_matches(update, filter)) {
+      return null;
+    }
 
-    if (retained.length == previous.page.content.length) {
+    if (index >= 0) {
+      return previous.copyWith(
+        page: page.copyWith(content: page.content.replace(index, update)),
+      );
+    }
+
+    if (page.content.length >= pageSize) {
       return null;
     }
 
     return previous.copyWith(
-      page: previous.page.copyWith(content: [...retained, update].lock),
+      page: page.copyWith(
+        content: page.content.add(update),
+        totalElements: page.totalElements + 1,
+      ),
     );
   }
 
