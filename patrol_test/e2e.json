@@ -1,0 +1,10 @@
+{
+  "baseUrl": "http://localhost:18080",
+  "webSocketUrl": "http://localhost:18080/ws",
+  "liveKitUrl": "ws://localhost:7880",
+  "googleClientId": "e2e.apps.googleusercontent.com",
+  "googleClientIdWeb": "e2e-web.apps.googleusercontent.com",
+  "googleAuthUrl": "http://localhost:18080/oauth2/authorization/google",
+  "callbackUrlScheme": "http://localhost:38321/auth",
+  "FLAVOR": "dev"
+}

@@ -110,6 +110,7 @@ dev_dependencies:
   freezed: ^3.2.3
   go_router_builder: ^4.3.0
   json_serializable: ^6.7.1
+  patrol: ^4.10.0
   patrol_finders: ^3.6.0
   retrofit_generator: ^10.0.6
   riverpod_generator: ^4.0.3
@@ -200,3 +201,15 @@ dart_define:
     description: Development flavor
   - name: prod
     description: Production flavor
+
+# The Patrol E2E pilot: web only for now (Chromium via Playwright). The tests
+# live in patrol_test/, outside test/, so `flutter test` never picks them up;
+# they run with `patrol test -d chrome` against a throwaway backend (see
+# patrol_test/README.md).
+patrol:
+  app_name: playchess2earn
+  test_directory: patrol_test
+  android:
+    package_name: com.playchess2earn
+  ios:
+    bundle_id: com.playchess2earn

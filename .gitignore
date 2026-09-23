@@ -86,3 +86,8 @@ test/**/failures/
 # Browser-session dumps the Playwright MCP writes during a browser pass: the
 # console logs carry the session's JWTs
 .playwright-mcp/
+
+# Patrol generates the test bundle on every `patrol test` / `patrol build`;
+# .patrol.env is its per-run environment. Neither is source.
+**/test_bundle.dart
+.patrol.env
