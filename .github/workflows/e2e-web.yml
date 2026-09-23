@@ -1,0 +1,256 @@
+name: E2E web
+
+# The web client end to end: Patrol drives the real Flutter app in Chromium
+# (patrol_test/web/*_test.dart) against the backend jar booted on the runner,
+# while k6 plays the other side of the board over REST and STOMP
+# (e2e/black.js in the back repo). The one thing no other job here does: the
+# client and the server in the same game.
+#
+# A pilot (Confluence: "Patrol E2E Research — Verdict and Pilot Plan"): nightly
+# and on demand, never per push, until ten nights of timings and flakiness say
+# whether it earns a place in tests.yml.
+#
+# Needs one secret, BACK_REPO_TOKEN: a fine-grained token with read access to
+# playchess2earn-com/playchess2earn-back's contents and actions (the jar is
+# that repo's `bootjar` artifact; the scripts and black.js come from the same
+# commit). Without it the gate job says so and the run is skipped, not red.
+#
+# The back repo keeps `bootjar` for one day (a week of 200 MB jars would not
+# fit the plan's artifact storage), so this job keeps the last jar it fetched
+# in its own Actions cache, which does not count against that storage. A night
+# after a quiet day tests against the newest jar it has seen.
+#
+# The setup steps mirror tests.yml — keep the two in step.
+on:
+  schedule:
+    - cron: '0 3 * * *' # nightly, 03:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BACK_REPO: playchess2earn-com/playchess2earn-back
+  # The throwaway stack's ports (scripts/e2e-stack.sh defaults) and the web
+  # app's, which is also the one origin the backend's CORS lets in.
+  E2E_HTTP_PORT: '18080'
+  WEB_PORT: '18090'
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          TOKEN: ${{ secrets.BACK_REPO_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::BACK_REPO_TOKEN is not set: the web E2E needs it to fetch the backend jar and scripts from $BACK_REPO. Skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  e2e-web:
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    # A cold run: ~1 min backend, ~2 min codegen, the web compile and ~300 MB
+    # of Playwright Chromium. The wall is for a runner having a bad day.
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.BACK_REPO_TOKEN }}
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      # The newest green run of the back repo's tests.yml on main: its jar
+      # passed the whole backend suite and the protocol e2e.
+      - name: Find the backend build
+        id: back
+        run: |
+          set -euo pipefail
+          run="$(gh run list -R "$BACK_REPO" -w tests.yml -b main -s success -L 1 \
+            --json databaseId,headSha -q '.[0] | "\(.databaseId) \(.headSha)"')"
+          [ -n "$run" ] || { echo "::error::no green tests.yml run on $BACK_REPO main"; exit 1; }
+          read -r id sha <<< "$run"
+          echo "run_id=$id" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "newest green backend run: $id ($sha)"
+
+      - name: Restore the backend jar
+        id: jar-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: /tmp/pc2e-jar
+          key: bootjar-${{ steps.back.outputs.run_id }}
+          # A night after a quiet day: the artifact has expired, the last jar
+          # this job saw has not.
+          restore-keys: bootjar-
+
+      - name: Fetch the backend jar
+        id: jar
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.jar-cache.outputs.cache-hit }}" != 'true' ]; then
+            rm -rf /tmp/pc2e-fresh && mkdir -p /tmp/pc2e-fresh
+            if gh run download "${{ steps.back.outputs.run_id }}" -R "$BACK_REPO" -n bootjar -D /tmp/pc2e-fresh; then
+              rm -rf /tmp/pc2e-jar && mv /tmp/pc2e-fresh /tmp/pc2e-jar
+              echo "${{ steps.back.outputs.sha }}" > /tmp/pc2e-jar/sha
+              echo "fresh=true" >> "$GITHUB_OUTPUT"
+            elif [ -f /tmp/pc2e-jar/sha ]; then
+              echo "::warning::the jar of run ${{ steps.back.outputs.run_id }} has expired; testing the last cached one ($(cat /tmp/pc2e-jar/sha))"
+            else
+              echo "::error::run ${{ steps.back.outputs.run_id }}'s bootjar has expired and no jar is cached; push to the back repo's main or re-run its tests.yml"
+              exit 1
+            fi
+          fi
+          echo "sha=$(cat /tmp/pc2e-jar/sha)" >> "$GITHUB_OUTPUT"
+          echo "jar=$(ls /tmp/pc2e-jar/playchess2earn-back-*-SNAPSHOT.jar)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the backend jar
+        if: steps.jar.outputs.fresh == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: /tmp/pc2e-jar
+          key: bootjar-${{ steps.back.outputs.run_id }}
+
+      # The scripts and black.js from the commit the jar was built from, so
+      # the two players and the server always speak the same protocol.
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.BACK_REPO }}
+          ref: ${{ steps.jar.outputs.sha }}
+          token: ${{ secrets.BACK_REPO_TOKEN }}
+          path: back
+          sparse-checkout: |
+            scripts
+            e2e
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Boot the backend
+        working-directory: back
+        env:
+          JAR: ${{ steps.jar.outputs.jar }}
+          CORS_SUBDOMAINS: http://localhost:${{ env.WEB_PORT }}
+        # Its own Postgres and Redis containers (public.ecr.aws mirrors: Docker
+        # Hub throttles the runners' shared addresses) and the jar on :18080.
+        run: scripts/e2e-stack.sh up
+
+      # Two ordinary players through the public API: signup, the e-mail token
+      # from the throwaway database, confirm, onboarding. Exported to the job.
+      - name: Register the players
+        working-directory: back
+        env:
+          HTTP_URL: http://localhost:${{ env.E2E_HTTP_PORT }}
+        run: scripts/e2e-accounts.sh
+
+      - uses: grafana/setup-k6-action@v1
+        with:
+          # In step with the back repo's e2e job.
+          k6-version: '1.8.1'
+
+      # Black posts the game now and waits (up to 15 minutes) for white to
+      # join it once the web app has compiled.
+      - name: Start black
+        working-directory: back
+        env:
+          HTTP_URL: http://localhost:${{ env.E2E_HTTP_PORT }}
+        run: |
+          nohup sh -c 'k6 run --quiet e2e/black.js; echo $? > /tmp/black.rc' > /tmp/black.log 2>&1 &
+          for _ in $(seq 1 30); do
+            grep -q 'E2E_LOBBY_ID=' /tmp/black.log && break
+            sleep 1
+          done
+          cat /tmp/black.log
+          grep -q 'E2E_LOBBY_ID=' /tmp/black.log || { echo "::error::black never posted its game"; exit 1; }
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # In step with tests.yml and the Dockerfile's FLUTTER_VERSION.
+          flutter-version: 3.44.2
+          channel: stable
+          cache: true
+          pub-cache: true
+          pub-cache-key: flutter-pub-:os:-:channel:-:version:-:arch:-${{ hashFiles('pubspec.lock') }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Generate translations
+        run: dart run slang
+
+      - name: Generate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Patrol CLI
+        run: |
+          dart pub global activate patrol_cli 4.8.0
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
+      # One `-t` per file (tags do not work on the web runner), one patrolTest
+      # per file (patrol_test/README.md). --web-server-timeout is seconds, the
+      # other --web-*-timeouts milliseconds.
+      - name: Play the first game
+        run: |
+          patrol test -d chrome -t patrol_test/web/first_game_test.dart \
+            --dart-define-from-file=patrol_test/e2e.json \
+            --dart-define=E2E_WHITE_EMAIL="${E2E_WHITE%%:*}" \
+            --dart-define=E2E_PASSWORD="${E2E_WHITE#*:}" \
+            --dart-define=E2E_BLACK_NICKNAME="$E2E_BLACK_NICKNAME" \
+            --web-port "$WEB_PORT" --web-headless --web-workers 1 --web-locale en-US \
+            --web-server-timeout 600 --web-timeout 900000 --web-global-timeout 1500000 \
+            --web-browser-timeout 180000 --web-viewport '{"width":1440,"height":900}' \
+            --web-video retain-on-failure --web-trace retain-on-failure \
+            --web-results-dir build/e2e/test-results --web-report-dir build/e2e/playwright-report \
+            --show-flutter-logs
+
+      - name: Black saw the resignation
+        run: |
+          for _ in $(seq 1 60); do
+            [ -f /tmp/black.rc ] && break
+            sleep 1
+          done
+          cat /tmp/black.log
+          [ -f /tmp/black.rc ] || { echo "::error::black is still waiting after the test"; exit 1; }
+          exit "$(cat /tmp/black.rc)"
+
+      - name: Logs
+        if: failure()
+        run: |
+          echo "::group::black"; cat /tmp/black.log || true; echo "::endgroup::"
+          echo "::group::backend"; tail -n 400 /tmp/pc2e-e2e/app.log || true; echo "::endgroup::"
+
+      - name: Upload the failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-web-failure
+          path: |
+            build/e2e
+            /tmp/black.log
+            /tmp/pc2e-e2e/app.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Stop the backend
+        if: always()
+        working-directory: back
+        run: scripts/e2e-stack.sh down || true
