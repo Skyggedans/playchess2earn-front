@@ -1,3 +1,5 @@
+// e2e-needs: black   (tool/e2e_web.sh starts e2e/black.js, the k6 opponent, for this file)
+//
 // The first game, end to end: the real web client, signed in as white, joins
 // the free public game black posted, plays three moves against black's
 // scripted replies, resigns, and is shown the loss.
@@ -7,14 +9,14 @@
 // STOMP and waits for the resignation. Both players are ordinary accounts that
 // scripts/e2e-accounts.sh registered on a throwaway backend (scripts/e2e-stack.sh);
 // patrol_test/README.md has the whole recipe.
-import 'package:chessground/chessground.dart' as cg;
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 
+import '../support/board.dart';
 import '../support/real_app.dart';
+import '../support/waits.dart';
 
 const _whiteEmail = String.fromEnvironment('E2E_WHITE_EMAIL');
 const _password = String.fromEnvironment('E2E_PASSWORD');
@@ -64,15 +66,15 @@ void main() {
       final t = AppLocale.en.buildSync();
 
       await runRealApp($, () async {
-        _step('signed out at /welcome; opening the sign-in page');
+        logStep('signed out at /welcome; opening the sign-in page');
         await $(E2eKeys.signInEntry).tap();
 
-        _step('signing in as $_whiteEmail');
+        logStep('signing in as $_whiteEmail');
         await $(E2eKeys.signInEmail).enterText(_whiteEmail);
         await $(E2eKeys.signInPassword).enterText(_password);
         await $(E2eKeys.signInSubmit).tap();
 
-        _step('waiting for $_blackNickname\'s game in the lobby');
+        logStep('waiting for $_blackNickname\'s game in the lobby');
 
         final join = $(E2eKeys.lobbyJoin(_blackNickname));
 
@@ -80,114 +82,25 @@ void main() {
         await $.tester.ensureVisible(join.first);
         await join.tap();
 
-        _step('joined; waiting for the board');
-        await $(cg.Chessboard).waitUntilVisible();
-        await _waitForPlacement($, _initialPlacement);
-        await _waitUntil(
-          $,
-          () => _board($).controller.interactive,
-          () => 'the board to take white\'s moves',
-        );
+        logStep('joined; waiting for the board');
+        await waitForBoard($);
 
         for (final move in _opening) {
-          _step('playing ${move.from}${move.to}');
-          await _play($, move.from, move.to);
+          logStep('playing ${move.from}${move.to}');
+          await playMove($, move.from, move.to);
 
-          _step('waiting for black\'s answer');
-          await _waitForPlacement($, move.afterBlack);
+          logStep('waiting for black\'s answer');
+          await waitForPlacement($, move.afterBlack);
         }
 
-        _step('resigning');
+        logStep('resigning');
         await $(E2eKeys.gameResign).tap();
         await $(E2eKeys.gameResignConfirm).tap();
 
         await $(E2eKeys.gameResult).waitUntilVisible();
         expect($(E2eKeys.gameResult).$(t.game.result.youLost), findsOneWidget);
-        _step('the result says ${t.game.result.youLost}');
+        logStep('the result says ${t.game.result.youLost}');
       });
     },
   );
-}
-
-/// The starting position's piece placement, as a FEN's first field.
-const _initialPlacement = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
-
-void _step(String message) => debugPrint('[e2e] $message');
-
-cg.Chessboard _board(PatrolIntegrationTester $) =>
-    $.tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-
-String _placement(PatrolIntegrationTester $) =>
-    _board($).controller.fen.split(' ').first;
-
-/// Pumps real frames until [condition] holds, or fails after [timeout] with
-/// [describe]'s account of what it was waiting for, taken at that moment.
-Future<void> _waitUntil(
-  PatrolIntegrationTester $,
-  bool Function() condition,
-  String Function() describe, {
-  Duration timeout = const Duration(seconds: 60),
-}) async {
-  final deadline = DateTime.now().add(timeout);
-
-  while (!condition()) {
-    if (DateTime.now().isAfter(deadline)) {
-      fail('gave up after $timeout waiting for ${describe()}');
-    }
-
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    await $.pump();
-  }
-}
-
-Future<void> _waitForPlacement(PatrolIntegrationTester $, String placement) {
-  return _waitUntil(
-    $,
-    () => _placement($) == placement,
-    () => 'the board to show $placement (it shows ${_placement($)})',
-  );
-}
-
-/// Plays [from]→[to] by tapping the two squares, the way a player does.
-///
-/// A tap that lands before the board has taken the game's legal moves is
-/// ignored, so the move is tried again until the board changes; whether it
-/// changed to the right position is the next wait's business.
-Future<void> _play(PatrolIntegrationTester $, String from, String to) async {
-  final before = _placement($);
-
-  for (final attempt in Iterable<int>.generate(5, (i) => i + 1)) {
-    await $.tester.tapAt(_squareCentre($, from));
-    await $.pump();
-    await $.tester.tapAt(_squareCentre($, to));
-    await $.pump();
-
-    final deadline = DateTime.now().add(const Duration(seconds: 3));
-
-    while (DateTime.now().isBefore(deadline)) {
-      if (_placement($) != before) return;
-
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      await $.pump();
-    }
-
-    _step('$from$to did not register (attempt $attempt); trying again');
-  }
-
-  fail('$from$to never registered; the board still shows $before');
-}
-
-/// The centre of [square] ('e2') on the board, from white's side.
-Offset _squareCentre(PatrolIntegrationTester $, String square) {
-  final board = find.descendant(
-    of: find.byType(cg.Chessboard),
-    matching: find.byKey(const ValueKey('board-container')),
-  );
-
-  final size = _board($).squareSize;
-  final topLeft = $.tester.getTopLeft(board);
-  final file = square.codeUnitAt(0) - 'a'.codeUnitAt(0);
-  final rank = int.parse(square.substring(1)) - 1;
-
-  return topLeft + Offset(file * size + size / 2, (7 - rank) * size + size / 2);
 }
