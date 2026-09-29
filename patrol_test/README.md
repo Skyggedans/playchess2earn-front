@@ -25,14 +25,36 @@ for every test, and a second test in the same run is where
 
 You need Node.js (Playwright downloads Chromium into `~/.cache/ms-playwright`
 on the first run, about 300 MB), Docker, Java 21, the back repo checked out
-beside this one with its jar built (`./gradlew bootJar`), and the CLI:
+beside this one with its jar built (`./gradlew bootJar`, or `--build` below),
+and the CLI:
 
 ```sh
 dart pub global activate patrol_cli 4.8.0
 ```
 
-The throwaway backend never touches the dev stack: its own Postgres and Redis
-containers (`pc2e-e2e-*`), the backend on `:18080`, the web app on `:18090`.
+Then one command runs the whole cycle — a fresh throwaway backend, the two
+players, black, the test, black's verdict — and tears the stack down again:
+
+```sh
+tool/e2e_web.sh             # headless; about a minute
+tool/e2e_web.sh --headed    # watch the browser
+tool/e2e_web.sh --build     # rebuild the backend jar first
+tool/e2e_web.sh --keep      # leave the stack up to poke at afterwards
+tool/e2e_web.sh -v          # all of Patrol's output, not just the steps
+```
+
+It prints the test's steps and black's moves, ends with PASSED or FAILED and
+the time each part took, and exits 0 only when the test passed and black saw
+the resignation. Everything it writes goes to `build/e2e/<time>/`
+(`patrol.log`, `black.log`, the backend's `app.log`, and on a failure the
+video, trace and Playwright report under `test-results/`). It warns when the
+jar is older than the back repo's sources, and when memory is low enough for
+an OOM killer to stop the backend mid-run. `BACK_DIR` points it at a back
+repo elsewhere; anything after `--` goes to `patrol test`.
+
+### By hand
+
+What the script does, step by step, for when you want to hold one part:
 
 ```sh
 cd ../playchess2earn-back
