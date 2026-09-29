@@ -1,10 +1,11 @@
 name: E2E web
 
 # The web client end to end: Patrol drives the real Flutter app in Chromium
-# (patrol_test/web/*_test.dart) against the backend jar booted on the runner,
-# while k6 plays the other side of the board over REST and STOMP
-# (e2e/black.js in the back repo). The one thing no other job here does: the
-# client and the server in the same game.
+# (every patrol_test/web/*_test.dart) against the backend jar booted on the
+# runner, while k6 plays the other side of the board over REST and STOMP
+# (e2e/black.js in the back repo) for the files that need an opponent. The one
+# thing no other job here does: the client and the server in the same game.
+# The run itself is tool/e2e_web.sh --all, the command a developer runs.
 #
 # A pilot (Confluence: "Patrol E2E Research — Verdict and Pilot Plan"): nightly
 # and on demand, never per push, until ten nights of timings and flakiness say
@@ -37,10 +38,6 @@ permissions:
 
 env:
   BACK_REPO: playchess2earn-com/playchess2earn-back
-  # The throwaway stack's ports (scripts/e2e-stack.sh defaults) and the web
-  # app's, which is also the one origin the backend's CORS lets in.
-  E2E_HTTP_PORT: '18080'
-  WEB_PORT: '18090'
 
 jobs:
   gate:
@@ -63,9 +60,10 @@ jobs:
     needs: gate
     if: needs.gate.outputs.ready == 'true'
     runs-on: ubuntu-24.04
-    # Setup (jar, SDK, codegen) takes ~6-9 min cold; Patrol's own global
-    # timeout below is 20 min. The job wall sits above both, so a hang is
-    # reported by Patrol and the evidence steps still run.
+    # Setup (jar, SDK, codegen) takes ~6-9 min cold, then each E2E file ~2-3
+    # min on its own stack, with a 20-minute ceiling of Patrol's per file.
+    # Raise the wall as files are added, so a hang is reported by Patrol and
+    # the evidence steps still run.
     timeout-minutes: 40
     env:
       LANG: en_US.UTF-8
@@ -171,100 +169,48 @@ jobs:
           dart pub global activate patrol_cli 4.8.0
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
-      # The backend and the two players come up last, just before the game:
-      # black's wait for white is counted from its own start, and has to
-      # outlast only the Playwright install and the web compile, not the
-      # SDK and codegen above.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Boot the backend
-        working-directory: back
-        env:
-          JAR: ${{ steps.jar.outputs.jar }}
-          CORS_SUBDOMAINS: http://localhost:${{ env.WEB_PORT }}
-        # Its own Postgres and Redis containers (public.ecr.aws mirrors: Docker
-        # Hub throttles the runners' shared addresses) and the jar on :18080.
-        run: scripts/e2e-stack.sh up
-
-      # Two ordinary players through the public API: signup, the e-mail token
-      # from the throwaway database, confirm, onboarding. Exported to the job.
-      - name: Register the players
-        working-directory: back
-        env:
-          HTTP_URL: http://localhost:${{ env.E2E_HTTP_PORT }}
-        run: scripts/e2e-accounts.sh
-
+      # The script's black runs on this k6 instead of pulling k6's image.
       - uses: grafana/setup-k6-action@v1
         with:
           # In step with the back repo's e2e job.
           k6-version: '1.8.1'
 
-      # Black posts the game and waits for white to join it once the web app
-      # has compiled: up to 20 minutes for the join, 25 for the whole game.
-      - name: Start black
-        working-directory: back
+      # Every patrol_test/web/*_test.dart, each on a fresh stack: the backend
+      # on :18080 with its own Postgres and Redis containers (public.ecr.aws
+      # mirrors: Docker Hub throttles the runners' shared addresses), two
+      # ordinary players through the public API, black when the file's header
+      # asks for it, then Patrol headless. The same command a developer runs
+      # locally (patrol_test/README.md). Black gets 20 minutes to be joined and
+      # 25 for its game; the job summary gets a table of the files.
+      - name: Play every E2E file
         env:
-          HTTP_URL: http://localhost:${{ env.E2E_HTTP_PORT }}
+          BACK_DIR: back
+          JAR: ${{ steps.jar.outputs.jar }}
+          E2E_RUN_DIR: build/e2e
           ACCEPT_TIMEOUT_MS: '1200000'
           TIMEOUT_MS: '1500000'
-        run: |
-          nohup sh -c 'k6 run --quiet e2e/black.js; echo $? > /tmp/black.rc' > /tmp/black.log 2>&1 &
-          for _ in $(seq 1 30); do
-            grep -q 'E2E_LOBBY_ID=' /tmp/black.log && break
-            sleep 1
-          done
-          cat /tmp/black.log
-          grep -q 'E2E_LOBBY_ID=' /tmp/black.log || { echo "::error::black never posted its game"; exit 1; }
-
-      # One `-t` per file (tags do not work on the web runner), one patrolTest
-      # per file (patrol_test/README.md). --web-server-timeout is seconds, the
-      # other --web-*-timeouts milliseconds. The result and report dirs must be
-      # absolute: Patrol runs Playwright from its own package in the pub cache,
-      # and a relative dir lands there instead of in the workspace.
-      - name: Play the first game
-        run: |
-          patrol test -d chrome -t patrol_test/web/first_game_test.dart \
-            --dart-define-from-file=patrol_test/e2e.json \
-            --dart-define=E2E_WHITE_EMAIL="${E2E_WHITE%%:*}" \
-            --dart-define=E2E_PASSWORD="${E2E_WHITE#*:}" \
-            --dart-define=E2E_BLACK_NICKNAME="$E2E_BLACK_NICKNAME" \
-            --web-port "$WEB_PORT" --web-headless --web-workers 1 --web-locale en-US \
-            --web-server-timeout 600 --web-timeout 600000 --web-global-timeout 1200000 \
-            --web-browser-timeout 180000 --web-viewport '{"width":1440,"height":900}' \
-            --web-video retain-on-failure --web-trace retain-on-failure \
-            --web-results-dir "$GITHUB_WORKSPACE/build/e2e/test-results" \
-            --web-report-dir "$GITHUB_WORKSPACE/build/e2e/playwright-report" \
-            --show-flutter-logs
-
-      - name: Black saw the resignation
-        run: |
-          for _ in $(seq 1 60); do
-            [ -f /tmp/black.rc ] && break
-            sleep 1
-          done
-          cat /tmp/black.log
-          [ -f /tmp/black.rc ] || { echo "::error::black is still waiting after the test"; exit 1; }
-          exit "$(cat /tmp/black.rc)"
+        run: tool/e2e_web.sh --all
 
       # On a job timeout too: that is the run most in need of its evidence.
       - name: Logs
         if: failure() || cancelled()
         run: |
-          echo "::group::black"; cat /tmp/black.log || true; echo "::endgroup::"
-          echo "::group::backend"; tail -n 400 /tmp/pc2e-e2e/app.log || true; echo "::endgroup::"
+          for dir in build/e2e/*/; do
+            echo "::group::$dir black"; tail -n 80 "$dir/black.log" 2> /dev/null || true; echo "::endgroup::"
+            echo "::group::$dir backend"; tail -n 300 "$dir/app.log" 2> /dev/null || true; echo "::endgroup::"
+          done
 
       - name: Upload the failure evidence
         if: failure() || cancelled()
         uses: actions/upload-artifact@v7
         with:
           name: e2e-web-failure
-          path: |
-            build/e2e
-            /tmp/black.log
-            /tmp/pc2e-e2e/app.log
+          path: build/e2e
           if-no-files-found: warn
           retention-days: 7
 
