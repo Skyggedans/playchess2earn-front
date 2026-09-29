@@ -1,65 +1,84 @@
 #!/usr/bin/env bash
 #
-# The web E2E in one command, locally: a throwaway backend beside the dev
-# stack, two fresh players, black (k6) in the background, the Patrol test as
-# white, black's verdict, and the stack torn down again. The same cycle the
-# nightly .github/workflows/e2e-web.yml runs; patrol_test/README.md explains
-# the pieces and the by-hand recipe.
+# The web E2E in one command, locally or in CI: a throwaway backend beside the
+# dev stack, two fresh players, black (k6) in the background when the test
+# plays against it, the Patrol test as white, black's verdict, and the stack
+# torn down again. The nightly .github/workflows/e2e-web.yml runs
+# `tool/e2e_web.sh --all`; patrol_test/README.md explains the pieces and the
+# by-hand recipe.
 #
 # Usage:
 #   tool/e2e_web.sh [options] [-- <extra patrol test args>]
 #
-#   --headed      show the browser (headless by default)
-#   --keep        leave the stack up afterwards (stop it with
-#                 ../playchess2earn-back/scripts/e2e-stack.sh down)
-#   --build       rebuild the backend jar first (./gradlew bootJar)
-#   -t, --target  the test file (default patrol_test/web/first_game_test.dart)
-#   -v, --verbose print Patrol's whole output, not just the steps
+#   -t, --target FILE    the test file (default patrol_test/web/first_game_test.dart)
+#   --all                every patrol_test/web/*_test.dart, each on a fresh stack
+#   --headed             show the browser (headless by default)
+#   --keep               leave the stack up afterwards (not with --all)
+#   --build              rebuild the backend jar first (./gradlew bootJar)
+#   --black, --no-black  start black, or not, whatever the test file says
+#   -v, --verbose        print Patrol's whole output, not just the steps
+#
+# Black starts for a test file whose header has the line
+#   // e2e-needs: black
+# and that run passes only if black, too, saw its game through.
 #
 # Environment:
-#   BACK_DIR  the back repo (default: playchess2earn-back beside this one)
+#   BACK_DIR     the back repo (default: playchess2earn-back beside this one)
+#   JAR          the backend jar (default: the one in BACK_DIR/build/libs)
+#   E2E_RUN_DIR  where a run writes (default: build/e2e/<time>)
+#   ACCEPT_TIMEOUT_MS, TIMEOUT_MS  passed on to black (e2e/black.js)
 #
-# Every run writes build/e2e/<time>/: patrol.log, black.log, app.log (the
-# backend), accounts.log and, on a failure, the video, trace and Playwright
-# report. Exits 0 only when the test passed AND black saw the resignation.
+# A run writes patrol.log, black.log, app.log (the backend), accounts.log,
+# summary.txt and, on a failure, the video, trace and Playwright report under
+# test-results/. Exits 0 only when every test passed.
 #
 # Needs Docker, Java 21, Node.js and patrol_cli 4.8.0
-# (`dart pub global activate patrol_cli 4.8.0`).
+# (`dart pub global activate patrol_cli 4.8.0`); black runs in Docker unless
+# a k6 binary is on PATH.
 
 set -euo pipefail
 
 FRONT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 BACK_DIR="$(realpath -m -- "${BACK_DIR:-$FRONT_DIR/../playchess2earn-back}")"
 STATE_DIR="$(realpath -m -- "${E2E_STATE_DIR:-/tmp/pc2e-e2e}")"
+SELF="$FRONT_DIR/tool/e2e_web.sh"
 
 HTTP_PORT=18080
 WEB_PORT=18090
 BLACK_NAME=pc2e-e2e-black
 K6_IMAGE=grafana/k6:1.8.1
+BLACK_MARKER='^// e2e-needs: black'
 
 target=patrol_test/web/first_game_test.dart
+is_all=0
 is_headless=1
 is_kept=0
 is_built=0
 is_verbose=0
+black_mode=auto
 extra=()
+# What --all hands on to each file's own run.
+passthrough=()
 
 log() { printf '[e2e %s] %s\n' "$(date +%T)" "$*" >&2; }
 die() { log "error: $*"; exit 2; }
 
 while (($#)); do
     case "$1" in
-        --headed) is_headless=0 ;;
+        --all) is_all=1 ;;
+        --headed) is_headless=0 && passthrough+=(--headed) ;;
         --keep) is_kept=1 ;;
         --build) is_built=1 ;;
-        -v | --verbose) is_verbose=1 ;;
+        --black) black_mode=on && passthrough+=(--black) ;;
+        --no-black) black_mode=off && passthrough+=(--no-black) ;;
+        -v | --verbose) is_verbose=1 && passthrough+=(--verbose) ;;
         -t | --target)
             [[ $# -ge 2 ]] || die "$1 needs a test file"
             target="$2"
             shift
             ;;
         -h | --help)
-            sed -n '3,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            sed -n '3,38p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         --)
@@ -72,7 +91,7 @@ while (($#)); do
     shift
 done
 
-# --- what the run needs ------------------------------------------------------
+# --- what every run needs -----------------------------------------------------
 
 export PATH="$PATH:$HOME/.pub-cache/bin"
 
@@ -82,7 +101,32 @@ done
 
 [[ -x "$BACK_DIR/scripts/e2e-stack.sh" ]] \
     || die "no back repo with scripts/e2e-stack.sh at $BACK_DIR; set BACK_DIR"
-[[ -f "$FRONT_DIR/$target" ]] || die "no test file $target"
+
+if ((is_built)); then
+    log "building the backend jar"
+    (cd "$BACK_DIR" && ./gradlew bootJar --console=plain -q) || die "./gradlew bootJar failed"
+fi
+
+jar="${JAR:-}"
+
+if [[ -n "$jar" ]]; then
+    [[ -f "$jar" ]] || die "JAR=$jar does not exist"
+else
+    jar="$(find "$BACK_DIR/build/libs" -maxdepth 1 -name 'playchess2earn-back-*-SNAPSHOT.jar' ! -name '*-plain.jar' 2> /dev/null | head -n 1)"
+
+    [[ -n "$jar" ]] || die "no backend jar in $BACK_DIR/build/libs; run with --build"
+
+    # The jar is only as new as its build: say so when the back repo's sources
+    # moved on after it, or have edits it cannot contain.
+    last_change="$(git -C "$BACK_DIR" log -1 --format=%ct -- src build.gradle.kts settings.gradle.kts 2> /dev/null || echo 0)"
+    uncommitted="$(git -C "$BACK_DIR" status --porcelain -- src 2> /dev/null | head -n 1)"
+
+    if (($(stat -c %Y "$jar") < ${last_change:-0})) || [[ -n "$uncommitted" ]]; then
+        log "warning: the jar is older than the back repo's sources; --build rebuilds it"
+    fi
+fi
+
+jar="$(realpath -- "$jar")"
 
 # An OOM killer picks the backend JVM first (the largest resident process in
 # the run), and the test then fails for reasons of its own.
@@ -92,34 +136,87 @@ if ((available_mib < 4096)); then
     log "warning: only ${available_mib} MiB of memory available; an OOM killer may stop the backend mid-run"
 fi
 
-if ((is_built)); then
-    log "building the backend jar"
-    (cd "$BACK_DIR" && ./gradlew bootJar --console=plain -q) || die "./gradlew bootJar failed"
+# --- every file, one after another ---------------------------------------------
+
+if ((is_all)); then
+    ((is_kept)) && die "--keep does not go with --all: each file gets its own stack"
+
+    base="$(realpath -m -- "${E2E_RUN_DIR:-$FRONT_DIR/build/e2e/$(date +%Y%m%d-%H%M%S)}")"
+    mapfile -t files < <(cd "$FRONT_DIR" && find patrol_test/web -name '*_test.dart' | sort)
+
+    ((${#files[@]})) || die "no test files under patrol_test/web"
+
+    failed=0
+    rows=()
+
+    for file in "${files[@]}"; do
+        log "=== $file"
+
+        child=(-t "$file" "${passthrough[@]}")
+        ((${#extra[@]})) && child+=(-- "${extra[@]}")
+        began=$SECONDS
+
+        if JAR="$jar" E2E_RUN_DIR="$base/$(basename "$file" .dart)" "$SELF" "${child[@]}"; then
+            rows+=("| \`$file\` | passed | $((SECONDS - began)) s |")
+        else
+            failed=$((failed + 1))
+            rows+=("| \`$file\` | **FAILED** | $((SECONDS - began)) s |")
+        fi
+    done
+
+    table="$(printf '%s\n' '| Test | Result | Time |' '| --- | --- | --- |' "${rows[@]}")"
+
+    printf '\n%s\n\n' "$table" >&2
+
+    if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+        # shellcheck disable=SC2016 # the backticks are Markdown, not a command
+        printf '### Web E2E\n\n%s\n\nLogs, and on a failure the video and trace: the `e2e-web-failure` artifact.\n' \
+            "$table" >> "$GITHUB_STEP_SUMMARY"
+    fi
+
+    if ((failed)); then
+        log "FAILED: $failed of ${#files[@]} files (logs: $base)"
+        exit 1
+    fi
+
+    log "PASSED: all ${#files[@]} files"
+    exit 0
 fi
 
-jar="$(find "$BACK_DIR/build/libs" -maxdepth 1 -name 'playchess2earn-back-*-SNAPSHOT.jar' ! -name '*-plain.jar' 2> /dev/null | head -n 1)"
+# --- one file -----------------------------------------------------------------
 
-[[ -n "$jar" ]] || die "no backend jar in $BACK_DIR/build/libs; run with --build"
+[[ -f "$FRONT_DIR/$target" ]] || die "no test file $target"
 
-# The jar is only as new as its build: say so when the back repo's sources
-# moved on after it, or have edits it cannot contain.
-last_change="$(git -C "$BACK_DIR" log -1 --format=%ct -- src build.gradle.kts settings.gradle.kts 2> /dev/null || echo 0)"
-uncommitted="$(git -C "$BACK_DIR" status --porcelain -- src 2> /dev/null | head -n 1)"
+case "$black_mode" in
+    on) is_black=1 ;;
+    off) is_black=0 ;;
+    *)
+        if grep -qE "$BLACK_MARKER" "$FRONT_DIR/$target"; then
+            is_black=1
+        else
+            is_black=0
+        fi
+        ;;
+esac
 
-if (($(stat -c %Y "$jar") < last_change)) || [[ -n "$uncommitted" ]]; then
-    log "warning: the jar is older than the back repo's sources; --build rebuilds it"
-fi
-
-RUN="$FRONT_DIR/build/e2e/$(date +%Y%m%d-%H%M%S)"
+RUN="$(realpath -m -- "${E2E_RUN_DIR:-$FRONT_DIR/build/e2e/$(date +%Y%m%d-%H%M%S)}")"
 mkdir -p "$RUN"
-
-# --- teardown, whatever happens -------------------------------------------
 
 black_pid=""
 
+stop_black() {
+    docker rm -f "$BLACK_NAME" > /dev/null 2>&1 || true
+
+    if [[ -n "$black_pid" ]]; then
+        kill "$black_pid" 2> /dev/null || true
+    fi
+}
+
+# --- teardown, whatever happens -------------------------------------------
+
 # shellcheck disable=SC2329 # invoked by the EXIT trap
 cleanup() {
-    docker rm -f "$BLACK_NAME" > /dev/null 2>&1 || true
+    stop_black
 
     if [[ -n "$black_pid" ]]; then
         wait "$black_pid" 2> /dev/null || true
@@ -148,34 +245,51 @@ cd "$BACK_DIR"
 docker rm -f "$BLACK_NAME" > /dev/null 2>&1 || true
 scripts/e2e-stack.sh down > /dev/null 2>&1 || true
 
-log "starting the backend ($(basename "$jar"))"
+log "starting the backend ($(basename "$jar")) for $target"
 JAR="$jar" CORS_SUBDOMAINS="http://localhost:$WEB_PORT" scripts/e2e-stack.sh up > "$RUN/stack.log" 2>&1 \
     || { cat "$RUN/stack.log" >&2; die "the backend did not come up (log: $RUN/stack.log)"; }
 stack_done=$SECONDS
 
-accounts="$(HTTP_URL="http://localhost:$HTTP_PORT" scripts/e2e-accounts.sh 2> "$RUN/accounts.log")" \
+# Not into $GITHUB_ENV: in Actions the script would write there instead of
+# printing the exports this run evaluates.
+accounts="$(env -u GITHUB_ENV HTTP_URL="http://localhost:$HTTP_PORT" scripts/e2e-accounts.sh 2> "$RUN/accounts.log")" \
     || { cat "$RUN/accounts.log" >&2; die "registering the players failed"; }
 eval "$accounts"
 players_done=$SECONDS
 log "players ready: white $E2E_WHITE_NICKNAME, black $E2E_BLACK_NICKNAME"
 
-# Black posts the game at once and waits up to fifteen minutes for white.
-docker run -i --rm --name "$BLACK_NAME" --network host \
-    -e HTTP_URL="http://localhost:$HTTP_PORT" -e E2E_BLACK -e E2E_WHITE_NICKNAME \
-    "$K6_IMAGE" run --quiet - < e2e/black.js > "$RUN/black.log" 2>&1 &
-black_pid=$!
+if ((is_black)); then
+    # Black posts its game at once and waits for white (fifteen minutes unless
+    # ACCEPT_TIMEOUT_MS says otherwise).
+    export HTTP_URL="http://localhost:$HTTP_PORT"
 
-for _ in $(seq 1 30); do
-    grep -q 'E2E_LOBBY_ID=' "$RUN/black.log" && break
-    kill -0 "$black_pid" 2> /dev/null || break
-    sleep 1
-done
+    if command -v k6 > /dev/null; then
+        k6 run --quiet e2e/black.js > "$RUN/black.log" 2>&1 &
+    else
+        docker run -i --rm --name "$BLACK_NAME" --network host \
+            -e HTTP_URL -e E2E_BLACK -e E2E_WHITE_NICKNAME -e ACCEPT_TIMEOUT_MS -e TIMEOUT_MS \
+            "$K6_IMAGE" run --quiet - < e2e/black.js > "$RUN/black.log" 2>&1 &
+    fi
 
-grep -q 'E2E_LOBBY_ID=' "$RUN/black.log" \
-    || { cat "$RUN/black.log" >&2; die "black never posted its game"; }
-log "black posted its game; starting Patrol (the first run also downloads Chromium)"
+    black_pid=$!
+
+    for _ in $(seq 1 30); do
+        grep -q 'E2E_LOBBY_ID=' "$RUN/black.log" && break
+        kill -0 "$black_pid" 2> /dev/null || break
+        sleep 1
+    done
+
+    grep -q 'E2E_LOBBY_ID=' "$RUN/black.log" \
+        || { cat "$RUN/black.log" >&2; die "black never posted its game"; }
+    log "black posted its game; starting Patrol (the first run also downloads Chromium)"
+else
+    log "no black for this file; starting Patrol (the first run also downloads Chromium)"
+fi
 
 # --- white: the Patrol test --------------------------------------------------
+
+# --web-server-timeout is in seconds, the other --web-*-timeouts milliseconds:
+# ten minutes for the web compile and for the test, twenty for the whole run.
 
 cd "$FRONT_DIR"
 
@@ -186,7 +300,8 @@ patrol_args=(
     --dart-define=E2E_PASSWORD="${E2E_WHITE#*:}"
     --dart-define=E2E_BLACK_NICKNAME="$E2E_BLACK_NICKNAME"
     --web-port "$WEB_PORT" --web-workers 1 --web-locale en-US
-    --web-server-timeout 600 --web-viewport '{"width":1440,"height":900}'
+    --web-server-timeout 600 --web-timeout 600000 --web-global-timeout 1200000
+    --web-browser-timeout 180000 --web-viewport '{"width":1440,"height":900}'
     --web-video retain-on-failure --web-trace retain-on-failure
     --web-results-dir "$RUN/test-results" --web-report-dir "$RUN/playwright-report"
     --show-flutter-logs
@@ -214,32 +329,38 @@ patrol_done=$SECONDS
 
 # --- black's verdict ------------------------------------------------------------
 
-if ((patrol_rc == 0)); then
-    for _ in $(seq 1 60); do
-        kill -0 "$black_pid" 2> /dev/null || break
-        sleep 1
-    done
+black_rc=0
+black_note="no black"
+
+if ((is_black)); then
+    if ((patrol_rc == 0)); then
+        for _ in $(seq 1 60); do
+            kill -0 "$black_pid" 2> /dev/null || break
+            sleep 1
+        done
+    fi
+
+    stop_black
+
+    set +e
+    wait "$black_pid" 2> /dev/null
+    black_rc=$?
+    set -e
+    black_pid=""
+    black_note="black exit $black_rc"
+
+    grep -oE 'black: (white played|the game ended).*' "$RUN/black.log" \
+        | sed 's/" source=console$//' >&2 || true
 fi
 
-docker rm -f "$BLACK_NAME" > /dev/null 2>&1 || true
-
-set +e
-wait "$black_pid" 2> /dev/null
-black_rc=$?
-set -e
-black_pid=""
-
-grep -oE 'black: (white played|the game ended).*' "$RUN/black.log" \
-    | sed 's/" source=console$//' >&2 || true
-
 summary="stack $((stack_done - started)) s, players $((players_done - stack_done)) s, patrol $((patrol_done - players_done)) s, total $((SECONDS - started)) s"
-echo "$summary; patrol exit $patrol_rc, black exit $black_rc" > "$RUN/summary.txt"
+echo "$target: $summary; patrol exit $patrol_rc, $black_note" > "$RUN/summary.txt"
 
 if ((patrol_rc == 0 && black_rc == 0)); then
-    log "PASSED ($summary)"
+    log "PASSED $target ($summary)"
     exit 0
 fi
 
-log "FAILED: patrol exit $patrol_rc, black exit $black_rc ($summary)"
+log "FAILED $target: patrol exit $patrol_rc, $black_note ($summary)"
 log "logs: $RUN (patrol.log, black.log, app.log; video and trace under test-results/)"
 exit 1

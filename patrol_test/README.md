@@ -6,15 +6,22 @@ the back repo's jar. The pilot's reasoning and exit criteria are on Confluence:
 *Patrol E2E Research — Verdict and Pilot Plan*.
 
 These tests live outside `test/`, so `flutter test` never runs them. They run
-with `patrol test -d chrome`, nightly and on demand in
-`.github/workflows/e2e-web.yml`.
+with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
+`.github/workflows/e2e-web.yml`, which runs every file under `web/`.
 
-## What runs
+## What is here
 
-`web/first_game_test.dart`: white signs in, joins the free public game black
-posted, plays e2e4, g1f3 and f1c4, resigns and sees the loss. Black is not in
-this process. It is `e2e/black.js` in the back repo, a k6 script that posts the
-game, answers each move over STOMP and waits for the resignation.
+- `web/*_test.dart`: the tests, one `patrolTest` per file. CI picks up every
+  file in this folder; there is nothing to register.
+- `web/first_game_test.dart`: white signs in, joins the free public game black
+  posted, plays e2e4, g1f3 and f1c4, resigns and sees the loss. Black is not
+  in this process. It is `e2e/black.js` in the back repo, a k6 script that
+  posts the game, answers each move over STOMP and waits for the resignation.
+- `support/real_app.dart`: `runRealApp`, which starts the app as `main()` does.
+- `support/board.dart`: the game page's board — wait for it, play a move by
+  tapping two squares, wait for a position.
+- `support/waits.dart`: `logStep` and `waitUntil`.
+- `e2e.json`: the define file for the throwaway backend.
 
 One `patrolTest` per file. Patrol's web runner reloads the whole debug bundle
 for every test, and a second test in the same run is where
@@ -33,24 +40,29 @@ dart pub global activate patrol_cli 4.8.0
 ```
 
 Then one command runs the whole cycle — a fresh throwaway backend, the two
-players, black, the test, black's verdict — and tears the stack down again:
+players, black if the test plays against it, the test, black's verdict — and
+tears the stack down again:
 
 ```sh
-tool/e2e_web.sh             # headless; about a minute
-tool/e2e_web.sh --headed    # watch the browser
-tool/e2e_web.sh --build     # rebuild the backend jar first
-tool/e2e_web.sh --keep      # leave the stack up to poke at afterwards
-tool/e2e_web.sh -v          # all of Patrol's output, not just the steps
+tool/e2e_web.sh                               # the first game, headless; about a minute
+tool/e2e_web.sh -t patrol_test/web/x_test.dart   # another file
+tool/e2e_web.sh --all                         # every file, each on a fresh stack
+tool/e2e_web.sh --headed                      # watch the browser
+tool/e2e_web.sh --build                       # rebuild the backend jar first
+tool/e2e_web.sh --keep                        # leave the stack up to poke at afterwards
+tool/e2e_web.sh --no-black                    # never start black (--black: always)
+tool/e2e_web.sh -v                            # all of Patrol's output, not just the steps
 ```
 
 It prints the test's steps and black's moves, ends with PASSED or FAILED and
-the time each part took, and exits 0 only when the test passed and black saw
-the resignation. Everything it writes goes to `build/e2e/<time>/`
-(`patrol.log`, `black.log`, the backend's `app.log`, and on a failure the
-video, trace and Playwright report under `test-results/`). It warns when the
-jar is older than the back repo's sources, and when memory is low enough for
-an OOM killer to stop the backend mid-run. `BACK_DIR` points it at a back
-repo elsewhere; anything after `--` goes to `patrol test`.
+the time each part took, and exits 0 only when the test passed (and black saw
+its game through, where it played). `--all` ends with a table of the files.
+Everything a run writes goes to `build/e2e/<time>/` (`patrol.log`,
+`black.log`, the backend's `app.log`, and on a failure the video, trace and
+Playwright report under `test-results/`). It warns when the jar is older than
+the back repo's sources, and when memory is low enough for an OOM killer to
+stop the backend mid-run. `BACK_DIR` points it at a back repo elsewhere;
+anything after `--` goes to `patrol test`; `--help` lists the rest.
 
 ### By hand
 
@@ -88,12 +100,74 @@ its own package in the pub cache, so a relative directory ends up there.
 
 ## Writing a test
 
-- Build the app through `lib/bootstrap.dart`, never `main()`:
-  `buildApp(createAppContainer(extraOverrides: e2eOverrides))`. Its doc comment
-  lists what an E2E must and must not do.
-- Drive controls by the keys in `lib/src/core/e2e_keys.dart`; add a key there
-  (with a widget test that it is on its widget) rather than matching on text.
-- Use `SettlePolicy.noSettle`. The lobby and the game page tick forever, so
-  settling burns its whole timeout after every action and outlives short-lived
-  prompts such as the resign confirmation.
-- The second player is a k6 script in the back repo; Patrol drives one app.
+A new file in `web/`, named `*_test.dart`, holding one `patrolTest`:
+
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:patrol/patrol.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
+
+import '../support/real_app.dart';
+import '../support/waits.dart';
+
+const _email = String.fromEnvironment('E2E_WHITE_EMAIL');
+const _password = String.fromEnvironment('E2E_PASSWORD');
+
+void main() {
+  patrolTest(
+    'a signed-in player lands on the lobby',
+    config: const PatrolTesterConfig(
+      settlePolicy: .noSettle,
+      existsTimeout: Duration(seconds: 60),
+      visibleTimeout: Duration(seconds: 60),
+    ),
+    timeout: const Timeout(Duration(minutes: 10)),
+    ($) async {
+      await runRealApp($, () async {
+        logStep('signing in');
+        await $(E2eKeys.signInEntry).tap();
+        await $(E2eKeys.signInEmail).enterText(_email);
+        await $(E2eKeys.signInPassword).enterText(_password);
+        await $(E2eKeys.signInSubmit).tap();
+        // …
+      });
+    },
+  );
+}
+```
+
+Run it with `tool/e2e_web.sh -t patrol_test/web/<file>` (add `--headed` to
+watch). CI runs it from the next night on.
+
+- **Start the app with `runRealApp`, never `main()`.** It builds the app
+  through `lib/bootstrap.dart` and gives uncaught errors the verdict `main()`'s
+  guard gives: a request cancelled because its provider went away is dropped,
+  as in production; anything the guard would report fails the test.
+- **`SettlePolicy.noSettle`, always.** The lobby and the game page tick
+  forever, so settling burns its whole timeout after every action and outlives
+  short-lived prompts such as the resign confirmation. Wait for the thing you
+  need instead: `waitUntilVisible` / `waitUntilExists` for a widget,
+  `waitUntil` for a state, `waitForPlacement` for a position.
+- **One `patrolTest` per file.** A second test in the same run is where
+  leancodepl/patrol#3132 hangs.
+- **Find controls by key.** The keys live in `lib/src/core/e2e_keys.dart`;
+  add one there, put it on its widget, and add a widget test that it is there.
+  Check text through the translations (`AppLocale.en.buildSync()`), not a
+  literal.
+- **Moves are two taps.** `playMove($, 'e2', 'e4')` taps the squares from
+  whichever side the board is turned to; `waitForBoard($)` waits until the
+  board is up and takes moves.
+- **Black, if the test plays against someone.** Put this line first in the
+  file:
+
+  ```dart
+  // e2e-needs: black
+  ```
+
+  The script then starts `e2e/black.js` and the run passes only if black saw
+  its game through. Black plays one script: a free public game as black,
+  answering e2e4/g1f3/f1c4 with e7e5/b8c6/g8f6 and waiting for white to
+  resign. Another scenario needs its own k6 script, or options in `black.js`,
+  in the back repo.
+- **The players are new every run**: two ordinary accounts, onboarded, with a
+  zero balance, so a staked game cannot be tested yet.
