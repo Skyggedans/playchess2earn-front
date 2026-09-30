@@ -26,6 +26,7 @@ half of that table.
 | GR-CLOCK-03 | Giving time (+15 s) credits the opponent's clock, never your own. | — | — |
 | GR-CLOCK-04 | A timer deadline settles nothing on a board that is no longer in progress; it is dropped, never carried into the next round. | — | — |
 | GR-CLOCK-05 | Giving time is additive: every delivered gift counts, at most five per player per round, and the client asks once per answer. | test/features/game/game_controls_test.dart | `+15 asks once per answer` |
+| GR-CLOCK-06 | A new round starts with nothing of the last one's clock: no deadline and no grace window carry over, and a deadline on a board whose clock has not started settles nothing. | — | — |
 | GR-ROUND-01 | A rematch is a question about a finished board: it cannot be offered while the board is still being played. | — | — |
 | GR-ROUND-02 | An aborted board is not replayed. | test/features/game/info_bar_rematch_control_test.dart | `an aborted board has no rematch to offer` |
 | GR-ROUND-03 | Every real conclusion — checkmate, timeout, draw, resignation, forfeit — can be replayed. | test/features/game/result_popup_test.dart | `a played game offers the analysis and a rematch` |
@@ -41,6 +42,7 @@ half of that table.
 | GR-SCORE-05 | What a round settled for is final: a second settlement pays nothing, a later frame wipes nothing. | test/features/game/merge_game_state_update_test.dart | `a later frame cannot wipe what the game settled for` |
 | GR-SCORE-06 | An aborted game refunds both stakes in full, takes no rake, and says so. | test/features/game/payout_breakdown_test.dart | `an aborted game still says where the stake went` |
 | GR-SCORE-07 | A game is rated when money is on it or a tournament holds the money; the client reads the server's flag, never `stake > 0`. | test/features/user/recent_game_mapper_test.dart | `a free tournament game is rated, because the server said so` |
+| GR-SCORE-09 | Each round keeps what it settled for: the rematch that opens the next round clears the game's settlement, never the round's, and a verdict refunds the round that settled. | — | — |
 | GR-FRAME-01 | Evaluation, terminal and offer frames repeat the last move; a move the board already holds is never played again. | test/features/game/apply_move_or_undo_test.dart | `a frame that repeats the last move leaves the board alone` |
 | GR-FRAME-02 | The board is held to the server's FEN: a board that drifted is undone to the frame and reported once. | test/features/game/board_desync_test.dart | `is undone back to the frame and reported once` |
 | GR-FRAME-03 | A frame the board cannot be brought level with asks the server for a snapshot, once per ply. | test/features/game/board_desync_test.dart | `asks the server for a snapshot, once per ply` |
@@ -76,3 +78,4 @@ half of that table.
 | GR-PRES-07 | A stale game is voided with both stakes refunded, and nobody is blamed for the platform's own outage. | — | — |
 | GR-PRES-08 | Service accounts play only each other. | — | — |
 | GR-PRES-09 | A locked account cannot sit at a board. | test/app/router/lock_gate_test.dart | `every route is covered, including the catch-all game route` |
+| GR-PRES-10 | A finished game is live for neither seat: the grace windows and the running-games list see only the games a player is still playing. | — | — |
