@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/game/presentation/game_deadline.dart
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_action_button.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_stake_gate.dart';
 import 'package:playchess2earn/src/features/user/integration/pgn.dart';
 
 /// The four endings the card has to tell apart.
@@ -415,37 +416,79 @@ class _ResultActions extends ConsumerWidget {
       );
     }
 
+    // What a staked rematch would need that this player does not have.
+    final block = watchRematchStakeBlock(ref, gameState);
+
     // The offerer of a *rematch* has nothing to do here but wait. The name
     // on the row may also be a draw or takeback offer the game ended over —
     // that one never blocks a rematch, on the server or here.
     if (gameState.isSpectator || (gameState.rematchOffered && meIsOfferer)) {
       return Padding(
         padding: const EdgeInsets.only(top: 14),
-        child: TextButton.icon(
-          onPressed: onDismiss,
-          icon: const Icon(Icons.insights, size: 18),
-          label: Text(l10n.result.analyze),
-          style: TextButton.styleFrom(foregroundColor: Palette.yellowSoft),
+        child: Column(
+          mainAxisSize: .min,
+          spacing: 8,
+          children: [
+            // An offer standing with a balance that can no longer cover it
+            // will be refused when the other player accepts; say so now.
+            if (block != null && !gameState.isSpectator)
+              RematchStakeNotice(block: block),
+            TextButton.icon(
+              onPressed: onDismiss,
+              icon: const Icon(Icons.insights, size: 18),
+              label: Text(l10n.result.analyze),
+              style: TextButton.styleFrom(foregroundColor: Palette.yellowSoft),
+            ),
+          ],
         ),
       );
     }
 
     final controller = gameControllerProvider(gameId).notifier;
 
+    final secondary = gameState.rematchOffered
+        ? GameActionButton(
+            label: context.t.common.decline,
+            icon: Icons.close,
+            isPrimary: false,
+            onPressed: () => ref.read(controller).declineRematch(),
+          )
+        : analyze;
+
+    if (block != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 22),
+        child: Column(
+          mainAxisSize: .min,
+          spacing: 12,
+          children: [
+            RematchStakeNotice(block: block),
+            Row(
+              spacing: 12,
+              children: [
+                secondary,
+                if (block case RematchShortOfStake(:final shortfall))
+                  GameActionButton(
+                    label: context.t.lobby.balanceCard.addFunds,
+                    icon: Icons.add,
+                    isPrimary: true,
+                    onPressed: () => WalletDepositRoute(
+                      amount: shortfall.amount.toDecimal().toDouble(),
+                    ).push<void>(context),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: 22),
       child: Row(
         spacing: 12,
         children: [
-          if (gameState.rematchOffered)
-            GameActionButton(
-              label: context.t.common.decline,
-              icon: Icons.close,
-              isPrimary: false,
-              onPressed: () => ref.read(controller).declineRematch(),
-            )
-          else
-            analyze,
+          secondary,
           GameActionButton(
             key: E2eKeys.gameRematch,
             label: l10n.rematch,

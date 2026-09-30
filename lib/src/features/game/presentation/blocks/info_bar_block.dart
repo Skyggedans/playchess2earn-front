@@ -7,6 +7,7 @@ import 'package:money2/money2.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
@@ -23,6 +24,7 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/head_to_he
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_rating_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_stake_gate.dart';
 import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -1785,6 +1787,34 @@ class _RematchControl extends ConsumerWidget {
 
     final l10n = context.t.game;
     final controller = ref.watch(gameControllerProvider(_gameId).notifier);
+    final nickname = ref.watch(currentUserProvider).value?.nickname;
+    final isMyOffer = nickname != null && _gameState.offerNickname == nickname;
+
+    // Offering or accepting a staked rematch puts the stake up again; say what
+    // is missing instead of offering a button the server would refuse.
+    // Withdrawing an offer of one's own costs nothing.
+    final block = isMyOffer && _gameState.rematchOffered
+        ? null
+        : watchRematchStakeBlock(ref, _gameState);
+
+    if (block != null) {
+      return switch (block) {
+        RematchShortOfStake(:final shortfall) => _AmberButton(
+          icon: Icons.add,
+          label: context.t.game.rematchStake.needMoreShort(
+            amount: formatMoneyNoTrailingZeroes(shortfall),
+          ),
+          onPressed: () => WalletDepositRoute(
+            amount: shortfall.amount.toDecimal().toDouble(),
+          ).push<void>(context),
+        ),
+        RematchMoneyPaused() => _AmberButton(
+          icon: Icons.pause,
+          label: context.t.game.rematchStake.pausedShort,
+          onPressed: null,
+        ),
+      };
+    }
 
     if (!_gameState.rematchOffered) {
       return _AmberButton(
@@ -1793,9 +1823,6 @@ class _RematchControl extends ConsumerWidget {
         onPressed: controller.offerRematch,
       );
     }
-
-    final nickname = ref.watch(currentUserProvider).value?.nickname;
-    final isMyOffer = nickname != null && _gameState.offerNickname == nickname;
 
     if (isMyOffer) {
       return _AmberButton(
@@ -1822,7 +1849,9 @@ class _AmberButton extends StatelessWidget {
 
   final IconData _icon;
   final String _label;
-  final VoidCallback _onPressed;
+
+  /// Null draws the button disabled — a rematch money play is paused for.
+  final VoidCallback? _onPressed;
 
   @override
   Widget build(BuildContext context) {

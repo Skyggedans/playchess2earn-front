@@ -5,6 +5,8 @@
 @Tags(['game-rules'])
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,16 +16,20 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/dialogs/dispute_dialog.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
+import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 final _game = AppLocale.en.buildSync().game;
+final _addFunds = AppLocale.en.buildSync().lobby.balanceCard.addFunds;
+final _decline = AppLocale.en.buildSync().common.decline;
 final _payout = _game.payout;
 final _result = _game.result;
 
@@ -75,12 +81,19 @@ GameState _finished({
   lobbyGame: Game.defaults().copyWith(bet: _usdt(stake)),
 );
 
+/// [available] is the balance the wallet answers with; null leaves it loading,
+/// the way it is while a settlement is being re-read.
 Future<void> _pump(
   WidgetTester tester,
   GameState gameState, {
   _FakeGamesPgn? pgn,
   bool meIsOfferer = false,
+  double? available = 115.5,
+  bool isPaused = false,
+  VoidCallback? onBalanceRead,
 }) async {
+  var balanceReads = 0;
+
   tester.view.physicalSize = const Size(900, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -88,13 +101,23 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        walletBalanceProvider.overrideWith(
-          (ref) async => const WalletBalance(
-            availableUsd: 115.5,
-            pendingUsd: 0,
-            currency: 'USD',
-          ),
-        ),
+        walletBalanceProvider.overrideWith((ref) {
+          onBalanceRead?.call();
+
+          // Answered once; a re-read (the settlement's refresh) stays pending.
+          if (available == null || balanceReads++ > 0) {
+            return Completer<WalletBalance>().future;
+          }
+
+          return Future.value(
+            WalletBalance(
+              availableUsd: available,
+              pendingUsd: 0,
+              currency: 'USD',
+            ),
+          );
+        }),
+        isMoneyPlayBlockedProvider.overrideWithValue(isPaused),
         if (pgn != null) gamesPgnProvider.overrideWith(() => pgn),
       ],
       child: TranslationProvider(
@@ -334,6 +357,116 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(pgn.exported, ['g1']);
+    });
+  });
+
+  group('a staked rematch puts the stake up again', () {
+    final shortBy6 = _game.rematchStake.needMore(
+      amount: formatMoneyNoTrailingZeroes(_usdt('6')),
+    );
+
+    GameState lost() => _finished(status: .resigned, winner: .black);
+
+    testWidgets(
+      'GR-SCORE-08: a staked rematch the player cannot cover says what is missing',
+      (tester) async {
+        await _pump(tester, lost(), available: 4);
+
+        expect(find.text(shortBy6), findsOneWidget);
+        expect(find.text(_addFunds), findsOneWidget);
+        expect(find.byKey(E2eKeys.gameRematch), findsNothing);
+      },
+    );
+
+    testWidgets("the opponent's offer can still be declined", (tester) async {
+      await _pump(
+        tester,
+        lost().copyWith(rematchOffered: true, offerNickname: 'qwerty56'),
+        available: 4,
+      );
+
+      expect(find.text(shortBy6), findsOneWidget);
+      expect(find.text(_decline), findsOneWidget);
+      expect(find.byKey(E2eKeys.gameRematch), findsNothing);
+    });
+
+    testWidgets('my own offer the balance no longer covers says so', (
+      tester,
+    ) async {
+      // The other player's accept will be refused; better said now.
+      await _pump(
+        tester,
+        lost().copyWith(rematchOffered: true, offerNickname: 'you'),
+        meIsOfferer: true,
+        available: 4,
+      );
+
+      expect(find.text(shortBy6), findsOneWidget);
+      expect(find.text(_result.analyze), findsOneWidget);
+    });
+
+    testWidgets('a balance that covers the stake offers the rematch', (
+      tester,
+    ) async {
+      await _pump(tester, lost(), available: 10);
+
+      expect(find.byKey(E2eKeys.gameRematch), findsOneWidget);
+      expect(find.text(shortBy6), findsNothing);
+    });
+
+    testWidgets('a balance not known yet leaves the decision to the server', (
+      tester,
+    ) async {
+      // Right after a settlement the balance is being read again; a winner
+      // must not be told they are short of what they have just won.
+      await _pump(tester, lost(), available: null);
+
+      expect(find.byKey(E2eKeys.gameRematch), findsOneWidget);
+    });
+
+    testWidgets('a balance being read again still leaves it to the server', (
+      tester,
+    ) async {
+      // The settlement invalidates the balance, and until the new one arrives
+      // the value in hand is the one from before the payout.
+      await _pump(tester, lost(), available: 4);
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(ResultPopup)),
+      ).invalidate(walletBalanceProvider);
+      // A frame's worth of time: the provider rebuilds on the scheduler's tick,
+      // which a zero-length pump does not reach.
+      await tester.pump(const Duration(milliseconds: 16));
+
+      expect(find.byKey(E2eKeys.gameRematch), findsOneWidget);
+      expect(find.text(shortBy6), findsNothing);
+    });
+
+    testWidgets('a money-play pause holds the rematch and says why', (
+      tester,
+    ) async {
+      await _pump(tester, lost(), isPaused: true);
+
+      expect(find.text(_game.rematchStake.paused), findsOneWidget);
+      expect(find.byKey(E2eKeys.gameRematch), findsNothing);
+      expect(find.text(_addFunds), findsNothing);
+    });
+
+    testWidgets('a spectator is not told what anybody is short of', (
+      tester,
+    ) async {
+      var reads = 0;
+
+      await _pump(
+        tester,
+        _finished(status: .resigned, winner: .black, isSpectator: true),
+        available: 4,
+        onBalanceRead: () => reads++,
+      );
+
+      expect(find.text(shortBy6), findsNothing);
+      // Nor is their own wallet asked about a stake they are not putting up.
+      expect(reads, 0);
     });
   });
 

@@ -256,5 +256,11 @@
   "stakeRefusal": {
     "mine": "You can't stake {amount} on this rematch right now.",
     "opponent": "Your opponent can't stake {amount} right now, so the rematch can't start."
+  },
+  "rematchStake": {
+    "needMore": "Need {amount} more to play the rematch",
+    "needMoreShort": "Need {amount} more",
+    "paused": "Money play is paused \u2014 the rematch can wait for your break to end",
+    "pausedShort": "Money play paused"
   }
 }
