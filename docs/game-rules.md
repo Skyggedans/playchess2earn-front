@@ -29,12 +29,13 @@ half of that table.
 | GR-CLOCK-06 | A new round starts with nothing of the last one's clock: no deadline and no grace window carry over, and a deadline on a board whose clock has not started settles nothing. | — | — |
 | GR-ROUND-01 | A rematch is a question about a finished board: it cannot be offered while the board is still being played. | — | — |
 | GR-ROUND-02 | An aborted board is not replayed. | test/features/game/info_bar_rematch_control_test.dart | `an aborted board has no rematch to offer` |
-| GR-ROUND-03 | Every real conclusion — checkmate, timeout, draw, resignation, forfeit — can be replayed. | test/features/game/result_popup_test.dart | `a played game offers the analysis and a rematch` |
+| GR-ROUND-03 | Every real conclusion — checkmate, timeout, draw, resignation, forfeit — can be replayed, on any board but an arena one (GR-ROUND-09). | test/features/game/result_popup_test.dart | `a played game offers the analysis and a rematch` |
 | GR-ROUND-04 | A rematch cannot be confirmed twice. | — | — |
 | GR-ROUND-05 | A new round starts with nothing left over from the last one: no ending, no settlement. | test/features/game/merge_game_state_update_test.dart | `a new round carries nothing of how the last one ended` |
 | GR-ROUND-06 | Each round carries its own ending, never the series' current one. | test/features/game/game_round_ending_test.dart | `a past round is projected with its own ending, not the current one` |
 | GR-ROUND-07 | A frame from a round the board has already left is dropped. | test/features/game/game_state_feed_test.dart | `a frame from a round the board has already left is dropped` |
 | GR-ROUND-08 | A staked series has a finite number of rematches; a casual one is never capped. | — | — |
+| GR-ROUND-09 | An arena board is not rematched: the arena pairs the players again, and a pairing is counted once. | test/features/game/result_popup_test.dart | `an arena board offers no rematch` |
 | GR-SCORE-01 | A decisive round credits exactly one win to the winner. | — | — |
 | GR-SCORE-02 | The frame that ends a round carries the series score. | test/features/game/merge_game_state_update_test.dart | `the frame that ends a round brings the series score with it` |
 | GR-SCORE-03 | A decisive staked game pays the pot to the winner minus the rake and consumes the loser's stake. | — | — |

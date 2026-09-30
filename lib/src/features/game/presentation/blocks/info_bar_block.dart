@@ -1783,7 +1783,12 @@ class _RematchControl extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (_gameState.status == .aborted) return const SizedBox.shrink();
+    // An aborted board is not replayed, and neither is an arena one: the
+    // arena pairs both players again (GR-ROUND-09).
+    if (_gameState.status == .aborted ||
+        _gameState.lobbyGame?.type == .tournament) {
+      return const SizedBox.shrink();
+    }
 
     final l10n = context.t.game;
     final controller = ref.watch(gameControllerProvider(_gameId).notifier);

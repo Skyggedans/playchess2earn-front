@@ -57,6 +57,7 @@ GameState _finished({
   bool rematchOffered = false,
   String? offerNickname,
   num stake = 0,
+  GameType type = .public,
 }) => GameState(
   id: _gameId,
   receivedAt: DateTime(2026, 9, 16, 17, 35),
@@ -71,6 +72,7 @@ GameState _finished({
   isSpectator: false,
   lobbyGame: Game.defaults().copyWith(
     bet: _usdt(stake),
+    type: type,
     timeLimit: .limited,
     recordable: false,
     whitePlayer: _me,
@@ -164,6 +166,14 @@ void main() {
 
     expect(find.text(_l10n.rematchWithdraw), findsOneWidget);
     expect(find.text(_l10n.rematch), findsNothing);
+  });
+
+  testWidgets('an arena board has no rematch control', (tester) async {
+    // The arena pairs both players again; the server refuses a rematch there.
+    await _pump(tester, _finished(type: .tournament));
+
+    expect(find.text(_l10n.rematch), findsNothing);
+    expect(find.text(_l10n.rematchAccept), findsNothing);
   });
 
   group('a staked rematch puts the stake up again', () {

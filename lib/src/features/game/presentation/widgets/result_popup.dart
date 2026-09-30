@@ -416,13 +416,19 @@ class _ResultActions extends ConsumerWidget {
       );
     }
 
+    // An arena board is one pairing of a tournament and is not replayed: the
+    // arena pairs both players again (GR-ROUND-09).
+    final isArena = gameState.lobbyGame?.type == .tournament;
+
     // What a staked rematch would need that this player does not have.
     final block = watchRematchStakeBlock(ref, gameState);
 
     // The offerer of a *rematch* has nothing to do here but wait. The name
     // on the row may also be a draw or takeback offer the game ended over —
     // that one never blocks a rematch, on the server or here.
-    if (gameState.isSpectator || (gameState.rematchOffered && meIsOfferer)) {
+    if (gameState.isSpectator ||
+        isArena ||
+        (gameState.rematchOffered && meIsOfferer)) {
       return Padding(
         padding: const EdgeInsets.only(top: 14),
         child: Column(
@@ -431,7 +437,7 @@ class _ResultActions extends ConsumerWidget {
           children: [
             // An offer standing with a balance that can no longer cover it
             // will be refused when the other player accepts; say so now.
-            if (block != null && !gameState.isSpectator)
+            if (block != null && !isArena && !gameState.isSpectator)
               RematchStakeNotice(block: block),
             TextButton.icon(
               onPressed: onDismiss,

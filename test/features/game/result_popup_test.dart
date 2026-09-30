@@ -470,6 +470,20 @@ void main() {
     });
   });
 
+  testWidgets('GR-ROUND-09: an arena board offers no rematch', (tester) async {
+    // One pairing of a tournament: the arena pairs both players again, and
+    // the server refuses a rematch there.
+    final arena = _finished(status: .finished, winner: .white);
+
+    await _pump(
+      tester,
+      arena.copyWith(lobbyGame: arena.lobbyGame!.copyWith(type: .tournament)),
+    );
+
+    expect(find.byKey(E2eKeys.gameRematch), findsNothing);
+    expect(find.text(_result.analyze), findsOneWidget);
+  });
+
   group('when there is no money to talk about', () {
     testWidgets('a spectator is told nothing about anyone\'s money', (
       tester,
