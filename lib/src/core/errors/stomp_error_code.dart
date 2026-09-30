@@ -21,6 +21,14 @@ enum StompErrorCode {
   /// (the game row is optimistically locked on the server). The current frame
   /// is republished alongside, so the board resyncs; the player may resend.
   gameStateStale('GAME_STATE_STALE'),
+
+  /// The player who acted may not stake what a staked rematch asks of them
+  /// right now: their balance, a play limit, a lock. Sent to them alone.
+  stakeRefused('STAKE_REFUSED'),
+
+  /// The other player may not stake what a staked rematch asks. Sent to the
+  /// player who acted, and says only that.
+  opponentStakeRefused('OPPONENT_STAKE_REFUSED'),
   chatMessageEmpty('CHAT_MESSAGE_EMPTY'),
   chatMessageTooLong('CHAT_MESSAGE_TOO_LONG'),
   chatRateLimited('CHAT_RATE_LIMITED'),
