@@ -64,7 +64,9 @@ jobs:
     # min on its own stack, with a 20-minute ceiling of Patrol's per file.
     # Raise the wall as files are added, so a hang is reported by Patrol and
     # the evidence steps still run.
-    timeout-minutes: 40
+    # Three files, each on a fresh stack with its own Patrol run: the first
+    # web compile alone can take ten minutes on a runner.
+    timeout-minutes: 60
     env:
       LANG: en_US.UTF-8
       LC_ALL: en_US.UTF-8
