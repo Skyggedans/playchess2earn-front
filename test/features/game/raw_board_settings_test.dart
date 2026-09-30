@@ -12,41 +12,17 @@ import 'package:playchess2earn/src/features/settings/integration/board_preferenc
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// One captured invocation of the board's `onMove` callback.
-typedef _Move = ({
-  String from,
-  String to,
-  String uci,
-  Piece? promotion,
-  bool? isDrop,
-});
+typedef _Move = ({String from, String to, String uci, Piece? promotion});
 
 typedef _OnMove =
-    void Function(
-      String from,
-      String to,
-      String uci, {
-      Piece? promotion,
-      bool? isDrop,
-    });
+    void Function(String from, String to, String uci, {Piece? promotion});
 
 /// A callback that records every move the board emits, plus the backing list.
 ({List<_Move> moves, _OnMove onMove}) _recorder() {
   final moves = <_Move>[];
 
-  void record(
-    String from,
-    String to,
-    String uci, {
-    Piece? promotion,
-    bool? isDrop,
-  }) {
-    moves.add((
-      from: from,
-      to: to,
-      uci: uci,
-      promotion: promotion,
-      isDrop: isDrop,
-    ));
+  void record(String from, String to, String uci, {Piece? promotion}) {
+    moves.add((from: from, to: to, uci: uci, promotion: promotion));
   }
 
   return (moves: moves, onMove: record);

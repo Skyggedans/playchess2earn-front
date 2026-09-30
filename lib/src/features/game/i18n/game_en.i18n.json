@@ -275,5 +275,17 @@
     "noClock": "There's no running clock to give time to.",
     "gameGone": "This game is no longer available.",
     "generic": "That didn't go through."
+  },
+  "pocket": {
+    "white": "White's pieces in hand",
+    "black": "Black's pieces in hand",
+    "slot": "{piece}: {count} in hand",
+    "pieces": {
+      "pawn": "Pawn",
+      "knight": "Knight",
+      "bishop": "Bishop",
+      "rook": "Rook",
+      "queen": "Queen"
+    }
   }
 }

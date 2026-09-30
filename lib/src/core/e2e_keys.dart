@@ -103,4 +103,13 @@ abstract final class E2eKeys {
 
   /// The game controls' abort cross, shown only before both sides have moved.
   static const gameAbort = ValueKey<String>('e2e-game-abort');
+
+  /// A crazyhouse hand's slot for [role] (`pawn` … `queen`) of [side]
+  /// (`white`/`black`): drag it onto a square, or tap it and then the square.
+  static ValueKey<String> pocketSlot(String side, String role) =>
+      ValueKey<String>('e2e-pocket:$side:$role');
+
+  /// The count on a hand's slot; absent while the hand holds none of it.
+  static ValueKey<String> pocketCount(String side, String role) =>
+      ValueKey<String>('e2e-pocket-count:$side:$role');
 }
