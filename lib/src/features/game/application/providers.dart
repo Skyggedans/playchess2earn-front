@@ -348,6 +348,16 @@ class GameStateFeed extends _$GameStateFeed {
         _hasRefreshedBalance = false;
       }
 
+      // A staked round that has just started escrowed both stakes again
+      // (GR-SCORE-08): the balance in hand still counts this player's stake as
+      // available. Read it again, once per round.
+      final isStakedRoundStart =
+          previousState != null &&
+          gameState.currentRoundNumber > previousState.currentRoundNumber &&
+          !(newState.lobbyGame?.bet.isZero ?? true);
+
+      if (isStakedRoundStart) ref.invalidate(walletBalanceProvider);
+
       previous = newState;
 
       return newState;

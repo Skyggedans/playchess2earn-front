@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/core/errors/stomp_error_code.dart';
 import 'package:playchess2earn/src/core/errors/stomp_exception.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
@@ -189,6 +190,50 @@ void main() {
       await _settle();
 
       expect(balanceReads, before + 2);
+    },
+  );
+
+  test(
+    'a staked round that starts re-reads the balance its stake left',
+    () async {
+      final staked = Game.defaults().copyWith(
+        bet: Money.fromNum(10, isoCode: 'USDT'),
+      );
+
+      await firstFrame(_settled(1).copyWith(lobbyGame: staked));
+      await _settle();
+
+      final before = balanceReads;
+
+      // The rematch escrowed both stakes again (GR-SCORE-08), and the balance in
+      // hand still counts this player's as available: the rematch button would
+      // go on offering money that is no longer there.
+      repository.frames.add(
+        GameState(
+          id: _gameId,
+          receivedAt: DateTime(2026, 9, 16, 17, 41),
+          status: .started,
+          currentRoundNumber: 2,
+        ),
+      );
+      await _settle();
+
+      expect(balanceReads, before + 1);
+
+      // Once per round: the frames that follow move no money.
+      repository.frames.add(
+        GameState(
+          id: _gameId,
+          receivedAt: DateTime(2026, 9, 16, 17, 42),
+          status: .inProgress,
+          currentRoundNumber: 2,
+          currentSide: .black,
+          lastMove: _e4,
+        ),
+      );
+      await _settle();
+
+      expect(balanceReads, before + 1);
     },
   );
 
