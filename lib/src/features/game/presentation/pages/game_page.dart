@@ -206,7 +206,9 @@ class _InfoBarSection extends StatelessWidget {
   }
 }
 
-/// The board with its pre-game / result overlay — shared by every tier.
+/// The board with its pre-game / result overlay — shared by every tier — and,
+/// in crazyhouse, a hand at each edge: outside the overlay, which covers the
+/// board alone.
 class _Board extends StatelessWidget {
   const _Board({required this._gameId});
 
@@ -217,12 +219,14 @@ class _Board extends StatelessWidget {
     return Column(
       mainAxisSize: .min,
       children: [
+        BoardPocket(gameId: _gameId, edge: .top),
         Stack(
           children: [
             BoardBlock(gameId: _gameId),
             Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
           ],
         ),
+        BoardPocket(gameId: _gameId, edge: .bottom),
         // Under the board, where the mockup puts it and where the player is
         // already looking — on a wide layout the info bar's own pill is a long
         // way from the pieces.

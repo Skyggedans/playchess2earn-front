@@ -4,19 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
-import 'package:playchess2earn/src/features/analysis/integration/application.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
+import 'package:playchess2earn/src/features/game/presentation/blocks/pocket_block.dart';
+import 'package:playchess2earn/src/features/game/presentation/controllers/analysis_board_position.dart';
+import 'package:playchess2earn/src/features/game/presentation/controllers/drop_selection.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/board_moves.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/evaluation_bar.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/raw_board.dart';
 import 'package:playchess2earn/src/features/settings/integration/board_appearance.dart';
 
 /// Width reserved to the left of the board for the evaluation bar (bar + gap).
-const double _evalBarReserve = 30;
-
-const _startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
+const double _evalBarReserve = analysisEvalBarReserve;
 
 /// The evaluation bar / analysis board appear only once the game is finished —
 /// during play they would leak engine hints to the players.
@@ -59,11 +60,17 @@ class _LiveBoard extends ConsumerWidget {
             onMove: (from, to, uci, {promotion}) => ref
                 .read(gameControllerProvider(gameId).notifier)
                 .move(from, to, uci, promotion: promotion),
+            onDrop: (role, square) => ref
+                .read(gameControllerProvider(gameId).notifier)
+                .drop(role, square),
+            dropRole: ref.watch(dropSelectionProvider(gameId)),
+            onDropRoleUsed: () =>
+                ref.read(dropSelectionProvider(gameId).notifier).choose(null),
           ),
         ),
         orElse: () => _BoardFrame(
           size: constraints.maxWidth,
-          fen: _startFen,
+          fen: analysisStartFen,
           child: const Center(child: CircularProgressIndicator()),
         ),
       ),
@@ -82,28 +89,7 @@ class _AnalysisBoard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final gameState = ref.watch(gameStateFeedProvider(gameId)).value;
-    final cursor = ref.watch(analysisCursorProvider(gameId));
-    final round = cursor.round ?? gameState?.currentRoundNumber ?? 1;
-    final analysis = ref.watch(gameAnalysisFeedProvider(gameId, round)).value;
-    final rounds = ref.watch(gameRoundsProvider(gameId)).value ?? const [];
-
-    final moves =
-        analysis != null && analysis.status == GameAnalysisStatus.ready
-        ? analysis.moves
-        : const <MoveAnalysis>[];
-
-    final ply = moves.isEmpty
-        ? 0
-        : (cursor.ply ?? moves.length).clamp(1, moves.length);
-
-    final move = ply == 0 ? null : moves[ply - 1];
-
-    final roundFen = rounds
-        .where((r) => r.number == round)
-        .map((r) => r.fen)
-        .firstOrNull;
-
-    final fen = move?.fen ?? roundFen ?? gameState?.fen ?? _startFen;
+    final (:fen, :move) = ref.watch(analysisBoardPositionProvider(gameId));
 
     final dc.Side own = gameState?.ownSide == .black ? .black : .white;
 
@@ -111,7 +97,7 @@ class _AnalysisBoard extends ConsumerWidget {
         ? own.opposite
         : own;
 
-    final lastMove = _lastMove(move?.uci);
+    final lastMove = boardMoveOf(uci: move?.uci);
 
     final evaluation = move == null
         ? null
@@ -146,17 +132,6 @@ class _AnalysisBoard extends ConsumerWidget {
       },
     );
   }
-
-  dc.NormalMove? _lastMove(String? uci) {
-    if (uci == null || uci.length < 4) {
-      return null;
-    }
-
-    return dc.NormalMove(
-      from: dc.Square.fromName(uci.substring(0, 2)),
-      to: dc.Square.fromName(uci.substring(2, 4)),
-    );
-  }
 }
 
 /// The yellow-framed board square — a static chessground position, optionally
@@ -173,7 +148,7 @@ class _BoardFrame extends ConsumerWidget {
   final double size;
   final String fen;
   final dc.Side orientation;
-  final dc.NormalMove? lastMove;
+  final dc.Move? lastMove;
   final Widget? child;
 
   @override

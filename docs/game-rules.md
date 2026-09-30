@@ -82,7 +82,7 @@ half of that table.
 | GR-PRES-08 | Service accounts play only each other. | — | — |
 | GR-PRES-09 | A locked account cannot sit at a board. | test/app/router/lock_gate_test.dart | `every route is covered, including the catch-all game route` |
 | GR-PRES-10 | A finished game is live for neither seat: the grace windows and the running-games list see only the games a player is still playing. | — | — |
-| GR-DROP-01 | A drop is played only on a Crazyhouse board; on any other it is refused before anything is written. | — | — |
+| GR-DROP-01 | A drop is played only on a Crazyhouse board; on any other it is refused before anything is written. | test/features/game/board_pocket_test.dart | `a board that is not crazyhouse has no hand to drop from` |
 | GR-DROP-02 | A drop needs the piece in the dropper's hand and an empty square, never puts a pawn on the first or last rank, and must answer a check like any move; anything else is refused before anything is written. | test/features/game/bishop_move_maps_test.dart | `the board offers a drop only where the rules allow one` |
 | GR-DROP-03 | A drop travels as scalachess writes it — `u` and `s` are `P@e4`, `t` is its square, `d` is true and there is no `f` — and the round's own record plays it again. | test/features/game/game_command_wire_test.dart | `a drop goes out the way scalachess writes it` |
 | GR-DROP-04 | Every frame after a drop repeats it under the drop's own ply number, and a board that already holds that ply drops nothing more. | test/features/game/frame_replay_test.dart | `a crazyhouse series whose every drop is repeated replays each drop once` |
