@@ -2,6 +2,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/game/integration/board_position_adapter.dart';
 
 void main() {
+  group('positionStateFromFen', () {
+    // An arena's board previews draw the server's FEN; a crazyhouse board's
+    // carries both hands after the eighth rank, and the preview threw on it.
+    test('draws a crazyhouse position, its hands left off the board', () {
+      final state = positionStateFromFen(
+        'rnb1kbnr/ppp1pppp/8/3q4/8/4P3/PPPP1PPP/RNBQKBNR/p b KQkq - 0 3',
+      );
+
+      expect(
+        state.fen,
+        startsWith('rnb1kbnr/ppp1pppp/8/3q4/8/4P3/PPPP1PPP/RNBQKBNR b'),
+      );
+    });
+  });
+
   group('positionStateAfterUci', () {
     // Ra8# — the back-rank mate the landing's bundled fallback uses.
     const backRank = '6k1/5ppp/8/8/8/8/8/R6K w - - 0 1';

@@ -1,10 +1,10 @@
 import 'package:collection/collection.dart';
-import 'package:dartchess/dartchess.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/features/analysis/integration/application.dart';
 import 'package:playchess2earn/src/features/analysis/integration/widgets.dart';
+import 'package:playchess2earn/src/features/game/application/chess/final_position.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -83,7 +83,10 @@ class AnalysisBlock extends ConsumerWidget {
     final winner = round?.winnerSide ?? gameState.winnerSide;
     final status = round?.status ?? gameState.status;
     final fen = round?.fen ?? gameState.fen;
-    final (isCheckmate, isStalemate) = _terminalFlags(fen);
+    final (:isCheckmate, :isStalemate) = finalPositionOf(
+      fen,
+      gameState.lobbyGame?.variant,
+    );
     final isDraw = status == GameStatus.drawn || isStalemate;
 
     final outcome = isDraw
@@ -125,19 +128,5 @@ class AnalysisBlock extends ConsumerWidget {
       headline: headline,
       endingText: endingText,
     );
-  }
-
-  /// Checkmate / stalemate flags for a position, so a past round's ending text
-  /// can be derived from its final FEN (the backend only stores a coarse status).
-  (bool, bool) _terminalFlags(String? fen) {
-    if (fen == null) {
-      return (false, false);
-    }
-    try {
-      final position = Chess.fromSetup(Setup.parseFen(fen));
-      return (position.isCheckmate, position.isStalemate);
-    } on Object {
-      return (false, false);
-    }
   }
 }

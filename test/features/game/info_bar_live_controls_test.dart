@@ -2,6 +2,7 @@
 // "…" menu's entries actually sends. The bar is where a desktop player
 // resigns and asks for a move back; the compact `GameControls` bar has its
 // own tests.
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,9 +14,11 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/info_bar_block.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/follow.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -181,6 +184,34 @@ void main() {
     await tester.pump();
 
     expect(commands.resignCalls, 1);
+  });
+
+  // A crazyhouse capture goes into the capturer's hand, beside the board;
+  // the captured-pieces row would show it twice, and its material count is
+  // no count at all when pieces come back.
+  testWidgets('a crazyhouse board shows no captured pieces in the bar', (
+    tester,
+  ) async {
+    // Black took a pawn; white, to move, shows "to move" in its place.
+    final captured = _live().copyWith(
+      capturedPieces: {Piece.whitePawn: 1}.lock,
+    );
+
+    await _pump(tester, captured, _RecordingCommands());
+
+    expect(find.byType(PieceIcon), findsWidgets);
+
+    // A fresh scope: a second pumpWidget into the same one keeps its overrides.
+    await tester.pumpWidget(const SizedBox());
+    await _pump(
+      tester,
+      captured.copyWith(
+        lobbyGame: captured.lobbyGame!.copyWith(variant: .crazyHouse),
+      ),
+      _RecordingCommands(),
+    );
+
+    expect(find.byType(PieceIcon), findsNothing);
   });
 
   testWidgets('Cancel on the resign question sends nothing', (tester) async {

@@ -1388,6 +1388,13 @@ class _CapturedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A crazyhouse capture goes into the capturer's hand, shown beside the
+    // board; a count of what is off the board means nothing when pieces come
+    // back. The row keeps its height, so nothing around it moves.
+    if (_gameState.lobbyGame?.variant == .crazyHouse) {
+      return const SizedBox(height: 16);
+    }
+
     final children = _capturablePieces[_side]!
         .map((piece) {
           final piecesOfType = _countCapturedPiecesOfType(piece);

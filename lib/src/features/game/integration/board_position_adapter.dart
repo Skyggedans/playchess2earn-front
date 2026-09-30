@@ -17,7 +17,10 @@ import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 /// [ownSide] defaults to whichever side the fen says is to move, which is what
 /// makes a puzzle board orient itself and accept the solver's move.
 GameState positionStateFromFen(String fen, {String? id}) {
-  final game = bishop.Game(variant: bishop.Variant.standard(), fen: fen);
+  final game = bishop.Game(
+    variant: bishop.Variant.standard(),
+    fen: _withoutHands(fen),
+  );
   final side = mapBishopColourToGameSide(game.state.turn);
 
   return GameState(
@@ -59,4 +62,18 @@ GameState? positionStateAfterUci(String fen, String uci) {
     inCheck: game.inCheck,
     isSpectator: true,
   );
+}
+
+/// [fen] with a crazyhouse board's hands and promotion marks taken out — the
+/// board a standard game can read. Anything else comes back as it was.
+String _withoutHands(String fen) {
+  final fields = fen.trim().split(' ');
+  final board = fields.first
+      .split('/')
+      .take(8)
+      .join('/')
+      .replaceAll(RegExp(r'\[[^\]]*\]'), '')
+      .replaceAll('~', '');
+
+  return [board, ...fields.skip(1)].join(' ');
 }
