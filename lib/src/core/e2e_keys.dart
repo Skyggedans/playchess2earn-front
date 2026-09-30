@@ -82,4 +82,25 @@ abstract final class E2eKeys {
 
   /// The root of the result card shown once the game has ended.
   static const gameResult = ValueKey<String>('e2e-game-result');
+
+  /// The result card's Rematch button: offers one, or accepts the opponent's
+  /// standing offer — the same button, whichever the card is showing.
+  static const gameRematch = ValueKey<String>('e2e-game-rematch');
+
+  /// The series score on the result card of a casual game (`1 – 2`).
+  static const gameSeriesScore = ValueKey<String>('e2e-game-series-score');
+
+  /// The game controls' take-back arrow, shown once both sides have moved.
+  static const gameTakeback = ValueKey<String>('e2e-game-takeback');
+
+  /// The Send button of the take-back confirmation the arrow opens.
+  static const gameTakebackConfirm = ValueKey<String>(
+    'e2e-game-takeback-confirm',
+  );
+
+  /// The game controls' half button: offers a draw, sent straight away.
+  static const gameOfferDraw = ValueKey<String>('e2e-game-offer-draw');
+
+  /// The game controls' abort cross, shown only before both sides have moved.
+  static const gameAbort = ValueKey<String>('e2e-game-abort');
 }

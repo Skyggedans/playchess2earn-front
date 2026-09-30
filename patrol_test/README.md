@@ -17,6 +17,18 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
   posted, plays e2e4, g1f3 and f1c4, resigns and sees the loss. Black is not
   in this process. It is `e2e/black.js` in the back repo, a k6 script that
   posts the game, answers each move over STOMP and waits for the resignation.
+- `web/rematch_test.dart`: the first game, then two more rounds on the same
+  board — white offers a rematch from the result card and black accepts,
+  black resigns round 2, black offers the next rematch and white accepts it
+  from the card, white resigns round 3. The card's score runs 0 – 1, 1 – 1,
+  1 – 2 and every round opens on a fresh board (EG-443).
+- `web/takeback_test.dart`: after 1.e4 e5 white plays 2.Nf3, asks for it
+  back and black grants it; the board is back after e5 with no abort on
+  offer, white plays 2.d4 instead, offers a draw and resigns over the
+  standing offer.
+- `support/session.dart`: the defines, `signInAsWhite`, `joinBlacksGame`,
+  `resign`, `waitForResult` (the headline and the series score) and
+  `waitForResultToGo`.
 - `support/real_app.dart`: `runRealApp`, which starts the app as `main()` does.
 - `support/board.dart`: the game page's board — wait for it, play a move by
   tapping two squares, wait for a position.
@@ -158,16 +170,19 @@ watch). CI runs it from the next night on.
   whichever side the board is turned to; `waitForBoard($)` waits until the
   board is up and takes moves.
 - **Black, if the test plays against someone.** Put this line first in the
-  file:
+  file, naming the scenario black plays:
 
   ```dart
-  // e2e-needs: black
+  // e2e-needs: black rematch
   ```
 
-  The script then starts `e2e/black.js` and the run passes only if black saw
-  its game through. Black plays one script: a free public game as black,
-  answering e2e4/g1f3/f1c4 with e7e5/b8c6/g8f6 and waiting for white to
-  resign. Another scenario needs its own k6 script, or options in `black.js`,
-  in the back repo.
+  The script then starts `e2e/black.js` with `E2E_SCENARIO=rematch` and the
+  run passes only if black saw its game through. Black posts a free public
+  game as black and plays one of its scenarios: `first-game` (the default
+  when the marker names none — e2e4/g1f3/f1c4 answered with e7e5/b8c6/g8f6,
+  then white resigns), `rematch` (three rounds, see `web/rematch_test.dart`)
+  or `takeback` (a takeback granted, a draw offer left standing, see
+  `web/takeback_test.dart`). Another scenario is a new step list in
+  `black.js`, in the back repo; its header describes the three.
 - **The players are new every run**: two ordinary accounts, onboarded, with a
   zero balance, so a staked game cannot be tested yet.

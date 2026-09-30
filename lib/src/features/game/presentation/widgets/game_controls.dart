@@ -92,6 +92,7 @@ class GameControls extends HookConsumerWidget {
       ref,
       context.t.game.gameControls.offerRevertMove,
       holder: holder,
+      confirmKey: E2eKeys.gameTakebackConfirm,
       () =>
           ref.read(gameControllerProvider(_gameId).notifier).offerRevertMove(),
     );
@@ -161,6 +162,7 @@ class GameControls extends HookConsumerWidget {
                     children: [
                       if (!firstMovesAreMade)
                         IconButton(
+                          key: E2eKeys.gameAbort,
                           icon: const Icon(Icons.clear),
                           onPressed: () => ref
                               .read(gameControllerProvider(_gameId).notifier)
@@ -168,6 +170,7 @@ class GameControls extends HookConsumerWidget {
                         ),
                       if (firstMovesAreMade)
                         IconButton(
+                          key: E2eKeys.gameTakeback,
                           icon: const Icon(Icons.reply),
                           onPressed: () => confirmationHolder.value =
                               _renderOfferRevertMoveConfirmation(
@@ -177,6 +180,7 @@ class GameControls extends HookConsumerWidget {
                               ),
                         ),
                       TextButton(
+                        key: E2eKeys.gameOfferDraw,
                         // Sent straight away, like the "…" menu's entry: the
                         // board now shows the sender their pending offer with a
                         // way to take it back, which is a plainer safety net

@@ -296,6 +296,7 @@ class _ResultFigure extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: Text(
+          key: E2eKeys.gameSeriesScore,
           gameState.seriesScore,
           style: AppText.display.copyWith(
             fontSize: 44,
@@ -446,6 +447,7 @@ class _ResultActions extends ConsumerWidget {
           else
             analyze,
           GameActionButton(
+            key: E2eKeys.gameRematch,
             label: l10n.rematch,
             icon: Icons.refresh,
             isPrimary: true,

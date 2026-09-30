@@ -229,6 +229,35 @@ void main() {
     expect(_addTimeButton(tester).onPressed, isNotNull);
   });
 
+  group('the e2e keys', () {
+    testWidgets('sit on the take-back arrow, its Send and the half button', (
+      tester,
+    ) async {
+      await _pump(tester, _game(), commands: _RecordingCommands());
+
+      expect(find.byKey(E2eKeys.gameTakeback), findsOneWidget);
+      expect(find.byKey(E2eKeys.gameOfferDraw), findsOneWidget);
+      expect(find.byKey(E2eKeys.gameTakebackConfirm), findsNothing);
+
+      await tester.tap(find.byKey(E2eKeys.gameTakeback));
+      await tester.pump();
+
+      expect(find.byKey(E2eKeys.gameTakebackConfirm), findsOneWidget);
+    });
+
+    testWidgets('sit on the abort cross only before both have moved', (
+      tester,
+    ) async {
+      await _pump(tester, _game(fullMoves: 1), commands: _RecordingCommands());
+
+      expect(find.byKey(E2eKeys.gameAbort), findsOneWidget);
+
+      await _pump(tester, _game(), commands: _RecordingCommands());
+
+      expect(find.byKey(E2eKeys.gameAbort), findsNothing);
+    });
+  });
+
   group('the take-back button', () {
     testWidgets('asks first, and Send sends the request', (tester) async {
       final commands = _RecordingCommands();

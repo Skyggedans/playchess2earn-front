@@ -1,0 +1,94 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:patrol/patrol.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
+
+import 'board.dart';
+import 'waits.dart';
+
+/// The three defines every web E2E is compiled with; `tool/e2e_web.sh` passes
+/// them from `scripts/e2e-accounts.sh`'s output.
+const whiteEmail = String.fromEnvironment('E2E_WHITE_EMAIL');
+const password = String.fromEnvironment('E2E_PASSWORD');
+const blackNickname = String.fromEnvironment('E2E_BLACK_NICKNAME');
+
+/// Fails at once, by name, when a define is missing — before a sign-in that
+/// would fail sixty seconds later for no visible reason.
+void requireCredentials() {
+  expect(
+    [whiteEmail, password, blackNickname].every((v) => v.isNotEmpty),
+    isTrue,
+    reason:
+        'pass --dart-define E2E_WHITE_EMAIL, E2E_PASSWORD and '
+        'E2E_BLACK_NICKNAME (scripts/e2e-accounts.sh prints them)',
+  );
+}
+
+/// From the signed-out landing to the lobby, as white.
+Future<void> signInAsWhite(PatrolIntegrationTester $) async {
+  logStep('signed out at /welcome; opening the sign-in page');
+  await $(E2eKeys.signInEntry).tap();
+
+  logStep('signing in as $whiteEmail');
+  await $(E2eKeys.signInEmail).enterText(whiteEmail);
+  await $(E2eKeys.signInPassword).enterText(password);
+  await $(E2eKeys.signInSubmit).tap();
+}
+
+/// Joins the free public game black posted and waits for its board, in the
+/// start position and taking white's moves.
+Future<void> joinBlacksGame(PatrolIntegrationTester $) async {
+  logStep('waiting for $blackNickname\'s game in the lobby');
+
+  final join = $(E2eKeys.lobbyJoin(blackNickname));
+
+  await join.waitUntilExists();
+  await $.tester.ensureVisible(join.first);
+  await join.tap();
+
+  logStep('joined; waiting for the board');
+  await waitForBoard($);
+}
+
+/// Resigns through the game controls: the flag, then the confirmation's Send.
+Future<void> resign(PatrolIntegrationTester $) async {
+  logStep('resigning');
+  await $(E2eKeys.gameResign).tap();
+  await $(E2eKeys.gameResignConfirm).tap();
+}
+
+/// Waits for the result card to show [headline] ("You lost") and, when given,
+/// the series [score] ("0 – 1") on its figure.
+Future<void> waitForResult(
+  PatrolIntegrationTester $,
+  String headline, {
+  String? score,
+}) async {
+  await $(E2eKeys.gameResult).waitUntilVisible();
+  expect($(E2eKeys.gameResult).$(headline), findsOneWidget);
+  logStep('the result says $headline');
+
+  if (score == null) return;
+
+  await waitUntil(
+    $,
+    () => _seriesScore($) == score,
+    () => 'the card to show the score $score (it shows ${_seriesScore($)})',
+  );
+  logStep('the score is $score');
+}
+
+/// Waits for the result card to leave the screen — a new round has opened.
+Future<void> waitForResultToGo(PatrolIntegrationTester $) => waitUntil(
+  $,
+  () => !$(E2eKeys.gameResult).exists,
+  () => 'the result card to go',
+);
+
+String? _seriesScore(PatrolIntegrationTester $) {
+  final finder = $(E2eKeys.gameSeriesScore);
+
+  if (!finder.exists) return null;
+
+  return $.tester.widget<Text>(finder.first).data;
+}

@@ -19,14 +19,16 @@
 #   -v, --verbose        print Patrol's whole output, not just the steps
 #
 # Black starts for a test file whose header has the line
-#   // e2e-needs: black
-# and that run passes only if black, too, saw its game through.
+#   // e2e-needs: black [<scenario>]
+# and that run passes only if black, too, saw its game through. The scenario
+# is one of e2e/black.js's (first-game, the default, rematch, takeback).
 #
 # Environment:
 #   BACK_DIR     the back repo (default: playchess2earn-back beside this one)
 #   JAR          the backend jar (default: the one in BACK_DIR/build/libs)
 #   E2E_RUN_DIR  where a run writes (default: build/e2e/<time>)
 #   ACCEPT_TIMEOUT_MS, TIMEOUT_MS  passed on to black (e2e/black.js)
+#   E2E_SCENARIO black's scenario, when the test file's marker names none
 #
 # A run writes patrol.log, black.log, app.log (the backend), accounts.log,
 # summary.txt and, on a failure, the video, trace and Playwright report under
@@ -48,6 +50,8 @@ WEB_PORT=18090
 BLACK_NAME=pc2e-e2e-black
 K6_IMAGE=grafana/k6:1.8.1
 BLACK_MARKER='^// e2e-needs: black'
+# The word after `black` on the marker line, when it looks like a scenario.
+SCENARIO_WORD='^[a-z][a-z0-9-]*$'
 
 target=patrol_test/web/first_game_test.dart
 is_all=0
@@ -199,6 +203,18 @@ case "$black_mode" in
         ;;
 esac
 
+# The scenario black plays: the marker's word, else the environment's, else
+# black.js's own default (first-game).
+marker_word="$(grep -m1 -E "$BLACK_MARKER" "$FRONT_DIR/$target" 2> /dev/null | awk '{print $4}')"
+
+if [[ "$marker_word" =~ $SCENARIO_WORD ]]; then
+    export E2E_SCENARIO="$marker_word"
+elif [[ -n "${E2E_SCENARIO:-}" ]]; then
+    export E2E_SCENARIO
+else
+    export E2E_SCENARIO=first-game
+fi
+
 RUN="$(realpath -m -- "${E2E_RUN_DIR:-$FRONT_DIR/build/e2e/$(date +%Y%m%d-%H%M%S)}")"
 mkdir -p "$RUN"
 
@@ -267,7 +283,7 @@ if ((is_black)); then
         k6 run --quiet e2e/black.js > "$RUN/black.log" 2>&1 &
     else
         docker run -i --rm --name "$BLACK_NAME" --network host \
-            -e HTTP_URL -e E2E_BLACK -e E2E_WHITE_NICKNAME -e ACCEPT_TIMEOUT_MS -e TIMEOUT_MS \
+            -e HTTP_URL -e E2E_BLACK -e E2E_WHITE_NICKNAME -e E2E_SCENARIO -e ACCEPT_TIMEOUT_MS -e TIMEOUT_MS \
             "$K6_IMAGE" run --quiet - < e2e/black.js > "$RUN/black.log" 2>&1 &
     fi
 
@@ -281,7 +297,7 @@ if ((is_black)); then
 
     grep -q 'E2E_LOBBY_ID=' "$RUN/black.log" \
         || { cat "$RUN/black.log" >&2; die "black never posted its game"; }
-    log "black posted its game; starting Patrol (the first run also downloads Chromium)"
+    log "black posted its game (scenario $E2E_SCENARIO); starting Patrol (the first run also downloads Chromium)"
 else
     log "no black for this file; starting Patrol (the first run also downloads Chromium)"
 fi
@@ -349,7 +365,9 @@ if ((is_black)); then
     black_pid=""
     black_note="black exit $black_rc"
 
-    grep -oE 'black: (white played|the game ended).*' "$RUN/black.log" \
+    # Black's own story of the game, without the polling noise.
+    grep -oE 'black: .*' "$RUN/black.log" \
+        | grep -vE 'still waiting|retrying|STOMP connected|subscribed to|signed in as|lobby .* posted' \
         | sed 's/" source=console$//' >&2 || true
 fi
 

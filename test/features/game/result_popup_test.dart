@@ -162,6 +162,57 @@ void main() {
       );
     });
 
+    testWidgets('the rematch button carries the key the e2e test taps', (
+      tester,
+    ) async {
+      // The same button offers and accepts, so one key serves both rounds
+      // of the e2e: my offer in one, my answer to theirs in the next.
+      final lost = _finished(
+        status: .resigned,
+        winner: .black,
+        reason: .resignation,
+        stake: '0',
+      );
+
+      await _pump(tester, lost);
+
+      expect(find.byKey(E2eKeys.gameRematch), findsOneWidget);
+
+      await _pump(
+        tester,
+        lost.copyWith(rematchOffered: true, offerNickname: 'qwerty56'),
+      );
+
+      expect(find.byKey(E2eKeys.gameRematch), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(E2eKeys.gameRematch),
+          matching: find.text(_game.rematch),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a casual card\'s score carries the key the e2e test reads', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _finished(
+          status: .resigned,
+          winner: .black,
+          reason: .resignation,
+          stake: '0',
+        ).copyWith(whitePlayerScore: 1, blackPlayerScore: 2),
+      );
+
+      // The key is on the figure's own Text, which is what the e2e reads.
+      expect(
+        tester.widget<Text>(find.byKey(E2eKeys.gameSeriesScore)).data,
+        '1 – 2',
+      );
+    });
+
     testWidgets('a loss is a red flag over the stake it cost', (tester) async {
       await _pump(
         tester,

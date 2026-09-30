@@ -1,4 +1,4 @@
-// e2e-needs: black   (tool/e2e_web.sh starts e2e/black.js, the k6 opponent, for this file)
+// e2e-needs: black first-game   (tool/e2e_web.sh starts e2e/black.js, the k6 opponent, for this file)
 //
 // The first game, end to end: the real web client, signed in as white, joins
 // the free public game black posted, plays three moves against black's
@@ -12,15 +12,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/e2e_keys.dart';
 
 import '../support/board.dart';
 import '../support/real_app.dart';
+import '../support/session.dart';
 import '../support/waits.dart';
-
-const _whiteEmail = String.fromEnvironment('E2E_WHITE_EMAIL');
-const _password = String.fromEnvironment('E2E_PASSWORD');
-const _blackNickname = String.fromEnvironment('E2E_BLACK_NICKNAME');
 
 /// White's three moves, each with the piece placement once black has answered
 /// it from its script.
@@ -55,35 +51,13 @@ void main() {
     ),
     timeout: const Timeout(Duration(minutes: 10)),
     ($) async {
-      expect(
-        [_whiteEmail, _password, _blackNickname].every((v) => v.isNotEmpty),
-        isTrue,
-        reason:
-            'pass --dart-define E2E_WHITE_EMAIL, E2E_PASSWORD and '
-            'E2E_BLACK_NICKNAME (scripts/e2e-accounts.sh prints them)',
-      );
+      requireCredentials();
 
       final t = AppLocale.en.buildSync();
 
       await runRealApp($, () async {
-        logStep('signed out at /welcome; opening the sign-in page');
-        await $(E2eKeys.signInEntry).tap();
-
-        logStep('signing in as $_whiteEmail');
-        await $(E2eKeys.signInEmail).enterText(_whiteEmail);
-        await $(E2eKeys.signInPassword).enterText(_password);
-        await $(E2eKeys.signInSubmit).tap();
-
-        logStep('waiting for $_blackNickname\'s game in the lobby');
-
-        final join = $(E2eKeys.lobbyJoin(_blackNickname));
-
-        await join.waitUntilExists();
-        await $.tester.ensureVisible(join.first);
-        await join.tap();
-
-        logStep('joined; waiting for the board');
-        await waitForBoard($);
+        await signInAsWhite($);
+        await joinBlacksGame($);
 
         for (final move in _opening) {
           logStep('playing ${move.from}${move.to}');
@@ -93,13 +67,8 @@ void main() {
           await waitForPlacement($, move.afterBlack);
         }
 
-        logStep('resigning');
-        await $(E2eKeys.gameResign).tap();
-        await $(E2eKeys.gameResignConfirm).tap();
-
-        await $(E2eKeys.gameResult).waitUntilVisible();
-        expect($(E2eKeys.gameResult).$(t.game.result.youLost), findsOneWidget);
-        logStep('the result says ${t.game.result.youLost}');
+        await resign($);
+        await waitForResult($, t.game.result.youLost);
       });
     },
   );
