@@ -2,6 +2,16 @@
 // action and an interaction — off `/app/game/{id}/interaction` and nothing
 // else; a factory that named the wrong pair would be refused with a code the
 // player cannot act on, or would do something other than what they pressed.
+// A move and a drop go to `/app/game/{id}/move`, and a drop is told from a
+// move by its UCI alone.
+//
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_command_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/game/data/datasources/game_remote_datasource.dart';
@@ -11,12 +21,17 @@ import 'package:playchess2earn/src/features/game/domain/repositories/game_comman
 
 class _RecordingRealtime extends Fake implements GameCommandRealtimeDataSource {
   final sent = <(String, StompGameInteractionModel)>[];
+  final moves = <(String, StompMoveModel)>[];
 
   @override
   void sendInteraction({
     required String destination,
     required StompGameInteractionModel interaction,
   }) => sent.add((destination, interaction));
+
+  @override
+  void sendMove({required String destination, required StompMoveModel move}) =>
+      moves.add((destination, move));
 }
 
 class _NoRemote extends Fake implements GameRemoteDataSource {}
@@ -91,6 +106,42 @@ void main() {
         expect(sent(), wire);
       });
     }
+  });
+
+  group('the move channel', () {
+    /// The one move sent, as the JSON that goes out, having gone to this
+    /// game's move destination.
+    Map<String, dynamic> moveSent() {
+      final (destination, move) = realtime.moves.single;
+
+      expect(destination, '/app/game/g1/move');
+
+      return move.toJson();
+    }
+
+    test('GR-DROP-03: a drop goes out the way scalachess writes it', () {
+      repository.drop(.knight, 'f3', number: 7);
+
+      final json = moveSent();
+
+      expect(json['u'], 'N@f3');
+      expect(json['t'], 'f3');
+      expect(json['f'], isNull);
+      expect(json['d'], isTrue);
+      expect(json['n'], 7);
+    });
+
+    test('a move made by dragging a piece is no drop', () {
+      // The board reports whether a move was dragged; the flag rode on the
+      // wire as `d` and said "drop" for every dragged move.
+      repository.move('e2', 'e4', 'e2e4', number: 1);
+
+      final json = moveSent();
+
+      expect(json['u'], 'e2e4');
+      expect(json['f'], 'e2');
+      expect(json['d'], isNot(true));
+    });
   });
 
   group('every other command names its pair', () {

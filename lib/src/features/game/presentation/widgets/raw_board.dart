@@ -32,13 +32,7 @@ class RawBoard extends HookConsumerWidget {
   /// site keeps the orientation it had.
   final bool _isFlipped;
 
-  final void Function(
-    String from,
-    String to,
-    String uci, {
-    Piece? promotion,
-    bool? isDrop,
-  })?
+  final void Function(String from, String to, String uci, {Piece? promotion})?
   _onMove;
 
   cg.PlayerSide _getPlayerSide(GameState gameState) {
@@ -205,7 +199,6 @@ class RawBoard extends HookConsumerWidget {
       premove.to.name,
       premove.uci,
       promotion: role == null ? null : _getPromotionPiece(role, _gameState),
-      isDrop: false,
     );
   }
 
@@ -273,7 +266,6 @@ class RawBoard extends HookConsumerWidget {
                   promotion: role == null
                       ? null
                       : _getPromotionPiece(role, _gameState),
-                  isDrop: viaDragAndDrop,
                 );
               },
             ),

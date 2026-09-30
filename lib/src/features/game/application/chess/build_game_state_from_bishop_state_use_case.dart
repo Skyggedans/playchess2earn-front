@@ -1,6 +1,7 @@
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:playchess2earn/src/core/chess/extensions.dart';
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
+import 'package:playchess2earn/src/features/game/application/chess/pockets.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 
 class BuildGameStateFromBishopStateUseCase {
@@ -14,6 +15,7 @@ class BuildGameStateFromBishopStateUseCase {
     return GameState(
       id: base.id,
       capturedPieces: getCapturedPiecesFromBishop(bishopGame, bishopState),
+      pockets: pocketsOfBishop(bishopGame, bishopState),
       currentSide: mapBishopColourToGameSide(bishopState.turn),
       evaluation: base.evaluation,
       fen: bishopState.fen(bishopGame),

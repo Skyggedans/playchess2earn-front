@@ -70,7 +70,7 @@ class PuzzleWarmUp extends HookConsumerWidget {
                   gameState: positionStateFromFen(puzzle.fen),
                   isPreview: !isPlayable,
                   onMove: isPlayable
-                      ? (from, to, uci, {promotion, isDrop}) {
+                      ? (from, to, uci, {promotion}) {
                           // The solution is a full UCI move; compare only the
                           // squares, so a promotion suffix does not fail a
                           // correct answer.

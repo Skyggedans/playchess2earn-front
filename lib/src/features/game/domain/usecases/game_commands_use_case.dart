@@ -1,5 +1,5 @@
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 
 class GameCommandsUseCase {
@@ -28,16 +28,17 @@ class GameCommandsUseCase {
     String to,
     String uci, {
     Piece? promotion,
-    bool? isDrop,
     int? number,
   }) => _gameCommandRepository.move(
     from,
     to,
     uci,
     promotion: promotion,
-    isDrop: isDrop,
     number: number,
   );
+
+  void drop(PieceRole role, String square, {int? number}) =>
+      _gameCommandRepository.drop(role, square, number: number);
 
   void offerDraw() => _gameCommandRepository.offerDraw();
 

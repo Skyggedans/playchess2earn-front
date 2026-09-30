@@ -3,7 +3,7 @@ import 'package:playchess2earn/src/features/game/data/datasources/game_remote_da
 import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
 import 'package:playchess2earn/src/features/game/data/models/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -68,7 +68,6 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
     String uci, {
     String? san,
     Piece? promotion,
-    bool? isDrop,
     int? number,
   }) {
     _sendMove(
@@ -78,7 +77,18 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
         uci: uci,
         san: san,
         promotion: promotion?.symbol,
-        isDrop: isDrop,
+        number: number,
+      ),
+    );
+  }
+
+  @override
+  void drop(PieceRole role, String square, {int? number}) {
+    _sendMove(
+      StompMoveModel(
+        toSquare: square,
+        uci: '${_letterOf(role)}@$square',
+        isDrop: true,
         number: number,
       ),
     );
@@ -111,3 +121,13 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
     );
   }
 }
+
+/// A role as the server's UCI spells it: upper case, whichever side drops.
+String _letterOf(PieceRole role) => switch (role) {
+  .pawn => 'P',
+  .knight => 'N',
+  .bishop => 'B',
+  .rook => 'R',
+  .queen => 'Q',
+  .king => 'K',
+};

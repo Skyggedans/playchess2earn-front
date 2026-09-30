@@ -91,10 +91,15 @@ class _Ply {
     required this.frame,
     required this.san,
     required this.legalMoves,
+    required this.legalDrops,
   });
 
   final GameState frame;
   final String san;
+
+  /// What the side to move may drop, by role, onto which squares — empty
+  /// outside crazyhouse.
+  final Map<PieceRole, Set<String>> legalDrops;
 
   /// What the server would accept next, from square to squares — drops
   /// aside, which the board's map does not hold: a hand is not a square.
@@ -163,6 +168,7 @@ class _RandomGame {
           ),
           san: san,
           legalMoves: _legalMoveMap(next),
+          legalDrops: _legalDropMap(next),
         ),
       );
 
@@ -271,6 +277,28 @@ class _RandomGame {
     return map;
   }
 
+  /// The drops of [position], by role, as the board offers them.
+  Map<PieceRole, Set<String>> _legalDropMap(dc.Position position) {
+    final map = <PieceRole, Set<String>>{};
+
+    for (final move in _legalMoves(position)) {
+      if (move case dc.DropMove(:final role, :final to)) {
+        map.putIfAbsent(_roleOf(role), () => {}).add(to.name);
+      }
+    }
+
+    return map;
+  }
+
+  PieceRole _roleOf(dc.Role role) => switch (role) {
+    .pawn => .pawn,
+    .knight => .knight,
+    .bishop => .bishop,
+    .rook => .rook,
+    .queen => .queen,
+    .king => .king,
+  };
+
   GameSide _sideOf(dc.Side side) => switch (side) {
     .white => .white,
     .black => .black,
@@ -298,6 +326,9 @@ String _serverFen(String fen) {
 
 Map<String, Set<String>> _asMap(IMap<String, ISet<String>> moves) =>
     moves.unlock.map((from, tos) => MapEntry(from, tos.unlock));
+
+Map<PieceRole, Set<String>> _asDropMap(IMap<PieceRole, ISet<String>> drops) =>
+    drops.unlock.map((role, squares) => MapEntry(role, squares.unlock));
 
 Future<void> _settle() async {
   for (final _ in Iterable<int>.generate(5)) {
@@ -393,6 +424,11 @@ Future<void> _replay(_RandomGame game) async {
 
       if (ply.frame.status?.isLive == true) {
         expect(_asMap(state.legalMoves), ply.legalMoves, reason: where);
+        expect(
+          _asDropMap(state.legalDrops),
+          ply.legalDrops,
+          reason: '$where — the drops',
+        );
       }
     }
 

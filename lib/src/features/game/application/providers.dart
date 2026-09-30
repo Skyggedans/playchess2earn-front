@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/game/application/chess/build_game_st
 import 'package:playchess2earn/src/features/game/application/chess/check_board_against_frame_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/enrich_game_state_from_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_drops_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/data/api/complaint_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
@@ -133,6 +134,10 @@ MapBishopLegalMovesUseCase mapBishopLegalMovesUseCase(Ref ref) =>
     const MapBishopLegalMovesUseCase();
 
 @riverpod
+MapBishopLegalDropsUseCase mapBishopLegalDropsUseCase(Ref ref) =>
+    const MapBishopLegalDropsUseCase();
+
+@riverpod
 ApplyMoveOrUndoToBishopUseCase applyMoveOrUndoToBishopUseCase(Ref ref) =>
     const ApplyMoveOrUndoToBishopUseCase();
 
@@ -156,6 +161,7 @@ EnrichGameStateFromBishopUseCase enrichGameStateFromBishopUseCase(Ref ref) {
   return EnrichGameStateFromBishopUseCase(
     mapHistoryToMoves: ref.read(mapBishopHistoryToMovesUseCaseProvider),
     mapLegalMoves: ref.read(mapBishopLegalMovesUseCaseProvider),
+    mapLegalDrops: ref.read(mapBishopLegalDropsUseCaseProvider),
   );
 }
 

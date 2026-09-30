@@ -56,9 +56,9 @@ class _LiveBoard extends ConsumerWidget {
           child: RawBoard(
             gameState: gameState,
             isFlipped: ref.watch(boardFlippedProvider(gameId)),
-            onMove: (from, to, uci, {promotion, isDrop}) => ref
+            onMove: (from, to, uci, {promotion}) => ref
                 .read(gameControllerProvider(gameId).notifier)
-                .move(from, to, uci, promotion: promotion, isDrop: isDrop),
+                .move(from, to, uci, promotion: promotion),
           ),
         ),
         orElse: () => _BoardFrame(

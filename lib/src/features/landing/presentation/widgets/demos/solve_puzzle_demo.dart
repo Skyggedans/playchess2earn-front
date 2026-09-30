@@ -72,7 +72,7 @@ class SolvePuzzleDemo extends HookConsumerWidget {
                 gameState: boardState,
                 isPreview: !isInteractive,
                 onMove: isInteractive
-                    ? (from, to, uci, {promotion, isDrop}) {
+                    ? (from, to, uci, {promotion}) {
                         if (uci.startsWith(solution.substring(0, 4))) {
                           isSolved.value = true;
                           isWrong.value = false;

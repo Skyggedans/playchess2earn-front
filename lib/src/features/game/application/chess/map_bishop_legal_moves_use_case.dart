@@ -6,9 +6,13 @@ class MapBishopLegalMovesUseCase {
   const MapBishopLegalMovesUseCase();
 
   /// The squares each piece on the board may move to. A drop (`p@e4`) has
-  /// no square to move from and is not in the map; the board draws what it
-  /// holds, and a hand is not a square.
-  IMap<String, ISet<String>> call(bishop.Game game) => legalMovesOf(game)
+  /// no square to move from and is not in the map — the drops are
+  /// `MapBishopLegalDropsUseCase`'s. Pass [legal] when the position's legal
+  /// moves are already at hand; they are not cheap.
+  IMap<String, ISet<String>> call(
+    bishop.Game game, [
+    List<bishop.Move>? legal,
+  ]) => (legal ?? legalMovesOf(game))
       .map(game.toAlgebraic)
       .where((move) => !move.contains('@'))
       .fold(IMap(), (map, move) {

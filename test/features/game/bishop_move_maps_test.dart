@@ -1,11 +1,21 @@
+// The tests named `GR-…:` here pin rules of docs/game-rules.md — the
+// game-rules contract. `flutter test --tags game-rules` runs the tagged files
+// alone; a contract test may be extended, never deleted or weakened without
+// the document changing in the same commit.
+@Tags(['game-rules'])
+library;
+
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/game/application/chess/build_game_state_from_bishop_state_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/enrich_game_state_from_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_drops_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/chess/pockets.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -94,6 +104,104 @@ void main() {
       expect(state.lastMove?.uci, 'P@e3');
     },
   );
+
+  group('crazyhouse hands', () {
+    test(
+      "GR-DROP-05: a capture puts the piece in the capturer's hand, and a promoted one goes back as a pawn",
+      () {
+        // 3.P@d7+ Kd8 4.dxc8=Q+ Kxc8: the dropped pawn takes the bishop and
+        // becomes a queen, and the queen goes to black's hand as a pawn.
+        final game = _afterQxd5();
+
+        for (final (index, san) in [
+          'P@d7+',
+          'Kd8',
+          'dxc8=Q+',
+          'Kxc8',
+        ].indexed) {
+          _apply.loadMove(game, Move(number: index + 5, san: san));
+        }
+
+        expect(game.history.length, 9);
+        expect(
+          pocketsOfBishop(game),
+          {Piece.whiteBishop: 1, Piece.blackPawn: 2}.lock,
+        );
+      },
+    );
+
+    test('are carried on the state, with the drops the side to move has', () {
+      final state =
+          EnrichGameStateFromBishopUseCase(
+            mapHistoryToMoves: const MapBishopHistoryToMovesUseCase(),
+            mapLegalMoves: const MapBishopLegalMovesUseCase(),
+            mapLegalDrops: const MapBishopLegalDropsUseCase(),
+          )(
+            state: GameState(receivedAt: DateTime(2026, 9, 30)),
+            bishopGame: _afterQxd5(),
+          );
+
+      expect(state.pockets, {Piece.whitePawn: 1, Piece.blackPawn: 1}.lock);
+      expect(state.legalDrops.keys, [PieceRole.pawn]);
+      expect(state.legalDrops[PieceRole.pawn], contains('e3'));
+    });
+
+    test('a position from the history shows the hands it had then', () {
+      final game = _afterQxd5();
+
+      final state = const BuildGameStateFromBishopStateUseCase()(
+        base: GameState(receivedAt: DateTime(2026, 9, 30)),
+        bishopState: game.history[3],
+        bishopGame: game,
+      );
+
+      expect(state.pockets, {Piece.whitePawn: 1}.lock);
+    });
+  });
+
+  group('legal drops', () {
+    test(
+      'GR-DROP-02: the board offers a drop only where the rules allow one',
+      () {
+        // After 2…Qxd5 white holds a pawn: every empty square but the eighth
+        // rank's — d8 is empty now — and none that holds a piece.
+        final drops = const MapBishopLegalDropsUseCase()(_afterQxd5());
+
+        expect(drops.keys, [PieceRole.pawn]);
+        expect(drops[PieceRole.pawn], containsAll(['e3', 'e4', 'd7', 'a6']));
+        expect(drops[PieceRole.pawn], isNot(contains('d8')));
+        expect(drops[PieceRole.pawn], isNot(contains('d2')));
+
+        // Black in check on the e-file, a knight in hand: only the squares
+        // that block the check.
+        final inCheck = bishop.Game(
+          variant: mapGameVariantToBishopVariant(.crazyHouse),
+          fen: '4k3/8/8/8/8/8/8/4R1K1[n] b - - 0 1',
+        );
+
+        expect(
+          const MapBishopLegalDropsUseCase()(inCheck)[PieceRole.knight],
+          {'e2', 'e3', 'e4', 'e5', 'e6', 'e7'}.lock,
+        );
+
+        // A pawn is never offered the first rank either.
+        final pawnInHand = bishop.Game(
+          variant: mapGameVariantToBishopVariant(.crazyHouse),
+          fen: 'k7/8/8/8/8/8/8/6K1[P] w - - 0 1',
+        );
+
+        final pawnSquares = const MapBishopLegalDropsUseCase()(
+          pawnInHand,
+        )[PieceRole.pawn]!;
+
+        expect(pawnSquares, contains('a2'));
+        expect(
+          pawnSquares.where((s) => s.endsWith('1') || s.endsWith('8')),
+          isEmpty,
+        );
+      },
+    );
+  });
 
   // bishop counts what is missing against the variant's start position and
   // trips over a piece the start position never had — a promoted queen in

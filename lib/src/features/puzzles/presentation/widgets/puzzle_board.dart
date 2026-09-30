@@ -43,7 +43,7 @@ class PuzzleBoard extends StatelessWidget {
           // update a live game makes.
           key: ValueKey(_fen),
           gameState: state,
-          onMove: (from, to, uci, {promotion, isDrop}) {
+          onMove: (from, to, uci, {promotion}) {
             if (_isLocked) return;
 
             _onMove(uci);

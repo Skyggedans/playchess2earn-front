@@ -70,6 +70,14 @@ abstract class GameState with _$GameState {
     DateTime? timersUpdatedAt,
     @Default(IListConst([])) IList<Move> history,
     @Default(IMapConst({})) IMap<String, ISet<String>> legalMoves,
+
+    /// The squares each piece in hand may be dropped on, by role —
+    /// crazyhouse only, and only for the side to move.
+    @Default(IMapConst({})) IMap<PieceRole, ISet<String>> legalDrops,
+
+    /// The pieces each side holds in hand: crazyhouse's captures, waiting to
+    /// be dropped. Empty for every other variant.
+    @Default(IMapConst({})) IMap<Piece, int> pockets,
     @Default(IMapConst({})) IMap<Piece, int> capturedPieces,
     @Default(false) bool inCheck,
     @Default(false) bool checkmate,

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:stream_transform/stream_transform.dart';
@@ -46,7 +46,6 @@ class GameController extends _$GameController {
     String to,
     String uci, {
     Piece? promotion,
-    bool? isDrop,
   }) async {
     // The ply this move is: the plies the board holds, plus one. The server
     // refuses a move naming another ply, which is how a frame delivered twice,
@@ -61,9 +60,16 @@ class GameController extends _$GameController {
       to,
       uci,
       promotion: promotion,
-      isDrop: isDrop,
       number: plies == null ? null : plies + 1,
     );
+  }
+
+  /// A crazyhouse drop of a [role] from the hand onto [square]; it names its
+  /// ply the way [move] does.
+  Future<void> drop(PieceRole role, String square) async {
+    final plies = state.value?.history.length;
+
+    _commands.drop(role, square, number: plies == null ? null : plies + 1);
   }
 
   void offerDraw() => _commands.offerDraw();

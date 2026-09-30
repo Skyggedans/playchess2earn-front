@@ -15,7 +15,7 @@ import 'package:playchess2earn/src/features/game/data/models/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_command_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/game_commands_use_case.dart';
@@ -43,6 +43,7 @@ class _FakeGameRepository implements GameRepository {
 
 class _RecordingCommands extends Fake implements GameCommandRepository {
   final numbers = <int?>[];
+  final drops = <(PieceRole, String, int?)>[];
 
   @override
   void move(
@@ -51,10 +52,14 @@ class _RecordingCommands extends Fake implements GameCommandRepository {
     String uci, {
     String? san,
     Piece? promotion,
-    bool? isDrop,
     int? number,
   }) {
     numbers.add(number);
+  }
+
+  @override
+  void drop(PieceRole role, String square, {int? number}) {
+    drops.add((role, square, number));
   }
 }
 
@@ -167,6 +172,20 @@ void main() {
         .move('e7', 'e5', 'e7e5');
 
     expect(commands.numbers, [2]);
+  });
+
+  test('a drop names its ply, as a move does', () async {
+    await connected();
+    repository.frames.add(_snapshot(const []));
+    await _untilControllerHolds(container, 0);
+    repository.frames.add(_moveFrame(_e4));
+    await _untilControllerHolds(container, 1);
+
+    await container
+        .read(gameControllerProvider(_gameId).notifier)
+        .drop(.pawn, 'e3');
+
+    expect(commands.drops, [(PieceRole.pawn, 'e3', 2)]);
   });
 
   test('before the first frame a move names no ply', () async {

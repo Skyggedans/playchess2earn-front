@@ -1,5 +1,5 @@
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/piece.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 
 abstract interface class GameCommandRepository {
   void abort();
@@ -29,9 +29,13 @@ abstract interface class GameCommandRepository {
     String uci, {
     String? san,
     Piece? promotion,
-    bool? isDrop,
     int? number,
   });
+
+  /// A crazyhouse drop: a [role] from the hand onto [square], sent the way
+  /// the server reads it — `P@e3` in the UCI, [square] in `t`, and no square
+  /// to come from. [number] as for [move].
+  void drop(PieceRole role, String square, {int? number});
 
   void offerDraw();
 
