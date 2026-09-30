@@ -14,8 +14,8 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/game_refusal_listener.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/stake_refusal_listener.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// Terminal statuses where the post-game analysis replaces the live side rail.
@@ -176,7 +176,7 @@ class GamePage extends ConsumerWidget {
       children: [
         body,
         if (isFinished) Positioned.fill(child: _ResultOverlay(gameId: _gameId)),
-        StakeRefusalListener(gameId: _gameId),
+        GameRefusalListener(gameId: _gameId),
       ],
     );
   }

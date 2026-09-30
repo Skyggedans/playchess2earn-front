@@ -262,5 +262,18 @@
     "needMoreShort": "Need {amount} more",
     "paused": "Money play is paused \u2014 the rematch can wait for your break to end",
     "pausedShort": "Money play paused"
+  },
+  "refusal": {
+    "moveRejected": "That move didn't go through. The board is back to the game's position.",
+    "stale": "The game changed before that went through. Try again if you still want to.",
+    "offerPending": "An offer is already waiting for an answer.",
+    "ownOffer": "You can't answer your own offer.",
+    "notAPlayer": "Only the two players can do that.",
+    "cannotAbort": "The game can't be aborted any more.",
+    "cannotConfirm": "That can't be done on this board right now.",
+    "cannotTakeBack": "That move can't be taken back.",
+    "noClock": "There's no running clock to give time to.",
+    "gameGone": "This game is no longer available.",
+    "generic": "That didn't go through."
   }
 }

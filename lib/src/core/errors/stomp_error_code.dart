@@ -17,6 +17,9 @@ enum StompErrorCode {
   unableToConfirmOffer('UNABLE_TO_CONFIRM_OFFER'),
   unableToRevertMove('UNABLE_TO_REVERT_MOVE'),
 
+  /// Giving time was asked of a board with no running clock to credit.
+  unableToAddTime('UNABLE_TO_ADD_TIME'),
+
   /// The command was computed from a board another write has since replaced
   /// (the game row is optimistically locked on the server). The current frame
   /// is republished alongside, so the board resyncs; the player may resend.

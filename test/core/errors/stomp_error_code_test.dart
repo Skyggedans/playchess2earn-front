@@ -34,4 +34,11 @@ void main() {
       StompErrorCode.opponentStakeRefused,
     );
   });
+
+  test('giving time with no clock to credit has a name', () {
+    expect(
+      StompErrorCode.fromCode('UNABLE_TO_ADD_TIME'),
+      StompErrorCode.unableToAddTime,
+    );
+  });
 }
