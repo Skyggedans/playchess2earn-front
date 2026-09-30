@@ -6,7 +6,8 @@
 /// Chess960), the en-passant square (scalachess writes it only when a capture
 /// is on), the crazyhouse pocket (a ninth `/` segment against `[...]` inside
 /// the eighth), the `~` on a promoted piece, three-check's tally. None of it
-/// says where the pieces are, so none of it is compared.
+/// says where the pieces are, so none of it is compared here; the pockets are
+/// compared on their own, as counts (`pocketsOfFen`).
 String boardOf(String fen) {
   final fields = fen.trim().split(' ');
   final ranks = fields.first.split('/').take(8);

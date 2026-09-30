@@ -39,6 +39,24 @@ const _fenAfterNf3 =
 const _fenAfterNc6 =
     'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
 
+// Crazyhouse, as scalachess writes it: both hands after the eighth rank.
+const _zhE4 = Move(number: 1, from: 'e2', to: 'e4', san: 'e4', uci: 'e2e4');
+const _zhD5 = Move(number: 2, from: 'd7', to: 'd5', san: 'd5', uci: 'd7d5');
+const _zhExd5 = Move(number: 3, from: 'e4', to: 'd5', san: 'exd5', uci: 'e4d5');
+const _zhQxd5 = Move(number: 4, from: 'd8', to: 'd5', san: 'Qxd5', uci: 'd8d5');
+const _zhPawnDropE3 = Move(number: 5, to: 'e3', san: 'P@e3', uci: 'P@e3');
+const _zhStartFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR/ w KQkq - 0 1';
+const _zhFenAfterE4 =
+    'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR/ b KQkq - 0 1';
+const _zhFenAfterD5 =
+    'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR/ w KQkq - 0 2';
+const _zhFenAfterExd5 =
+    'rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR/P b KQkq - 0 2';
+const _zhFenAfterQxd5 =
+    'rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR/Pp w KQkq - 0 3';
+const _zhFenAfterPawnDropE3 =
+    'rnb1kbnr/ppp1pppp/8/3q4/8/4P3/PPPP1PPP/RNBQKBNR/p b KQkq - 0 3';
+
 class _RecordingSink implements ClientErrorSink {
   final List<ClientErrorReport> reports = [];
 
@@ -228,6 +246,51 @@ void main() {
         ),
       );
 
+      expect(desyncReports(), isEmpty);
+      expect(repository.snapshotRequests, 0);
+    });
+  });
+
+  group('a crazyhouse board', () {
+    setUp(() => setUpGame(variant: .crazyHouse));
+
+    test(
+      'GR-DROP-06: whose hands disagree with the frame is out of sync',
+      () async {
+        await firstFrame(
+          _snapshot(const [_zhE4, _zhD5, _zhExd5, _zhQxd5], _zhFenAfterQxd5),
+        );
+
+        expect(desyncReports(), isEmpty);
+
+        // Every rank agrees; the server holds no pawn in black's hand, the
+        // board one. Replaying the ply cannot change who holds what, so only
+        // a snapshot can settle it.
+        await send(
+          _frame(
+            _zhQxd5,
+            'rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR/P w KQkq - 0 3',
+          ),
+        );
+
+        final reports = desyncReports();
+
+        expect(reports, hasLength(1));
+        expect(reports.single.message, contains('snapshot requested'));
+        expect(repository.snapshotRequests, 1);
+      },
+    );
+
+    test('agrees with hands the server writes after the board and the board '
+        'writes inside it', () async {
+      await firstFrame(_snapshot(const [], _zhStartFen));
+      await send(_frame(_zhE4, _zhFenAfterE4));
+      await send(_frame(_zhD5, _zhFenAfterD5));
+      await send(_frame(_zhExd5, _zhFenAfterExd5));
+      await send(_frame(_zhQxd5, _zhFenAfterQxd5));
+      await send(_frame(_zhPawnDropE3, _zhFenAfterPawnDropE3));
+
+      expect(current()?.history.length, 5);
       expect(desyncReports(), isEmpty);
       expect(repository.snapshotRequests, 0);
     });

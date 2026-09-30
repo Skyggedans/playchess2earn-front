@@ -35,7 +35,7 @@ extension Fen on BishopState {
       if (i < game.variant.boardSize.v - 1) fen = '$fen/';
     }
     if (game.variant.handsEnabled) {
-      fen = '$fen[${game.handString}]';
+      fen = '$fen[${_handString(game)}]';
     }
     if (game.variant.gatingMode == .flex) {
       final String whiteGate = gates![Bishop.white]
@@ -104,5 +104,17 @@ extension Fen on BishopState {
     }
     fen = '$fen $turnStr $castling $ep $halfMoves $fullMoves$aux';
     return fen;
+  }
+
+  /// This state's hands — `game.handString` is the game's current ones, and
+  /// a position from the history held today's pieces in hand. White's in
+  /// upper case first, as bishop writes them.
+  String _handString(Game game) {
+    final pieces = game.variant.pieces;
+
+    return [
+      ...hands![Bishop.white].map((p) => pieces[p].symbol.toUpperCase()),
+      ...hands![Bishop.black].map((p) => pieces[p].symbol.toLowerCase()),
+    ].join();
   }
 }

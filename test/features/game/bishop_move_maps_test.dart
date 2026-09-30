@@ -3,8 +3,10 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
+import 'package:playchess2earn/src/features/game/application/chess/build_game_state_from_bishop_state_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 
@@ -55,9 +57,43 @@ void main() {
 
     expect(history.last.from, isNull);
     expect(history.last.to, 'e3');
-    expect(history.last.san, endsWith('@e3'));
     expect(history.last.number, 5);
   });
+
+  // bishop writes a pawn drop `@e3` and every drop's UCI in lower case; the
+  // server, lichess and the move list say `P@e3`, whichever side dropped.
+  test('a drop reads in the history the way the server writes it', () {
+    final game = _afterQxd5();
+
+    _apply.loadMove(game, const Move(number: 5, to: 'e3', san: 'P@e3'));
+    _apply.loadMove(game, const Move(number: 6, to: 'e4', san: 'P@e4'));
+
+    final history = const MapBishopHistoryToMovesUseCase()(game);
+
+    expect(history.map((m) => m.san).skip(4), ['P@e3', 'P@e4']);
+    expect(history.map((m) => m.uci).skip(4), ['P@e3', 'P@e4']);
+  });
+
+  // Stepping back to a drop rebuilt its last move from bishop's origin
+  // square — the hand, which has no name — and the board choked on it.
+  test(
+    'a position replayed from the history names its drop, not an origin',
+    () {
+      final game = _afterQxd5();
+
+      _apply.loadMove(game, const Move(number: 5, to: 'e3', san: 'P@e3'));
+
+      final state = const BuildGameStateFromBishopStateUseCase()(
+        base: GameState(receivedAt: DateTime(2026, 9, 30)),
+        bishopState: game.history.last,
+        bishopGame: game,
+      );
+
+      expect(state.lastMove?.from, isNull);
+      expect(state.lastMove?.to, 'e3');
+      expect(state.lastMove?.uci, 'P@e3');
+    },
+  );
 
   // bishop counts what is missing against the variant's start position and
   // trips over a piece the start position never had — a promoted queen in

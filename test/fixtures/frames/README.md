@@ -48,7 +48,7 @@ The harness classifies a frame by what it carries — `full` when it has `m`/`l`
 |---|---|
 | `origin` | `recorded` — captured live by the backend's `FrameRecorder`; `synthesized` — produced from the stored game by `FrameSequenceGenerator` (no real delays, drops or reconnects) |
 | `me` | the nickname the replay signs in as; absent = spectator |
-| `expect` | the state after the last frame of the unpermuted run; keys mirror the wire (`status` and `winnerSide` as wire enums, `plies` = ply count of the current round) |
+| `expect` | the state after the last frame of the unpermuted run; keys mirror the wire (`status` and `winnerSide` as wire enums, `plies` = ply count of the current round, `pockets` = both hands as a crazyhouse FEN's ninth segment writes them, `""` for none) |
 | `notes` | why this fixture exists — the incident, the ticket |
 
 ## Getting a fixture

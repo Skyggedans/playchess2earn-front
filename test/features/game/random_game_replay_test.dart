@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
 import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/features/game/application/chess/board_fen.dart';
+import 'package:playchess2earn/src/features/game/application/chess/pockets.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -25,10 +26,11 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 ///
 /// dartchess stands in for the server: it writes the SAN, the UCI and the FEN
 /// the way scalachess does (standard disambiguation, `P@e4` drops, the king's
-/// castled square in UCI), and the client's bishop board must follow. After
-/// every frame the board must show the frame's position, hold as many plies
-/// as the frame says, and offer a move while the game is live; and none of
-/// it may have needed the desync repair to get there.
+/// castled square in UCI, a crazyhouse board's hands after its eighth rank),
+/// and the client's bishop board must follow. After every frame the board
+/// must show the frame's position and hands, hold as many plies as the frame
+/// says, and offer a move while the game is live; and none of it may have
+/// needed the desync repair to get there.
 ///
 /// Repetition is not a game end here: the server draws on the fifth, bishop
 /// on the third, so a game simply stops where the two would part ways.
@@ -116,7 +118,7 @@ class _RandomGame {
     var position = _initial();
     final out = <_Ply>[];
 
-    startFen = position.fen;
+    startFen = _serverFen(position.fen);
     startLegalMoves = _legalMoveMap(position);
 
     while (out.length < _maxPlies) {
@@ -155,7 +157,7 @@ class _RandomGame {
               san: san,
               uci: move.uci,
             ),
-            fen: next.fen,
+            fen: _serverFen(next.fen),
             halfMoves: number,
             fullMoves: next.fullmoves,
           ),
@@ -280,6 +282,20 @@ class _RandomGame {
       '${plies.map((p) => p.san).join(' ')}';
 }
 
+/// [fen] as scalachess writes it: the hands of a crazyhouse board as a
+/// ninth `/` segment, where dartchess writes them in brackets.
+String _serverFen(String fen) {
+  final fields = fen.split(' ');
+  final board = fields.first;
+
+  if (!board.endsWith(']')) return fen;
+
+  final hands = board.substring(board.indexOf('[') + 1, board.length - 1);
+  final ranks = board.substring(0, board.indexOf('['));
+
+  return ['$ranks/$hands', ...fields.skip(1)].join(' ');
+}
+
 Map<String, Set<String>> _asMap(IMap<String, ISet<String>> moves) =>
     moves.unlock.map((from, tos) => MapEntry(from, tos.unlock));
 
@@ -368,6 +384,11 @@ Future<void> _replay(_RandomGame game) async {
       final state = current()!;
 
       expect(boardOf(state.fen!), boardOf(ply.frame.fen!), reason: where);
+      expect(
+        pocketsOfFen(state.fen!),
+        pocketsOfFen(ply.frame.fen!),
+        reason: '$where — the hands',
+      );
       expect(state.history.length, number, reason: where);
 
       if (ply.frame.status?.isLive == true) {

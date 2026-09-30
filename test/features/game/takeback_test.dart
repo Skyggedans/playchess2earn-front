@@ -7,16 +7,18 @@ library;
 
 import 'dart:async';
 
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
 import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
+import 'package:playchess2earn/src/features/game/application/chess/pockets.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
@@ -36,6 +38,17 @@ const _fenAfterE5 =
 const _fenAfterC5 =
     'rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
 
+// Crazyhouse, as scalachess writes it: both hands after the eighth rank.
+const _zhE4 = Move(number: 1, from: 'e2', to: 'e4', san: 'e4', uci: 'e2e4');
+const _zhD5 = Move(number: 2, from: 'd7', to: 'd5', san: 'd5', uci: 'd7d5');
+const _zhExd5 = Move(number: 3, from: 'e4', to: 'd5', san: 'exd5', uci: 'e4d5');
+const _zhQxd5 = Move(number: 4, from: 'd8', to: 'd5', san: 'Qxd5', uci: 'd8d5');
+const _zhPawnDropE3 = Move(number: 5, to: 'e3', san: 'P@e3', uci: 'P@e3');
+const _zhFenAfterQxd5 =
+    'rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR/Pp w KQkq - 0 3';
+const _zhFenAfterPawnDropE3 =
+    'rnb1kbnr/ppp1pppp/8/3q4/8/4P3/PPPP1PPP/RNBQKBNR/p b KQkq - 0 3';
+
 class _RecordingSink implements ClientErrorSink {
   final List<ClientErrorReport> reports = [];
 
@@ -46,11 +59,15 @@ class _RecordingSink implements ClientErrorSink {
 /// The wire, without the wire: frames go in through [frames]; a snapshot the
 /// feed asks for is counted, not served — the test decides what comes back.
 class _FakeGameRepository implements GameRepository {
+  _FakeGameRepository({this.variant = .classic});
+
+  final GameVariant variant;
   final frames = StreamController<GameState>.broadcast();
   var snapshotRequests = 0;
 
   @override
-  Future<Game> getById(String id) async => Game.defaults().copyWith(id: id);
+  Future<Game> getById(String id) async =>
+      Game.defaults().copyWith(id: id, variant: variant);
 
   @override
   Stream<GameState> watchState() => frames.stream;
@@ -117,8 +134,8 @@ void main() {
   late _RecordingSink sink;
   late ProviderContainer container;
 
-  setUp(() {
-    repository = _FakeGameRepository();
+  void setUpGame({GameVariant variant = .classic}) {
+    repository = _FakeGameRepository(variant: variant);
     sink = _RecordingSink();
     container = ProviderContainer(
       overrides: [
@@ -136,7 +153,9 @@ void main() {
     );
     addTearDown(container.dispose);
     addTearDown(repository.frames.close);
-  });
+  }
+
+  setUp(setUpGame);
 
   Future<void> send(GameState frame) async {
     repository.frames.add(frame);
@@ -201,5 +220,37 @@ void main() {
     expect(current()?.legalMoves.keys, contains('e2'));
     expect(desyncReports(), isEmpty);
     expect(repository.snapshotRequests, 0);
+  });
+
+  group('a crazyhouse board', () {
+    setUp(() => setUpGame(variant: .crazyHouse));
+
+    test(
+      'GR-DROP-08: a takeback of a drop puts the piece back in the hand',
+      () async {
+        // 1.e4 d5 2.exd5 Qxd5 3.P@e3, and white's drop is taken back: the
+        // frame holds the board after 2…Qxd5, a pawn in each hand again.
+        await firstFrame(
+          _snapshot(const [
+            _zhE4,
+            _zhD5,
+            _zhExd5,
+            _zhQxd5,
+            _zhPawnDropE3,
+          ], _zhFenAfterPawnDropE3),
+        );
+        await send(
+          _takebackFrame(lastMove: _zhQxd5, fen: _zhFenAfterQxd5, plies: 4),
+        );
+
+        expect(sans(), ['e4', 'd5', 'exd5', 'Qxd5']);
+        expect(
+          pocketsOfFen(current()!.fen!),
+          {Piece.whitePawn: 1, Piece.blackPawn: 1}.lock,
+        );
+        expect(desyncReports(), isEmpty);
+        expect(repository.snapshotRequests, 0);
+      },
+    );
   });
 }

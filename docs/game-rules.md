@@ -82,3 +82,11 @@ half of that table.
 | GR-PRES-08 | Service accounts play only each other. | — | — |
 | GR-PRES-09 | A locked account cannot sit at a board. | test/app/router/lock_gate_test.dart | `every route is covered, including the catch-all game route` |
 | GR-PRES-10 | A finished game is live for neither seat: the grace windows and the running-games list see only the games a player is still playing. | — | — |
+| GR-DROP-01 | A drop is played only on a Crazyhouse board; on any other it is refused before anything is written. | — | — |
+| GR-DROP-02 | A drop needs the piece in the dropper's hand and an empty square, never puts a pawn on the first or last rank, and must answer a check like any move; anything else is refused before anything is written. | — | — |
+| GR-DROP-03 | A drop travels as scalachess writes it — `u` and `s` are `P@e4`, `t` is its square, `d` is true and there is no `f` — and the round's own record plays it again. | — | — |
+| GR-DROP-04 | Every frame after a drop repeats it under the drop's own ply number, and a board that already holds that ply drops nothing more. | test/features/game/frame_replay_test.dart | `a crazyhouse series whose every drop is repeated replays each drop once` |
+| GR-DROP-05 | A capture puts the piece in the capturer's hand; a captured promoted piece goes back as a pawn. | — | — |
+| GR-DROP-06 | The hands are part of the board the client is held to: hands that disagree with the frame's FEN are a desync, repaired and reported like the ranks. | test/features/game/board_desync_test.dart | `whose hands disagree with the frame is out of sync` |
+| GR-DROP-07 | A drop that mates ends the round as checkmate; a side left with only drops to play is neither stalemated nor out of moves. | — | — |
+| GR-DROP-08 | A granted takeback of a drop puts the piece back in the hand. | test/features/game/takeback_test.dart | `a takeback of a drop puts the piece back in the hand` |

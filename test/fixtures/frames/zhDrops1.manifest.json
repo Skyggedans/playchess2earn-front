@@ -1,0 +1,15 @@
+{
+  "gameId": "zhDrops1",
+  "origin": "synthesized",
+  "me": "zh-white",
+  "expect": {
+    "status": "FINISH",
+    "winnerSide": "WHITE",
+    "currentRoundNumber": 2,
+    "plies": 7,
+    "whitePlayerScore": 1,
+    "blackPlayerScore": 1,
+    "pockets": ""
+  },
+  "notes": "A crazyhouse series built for EG-464, before any drop had been played on the server: synthesized by the backend's CrazyhouseDropsFixtureTest through FrameSequenceGenerator. Round 1 has drops by both sides, 3.P@d7+ Kd8 4.dxc8=Q+ Kxc8 (the promoted queen goes into black's hand as a pawn) and 5.B@e6+ answered by 5...P@d7; white resigns. Round 2, the rematch, starts on empty hands and ends 4.P@f7#. Every ply carries an evaluation, so every drop is repeated by the frame after it."
+}

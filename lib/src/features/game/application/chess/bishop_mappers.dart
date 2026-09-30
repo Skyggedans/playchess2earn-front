@@ -32,6 +32,16 @@ bishop.Variant mapGameVariantToBishopVariant(GameVariant gameVariant) =>
       .threeCheck => bishop.CommonVariants.threeCheck(),
     };
 
+/// [move] in the server's UCI, `P@e3`: the role in upper case whichever side
+/// drops, where bishop's algebraic writes it in lower case.
+String dropUciOf(bishop.Game game, bishop.DropMove move) =>
+    '${game.variant.pieces[move.piece].symbol.toUpperCase()}'
+    '@${game.size.squareName(move.to)}';
+
+/// A drop's SAN as the server writes it: bishop leaves a pawn's letter out
+/// (`@e3`), scalachess and lichess do not (`P@e3`).
+String serverDropSanOf(String san) => san.startsWith('@') ? 'P$san' : san;
+
 /// The name [legalMovesOf] knows bishop's atomic board by.
 const atomicVariantName = 'Atomic Chess';
 

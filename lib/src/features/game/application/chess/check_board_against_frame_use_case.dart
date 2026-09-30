@@ -1,6 +1,7 @@
 import 'package:bishop/bishop.dart' as bishop;
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/board_fen.dart';
+import 'package:playchess2earn/src/features/game/application/chess/pockets.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 
 /// A frame the client's board disagreed with, and what was done about it.
@@ -65,7 +66,7 @@ class CheckBoardAgainstFrameUseCase {
 
     final clientFen = bishopGame.fen;
 
-    if (boardOf(clientFen) == boardOf(serverFen)) return null;
+    if (_agrees(bishopGame, serverFen)) return null;
 
     final isFullFrame = incoming.moves.isNotEmpty || incoming.lastMove == null;
 
@@ -77,8 +78,20 @@ class CheckBoardAgainstFrameUseCase {
       ply: incoming.lastMove?.number,
       clientFen: clientFen,
       serverFen: serverFen,
-      isRepaired: boardOf(bishopGame.fen) == boardOf(serverFen),
+      isRepaired: _agrees(bishopGame, serverFen),
     );
+  }
+
+  /// The ranks and the side to move — and the hands, where the server's FEN
+  /// has them: a crazyhouse board is the pieces on it and the pieces in hand,
+  /// and a hand that lost or gained a piece plays drops the server refuses.
+  bool _agrees(bishop.Game bishopGame, String serverFen) {
+    if (boardOf(bishopGame.fen) != boardOf(serverFen)) return false;
+
+    final serverPockets = pocketsOfFen(serverFen);
+
+    return serverPockets == null ||
+        serverPockets == pocketsOfBishop(bishopGame);
   }
 
   void _repair(bishop.Game bishopGame, GameState incoming, bool isFullFrame) {
