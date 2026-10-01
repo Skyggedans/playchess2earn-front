@@ -38,6 +38,10 @@ enum StompErrorCode {
   chatMuted('CHAT_MUTED'),
   chatDmNotAllowed('CHAT_DM_NOT_ALLOWED'),
 
+  /// The reply quoted a message the Tribunal has hidden. Refused rather than
+  /// posted without the quote, and sent to the sender alone.
+  chatReplyUnavailable('CHAT_REPLY_UNAVAILABLE'),
+
   /// A code this build does not know.
   ///
   /// [fromCode] used to throw on one, and it is called from inside a STOMP

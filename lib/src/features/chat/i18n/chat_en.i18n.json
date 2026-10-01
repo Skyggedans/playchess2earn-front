@@ -25,7 +25,8 @@
     "tooLong": "That message is too long",
     "rateLimited": "You're posting too fast — slow down a moment",
     "muted": "You are muted and cannot post",
-    "dmNotAllowed": "This player doesn't accept messages from you."
+    "dmNotAllowed": "This player doesn't accept messages from you.",
+    "replyUnavailable": "You can no longer reply to that message"
   },
   "report": {
     "action": "Report",

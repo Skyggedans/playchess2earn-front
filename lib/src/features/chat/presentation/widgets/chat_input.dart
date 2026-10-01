@@ -367,11 +367,12 @@ class _Refusal extends StatelessWidget {
     final l10n = context.t.chat.errors;
 
     final text = switch (code) {
-      StompErrorCode.chatMessageEmpty => l10n.empty,
-      StompErrorCode.chatMessageTooLong => l10n.tooLong,
-      StompErrorCode.chatRateLimited => l10n.rateLimited,
-      StompErrorCode.chatMuted => l10n.muted,
-      StompErrorCode.chatDmNotAllowed => l10n.dmNotAllowed,
+      .chatMessageEmpty => l10n.empty,
+      .chatMessageTooLong => l10n.tooLong,
+      .chatRateLimited => l10n.rateLimited,
+      .chatMuted => l10n.muted,
+      .chatDmNotAllowed => l10n.dmNotAllowed,
+      .chatReplyUnavailable => l10n.replyUnavailable,
       _ => null,
     };
 
