@@ -77,7 +77,8 @@ class MergeGameStateUpdateUseCase {
       // both sides have moved; the board's ply count ends the countdown, so a
       // frame that omits the deadline does not wipe it.
       firstMoveDueAt: incoming.firstMoveDueAt ?? previousRound.firstMoveDueAt,
-      firstMoveWindow: incoming.firstMoveWindow ?? previousRound.firstMoveWindow,
+      firstMoveWindow:
+          incoming.firstMoveWindow ?? previousRound.firstMoveWindow,
     );
 
     if (previous.status == .waitingForOpponent &&
