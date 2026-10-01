@@ -34,6 +34,7 @@ enum GameStateModelConclusionReason {
   FIFTY_MOVE,
   INSUFFICIENT_MATERIAL,
   ABORTED,
+  NO_FIRST_MOVE,
 }
 
 enum GameStateModelStatus {
@@ -187,10 +188,19 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'dg') int? disconnectGraceSeconds,
     @JsonKey(name: 'rkb') int? settlementRakeBps,
 
+    /// When the first move now due must be made by, epoch ms, and each
+    /// side's window for it in seconds. A round with a clock carries both
+    /// until both sides have moved.
+    @JsonKey(name: 'fmd') int? firstMoveDueAt,
+    @JsonKey(name: 'fmw') int? firstMoveSeconds,
+
     /// Who ended the game by choosing to, and which rule ended it. Both arrive
-    /// with the result and are absent on every frame before it.
+    /// with the result and are absent on every frame before it. A reason this
+    /// build does not know is no reason, not a lost frame: the result frame of
+    /// an ending added after this build still has to land.
     @JsonKey(name: 'cb') String? concludedBy,
-    @JsonKey(name: 'cr') GameStateModelConclusionReason? conclusionReason,
+    @JsonKey(name: 'cr', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    GameStateModelConclusionReason? conclusionReason,
 
     /// How many people have this board open, guests included. Only the live
     /// snapshot carries it — elsewhere the key is absent rather than zero.

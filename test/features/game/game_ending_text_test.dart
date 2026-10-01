@@ -22,6 +22,7 @@ GameState _state({
   GameConclusionReason? reason,
   GameSide? winner,
   GameSide? ownSide = GameSide.white,
+  String? concludedBy,
   bool isCheckmate = false,
   bool isStalemate = false,
 }) => GameState(
@@ -30,6 +31,7 @@ GameState _state({
   status: status,
   winnerSide: winner,
   conclusionReason: reason,
+  concludedBy: concludedBy,
   ownSide: ownSide,
   isSpectator: ownSide == null,
   whitePlayerNickname: 'you',
@@ -126,6 +128,80 @@ void main() {
           _state(status: .drawn, reason: .insufficientMaterial),
         ),
         _ending.drawByInsufficientMaterial,
+      );
+    });
+
+    testWidgets('GR-CLOCK-07: a first move never made says whose it was', (
+      tester,
+    ) async {
+      // A voided round has no loser; the server names the player who did
+      // not move.
+      expect(
+        await _label(
+          tester,
+          _state(status: .aborted, reason: .noFirstMove, concludedBy: 'you'),
+        ),
+        _ending.youMissedFirstMove,
+      );
+      expect(
+        await _label(
+          tester,
+          _state(
+            status: .aborted,
+            reason: .noFirstMove,
+            concludedBy: 'qwerty56',
+          ),
+        ),
+        _ending.opponentMissedFirstMove(nickname: 'qwerty56'),
+      );
+      // On an arena board the pairing is lost, and the winner says whose.
+      expect(
+        await _label(
+          tester,
+          _state(status: .forfeited, reason: .noFirstMove, winner: .black),
+        ),
+        _ending.youMissedFirstMove,
+      );
+    });
+
+    testWidgets(
+      'GR-PRES-11: a round voided by a player gone says whose it was',
+      (tester) async {
+        // Gone before both sides had moved: a void, not a loss, so no winner
+        // to read the player from — the name the server sends is the one.
+        expect(
+          await _label(
+            tester,
+            _state(
+              status: .aborted,
+              reason: .disconnect,
+              concludedBy: 'qwerty56',
+            ),
+          ),
+          _ending.opponentDisconnected(nickname: 'qwerty56'),
+        );
+        expect(
+          await _label(
+            tester,
+            _state(status: .aborted, reason: .disconnect, concludedBy: 'you'),
+          ),
+          _ending.youDisconnected,
+        );
+      },
+    );
+
+    testWidgets('a round voided by our own outage blames nobody', (
+      tester,
+    ) async {
+      // The server names nobody when the platform was down while the window
+      // ran: the line falls back to the plain abort, never a blank name.
+      expect(
+        await _label(tester, _state(status: .aborted, reason: .noFirstMove)),
+        _ending.aborted,
+      );
+      expect(
+        await _label(tester, _state(status: .aborted, reason: .disconnect)),
+        _ending.aborted,
       );
     });
 

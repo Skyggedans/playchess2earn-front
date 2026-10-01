@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/features/game/data/mappers/game_mapper.dart';
 import 'package:playchess2earn/src/features/game/data/models/game.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 
 /// The wire's status set is the server's to grow; a value this build does
 /// not know must not cost the frame it came on.
@@ -34,5 +36,39 @@ void main() {
 
     expect(model.startFen, startsWith('bbqnnrkr/pppppppp/'));
     expect(model.fen, startsWith('bbqnnrkr/pppp1ppp/'));
+  });
+
+  test('a conclusion reason this build does not know reads as none', () {
+    // The frame that ends a round on an ending added after this build has
+    // to land all the same: losing it left the board live on a round the
+    // server had already settled.
+    final model = StompGameStateModel.fromJson({
+      'id': 'g1',
+      's': 'CANCEL',
+      'cr': 'SOMETHING_NEW',
+      'rn': 1,
+    });
+
+    expect(model.conclusionReason, isNull);
+    expect(model.status, GameStateModelStatus.CANCEL);
+  });
+
+  test('a first move never made, and the deadline for it, reach the state', () {
+    final state = stompGameStateModelToGameState(
+      StompGameStateModel.fromJson({
+        'id': 'g1',
+        's': 'START',
+        'cr': 'NO_FIRST_MOVE',
+        'fmd': 1790000030000,
+        'fmw': 30,
+      }),
+    );
+
+    expect(state.conclusionReason, GameConclusionReason.noFirstMove);
+    expect(
+      state.firstMoveDueAt,
+      DateTime.fromMillisecondsSinceEpoch(1790000030000),
+    );
+    expect(state.firstMoveWindow, const Duration(seconds: 30));
   });
 }

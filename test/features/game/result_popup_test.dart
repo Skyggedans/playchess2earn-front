@@ -562,6 +562,30 @@ void main() {
       expect(find.text(_game.dispute.link), findsNothing);
     });
 
+    testWidgets(
+      'an arena pairing lost for a first move never made is a plain loss, still open to dispute',
+      (tester) async {
+        // Not a lost connection: no "connection timed out", no grace window
+        // note, no bolt — the ending line says what happened.
+        await _pump(
+          tester,
+          _finished(
+            status: .forfeited,
+            winner: .black,
+            reason: .noFirstMove,
+            stake: '0',
+          ).copyWith(disconnectGrace: const Duration(seconds: 60)),
+        );
+
+        expect(find.text(_result.youLost), findsOneWidget);
+        expect(find.text(_result.forfeitTitle), findsNothing);
+        expect(find.text(_result.forfeitSubtitle(grace: '1:00')), findsNothing);
+        expect(find.byIcon(Icons.bolt), findsNothing);
+        expect(find.text(_game.ending.youMissedFirstMove), findsOneWidget);
+        expect(find.text(_game.dispute.link), findsOneWidget);
+      },
+    );
+
     testWidgets('an ordinary loss has nothing to dispute', (tester) async {
       await _pump(
         tester,

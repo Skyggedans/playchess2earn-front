@@ -85,6 +85,13 @@ class ResultPopup extends ConsumerWidget {
     final l10n = context.t.game;
     final outcome = _Outcome.of(_gameState);
     final isForfeit = _gameState.status == .forfeited;
+
+    // An arena pairing forfeited for a first move never made was not a lost
+    // connection: it reads as the plain loss or win it is, and the ending line
+    // says why.
+    final isLostConnection =
+        isForfeit && _gameState.conclusionReason != .noFirstMove;
+
     final isSpectator = _gameState.isSpectator;
 
     final ratingDelta = isSpectator
@@ -98,8 +105,10 @@ class ResultPopup extends ConsumerWidget {
     final headline = switch (outcome) {
       .aborted => l10n.gameAborted,
       .drawn => l10n.draw,
-      .won => isForfeit ? l10n.result.abandonmentTitle : l10n.result.youWon,
-      .lost => isForfeit ? l10n.result.forfeitTitle : l10n.result.youLost,
+      .won =>
+        isLostConnection ? l10n.result.abandonmentTitle : l10n.result.youWon,
+      .lost =>
+        isLostConnection ? l10n.result.forfeitTitle : l10n.result.youLost,
       .watched =>
         _gameState.winnerSide == null
             ? l10n.result.gameOver
@@ -112,7 +121,7 @@ class ResultPopup extends ConsumerWidget {
 
     // A forfeit says what happened in its own words: the generic ending line
     // ("Black disconnected") doesn't explain the grace window that decided it.
-    final forfeitNote = !isForfeit || grace == null
+    final forfeitNote = !isLostConnection || grace == null
         ? null
         : outcome == .lost
         ? l10n.result.forfeitSubtitle(grace: formatCountdown(grace))
@@ -158,7 +167,7 @@ class ResultPopup extends ConsumerWidget {
                             // A forfeit is not a flag somebody chose to raise —
                             // the mockup's bolt says "connection", which is what
                             // actually happened here.
-                            isForfeit && outcome == .lost
+                            isLostConnection && outcome == .lost
                                 ? Icons.bolt
                                 : outcome.icon,
                             size: 56,

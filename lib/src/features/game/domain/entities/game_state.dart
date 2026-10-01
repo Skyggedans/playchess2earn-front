@@ -47,9 +47,10 @@ abstract class GameState with _$GameState {
     bool? isSettled,
 
     /// How the game ended, as a rule rather than as a status, and who chose it
-    /// — see [GameConclusionReason]. [concludedBy] is a nickname, set only for
-    /// a resignation and an accepted draw offer, and null whenever a rule ended
-    /// the game on its own.
+    /// — see [GameConclusionReason]. [concludedBy] is a nickname, set for a
+    /// resignation and an accepted draw offer, and on a round voided by a
+    /// player's absence for that player; null whenever a rule ended the game
+    /// on its own.
     ///
     /// Both are null on games that ended before the server recorded them; the
     /// ending text falls back to reading the status.
@@ -65,6 +66,13 @@ abstract class GameState with _$GameState {
     /// frame so a client that has already lost its connection can still count
     /// down; null when disconnect forfeits are switched off server-side.
     Duration? disconnectGrace,
+
+    /// When the first move now due must be made by, and the window each side
+    /// has for it: a round with a clock voids against the side that does not
+    /// move in time. Kept from the frame that named it — a frame that omits it
+    /// does not wipe it; the ply count says when it no longer applies.
+    DateTime? firstMoveDueAt,
+    Duration? firstMoveWindow,
     PositionEvaluation? evaluation,
     // Calculated fields
     DateTime? timersUpdatedAt,

@@ -27,6 +27,8 @@ half of that table.
 | GR-CLOCK-04 | A timer deadline settles nothing on a board that is no longer in progress; it is dropped, never carried into the next round. | — | — |
 | GR-CLOCK-05 | Giving time is additive: every delivered gift counts, at most five per player per round, and the client asks once per answer. | test/features/game/game_controls_test.dart | `+15 asks once per answer` |
 | GR-CLOCK-06 | A new round starts with nothing of the last one's clock: no deadline and no grace window carry over, and a deadline on a board whose clock has not started settles nothing. | — | — |
+| GR-CLOCK-07 | In every round with a clock each side has 30 s (`GAME_FIRST_MOVE_TIMEOUT`) for its first move; past it the round is voided — both stakes back, nothing rated or scored — and the cancel penalty and a reputation hit are the no-show's alone — unless the platform was down while the window ran, when nobody is blamed (GR-PRES-07). A board without a clock has no such deadline. | test/features/game/game_ending_text_test.dart | `a first move never made says whose it was` |
+| GR-CLOCK-08 | Both players see a countdown to the first move that is due: the frame carries its deadline (`fmd`) and the window (`fmw`), and the client counts down only while fewer than two plies are on the board, never from more than the window. | test/features/game/turn_banner_test.dart | `counts down to the first move that is due, never from more than the window` |
 | GR-ROUND-01 | A rematch is a question about a finished board: it cannot be offered while the board is still being played. | — | — |
 | GR-ROUND-02 | An aborted board is not replayed. | test/features/game/info_bar_rematch_control_test.dart | `an aborted board has no rematch to offer` |
 | GR-ROUND-03 | Every real conclusion — checkmate, timeout, draw, resignation, forfeit — can be replayed, on any board but an arena one (GR-ROUND-09). | test/features/game/result_popup_test.dart | `a played game offers the analysis and a rematch` |
@@ -36,6 +38,7 @@ half of that table.
 | GR-ROUND-07 | A frame from a round the board has already left is dropped. | test/features/game/game_state_feed_test.dart | `a frame from a round the board has already left is dropped` |
 | GR-ROUND-08 | A staked series has a finite number of rematches; a casual one is never capped. | — | — |
 | GR-ROUND-09 | An arena board is not rematched: the arena pairs the players again, and a pairing is counted once. | test/features/game/result_popup_test.dart | `an arena board offers no rematch` |
+| GR-ROUND-10 | On an arena board a player who does not make their first move in time, or is gone before both sides have moved, loses the pairing — unrated, with no cancel penalty. | — | — |
 | GR-SCORE-01 | A decisive round credits exactly one win to the winner. | — | — |
 | GR-SCORE-02 | The frame that ends a round carries the series score. | test/features/game/merge_game_state_update_test.dart | `the frame that ends a round brings the series score with it` |
 | GR-SCORE-03 | A decisive staked game pays the pot to the winner minus the rake and consumes the loser's stake. | — | — |
@@ -75,13 +78,14 @@ half of that table.
 | GR-PRES-01 | A player's last session dropping arms one grace window in every live game they sit in. | test/features/game/game_deadline_test.dart | `the grace window binds when it ends before the flag falls` |
 | GR-PRES-02 | Coming back before the window expires cancels the forfeit; nothing counts down against a connected player. | test/features/game/game_deadline_test.dart | `nothing counts down while the player is connected` |
 | GR-PRES-03 | The clock keeps running while offline: a flag that falls before the window is the deadline. | test/features/game/game_deadline_test.dart | `a short clock beats the grace window` |
-| GR-PRES-04 | An expired grace window ends the game as a forfeit won by the side still at the board, settled like any loss. | test/features/game/game_ending_text_test.dart | `checkmate, timeout, disconnect and abort each say what they are` |
+| GR-PRES-04 | An expired grace window, once both sides have moved, ends the game as a forfeit won by the side still at the board, settled like any loss (before that, GR-PRES-11). | test/features/game/game_ending_text_test.dart | `checkmate, timeout, disconnect and abort each say what they are` |
 | GR-PRES-05 | A late forfeit never overwrites a game that already ended. | — | — |
 | GR-PRES-06 | A win by abandonment may be claimed only by a player at the board, and only once the window has run out. | test/features/game/connection_states_test.dart | `the claim is locked until their window runs out` |
 | GR-PRES-07 | A stale game is voided with both stakes refunded, and nobody is blamed for the platform's own outage. | — | — |
 | GR-PRES-08 | Service accounts play only each other. | — | — |
 | GR-PRES-09 | A locked account cannot sit at a board. | test/app/router/lock_gate_test.dart | `every route is covered, including the catch-all game route` |
 | GR-PRES-10 | A finished game is live for neither seat: the grace windows and the running-games list see only the games a player is still playing. | — | — |
+| GR-PRES-11 | A player gone past the grace window before both sides have moved voids the round against them, as a first move never made does (GR-CLOCK-07): nothing was played, so nothing is lost, the player who stayed pays nothing, and nobody is blamed for a window that ran while the platform was down. | test/features/game/game_ending_text_test.dart | `a round voided by a player gone says whose it was` |
 | GR-DROP-01 | A drop is played only on a Crazyhouse board; on any other it is refused before anything is written. | test/features/game/board_pocket_test.dart | `a board that is not crazyhouse has no hand to drop from` |
 | GR-DROP-02 | A drop needs the piece in the dropper's hand and an empty square, never puts a pawn on the first or last rank, and must answer a check like any move; anything else is refused before anything is written. | test/features/game/bishop_move_maps_test.dart | `the board offers a drop only where the rules allow one` |
 | GR-DROP-03 | A drop travels as scalachess writes it — `u` and `s` are `P@e4`, `t` is its square, `d` is true and there is no `f` — and the round's own record plays it again. | test/features/game/game_command_wire_test.dart | `a drop goes out the way scalachess writes it` |

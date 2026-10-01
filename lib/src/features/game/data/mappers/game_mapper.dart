@@ -31,6 +31,8 @@ import 'game_mapper.auto_mappr.dart';
       // Field('offererNickname', from: 'offerNickname'),
       Field('receivedAt', custom: GameMapper.getReceivedAt),
       Field('disconnectGrace', custom: GameMapper.getDisconnectGrace),
+      Field('firstMoveDueAt', custom: GameMapper.getFirstMoveDueAt),
+      Field('firstMoveWindow', custom: GameMapper.getFirstMoveWindow),
     ],
   ),
   MapType<StompPositionEvaluationModel, PositionEvaluation>(),
@@ -54,6 +56,20 @@ class GameMapper extends $GameMapper {
   /// The frame carries the grace window in seconds; the app works in durations.
   static Duration? getDisconnectGrace(StompGameStateModel? source) {
     final seconds = source?.disconnectGraceSeconds;
+
+    return seconds == null ? null : Duration(seconds: seconds);
+  }
+
+  /// The frame carries the first-move deadline as epoch millis.
+  static DateTime? getFirstMoveDueAt(StompGameStateModel? source) {
+    final millis = source?.firstMoveDueAt;
+
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+  }
+
+  /// The frame carries the first-move window in seconds.
+  static Duration? getFirstMoveWindow(StompGameStateModel? source) {
+    final seconds = source?.firstMoveSeconds;
 
     return seconds == null ? null : Duration(seconds: seconds);
   }
@@ -148,6 +164,7 @@ GameConclusionReason gameStateModelConclusionReasonToEntity(
   .FIFTY_MOVE => .fiftyMove,
   .INSUFFICIENT_MATERIAL => .insufficientMaterial,
   .ABORTED => .aborted,
+  .NO_FIRST_MOVE => .noFirstMove,
 };
 
 GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>

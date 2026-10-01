@@ -22,6 +22,8 @@ class MergeGameStateUpdateUseCase {
             blackRatingDelta: null,
             // A new round starts somewhere of its own.
             startFen: null,
+            // And with its own first moves to make.
+            firstMoveDueAt: null,
           )
         : previous;
 
@@ -71,6 +73,11 @@ class MergeGameStateUpdateUseCase {
           incoming.disconnectGrace ?? previousRound.disconnectGrace,
       settlementRakeBps:
           incoming.settlementRakeBps ?? previousRound.settlementRakeBps,
+      // Named on every frame of a round awaiting a first move and absent once
+      // both sides have moved; the board's ply count ends the countdown, so a
+      // frame that omits the deadline does not wipe it.
+      firstMoveDueAt: incoming.firstMoveDueAt ?? previousRound.firstMoveDueAt,
+      firstMoveWindow: incoming.firstMoveWindow ?? previousRound.firstMoveWindow,
     );
 
     if (previous.status == .waitingForOpponent &&

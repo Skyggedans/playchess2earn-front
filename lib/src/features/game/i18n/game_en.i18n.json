@@ -212,6 +212,8 @@
     "opponentTimedOut": "{nickname} ran out of time",
     "youDisconnected": "You lost your connection",
     "opponentDisconnected": "{nickname} lost their connection",
+    "youMissedFirstMove": "You didn't make your first move in time",
+    "opponentMissedFirstMove": "{nickname} didn't make their first move in time",
     "drawByAgreement": "Draw by agreement",
     "drawByStalemate": "Stalemate",
     "drawByFiftyMove": "Draw by the fifty-move rule",
@@ -232,7 +234,9 @@
   "turnBanner": {
     "yourMove": "Your move",
     "thinking": "{nickname} is thinking…",
-    "spectating": "{nickname} to move · live"
+    "spectating": "{nickname} to move · live",
+    "yourFirstMove": "{time} to make your first move",
+    "theirFirstMove": "{nickname} has {time} to make the first move"
   },
   "controls": {
     "addTime": "15 sec"

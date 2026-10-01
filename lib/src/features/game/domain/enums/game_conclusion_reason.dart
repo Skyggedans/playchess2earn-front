@@ -9,7 +9,9 @@
 ///
 /// Pairs with `GameState.concludedBy`, which names *who* chose it: set for
 /// [resignation] and [agreement], null for every reason a rule produced on its
-/// own.
+/// own — except on a voided round ([noFirstMove], or [disconnect] before both
+/// sides had moved), which has no winner to tell the players apart: there it
+/// names the player whose absence voided it.
 ///
 /// Null on games that ended before the server recorded this, and on rounds
 /// replayed from history — the ending text falls back to reading the status.
@@ -31,4 +33,8 @@ enum GameConclusionReason {
 
   /// Cancelled before it could finish: by a player, or by the stale sweep.
   aborted,
+
+  /// A side's first move of a timed round not made in time: the round is
+  /// voided, or lost on an arena board.
+  noFirstMove,
 }

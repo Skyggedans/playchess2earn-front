@@ -215,4 +215,43 @@ void main() {
       );
     },
   );
+
+  test('a frame that omits the first-move deadline keeps it', () {
+    // An evaluation frame says nothing about it; the ply count, not a
+    // missing key, is what ends the countdown.
+    final dueAt = DateTime(2026, 10, 1, 12, 0, 30);
+
+    final merged = _merge(
+      previous: _live().copyWith(
+        firstMoveDueAt: dueAt,
+        firstMoveWindow: const Duration(seconds: 30),
+      ),
+      incoming: GameState(
+        receivedAt: DateTime(2026, 10, 1, 12, 0, 5),
+        status: .started,
+        currentRoundNumber: 1,
+      ),
+    );
+
+    expect(merged.firstMoveDueAt, dueAt);
+    expect(merged.firstMoveWindow, const Duration(seconds: 30));
+  });
+
+  test(
+    'a new round counts down to its own first move, not the last one\'s',
+    () {
+      final merged = _merge(
+        previous: _live().copyWith(
+          firstMoveDueAt: DateTime(2026, 10, 1, 12, 0, 30),
+        ),
+        incoming: GameState(
+          receivedAt: DateTime(2026, 10, 1, 12, 5),
+          status: .started,
+          currentRoundNumber: 2,
+        ),
+      );
+
+      expect(merged.firstMoveDueAt, isNull);
+    },
+  );
 }
