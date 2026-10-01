@@ -78,6 +78,11 @@ abstract class StompMoveModel with _$StompMoveModel {
     @JsonKey(name: 'p') String? promotion,
     @JsonKey(name: 'd') bool? isDrop,
     @JsonKey(name: 'n') int? number,
+
+    /// The round the move is played in, as the last frame named it; left out
+    /// when there is none to name. Only a sent move carries it — a frame
+    /// names its round once, as its own `rn`.
+    @JsonKey(name: 'rn', includeIfNull: false) int? roundNumber,
     @JsonKey(name: 'ev', includeToJson: false)
     StompPositionEvaluationModel? evaluation,
   }) = _StompMoveModel;
@@ -86,66 +91,126 @@ abstract class StompMoveModel with _$StompMoveModel {
       _$StompMoveModelFromJson(json);
 }
 
+/// A board command as it goes out on `/app/game/{id}/interaction`: what it is
+/// (`a`, `i`), the round it was sent in (`rn`) and, on an answer, the offer it
+/// answers (`oid`). The server refuses a command for a round the board has
+/// left, and an answer naming another offer than the one standing — a late
+/// copy is told from a fresh command that way. A key with nothing to name is
+/// left out rather than sent as null.
 @Freezed(copyWith: false, equal: false)
 abstract class StompGameInteractionModel with _$StompGameInteractionModel {
   const factory StompGameInteractionModel({
     @JsonKey(name: 'a') required GameInteractionModelAction action,
     @JsonKey(name: 'i') required GameInteractionModelInteraction interaction,
+    @JsonKey(name: 'oid', includeIfNull: false) String? offerId,
+    @JsonKey(name: 'rn', includeIfNull: false) int? roundNumber,
   }) = _StompGameInteractionModel;
 
   const StompGameInteractionModel._();
 
-  factory StompGameInteractionModel.declineDraw() =>
-      const StompGameInteractionModel(action: .CANCEL, interaction: .DRAW);
+  factory StompGameInteractionModel.declineDraw({
+    String? offerId,
+    int? round,
+  }) => StompGameInteractionModel(
+    action: .CANCEL,
+    interaction: .DRAW,
+    offerId: offerId,
+    roundNumber: round,
+  );
 
-  factory StompGameInteractionModel.cancelGame() =>
-      const StompGameInteractionModel(
+  factory StompGameInteractionModel.cancelGame({int? round}) =>
+      StompGameInteractionModel(
         action: .CONFIRM,
         interaction: .CANCEL_GAME,
+        roundNumber: round,
       );
 
-  factory StompGameInteractionModel.declineRematch() =>
-      const StompGameInteractionModel(action: .CANCEL, interaction: .REMATCH);
+  factory StompGameInteractionModel.declineRematch({
+    String? offerId,
+    int? round,
+  }) => StompGameInteractionModel(
+    action: .CANCEL,
+    interaction: .REMATCH,
+    offerId: offerId,
+    roundNumber: round,
+  );
 
-  factory StompGameInteractionModel.declineRevertMove() =>
-      const StompGameInteractionModel(
-        action: .CANCEL,
-        interaction: .REVERT_MOVE,
-      );
+  factory StompGameInteractionModel.declineRevertMove({
+    String? offerId,
+    int? round,
+  }) => StompGameInteractionModel(
+    action: .CANCEL,
+    interaction: .REVERT_MOVE,
+    offerId: offerId,
+    roundNumber: round,
+  );
 
-  factory StompGameInteractionModel.acceptDraw() =>
-      const StompGameInteractionModel(action: .CONFIRM, interaction: .DRAW);
-
-  factory StompGameInteractionModel.acceptRematch() =>
-      const StompGameInteractionModel(action: .CONFIRM, interaction: .REMATCH);
-
-  factory StompGameInteractionModel.acceptRevertMove() =>
-      const StompGameInteractionModel(
+  factory StompGameInteractionModel.acceptDraw({String? offerId, int? round}) =>
+      StompGameInteractionModel(
         action: .CONFIRM,
-        interaction: .REVERT_MOVE,
+        interaction: .DRAW,
+        offerId: offerId,
+        roundNumber: round,
       );
+
+  factory StompGameInteractionModel.acceptRematch({
+    String? offerId,
+    int? round,
+  }) => StompGameInteractionModel(
+    action: .CONFIRM,
+    interaction: .REMATCH,
+    offerId: offerId,
+    roundNumber: round,
+  );
+
+  factory StompGameInteractionModel.acceptRevertMove({
+    String? offerId,
+    int? round,
+  }) => StompGameInteractionModel(
+    action: .CONFIRM,
+    interaction: .REVERT_MOVE,
+    offerId: offerId,
+    roundNumber: round,
+  );
 
   factory StompGameInteractionModel.fromJson(Map<String, dynamic> json) =>
       _$StompGameInteractionModelFromJson(json);
 
-  factory StompGameInteractionModel.resign() =>
-      const StompGameInteractionModel(action: .OFFER, interaction: .RESIGN);
+  factory StompGameInteractionModel.resign({int? round}) =>
+      StompGameInteractionModel(
+        action: .OFFER,
+        interaction: .RESIGN,
+        roundNumber: round,
+      );
 
-  factory StompGameInteractionModel.offerDraw() =>
-      const StompGameInteractionModel(action: .OFFER, interaction: .DRAW);
+  factory StompGameInteractionModel.offerDraw({int? round}) =>
+      StompGameInteractionModel(
+        action: .OFFER,
+        interaction: .DRAW,
+        roundNumber: round,
+      );
 
-  /// How much time is a server constant — the frame carries an action and an
-  /// interaction and nothing else, deliberately.
-  factory StompGameInteractionModel.addTime() =>
-      const StompGameInteractionModel(action: .OFFER, interaction: .ADD_TIME);
+  /// How much time is a server constant — the command names no amount,
+  /// deliberately.
+  factory StompGameInteractionModel.addTime({int? round}) =>
+      StompGameInteractionModel(
+        action: .OFFER,
+        interaction: .ADD_TIME,
+        roundNumber: round,
+      );
 
-  factory StompGameInteractionModel.offerRematch() =>
-      const StompGameInteractionModel(action: .OFFER, interaction: .REMATCH);
+  factory StompGameInteractionModel.offerRematch({int? round}) =>
+      StompGameInteractionModel(
+        action: .OFFER,
+        interaction: .REMATCH,
+        roundNumber: round,
+      );
 
-  factory StompGameInteractionModel.offerRevertMove() =>
-      const StompGameInteractionModel(
+  factory StompGameInteractionModel.offerRevertMove({int? round}) =>
+      StompGameInteractionModel(
         action: .OFFER,
         interaction: .REVERT_MOVE,
+        roundNumber: round,
       );
 }
 
@@ -164,6 +229,10 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     @JsonKey(name: 'l') StompGameModel? lobby,
     @JsonKey(name: 'm') List<StompMoveModel>? moves,
     @JsonKey(name: 'on') String? offerNickname,
+
+    /// The standing offer's id, on every frame while the offer stands; an
+    /// answer to the offer names it back.
+    @JsonKey(name: 'oid') String? offerId,
     // A status this build does not know is no status, not a lost frame.
     @JsonKey(name: 's', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
     GameStateModelStatus? status,

@@ -7,21 +7,27 @@ class GameCommandsUseCase {
 
   final GameCommandRepository _gameCommandRepository;
 
-  void abort() => _gameCommandRepository.abort();
+  void abort({int? round}) => _gameCommandRepository.abort(round: round);
 
   Future<void> claimForfeit() => _gameCommandRepository.claimForfeit();
 
-  void acceptDraw() => _gameCommandRepository.acceptDraw();
+  void acceptDraw({String? offerId, int? round}) =>
+      _gameCommandRepository.acceptDraw(offerId: offerId, round: round);
 
-  void acceptRematch() => _gameCommandRepository.acceptRematch();
+  void acceptRematch({String? offerId, int? round}) =>
+      _gameCommandRepository.acceptRematch(offerId: offerId, round: round);
 
-  void acceptRevertMove() => _gameCommandRepository.acceptRevertMove();
+  void acceptRevertMove({String? offerId, int? round}) =>
+      _gameCommandRepository.acceptRevertMove(offerId: offerId, round: round);
 
-  void declineDraw() => _gameCommandRepository.declineDraw();
+  void declineDraw({String? offerId, int? round}) =>
+      _gameCommandRepository.declineDraw(offerId: offerId, round: round);
 
-  void declineRematch() => _gameCommandRepository.declineRematch();
+  void declineRematch({String? offerId, int? round}) =>
+      _gameCommandRepository.declineRematch(offerId: offerId, round: round);
 
-  void declineRevertMove() => _gameCommandRepository.declineRevertMove();
+  void declineRevertMove({String? offerId, int? round}) =>
+      _gameCommandRepository.declineRevertMove(offerId: offerId, round: round);
 
   void move(
     String from,
@@ -29,26 +35,31 @@ class GameCommandsUseCase {
     String uci, {
     Piece? promotion,
     int? number,
+    int? round,
   }) => _gameCommandRepository.move(
     from,
     to,
     uci,
     promotion: promotion,
     number: number,
+    round: round,
   );
 
-  void drop(PieceRole role, String square, {int? number}) =>
-      _gameCommandRepository.drop(role, square, number: number);
+  void drop(PieceRole role, String square, {int? number, int? round}) =>
+      _gameCommandRepository.drop(role, square, number: number, round: round);
 
-  void offerDraw() => _gameCommandRepository.offerDraw();
+  void offerDraw({int? round}) =>
+      _gameCommandRepository.offerDraw(round: round);
 
-  void offerRematch() => _gameCommandRepository.offerRematch();
+  void offerRematch({int? round}) =>
+      _gameCommandRepository.offerRematch(round: round);
 
-  void offerRevertMove() => _gameCommandRepository.offerRevertMove();
+  void offerRevertMove({int? round}) =>
+      _gameCommandRepository.offerRevertMove(round: round);
 
-  void resign() => _gameCommandRepository.resign();
+  void resign({int? round}) => _gameCommandRepository.resign(round: round);
 
-  void addTime() => _gameCommandRepository.addTime();
+  void addTime({int? round}) => _gameCommandRepository.addTime(round: round);
 
   void sendMove(Move move) => _gameCommandRepository.sendMove(move);
 }

@@ -53,12 +53,13 @@ class _RecordingCommands extends Fake implements GameCommandRepository {
     String? san,
     Piece? promotion,
     int? number,
+    int? round,
   }) {
     numbers.add(number);
   }
 
   @override
-  void drop(PieceRole role, String square, {int? number}) {
+  void drop(PieceRole role, String square, {int? number, int? round}) {
     drops.add((role, square, number));
   }
 }

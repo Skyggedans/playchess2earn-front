@@ -15,6 +15,12 @@ abstract class GameState with _$GameState {
     String? id,
     String? blackPlayerNickname,
     String? offerNickname,
+
+    /// The standing offer's id, as the last frame named it: present exactly
+    /// while an offer stands. An accept or a decline names it back, and the
+    /// server refuses one naming another offer — so a late copy of an answer
+    /// to an offer since gone never answers the one standing now.
+    String? offerId,
     String? whitePlayerNickname,
     GameSide? currentSide,
     GameTimeLimit? gameTime,

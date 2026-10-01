@@ -17,9 +17,19 @@ class GameController extends _$GameController {
   GameCommandsUseCase get _commands =>
       ref.read(gameCommandsUseCaseProvider(gameId));
 
-  void abort() => _commands.abort();
+  /// The round the board is in, as the last frame named it. Every command
+  /// names it, and the server refuses one for a round the board has left — a
+  /// late copy from before a rematch. No frame yet: send none, unchecked.
+  int? get _round => state.value?.currentRoundNumber;
 
-  void acceptDraw() => _commands.acceptDraw();
+  /// The offer standing, as the last frame named it. An accept or a decline
+  /// names it, and the server refuses one naming another offer — a late copy
+  /// of an answer to an offer since taken back and made again.
+  String? get _offerId => state.value?.offerId;
+
+  void abort() => _commands.abort(round: _round);
+
+  void acceptDraw() => _commands.acceptDraw(offerId: _offerId, round: _round);
 
   /// Cancel the table while it is still waiting for an opponent. A waiting game
   /// is a lobby entry (no game session has started yet), so this routes through
@@ -27,19 +37,23 @@ class GameController extends _$GameController {
   Future<void> cancelWaitingGame() =>
       ref.read(cancelWaitingGameUseCaseProvider)(gameId);
 
-  void acceptRematch() => _commands.acceptRematch();
+  void acceptRematch() =>
+      _commands.acceptRematch(offerId: _offerId, round: _round);
 
   /// Settles a win by abandonment now. The server would reach the same result
   /// on its own; this is the waiting player's way to stop waiting.
   Future<void> claimForfeit() => _commands.claimForfeit();
 
-  void acceptRevertMove() => _commands.acceptRevertMove();
+  void acceptRevertMove() =>
+      _commands.acceptRevertMove(offerId: _offerId, round: _round);
 
-  void declineDraw() => _commands.declineDraw();
+  void declineDraw() => _commands.declineDraw(offerId: _offerId, round: _round);
 
-  void declineRematch() => _commands.declineRematch();
+  void declineRematch() =>
+      _commands.declineRematch(offerId: _offerId, round: _round);
 
-  void declineRevertMove() => _commands.declineRevertMove();
+  void declineRevertMove() =>
+      _commands.declineRevertMove(offerId: _offerId, round: _round);
 
   Future<void> move(
     String from,
@@ -61,26 +75,32 @@ class GameController extends _$GameController {
       uci,
       promotion: promotion,
       number: plies == null ? null : plies + 1,
+      round: _round,
     );
   }
 
   /// A crazyhouse drop of a [role] from the hand onto [square]; it names its
-  /// ply the way [move] does.
+  /// ply and its round the way [move] does.
   Future<void> drop(PieceRole role, String square) async {
     final plies = state.value?.history.length;
 
-    _commands.drop(role, square, number: plies == null ? null : plies + 1);
+    _commands.drop(
+      role,
+      square,
+      number: plies == null ? null : plies + 1,
+      round: _round,
+    );
   }
 
-  void offerDraw() => _commands.offerDraw();
+  void offerDraw() => _commands.offerDraw(round: _round);
 
-  void offerRematch() => _commands.offerRematch();
+  void offerRematch() => _commands.offerRematch(round: _round);
 
-  void offerRevertMove() => _commands.offerRevertMove();
+  void offerRevertMove() => _commands.offerRevertMove(round: _round);
 
-  void resign() => _commands.resign();
+  void resign() => _commands.resign(round: _round);
 
-  void addTime() => _commands.addTime();
+  void addTime() => _commands.addTime(round: _round);
 
   @override
   Stream<GameState> build(String gameId) async* {

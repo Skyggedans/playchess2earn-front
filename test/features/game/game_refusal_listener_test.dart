@@ -219,4 +219,31 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
     expect(snapshots.requests, 0);
   });
+
+  testWidgets('an answer to an offer since replaced is said', (tester) async {
+    // The player pressed Accept or Decline on an offer the opponent had
+    // already taken back and made again; the board shows the new one, and
+    // the frames that brought it need no snapshot.
+    final (refusals, snapshots) = await _pump(tester);
+
+    await _deliver(tester, refusals, .offerMismatch);
+
+    expect(find.text(_l10n.refusal.offerReplaced), findsOneWidget);
+    expect(snapshots.requests, 0);
+  });
+
+  testWidgets(
+    'a command from a round that is over is put right without a word',
+    (tester) async {
+      // A late copy of something sent in the round before: the player did
+      // nothing just now, and the board only needs bringing level — a move
+      // among those commands still shows where it was dropped.
+      final (refusals, snapshots) = await _pump(tester);
+
+      await _deliver(tester, refusals, .roundMismatch);
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(snapshots.requests, 1);
+    },
+  );
 }

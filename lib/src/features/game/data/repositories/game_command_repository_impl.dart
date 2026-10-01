@@ -33,33 +33,41 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
   }
 
   @override
-  void abort() => _sendInteraction(StompGameInteractionModel.cancelGame());
+  void abort({int? round}) =>
+      _sendInteraction(StompGameInteractionModel.cancelGame(round: round));
 
   @override
   Future<void> claimForfeit() => _remoteDataSource.claimForfeit(_gameId);
 
   @override
-  void acceptDraw() => _sendInteraction(StompGameInteractionModel.acceptDraw());
+  void acceptDraw({String? offerId, int? round}) => _sendInteraction(
+    StompGameInteractionModel.acceptDraw(offerId: offerId, round: round),
+  );
 
   @override
-  void acceptRematch() =>
-      _sendInteraction(StompGameInteractionModel.acceptRematch());
+  void acceptRematch({String? offerId, int? round}) => _sendInteraction(
+    StompGameInteractionModel.acceptRematch(offerId: offerId, round: round),
+  );
 
   @override
-  void acceptRevertMove() =>
-      _sendInteraction(StompGameInteractionModel.acceptRevertMove());
+  void acceptRevertMove({String? offerId, int? round}) => _sendInteraction(
+    StompGameInteractionModel.acceptRevertMove(offerId: offerId, round: round),
+  );
 
   @override
-  void declineDraw() =>
-      _sendInteraction(StompGameInteractionModel.declineDraw());
+  void declineDraw({String? offerId, int? round}) => _sendInteraction(
+    StompGameInteractionModel.declineDraw(offerId: offerId, round: round),
+  );
 
   @override
-  void declineRematch() =>
-      _sendInteraction(StompGameInteractionModel.declineRematch());
+  void declineRematch({String? offerId, int? round}) => _sendInteraction(
+    StompGameInteractionModel.declineRematch(offerId: offerId, round: round),
+  );
 
   @override
-  void declineRevertMove() =>
-      _sendInteraction(StompGameInteractionModel.declineRevertMove());
+  void declineRevertMove({String? offerId, int? round}) => _sendInteraction(
+    StompGameInteractionModel.declineRevertMove(offerId: offerId, round: round),
+  );
 
   @override
   void move(
@@ -69,6 +77,7 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
     String? san,
     Piece? promotion,
     int? number,
+    int? round,
   }) {
     _sendMove(
       StompMoveModel(
@@ -78,38 +87,43 @@ class GameCommandRepositoryImpl implements GameCommandRepository {
         san: san,
         promotion: promotion?.symbol,
         number: number,
+        roundNumber: round,
       ),
     );
   }
 
   @override
-  void drop(PieceRole role, String square, {int? number}) {
+  void drop(PieceRole role, String square, {int? number, int? round}) {
     _sendMove(
       StompMoveModel(
         toSquare: square,
         uci: '${_letterOf(role)}@$square',
         isDrop: true,
         number: number,
+        roundNumber: round,
       ),
     );
   }
 
   @override
-  void offerDraw() => _sendInteraction(StompGameInteractionModel.offerDraw());
+  void offerDraw({int? round}) =>
+      _sendInteraction(StompGameInteractionModel.offerDraw(round: round));
 
   @override
-  void offerRematch() =>
-      _sendInteraction(StompGameInteractionModel.offerRematch());
+  void offerRematch({int? round}) =>
+      _sendInteraction(StompGameInteractionModel.offerRematch(round: round));
 
   @override
-  void offerRevertMove() =>
-      _sendInteraction(StompGameInteractionModel.offerRevertMove());
+  void offerRevertMove({int? round}) =>
+      _sendInteraction(StompGameInteractionModel.offerRevertMove(round: round));
 
   @override
-  void resign() => _sendInteraction(StompGameInteractionModel.resign());
+  void resign({int? round}) =>
+      _sendInteraction(StompGameInteractionModel.resign(round: round));
 
   @override
-  void addTime() => _sendInteraction(StompGameInteractionModel.addTime());
+  void addTime({int? round}) =>
+      _sendInteraction(StompGameInteractionModel.addTime(round: round));
 
   @override
   void sendMove(Move move) => _sendMove(moveToStompMoveModel(move));

@@ -1,9 +1,10 @@
 // What each board command is on the wire. The server reads `{a, i}` — an
-// action and an interaction — off `/app/game/{id}/interaction` and nothing
-// else; a factory that named the wrong pair would be refused with a code the
-// player cannot act on, or would do something other than what they pressed.
-// A move and a drop go to `/app/game/{id}/move`, and a drop is told from a
-// move by its UCI alone.
+// action and an interaction — off `/app/game/{id}/interaction`, with the
+// round the command was sent in (`rn`) and, on an answer, the offer it
+// answers (`oid`); a factory that named the wrong pair would be refused with
+// a code the player cannot act on, or would do something other than what they
+// pressed. A move and a drop go to `/app/game/{id}/move`, and a drop is told
+// from a move by its UCI alone.
 //
 // The tests named `GR-…:` here pin rules of docs/game-rules.md — the
 // game-rules contract. `flutter test --tags game-rules` runs the tagged files
@@ -141,6 +142,54 @@ void main() {
       expect(json['u'], 'e2e4');
       expect(json['f'], 'e2');
       expect(json['d'], isNot(true));
+    });
+
+    test('a move names its round as rn', () {
+      repository.move('e2', 'e4', 'e2e4', number: 1, round: 2);
+
+      expect(moveSent()['rn'], 2);
+    });
+
+    test('a drop names its round as rn', () {
+      repository.drop(.knight, 'f3', number: 7, round: 2);
+
+      expect(moveSent()['rn'], 2);
+    });
+
+    test('a move with no round to name sends no rn', () {
+      repository.move('e2', 'e4', 'e2e4', number: 1);
+
+      expect(moveSent().containsKey('rn'), isFalse);
+    });
+  });
+
+  group('what a command names', () {
+    /// The one interaction sent, as the JSON that goes out.
+    Map<String, dynamic> interactionSent() => realtime.sent.single.$2.toJson();
+
+    test('an answer names the offer as oid and the round as rn', () {
+      repository.declineRematch(offerId: 'o-1', round: 2);
+
+      expect(interactionSent(), {
+        'a': 'CANCEL',
+        'i': 'REMATCH',
+        'oid': 'o-1',
+        'rn': 2,
+      });
+    });
+
+    test('a command that answers no offer names only its round', () {
+      repository.resign(round: 2);
+
+      expect(interactionSent(), {'a': 'OFFER', 'i': 'RESIGN', 'rn': 2});
+    });
+
+    test('a command with nothing to name goes out as an action and a kind', () {
+      // No frame yet, or a board with no offer standing: the keys are left
+      // out rather than sent as null.
+      repository.acceptDraw();
+
+      expect(interactionSent(), {'a': 'CONFIRM', 'i': 'DRAW'});
     });
   });
 

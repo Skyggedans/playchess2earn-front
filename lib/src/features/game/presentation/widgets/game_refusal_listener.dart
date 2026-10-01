@@ -52,18 +52,22 @@ class GameRefusalListener extends ConsumerWidget {
 }
 
 /// A refusal of a move: the board shows the move as it was dropped, and no
-/// frame will take it back.
+/// frame will take it back. A command from a round the board has left counts
+/// too — it may have been a move, and a snapshot costs nothing when it was not.
 bool _isRefusedMove(StompErrorCode code) => switch (code) {
   .moveNotValid ||
   .noPieceAtSquare ||
   .notYourTurn ||
   .moveOutOfOrder ||
+  .roundMismatch ||
   .gameNotStarted => true,
   _ => false,
 };
 
 /// What the player is told, or null when a refusal needs no words: a move sent
-/// twice, out of turn or after the game ended is put right by the board alone.
+/// twice, out of turn or after the game ended — or any command from a round
+/// that is over, a late copy the player did not just send — is put right by
+/// the board alone.
 String? _messageFor(
   BuildContext context,
   StompException refusal,
@@ -76,9 +80,13 @@ String? _messageFor(
     .stakeRefused => l10n.stakeRefusal.mine(amount: amount),
     .opponentStakeRefused => l10n.stakeRefusal.opponent(amount: amount),
     .moveNotValid || .noPieceAtSquare => l10n.refusal.moveRejected,
-    .notYourTurn || .moveOutOfOrder || .gameNotStarted => null,
+    .notYourTurn ||
+    .moveOutOfOrder ||
+    .roundMismatch ||
+    .gameNotStarted => null,
     .gameStateStale => l10n.refusal.stale,
     .offerAlreadySent => l10n.refusal.offerPending,
+    .offerMismatch => l10n.refusal.offerReplaced,
     .offerSentToSelf => l10n.refusal.ownOffer,
     .userNotInGame => l10n.refusal.notAPlayer,
     .unableToCancelGame => l10n.refusal.cannotAbort,

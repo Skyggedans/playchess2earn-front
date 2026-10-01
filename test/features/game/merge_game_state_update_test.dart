@@ -216,6 +216,46 @@ void main() {
     },
   );
 
+  test("an offer's id follows the frame, as the offer does", () {
+    // Every frame names the offer standing, so a frame without one says none
+    // stands — the last offer's id must not outlive it, or an answer would
+    // name an offer that is gone. A new offer brings an id of its own.
+    final offered = _merge(
+      previous: _live(),
+      incoming: GameState(
+        receivedAt: DateTime(2026, 10, 1, 19),
+        status: .drawOffered,
+        currentRoundNumber: 1,
+        offerNickname: 'bob',
+        offerId: 'o-1',
+      ),
+    );
+
+    final declined = _merge(
+      previous: offered,
+      incoming: GameState(
+        receivedAt: DateTime(2026, 10, 1, 19, 1),
+        status: .inProgress,
+        currentRoundNumber: 1,
+      ),
+    );
+
+    final offeredAgain = _merge(
+      previous: declined,
+      incoming: GameState(
+        receivedAt: DateTime(2026, 10, 1, 19, 2),
+        status: .drawOffered,
+        currentRoundNumber: 1,
+        offerNickname: 'bob',
+        offerId: 'o-2',
+      ),
+    );
+
+    expect(offered.offerId, 'o-1');
+    expect(declined.offerId, isNull);
+    expect(offeredAgain.offerId, 'o-2');
+  });
+
   test('a frame that omits the first-move deadline keeps it', () {
     // An evaluation frame says nothing about it; the ply count, not a
     // missing key, is what ends the countdown.

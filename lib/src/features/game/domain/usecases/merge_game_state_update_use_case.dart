@@ -36,6 +36,10 @@ class MergeGameStateUpdateUseCase {
       // Named on the snapshot; the frames that follow say nothing about it.
       startFen: incoming.startFen ?? previousRound.startFen,
       offerNickname: incoming.offerNickname,
+      // Every frame names the offer standing, so one without an id says none
+      // stands: the id follows the frame with the offer, never outliving it —
+      // an answer that named a gone offer would be refused.
+      offerId: incoming.offerId,
       receivedAt: incoming.receivedAt,
       rematchOffered: incoming.rematchOffered,
       // Every frame carries a status; one this build does not know arrives

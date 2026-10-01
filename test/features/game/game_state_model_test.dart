@@ -71,4 +71,18 @@ void main() {
     );
     expect(state.firstMoveWindow, const Duration(seconds: 30));
   });
+
+  test("a standing offer's id reaches the state", () {
+    // The answer names it back; the server refuses one naming another offer.
+    final state = stompGameStateModelToGameState(
+      StompGameStateModel.fromJson({
+        'id': 'g1',
+        's': 'OFFER_DRAW',
+        'on': 'bob',
+        'oid': '4f0d6c1e-8b2a-4e6f-9a51-2c7d3b8e9f10',
+      }),
+    );
+
+    expect(state.offerId, '4f0d6c1e-8b2a-4e6f-9a51-2c7d3b8e9f10');
+  });
 }

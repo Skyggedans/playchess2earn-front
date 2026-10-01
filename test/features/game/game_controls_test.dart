@@ -60,19 +60,21 @@ class _RecordingCommands extends Fake implements GameCommandRepository {
   int resignCalls = 0;
 
   @override
-  void addTime() => addTimeCalls++;
+  void addTime({int? round}) => addTimeCalls++;
 
   @override
-  void offerRevertMove() => offerRevertMoveCalls++;
+  void offerRevertMove({int? round}) => offerRevertMoveCalls++;
 
   @override
-  void acceptRevertMove() => acceptRevertMoveCalls++;
+  void acceptRevertMove({String? offerId, int? round}) =>
+      acceptRevertMoveCalls++;
 
   @override
-  void declineRevertMove() => declineRevertMoveCalls++;
+  void declineRevertMove({String? offerId, int? round}) =>
+      declineRevertMoveCalls++;
 
   @override
-  void resign() => resignCalls++;
+  void resign({int? round}) => resignCalls++;
 }
 
 GameState _game({

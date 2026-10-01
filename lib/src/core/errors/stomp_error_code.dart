@@ -10,6 +10,15 @@ enum StompErrorCode {
   /// The move names a ply the board is not at: a frame delivered twice, or
   /// replayed from an earlier position. The board resyncs from the frames.
   moveOutOfOrder('MOVE_OUT_OF_ORDER'),
+
+  /// The accept or the decline named an offer that is no longer the one
+  /// standing: the opponent took it back and made another before the answer
+  /// arrived. Nothing was written; the board shows the offer standing now.
+  offerMismatch('OFFER_MISMATCH'),
+
+  /// The command named a round the board has left — a late copy of something
+  /// sent before the rematch. Nothing was written; the board resyncs.
+  roundMismatch('ROUND_MISMATCH'),
   offerAlreadySent('OFFER_ALREADY_SENT'),
   offerSentToSelf('OFFER_SENT_TO_SELF'),
   userNotInGame('USER_NOT_IN_GAME'),
