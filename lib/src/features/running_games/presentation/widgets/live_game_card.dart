@@ -89,9 +89,13 @@ class LiveGameCard extends ConsumerWidget {
               isDense: isDense,
             ),
             const SizedBox(height: 4),
-            AspectRatio(
-              aspectRatio: 1,
-              child: RawBoard(gameState: state, isPreview: true),
+            BoardWithHands(
+              fen: state.fen,
+              bottom: state.ownSide ?? .white,
+              board: AspectRatio(
+                aspectRatio: 1,
+                child: RawBoard(gameState: state, isPreview: true),
+              ),
             ),
             const SizedBox(height: 4),
             _PlayerRow(

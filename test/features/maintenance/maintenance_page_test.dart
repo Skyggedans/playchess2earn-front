@@ -1,8 +1,10 @@
+import 'package:chessground/chessground.dart' as cg;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/pages.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
@@ -181,5 +183,45 @@ void main() {
 
       expect(find.text(copy.unreachable.retry), findsNothing);
     });
+  });
+
+  testWidgets('a paused crazyhouse game keeps its hands beside the board', (
+    tester,
+  ) async {
+    // Seen from black: white's hand goes above the thumbnail, black's below.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentUserProvider.overrideWith((ref) => Future.value(null)),
+        ],
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: darkTheme,
+            home: Scaffold(
+              body: PausedGameCard(
+                game: _pausedGame.copyWith(
+                  fen:
+                      'rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR/Pp w KQkq - 0 3',
+                  viewerSide: .black,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final board = tester.getRect(find.byType(cg.StaticChessboard));
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.byKey(E2eKeys.pocketSlot('white', 'pawn'))).bottom,
+      lessThanOrEqualTo(board.top),
+    );
+    expect(
+      tester.getRect(find.byKey(E2eKeys.pocketSlot('black', 'pawn'))).top,
+      greaterThanOrEqualTo(board.bottom),
+    );
   });
 }

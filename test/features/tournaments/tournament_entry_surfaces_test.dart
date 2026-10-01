@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:chessground/chessground.dart' as cg;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boards_block.dart';
@@ -168,6 +172,80 @@ void main() {
 
       expect(find.text('214'), findsOneWidget);
     });
+
+    testWidgets('a crazyhouse board shows each hand at its own edge', (
+      tester,
+    ) async {
+      // After 1.e4 d5 2.exd5 Qxd5 each side holds a pawn; the grid shows
+      // white at the bottom, so black's hand goes above the board.
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            tournamentBoardsProvider(id).overrideWith(
+              (ref) async => [
+                _board(
+                  fen:
+                      'rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR/Pp w KQkq - 0 3',
+                ),
+              ],
+            ),
+          ],
+          child: _app(
+            const BoardsBlock(
+              tournamentId: id,
+              status: TournamentStatus.running,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      final board = tester.getRect(find.byType(RawBoard));
+
+      expect(
+        tester.getRect(find.byKey(E2eKeys.pocketSlot('black', 'pawn'))).bottom,
+        lessThanOrEqualTo(board.top),
+      );
+      expect(
+        tester.getRect(find.byKey(E2eKeys.pocketSlot('white', 'pawn'))).top,
+        greaterThanOrEqualTo(board.bottom),
+      );
+    });
+
+    testWidgets('a board is seen from white whoever is to move', (
+      tester,
+    ) async {
+      // Black is named above the board, so black's pieces start there — the
+      // board used to turn to whichever side was to move.
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            tournamentBoardsProvider(id).overrideWith(
+              (ref) async => [
+                _board(
+                  fen:
+                      'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+                ),
+              ],
+            ),
+          ],
+          child: _app(
+            const BoardsBlock(
+              tournamentId: id,
+              status: TournamentStatus.running,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).orientation,
+        dc.Side.white,
+      );
+    });
   });
 }
 
@@ -206,7 +284,7 @@ TournamentEligibility _eligibility({
   ),
 );
 
-TournamentBoard _board({int watchers = 0}) => TournamentBoard(
+TournamentBoard _board({int watchers = 0, String? fen}) => TournamentBoard(
   gameId: 'game000000001',
   boardNumber: 3,
   white: const TournamentBoardPlayer(
@@ -224,4 +302,5 @@ TournamentBoard _board({int watchers = 0}) => TournamentBoard(
   startedAt: fixtureNow,
   isFinished: false,
   watchers: watchers,
+  fen: fen,
 );

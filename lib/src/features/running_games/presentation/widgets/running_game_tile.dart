@@ -41,12 +41,19 @@ class RunningGameTile extends ConsumerWidget {
           child: Row(
             spacing: 12,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: SizedBox(
-                  height: 56,
-                  width: 56,
-                  child: RawBoard(gameState: _gameState, isPreview: true),
+              SizedBox(
+                width: 56,
+                child: BoardWithHands(
+                  fen: _gameState.fen,
+                  bottom: _gameState.ownSide ?? .white,
+                  board: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: SizedBox(
+                      height: 56,
+                      width: 56,
+                      child: RawBoard(gameState: _gameState, isPreview: true),
+                    ),
+                  ),
                 ),
               ),
               Expanded(

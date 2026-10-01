@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/maintenance/domain/entities/maintenance_status.dart';
 import 'package:playchess2earn/src/features/settings/integration/board_appearance.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
@@ -39,7 +40,18 @@ class PausedGameCard extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: .center,
         children: [
-          _Board(fen: game.fen, viewerSide: game.viewerSide, size: _boardSize),
+          SizedBox(
+            width: _boardSize,
+            child: BoardWithHands(
+              fen: game.fen,
+              bottom: game.viewerSide ?? .white,
+              board: _Board(
+                fen: game.fen,
+                viewerSide: game.viewerSide,
+                size: _boardSize,
+              ),
+            ),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

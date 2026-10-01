@@ -91,9 +91,13 @@ class _BoardColumn extends StatelessWidget {
           toMove: state.currentSide == .black,
         ),
         const SizedBox(height: 6),
-        AspectRatio(
-          aspectRatio: 1,
-          child: RawBoard(gameState: state, isPreview: true),
+        BoardWithHands(
+          fen: state.fen,
+          bottom: state.ownSide ?? .white,
+          board: AspectRatio(
+            aspectRatio: 1,
+            child: RawBoard(gameState: state, isPreview: true),
+          ),
         ),
         const SizedBox(height: 6),
         _PlayerLine(

@@ -160,12 +160,21 @@ class _BoardCard extends StatelessWidget {
                 ),
               )
             else
-              SizedBox(
-                height: _size,
-                child: IgnorePointer(
-                  child: RawBoard(
-                    gameState: positionStateFromFen(fen, id: board.gameId),
-                    isPreview: true,
+              BoardWithHands(
+                fen: fen,
+                board: SizedBox(
+                  height: _size,
+                  child: IgnorePointer(
+                    child: RawBoard(
+                      // Seen from white, as the names around it are: the
+                      // adapter seats whoever is to move, which turned the
+                      // board over every other move.
+                      gameState: positionStateFromFen(
+                        fen,
+                        id: board.gameId,
+                      ).copyWith(ownSide: null),
+                      isPreview: true,
+                    ),
                   ),
                 ),
               ),

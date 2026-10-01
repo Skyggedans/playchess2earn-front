@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/domain/enums/live_card_density.dart';
 import 'package:playchess2earn/src/features/running_games/presentation/widgets/live_game_card.dart';
@@ -139,4 +141,31 @@ void main() {
       expect(find.text('6:05'), findsOneWidget);
     }
   });
+
+  testWidgets(
+    'a crazyhouse card shows each hand at its own edge of the board',
+    (tester) async {
+      // After 1.e4 d5 2.exd5 Qxd5 each side holds a pawn; the card is seen
+      // from white, so black's hand goes above the board.
+      await _pump(
+        tester,
+        .feed,
+        live: _snapshot.copyWith(
+          fen: 'rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR/Pp w KQkq - 0 3',
+          lobbyGame: _snapshot.lobbyGame!.copyWith(variant: .crazyHouse),
+        ),
+      );
+
+      final board = tester.getRect(find.byType(RawBoard));
+
+      expect(
+        tester.getRect(find.byKey(E2eKeys.pocketSlot('black', 'pawn'))).bottom,
+        lessThanOrEqualTo(board.top),
+      );
+      expect(
+        tester.getRect(find.byKey(E2eKeys.pocketSlot('white', 'pawn'))).top,
+        greaterThanOrEqualTo(board.bottom),
+      );
+    },
+  );
 }
