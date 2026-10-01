@@ -26,6 +26,13 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
   back and black grants it; the board is back after e5 with no abort on
   offer, white plays 2.d4 instead, offers a draw and resigns over the
   standing offer.
+- `web/crazyhouse_test.dart`: a crazyhouse game (EG-464). After 1.e4 d5
+  2.exd5 Qxd5 each hand holds a pawn; white drags its pawn from the hand onto
+  e3, black drops its own on e4, both hands are empty again and black
+  resigns.
+- `support/board.dart`: the board — `waitForBoard`, `waitForPlacement`,
+  `playMove`, `squareCentre` — and a crazyhouse hand's `handCount`,
+  `waitForHand` and `playDrop` (a drag from the hand onto a square).
 - `support/session.dart`: the defines, `signInAsWhite`, `joinBlacksGame`,
   `resign`, `waitForResult` (the headline and the series score) and
   `waitForResultToGo`.
@@ -180,9 +187,10 @@ watch). CI runs it from the next night on.
   run passes only if black saw its game through. Black posts a free public
   game as black and plays one of its scenarios: `first-game` (the default
   when the marker names none — e2e4/g1f3/f1c4 answered with e7e5/b8c6/g8f6,
-  then white resigns), `rematch` (three rounds, see `web/rematch_test.dart`)
-  or `takeback` (a takeback granted, a draw offer left standing, see
-  `web/takeback_test.dart`). Another scenario is a new step list in
-  `black.js`, in the back repo; its header describes the three.
+  then white resigns), `rematch` (three rounds, see `web/rematch_test.dart`),
+  `takeback` (a takeback granted, a draw offer left standing, see
+  `web/takeback_test.dart`) or `crazyhouse` (a drop each, see
+  `web/crazyhouse_test.dart`). Another scenario is a new step list in
+  `black.js`, in the back repo; its header describes them all.
 - **The players are new every run**: two ordinary accounts, onboarded, with a
   zero balance, so a staked game cannot be tested yet.

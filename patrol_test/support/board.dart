@@ -2,6 +2,7 @@ import 'package:chessground/chessground.dart' as cg;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 
 import 'waits.dart';
 
@@ -13,9 +14,12 @@ const initialPlacement = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 cg.Chessboard chessboard(PatrolIntegrationTester $) =>
     $.tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
 
-/// What the board shows: the piece placement, a FEN's first field.
-String boardPlacement(PatrolIntegrationTester $) =>
-    chessboard($).controller.fen.split(' ').first;
+/// What the board shows: the piece placement, a FEN's first field — without
+/// a crazyhouse board's hands, which the board's FEN carries in brackets and
+/// the hands beside it show ([handCount]).
+String boardPlacement(PatrolIntegrationTester $) => chessboard(
+  $,
+).controller.fen.split(' ').first.replaceAll(RegExp(r'\[[^\]]*\]'), '');
 
 /// Waits until the game page's board is on screen, shows [placement] (the
 /// start position by default) and takes the viewer's moves.
@@ -91,4 +95,82 @@ Offset squareCentre(PatrolIntegrationTester $, String square) {
   final row = isBlackBelow ? rank : 7 - rank;
 
   return topLeft + Offset(column * size + size / 2, row * size + size / 2);
+}
+
+/// What [side]'s crazyhouse hand shows for [role] ('white', 'pawn'): the
+/// count on its slot, or 0 while the hand holds none of it.
+int handCount(PatrolIntegrationTester $, String side, String role) {
+  final count = find.descendant(
+    of: find.byKey(E2eKeys.pocketCount(side, role)),
+    matching: find.byType(Text),
+  );
+
+  return count.evaluate().isEmpty
+      ? 0
+      : int.parse($.tester.widget<Text>(count.first).data!);
+}
+
+/// Waits until [side]'s hand shows [count] of [role], and fails naming what
+/// it shows instead.
+Future<void> waitForHand(
+  PatrolIntegrationTester $,
+  String side,
+  String role,
+  int count,
+) => waitUntil(
+  $,
+  () => handCount($, side, role) == count,
+  () =>
+      '$side\'s hand to hold $count $role (it holds ${handCount($, side, role)})',
+);
+
+/// Drops the [role] ('pawn') of white's hand on [square] ('e3') the way a
+/// player does: dragging it from the hand onto the board.
+///
+/// A drag that lands before the board has taken the position's drops is
+/// ignored, so the drop is tried again until the board changes, as
+/// [playMove] does.
+Future<void> playDrop(
+  PatrolIntegrationTester $,
+  String role,
+  String square,
+) async {
+  final before = boardPlacement($);
+  final slot = find.byKey(E2eKeys.pocketSlot('white', role));
+
+  // The player's hand is under the board, and a desktop page is taller than
+  // the test's window: a drag that starts off screen touches nothing.
+  await $.tester.ensureVisible(slot);
+  await $.pump();
+
+  for (final attempt in Iterable<int>.generate(5, (i) => i + 1)) {
+    final from = $.tester.getCenter(slot);
+    final to = squareCentre($, square);
+    final gesture = await $.tester.startGesture(from);
+
+    await $.pump();
+
+    for (final step in Iterable<int>.generate(4, (i) => i + 1)) {
+      await gesture.moveTo(Offset.lerp(from, to, step / 4)!);
+      await $.pump();
+    }
+
+    await gesture.up();
+    await $.pump();
+
+    final deadline = DateTime.now().add(const Duration(seconds: 3));
+
+    while (DateTime.now().isBefore(deadline)) {
+      if (boardPlacement($) != before) return;
+
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await $.pump();
+    }
+
+    logStep('the drop $role@$square did not register (attempt $attempt)');
+  }
+
+  fail(
+    'the drop $role@$square never registered; the board still shows $before',
+  );
 }

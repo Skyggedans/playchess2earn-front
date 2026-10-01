@@ -21,7 +21,8 @@
 # Black starts for a test file whose header has the line
 #   // e2e-needs: black [<scenario>]
 # and that run passes only if black, too, saw its game through. The scenario
-# is one of e2e/black.js's (first-game, the default, rematch, takeback).
+# is one of e2e/black.js's (first-game, the default, rematch, takeback,
+# crazyhouse).
 #
 # Environment:
 #   BACK_DIR     the back repo (default: playchess2earn-back beside this one)
