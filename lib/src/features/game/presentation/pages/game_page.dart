@@ -1,7 +1,9 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
-import 'package:playchess2earn/src/core/widgets/page_content.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
@@ -9,12 +11,14 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/game/application/game_connection.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_refusal_listener.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/pocket_bar.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
@@ -40,6 +44,11 @@ bool _isFinished(GameStatus? status) => status?.isFinished ?? false;
 /// The tier is read from the window rather than the page's own area: it is a
 /// question about the device — whether there is a bottom tab bar at all — not
 /// about how much room this particular subtree happens to have.
+///
+/// On the tablet and desktop tiers the board is fitted to the window's height
+/// as well ([_FittedBoard]). The mockup sizes it by width alone, which on a
+/// laptop put the bottom ranks — and a crazyhouse player's own hand — below
+/// the fold, under clocks that scrolled away once you went looking.
 class GamePage extends ConsumerWidget {
   const GamePage({super.key, required this._gameId});
 
@@ -58,6 +67,10 @@ class GamePage extends ConsumerWidget {
 
   /// Largest board edge on the tablet tier, matching the mockup.
   static const double _tabletBoardMax = 560;
+
+  /// The narrowest a board gets to fit a short window — about 430 pixels on
+  /// screen at the app's zoom. Below it the page scrolls, as it always did.
+  static const double _minFittedBoardWidth = 360;
 
   final String _gameId;
 
@@ -131,42 +144,49 @@ class GamePage extends ConsumerWidget {
         isFinished: isFinished,
       );
     } else {
-      // The tablet tier runs its own width ladder, so it names its gutter; the
-      // desktop tier takes the page's, like every other screen.
-      final (
-        double maxWidth,
-        double? hPadding,
-        Widget layout,
-      ) = width > Breakpoints.wide
-          ? (
-              AppLayout.contentMaxWidth,
-              null,
-              _DesktopLayout(
-                gameId: _gameId,
-                isWaiting: isWaiting,
-                isWaitingRoom: isWaitingRoom,
-                isFinished: isFinished,
-              ),
-            )
-          : (
-              _tabletMaxWidth,
-              _tabletPadding,
-              _TabletLayout(
-                gameId: _gameId,
-                isWaiting: isWaiting,
-                isWaitingRoom: isWaitingRoom,
-                isFinished: isFinished,
-              ),
-            );
+      final isDesktop = width > Breakpoints.wide;
 
-      body = SingleChildScrollView(
-        scrollDirection: .vertical,
-        child: PageContent(
-          top: AppSpacing.page,
-          maxWidth: maxWidth,
-          sidePadding: hPadding,
-          child: layout,
-        ),
+      // The height the page scrolls in is what the board is fitted to.
+      body = LayoutBuilder(
+        builder: (context, constraints) {
+          final viewportHeight = constraints.maxHeight;
+
+          // The tablet tier runs its own width ladder, so it names its gutter;
+          // the desktop tier takes the page's, like every other screen.
+          final (double maxWidth, double? hPadding, Widget layout) = isDesktop
+              ? (
+                  AppLayout.contentMaxWidth,
+                  null,
+                  _DesktopLayout(
+                    gameId: _gameId,
+                    isWaiting: isWaiting,
+                    isWaitingRoom: isWaitingRoom,
+                    isFinished: isFinished,
+                    viewportHeight: viewportHeight,
+                  ),
+                )
+              : (
+                  _tabletMaxWidth,
+                  _tabletPadding,
+                  _TabletLayout(
+                    gameId: _gameId,
+                    isWaiting: isWaiting,
+                    isWaitingRoom: isWaitingRoom,
+                    isFinished: isFinished,
+                    viewportHeight: viewportHeight,
+                  ),
+                );
+
+          return SingleChildScrollView(
+            scrollDirection: .vertical,
+            child: PageContent(
+              top: AppSpacing.page,
+              maxWidth: maxWidth,
+              sidePadding: hPadding,
+              child: layout,
+            ),
+          );
+        },
       );
     }
 
@@ -277,6 +297,132 @@ class _BoardSeats extends ConsumerWidget {
   }
 }
 
+/// The board on a laptop or a desktop, narrowed until the top of the page —
+/// the info bar with the clocks, then the board with its hands and the turn
+/// banner — fits the window, so nothing a player needs is below the fold. It
+/// never gets narrower than [GamePage._minFittedBoardWidth]: below that the
+/// rest scrolls, as it always did.
+///
+/// The column's height grows with its width — the board one for one, each
+/// crazyhouse hand by a tenth, everything else not at all — so one measured
+/// layout gives the width that fits, and the next measure agrees with it.
+class _FittedBoard extends HookConsumerWidget {
+  const _FittedBoard({
+    required this._gameId,
+    required this._viewportHeight,
+    required this._infoHeight,
+  });
+
+  final String _gameId;
+
+  /// The height the page scrolls in.
+  final double _viewportHeight;
+
+  /// The info bar's height, as last laid out.
+  final ValueListenable<double> _infoHeight;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final infoHeight = useValueListenable(_infoHeight);
+    final measured = useState<Size?>(null);
+    final isCrazyhouse = ref.watch(
+      gameStateFeedProvider(
+        _gameId,
+      ).select((feed) => feed.value?.lobbyGame?.variant == .crazyHouse),
+    );
+
+    // A hand is a slot of [pocketSlotScale] squares, an eighth of the board
+    // each, over padding that does not grow.
+    final heightPerWidth = isCrazyhouse ? 1 + 2 * pocketSlotScale / 8 : 1.0;
+
+    // The window less the page's top, the info bar and the gap under it, and
+    // as much again under the turn banner.
+    final budget =
+        _viewportHeight - AppSpacing.page - infoHeight - 2 * AppSpacing.gap;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = _fittedWidth(
+          available: constraints.maxWidth,
+          budget: budget,
+          measured: measured.value,
+          heightPerWidth: heightPerWidth,
+        );
+
+        return Align(
+          alignment: .topCenter,
+          child: SizedBox(
+            width: width,
+            child: _SizeReporter(
+              onSize: (size) => measured.value = size,
+              child: _Board(gameId: _gameId),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The width at which a board column, [measured] at one width, is [budget]
+/// tall — its height growing [heightPerWidth] times as fast as its width. No
+/// wider than [available], and no narrower than the floor unless [available]
+/// is; [available] itself until the column has been measured.
+double _fittedWidth({
+  required double available,
+  required double budget,
+  required Size? measured,
+  required double heightPerWidth,
+}) {
+  if (measured == null) return available;
+
+  final fixed = measured.height - heightPerWidth * measured.width;
+  final floor = math.min(GamePage._minFittedBoardWidth, available);
+
+  return ((budget - fixed) / heightPerWidth).clamp(floor, available).toDouble();
+}
+
+/// Hands its child's size on after every layout that changes it — for a size
+/// another widget is laid out from. Layout cannot change state, so the size
+/// arrives once the frame is done, and only while the child is still there.
+class _SizeReporter extends SingleChildRenderObjectWidget {
+  const _SizeReporter({required this._onSize, required super.child});
+
+  final ValueChanged<Size> _onSize;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSizeReporter(_onSize);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSizeReporter renderObject,
+  ) {
+    renderObject.onSize = _onSize;
+  }
+}
+
+class _RenderSizeReporter extends RenderProxyBox {
+  _RenderSizeReporter(this.onSize);
+
+  ValueChanged<Size> onSize;
+  Size? _reported;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+
+    if (size == _reported) return;
+
+    final reported = _reported = size;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (attached) onSize(reported);
+    });
+  }
+}
+
 class _GameUnavailable extends StatelessWidget {
   const _GameUnavailable({required this.onRetry});
 
@@ -312,26 +458,33 @@ class _GameLoading extends StatelessWidget {
   }
 }
 
-class _DesktopLayout extends StatelessWidget {
+class _DesktopLayout extends HookWidget {
   const _DesktopLayout({
     required this.gameId,
     required this.isWaiting,
     required this.isWaitingRoom,
     required this.isFinished,
+    required this.viewportHeight,
   });
 
   final String gameId;
   final bool isWaiting;
   final bool isWaitingRoom;
   final bool isFinished;
+  final double viewportHeight;
 
   @override
   Widget build(BuildContext context) {
+    final infoHeight = useValueNotifier<double>(0);
+
     return Column(
       crossAxisAlignment: .stretch,
       spacing: AppSpacing.gap,
       children: [
-        _InfoBarSection(gameId: gameId),
+        _SizeReporter(
+          onSize: (size) => infoHeight.value = size.height,
+          child: _InfoBarSection(gameId: gameId),
+        ),
         Row(
           crossAxisAlignment: .start,
           spacing: AppSpacing.gap,
@@ -349,7 +502,13 @@ class _DesktopLayout extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(child: _Board(gameId: gameId)),
+            Expanded(
+              child: _FittedBoard(
+                gameId: gameId,
+                viewportHeight: viewportHeight,
+                infoHeight: infoHeight,
+              ),
+            ),
             SizedBox(
               width: GamePage._rightColumnWidth,
               child: Column(
@@ -371,26 +530,33 @@ class _DesktopLayout extends StatelessWidget {
   }
 }
 
-class _TabletLayout extends StatelessWidget {
+class _TabletLayout extends HookWidget {
   const _TabletLayout({
     required this.gameId,
     required this.isWaiting,
     required this.isWaitingRoom,
     required this.isFinished,
+    required this.viewportHeight,
   });
 
   final String gameId;
   final bool isWaiting;
   final bool isWaitingRoom;
   final bool isFinished;
+  final double viewportHeight;
 
   @override
   Widget build(BuildContext context) {
+    final infoHeight = useValueNotifier<double>(0);
+
     return Column(
       crossAxisAlignment: .stretch,
       spacing: AppSpacing.gap,
       children: [
-        _InfoBarSection(gameId: gameId),
+        _SizeReporter(
+          onSize: (size) => infoHeight.value = size.height,
+          child: _InfoBarSection(gameId: gameId),
+        ),
         Row(
           crossAxisAlignment: .start,
           spacing: AppSpacing.gap,
@@ -402,7 +568,11 @@ class _TabletLayout extends StatelessWidget {
                   constraints: const BoxConstraints(
                     maxWidth: GamePage._tabletBoardMax,
                   ),
-                  child: _Board(gameId: gameId),
+                  child: _FittedBoard(
+                    gameId: gameId,
+                    viewportHeight: viewportHeight,
+                    infoHeight: infoHeight,
+                  ),
                 ),
               ),
             ),
