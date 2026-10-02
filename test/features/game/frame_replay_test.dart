@@ -202,6 +202,18 @@ void _expectManifest(_Fixture fixture, GameState state) {
   expect(state.whitePlayerScore, expected['whitePlayerScore']);
   expect(state.blackPlayerScore, expected['blackPlayerScore']);
 
+  // Whose side the signed-in player has at the end: every rematch swaps the
+  // seats (EG-501), so a client that kept round 1's would be on the other.
+  final ownSide = expected['ownSide'] as String?;
+
+  if (ownSide != null) {
+    expect(
+      state.ownSide,
+      GameSide.values.byName(ownSide.toLowerCase()),
+      reason: 'ownSide',
+    );
+  }
+
   final pockets = expected['pockets'] as String?;
 
   if (pockets != null) {

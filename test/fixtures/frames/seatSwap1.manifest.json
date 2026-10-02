@@ -1,0 +1,15 @@
+{
+  "gameId": "seatSwap1",
+  "origin": "synthesized",
+  "me": "swap-alice",
+  "expect": {
+    "status": "FINISH",
+    "winnerSide": "BLACK",
+    "currentRoundNumber": 2,
+    "plies": 4,
+    "whitePlayerScore": 0,
+    "blackPlayerScore": 2,
+    "ownSide": "BLACK"
+  },
+  "notes": "A series whose rematch swapped the colours (EG-501), synthesized by the backend's SeatSwapFixtureTest through FrameSequenceGenerator. Round 1: swap-alice, white, mates with 4.Qxf7#. The rematch seats swap-bob at white, and he moves first; in round 2, 1.f3 e5 2.g4 Qh4#, swap-alice mates again, as black. Her wins go with her: 1-0 after round 1, 0-1 as round 2 opens, 0-2 at its end. Signed in as swap-alice, the client must sit at black in round 2."
+}

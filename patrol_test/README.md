@@ -18,10 +18,12 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
   in this process. It is `e2e/black.js` in the back repo, a k6 script that
   posts the game, answers each move over STOMP and waits for the resignation.
 - `web/rematch_test.dart`: the first game, then two more rounds on the same
-  board — white offers a rematch from the result card and black accepts,
-  black resigns round 2, black offers the next rematch and white accepts it
-  from the card, white resigns round 3. The card's score runs 0 – 1, 1 – 1,
-  1 – 2 and every round opens on a fresh board (EG-443).
+  board — the user offers a rematch from the result card and the opponent
+  accepts; every rematch swaps the colours (EG-501), so in round 2 the user
+  has black, the board turns, the opponent opens and resigns; the opponent
+  offers the next rematch and the user accepts it from the card, white again,
+  and resigns round 3. The card's score, the user's own wins first, runs
+  0 – 1, 1 – 1, 1 – 2, and every round opens on a fresh board (EG-443).
 - `web/takeback_test.dart`: after 1.e4 e5 white plays 2.Nf3, asks for it
   back and black grants it; the board is back after e5 with no abort on
   offer, white plays 2.d4 instead, offers a draw and resigns over the
