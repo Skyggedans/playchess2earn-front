@@ -1,3 +1,5 @@
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 
@@ -42,4 +44,39 @@ ProfileUser profileUserFixture({
   completed: completed,
   earned: earned,
   followers: followers,
+);
+
+/// One row of a profile's history — one finished ROUND (EG-490): a staked
+/// series is several rows under the same game [id], told apart by
+/// [roundNumber]. The defaults are a single-round blitz game the profile user
+/// won as white.
+ProfileGame profileGameFixture({
+  String id = 'g-1',
+  String opponent = 'qwerty56',
+  GameSide side = .white,
+  GameSide? winnerSide = .white,
+  required DateTime playedAt,
+  int roundNumber = 1,
+  int roundCount = 1,
+  bool isAnnulled = false,
+  double money = 10,
+  int ratingDelta = 8,
+}) => ProfileGame(
+  id: id,
+  variant: .classic,
+  speed: .blitz,
+  timeBase: 300000,
+  timeIncrement: 0,
+  opponentNickname: opponent,
+  opponentRating: 1300,
+  side: side,
+  winnerSide: winnerSide,
+  ratingDelta: ratingDelta,
+  stake: 10,
+  money: money,
+  isRated: true,
+  playedAt: playedAt,
+  roundNumber: roundNumber,
+  roundCount: roundCount,
+  isAnnulled: isAnnulled,
 );

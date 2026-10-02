@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
@@ -12,8 +13,9 @@ import 'package:playchess2earn/src/features/user/presentation/profile/recent_gam
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 
-/// The "Recent games" overview card: the five most recent games rendered as
-/// compact two-player rows. Tapping a row opens the game.
+/// The "Recent games" overview card: the five most recent finished rounds — a
+/// game, or one round of a series (EG-490) — rendered as compact two-player
+/// rows. Tapping a row opens the game, on that round.
 class RecentGamesCard extends ConsumerWidget {
   const RecentGamesCard({
     super.key,
@@ -142,7 +144,7 @@ class _GameRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => context.go('/${game.id}'),
+      onTap: () => GameRoute(game.id, round: game.round).go(context),
       child: Container(
         color: isStriped ? const Color(0x59171F5B) : null,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),

@@ -6,10 +6,12 @@ import 'package:playchess2earn/src/features/user/presentation/profile/recent_gam
 
 /// Adapts a domain [ProfileGame] to the [RecentGame] row view-model the profile
 /// UI renders. Fields the backend doesn't track yet (bookmark, and the
-/// tournament's NAME) default to empty.
+/// tournament's NAME) default to empty. The round is named only for a match
+/// that had more than one.
 RecentGame recentGameFromProfile(ProfileGame game) {
   return (
     id: game.id,
+    round: game.roundCount > 1 ? game.roundNumber : null,
     mode: _modeKey(game),
     timeControl: _timeControl(game),
     // The server's own answer, in the server's own order. It used to be
@@ -28,6 +30,7 @@ RecentGame recentGameFromProfile(ProfileGame game) {
     result: _result(game),
     money: game.money,
     ratingDelta: game.ratingDelta,
+    playedAt: game.playedAt,
     date: _formatDate(game.playedAt),
     // Deliberately still null. This slot draws a tournament's NAME under a
     // trophy, and only the fact is on the wire — the row already says
@@ -72,8 +75,11 @@ String _timeControl(ProfileGame game) =>
     '${game.timeBase ~/ 60000}+${game.timeIncrement ~/ 1000}';
 
 /// The result from the profile user's perspective, derived from the winning
-/// side and the side they played.
+/// side and the side they played — unless a fair-play verdict annulled the
+/// round, which leaves the board's winner on record and the result to nobody.
 GameResult _result(ProfileGame game) {
+  if (game.isAnnulled) return .annulled;
+
   if (game.winnerSide == null) return .draw;
 
   return game.winnerSide == game.side ? .win : .loss;

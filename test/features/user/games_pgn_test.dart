@@ -82,11 +82,31 @@ List<ProfileGame> _games(int count) => List.generate(
   ),
 );
 
+/// [count] staked series, newest first, the first [longer] of them played
+/// over two rounds and the rest over one — one history row per round, every
+/// round under its game's id (EG-490).
+List<ProfileGame> _series(int count, {int longer = 0}) => [
+  for (final i in Iterable<int>.generate(count))
+    for (final round in i < longer ? const [2, 1] : const [1])
+      profileGameFixture(
+        id: 's-$i',
+        opponent: 'opp$i',
+        playedAt: DateTime(
+          2026,
+          8,
+          20,
+        ).subtract(Duration(days: i)).add(Duration(minutes: round)),
+        roundNumber: round,
+        roundCount: i < longer ? 2 : 1,
+      ),
+];
+
 Future<void> _pump(
   WidgetTester tester, {
   required _RecordingRepository repository,
   required _RecordingSaver saver,
   int count = 20,
+  List<ProfileGame>? games,
   bool isOwn = true,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1500, 1600));
@@ -98,7 +118,7 @@ Future<void> _pump(
       overrides: [
         profileGamesProvider(
           _userId,
-        ).overrideWith((ref) => Future.value(_games(count))),
+        ).overrideWith((ref) => Future.value(games ?? _games(count))),
         profileGamesRepositoryProvider.overrideWith((ref) => repository),
         fileSaverProvider.overrideWith((ref) => saver.call),
       ],
@@ -270,6 +290,112 @@ void main() {
     expect(saver.filename, isNotNull);
     expect(
       find.textContaining('Exported the first 500 games of 520'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a series is exported once, under its game id', (tester) async {
+    // Every round of a series is a row of its own, and every row carries the
+    // game's id. The server exports all the rounds of each id it is sent, so
+    // sending the id once per row would put the same match in the file twice.
+    final repository = _RecordingRepository();
+    final saver = _RecordingSaver();
+
+    await _pump(
+      tester,
+      repository: repository,
+      saver: saver,
+      games: _series(3, longer: 2),
+    );
+    await _tapDownload(tester);
+
+    expect(repository.exported, ['s-0', 's-1', 's-2']);
+  });
+
+  testWidgets('each game is sent where it first appears in the table', (
+    tester,
+  ) async {
+    // Sorted by result, round 1 of `z-s` (a win) comes before the draw `a-x`,
+    // and round 2 of `z-s` (a loss) after it. The order sent is the table's,
+    // by each game's first row — not the ids sorted, nor each game's last row.
+    final repository = _RecordingRepository();
+    final saver = _RecordingSaver();
+
+    await _pump(
+      tester,
+      repository: repository,
+      saver: saver,
+      games: [
+        profileGameFixture(
+          id: 'z-s',
+          opponent: 'seriesOpp',
+          playedAt: DateTime(2026, 8, 20, 10, 30),
+          winnerSide: .black,
+          roundNumber: 2,
+          roundCount: 2,
+        ),
+        profileGameFixture(
+          id: 'a-x',
+          opponent: 'drawnOpp',
+          playedAt: DateTime(2026, 8, 20, 10, 20),
+          winnerSide: null,
+        ),
+        profileGameFixture(
+          id: 'z-s',
+          opponent: 'seriesOpp',
+          playedAt: DateTime(2026, 8, 20, 10, 10),
+          roundCount: 2,
+        ),
+      ],
+    );
+
+    await tester.tap(find.text('RESULT'));
+    await tester.pumpAndSettle();
+
+    await _tapDownload(tester);
+
+    expect(repository.exported, ['z-s', 'a-x']);
+  });
+
+  testWidgets('the cap counts games, not the rounds in them', (tester) async {
+    // 520 rows, but 260 games: well inside one export, so nothing is cut and
+    // nothing says it was.
+    final repository = _RecordingRepository();
+    final saver = _RecordingSaver();
+
+    await _pump(
+      tester,
+      repository: repository,
+      saver: saver,
+      games: _series(260, longer: 260),
+    );
+    await _tapDownload(tester);
+
+    expect(repository.exported, hasLength(260));
+    expect(find.textContaining('Exported the first'), findsNothing);
+    expect(saver.filename, isNotNull);
+  });
+
+  testWidgets('past the cap, the sentence counts games too', (tester) async {
+    // 505 games over 515 rows: the head of the games is exported, and the
+    // numbers named are games — the unit the cap is in.
+    final repository = _RecordingRepository();
+    final saver = _RecordingSaver();
+
+    await _pump(
+      tester,
+      repository: repository,
+      saver: saver,
+      games: _series(505, longer: 10),
+    );
+    await _tapDownload(tester);
+
+    // The head of the table's order, each game once.
+    expect(repository.exported, [
+      for (final i in Iterable<int>.generate(pgnExportLimit)) 's-$i',
+    ]);
+    expect(
+      find.textContaining('Exported the first 500 games of 505'),
       findsOneWidget,
     );
   });

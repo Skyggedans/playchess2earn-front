@@ -23,6 +23,10 @@ void main() {
     double stake = 1,
     bool isRated = true,
     bool isTournament = false,
+    GameSide? winnerSide = .white,
+    int roundNumber = 1,
+    int roundCount = 1,
+    bool isAnnulled = false,
   }) => ProfileGame(
     id: 'g',
     variant: variant,
@@ -32,7 +36,7 @@ void main() {
     opponentNickname: 'rival',
     opponentRating: 1500,
     side: GameSide.white,
-    winnerSide: GameSide.white,
+    winnerSide: winnerSide,
     ratingDelta: 12,
     stake: stake,
     money: 1,
@@ -42,6 +46,9 @@ void main() {
     fairPlayRefund: refund,
     fairPlayCaseId: caseId,
     fairPlayRatingRestored: ratingRestored,
+    roundNumber: roundNumber,
+    roundCount: roundCount,
+    isAnnulled: isAnnulled,
   );
 
   test(
@@ -136,5 +143,58 @@ void main() {
     // carried one would render a card it cannot explain.
     expect(recentGameFromProfile(game(refund: 10.0)).fairPlay, isNull);
     expect(recentGameFromProfile(game(caseId: 1531)).fairPlay, isNull);
+  });
+
+  group('a round of a series (EG-490)', () {
+    test('a single-round game names no round, and looks as it always did', () {
+      final row = recentGameFromProfile(game());
+
+      expect(row.round, isNull);
+      expect(row.result, GameResult.win);
+    });
+
+    test('a round of a series names its own number', () {
+      expect(
+        recentGameFromProfile(game(roundNumber: 2, roundCount: 3)).round,
+        2,
+      );
+    });
+
+    test('the first round of a series is named too', () {
+      // Round 1 of three is not "the game": without the label it would read as
+      // a game of its own next to rows that do carry one.
+      expect(
+        recentGameFromProfile(game(roundNumber: 1, roundCount: 3)).round,
+        1,
+      );
+    });
+
+    test('an annulled round is nobody\'s win', () {
+      // The board still says white won it, and white is who this row is about.
+      // A fair-play verdict took the result away, so it counts as neither.
+      final row = recentGameFromProfile(game(isAnnulled: true));
+
+      expect(row.result, GameResult.annulled);
+    });
+
+    test('an annulled round is nobody\'s loss either', () {
+      final row = recentGameFromProfile(
+        game(winnerSide: .black, isAnnulled: true),
+      );
+
+      expect(row.result, GameResult.annulled);
+    });
+
+    test('a drawn round that was annulled is annulled, not a draw', () {
+      final row = recentGameFromProfile(
+        game(winnerSide: null, isAnnulled: true),
+      );
+
+      expect(row.result, GameResult.annulled);
+    });
+
+    test('the row keeps the moment the round ended, for ordering', () {
+      expect(recentGameFromProfile(game()).playedAt, DateTime(2026, 6, 1));
+    });
   });
 }

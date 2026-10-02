@@ -106,6 +106,7 @@
       "noMatchHint": "Widen the filters, or clear them to see the whole history.",
       "clearFilters": "Clear filters",
       "searchHint": "Search by opponent…",
+      "round": "Round {n}",
       "pgn": {
         "noMatch": "Nothing to export — no game matches these filters.",
         "noMoves": "Nothing to export — none of these games has any moves recorded.",
@@ -143,7 +144,8 @@
     "result": {
       "draw": "Draw",
       "whiteWins": "White is victorious",
-      "blackWins": "Black is victorious"
+      "blackWins": "Black is victorious",
+      "annulled": "Annulled"
     },
     "chart": {
       "today": "Today"

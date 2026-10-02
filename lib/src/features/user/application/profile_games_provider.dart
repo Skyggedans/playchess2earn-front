@@ -15,6 +15,10 @@ part 'profile_games_provider.g.dart';
 
 /// The server caps one export at 500 games and rejects anything larger.
 ///
+/// Games, not history rows: the history lists every round of a series as a
+/// row of its own (EG-490), and the server exports all the rounds of each game
+/// id it is sent.
+///
 /// Mirrored here so a long history produces a file rather than a 400, and the
 /// caller is told what it got instead of being handed a quietly short one.
 const int pgnExportLimit = 500;
@@ -37,9 +41,10 @@ String pgnFilename(String name) {
 
 /// One export: the document, and what the numbers behind it were.
 ///
-/// [requested] and [sent] differ only when a filter matched more games than one
-/// export can carry. [pgn] is empty when nothing survived on the server — every
-/// requested game was already gone, or none of its rounds had a move in it.
+/// [requested] and [sent] count games, not rounds, and differ only when a
+/// filter matched more games than one export can carry. [pgn] is empty when
+/// nothing survived on the server — every requested game was already gone, or
+/// none of its rounds had a move in it.
 typedef GamesPgnExport = ({String pgn, int requested, int sent});
 
 /// The `/game/**` endpoints require auth, so this uses the authorized Dio.
@@ -90,11 +95,16 @@ class GamesPgn extends _$GamesPgn {
   /// slice is taken rather than the request refused: the order is the one the
   /// user chose, so the front of it is the part they were looking at, and the
   /// returned counts let the caller say so out loud.
+  ///
+  /// The rounds of a series are rows of their own under one game id, and the
+  /// server exports every round of each id it is sent — so each game is sent
+  /// once, where it first appears, and the cap and the counts are in games.
   Future<GamesPgnExport> export({
     required List<String> gameIds,
     required String filename,
   }) async {
-    final sending = gameIds.take(pgnExportLimit).toList();
+    final games = gameIds.toSet().toList();
+    final sending = games.take(pgnExportLimit).toList();
 
     if (sending.isEmpty) {
       return (pgn: '', requested: 0, sent: 0);
@@ -112,6 +122,6 @@ class GamesPgn extends _$GamesPgn {
       );
     }
 
-    return (pgn: pgn, requested: gameIds.length, sent: sending.length);
+    return (pgn: pgn, requested: games.length, sent: sending.length);
   }
 }

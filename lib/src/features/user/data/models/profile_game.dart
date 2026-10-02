@@ -6,8 +6,12 @@ import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dar
 part 'profile_game.freezed.dart';
 part 'profile_game.g.dart';
 
-/// Wire model for one finished game in a user's profile history — mirrors the
+/// Wire model for one finished round in a user's profile history — mirrors the
 /// backend `GameHistoryDto`.
+///
+/// One row per ROUND, not per game (EG-490): a staked series plays every
+/// rematch as a new round of the same game, so [id] — the GAME's — repeats
+/// across the rows of a series, and [roundNumber] tells them apart.
 @Freezed(copyWith: false, equal: false)
 abstract class ProfileGameModel with _$ProfileGameModel {
   const factory ProfileGameModel({
@@ -23,7 +27,21 @@ abstract class ProfileGameModel with _$ProfileGameModel {
     required int ratingDelta,
     required double stake,
     required double money,
+
+    /// When the round ended, epoch milliseconds.
     required int playedAt,
+
+    /// Which round of the match this row is, 1-based, and how many the match
+    /// has had so far.
+    ///
+    /// Defaulted to one of one so a backend from before rounds reads as the
+    /// single-round game every row then was.
+    @Default(1) int roundNumber,
+    @Default(1) int roundCount,
+
+    /// A fair-play verdict annulled this round: [winnerSide] still says who
+    /// won it on the board, but it counts as nobody's win and nobody's loss.
+    @JsonKey(name: 'annulled') @Default(false) bool isAnnulled,
 
     /// Whether the game counted for rating, as the server decided it.
     ///

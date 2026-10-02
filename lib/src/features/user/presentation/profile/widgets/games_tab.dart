@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
@@ -91,6 +92,8 @@ class _PgnLink extends HookConsumerWidget {
         final export = await ref
             .read(gamesPgnProvider.notifier)
             .export(
+              // A row per round, so a series repeats its id; the export
+              // sends each game once.
               gameIds: games.map((g) => g.id).toList(),
               filename: pgnFilename(name),
             );
@@ -165,7 +168,9 @@ class _Loading extends StatelessWidget {
 }
 
 /// The Games tab body: mode-icon tabs, a count-stat filter row, a sortable
-/// header, two-player rows and pagination. Tapping a row opens the game.
+/// header, two-player rows and pagination. A row is one finished round — a
+/// staked series is a row per round under one game id (EG-490) — and tapping
+/// it opens the game on that round.
 class _GamesView extends HookConsumerWidget {
   const _GamesView({
     required this.user,
@@ -187,10 +192,6 @@ class _GamesView extends HookConsumerWidget {
     final sort = useState(_Sort.date);
     final isAscending = useState(false);
 
-    final order = Map.fromEntries(
-      games.indexed.map((e) => MapEntry(e.$2.id, e.$1)),
-    );
-
     final byMode = games
         .where((g) => mode.value == allModeKey || g.mode == mode.value)
         .toList();
@@ -201,7 +202,7 @@ class _GamesView extends HookConsumerWidget {
       return q.isEmpty || g.opponent.toLowerCase().contains(q);
     }).toList();
 
-    list = _sorted(list, sort.value, isAscending.value, order);
+    list = _sorted(list, sort.value, isAscending.value);
 
     final pages = (list.length / _pageSize).ceil().clamp(1, 999);
     final current = page.value.clamp(1, pages);
@@ -343,6 +344,8 @@ class _GamesView extends HookConsumerWidget {
     );
   }
 
+  /// Whether [g] is under the count-stat filter [stat]. An annulled round is
+  /// under none of wins, losses and draws: the verdict left it no result.
   static bool _matchesStat(RecentGame g, String stat) => switch (stat) {
     'games' => true,
     'wins' => g.result == .win,
@@ -359,30 +362,49 @@ class _GamesView extends HookConsumerWidget {
     List<RecentGame> games,
     _Sort sort,
     bool isAscending,
-    Map<String, int> order,
   ) {
-    int rank(RecentGame g) => switch (sort) {
-      // The source list is newest-first, so a lower original index is newer.
-      _Sort.date => -(order[g.id] ?? 0),
+    int byColumn(RecentGame a, RecentGame b) => switch (sort) {
+      .date => _chronologically(a, b),
       // An opponent with no rating sorts as if unrated rather than as 1500.
-      _Sort.opponent => g.opponentRating ?? 0,
-      _Sort.result => switch (g.result) {
-        .win => 2,
-        .draw => 1,
-        .loss => 0,
-      },
-      _Sort.money => (g.money * 100).round(),
-      _Sort.kind => switch (g.kind) {
-        .tournament => 2,
-        .rated => 1,
-        .casual => 0,
-      },
+      .opponent => (a.opponentRating ?? 0).compareTo(b.opponentRating ?? 0),
+      .result => _resultRank(a.result).compareTo(_resultRank(b.result)),
+      .money => (a.money * 100).round().compareTo((b.money * 100).round()),
+      .kind => _kindRank(a.kind).compareTo(_kindRank(b.kind)),
     };
 
-    final sorted = [...games]
-      ..sort((a, b) => rank(a).compareTo(rank(b)) * (isAscending ? 1 : -1));
+    int compare(RecentGame a, RecentGame b) {
+      final order = isAscending ? byColumn(a, b) : -byColumn(a, b);
 
-    return sorted;
+      // A tie keeps the history's own order, newest first, rather than
+      // whatever an unstable sort leaves — which is what keeps the rounds of
+      // a series in order under every other column.
+      return order != 0 ? order : -_chronologically(a, b);
+    }
+
+    return [...games]..sort(compare);
+  }
+
+  /// An annulled round is no result at all, so it ranks below a loss.
+  static int _resultRank(GameResult result) => switch (result) {
+    .win => 2,
+    .draw => 1,
+    .loss => 0,
+    .annulled => -1,
+  };
+
+  static int _kindRank(GameKind kind) => switch (kind) {
+    .tournament => 2,
+    .rated => 1,
+    .casual => 0,
+  };
+
+  /// When each row's round ended, and among rounds that ended together, the
+  /// round's number — never the row's id, which every round of a series
+  /// shares (EG-490).
+  static int _chronologically(RecentGame a, RecentGame b) {
+    final byTime = a.playedAt.compareTo(b.playedAt);
+
+    return byTime != 0 ? byTime : (a.round ?? 1).compareTo(b.round ?? 1);
   }
 }
 
@@ -708,9 +730,12 @@ class _Columns extends StatelessWidget {
   final Widget kind;
   final Widget date;
 
+  /// The narrowest row that still has a Result column.
+  static const resultMinWidth = 560.0;
+
   @override
   Widget build(BuildContext context) {
-    final showResult = width >= 560;
+    final showResult = width >= resultMinWidth;
     final showKind = width >= 780;
     final showDate = width >= 920;
 
@@ -824,14 +849,20 @@ class _GameRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         return InkWell(
-          onTap: () => context.go('/${game.id}'),
+          onTap: () => GameRoute(game.id, round: game.round).go(context),
           child: Container(
             color: isStriped ? const Color(0x59171F5B) : null,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
             child: _Columns(
               width: constraints.maxWidth,
               icon: Icon(gameModeIcon(game.mode), size: 24, color: Palette.ink),
-              players: GamePlayers(game: game, me: me, myRating: myRating),
+              players: GamePlayers(
+                game: game,
+                me: me,
+                myRating: myRating,
+                hasResultColumn:
+                    constraints.maxWidth >= _Columns.resultMinWidth,
+              ),
               result: GameResultText(game: game),
               money: GameMoney(amount: game.money),
               kind: _KindCell(game: game),

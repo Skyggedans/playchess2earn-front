@@ -3,10 +3,14 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart'
 
 part 'profile_game.freezed.dart';
 
-/// One finished game in a user's profile history, expressed relative to that
+/// One finished round in a user's profile history, expressed relative to that
 /// user (their side, opponent and winnings). Mirrors the backend
 /// `GameHistoryDto`, with the variant decoded to the shared [GameVariant] at
 /// the data boundary. [winnerSide] is the side that won, or null for a draw.
+///
+/// A staked series is several of these under one [id] — the game's — one per
+/// round, told apart by [roundNumber] (EG-490). Everything else on the row,
+/// [playedAt] and the money included, is the round's own.
 @Freezed(fromJson: false, toJson: false)
 abstract class ProfileGame with _$ProfileGame {
   const factory ProfileGame({
@@ -22,7 +26,19 @@ abstract class ProfileGame with _$ProfileGame {
     required int ratingDelta,
     required double stake,
     required double money,
+
+    /// When the round ended.
     required DateTime playedAt,
+
+    /// Which round of the match this is, 1-based, out of the [roundCount] the
+    /// match has had so far. A single game is round 1 of 1.
+    @Default(1) int roundNumber,
+    @Default(1) int roundCount,
+
+    /// A fair-play verdict annulled this round. [winnerSide] still says who
+    /// won it on the board; the round counts as nobody's win and nobody's
+    /// loss.
+    @Default(false) bool isAnnulled,
 
     /// Whether the game counted for rating — the server's own answer, not
     /// `stake > 0`. A tournament game carries no stake and is rated all the

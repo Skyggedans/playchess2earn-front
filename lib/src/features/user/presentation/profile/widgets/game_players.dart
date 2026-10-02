@@ -6,26 +6,38 @@ import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 
 /// The stacked two-player block of a game row: my line above the opponent's,
-/// each with a side glyph, name, rating (+ delta) and score.
+/// each with a side glyph, name, rating (+ delta) and score — under the
+/// round's number when the row is one round of a series (EG-490).
+///
+/// [hasResultColumn] is false where the row has no Result column to say a
+/// round was annulled (the Games tab on a phone), and then this block says it.
 class GamePlayers extends StatelessWidget {
   const GamePlayers({
     super.key,
     required this.game,
     required this.me,
     required this.myRating,
+    this.hasResultColumn = true,
   });
 
   final RecentGame game;
   final String me;
   final int? myRating;
+  final bool hasResultColumn;
 
   @override
   Widget build(BuildContext context) {
     final hasDelta = game.ratingDelta != 0 && game.kind != .casual;
+    final isAnnulledShown = game.result == .annulled && !hasResultColumn;
 
     return Column(
+      crossAxisAlignment: .start,
       mainAxisSize: .min,
       children: [
+        if (game.round != null || isAnnulledShown) ...[
+          _RowTags(round: game.round, isAnnulled: isAnnulledShown),
+          const SizedBox(height: 5),
+        ],
         _PlayerLine(
           isWhite: game.isWhite,
           name: me,
@@ -53,7 +65,35 @@ class GamePlayers extends StatelessWidget {
       .draw => '½',
       .win => isMe ? '1' : '0',
       .loss => isMe ? '0' : '1',
+      // The board had a winner; the verdict left no score to claim.
+      .annulled => '–',
     };
+  }
+}
+
+/// The small labels over a row's players: which round of a series it is
+/// (`Round 2`), and that the round was annulled when nothing else on the row
+/// says so. The rounds of one series share the game, the opponent and often
+/// the day, so without the number they read as the same row repeated.
+class _RowTags extends StatelessWidget {
+  const _RowTags({required this.round, required this.isAnnulled});
+
+  final int? round;
+  final bool isAnnulled;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppText.statusLabel.copyWith(color: Palette.inkDim);
+
+    return Wrap(
+      spacing: 8,
+      children: [
+        if (round case final round?)
+          Text(context.t.user.profile.games.round(n: round), style: style),
+        if (isAnnulled)
+          Text(context.t.user.profile.result.annulled, style: style),
+      ],
+    );
   }
 }
 
@@ -158,7 +198,8 @@ class _SideDot extends StatelessWidget {
   }
 }
 
-/// The win/draw/loss result sentence (`White is victorious`, etc.).
+/// The win/draw/loss result sentence (`White is victorious`, etc.), or
+/// `Annulled` for a round a fair-play verdict took the result away from.
 class GameResultText extends StatelessWidget {
   const GameResultText({super.key, required this.game});
 
@@ -180,6 +221,7 @@ class GameResultText extends StatelessWidget {
             : context.t.user.profile.result.whiteWins,
         Palette.red,
       ),
+      .annulled => (context.t.user.profile.result.annulled, Palette.inkDim),
     };
 
     return Text(
