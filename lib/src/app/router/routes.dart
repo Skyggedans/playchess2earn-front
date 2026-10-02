@@ -997,17 +997,24 @@ class WalletWithdrawStatusRoute extends GoRouteData
   }
 }
 
+/// One game (`/:id`), live or finished.
+///
+/// [round] (`?round=n`) is a link to one round of a staked series — what a
+/// row of the profile's history opens, now that the history lists rounds
+/// (EG-490). It points the post-game analysis at that round instead of the
+/// last; on a live game, or a round the match never had, it does nothing.
 class GameRoute extends GoRouteData with $GameRoute {
-  const GameRoute(this.id);
+  const GameRoute(this.id, {this.round});
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
   final String id;
+  final int? round;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return GamePage(gameId: id);
+    return GamePage(gameId: id, round: round);
   }
 }
 

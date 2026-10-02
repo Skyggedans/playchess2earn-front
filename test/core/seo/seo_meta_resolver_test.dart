@@ -65,6 +65,16 @@ void main() {
       expect(meta.canonicalUrl, 'https://playchess2earn.com/abc123');
     });
 
+    test('a link to one round of a series is still the game page', () {
+      // `?round=n` opens the analysis on a round (EG-490); the page, and the
+      // one canonical address it is indexed under, are the game's.
+      final meta = resolveSeoMeta(Uri.parse('/abc123?round=2'), origin: origin);
+
+      expect(meta.title.toLowerCase(), contains('game'));
+      expect(meta.ogType, 'article');
+      expect(meta.canonicalUrl, 'https://playchess2earn.com/abc123');
+    });
+
     test('a reserved screen is not treated as a game', () {
       final meta = resolveSeoMeta(Uri.parse('/settings'), origin: origin);
 

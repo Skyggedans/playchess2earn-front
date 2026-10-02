@@ -563,6 +563,23 @@ class AnalysisCursor extends _$AnalysisCursor {
 
   void selectRound(int round) => state = AnalysisCursorState(round: round);
 
+  /// Opens the analysis on [round] — the one a link named (`/<id>?round=n`,
+  /// from a row of the profile's history, which lists rounds: EG-490) —
+  /// instead of the series' last.
+  ///
+  /// Only over a finished match that had that round: a live board has no
+  /// analysis to point. A round already picked by hand stays picked. The page
+  /// asks once, with the first state it saw (see `GamePage`), so a link never
+  /// lies in wait to pull the analysis off the round that ends later.
+  void openLinkedRound(int round, GameState game) {
+    final isFinished = game.status?.isFinished ?? false;
+    final isPlayed = round >= 1 && round <= game.currentRoundNumber;
+
+    if (!isFinished || !isPlayed || state.round != null) return;
+
+    state = AnalysisCursorState(round: round);
+  }
+
   void go(int ply) => state = AnalysisCursorState(round: state.round, ply: ply);
 }
 

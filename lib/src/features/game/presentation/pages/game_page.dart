@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/game/application/game_connection.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
@@ -49,8 +50,8 @@ bool _isFinished(GameStatus? status) => status?.isFinished ?? false;
 /// as well ([_FittedBoard]). The mockup sizes it by width alone, which on a
 /// laptop put the bottom ranks — and a crazyhouse player's own hand — below
 /// the fold, under clocks that scrolled away once you went looking.
-class GamePage extends ConsumerWidget {
-  const GamePage({super.key, required this._gameId});
+class GamePage extends HookConsumerWidget {
+  const GamePage({super.key, required this._gameId, this._round});
 
   /// Per-tier content cap + horizontal padding. Desktop reuses the shared
   /// [AppLayout] content tokens (matching the home page); the narrower tiers
@@ -74,8 +75,14 @@ class GamePage extends ConsumerWidget {
 
   final String _gameId;
 
+  /// The round of a series a link named (`/<id>?round=n`), for the post-game
+  /// analysis to open on — see [AnalysisCursor.openLinkedRound].
+  final int? _round;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    _useLinkedRound(context, ref, _gameId, _round);
+
     final feed = ref.watch(gameStateFeedProvider(_gameId));
 
     // A non-existent game id 404s when its lobby record loads — bounce to the
@@ -200,6 +207,72 @@ class GamePage extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Points the post-game analysis at the [round] a link named, if any.
+///
+/// Weighed once, against the first game state the page sees, and before the
+/// page is laid out with it: the analysis reads the cursor on its very first
+/// build, and a round set after that would show the series' last round on the
+/// way to the linked one. Once only, so a link to a live game never lies in
+/// wait to pull the analysis off the round that ends later.
+void _useLinkedRound(
+  BuildContext context,
+  WidgetRef ref,
+  String gameId,
+  int? round,
+) {
+  final isSettled = useRef(false);
+
+  void open(GameState game) {
+    if (round == null || isSettled.value) return;
+
+    isSettled.value = true;
+
+    ref
+        .read(analysisCursorProvider(gameId).notifier)
+        .openLinkedRound(round, game);
+  }
+
+  // A game another screen kept loaded is already here on the first build —
+  // where no provider may change — so it is weighed once the frame is done.
+  useEffect(() {
+    isSettled.value = false;
+
+    final game = ref.read(gameStateFeedProvider(gameId)).value;
+
+    if (round == null || game == null) return null;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) open(game);
+    });
+
+    return null;
+  }, [gameId, round]);
+
+  if (round == null) return;
+
+  // Held while the page waits for the game and once it is over: nothing else
+  // watches the cursor until the analysis is drawn, and an auto-disposed one
+  // would forget the round. A rematch that puts the board back in play lets
+  // it go, so the analysis opens on the round that ends next, as it always
+  // did.
+  final isHeld = ref.watch(
+    gameStateFeedProvider(gameId).select(
+      (feed) => switch (feed.value) {
+        null => true,
+        final game => game.status?.isFinished ?? false,
+      },
+    ),
+  );
+
+  if (isHeld) ref.listen(analysisCursorProvider(gameId), (_, _) {});
+
+  // The usual case: the state arrives after the page opened, and the round is
+  // in place before the page rebuilds with it.
+  ref.listen(gameStateFeedProvider(gameId), (_, next) {
+    if (next.value case final game?) open(game);
+  });
 }
 
 /// The info bar plus the connection notices that sit under it: this player's
