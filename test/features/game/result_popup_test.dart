@@ -236,6 +236,46 @@ void main() {
       );
     });
 
+    testWidgets('a player reads their own wins first, whichever colour they had', (
+      tester,
+    ) async {
+      // Every rematch swaps the colours (EG-501). With "white – black" a player
+      // in black would read the opponent's number first: 2 – 1 to them read as
+      // a lead when they were behind.
+      await _pump(
+        tester,
+        _finished(
+          status: .resigned,
+          winner: .white,
+          reason: .resignation,
+          stake: '0',
+        ).copyWith(ownSide: .black, whitePlayerScore: 2, blackPlayerScore: 1),
+      );
+
+      expect(
+        tester.widget<Text>(find.byKey(E2eKeys.gameSeriesScore)).data,
+        '1 – 2',
+      );
+    });
+
+    testWidgets('a spectator reads the score white first', (tester) async {
+      await _pump(
+        tester,
+        _finished(
+          status: .resigned,
+          winner: .white,
+          reason: .resignation,
+          stake: '0',
+          isSpectator: true,
+        ).copyWith(whitePlayerScore: 2, blackPlayerScore: 1),
+      );
+
+      expect(
+        tester.widget<Text>(find.byKey(E2eKeys.gameSeriesScore)).data,
+        '2 – 1',
+      );
+    });
+
     testWidgets('a loss is a red flag over the stake it cost', (tester) async {
       await _pump(
         tester,

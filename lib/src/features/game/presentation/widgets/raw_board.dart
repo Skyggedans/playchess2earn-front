@@ -294,8 +294,18 @@ class RawBoard extends HookConsumerWidget {
 
     useEffect(() => controller.dispose, const []);
 
+    final round = useRef(_gameState.currentRoundNumber);
+
     useEffect(() {
-      controller.updatePosition(_buildGame(_gameState));
+      // A premove belongs to the round it was made in: the next one starts on
+      // a fresh board, very likely seated the other way round (EG-501).
+      final isNewRound = _gameState.currentRoundNumber != round.value;
+
+      round.value = _gameState.currentRoundNumber;
+      controller.updatePosition(
+        _buildGame(_gameState),
+        resetPremove: isNewRound,
+      );
       _tryPlayPremove(controller);
 
       return null;

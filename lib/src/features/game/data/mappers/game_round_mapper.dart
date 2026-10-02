@@ -11,7 +11,10 @@ import 'game_round_mapper.auto_mappr.dart';
 
 @AutoMappr([
   MapType<GameRoundModel, GameRound>(
-    fields: [Field('status', custom: GameRoundMapper.status)],
+    fields: [
+      Field('status', custom: GameRoundMapper.status),
+      Field('isAnnulled', from: 'annulled'),
+    ],
   ),
 ], converters: _gameRoundConverters)
 class GameRoundMapper extends $GameRoundMapper {

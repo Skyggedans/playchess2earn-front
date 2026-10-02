@@ -20,5 +20,15 @@ abstract class GameRound with _$GameRound {
     /// replayed round is labelled with its ending, not the current one's.
     GameConclusionReason? conclusionReason,
     String? concludedBy,
+
+    /// Who sat white and who sat black in this round: every rematch swaps the
+    /// colours (EG-501), so the game's seats now say nothing about it. Null
+    /// from a server that does not name them.
+    String? whitePlayerNickname,
+    String? blackPlayerNickname,
+
+    /// Won by a player a fair-play verdict found guilty: listed, counted for
+    /// nobody (EG-445).
+    @Default(false) bool isAnnulled,
   }) = _GameRound;
 }

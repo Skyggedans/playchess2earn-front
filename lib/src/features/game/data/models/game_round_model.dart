@@ -20,6 +20,11 @@ abstract class GameRoundModel with _$GameRoundModel {
     String? fen,
     GameStateModelConclusionReason? conclusionReason,
     String? concludedBy,
+
+    /// The round's own seats — every rematch swaps the colours (EG-501).
+    String? whitePlayerNickname,
+    String? blackPlayerNickname,
+    @Default(false) bool annulled,
   }) = _GameRoundModel;
 
   factory GameRoundModel.fromJson(Map<String, dynamic> json) =>

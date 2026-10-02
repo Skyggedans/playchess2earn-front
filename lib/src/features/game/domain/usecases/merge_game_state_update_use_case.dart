@@ -83,16 +83,16 @@ class MergeGameStateUpdateUseCase {
       firstMoveDueAt: incoming.firstMoveDueAt ?? previousRound.firstMoveDueAt,
       firstMoveWindow:
           incoming.firstMoveWindow ?? previousRound.firstMoveWindow,
+      // The seats ride on the full frames — the snapshot, a rematch offer,
+      // the start of a round — and every rematch swaps them (EG-501): taken
+      // whenever a frame names them, kept when it does not. A short frame
+      // never does.
+      whitePlayerNickname:
+          incoming.whitePlayerNickname ?? previousRound.whitePlayerNickname,
+      blackPlayerNickname:
+          incoming.blackPlayerNickname ?? previousRound.blackPlayerNickname,
+      lobbyGame: incoming.lobbyGame ?? previousRound.lobbyGame,
     );
-
-    if (previous.status == .waitingForOpponent &&
-        incoming.status != .waitingForOpponent) {
-      merged = merged.copyWith(
-        blackPlayerNickname: incoming.blackPlayerNickname,
-        lobbyGame: incoming.lobbyGame,
-        whitePlayerNickname: incoming.whitePlayerNickname,
-      );
-    }
 
     if (previous.blackPlayerTime != incoming.blackPlayerTime ||
         previous.whitePlayerTime != incoming.whitePlayerTime) {

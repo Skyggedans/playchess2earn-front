@@ -140,8 +140,11 @@ class _Panel extends ConsumerWidget {
   }
 }
 
-/// Both names and the running score across every meeting. The leader's half is
-/// green and the trailing half red — the number is a standing, not a statistic.
+/// Both names, then the two totals: this match, and every meeting the two
+/// have had. Each counts wins and nothing else — a draw, a voided round and an
+/// annulled one count for nobody (EG-445) — so both are whole numbers. The
+/// leader's number is green and the trailing one red: a standing, not a
+/// statistic.
 class _Header extends StatelessWidget {
   const _Header({required this.gameState, required this.record});
 
@@ -150,42 +153,52 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final whiteScore = record?.whiteScore;
-    final blackScore = record?.blackScore;
+    final l10n = context.t.game.h2h;
+    final matchWhite = record?.matchWhiteScore;
+    final matchBlack = record?.matchBlackScore;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        spacing: 6,
         children: [
-          Expanded(
-            child: Text(
-              gameState.whitePlayerNickname ?? '—',
-              overflow: .ellipsis,
-              style: AppText.captionStrong,
-            ),
-          ),
           Row(
-            mainAxisSize: .min,
-            spacing: 4,
             children: [
-              _ScoreHalf(score: whiteScore, other: blackScore),
-              Text(
-                '–',
-                style: AppText.bodyStrong.copyWith(color: Palette.inkDim),
+              Expanded(
+                child: Text(
+                  gameState.whitePlayerNickname ?? '—',
+                  overflow: .ellipsis,
+                  style: AppText.captionStrong,
+                ),
               ),
-              _ScoreHalf(score: blackScore, other: whiteScore),
+              Expanded(
+                child: Text(
+                  gameState.blackPlayerNickname ?? '—',
+                  overflow: .ellipsis,
+                  textAlign: .end,
+                  style: AppText.captionStrong,
+                ),
+              ),
             ],
           ),
-          Expanded(
-            child: Text(
-              gameState.blackPlayerNickname ?? '—',
-              overflow: .ellipsis,
-              textAlign: .end,
-              style: AppText.captionStrong,
+          // A server that predates the match total sends none.
+          if (matchWhite != null && matchBlack != null)
+            _TotalRow(
+              key: const ValueKey('h2h-total-match'),
+              label: l10n.thisMatch,
+              white: matchWhite,
+              black: matchBlack,
             ),
+          _TotalRow(
+            key: const ValueKey('h2h-total-all'),
+            label: l10n.allMeetings,
+            white: record?.whiteScore,
+            black: record?.blackScore,
           ),
         ],
       ),
@@ -193,11 +206,52 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// One labelled total, white's number then black's, under the names above.
+class _TotalRow extends StatelessWidget {
+  const _TotalRow({
+    super.key,
+    required this.label,
+    required this.white,
+    required this.black,
+  });
+
+  final String label;
+  final num? white;
+  final num? black;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: AppText.caption.copyWith(color: Palette.inkDim),
+          ),
+        ),
+        Row(
+          mainAxisSize: .min,
+          spacing: 4,
+          children: [
+            _ScoreHalf(score: white, other: black),
+            Text(
+              '–',
+              style: AppText.bodyStrong.copyWith(color: Palette.inkDim),
+            ),
+            _ScoreHalf(score: black, other: white),
+          ],
+        ),
+        const Expanded(child: SizedBox.shrink()),
+      ],
+    );
+  }
+}
+
 class _ScoreHalf extends StatelessWidget {
   const _ScoreHalf({required this.score, required this.other});
 
-  final double? score;
-  final double? other;
+  final num? score;
+  final num? other;
 
   @override
   Widget build(BuildContext context) {
@@ -217,10 +271,11 @@ class _ScoreHalf extends StatelessWidget {
   }
 }
 
-/// Half points make the score fractional, but a whole one should not read
-/// "12.0".
-String _formatScore(double score) => score == score.roundToDouble()
-    ? score.toStringAsFixed(0)
+/// A total is a count of wins, so a whole number: never "12.0". A fraction
+/// can only come from a server that still scored a draw half a point, and is
+/// shown as it came rather than rounded into a count it is not.
+String _formatScore(num score) => score == score.roundToDouble()
+    ? score.round().toString()
     : score.toStringAsFixed(1);
 
 class _SectionLabel extends StatelessWidget {
@@ -311,10 +366,16 @@ class _BoardRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _PlayerCell(
-              rating: round.whiteRatingAfter,
-              delta: round.whiteRatingDelta,
-              isAlignedEnd: false,
+            child: Row(
+              spacing: 6,
+              children: [
+                _PlayerCell(
+                  rating: round.whiteRatingAfter,
+                  delta: round.whiteRatingDelta,
+                  isAlignedEnd: false,
+                ),
+                if (round.isAnnulled) const _AnnulledMark(),
+              ],
             ),
           ),
           _ResultCell(score: round.whiteScore),
@@ -396,15 +457,18 @@ class _Delta extends StatelessWidget {
   }
 }
 
+/// One board's result for one player, in chess notation: 1, 0 or ½ — or `—`
+/// for a round voided before it was played, which has no result at all.
 class _ResultCell extends StatelessWidget {
   const _ResultCell({required this.score});
 
-  final double score;
+  final double? score;
 
   @override
   Widget build(BuildContext context) {
-    final isWin = score > 1 - _decisive;
-    final isLoss = score < _decisive;
+    final isVoid = score == null;
+    final isWin = !isVoid && score! > 1 - _decisive;
+    final isLoss = !isVoid && score! < _decisive;
 
     final color = isWin
         ? Palette.green
@@ -415,7 +479,9 @@ class _ResultCell extends StatelessWidget {
     return SizedBox(
       width: 30,
       child: Text(
-        isWin
+        isVoid
+            ? '—'
+            : isWin
             ? '1'
             : isLoss
             ? '0'
@@ -423,6 +489,20 @@ class _ResultCell extends StatelessWidget {
         textAlign: .center,
         style: AppText.bodyStrong.copyWith(color: color),
       ),
+    );
+  }
+}
+
+/// A round a fair-play verdict took out of the score: listed, counted for
+/// nobody (EG-445).
+class _AnnulledMark extends StatelessWidget {
+  const _AnnulledMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      context.t.game.h2h.annulled,
+      style: AppText.label.copyWith(fontSize: 9.5, color: Palette.red),
     );
   }
 }
@@ -451,7 +531,9 @@ class _MatchRounds extends ConsumerWidget {
       children: rounds
           .map(
             (round) => _MatchRoundRow(
+              key: ValueKey('h2h-match-round-${round.number}'),
               round: round,
+              gameState: gameState,
               isSelected: round.number == selectedRound,
               onTap: () {
                 ref
@@ -468,22 +550,35 @@ class _MatchRounds extends ConsumerWidget {
 
 class _MatchRoundRow extends StatelessWidget {
   const _MatchRoundRow({
+    super.key,
     required this.round,
+    required this.gameState,
     required this.isSelected,
     required this.onTap,
   });
 
   final GameRound round;
+  final GameState gameState;
   final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final whiteScore = switch (round.winnerSide) {
-      .white => 1.0,
-      .black => 0.0,
-      null => 0.5,
-    };
+    // Every rematch swaps the colours (EG-501): the header names the seats as
+    // they are now, so a round played the other way round is turned to them.
+    final isSwapped =
+        round.whitePlayerNickname != null &&
+        round.whitePlayerNickname == gameState.blackPlayerNickname;
+
+    final winner = isSwapped ? round.winnerSide?.opposite : round.winnerSide;
+
+    final double? leftScore = round.status == .aborted
+        ? null
+        : switch (winner) {
+            .white => 1.0,
+            .black => 0.0,
+            null => 0.5,
+          };
 
     return InkWell(
       onTap: onTap,
@@ -493,17 +588,23 @@ class _MatchRoundRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                '#${round.number}',
-                style: AppText.caption.copyWith(color: Palette.inkDim),
+              child: Row(
+                spacing: 6,
+                children: [
+                  Text(
+                    '#${round.number}',
+                    style: AppText.caption.copyWith(color: Palette.inkDim),
+                  ),
+                  if (round.isAnnulled) const _AnnulledMark(),
+                ],
               ),
             ),
-            _ResultCell(score: whiteScore),
+            _ResultCell(score: leftScore),
             const SizedBox(
               width: 24,
               child: Icon(Icons.circle, size: 5, color: Palette.inkFaint),
             ),
-            _ResultCell(score: 1 - whiteScore),
+            _ResultCell(score: leftScore == null ? null : 1 - leftScore),
             const Expanded(child: SizedBox.shrink()),
           ],
         ),

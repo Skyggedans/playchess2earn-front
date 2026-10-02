@@ -307,7 +307,7 @@ class _ResultFigure extends StatelessWidget {
         padding: const EdgeInsets.only(top: 16),
         child: Text(
           key: E2eKeys.gameSeriesScore,
-          gameState.seriesScore,
+          gameState.ownSeriesScore,
           style: AppText.display.copyWith(
             fontSize: 44,
             color: outcome.color,

@@ -105,12 +105,13 @@ class AnalysisBlock extends ConsumerWidget {
 
     // Reuse the game-level ending label by projecting the round onto the state
     // — with the round's own ending, or every earlier round of a series read
-    // as ended the way the last one did.
+    // as ended the way the last one did, and with its own seats, since every
+    // rematch swaps the colours (EG-501).
+    final played = gameState.forRound(round);
+
     final endingText = gameEndingLabel(
       context,
-      gameState
-          .forRound(round)
-          .copyWith(checkmate: isCheckmate, stalemate: isStalemate),
+      played.copyWith(checkmate: isCheckmate, stalemate: isStalemate),
     );
 
     final (whiteScore, blackScore) = switch (outcome) {
@@ -120,8 +121,8 @@ class AnalysisBlock extends ConsumerWidget {
     };
 
     return AnalysisResultInfo(
-      whiteNickname: gameState.whitePlayerNickname,
-      blackNickname: gameState.blackPlayerNickname,
+      whiteNickname: played.whitePlayerNickname,
+      blackNickname: played.blackPlayerNickname,
       whiteScore: whiteScore,
       blackScore: blackScore,
       outcome: outcome,

@@ -40,13 +40,21 @@ class BoardPocket extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final dc.Side own = live.ownSide == .black ? .black : .white;
+    final isFinished = live.status?.isFinished ?? false;
+
+    // Once the game is over, the side the viewer had in the round on the
+    // analysis board: every rematch swaps the colours (EG-501).
+    final ownSide = isFinished
+        ? ref.watch(analysisOwnSideProvider(_gameId))
+        : live.ownSide;
+
+    final dc.Side own = ownSide == .black ? .black : .white;
     final isFlipped = ref.watch(boardFlippedProvider(_gameId));
     final bottom = isFlipped ? own.opposite : own;
     final side = _edge == .bottom ? bottom : bottom.opposite;
     final pieceAssets = ref.watch(boardAppearanceProvider).pieceAssets;
 
-    if (live.status?.isFinished ?? false) {
+    if (isFinished) {
       final fen = ref.watch(analysisBoardPositionProvider(_gameId)).fen;
 
       return _PocketRow(

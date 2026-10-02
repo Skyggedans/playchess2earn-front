@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/pocket_block.dart';
@@ -63,6 +64,7 @@ Future<void> _pump(
   GameState gameState, {
   bool isFlipped = false,
   String? analysedFen,
+  List<GameRound> rounds = const [],
 }) async {
   tester.view.physicalSize = const Size(500, 800);
   tester.view.devicePixelRatio = 1;
@@ -75,6 +77,9 @@ Future<void> _pump(
         gameStateFeedProvider(
           _gameId,
         ).overrideWith(() => _StubGameStateFeed(gameState)),
+        // After the game the hands turn by the seats of the round on the
+        // analysis board, which the round list names.
+        gameRoundsProvider(_gameId).overrideWith((ref) async => rounds),
         if (isFlipped) boardFlippedProvider(_gameId).overrideWith(_Flipped.new),
         if (analysedFen != null)
           analysisBoardPositionProvider(
@@ -194,4 +199,48 @@ void main() {
     expect(tester.widget<Text>(count).data, '2');
     expect(_isDraggable('white'), isFalse);
   });
+
+  testWidgets(
+    "after the game the player's hand is below the board in every round",
+    (tester) async {
+      // Alice played the last round, round 2, as white, and round 1 as black:
+      // every rematch swaps the colours (EG-501).
+      await _pump(
+        tester,
+        _live().copyWith(
+          status: .resigned,
+          currentRoundNumber: 2,
+          whitePlayerNickname: 'alice',
+          blackPlayerNickname: 'bob',
+        ),
+        rounds: const [
+          GameRound(
+            number: 1,
+            status: .resigned,
+            whitePlayerNickname: 'bob',
+            blackPlayerNickname: 'alice',
+          ),
+          GameRound(
+            number: 2,
+            status: .resigned,
+            whitePlayerNickname: 'alice',
+            blackPlayerNickname: 'bob',
+          ),
+        ],
+        analysedFen:
+            'rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR/Pp w KQkq - 0 3',
+      );
+
+      final boardY = tester.getCenter(find.byType(cg.Chessboard)).dy;
+
+      expect(tester.getCenter(_slot('white')).dy, greaterThan(boardY));
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(RawBoard)),
+      ).read(analysisCursorProvider(_gameId).notifier).selectRound(1);
+      await tester.pump();
+
+      expect(tester.getCenter(_slot('black')).dy, greaterThan(boardY));
+    },
+  );
 }

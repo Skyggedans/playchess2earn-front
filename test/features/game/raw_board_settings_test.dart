@@ -246,6 +246,38 @@ void main() {
       expect(rec.moves, isEmpty);
     });
 
+    testWidgets('does not survive into the next round', (tester) async {
+      // A premove is made on one round's board; the next round starts on a
+      // fresh one, very likely seated the other way round (EG-501). A client
+      // that missed the frame ending round 1 keeps the live board, and with it
+      // the queue.
+      tester.view.physicalSize = const Size(400, 400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final rec = _recorder();
+
+      await _pump(
+        tester,
+        gameState: _opponentToMove.copyWith(currentRoundNumber: 1),
+        prefs: enabled,
+        onMove: rec.onMove,
+      );
+      await tester.pump();
+
+      await _queenTap(tester, dc.Square.e2, dc.Square.e4);
+
+      await _pump(
+        tester,
+        gameState: _ourTurn.copyWith(currentRoundNumber: 2),
+        prefs: enabled,
+        onMove: rec.onMove,
+      );
+      await tester.pumpAndSettle();
+
+      expect(rec.moves, isEmpty);
+    });
+
     testWidgets('cannot be queued when the setting is off', (tester) async {
       tester.view.physicalSize = const Size(400, 400);
       tester.view.devicePixelRatio = 1;
@@ -331,4 +363,44 @@ void main() {
       expect(rec.moves, isEmpty);
     });
   });
+
+  testWidgets(
+    'when a rematch swaps the seats, the board turns and gives the player the other colour',
+    (tester) async {
+      const prefs = (premove: true, autoQueen: false);
+
+      final rec = _recorder();
+
+      cg.Chessboard board() =>
+          tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+
+      await _pump(
+        tester,
+        gameState: _opponentToMove.copyWith(currentRoundNumber: 1),
+        prefs: prefs,
+        onMove: rec.onMove,
+      );
+
+      expect(board().orientation, dc.Side.white);
+      expect(board().controller.game.playerSide, cg.PlayerSide.white);
+
+      // Round 2: the player who sat white sits black (EG-501).
+      await _pump(
+        tester,
+        gameState: _opponentToMove.copyWith(
+          receivedAt: DateTime(2026, 3),
+          currentRoundNumber: 2,
+          ownSide: .black,
+          currentSide: .white,
+          fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        ),
+        prefs: prefs,
+        onMove: rec.onMove,
+      );
+      await tester.pump();
+
+      expect(board().orientation, dc.Side.black);
+      expect(board().controller.game.playerSide, cg.PlayerSide.black);
+    },
+  );
 }

@@ -88,10 +88,13 @@ class _AnalysisBoard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameState = ref.watch(gameStateFeedProvider(gameId)).value;
     final (:fen, :move) = ref.watch(analysisBoardPositionProvider(gameId));
 
-    final dc.Side own = gameState?.ownSide == .black ? .black : .white;
+    // The side the viewer had in the round on the board, not in the current
+    // one: every rematch swaps the colours (EG-501).
+    final dc.Side own = ref.watch(analysisOwnSideProvider(gameId)) == .black
+        ? .black
+        : .white;
 
     final orientation = ref.watch(boardFlippedProvider(gameId))
         ? own.opposite

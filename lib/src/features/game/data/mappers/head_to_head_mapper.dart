@@ -6,7 +6,10 @@ import 'head_to_head_mapper.auto_mappr.dart';
 
 @AutoMappr([
   MapType<HeadToHeadRoundModel, HeadToHeadRound>(
-    fields: [Field('playedAt', custom: HeadToHeadMapper.playedAt)],
+    fields: [
+      Field('playedAt', custom: HeadToHeadMapper.playedAt),
+      Field('isAnnulled', from: 'annulled'),
+    ],
   ),
   MapType<HeadToHeadModel, HeadToHead>(),
 ])

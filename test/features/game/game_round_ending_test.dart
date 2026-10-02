@@ -73,6 +73,62 @@ void main() {
     },
   );
 
+  test("a round's own players come off the wire", () {
+    final round = gameRoundModelToGameRound(
+      const GameRoundModel(
+        number: 1,
+        status: .RESIGN,
+        whitePlayerNickname: 'alice',
+        blackPlayerNickname: 'bob',
+        annulled: true,
+      ),
+    );
+
+    expect(round.whitePlayerNickname, 'alice');
+    expect(round.blackPlayerNickname, 'bob');
+    expect(round.isAnnulled, isTrue);
+  });
+
+  test('a past round is projected with the players who sat in it', () {
+    // Every rematch swaps the colours (EG-501): alice is black in round 2,
+    // but she played round 1 as white.
+    final series = _series().copyWith(
+      whitePlayerNickname: 'bob',
+      blackPlayerNickname: 'alice',
+      ownSide: .black,
+      isSpectator: false,
+    );
+    const round1 = GameRound(
+      number: 1,
+      status: .resigned,
+      winnerSide: .white,
+      whitePlayerNickname: 'alice',
+      blackPlayerNickname: 'bob',
+    );
+
+    final projected = series.forRound(round1);
+
+    expect(projected.whitePlayerNickname, 'alice');
+    expect(projected.blackPlayerNickname, 'bob');
+    expect(projected.ownSide, GameSide.white);
+  });
+
+  test('a round from a server that names no seats keeps the game\'s', () {
+    final series = _series().copyWith(
+      whitePlayerNickname: 'bob',
+      blackPlayerNickname: 'alice',
+      ownSide: .black,
+      isSpectator: false,
+    );
+    const round1 = GameRound(number: 1, status: .resigned, winnerSide: .white);
+
+    final projected = series.forRound(round1);
+
+    expect(projected.whitePlayerNickname, 'bob');
+    expect(projected.blackPlayerNickname, 'alice');
+    expect(projected.ownSide, GameSide.black);
+  });
+
   test('without a round list the game itself is what there is', () {
     final projected = _series().forRound(null);
 

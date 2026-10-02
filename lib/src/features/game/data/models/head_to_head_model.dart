@@ -17,6 +17,10 @@ abstract class HeadToHeadModel with _$HeadToHeadModel {
     String? blackNickname,
     @Default(0.0) double whiteScore,
     @Default(0.0) double blackScore,
+
+    /// This match's own total — absent from a server that predates it.
+    int? matchWhiteScore,
+    int? matchBlackScore,
     @Default(0) int boards,
     @Default(<HeadToHeadRoundModel>[]) List<HeadToHeadRoundModel> rounds,
   }) = _HeadToHeadModel;
@@ -38,6 +42,7 @@ abstract class HeadToHeadRoundModel with _$HeadToHeadRoundModel {
     int? whiteRatingDelta,
     int? blackRatingAfter,
     int? blackRatingDelta,
+    @Default(false) bool annulled,
   }) = _HeadToHeadRoundModel;
 
   factory HeadToHeadRoundModel.fromJson(Map<String, dynamic> json) =>
