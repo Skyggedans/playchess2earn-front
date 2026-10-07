@@ -66,6 +66,7 @@ half of that table.
 | GR-FRAME-09 | The game row alone rebuilds the board: a takeback rewinds the recorded moves as well as the position. | — | — |
 | GR-FRAME-10 | A snapshot names the position the round started from, so a board joining mid-round can be rebuilt on the rank the server drew. | test/features/game/board_desync_test.dart | `a mid-round snapshot seeds the board from the start position it names` |
 | GR-FRAME-11 | A granted takeback takes exactly the last ply off the board: the REVERT_MOVE frame undoes one move, and the snapshot that repeats it undoes nothing more. | test/features/game/takeback_test.dart | `a takeback frame takes exactly the last ply off the board` |
+| GR-FRAME-12 | A board subscription is answered with the board as it stands, on that subscription alone: the players and the rest of the room are sent nothing. | — | — |
 | GR-INTER-01 | A command whose write lost the race is refused as GAME_STATE_STALE and the current frame is republished. | test/features/chat/chat_error_test.dart | `a command refused as stale has a name` |
 | GR-INTER-02 | A refused command reaches only the player who sent it, on their own `/topic/user/{id}/game/errors` — never the opponent or the spectators — and does not kill the frame feed. | test/features/game/game_state_feed_test.dart | `a move frame after a refused command is still applied` |
 | GR-INTER-03 | The sender of an offer cannot accept it; they may withdraw it. | test/features/game/info_bar_rematch_control_test.dart | `my own offer turns the button into Withdraw` |
