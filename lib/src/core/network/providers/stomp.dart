@@ -51,9 +51,14 @@ ChanneledStompClient channeledStompClient(
 /// carries the same code the REST side stamps on its 503 — is the platform
 /// going down on purpose, one drop per client at once, and not reported: a
 /// move is often the first thing the wall refuses, before any request has
-/// told the maintenance signal.
+/// told the maintenance signal. Nor is a drop the server declared as a revoked
+/// auth session: the owner is being signed out, and nothing went wrong that a
+/// report could help with (EG-537).
 void reportStompDrop(ClientErrorSink sink, String reason, Object? error) {
-  if (reason.startsWith(maintenanceErrorCode)) return;
+  if (reason.startsWith(maintenanceErrorCode) ||
+      reason.startsWith(sessionRevokedErrorCode)) {
+    return;
+  }
 
   sink.report(
     error == null

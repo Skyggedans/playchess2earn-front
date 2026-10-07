@@ -123,6 +123,12 @@ class ChanneledStompClient {
   /// error when there was one. A CONNECT the server refused never fires it:
   /// there was no connection to lose.
   ///
+  /// [onSessionRevoked] fires for every ERROR frame that says the token's auth
+  /// session is revoked ([sessionRevokedErrorCode]), whether it closed a
+  /// connection or refused one being opened: reconnecting with the same token
+  /// would only be refused again, every [reconnectDelay], for as long as the
+  /// token lasts (EG-537).
+  ///
   /// [debugCreateClient] is a test-only seam: it builds the package's client
   /// over [config], so a test can stand in one whose transport it controls.
   ChanneledStompClient(
@@ -398,7 +404,13 @@ class ChanneledStompClient {
   void _onStompError(StompFrame frame) {
     _log.info('STOMP error: $frame');
 
-    _pendingDropReason = frame.headers['message'] ?? frame.body;
+    final reason = frame.headers['message'] ?? frame.body;
+
+    _pendingDropReason = reason;
+
+    if (reason != null && reason.startsWith(sessionRevokedErrorCode)) {
+      _onSessionRevoked?.call();
+    }
 
     // if (frame.headers as Map
     //     case {

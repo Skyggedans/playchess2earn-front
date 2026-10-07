@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
 import 'package:playchess2earn/src/core/network/session/token_interceptor.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
+import 'package:playchess2earn/src/features/shared/domain/session/session_gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
@@ -54,11 +55,22 @@ ChanneledStompClient authorizedChanneledStompClient(Ref ref) {
       reportStompDrop(sink, reason, error);
       unawaited(session.refreshIfExpired());
     },
+    onSessionRevoked: () => unawaited(_endRevokedSession(session)),
   );
 
   ref.onDispose(client.dispose);
 
   return client;
+}
+
+/// The server closed the socket because the token's auth session is revoked
+/// (EG-537). A refresh is the session's last word: refused, the session is
+/// over and its tokens go, as they do when a refresh cannot cure an HTTP 401.
+/// The tokens gone, the client is rebuilt signed out and stops reconnecting.
+Future<void> _endRevokedSession(SessionGateway session) async {
+  final token = await session.refreshAccessToken();
+
+  if (token == null) await session.clearSession();
 }
 
 @riverpod
