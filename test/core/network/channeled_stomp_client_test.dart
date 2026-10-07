@@ -360,4 +360,62 @@ void main() {
       },
     );
   });
+
+  /// A revoked auth session is the server's verdict on the token, not trouble
+  /// with the connection (EG-537): reconnecting with the same token would only
+  /// be refused again, every five seconds, for as long as the token lasts. The
+  /// owner is told at once, whether the ERROR closed a connection or refused
+  /// one being opened.
+  group('onSessionRevoked', () {
+    ({ChanneledStompClient client, List<String> revoked}) revokable() {
+      final revoked = <String>[];
+
+      final client = ChanneledStompClient(
+        'http://localhost:1234',
+        startConnected: false,
+        onSessionRevoked: () => revoked.add('revoked'),
+      );
+
+      return (client: client, revoked: revoked);
+    }
+
+    const revokedMessage = 'SESSION_REVOKED: this auth session was revoked';
+
+    test('an ERROR naming a revoked session calls it on a live connection', () {
+      final h = revokable();
+
+      h.client.debugSimulateConnect();
+      h.client.debugReceiveStompError(_errorFrame(revokedMessage));
+
+      expect(h.revoked, hasLength(1));
+
+      h.client.dispose();
+    });
+
+    test('an ERROR refusing the CONNECT calls it too', () {
+      final h = revokable();
+
+      h.client.debugReceiveStompError(_errorFrame(revokedMessage));
+
+      expect(h.revoked, hasLength(1));
+
+      h.client.dispose();
+    });
+
+    test('any other ERROR does not call it', () {
+      final h = revokable();
+
+      h.client.debugSimulateConnect();
+      h.client.debugReceiveStompError(_errorFrame('Access is denied'));
+      h.client.debugReceiveStompError(
+        _errorFrame(
+          'MAINTENANCE: the platform is down for scheduled maintenance',
+        ),
+      );
+
+      expect(h.revoked, isEmpty);
+
+      h.client.dispose();
+    });
+  });
 }

@@ -12,6 +12,10 @@ extension StompFrameToString on StompFrame {
   String toStr() => 'StompFrame(command: $command, body: $body)';
 }
 
+/// What the server's STOMP ERROR message starts with when the socket's token
+/// names an auth session that has been revoked (EG-537).
+const String sessionRevokedErrorCode = 'SESSION_REVOKED';
+
 typedef SinkMessage = (
   String destination, {
   Map<String, String>? headers,
@@ -128,6 +132,7 @@ class ChanneledStompClient {
     this._subscribeToErrors = true,
     this._onWebSocketError,
     this._onUnexpectedDrop,
+    this._onSessionRevoked,
     StompClient Function(StompConfig config)? debugCreateClient,
   }) {
     final config = StompConfig.sockJS(
@@ -159,6 +164,7 @@ class ChanneledStompClient {
   final bool _subscribeToErrors;
   final void Function(dynamic error)? _onWebSocketError;
   final void Function(String reason, Object? error)? _onUnexpectedDrop;
+  final void Function()? _onSessionRevoked;
 
   /// How long the client waits between reconnect attempts after the socket
   /// drops. Fixed (the package has no backoff) and exposed so a UI counting

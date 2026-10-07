@@ -60,6 +60,23 @@ void main() {
     expect(h.sink.reports.single.message, 'Access is denied');
   });
 
+  /// The server closes a revoked session's socket on purpose (EG-537): the
+  /// owner is signed out, and nothing went wrong that a report could help with.
+  test('a drop the server declared as a revoked session is not reported', () {
+    final h = _harness();
+
+    h.client.debugSimulateConnect();
+    h.client.debugReceiveStompError(
+      StompFrame(
+        command: 'ERROR',
+        headers: {'message': 'SESSION_REVOKED: this auth session was revoked'},
+      ),
+    );
+    h.client.debugDropSocket();
+
+    expect(h.sink.reports, isEmpty);
+  });
+
   test('a socket error keeps both the reason and the error', () {
     final h = _harness();
 
