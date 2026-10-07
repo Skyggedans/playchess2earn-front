@@ -85,7 +85,10 @@ SignInRepository signInRepository(Ref ref) {
 
 @riverpod
 SignOutUseCase signOutUseCase(Ref ref) {
-  return SignOutUseCase(tokenRepository: ref.read(tokenRepositoryProvider));
+  return SignOutUseCase(
+    signInRepository: ref.read(signInRepositoryProvider),
+    tokenRepository: ref.read(tokenRepositoryProvider),
+  );
 }
 
 @riverpod

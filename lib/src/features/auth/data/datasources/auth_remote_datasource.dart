@@ -5,9 +5,13 @@ import 'package:playchess2earn/src/features/auth/data/models/auth.dart';
 import 'package:playchess2earn/src/features/auth/data/network/auth_error_mapper.dart';
 
 class AuthRemoteDataSource {
-  AuthRemoteDataSource(this._authApi);
+  AuthRemoteDataSource(
+    this._authApi, {
+    this._signOutTimeout = const Duration(seconds: 3),
+  });
 
   final AuthApi _authApi;
+  final Duration _signOutTimeout;
 
   Future<SignInResponse> signIn({
     required String userName,
@@ -45,4 +49,6 @@ class AuthRemoteDataSource {
       throw AuthErrorMapper.map(error);
     }
   }
+
+  Future<void> signOut({String? accessToken, String? refreshToken}) async {}
 }

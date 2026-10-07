@@ -37,7 +37,7 @@ class _FailingSignInRepository implements SignInRepository {
   }) async => throw _error;
 
   @override
-  Future<void> signOut() async {}
+  Future<void> signOut({String? accessToken, String? refreshToken}) async {}
 }
 
 /// The Google counterpart: the OAuth popup came back with a failure code.

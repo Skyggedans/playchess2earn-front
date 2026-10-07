@@ -9,5 +9,6 @@ abstract interface class SignInRepository {
     required String refreshToken,
   });
 
-  Future<void> signOut();
+  /// Asks the server to end the session these tokens belong to (EG-538).
+  Future<void> signOut({String? accessToken, String? refreshToken});
 }

@@ -33,5 +33,5 @@ class SignInRepositoryImpl implements SignInRepository {
   }
 
   @override
-  Future<void> signOut() async {}
+  Future<void> signOut({String? accessToken, String? refreshToken}) async {}
 }
