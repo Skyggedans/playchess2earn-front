@@ -9,6 +9,9 @@ Map<String, dynamic> serializeRefreshTokenRequest(RefreshTokenRequest value) =>
 Map<String, dynamic> serializeSignInRequest(SignInRequest value) =>
     value.toJson();
 
+Map<String, dynamic> serializeSignOutRequest(SignOutRequest value) =>
+    value.toJson();
+
 Map<String, dynamic> serializeWalletNonceRequest(WalletNonceRequest value) =>
     value.toJson();
 
@@ -42,6 +45,14 @@ abstract class SignInResponse with _$SignInResponse {
 
   factory SignInResponse.fromJson(Map<String, dynamic> json) =>
       _$SignInResponseFromJson(json);
+}
+
+/// What a sign-out presents (EG-538): the device's tokens, either or both. The
+/// server ends the session each one that is still good belongs to.
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class SignOutRequest with _$SignOutRequest {
+  const factory SignOutRequest({String? accessToken, String? refreshToken}) =
+      _SignOutRequest;
 }
 
 @Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)

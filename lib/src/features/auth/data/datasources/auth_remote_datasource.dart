@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/core/utils/device_label.dart';
 import 'package:playchess2earn/src/features/auth/data/api/auth_api.dart';
@@ -50,5 +52,26 @@ class AuthRemoteDataSource {
     }
   }
 
-  Future<void> signOut({String? accessToken, String? refreshToken}) async {}
+  /// Tells the server to end the session the tokens belong to (EG-538).
+  ///
+  /// Gives up after [_signOutTimeout] by cancelling the request: a sign-out
+  /// waits for nobody, and a cancel, unlike a timeout, is no client error.
+  Future<void> signOut({String? accessToken, String? refreshToken}) async {
+    final cancelToken = CancelToken();
+    final timer = Timer(_signOutTimeout, cancelToken.cancel);
+
+    try {
+      await _authApi.signOut(
+        request: SignOutRequest(
+          accessToken: accessToken,
+          refreshToken: refreshToken,
+        ),
+        cancelToken: cancelToken,
+      );
+    } on DioException catch (error) {
+      throw AuthErrorMapper.map(error);
+    } finally {
+      timer.cancel();
+    }
+  }
 }

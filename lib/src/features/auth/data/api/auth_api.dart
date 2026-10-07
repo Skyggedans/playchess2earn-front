@@ -37,4 +37,12 @@ abstract class AuthApi {
     @Header('X-Device-Name') String? deviceName,
     @CancelRequest() CancelToken? cancelToken,
   });
+
+  /// Ends the session the tokens belong to (EG-538). Answers 204 whatever it
+  /// is sent, never a 401.
+  @POST('/auth/logout')
+  Future<void> signOut({
+    @Body() required SignOutRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
 }
