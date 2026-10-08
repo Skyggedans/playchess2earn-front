@@ -87,6 +87,7 @@ half of that table.
 | GR-INTER-17 | An answer to an offer names the offer it answers; an answer naming another offer than the one standing is refused before it writes anything. | test/features/game/game_command_echo_test.dart | `an answer names the offer it answers` |
 | GR-INTER-18 | Every command names the round it was sent in; one for a round the board has left — a resignation, an abort, a gift of time, an accepted rematch, a move — is refused before it writes anything. | test/features/game/game_command_echo_test.dart | `every command names the round it was sent in` |
 | GR-INTER-19 | A granted takeback takes back exactly the last ply — in the record, on the board and on the clocks — however soon it comes after that ply. | — | — |
+| GR-INTER-20 | A move is judged on the saved game's position: a cached board that lags behind it or runs ahead of it is rebuilt from the game's moves, and the move is played on that. | — | — |
 | GR-PRES-01 | A player's last session dropping arms one grace window in every live game they sit in. | test/features/game/game_deadline_test.dart | `the grace window binds when it ends before the flag falls` |
 | GR-PRES-02 | Coming back before the window expires cancels the forfeit; nothing counts down against a connected player. | test/features/game/game_deadline_test.dart | `nothing counts down while the player is connected` |
 | GR-PRES-03 | The clock keeps running while offline: a flag that falls before the window is the deadline. | test/features/game/game_deadline_test.dart | `a short clock beats the grace window` |
