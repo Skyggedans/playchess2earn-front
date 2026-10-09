@@ -77,6 +77,29 @@ void main() {
     expect(h.sink.reports, isEmpty);
   });
 
+  /// The broker closes a connection nothing reached within its TTL — a hidden
+  /// tab heart-beats once a minute — and the client takes it straight back
+  /// (EG-512): a quiet connection, not a fault a report could help with.
+  test('a drop the broker made for the connection\'s silence is not '
+      'reported', () {
+    final h = _harness();
+
+    h.client.debugSimulateConnect();
+    h.client.debugReceiveStompError(
+      StompFrame(
+        command: 'ERROR',
+        headers: {
+          'message':
+              'AMQ229014: Did not receive data from 172.26.0.8:42962 within '
+              'the 30000ms connection TTL. The connection will now be closed.',
+        },
+      ),
+    );
+    h.client.debugDropSocket();
+
+    expect(h.sink.reports, isEmpty);
+  });
+
   test('a socket error keeps both the reason and the error', () {
     final h = _harness();
 

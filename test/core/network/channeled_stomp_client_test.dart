@@ -23,19 +23,40 @@ ChanneledStompClient _client() =>
 /// The package's client with a transport the test controls: activating and
 /// deactivating touch no network, and [isConnected] is whatever the test says
 /// — the package's own answer is only ever true with a socket behind it.
+/// Activations are counted and subscriptions recorded by destination.
 class _FakeStompClient extends StompClient {
   _FakeStompClient({required super.config});
 
   bool isConnected = false;
+  bool isActivated = false;
+  int activations = 0;
+  final List<String> subscriptions = [];
 
   @override
   bool get connected => isConnected;
 
   @override
-  void activate() {}
+  bool get isActive => isActivated;
 
   @override
-  void deactivate() {}
+  void activate() {
+    isActivated = true;
+    activations++;
+  }
+
+  @override
+  void deactivate() => isActivated = false;
+
+  @override
+  StompUnsubscribe subscribe({
+    required String destination,
+    required StompFrameCallback callback,
+    Map<String, String>? headers,
+  }) {
+    subscriptions.add(destination);
+
+    return ({Map<String, String>? unsubscribeHeaders}) {};
+  }
 }
 
 /// A watched client over a [_FakeStompClient], so `reconnectNow()` can be
@@ -359,6 +380,124 @@ void main() {
         h.client.dispose();
       },
     );
+  });
+
+  /// The broker closes a connection that nothing reached within its TTL with
+  /// an ERROR naming AMQ229014 (EG-512). Under the relay only heart-beats keep
+  /// a player's broker connection alive — moves go to /app and never touch it
+  /// — and a hidden tab heart-beats once a minute. The connection was fine,
+  /// only quiet: the client takes it straight back, instead of waiting out
+  /// [ChanneledStompClient.reconnectDelay] while the server's grace runs.
+  group('a connection the broker closed for its silence', () {
+    const ttlMessage =
+        'AMQ229014: Did not receive data from 172.26.0.8:42962 within the '
+        '30000ms connection TTL. The connection will now be closed.';
+
+    test('reconnects at once', () async {
+      final h = _faked();
+
+      h.client.connect();
+      h.client.debugSimulateConnect();
+      h.transport.isConnected = true;
+      h.client.debugReceiveStompError(_errorFrame(ttlMessage));
+      h.client.debugSocketDone();
+      h.transport.isConnected = false;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(h.transport.activations, 2);
+
+      h.client.dispose();
+    });
+
+    test('subscribes every channel again on the new connection', () async {
+      final h = _faked();
+
+      h.client.connect();
+      h.client.debugSimulateConnect();
+      h.transport.isConnected = true;
+      h.client.getChannelFor('/topic/game/g1');
+      h.client.debugReceiveStompError(_errorFrame(ttlMessage));
+      h.client.debugSocketDone();
+      h.transport.isConnected = false;
+      await Future<void>.delayed(Duration.zero);
+      h.client.debugSimulateConnect();
+
+      expect(h.transport.subscriptions, [
+        '/topic/game/g1',
+        '/topic/game/g1/errors',
+        '/topic/game/g1',
+        '/topic/game/g1/errors',
+      ]);
+
+      h.client.dispose();
+    });
+
+    /// The owner still hears of the drop: the authorized client refreshes an
+    /// expired token on it, and a tab hidden that long may hold one.
+    test('is still a drop, with the broker\'s words', () async {
+      final h = _faked();
+
+      h.client.connect();
+      h.client.debugSimulateConnect();
+      h.transport.isConnected = true;
+      h.client.debugReceiveStompError(_errorFrame(ttlMessage));
+      h.client.debugSocketDone();
+      h.transport.isConnected = false;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(h.drops, [(ttlMessage, null)]);
+
+      h.client.dispose();
+    });
+
+    test('signs nobody out', () {
+      final revoked = <String>[];
+
+      final client = ChanneledStompClient(
+        'http://localhost:1234',
+        startConnected: false,
+        onSessionRevoked: () => revoked.add('revoked'),
+      );
+
+      client.debugSimulateConnect();
+      client.debugReceiveStompError(_errorFrame(ttlMessage));
+      client.debugDropSocket();
+
+      expect(revoked, isEmpty);
+
+      client.dispose();
+    });
+
+    test('any other ERROR leaves the retry to the package', () async {
+      final h = _faked();
+
+      h.client.connect();
+      h.client.debugSimulateConnect();
+      h.transport.isConnected = true;
+      h.client.debugReceiveStompError(_errorFrame('Access is denied'));
+      h.client.debugSocketDone();
+      h.transport.isConnected = false;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(h.transport.activations, 1);
+
+      h.client.dispose();
+    });
+
+    /// The package retries only a client it was told to keep connected; one
+    /// never started has no retry to bring forward.
+    test('a client never started is left alone', () async {
+      final h = _faked();
+
+      h.client.debugSimulateConnect();
+      h.client.debugReceiveStompError(_errorFrame(ttlMessage));
+      h.client.debugSocketDone();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(h.transport.activations, 0);
+
+      h.client.dispose();
+    });
   });
 
   /// A revoked auth session is the server's verdict on the token, not trouble

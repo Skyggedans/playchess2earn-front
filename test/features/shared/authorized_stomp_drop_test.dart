@@ -185,6 +185,34 @@ void main() {
     });
   });
 
+  /// A hidden tab heart-beats once a minute, and the broker closes the quiet
+  /// connection with AMQ229014 (EG-512). Nothing is wrong with the session:
+  /// no report, no sign-out — but a tab hidden that long may hold an expired
+  /// token, so the drop still refreshes one.
+  test('a drop the broker made for the connection\'s silence is not '
+      'reported and signs nobody out', () async {
+    final h = _harness();
+
+    h.client.debugSimulateConnect();
+    h.client.debugReceiveStompError(
+      StompFrame(
+        command: 'ERROR',
+        headers: {
+          'message':
+              'AMQ229014: Did not receive data from 172.26.0.8:42962 within '
+              'the 30000ms connection TTL. The connection will now be closed.',
+        },
+      ),
+    );
+    h.client.debugDropSocket();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(h.sink.reports, isEmpty);
+    expect(h.session.refreshAccessTokenCalls, 0);
+    expect(h.session.clearSessionCalls, 0);
+    expect(h.session.refreshIfExpiredCalls, 1);
+  });
+
   test('any other refusal neither forces a refresh nor signs out', () async {
     final h = _harness();
 
