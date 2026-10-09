@@ -53,10 +53,13 @@ ChanneledStompClient channeledStompClient(
 /// move is often the first thing the wall refuses, before any request has
 /// told the maintenance signal. Nor is a drop the server declared as a revoked
 /// auth session: the owner is being signed out, and nothing went wrong that a
-/// report could help with (EG-537).
+/// report could help with (EG-537). Nor one the broker made for the
+/// connection's silence: a hidden tab heart-beats once a minute, and the
+/// client takes the connection straight back (EG-512).
 void reportStompDrop(ClientErrorSink sink, String reason, Object? error) {
   if (reason.startsWith(maintenanceErrorCode) ||
-      reason.startsWith(sessionRevokedErrorCode)) {
+      reason.startsWith(sessionRevokedErrorCode) ||
+      reason.startsWith(brokerTtlErrorCode)) {
     return;
   }
 

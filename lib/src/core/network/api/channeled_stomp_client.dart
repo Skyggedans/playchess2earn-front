@@ -16,6 +16,13 @@ extension StompFrameToString on StompFrame {
 /// names an auth session that has been revoked (EG-537).
 const String sessionRevokedErrorCode = 'SESSION_REVOKED';
 
+/// What the broker's STOMP ERROR message starts with when it closed the
+/// connection because nothing reached it within its TTL (Artemis, EG-512).
+/// Under the relay only heart-beats keep a client's broker connection alive —
+/// moves and commands go to the server, never to the broker — and a hidden
+/// tab fires its heart-beat timer once a minute.
+const String brokerTtlErrorCode = 'AMQ229014';
+
 typedef SinkMessage = (
   String destination, {
   Map<String, String>? headers,
@@ -128,6 +135,11 @@ class ChanneledStompClient {
   /// connection or refused one being opened: reconnecting with the same token
   /// would only be refused again, every [reconnectDelay], for as long as the
   /// token lasts (EG-537).
+  ///
+  /// A connection the broker closed for its silence ([brokerTtlErrorCode]) is
+  /// a drop like any other, but it is taken straight back, without waiting out
+  /// [reconnectDelay]: nothing was wrong with it, and the server's grace
+  /// window runs from the drop (EG-512).
   ///
   /// [debugCreateClient] is a test-only seam: it builds the package's client
   /// over [config], so a test can stand in one whose transport it controls.
@@ -346,6 +358,10 @@ class ChanneledStompClient {
   /// A single drop can arrive twice (a socket error is followed by the socket
   /// closing), so it is reported once per connection actually lost — and
   /// handed to [_onUnexpectedDrop] only when nobody here asked for the close.
+  ///
+  /// A connection the broker closed for its silence is retried at once, and
+  /// only by a client the package keeps connected: the package retries
+  /// nothing else, so there is nothing else to bring forward.
   void _onSocketClosed({String reason = 'closed', Object? error}) {
     if (_hasReportedDrop) return;
 
@@ -355,8 +371,14 @@ class ChanneledStompClient {
 
     _emitConnectionState(false);
 
-    if (!_isClosingIntentionally) {
-      _onUnexpectedDrop?.call(_pendingDropReason ?? reason, error);
+    if (_isClosingIntentionally) return;
+
+    final dropReason = _pendingDropReason ?? reason;
+
+    _onUnexpectedDrop?.call(dropReason, error);
+
+    if (dropReason.startsWith(brokerTtlErrorCode) && _plainClient.isActive) {
+      reconnectNow();
     }
   }
 
