@@ -193,6 +193,23 @@ void main() {
     expect(entity.maxAmountUsd, 482.5);
   });
 
+  test('a cancel penalty decodes as its own movement, against its game', () {
+    final model = WalletTransactionModel.fromJson(const {
+      'type': 'CANCEL_PENALTY',
+      'amount': -1.0,
+      'balanceAfter': 49.0,
+      'referenceType': 'LobbyGame',
+      'referenceId': 'g-1',
+      'createdAt': 1735689600000,
+    });
+
+    final entity = walletTransactionModelToEntity(model);
+
+    expect(model.type, WalletTransactionModelType.CANCEL_PENALTY);
+    expect(entity.type, WalletTxType.cancelPenalty);
+    expect(entity.referenceId, 'g-1');
+  });
+
   test('a movement type this build does not know decodes as unknown', () {
     final model = WalletTransactionModel.fromJson(const {
       'type': 'PUZZLE_WIN',

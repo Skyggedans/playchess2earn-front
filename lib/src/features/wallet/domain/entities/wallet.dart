@@ -22,6 +22,9 @@ enum WalletTxType {
   referralBonus,
   adjustment,
 
+  /// The cancel penalty: an abort, or a round voided against its no-show.
+  cancelPenalty,
+
   /// A movement type this client build does not know about yet.
   unknown,
 }

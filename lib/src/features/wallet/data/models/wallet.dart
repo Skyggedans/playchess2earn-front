@@ -28,6 +28,7 @@ enum WalletTransactionModelType {
   COMMISSION,
   REFERRAL_BONUS,
   ADJUSTMENT,
+  CANCEL_PENALTY,
   UNKNOWN,
 }
 

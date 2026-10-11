@@ -146,6 +146,7 @@ WalletTxType decodeWalletTxType(WalletTransactionModelType wire) =>
       .COMMISSION => .commission,
       .REFERRAL_BONUS => .referralBonus,
       .ADJUSTMENT => .adjustment,
+      .CANCEL_PENALTY => .cancelPenalty,
       .UNKNOWN => .unknown,
     };
 

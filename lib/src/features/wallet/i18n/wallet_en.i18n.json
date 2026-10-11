@@ -177,6 +177,7 @@
     "fiatWithdrawal": "Card withdrawal",
     "referralBonus": "Referral bonus",
     "adjustment": "Adjustment",
+    "cancelPenalty": "Cancel penalty",
     "unknown": "Other"
   },
   "popover": {
