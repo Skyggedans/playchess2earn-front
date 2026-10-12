@@ -47,10 +47,27 @@ String gameEndingLabel(BuildContext context, GameState gameState) {
       isMine
           ? l10n.youMissedFirstMove
           : l10n.opponentMissedFirstMove(nickname: other),
-    // What a build that did not know the reason showed.
-    .timeoutInsufficientMaterial => _fromStatus(context, gameState),
+    // Drawn, but the flag fell: whose it was is the side to move on the board
+    // the round ended on, as a move after the flag is never played.
+    .timeoutInsufficientMaterial => switch (_sideToMove(gameState.fen)) {
+      null => l10n.drawByTimeoutNoMate,
+      final flagged when flagged == gameState.ownSide => l10n.youTimedOutNoMate(
+        nickname: _nicknameOf(gameState, flagged.opposite),
+      ),
+      final flagged => l10n.opponentTimedOutNoMate(
+        nickname: _nicknameOf(gameState, flagged),
+      ),
+    },
   };
 }
+
+/// The side to move in [fen], its second field; null without a position.
+GameSide? _sideToMove(String? fen) =>
+    switch (fen?.split(' ').elementAtOrNull(1)) {
+      'w' => .white,
+      'b' => .black,
+      _ => null,
+    };
 
 GameSide? _sideNamed(GameState gameState, String? nickname) =>
     switch (nickname) {

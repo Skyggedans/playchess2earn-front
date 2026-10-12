@@ -18,6 +18,10 @@ abstract class GameRoundModel with _$GameRoundModel {
     GameStateModelStatus? status,
     GameModelSide? winnerSide,
     String? fen,
+
+    /// Null for a reason this build does not know, as on the frame: thrown,
+    /// it lost the whole round list of the game.
+    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
     GameStateModelConclusionReason? conclusionReason,
     String? concludedBy,
 

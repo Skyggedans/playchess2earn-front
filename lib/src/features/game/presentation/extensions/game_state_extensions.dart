@@ -23,9 +23,11 @@ extension GameStateSeriesScore on GameState {
 }
 
 extension GameStateForRound on GameState {
-  /// This state as [round] left it: its status, winner and ending in place of
-  /// the current round's, and the seats it was played in — every rematch swaps
-  /// the colours (EG-501), so the viewer may have sat the other way round.
+  /// This state as [round] left it: its status, winner, ending and final
+  /// position in place of the current round's (whose flag fell on a drawn
+  /// flag is read off that position), and the seats it was played in — every
+  /// rematch swaps the colours (EG-501), so the viewer may have sat the other
+  /// way round.
   /// Null when the round list has not loaded — the game itself is then the
   /// best there is. A round that recorded no ending gets none, so its label
   /// comes from its status rather than from a reason that belongs to a later
@@ -47,6 +49,7 @@ extension GameStateForRound on GameState {
       winnerSide: round.winnerSide,
       conclusionReason: round.conclusionReason,
       concludedBy: round.concludedBy,
+      fen: round.fen,
       whitePlayerNickname: white,
       blackPlayerNickname: black,
       ownSide: me == null
