@@ -165,6 +165,7 @@ GameConclusionReason gameStateModelConclusionReasonToEntity(
   .INSUFFICIENT_MATERIAL => .insufficientMaterial,
   .ABORTED => .aborted,
   .NO_FIRST_MOVE => .noFirstMove,
+  .TIMEOUT_INSUFFICIENT_MATERIAL => .timeoutInsufficientMaterial,
 };
 
 GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>

@@ -37,4 +37,9 @@ enum GameConclusionReason {
   /// A side's first move of a timed round not made in time: the round is
   /// voided, or lost on an arena board.
   noFirstMove,
+
+  /// The flag fell against a side that cannot mate by any series of legal
+  /// moves (FIDE 6.9): a draw. Whose flag it was is the side to move on the
+  /// board the round ended on — a move after the flag is never played.
+  timeoutInsufficientMaterial,
 }

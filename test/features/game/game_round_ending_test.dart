@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/game_round_mapper.dart';
+import 'package:playchess2earn/src/features/game/data/models/game.dart';
 import 'package:playchess2earn/src/features/game/data/models/game_round_model.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -72,6 +73,38 @@ void main() {
       expect(projected.concludedBy, isNull);
     },
   );
+
+  test(
+    'a round ending this build does not know reads as none, and the round list still loads',
+    () {
+      // A build that threw on it lost the whole round list of the game, and
+      // with it the round history and the analysis board's rounds.
+      final round = GameRoundModel.fromJson({
+        'number': 1,
+        'status': 'DRAW',
+        'conclusionReason': 'SOMETHING_NEW',
+      });
+
+      expect(round.conclusionReason, isNull);
+      expect(round.status, GameStateModelStatus.DRAW);
+    },
+  );
+
+  test('a past round is projected on the position it ended on', () {
+    // Whose flag fell on a drawn flag is read off it: the side to move.
+    const round1 = GameRound(
+      number: 1,
+      status: .drawn,
+      conclusionReason: .timeoutInsufficientMaterial,
+      fen: '6k1/R7/Q3P3/8/8/8/PPP2PP1/RN2KBN1 w Q - 1 17',
+    );
+
+    final projected = _series()
+        .copyWith(fen: 'r7/4k3/8/8/8/4K3/8/8 b - - 1 18')
+        .forRound(round1);
+
+    expect(projected.fen, round1.fen);
+  });
 
   test("a round's own players come off the wire", () {
     final round = gameRoundModelToGameRound(

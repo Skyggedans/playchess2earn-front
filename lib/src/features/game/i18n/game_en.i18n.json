@@ -220,6 +220,9 @@
     "drawByStalemate": "Stalemate",
     "drawByFiftyMove": "Draw by the fifty-move rule",
     "drawByInsufficientMaterial": "Draw — neither side can mate",
+    "youTimedOutNoMate": "You ran out of time, but {nickname} couldn't mate — draw",
+    "opponentTimedOutNoMate": "{nickname} ran out of time, but couldn't be mated — draw",
+    "drawByTimeoutNoMate": "Time ran out, but the other side couldn't mate — draw",
     "aborted": "The game was aborted before it finished",
     "rated": "rated",
     "casual": "casual"

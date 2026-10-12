@@ -35,6 +35,7 @@ enum GameStateModelConclusionReason {
   INSUFFICIENT_MATERIAL,
   ABORTED,
   NO_FIRST_MOVE,
+  TIMEOUT_INSUFFICIENT_MATERIAL,
 }
 
 enum GameStateModelStatus {

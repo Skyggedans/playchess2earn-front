@@ -17,6 +17,12 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/game_endin
 final _ending = AppLocale.en.buildSync().game.ending;
 final _game = AppLocale.en.buildSync().game;
 
+/// Where white's flag fell: black has a lone king, white is on move.
+const _whiteOnMove = '6k1/R7/Q3P3/8/8/8/PPP2PP1/RN2KBN1 w Q - 1 17';
+
+/// Where black's flag fell: white has a lone king, black is on move.
+const _blackOnMove = 'r7/4k3/8/8/8/4K3/8/8 b - - 1 18';
+
 GameState _state({
   required GameStatus status,
   GameConclusionReason? reason,
@@ -25,6 +31,7 @@ GameState _state({
   String? concludedBy,
   bool isCheckmate = false,
   bool isStalemate = false,
+  String? fen,
 }) => GameState(
   id: 'g1',
   receivedAt: DateTime.now(),
@@ -38,6 +45,7 @@ GameState _state({
   blackPlayerNickname: 'qwerty56',
   checkmate: isCheckmate,
   stalemate: isStalemate,
+  fen: fen,
 );
 
 Future<String> _label(WidgetTester tester, GameState gameState) async {
@@ -130,6 +138,57 @@ void main() {
         _ending.drawByInsufficientMaterial,
       );
     });
+
+    testWidgets(
+      'a flag against a side that cannot mate reads as a draw, and says whose flag fell',
+      (tester) async {
+        // The side whose flag fell is the side to move on the board the round
+        // ended on: a move after the flag is never played.
+        expect(
+          await _label(
+            tester,
+            _state(
+              status: .drawn,
+              reason: .timeoutInsufficientMaterial,
+              fen: _whiteOnMove,
+            ),
+          ),
+          _ending.youTimedOutNoMate(nickname: 'qwerty56'),
+        );
+        expect(
+          await _label(
+            tester,
+            _state(
+              status: .drawn,
+              reason: .timeoutInsufficientMaterial,
+              fen: _blackOnMove,
+            ),
+          ),
+          _ending.opponentTimedOutNoMate(nickname: 'qwerty56'),
+        );
+        // A spectator hears the flagged player named — white, here 'you'.
+        expect(
+          await _label(
+            tester,
+            _state(
+              status: .drawn,
+              reason: .timeoutInsufficientMaterial,
+              fen: _whiteOnMove,
+              ownSide: null,
+            ),
+          ),
+          _ending.opponentTimedOutNoMate(nickname: 'you'),
+        );
+        // No position to read it off: nobody is named.
+        expect(
+          await _label(
+            tester,
+            _state(status: .drawn, reason: .timeoutInsufficientMaterial),
+          ),
+          _ending.drawByTimeoutNoMate,
+        );
+      },
+    );
 
     testWidgets('GR-CLOCK-07: a first move never made says whose it was', (
       tester,
@@ -238,6 +297,15 @@ void main() {
   });
 
   group('a game that ended before the server named endings', () {
+    testWidgets(
+      'a draw with a reason this build does not know reads as a plain draw',
+      (tester) async {
+        // What a build older than the reason shows for it: the frame reads
+        // the unknown reason as none, and the status says the rest.
+        expect(await _label(tester, _state(status: .drawn)), _game.draw);
+      },
+    );
+
     testWidgets('falls back to reading the status', (tester) async {
       expect(
         await _label(tester, _state(status: .resigned, winner: .white)),

@@ -47,6 +47,8 @@ String gameEndingLabel(BuildContext context, GameState gameState) {
       isMine
           ? l10n.youMissedFirstMove
           : l10n.opponentMissedFirstMove(nickname: other),
+    // What a build that did not know the reason showed.
+    .timeoutInsufficientMaterial => _fromStatus(context, gameState),
   };
 }
 

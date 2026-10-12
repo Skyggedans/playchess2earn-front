@@ -72,6 +72,22 @@ void main() {
     expect(state.firstMoveWindow, const Duration(seconds: 30));
   });
 
+  test('a flag drawn for want of mating material reaches the state', () {
+    final state = stompGameStateModelToGameState(
+      StompGameStateModel.fromJson({
+        'id': 'g1',
+        's': 'DRAW',
+        'cr': 'TIMEOUT_INSUFFICIENT_MATERIAL',
+      }),
+    );
+
+    expect(state.status, GameStatus.drawn);
+    expect(
+      state.conclusionReason,
+      GameConclusionReason.timeoutInsufficientMaterial,
+    );
+  });
+
   test("a standing offer's id reaches the state", () {
     // The answer names it back; the server refuses one naming another offer.
     final state = stompGameStateModelToGameState(
