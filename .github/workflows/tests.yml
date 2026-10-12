@@ -129,6 +129,8 @@ jobs:
 
       - name: Upload golden diffs and the test log
         if: failure()
+        # A refused upload (the artifact quota) must not add a red of its own.
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: frontend-test-failures

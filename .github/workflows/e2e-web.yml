@@ -14,14 +14,17 @@ name: E2E web
 # backend build, and uses that commit's scripts/ and e2e/.
 #
 # Needs one secret, BACK_REPO_TOKEN: a fine-grained token with read access to
-# playchess2earn-com/playchess2earn-back's contents and actions (the jar is
-# that repo's `bootjar` artifact; the scripts and black.js come from the same
-# commit). Without it the gate job says so and the run is skipped, not red.
+# playchess2earn-com/playchess2earn-back's contents and actions (the newest
+# green run is looked up there, and its commit checked out: the jar is built
+# from it, and the scripts and black.js come from it). Without it the gate job
+# says so and the run is skipped, not red.
 #
-# The back repo keeps `bootjar` for one day (a week of 200 MB jars would not
-# fit the plan's artifact storage), so this job keeps the last jar it fetched
-# in its own Actions cache, which does not count against that storage. A night
-# after a quiet day tests against the newest jar it has seen.
+# The jar is built here, not downloaded: the back repo no longer keeps it as
+# an artifact. Artifact storage is metered in GB-hours for the month across
+# the organisation, and after 39 jars of 200 MB in October every upload was
+# refused from the 12th on (EG-550). A jar built once is kept in this repo's
+# Actions cache by the commit it was built from, which does not count against
+# that storage, so a night after a quiet day builds nothing.
 #
 # The setup steps mirror tests.yml — keep the two in step.
 on:
@@ -92,57 +95,109 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "newest green backend run: $id ($sha)"
 
+      # The commit the jar is built from, and the scripts and black.js with
+      # it, so the two players and the server always speak the same protocol.
+      # The wrapper submodule is public.
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.BACK_REPO }}
+          ref: ${{ steps.back.outputs.sha }}
+          token: ${{ secrets.BACK_REPO_TOKEN }}
+          path: back
+          persist-credentials: false
+          submodules: true
+
       - name: Restore the backend jar
         id: jar-cache
         uses: actions/cache/restore@v6
         with:
           path: /tmp/pc2e-jar
-          key: bootjar-${{ steps.back.outputs.run_id }}
-          # A night after a quiet day: the artifact has expired, the last jar
-          # this job saw has not.
-          restore-keys: bootjar-
+          key: back-jar-${{ steps.back.outputs.sha }}
 
-      - name: Fetch the backend jar
-        id: jar
+      # Java for the build below and for the jar itself.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # ------------------------------------------------------------------
+      # The jar, built only when no night before built this commit. The
+      # steps are the back repo's tests.yml: scalachess-wrapper (+ scalalib,
+      # scalachess) published to ~/.m2 by sbt only when the submodule commit
+      # changes, then bootJar. Keep the two in step.
+      # ------------------------------------------------------------------
+      - name: Wrapper commit (cache key)
+        if: steps.jar-cache.outputs.cache-hit != 'true'
+        id: wrapper
+        run: echo "sha=$(git -C back rev-parse HEAD:scalachess-wrapper)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore published scalachess artifacts
+        if: steps.jar-cache.outputs.cache-hit != 'true'
+        id: m2
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository/com/playchess2earn
+            ~/.m2/repository/org/lichess
+            ~/.m2/repository/com/github/lichess-org
+          # No restore-keys: the wrapper's version is a fixed 0.0.1, so a prefix
+          # match would hand Gradle stale jars and skip the publish.
+          key: m2-scalachess-v1-${{ runner.os }}-${{ steps.wrapper.outputs.sha }}
+
+      - name: Set up sbt (cold path)
+        if: steps.jar-cache.outputs.cache-hit != 'true' && steps.m2.outputs.cache-hit != 'true'
+        uses: sbt/setup-sbt@v1
+        with:
+          sbt-runner-version: 1.12.11
+
+      - name: Publish scalachess-wrapper, scalachess and scalalib to ~/.m2 (cold path)
+        if: steps.jar-cache.outputs.cache-hit != 'true' && steps.m2.outputs.cache-hit != 'true'
+        working-directory: back/scalachess-wrapper
         env:
-          GH_TOKEN: ${{ secrets.BACK_REPO_TOKEN }}
+          # Scala 3 compiling scalachess from source is memory- and stack-hungry.
+          JAVA_OPTS: -Xmx3g -Xss4m
+        run: sbt -batch publishM2
+
+      - name: Save published scalachess artifacts (cold path)
+        if: steps.jar-cache.outputs.cache-hit != 'true' && steps.m2.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.m2/repository/com/playchess2earn
+            ~/.m2/repository/org/lichess
+            ~/.m2/repository/com/github/lichess-org
+          key: ${{ steps.m2.outputs.cache-primary-key }}
+
+      - name: Set up Gradle
+        if: steps.jar-cache.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@v6
+
+      # The checkout's directory names the jar (the back repo has no
+      # settings.gradle.kts): back-<version>-SNAPSHOT.jar here. The -plain.jar
+      # does not end in -SNAPSHOT.jar.
+      - name: Build the backend jar
+        if: steps.jar-cache.outputs.cache-hit != 'true'
+        working-directory: back
         run: |
           set -euo pipefail
-          if [ "${{ steps.jar-cache.outputs.cache-hit }}" != 'true' ]; then
-            rm -rf /tmp/pc2e-fresh && mkdir -p /tmp/pc2e-fresh
-            if gh run download "${{ steps.back.outputs.run_id }}" -R "$BACK_REPO" -n bootjar -D /tmp/pc2e-fresh; then
-              rm -rf /tmp/pc2e-jar && mv /tmp/pc2e-fresh /tmp/pc2e-jar
-              echo "${{ steps.back.outputs.sha }}" > /tmp/pc2e-jar/sha
-              echo "fresh=true" >> "$GITHUB_OUTPUT"
-            elif [ -f /tmp/pc2e-jar/sha ]; then
-              echo "::warning::the jar of run ${{ steps.back.outputs.run_id }} has expired; testing the last cached one ($(cat /tmp/pc2e-jar/sha))"
-            else
-              echo "::error::run ${{ steps.back.outputs.run_id }}'s bootjar has expired and no jar is cached; push to the back repo's main or re-run its tests.yml"
-              exit 1
-            fi
-          fi
-          echo "sha=$(cat /tmp/pc2e-jar/sha)" >> "$GITHUB_OUTPUT"
-          echo "jar=$(ls /tmp/pc2e-jar/playchess2earn-back-*-SNAPSHOT.jar)" >> "$GITHUB_OUTPUT"
+          ./gradlew bootJar --build-cache --console=plain
+          jars=(build/libs/*-SNAPSHOT.jar)
+          [ "${#jars[@]}" -eq 1 ] && [ -f "${jars[0]}" ] \
+            || { echo "::error::expected one boot jar in build/libs, found: ${jars[*]}"; exit 1; }
+          rm -rf /tmp/pc2e-jar && mkdir -p /tmp/pc2e-jar
+          cp "${jars[0]}" /tmp/pc2e-jar/
+          ls -l /tmp/pc2e-jar
 
       - name: Keep the backend jar
-        if: steps.jar.outputs.fresh == 'true'
+        if: steps.jar-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: /tmp/pc2e-jar
-          key: bootjar-${{ steps.back.outputs.run_id }}
+          key: back-jar-${{ steps.back.outputs.sha }}
 
-      # The scripts and black.js from the commit the jar was built from, so
-      # the two players and the server always speak the same protocol.
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ env.BACK_REPO }}
-          ref: ${{ steps.jar.outputs.sha }}
-          token: ${{ secrets.BACK_REPO_TOKEN }}
-          path: back
-          persist-credentials: false
-          sparse-checkout: |
-            scripts
-            e2e
+      - name: The backend jar
+        id: jar
+        run: echo "jar=$(ls /tmp/pc2e-jar/*-SNAPSHOT.jar)" >> "$GITHUB_OUTPUT"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -170,11 +225,6 @@ jobs:
         run: |
           dart pub global activate patrol_cli 4.8.0
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
 
       # The script's black runs on this k6 instead of pulling k6's image.
       - uses: grafana/setup-k6-action@v1
@@ -207,8 +257,10 @@ jobs:
             echo "::group::$dir backend"; tail -n 300 "$dir/app.log" 2> /dev/null || true; echo "::endgroup::"
           done
 
+      # An upload refused by the artifact quota must not add a red of its own.
       - name: Upload the failure evidence
         if: failure() || cancelled()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: e2e-web-failure
