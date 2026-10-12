@@ -140,7 +140,7 @@ void main() {
     });
 
     testWidgets(
-      'a flag against a side that cannot mate reads as a draw, and says whose flag fell',
+      'GR-CLOCK-13: a flag against a side that cannot mate reads as a draw, and says whose flag fell',
       (tester) async {
         // The side whose flag fell is the side to move on the board the round
         // ended on: a move after the flag is never played.
