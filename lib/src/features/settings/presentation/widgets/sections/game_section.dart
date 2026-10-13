@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/settings/application/settings_provid
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/board_appearance_preview.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/board_theme_picker.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/game_layout_setting.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/piece_set_picker.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_status_cards.dart';
@@ -78,6 +79,7 @@ class GameSection extends ConsumerWidget {
                       save(settings.copyWith(recordScreenDefault: v)),
                 ),
               ),
+              const GameLayoutSetting(),
               const SizedBox(height: 18),
               Center(
                 child: BoardAppearancePreview(

@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/game/application/game_connection.dart';
+import 'package:playchess2earn/src/features/game/application/game_layout_controller.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -387,9 +388,15 @@ class _FittedBoard extends HookConsumerWidget {
     required this._gameId,
     required this._viewportHeight,
     required this._infoHeight,
+    this._isSeated = false,
   });
 
   final String _gameId;
+
+  /// Whether the players sit around the board (the split layout). Their
+  /// strips do not grow with the board, so the one measure counts them in
+  /// the fixed part and the board leaves them room.
+  final bool _isSeated;
 
   /// The height the page scrolls in.
   final double _viewportHeight;
@@ -431,7 +438,9 @@ class _FittedBoard extends HookConsumerWidget {
             width: width,
             child: _SizeReporter(
               onSize: (size) => measured.value = size,
-              child: _Board(gameId: _gameId),
+              child: _isSeated
+                  ? _BoardSeats(gameId: _gameId)
+                  : _Board(gameId: _gameId),
             ),
           ),
         );
@@ -606,7 +615,7 @@ class _DesktopLayout extends HookWidget {
   }
 }
 
-class _TabletLayout extends HookWidget {
+class _TabletLayout extends HookConsumerWidget {
   const _TabletLayout({
     required this.gameId,
     required this.isWaiting,
@@ -622,8 +631,15 @@ class _TabletLayout extends HookWidget {
   final double viewportHeight;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final infoHeight = useValueNotifier<double>(0);
+
+    final isSplit =
+        resolveCompactLayout(
+          ref.watch(gameLayoutControllerProvider),
+          isPhone: false,
+        ) ==
+        .split;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -648,6 +664,7 @@ class _TabletLayout extends HookWidget {
                     gameId: gameId,
                     viewportHeight: viewportHeight,
                     infoHeight: infoHeight,
+                    isSeated: isSplit,
                   ),
                 ),
               ),
@@ -683,7 +700,7 @@ enum _MobileTab { game, chat }
 /// The phone tier: one section at a time (board vs chat), chosen from a pinned
 /// bottom tab bar — the mockup's `.mtabs`. The standalone video panel is gone;
 /// the camera tiles live inside the info bar (the mockup's MGameHeader).
-class _MobileLayout extends HookWidget {
+class _MobileLayout extends HookConsumerWidget {
   const _MobileLayout({
     required this.gameId,
     required this.isWaiting,
@@ -697,8 +714,15 @@ class _MobileLayout extends HookWidget {
   final bool isFinished;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tab = useState(_MobileTab.game);
+
+    final isSplit =
+        resolveCompactLayout(
+          ref.watch(gameLayoutControllerProvider),
+          isPhone: true,
+        ) ==
+        .split;
 
     final section = switch (tab.value) {
       // The mockup keeps the moves with the board — a player should not have
@@ -708,10 +732,10 @@ class _MobileLayout extends HookWidget {
         spacing: AppSpacing.gap,
         children: [
           _InfoBarSection(gameId: gameId),
-          // The players hug the board rather than stacking above it: opponent
-          // over, you under, each with their own clock. The compact info bar
-          // drops its player rows at this width so nobody is drawn twice.
-          _BoardSeats(gameId: gameId),
+          // Split: the players hug the board, opponent over, you under, each
+          // with their own clock, and the bar drops its player rows so nobody
+          // is drawn twice. Stacked: they sit in the bar instead.
+          if (isSplit) _BoardSeats(gameId: gameId) else _Board(gameId: gameId),
           if (!isFinished) MoveBarBlock(gameId: gameId),
           if (isFinished)
             AnalysisBlock(gameId: gameId)

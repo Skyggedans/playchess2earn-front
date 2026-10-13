@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 import 'package:playchess2earn/src/features/game/application/game_connection.dart';
+import 'package:playchess2earn/src/features/game/application/game_layout_controller.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -202,13 +203,24 @@ class _CompactBar extends ConsumerWidget {
     // while recording and publishing keep running. Shared with the tiles that
     // hug the board on a phone, which sit outside this bar.
     final isHidden = ref.watch(videoHiddenProvider(_gameId));
+    final width = MediaQuery.sizeOf(context).width;
+
+    // Stacked seats the players in the bar; split hugs them around the board
+    // (see [BoardPlayerStrip]), and the bar keeps only its top row — drawing
+    // them here as well would show both players twice. The same choice the
+    // page makes, from the same window, so the two cannot disagree.
+    final layout = resolveCompactLayout(
+      ref.watch(gameLayoutControllerProvider),
+      isPhone: width <= Breakpoints.phone,
+    );
 
     return _CompactRows(
       gameId: _gameId,
       gameState: _gameState,
       phase: _phase,
       isHidden: isHidden,
-      metrics: SeatMetrics.of(MediaQuery.sizeOf(context).width),
+      hasPlayerRows: layout == .stacked,
+      metrics: SeatMetrics.of(width),
       // The bar seats the players as the board does: the one across from the
       // viewer on the left, the viewer on the right.
       seats: seatsFor(
@@ -228,6 +240,7 @@ class _CompactRows extends StatelessWidget {
     required this._gameState,
     required this._phase,
     required this._isHidden,
+    required this._hasPlayerRows,
     required this._metrics,
     required this._seats,
     required this._onToggleHidden,
@@ -237,6 +250,11 @@ class _CompactRows extends StatelessWidget {
   final GameState _gameState;
   final _Phase _phase;
   final bool _isHidden;
+
+  /// Whether the players sit in the bar (stacked) rather than around the
+  /// board (split).
+  final bool _hasPlayerRows;
+
   final SeatMetrics _metrics;
   final Seats _seats;
   final VoidCallback _onToggleHidden;
@@ -257,11 +275,7 @@ class _CompactRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final game = _gameState.lobbyGame!;
     final isWaiting = _phase == .waiting;
-    // On a phone the players hug the board (see [BoardPlayerStrip]), so the bar
-    // keeps only its top row — the mockup's MTopBar. Rendering them here as well
-    // would draw both players twice. Read from the window, exactly as the bar's
-    // own tier decision is, so the two cannot disagree.
-    final hasPlayerRows = MediaQuery.sizeOf(context).width > Breakpoints.phone;
+    final hasPlayerRows = _hasPlayerRows;
 
     return Column(
       mainAxisSize: .min,
@@ -524,6 +538,9 @@ class _CompactPlayer extends StatelessWidget {
     final tileSize = _metrics.tileSize;
     final isOwn = !_gameState.isSpectator && _gameState.ownSide == _side;
 
+    // Two plates side by side in a small phone's bar (the stacked layout).
+    final isCramped = _metrics.isTight && !_isBoardStrip;
+
     if (player == null) {
       final l10n = context.t.game.infoBar;
 
@@ -604,8 +621,14 @@ class _CompactPlayer extends StatelessWidget {
               Row(
                 spacing: 5,
                 children: [
-                  if (active) const PulsingDot(color: Palette.yellow, size: 6),
-                  _SideSwatch(side: _side),
+                  // Half a small phone's bar has no room for them beside the
+                  // name: the clock already turns gold for the side to move,
+                  // and the captures under the plates carry the colours.
+                  if (!isCramped) ...[
+                    if (active)
+                      const PulsingDot(color: Palette.yellow, size: 6),
+                    _SideSwatch(side: _side),
+                  ],
                   Flexible(
                     child: GestureDetector(
                       onTap: () => openUserProfile(context, player.nickname),
