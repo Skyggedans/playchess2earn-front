@@ -32,6 +32,18 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
   2.exd5 Qxd5 each hand holds a pawn; white drags its pawn from the hand onto
   e3, black drops its own on e4, both hands are empty again and black
   resigns.
+- `web/sponsor_page_test.dart`: a brand's public page as a visitor meets it
+  (EG-553…557). White finds the brand from the tournaments schedule by the
+  band over its events. The page claims "Official partner", names the person
+  behind the brand with their role, and shows the past event with its winner
+  and a pool grouped by thousands, but offers no "Create tournament". White
+  copies the promo code, and "Message" opens a conversation with the person.
+- `web/sponsor_member_test.dart`: the same page for a finance member of the
+  brand. The visit and the promo-code copy show up as 1 and 1 on the brand's
+  dashboard, and "Create tournament" opens the brand's launch flow.
+- `support/sponsor.dart`: the seed's defines, `requireSponsor`,
+  `openSponsorPage` (schedule → brand band → page), `tapOnScreen` and
+  `copyPromoCode`.
 - `support/board.dart`: the board — `waitForBoard`, `waitForPlacement`,
   `playMove`, `squareCentre` — and a crazyhouse hand's `handCount`,
   `waitForHand` and `playDrop` (a drag from the hand onto a square).
@@ -194,5 +206,20 @@ watch). CI runs it from the next night on.
   `web/takeback_test.dart`) or `crazyhouse` (a drop each, see
   `web/crazyhouse_test.dart`). Another scenario is a new step list in
   `black.js`, in the back repo; its header describes them all.
+- **A brand, if the test visits one.** Put this line first instead:
+
+  ```dart
+  // e2e-needs: sponsor member
+  ```
+
+  The script then runs the back repo's `scripts/e2e-sponsor.sh` with `visitor`
+  (the default) or `member`, after the players exist. That seeds a verified
+  brand with black as the person behind it (named, open to messages), a promo
+  code, a live arena, an upcoming sponsored event two hours out and a past event white
+  won. With `member`, white is also a finance member. The seed's
+  `E2E_SPONSOR_*` values and `E2E_WHITE_NICKNAME` reach the test as
+  `--dart-define`s (`support/sponsor.dart` reads them). Black does not run for
+  these files. The schedule opens on today, so a sponsor test started in the
+  last two hours before midnight finds no band.
 - **The players are new every run**: two ordinary accounts, onboarded, with a
   zero balance, so a staked game cannot be tested yet.

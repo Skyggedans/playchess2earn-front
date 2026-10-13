@@ -24,6 +24,13 @@
 # is one of e2e/black.js's (first-game, the default, rematch, takeback,
 # crazyhouse).
 #
+# A file whose header has the line
+#   // e2e-needs: sponsor [visitor|member]
+# gets a public brand seeded before Patrol starts (the back repo's
+# scripts/e2e-sponsor.sh): black is the person behind it, white visits it, and
+# with `member` white is also a finance member of it. The seed's E2E_SPONSOR_*
+# values reach the test as --dart-defines.
+#
 # Environment:
 #   BACK_DIR     the back repo (default: playchess2earn-back beside this one)
 #   JAR          the backend jar (default: the one in BACK_DIR/build/libs)
@@ -53,6 +60,7 @@ K6_IMAGE=grafana/k6:1.8.1
 BLACK_MARKER='^// e2e-needs: black'
 # The word after `black` on the marker line, when it looks like a scenario.
 SCENARIO_WORD='^[a-z][a-z0-9-]*$'
+SPONSOR_MARKER='^// e2e-needs: sponsor'
 
 target=patrol_test/web/first_game_test.dart
 is_all=0
@@ -206,7 +214,9 @@ esac
 
 # The scenario black plays: the marker's word, else the environment's, else
 # black.js's own default (first-game).
-marker_word="$(grep -m1 -E "$BLACK_MARKER" "$FRONT_DIR/$target" 2> /dev/null | awk '{print $4}')"
+# `|| true`: a file without the marker is a grep that finds nothing, which
+# pipefail would turn into the whole script's exit.
+marker_word="$({ grep -m1 -E "$BLACK_MARKER" "$FRONT_DIR/$target" 2> /dev/null || true; } | awk '{print $4}')"
 
 if [[ "$marker_word" =~ $SCENARIO_WORD ]]; then
     export E2E_SCENARIO="$marker_word"
@@ -275,6 +285,24 @@ eval "$accounts"
 players_done=$SECONDS
 log "players ready: white $E2E_WHITE_NICKNAME, black $E2E_BLACK_NICKNAME"
 
+# The brand a sponsor test visits, seeded once both players exist: black is the
+# person behind it, and the marker's word says whether white is a member too.
+sponsor_defines=()
+
+if grep -qE "$SPONSOR_MARKER" "$FRONT_DIR/$target"; then
+    sponsor_role="$(grep -m1 -E "$SPONSOR_MARKER" "$FRONT_DIR/$target" | awk '{print $4}')"
+    [[ "$sponsor_role" == member ]] || sponsor_role=visitor
+
+    sponsor="$(env -u GITHUB_ENV HTTP_URL="http://localhost:$HTTP_PORT" scripts/e2e-sponsor.sh "$sponsor_role" 2> "$RUN/seed.log")" \
+        || { cat "$RUN/seed.log" >&2; die "seeding the sponsor failed"; }
+    eval "$sponsor"
+    log "sponsor seeded: $E2E_SPONSOR_SLUG (white as $sponsor_role)"
+
+    for name in $(compgen -v E2E_SPONSOR_); do
+        sponsor_defines+=("--dart-define=$name=${!name}")
+    done
+fi
+
 if ((is_black)); then
     # Black posts its game at once and waits for white (fifteen minutes unless
     # ACCEPT_TIMEOUT_MS says otherwise).
@@ -316,9 +344,12 @@ patrol_args=(
     --dart-define=E2E_WHITE_EMAIL="${E2E_WHITE%%:*}"
     --dart-define=E2E_PASSWORD="${E2E_WHITE#*:}"
     --dart-define=E2E_BLACK_NICKNAME="$E2E_BLACK_NICKNAME"
+    --dart-define=E2E_WHITE_NICKNAME="$E2E_WHITE_NICKNAME"
+    "${sponsor_defines[@]}"
     --web-port "$WEB_PORT" --web-workers 1 --web-locale en-US
     --web-server-timeout 600 --web-timeout 600000 --web-global-timeout 1200000
     --web-browser-timeout 180000 --web-viewport '{"width":1440,"height":900}'
+    --web-permissions '["clipboard-read","clipboard-write"]'
     --web-video retain-on-failure --web-trace retain-on-failure
     --web-results-dir "$RUN/test-results" --web-report-dir "$RUN/playwright-report"
     --show-flutter-logs
