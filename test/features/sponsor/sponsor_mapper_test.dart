@@ -79,6 +79,87 @@ void main() {
     },
   );
 
+  test('the person carries who they are and whether they take messages', () {
+    // The keys are the `@param:JsonProperty` names on `SponsorPersonDto`. The
+    // id is what opens a conversation; the policy decides whether to offer one.
+    final person = sponsorProfileModelToEntity(
+      _model(
+        person: SponsorPersonModel.fromJson(const {
+          'userId': 152,
+          'nickname': 'm.lindqvist',
+          'name': 'Maja Lindqvist',
+          'avatarUrl': 'https://cdn.example.com/m.png',
+          'role': 'FINANCE',
+          'acceptsMessages': true,
+        }),
+      ),
+    ).person!;
+
+    expect(person.userId, 152);
+    expect(person.nickname, 'm.lindqvist');
+    expect(person.name, 'Maja Lindqvist');
+    expect(person.avatarUrl, 'https://cdn.example.com/m.png');
+    expect(person.role, SponsorRole.finance);
+    expect(person.acceptsMessages, isTrue);
+  });
+
+  test('a person from a server that predates the id takes no messages', () {
+    // A client shipped ahead of the backend must not offer a conversation it
+    // has no id to open.
+    final person = sponsorProfileModelToEntity(
+      _model(
+        person: SponsorPersonModel.fromJson(const {
+          'nickname': 'A K',
+          'role': 'OWNER',
+        }),
+      ),
+    ).person!;
+
+    expect(person.userId, isNull);
+    expect(person.name, isNull);
+    expect(person.acceptsMessages, isFalse);
+    expect(person.role, SponsorRole.owner);
+  });
+
+  test('a role this build has never heard of degrades to unknown', () {
+    final person = sponsorProfileModelToEntity(
+      _model(
+        person: SponsorPersonModel.fromJson(const {
+          'nickname': 'm.lindqvist',
+          'role': 'AMBASSADOR',
+        }),
+      ),
+    ).person!;
+
+    expect(person.role, SponsorRole.unknown);
+  });
+
+  test('an event carries when it ends and its winner\'s face', () {
+    final event = sponsorProfileModelToEntity(
+      _model(
+        past: [
+          SponsorEventModel.fromJson(
+            _eventJson()
+              ..['endsAt'] = 1780003600000
+              ..['winnerAvatarUrl'] = 'https://cdn.example.com/w.png',
+          ),
+        ],
+      ),
+    ).past.single;
+
+    expect(event.endsAt, DateTime.fromMillisecondsSinceEpoch(1780003600000));
+    expect(event.winnerAvatarUrl, 'https://cdn.example.com/w.png');
+  });
+
+  test('an event from a server that predates the end time maps to null', () {
+    final event = sponsorProfileModelToEntity(
+      _model(past: [SponsorEventModel.fromJson(_eventJson())]),
+    ).past.single;
+
+    expect(event.endsAt, isNull);
+    expect(event.winnerAvatarUrl, isNull);
+  });
+
   test('the dashboard decodes under the names the server actually sends', () {
     // The keys are the `@param:JsonProperty` names on `SponsorDashboardDto`.
     // A rename on either side fails here rather than showing a brand a card of
@@ -269,6 +350,7 @@ Map<String, dynamic> _eventJson() => <String, dynamic>{
 SponsorProfileModel _model({
   int? sponsorSince,
   List<SponsorEventModel> past = const [],
+  SponsorPersonModel? person,
 }) => SponsorProfileModel(
   slug: 'nordwing',
   name: 'NORDWING',
@@ -281,4 +363,5 @@ SponsorProfileModel _model({
   ),
   stats: const SponsorStatsModel(),
   past: past,
+  person: person,
 );

@@ -37,6 +37,23 @@ class FakeSponsorRepository implements SponsorRepository {
     return nextPage ?? sponsorProfileFixture();
   }
 
+  final List<String> pageOpenCalls = [];
+  final List<String> perkCopyCalls = [];
+
+  @override
+  Future<void> recordPageOpen(String slug) async {
+    pageOpenCalls.add(slug);
+
+    _maybeFail();
+  }
+
+  @override
+  Future<void> recordPerkCopy(String slug) async {
+    perkCopyCalls.add(slug);
+
+    _maybeFail();
+  }
+
   @override
   Future<List<SponsorListing>> directory({int page = 0}) async {
     directoryCalls++;
@@ -509,8 +526,11 @@ SponsorProfile sponsorProfileFixture({
     description: '15% off Nordwing flights.',
   ),
   SponsorPerson? person = const SponsorPerson(
+    userId: 152,
     nickname: 'm.lindqvist',
-    role: 'OWNER',
+    name: 'Maja Lindqvist',
+    role: .owner,
+    acceptsMessages: true,
   ),
   SponsorStats stats = const SponsorStats(
     addedToPrizePools: 24500,

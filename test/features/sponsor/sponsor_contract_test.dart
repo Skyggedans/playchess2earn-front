@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
 import 'package:playchess2earn/src/features/sponsor/data/mappers/sponsor_mapper.dart';
 import 'package:playchess2earn/src/features/sponsor/data/models/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 
 /// The wire contract for a brand page, pinned against a real backend response.
 ///
@@ -100,7 +101,7 @@ void main() {
     );
 
     expect(page.person?.nickname, 'A K');
-    expect(page.person?.role, 'OWNER');
+    expect(page.person?.role, SponsorRole.owner);
   });
 
   test(
