@@ -7,8 +7,10 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
 import 'package:playchess2earn/src/features/settings/domain/repositories/settings_repository.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/game_layout_setting.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/game_section.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stubs only the repository boundary. `UpdateUserSettingsUseCase` and the real
 /// `UserSettingsNotifier` both still run, so a field dropped anywhere between
@@ -131,5 +133,13 @@ void main() {
 
     expect(repo.saved.single.recordCameraDefault, isFalse);
     expect(repo.saved.single.recordScreenDefault, isTrue);
+  });
+
+  testWidgets('the game screen layout is chosen here too', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await _pump(tester);
+
+    expect(find.byType(GameLayoutSetting), findsOneWidget);
   });
 }
