@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:livekit_client/livekit_client.dart';
+import 'package:money2/money2.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/analysis/application/providers.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
+import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
+import 'package:playchess2earn/src/features/recording/application/peer_voice.dart';
+import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/follow.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/integration/follows.dart';
+
+import '../../recording/support/fake_peer_signal_channel.dart';
+
+/// The game page with both seats taken, for the compact-tier tests: the player
+/// plates, camera tiles and head-to-head chip only exist once there are
+/// players, which the layout test's bare lobby never has.
+///
+/// Widths here are logical — the page is pumped without `GlobalUiScale`, like
+/// `game_page_layout_test` — so 390 is a phone and 1000 a tablet.
+const harnessGameId = 'g1';
+
+const harnessWhite = User(id: 1, nickname: 'you', rating: 1600);
+const harnessBlack = User(id: 2, nickname: 'qwerty56', rating: 1650);
+
+const harnessStartFen =
+    'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+/// The game feed without a socket behind it.
+class StubGameStateFeed extends GameStateFeed {
+  StubGameStateFeed(this._gameState);
+
+  final GameState _gameState;
+
+  @override
+  Stream<GameState> build(String gameId) => Stream.value(_gameState);
+}
+
+class _StubGameAnalysisFeed extends GameAnalysisFeed {
+  @override
+  Stream<GameAnalysis> build(String gameId, int round) => const Stream.empty();
+}
+
+class _StubSpectatorsFeed extends SpectatorsFeed {
+  @override
+  Stream<GameAudience> build(String gameId) =>
+      Stream.value(const GameAudience());
+}
+
+/// The shared LiveKit room, minus the network.
+class FakeRecordingRoom extends RecordingRoom {
+  FakeRecordingRoom(this._room, {this._isConnecting = false, this._error});
+
+  final Room _room;
+  final bool _isConnecting;
+  final RecordingRoomError? _error;
+
+  int connectRequests = 0;
+
+  @override
+  RecordingRoomState build(String gameId) => RecordingRoomState(
+    room: _room,
+    isConnecting: _isConnecting,
+    error: _error,
+  );
+
+  @override
+  Future<void> connect({required bool isSpectator}) async {
+    connectRequests++;
+  }
+}
+
+/// A [Room] built outside the test's fake clock: its engine arms a periodic
+/// timer at construction, which a fake clock would report as still pending.
+Future<Room> roomOutsideFakeClock(WidgetTester tester) async {
+  late final Room room;
+
+  await tester.runAsync(() async => room = Room());
+
+  return room;
+}
+
+/// A game between [harnessWhite] and [harnessBlack], seen by the white player
+/// unless [ownSide] or [isSpectator] say otherwise.
+GameState harnessGame({
+  bool isRecordable = true,
+  GameStatus status = .inProgress,
+  bool isSpectator = false,
+  GameSide? ownSide = .white,
+  GameSide currentSide = .white,
+  GameVariant variant = .classic,
+  String fen = harnessStartFen,
+  bool isRematchOffered = false,
+  String? offerNickname,
+}) => GameState(
+  id: harnessGameId,
+  receivedAt: DateTime.now(),
+  timersUpdatedAt: DateTime.now(),
+  ownSide: ownSide,
+  currentSide: currentSide,
+  whitePlayerNickname: harnessWhite.nickname,
+  blackPlayerNickname: harnessBlack.nickname,
+  whitePlayerTime: const Duration(minutes: 5),
+  blackPlayerTime: const Duration(minutes: 5),
+  status: status,
+  isSpectator: isSpectator,
+  fen: fen,
+  rematchOffered: isRematchOffered,
+  offerNickname: offerNickname,
+  lobbyGame: Game.defaults().copyWith(
+    id: harnessGameId,
+    timeLimit: .limited,
+    time: const Duration(minutes: 5),
+    recordable: isRecordable,
+    variant: variant,
+    bet: Money.fromNum(10, isoCode: 'USDT'),
+    whitePlayer: harnessWhite,
+    blackPlayer: harnessBlack,
+  ),
+);
+
+/// Pumps the whole game page over [state] at a logical [width].
+///
+/// A recordable game mounts camera tiles, and those reach for the LiveKit room:
+/// pass [room] (see [roomOutsideFakeClock]) for any recordable [state].
+Future<void> pumpGamePage(
+  WidgetTester tester, {
+  required double width,
+  required GameState state,
+  double height = 1400,
+  Room? room,
+  RecordingRoom Function()? recordingRoom,
+  List<Override> overrides = const [],
+}) async {
+  tester.view.physicalSize = Size(width, height);
+  tester.view.devicePixelRatio = 1;
+
+  addTearDown(tester.view.reset);
+
+  final roomFactory =
+      recordingRoom ?? (room == null ? null : () => FakeRecordingRoom(room));
+
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        currentUserProvider.overrideWith((ref) async => null),
+        gameStateFeedProvider(
+          harnessGameId,
+        ).overrideWith(() => StubGameStateFeed(state)),
+        gamePresenceFeedProvider(harnessGameId).overrideWith(
+          (ref) => Stream.value(const GamePresence(gameId: harnessGameId)),
+        ),
+        spectatorsFeedProvider(
+          harnessGameId,
+        ).overrideWith(_StubSpectatorsFeed.new),
+        gameRoundsProvider(harnessGameId).overrideWith((ref) async => const []),
+        gameAnalysisFeedProvider(
+          harnessGameId,
+          0,
+        ).overrideWith(_StubGameAnalysisFeed.new),
+        for (final id in [harnessWhite.id, harnessBlack.id])
+          followCountsProvider(id).overrideWith(
+            (ref) async => const FollowCounts(followers: 0, following: 0),
+          ),
+        if (roomFactory != null)
+          recordingRoomProvider(harnessGameId).overrideWith(roomFactory),
+        // The data channel each player's "muted you" line listens on.
+        for (final nickname in [harnessWhite.nickname, harnessBlack.nickname])
+          peerSignalChannelProvider(
+            harnessGameId,
+            nickname,
+          ).overrideWithValue(FakePeerSignalChannel()),
+        ...overrides,
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const Scaffold(body: GamePage(gameId: harnessGameId)),
+        ),
+      ),
+    ),
+  );
+
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+/// Re-lays the page out at a new [width] without rebuilding its scope, as a
+/// browser window being resized would.
+Future<void> resizeTo(WidgetTester tester, double width) async {
+  tester.view.physicalSize = Size(width, tester.view.physicalSize.height);
+
+  await tester.pump(const Duration(milliseconds: 100));
+}
