@@ -46,11 +46,16 @@ void main() {
 
   group('money', () {
     test('a whole amount loses its trailing zeros', () {
-      expect(formatMoney(1500), '1500');
+      expect(formatMoney(500), '500');
     });
 
     test('cents survive', () {
       expect(formatMoney(22.56), '22.56');
+    });
+
+    test('thousands are grouped, as the design writes them', () {
+      expect(formatMoney(1500), '1,500');
+      expect(formatMoney(24500.5), '24,500.50');
     });
   });
 }

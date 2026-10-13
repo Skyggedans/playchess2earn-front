@@ -104,6 +104,36 @@ void main() {
     expect(page.person?.role, SponsorRole.owner);
   });
 
+  test('the person carries an id, a name and whether they take messages', () {
+    final person = sponsorProfileModelToEntity(
+      SponsorProfileModel.fromJson(
+        jsonDecode(_seededPayload) as Map<String, dynamic>,
+      ),
+    ).person!;
+
+    expect(person.userId, 2);
+    expect(person.nickname, 'e2eBlack');
+    expect(person.name, 'Maja Lindqvist');
+    expect(person.role, SponsorRole.owner);
+    expect(person.acceptsMessages, isTrue);
+  });
+
+  test('a row carries when it ends, and a past one its winner\'s face', () {
+    final page = sponsorProfileModelToEntity(
+      SponsorProfileModel.fromJson(
+        jsonDecode(_seededPayload) as Map<String, dynamic>,
+      ),
+    );
+
+    expect(page.live.single.endsAt?.millisecondsSinceEpoch, 1791891018886);
+    expect(page.past.single.winnerNickname, 'e2eWhite');
+    expect(
+      page.past.single.winnerAvatarUrl,
+      'https://avatars.e2e.invalid/winner.png',
+    );
+    expect(page.past.single.pool, 1500);
+  });
+
   test(
     'the placement board the server really sends decodes and keeps its order',
     () {
@@ -191,6 +221,15 @@ const String _realPayload = r'''
     "role": "OWNER"
   }
 }
+''';
+
+/// Captured from the e2e stack on 2026-10-13 — `scripts/e2e-sponsor.sh
+/// member`, then `curl localhost:18080/sponsors/nordwing-e2e` — once the person
+/// carried `userId`, `name` and `acceptsMessages` and a row `endsAt` and
+/// `winnerAvatarUrl` (EG-555, EG-556). The server leaves a null field out
+/// rather than sending `null`. Do not hand-edit — re-capture.
+const String _seededPayload = r'''
+{"slug":"nordwing-e2e","name":"Nordwing E2E","about":"Nordic short-haul flights for people who play chess on the way. E2E fixture.","accent":"#c9d645","verified":true,"categoryLabel":"Aviation · travel","sponsorSince":1774608318327,"company":{"legalName":"Nordwing E2E AB","industry":"Aviation · travel","headquarters":"Stockholm, Sweden","website":"https://nordwing.e2e.invalid","verified":true},"perk":{"code":"NW-E2E15","description":"15% off any Nordwing flight booked by the end of the month","validUntil":1794480318000},"stats":{"addedToPrizePools":0,"tournamentsSponsored":3,"playersReached":2,"biggestPrizePool":1500.00},"live":[{"id":"rBx0J6WQahnV","name":"Nordwing Lunch Blitz","slug":"b2sttp35","speed":"BLITZ","timeBaseMs":180000,"timeIncrementMs":2000,"startsAt":1791888318886,"endsAt":1791891018886,"status":"RUNNING","players":0,"pool":0.00,"sponsorBoost":0.00}],"upcoming":[{"id":"ygFIo4zOf7Cp","name":"Nordwing Weekly Arena #12","slug":"3vyxvni6","speed":"BLITZ","timeBaseMs":180000,"timeIncrementMs":2000,"startsAt":1791895518000,"endsAt":1791899118000,"status":"SCHEDULED","players":0,"pool":0.00,"sponsorBoost":0.00}],"past":[{"id":"K7sj7nTCXRHa","name":"Nordwing Weekly Arena #11","slug":"re6w7843","speed":"BLITZ","timeBaseMs":180000,"timeIncrementMs":2000,"startsAt":1791626400000,"endsAt":1791630000000,"status":"COMPLETED","players":2,"pool":1500.00,"sponsorBoost":1500.00,"winnerNickname":"e2eWhite","winnerAvatarUrl":"https://avatars.e2e.invalid/winner.png"}],"totalTournaments":3,"person":{"userId":2,"nickname":"e2eBlack","name":"Maja Lindqvist","role":"OWNER","acceptsMessages":true}}
 ''';
 
 /// Captured from a running backend on 2026-09-13 —

@@ -1,10 +1,17 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_company_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_events_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_hero_block.dart';
@@ -28,7 +35,10 @@ Future<void> _pump(
     ProviderScope(
       // The repository is the only thing stubbed: the real use cases, the real
       // providers and the real page all still run.
-      overrides: [sponsorRepositoryProvider.overrideWith((ref) => repository)],
+      overrides: [
+        sponsorRepositoryProvider.overrideWith((ref) => repository),
+        currentUserProvider.overrideWith((ref) async => null),
+      ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
@@ -124,15 +134,202 @@ void main() {
     expect(find.text('● LIVE'), findsOneWidget);
   });
 
-  testWidgets('an unknown brand gets a message, not a spinner forever', (
+  testWidgets('an unknown brand gets the app\'s not-found page', (
     tester,
   ) async {
-    final repository = FakeSponsorRepository()..failWith = Exception('404');
+    // A missing slug and a brand that is not public both answer 404 — the
+    // server will not say which — so either is "there is no such page".
+    final repository = FakeSponsorRepository()..failWith = _notFound();
 
     await _pump(tester, repository);
 
-    expect(find.text('No such sponsor'), findsOneWidget);
+    expect(find.byType(NotFoundPage), findsOneWidget);
     expect(find.byType(BrandHeroBlock), findsNothing);
+  });
+
+  testWidgets('a failed load is not passed off as a missing brand', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..failWith = DioException.connectionError(
+        requestOptions: RequestOptions(),
+        reason: 'offline',
+      );
+
+    await _pump(tester, repository);
+
+    expect(find.text('Could not load this sponsor page.'), findsOneWidget);
+    expect(find.byType(NotFoundPage), findsNothing);
+    expect(find.text('No such sponsor'), findsNothing);
+  });
+
+  testWidgets('a retry after a failed load draws the page', (tester) async {
+    final repository = FakeSponsorRepository()..failWith = Exception('500');
+
+    await _pump(tester, repository);
+
+    repository.failWith = null;
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(PfError),
+        matching: find.text('Try again'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BrandHeroBlock), findsOneWidget);
+    expect(find.byType(PfError), findsNothing);
+  });
+
+  testWidgets('opening the page counts one open of that brand', (tester) async {
+    final repository = FakeSponsorRepository();
+
+    await _pump(tester, repository);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(repository.pageOpenCalls, ['nordwing']);
+  });
+
+  testWidgets('a page that never loaded counts no open', (tester) async {
+    final repository = FakeSponsorRepository()..failWith = _notFound();
+
+    await _pump(tester, repository);
+
+    expect(repository.pageOpenCalls, isEmpty);
+  });
+
+  testWidgets('copying the promo code counts one copy of that brand', (
+    tester,
+  ) async {
+    final clipboard = <String>[];
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard.add((call.arguments as Map)['text'] as String);
+        }
+
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    final repository = FakeSponsorRepository();
+
+    await _pump(tester, repository);
+    await tester.tap(find.byKey(E2eKeys.sponsorPerkCode));
+    await tester.pumpAndSettle();
+
+    expect(clipboard, ['NW-CHESS15']);
+    expect(repository.perkCopyCalls, ['nordwing']);
+  });
+
+  testWidgets('a clipboard the browser refuses neither crashes nor counts', (
+    tester,
+  ) async {
+    // A browser without clipboard permission answers copy_fail. The code is
+    // still on screen in plain text; the card must not claim it was copied,
+    // and the brand must not be told about a copy that never happened.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          throw PlatformException(code: 'copy_fail');
+        }
+
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    final repository = FakeSponsorRepository();
+
+    await _pump(tester, repository);
+    await tester.tap(find.byKey(E2eKeys.sponsorPerkCode));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Copy code'), findsOneWidget);
+    expect(find.text('Copied'), findsNothing);
+    expect(repository.perkCopyCalls, isEmpty);
+  });
+
+  testWidgets('a page with a live row reads itself again after a minute', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextPage = _withLiveRow();
+
+    await _pump(tester, repository);
+
+    expect(repository.pageCalls, hasLength(1));
+
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(repository.pageCalls, hasLength(2));
+    // A refresh is not a fresh visit.
+    expect(repository.pageOpenCalls, ['nordwing']);
+  });
+
+  testWidgets('a page with nothing live never reads itself again', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository();
+
+    await _pump(tester, repository);
+    await tester.pump(const Duration(minutes: 3));
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(repository.pageCalls, hasLength(1));
+  });
+
+  testWidgets('a refresh that fails keeps the page on screen', (tester) async {
+    final repository = FakeSponsorRepository()..nextPage = _withLiveRow();
+
+    await _pump(tester, repository);
+
+    repository.failWith = Exception('offline');
+
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BrandHeroBlock), findsOneWidget);
+    expect(find.text('Could not load this sponsor page.'), findsNothing);
+  });
+
+  testWidgets('the numbers and labels read as the design writes them', (
+    tester,
+  ) async {
+    await _pump(tester, FakeSponsorRepository());
+
+    expect(find.text('24,500'), findsOneWidget);
+    expect(find.text('8,420'), findsOneWidget);
+    expect(find.text('BIGGEST PRIZE FUND'), findsOneWidget);
+    expect(find.text('Verified sponsor ✓'), findsOneWidget);
+  });
+
+  testWidgets('the hero and the call to action quote the server\'s price', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextPackages = sponsorPackagesFixture();
+
+    await _pump(tester, repository);
+
+    expect(find.text('From ◎500 per event'), findsOneWidget);
+    expect(find.textContaining('from ◎500 per event'), findsOneWidget);
   });
 
   testWidgets('the page still lays out on a phone', (tester) async {
@@ -147,3 +344,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
+DioException _notFound() {
+  final request = RequestOptions(path: '/sponsors/nordwing');
+
+  return DioException.badResponse(
+    statusCode: 404,
+    requestOptions: request,
+    response: Response(requestOptions: request, statusCode: 404),
+  );
+}
+
+SponsorProfile _withLiveRow() => sponsorProfileFixture(
+  live: [
+    sponsorEventFixture(
+      id: 'live1',
+      name: 'Scandinavian Defence Rapid',
+      winnerNickname: null,
+    ),
+  ],
+);

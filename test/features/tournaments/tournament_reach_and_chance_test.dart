@@ -63,7 +63,7 @@ void main() {
       expect(find.text('214'), findsOneWidget);
       expect(find.text('28 watching now'), findsOneWidget);
       expect(find.text('312'), findsOneWidget);
-      expect(find.text('4820'), findsOneWidget);
+      expect(find.text('4,820'), findsOneWidget);
       // The panel says so out loud, because it is: nothing on it identifies
       // anyone, and the numbers are all countable from the page.
       expect(find.text('Public'), findsOneWidget);

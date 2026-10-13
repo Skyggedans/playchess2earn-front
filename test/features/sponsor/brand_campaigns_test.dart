@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Live'), findsOneWidget);
 
     // Only a running campaign advertises what it has left to commit.
-    expect(find.textContaining('3500 left to commit'), findsOneWidget);
+    expect(find.textContaining('3,500 left to commit'), findsOneWidget);
 
     // The money-moving buttons live on the campaign's own screen now.
     expect(find.text('Launch'), findsNothing);

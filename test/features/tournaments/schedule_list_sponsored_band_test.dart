@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_list_block.dart';
 
@@ -140,6 +141,8 @@ void main() {
 
     expect(_bandOf(tester, 'NORDWING').onTap, isNotNull);
     expect(_bandOf(tester, 'ACME').onTap, isNull);
+    // The e2e test reaches a brand's page through its band.
+    expect(find.byKey(E2eKeys.lobbyBrandBand('nordwing')), findsOneWidget);
   });
 
   testWidgets('the band is split on a desktop and solid when narrow', (

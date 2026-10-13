@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
 
@@ -21,6 +22,10 @@ GoRouter _buildRouter() => GoRouter(
     GoRoute(
       path: '/puzzles',
       builder: (_, _) => const Scaffold(body: Text('puzzles-hub')),
+    ),
+    GoRoute(
+      path: '/tournaments',
+      builder: (_, _) => const Scaffold(body: Text('tournaments-lobby')),
     ),
   ],
 );
@@ -44,6 +49,19 @@ Future<void> _pump(WidgetTester tester, GoRouter router) async {
 }
 
 void main() {
+  testWidgets('the Tournaments link carries the key the e2e test goes by', (
+    tester,
+  ) async {
+    final router = _buildRouter();
+
+    await _pump(tester, router);
+
+    await tester.tap(find.byKey(E2eKeys.navTournaments));
+    await tester.pumpAndSettle();
+
+    expect(find.text('tournaments-lobby'), findsOneWidget);
+  });
+
   testWidgets('the Watch menu link opens the Watch hub', (tester) async {
     final router = _buildRouter();
 

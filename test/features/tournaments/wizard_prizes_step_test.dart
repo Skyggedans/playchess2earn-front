@@ -70,11 +70,11 @@ void main() {
       ..setPrizeFundPlace(0, 600);
     await tester.pumpAndSettle();
 
-    expect(find.text('A prize fund can be at most 1000.'), findsNothing);
+    expect(find.text('A prize fund can be at most 1,000.'), findsNothing);
 
     controller().setPrizeFundPlace(1, 500);
     await tester.pumpAndSettle();
 
-    expect(find.text('A prize fund can be at most 1000.'), findsOneWidget);
+    expect(find.text('A prize fund can be at most 1,000.'), findsOneWidget);
   });
 }

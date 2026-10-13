@@ -47,7 +47,7 @@ void main() {
       // 400 × 10 less the 12% house cut.
       await _pumpMeter(tester, entryFee: 10, playerCount: 254, maxPlayers: 400);
 
-      expect(find.text('Full pool: 3520'), findsOneWidget);
+      expect(find.text('Full pool: 3,520'), findsOneWidget);
     });
 
     testWidgets('shows how full the field is', (tester) async {

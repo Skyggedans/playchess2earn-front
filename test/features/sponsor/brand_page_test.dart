@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -93,6 +94,15 @@ void main() {
     expect(find.text('11300'), findsOneWidget);
     expect(find.text('940'), findsOneWidget);
     expect(find.text('61'), findsOneWidget);
+    // The two figures the e2e test reads back after a visit and a copy.
+    expect(
+      tester.widget<Text>(find.byKey(E2eKeys.brandReachPageOpens)).data,
+      '940',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(E2eKeys.brandReachPerkCopies)).data,
+      '61',
+    );
     expect(find.text('2.91'), findsOneWidget);
 
     // The server's own sentence, so the reason and the missing number cannot
