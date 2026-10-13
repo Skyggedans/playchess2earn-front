@@ -104,6 +104,47 @@ abstract final class E2eKeys {
   /// The game controls' abort cross, shown only before both sides have moved.
   static const gameAbort = ValueKey<String>('e2e-game-abort');
 
+  /// The plate of [nickname]'s seat on the compact tiers — in the bar on a
+  /// tablet, hugging the board on a phone.
+  static ValueKey<String> gameSeat(String nickname) =>
+      ValueKey<String>('e2e-game-seat:$nickname');
+
+  /// The compact tiers' head-to-head chip: the series score, opening the
+  /// record of the two players' past boards.
+  static const gameH2h = ValueKey<String>('e2e-game-h2h');
+
+  /// The "…" of the compact tiers' game controls: draw, +15 seconds and
+  /// move-back, each keyed as on the wide controls.
+  static const gameMoreMenu = ValueKey<String>('e2e-game-more-menu');
+
+  /// The compact info bar's Rematch / Withdraw / Accept, once the game is over.
+  static const gameBarRematch = ValueKey<String>('e2e-game-bar-rematch');
+
+  /// The tablet's collapsed move row: opens the full move table.
+  static const gameMovesExpand = ValueKey<String>('e2e-game-moves-expand');
+
+  /// The expanded move table's way back to the single row.
+  static const gameMovesCollapse = ValueKey<String>('e2e-game-moves-collapse');
+
+  /// The compact info bar's recording chip: On, or Off for a game nobody
+  /// records.
+  static const gameRecChip = ValueKey<String>('e2e-game-rec-chip');
+
+  /// The compact info bar's Hide/Show: hides both camera feeds on this screen
+  /// only, while recording and publishing keep running.
+  static const gameHideVideo = ValueKey<String>('e2e-game-hide-video');
+
+  /// The media overlay's Mute/Unmute for the opponent's sound, on this screen.
+  static const gameMuteOpponent = ValueKey<String>('e2e-game-mute-opponent');
+
+  /// The "You muted …" pill under the compact bar: a tap unmutes.
+  static const gameUnmuteOpponent = ValueKey<String>(
+    'e2e-game-unmute-opponent',
+  );
+
+  /// The media overlay's close button.
+  static const gameMediaClose = ValueKey<String>('e2e-game-media-close');
+
   /// A crazyhouse hand's slot for [role] (`pawn` … `queen`) of [side]
   /// (`white`/`black`): drag it onto a square, or tap it and then the square.
   static ValueKey<String> pocketSlot(String side, String role) =>

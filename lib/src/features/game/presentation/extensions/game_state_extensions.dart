@@ -1,3 +1,4 @@
+import 'package:playchess2earn/src/features/game/application/chess/material_advantage.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 
@@ -60,5 +61,19 @@ extension GameStateForRound on GameState {
           ? .black
           : ownSide,
     );
+  }
+}
+
+extension GameStateMaterial on GameState {
+  /// Who is ahead on material in the current position, by how much; null
+  /// when level, before a position has arrived, and in the variants where the
+  /// count means nothing (see [materialAdvantage]).
+  MaterialAdvantage? get materialAdvantage {
+    final fen = this.fen;
+    final variant = lobbyGame?.variant;
+
+    if (fen == null || variant == null) return null;
+
+    return materialAdvantageOf(fen: fen, variant: variant);
   }
 }

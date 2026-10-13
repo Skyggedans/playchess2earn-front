@@ -21,6 +21,8 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart'
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_refusal_listener.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/pocket_bar.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/seat_order.dart';
+import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// Terminal statuses where the post-game analysis replaces the live side rail.
@@ -136,6 +138,13 @@ class GamePage extends HookConsumerWidget {
     // disposed (and the popup re-shown) when a breakpoint change rebuilds the
     // board into a different layout subtree.
     ref.watch(resultPopupDismissedProvider(_gameId));
+
+    // The same for the feeds a viewer hid and the players they muted: the
+    // controls and the tiles they act on move between subtrees as the tier
+    // changes.
+    ref
+      ..watch(videoHiddenProvider(_gameId))
+      ..watch(mutedPlayersProvider(_gameId));
 
     final width = MediaQuery.sizeOf(context).width;
 
@@ -348,23 +357,17 @@ class _BoardSeats extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final own = ref.watch(gameStateFeedProvider(_gameId)).value?.ownSide;
-    final bottom = ref.watch(boardFlippedProvider(_gameId))
-        ? (own == .black ? GameSide.white : GameSide.black)
-        : (own == .black ? GameSide.black : GameSide.white);
-
-    final isTight = MediaQuery.sizeOf(context).width <= Breakpoints.smallPhone;
+    final seats = seatsFor(
+      own: ref.watch(gameStateFeedProvider(_gameId)).value?.ownSide,
+      isFlipped: ref.watch(boardFlippedProvider(_gameId)),
+    );
 
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        BoardPlayerStrip(
-          gameId: _gameId,
-          side: bottom.opposite,
-          isTight: isTight,
-        ),
+        BoardPlayerStrip(gameId: _gameId, side: seats.top, hasScoreChip: true),
         _Board(gameId: _gameId),
-        BoardPlayerStrip(gameId: _gameId, side: bottom, isTight: isTight),
+        BoardPlayerStrip(gameId: _gameId, side: seats.bottom),
       ],
     );
   }
@@ -659,7 +662,8 @@ class _TabletLayout extends HookWidget {
                 children: [
                   if (isFinished) AnalysisBlock(gameId: gameId),
                   ChatBlock(gameId: gameId),
-                  if (!isWaiting && !isFinished) HistoryBlock(gameId: gameId),
+                  if (!isWaiting && !isFinished)
+                    MovesCollapsible(gameId: gameId),
                   if (isWaitingRoom)
                     WaitingRoomBlock(gameId: gameId)
                   else if (!isFinished)
@@ -708,7 +712,7 @@ class _MobileLayout extends HookWidget {
           // over, you under, each with their own clock. The compact info bar
           // drops its player rows at this width so nobody is drawn twice.
           _BoardSeats(gameId: gameId),
-          if (!isWaiting && !isFinished) MoveBarBlock(gameId: gameId),
+          if (!isFinished) MoveBarBlock(gameId: gameId),
           if (isFinished)
             AnalysisBlock(gameId: gameId)
           else if (isWaitingRoom)

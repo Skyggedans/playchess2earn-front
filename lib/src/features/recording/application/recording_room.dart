@@ -11,7 +11,9 @@ import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
 import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
 import 'package:playchess2earn/src/core/diagnostics/expected_errors.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
+import 'package:playchess2earn/src/features/recording/application/peer_voice.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
+import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'recording_room.g.dart';
@@ -85,6 +87,18 @@ class RecordingRoom extends _$RecordingRoom {
     // handler holds the sink rather than a ref it might find unmounted.
     final sink = ref.read(clientErrorSinkProvider);
 
+    // What this viewer hears follows their Hide and their mutes, applied again
+    // to every audio track as it arrives — each round's room subscribes anew.
+    void gateAudio() => _gateAudio(
+      room,
+      isHidden: ref.read(videoHiddenProvider(gameId)),
+      mutedNicknames: ref.read(mutedPlayersProvider(gameId)),
+    );
+
+    ref
+      ..listen(videoHiddenProvider(gameId), (_, _) => gateAudio())
+      ..listen(mutedPlayersProvider(gameId), (_, _) => gateAudio());
+
     // One subscription for both events: the emitter delivers each one in
     // order, so "joined" is always known before the disconnect it explains.
     final listener = room.createListener()
@@ -97,6 +111,8 @@ class RecordingRoom extends _$RecordingRoom {
 
             _isJoined = false;
             _reportUnexpectedDisconnect(sink, reason);
+          case TrackSubscribedEvent():
+            gateAudio();
         }
       });
 
@@ -246,6 +262,28 @@ Future<void> _disposeRoom(Room room) async {
     await room.dispose();
   } catch (_) {
     // Disposing a partially disconnected room is best-effort cleanup.
+  }
+}
+
+/// Plays or silences every remote microphone in [room] per
+/// [isRemoteAudioAllowed]. Silencing is this subscriber's preference — the
+/// server stops forwarding to this viewer alone — so the publisher's track and
+/// the recording carry on untouched.
+void _gateAudio(
+  Room room, {
+  required bool isHidden,
+  required Set<String> mutedNicknames,
+}) {
+  for (final participant in room.remoteParticipants.values) {
+    final isAllowed = isRemoteAudioAllowed(
+      isHidden: isHidden,
+      mutedNicknames: mutedNicknames,
+      nickname: _participantNickname(participant),
+    );
+
+    for (final publication in participant.audioTrackPublications) {
+      unawaited(isAllowed ? publication.enable() : publication.disable());
+    }
   }
 }
 

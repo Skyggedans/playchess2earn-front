@@ -1,12 +1,16 @@
 import 'dart:async';
 
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
-import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/recording/application/peer_voice.dart';
+import 'package:playchess2earn/src/features/recording/application/player_media.dart';
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
+import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
+import 'package:playchess2earn/src/features/recording/presentation/widgets/mini_tile_state.dart';
+import 'package:playchess2earn/src/features/recording/presentation/widgets/mini_tile_view.dart';
+import 'package:playchess2earn/src/features/recording/presentation/widgets/player_media_overlay.dart';
 
 /// A compact square camera tile for a single player, used inside the info bar on
 /// the compact tiers where the standalone video panel is hidden. It reads the
@@ -22,6 +26,9 @@ class RecordingMiniTile extends HookConsumerWidget {
     required this.isConnectable,
     this.hidden = false,
     this.size = 38,
+    this.badgeSize = 14,
+    this.isOwn = false,
+    this.opponentNickname,
   });
 
   final String gameId;
@@ -36,6 +43,17 @@ class RecordingMiniTile extends HookConsumerWidget {
   final bool hidden;
 
   final double size;
+
+  /// The microphone badge's edge.
+  final double badgeSize;
+
+  /// Whether this is the viewer's own tile: their own camera opens without a
+  /// Mute, and their badge turns red when the opponent muted them.
+  final bool isOwn;
+
+  /// The viewer's opponent, on the viewer's own tile — whose "muted you" the
+  /// badge shows.
+  final String? opponentNickname;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,47 +83,43 @@ class RecordingMiniTile extends HookConsumerWidget {
     }, [isConnectable]);
 
     final participant = recordingParticipantFor(room, nickname);
+    final media = playerMediaOf(participant);
+    final track = cameraTrackOf(participant);
 
-    final track =
-        participant?.videoTrackPublications
-                .where(
-                  (publication) => publication.source == TrackSource.camera,
-                )
-                .firstOrNull
-                ?.track
-            as VideoTrack?;
+    // Red for a microphone that is off, and for sound that does not reach the
+    // other side: muted here, or — on the viewer's own tile — by the opponent.
+    final isMutedHere = ref.watch(
+      mutedPlayersProvider(gameId).select((muted) => muted.contains(nickname)),
+    );
 
-    final hasVideo = track != null && !track.muted;
+    final isMutedByOpponent = switch (opponentNickname) {
+      final opponent? => ref.watch(mutedByPeerProvider(gameId, opponent)),
+      null => false,
+    };
 
-    return Container(
-      width: size,
-      height: size,
-      clipBehavior: .antiAlias,
-      decoration: BoxDecoration(
-        color: Palette.navyVideoTile,
-        border: Border.all(color: Palette.lineStrong),
-        borderRadius: BorderRadius.circular(9),
+    return MiniTileView(
+      state: miniTileStateOf(
+        isHidden: hidden,
+        isConnecting: roomState.isConnecting,
+        hasError: roomState.error != null,
+        media: media,
       ),
-      child: hidden
-          ? Center(
-              child: Icon(
-                Icons.visibility_off_outlined,
-                size: size * 0.42,
-                color: Palette.inkFaint,
-              ),
-            )
-          : hasVideo
-          ? VideoTrackRenderer(track)
-          : Center(
-              child: SizedBox(
-                width: size * 0.4,
-                height: size * 0.4,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Palette.inkDim,
-                ),
-              ),
+      name: nickname ?? '',
+      size: size,
+      badgeSize: badgeSize,
+      isMicOn: (media?.isMicOn ?? false) && !isMutedHere && !isMutedByOpponent,
+      isSpeaking: media?.isSpeaking ?? false,
+      video: track == null ? null : VideoTrackRenderer(track),
+      onTap: nickname == null
+          ? null
+          : () => showPlayerMediaOverlay(
+              context,
+              gameId: gameId,
+              nickname: nickname!,
+              canMute: !isSpectator && !isOwn,
             ),
+      // Tapping a hidden feed brings both back, as the mockup's tile does.
+      onShow: () => ref.read(videoHiddenProvider(gameId).notifier).show(),
     );
   }
 }

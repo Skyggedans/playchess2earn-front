@@ -13,12 +13,16 @@
     "revertMoveOfferReceived": "Your opponent proposes a takeback"
   },
   "gameHistory": {
+    "collapse": "Collapse",
+    "expand": "Expand",
     "itsYourTurn": "It's your turn!",
     "youPlayPieces(context = SideContext)": {
       "white": "You play white pieces",
       "black": "You play black pieces"
     },
-    "noMovesYet": "No moves yet"
+    "moves": "Moves",
+    "noMovesYet": "No moves yet",
+    "noMovesYetWaiting": "No moves yet \u2014 game starts when both are ready"
   },
   "gamePage": {
     "gameNotFoundError": "Game not found"
@@ -244,7 +248,10 @@
     "theirFirstMove": "{nickname} has {time} to make the first move"
   },
   "controls": {
-    "addTime": "15 sec"
+    "abort": "Abort",
+    "addTime": "15 sec",
+    "addTimeOffer": "Offer +15 seconds",
+    "more": "More actions"
   },
   "payout": {
     "yourStake": "Your stake",

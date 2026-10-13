@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
+import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/camera_tile.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/rec_mode_chip.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/show_hide_segment.dart';
@@ -96,7 +97,7 @@ class _LiveVideo extends HookConsumerWidget {
     final l10n = context.t.recording.videoPanel;
     final roomState = ref.watch(recordingRoomProvider(_gameId));
     final room = roomState.room;
-    final showVideo = useState(true);
+    final isHidden = ref.watch(videoHiddenProvider(_gameId));
 
     // Rebuild on room events (participants joining, tracks publishing, ...).
     useListenable(room);
@@ -134,8 +135,10 @@ class _LiveVideo extends HookConsumerWidget {
       connectionError: connectionError,
       isConnecting: roomState.isConnecting,
       isRecording: _isRecording,
-      onVisibilityChanged: (visible) => showVideo.value = visible,
-      showVideo: showVideo.value,
+      onVisibilityChanged: (isVisible) => isVisible
+          ? ref.read(videoHiddenProvider(_gameId).notifier).show()
+          : ref.read(videoHiddenProvider(_gameId).notifier).hide(),
+      showVideo: !isHidden,
       white: CameraTile(
         participant: recordingParticipantFor(room, _whiteNickname),
         nickname: _whiteNickname ?? '',
@@ -204,7 +207,7 @@ class _VideoPanelLayout extends StatelessWidget {
               crossAxisAlignment: .stretch,
               spacing: 8,
               children: [
-                RecModeChip(recording: isRecording),
+                RecModeChip(isOn: true, isLive: isRecording),
                 ShowHideSegment(
                   showVideo: _showVideo,
                   onChanged: _onVisibilityChanged,

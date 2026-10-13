@@ -1,15 +1,11 @@
-import 'package:collection/collection.dart';
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
-import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_controls.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/move_cell.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/move_strip.dart';
 
 /// `.mmb` — the phone's move history in a single scrolling row.
 ///
@@ -35,6 +31,10 @@ class MoveBarBlock extends ConsumerWidget {
         final hasControls =
             (gameState.status?.isLive ?? false) && !gameState.isSpectator;
 
+        // Before both are seated the bar says why the board is quiet, rather
+        // than leaving the column without it.
+        final isWaiting = gameState.status == .waitingForOpponent;
+
         return Container(
           clipBehavior: .antiAlias,
           decoration: BoxDecoration(
@@ -47,69 +47,23 @@ class MoveBarBlock extends ConsumerWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
-                child: _MoveStrip(gameId: _gameId, history: gameState.history),
+                child: MoveStrip(
+                  gameId: _gameId,
+                  history: gameState.history,
+                  emptyText: isWaiting
+                      ? context.t.game.gameHistory.noMovesYetWaiting
+                      : context.t.game.gameHistory.noMovesYet,
+                ),
               ),
               if (hasControls) ...[
                 Container(height: 1, color: Palette.line),
-                GameControls(gameId: _gameId),
+                GameControls(gameId: _gameId, style: .menu),
               ],
             ],
           ),
         );
       },
       orElse: () => const SizedBox.shrink(),
-    );
-  }
-}
-
-/// The moves themselves: numbered pairs laid out sideways, scrolled so the
-/// latest move is the one you see without dragging.
-class _MoveStrip extends ConsumerWidget {
-  const _MoveStrip({required this._gameId, required this._history});
-
-  final String _gameId;
-  final IList<Move> _history;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (_history.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Text(
-          context.t.game.gameHistory.noMovesYet,
-          style: AppText.captionFaint,
-        ),
-      );
-    }
-
-    final currentNumber = ref
-        .watch(gameHistoryControllerProvider(_gameId))
-        .value
-        ?.lastMove
-        ?.number;
-
-    return SingleChildScrollView(
-      scrollDirection: .horizontal,
-      reverse: true,
-      child: Row(
-        children: [
-          for (final (index, pair) in _history.slices(2).indexed) ...[
-            Padding(
-              padding: const EdgeInsets.only(right: 2),
-              child: Text(
-                '${index + 1}.',
-                style: AppText.statusLabel.copyWith(fontSize: 12.5),
-              ),
-            ),
-            for (final move in pair)
-              MoveCell(
-                gameId: _gameId,
-                move: move,
-                isSelected: currentNumber == move.number,
-              ),
-          ],
-        ],
-      ),
     );
   }
 }

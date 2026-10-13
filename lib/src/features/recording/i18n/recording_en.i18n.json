@@ -1,7 +1,19 @@
 {
+  "overlay": {
+    "cameraOff": "Camera off",
+    "cameraOn": "Camera on",
+    "close": "Close",
+    "micOff": "Microphone off",
+    "micOn": "Microphone on",
+    "mute": "Mute {nickname}",
+    "title": "{nickname}'s camera",
+    "unmute": "Unmute {nickname}"
+  },
   "videoPanel": {
     "bothPermissions": "Camera and microphone permissions are required for recording",
     "cameraPermission": "Camera permission is required for recording",
+    "cantSeeOrHearThem": "You can't see or hear them — the game continues.",
+    "cantSeeThem": "You can't see them — the game continues.",
     "cantSeeYou": "Can't see or hear you",
     "connecting": "Connecting to player media…",
     "hiddenDesc": "You muted both feeds on your screen only.",
@@ -15,9 +27,17 @@
     "offDesc": "This game isn't being recorded — no camera or microphone is captured.",
     "offTitle": "Recording is off this game",
     "on": "On",
+    "opponentCameraOff": "{nickname} turned the camera off.",
+    "opponentHidCameraAndMic": "{nickname} hid camera & mic.",
     "rec": "REC",
     "show": "Show",
     "streamUnavailable": "Recording stream is unavailable",
     "waitingForOpponent": "Waiting for opponent"
+  },
+  "voice": {
+    "mutedYou": "{nickname} muted you",
+    "mutedYouHint": "They can't hear you",
+    "youMuted": "You muted {nickname}",
+    "youMutedHint": "You won't hear them — tap to unmute"
   }
 }

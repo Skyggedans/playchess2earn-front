@@ -4,15 +4,19 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 
 /// `recmode` — the recording status chip. Stretches to its parent's width: the
-/// captured channels (mic / camera) sit at the left, always active and green;
+/// captured channels (mic / camera) sit at the left with On or Off beside them;
 /// the red REC lead (pulsing dot + label) sits at the right and is shown only
-/// while the game is actually being recorded ([recording]).
+/// while the game is actually being recorded ([isLive]).
+///
+/// Always shown, as the mockup has it (`mobile.jsx` 61-71): a game nobody
+/// records reads Off, quietly, rather than leaving a player to wonder whether
+/// the bar has not loaded.
 ///
 /// The channels shown are the ones the client actually publishes — see
 /// `RecordingRoom._publishMedia`. Screen capture is not among them, so no
 /// screen icon is drawn here.
 class RecModeChip extends StatelessWidget {
-  const RecModeChip({super.key, this.recording = true});
+  const RecModeChip({super.key, required this.isOn, this.isLive = false});
 
   /// Below this the chip cannot hold both labels beside the glyphs, and the
   /// steady "ON" gives way — the REC lead is the half that carries news. The
@@ -22,53 +26,53 @@ class RecModeChip extends StatelessWidget {
   /// Narrower still and even the REC word goes; the pulsing dot says it.
   static const double _recLabelMinWidth = 110;
 
-  final bool recording;
+  /// Whether this game is recorded at all.
+  final bool isOn;
+
+  /// Whether egress is writing it down right now.
+  final bool isLive;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.t.recording.videoPanel;
+    final color = isOn ? Palette.green : Palette.inkFaint;
+    final isRecording = isOn && isLive;
 
-    return Container(
+    final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: Palette.green.withValues(alpha: 0.07),
-        border: Border.all(color: Palette.green.withValues(alpha: 0.32)),
+        color: isOn ? Palette.green.withValues(alpha: 0.07) : null,
+        border: Border.all(
+          color: isOn ? Palette.green.withValues(alpha: 0.32) : Palette.line,
+        ),
         borderRadius: BorderRadius.circular(9),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final hasSteadyLabel =
-              !recording || constraints.maxWidth >= _bothLabelsMinWidth;
+              !isRecording || constraints.maxWidth >= _bothLabelsMinWidth;
 
           return Row(
             children: [
-              // Captured channels — always active/green, pinned left.
-              const Icon(
-                Icons.mic_none_outlined,
-                size: 14,
-                color: Palette.green,
-              ),
+              // Captured channels, pinned left.
+              Icon(Icons.mic_none_outlined, size: 14, color: color),
               const SizedBox(width: 7),
-              const Icon(
-                Icons.videocam_outlined,
-                size: 14,
-                color: Palette.green,
-              ),
+              Icon(Icons.videocam_outlined, size: 14, color: color),
               if (hasSteadyLabel) ...[
                 const SizedBox(width: 8),
                 Text(
-                  l10n.on,
+                  isOn ? l10n.on : l10n.off,
                   style: AppText.label.copyWith(
                     fontSize: 10.5,
                     letterSpacing: 0,
-                    color: Palette.green,
+                    color: color,
                   ),
                 ),
               ],
               const Spacer(),
               // REC lead — red pulsing dot + label, only while recording,
               // pinned right.
-              if (recording) ...[
+              if (isRecording) ...[
                 const PulsingDot(color: Palette.red),
                 if (constraints.maxWidth >= _recLabelMinWidth) ...[
                   const SizedBox(width: 5),
@@ -87,5 +91,9 @@ class RecModeChip extends StatelessWidget {
         },
       ),
     );
+
+    if (isOn) return chip;
+
+    return Tooltip(message: l10n.offTitle, child: chip);
   }
 }

@@ -9,17 +9,60 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+
+/// How the controls are laid out.
+enum GameControlsStyle {
+  /// A row of icon buttons, under the full move list.
+  icons,
+
+  /// The mockup's compact pair: one phase button (Abort, then Resign) and a
+  /// "…" menu with the draw, the fifteen seconds and the move-back.
+  menu,
+}
+
+/// What a player may do with [gameState] right now. One answer for both
+/// styles, so the menu and the icon row cannot disagree.
+typedef ControlsAvailability = ({
+  bool canAbort,
+  bool canResign,
+  bool canOfferDraw,
+  bool hasClock,
+  bool canAddTime,
+  bool canTakeback,
+});
+
+ControlsAvailability controlsAvailabilityOf(GameState gameState) {
+  final firstMovesAreMade = gameState.fullMoves >= 2;
+
+  return (
+    // An abort is for a game neither player has committed a move to; after
+    // that only a resignation ends it.
+    canAbort: !firstMovesAreMade,
+    canResign: firstMovesAreMade,
+    // Locked while one is on the table — pressing again only earned an
+    // OFFER_ALREADY_SENT from the server.
+    canOfferDraw: firstMovesAreMade && gameState.status != .drawOffered,
+    hasClock: gameState.lobbyGame?.timeLimit == .limited,
+    // Nothing is generous about giving time to a game nobody has committed a
+    // move to.
+    canAddTime: firstMovesAreMade,
+    canTakeback: firstMovesAreMade,
+  );
+}
 
 /// Draw / resign / abort / take-back, with their confirmation steps.
 ///
 /// Lives outside `HistoryBlock` because the phone tier shows the controls next
 /// to the compact move bar rather than under the full move list.
 class GameControls extends HookConsumerWidget {
-  const GameControls({super.key, required this._gameId});
+  const GameControls({super.key, required this._gameId, this.style = .icons});
 
   final String _gameId;
+
+  final GameControlsStyle style;
 
   Widget _renderConfirmation(
     BuildContext context,
@@ -144,10 +187,39 @@ class GameControls extends HookConsumerWidget {
         gameStateAsync.value != null &&
         gameStateAsync.requireValue.offerNickname == authUser.nickname;
 
+    final latest = gameStateAsync.value;
+
+    final addTime = _useAddTime(
+      ref,
+      _gameId,
+      opponentClock: latest == null
+          ? Duration.zero
+          : (latest.ownSide == .black
+                ? latest.whitePlayerTime
+                : latest.blackPlayerTime),
+    );
+
     return gameStateAsync.maybeWhen(
       data: (gameState) {
-        final firstMovesAreMade = gameState.fullMoves >= 2;
-        final isOfferPending = gameState.status == .drawOffered;
+        final availability = controlsAvailabilityOf(gameState);
+        // Read when pressed, not when built: nothing keeps the controller
+        // alive in between, and a menu item fires after its route is gone.
+        GameController controller() =>
+            ref.read(gameControllerProvider(_gameId).notifier);
+
+        void askResign() => confirmationHolder.value =
+            _renderResignConfirmation(context, ref, confirmationHolder);
+
+        void askTakeback() =>
+            confirmationHolder.value = _renderOfferRevertMoveConfirmation(
+              context,
+              ref,
+              confirmationHolder,
+            );
+
+        final onAddTime = availability.canAddTime && !addTime.isPending
+            ? addTime.ask
+            : null;
 
         return switch (gameState.status) {
           .revertMoveOffered when !meIsOfferer => _renderRevertMoveConfirmation(
@@ -155,78 +227,55 @@ class GameControls extends HookConsumerWidget {
             ref,
             confirmationHolder,
           ),
-          _ =>
-            confirmationHolder.value != null
-                ? confirmationHolder.value!
-                : Row(
-                    children: [
-                      if (!firstMovesAreMade)
-                        IconButton(
-                          key: E2eKeys.gameAbort,
-                          icon: const Icon(Icons.clear),
-                          onPressed: () => ref
-                              .read(gameControllerProvider(_gameId).notifier)
-                              .abort(),
-                        ),
-                      if (firstMovesAreMade)
-                        IconButton(
-                          key: E2eKeys.gameTakeback,
-                          icon: const Icon(Icons.reply),
-                          onPressed: () => confirmationHolder.value =
-                              _renderOfferRevertMoveConfirmation(
-                                context,
-                                ref,
-                                confirmationHolder,
-                              ),
-                        ),
-                      TextButton(
-                        key: E2eKeys.gameOfferDraw,
-                        // Sent straight away, like the "…" menu's entry: the
-                        // board now shows the sender their pending offer with a
-                        // way to take it back, which is a plainer safety net
-                        // than a five-second timer in a side panel. Locked
-                        // while one is on the table — pressing again only
-                        // earned an OFFER_ALREADY_SENT from the server.
-                        onPressed: firstMovesAreMade && !isOfferPending
-                            ? () => ref
-                                  .read(
-                                    gameControllerProvider(_gameId).notifier,
-                                  )
-                                  .offerDraw()
-                            : null,
-                        child: Text(
-                          '½',
-                          style: AppText.bodyStrong.copyWith(
-                            color: Palette.yellow,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        key: E2eKeys.gameResign,
-                        icon: const Icon(Icons.flag),
-                        onPressed: firstMovesAreMade
-                            ? () => confirmationHolder.value =
-                                  _renderResignConfirmation(
-                                    context,
-                                    ref,
-                                    confirmationHolder,
-                                  )
-                            : null,
-                      ),
-                      // The mockup's fourth action. Only on a board with a
-                      // clock to credit, and never before the game is under
-                      // way — there is nothing generous about giving time to
-                      // a game neither player has committed a move to.
-                      if (gameState.lobbyGame?.timeLimit == .limited)
-                        _AddTimeButton(
-                          gameId: _gameId,
-                          isEnabled: firstMovesAreMade,
-                          opponentClock: gameState.ownSide == .black
-                              ? gameState.whitePlayerTime
-                              : gameState.blackPlayerTime,
-                        ),
-                    ],
+          _ when confirmationHolder.value != null => confirmationHolder.value!,
+          _ => switch (style) {
+            .menu => _MenuControls(
+              availability: availability,
+              onAbort: () => controller().abort(),
+              onResign: askResign,
+              onOfferDraw: () => controller().offerDraw(),
+              onAddTime: onAddTime,
+              onTakeback: askTakeback,
+            ),
+            .icons => Row(
+              children: [
+                if (availability.canAbort)
+                  IconButton(
+                    key: E2eKeys.gameAbort,
+                    icon: const Icon(Icons.clear),
+                    onPressed: () => controller().abort(),
                   ),
+                if (availability.canTakeback)
+                  IconButton(
+                    key: E2eKeys.gameTakeback,
+                    icon: const Icon(Icons.reply),
+                    onPressed: askTakeback,
+                  ),
+                TextButton(
+                  key: E2eKeys.gameOfferDraw,
+                  // Sent straight away, like the "…" menu's entry: the board
+                  // now shows the sender their pending offer with a way to
+                  // take it back, which is a plainer safety net than a
+                  // five-second timer in a side panel.
+                  onPressed: availability.canOfferDraw
+                      ? () => controller().offerDraw()
+                      : null,
+                  child: Text(
+                    '½',
+                    style: AppText.bodyStrong.copyWith(color: Palette.yellow),
+                  ),
+                ),
+                IconButton(
+                  key: E2eKeys.gameResign,
+                  icon: const Icon(Icons.flag),
+                  onPressed: availability.canResign ? askResign : null,
+                ),
+                // The mockup's fourth action. Only on a board with a clock to
+                // credit, and never before the game is under way.
+                if (availability.hasClock) _AddTimeButton(onPressed: onAddTime),
+              ],
+            ),
+          },
         };
       },
       orElse: () => const SizedBox.shrink(),
@@ -234,69 +283,73 @@ class GameControls extends HookConsumerWidget {
   }
 }
 
+/// One ask for fifteen seconds per answer.
+///
+/// A gift of time is additive on the server — every delivered press counts,
+/// up to the cap — so a double tap must not be two presses: after an ask the
+/// controls wait for the frame that shows the other clock higher than when it
+/// asked, or for the answer timeout — a gift the server declined silently,
+/// past the per-round cap, never shows on the clock. A hook rather than the
+/// button's own state, so the icon row and the "…" menu share the one wait.
+({bool isPending, VoidCallback ask}) _useAddTime(
+  WidgetRef ref,
+  String gameId, {
+  required Duration opponentClock,
+}) {
+  const answerTimeout = Duration(seconds: 3);
+
+  final isPending = useState(false);
+  final clockAtAsk = useRef<Duration?>(null);
+
+  // Going up is the answer: a move or an evaluation frame only takes from it.
+  useEffect(() {
+    final asked = clockAtAsk.value;
+
+    if (asked != null && opponentClock > asked) {
+      clockAtAsk.value = null;
+      isPending.value = false;
+    }
+
+    return null;
+  }, [opponentClock]);
+
+  useEffect(() {
+    if (!isPending.value) return null;
+
+    final timer = Timer(answerTimeout, () {
+      clockAtAsk.value = null;
+      isPending.value = false;
+    });
+
+    return timer.cancel;
+  }, [isPending.value]);
+
+  return (
+    isPending: isPending.value,
+    ask: () {
+      clockAtAsk.value = opponentClock;
+      isPending.value = true;
+      ref.read(gameControllerProvider(gameId).notifier).addTime();
+    },
+  );
+}
+
 /// "+15 sec" — the one action on the bar that helps the other player.
 ///
 /// Labelled rather than a bare glyph, because a plus sign on a board played for
 /// money reads as adding a stake. The seconds are the server's constant; the
 /// button only asks.
-class _AddTimeButton extends HookConsumerWidget {
-  const _AddTimeButton({
-    required this._gameId,
-    required this._isEnabled,
-    required this._opponentClock,
-  });
+class _AddTimeButton extends StatelessWidget {
+  const _AddTimeButton({required this._onPressed});
 
-  /// How long the button waits for an answer that never shows on the clock
-  /// — a gift the server declined silently, past the per-round cap — before
-  /// it asks again.
-  static const _answerTimeout = Duration(seconds: 3);
-
-  final String _gameId;
-  final bool _isEnabled;
-
-  /// The clock the gift lands on, as the last frame reported it. Going up
-  /// is the answer: a move or an evaluation frame only takes from it.
-  final Duration _opponentClock;
+  /// Null while it may not ask: before the game is under way, or while an
+  /// ask waits for its answer.
+  final VoidCallback? _onPressed;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // One ask per answer. A gift of time is additive on the server — every
-    // delivered press counts, up to the cap — so a double tap must not be
-    // two presses: after a tap the button waits for the frame that shows the
-    // other clock higher than when it asked, or for the answer timeout.
-    final isPending = useState(false);
-    final clockAtAsk = useRef<Duration?>(null);
-
-    useEffect(() {
-      final asked = clockAtAsk.value;
-
-      if (asked != null && _opponentClock > asked) {
-        clockAtAsk.value = null;
-        isPending.value = false;
-      }
-
-      return null;
-    }, [_opponentClock]);
-
-    useEffect(() {
-      if (!isPending.value) return null;
-
-      final timer = Timer(_answerTimeout, () {
-        clockAtAsk.value = null;
-        isPending.value = false;
-      });
-
-      return timer.cancel;
-    }, [isPending.value]);
-
+  Widget build(BuildContext context) {
     return TextButton.icon(
-      onPressed: _isEnabled && !isPending.value
-          ? () {
-              clockAtAsk.value = _opponentClock;
-              isPending.value = true;
-              ref.read(gameControllerProvider(_gameId).notifier).addTime();
-            }
-          : null,
+      onPressed: _onPressed,
       icon: const Icon(Icons.more_time, size: 18),
       label: Text(
         context.t.game.controls.addTime,
@@ -307,6 +360,119 @@ class _AddTimeButton extends HookConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         tapTargetSize: .shrinkWrap,
       ),
+    );
+  }
+}
+
+enum _MenuItem { draw, addTime, takeback }
+
+/// `.mmb` — the compact pair: a phase button and the "…" menu
+/// (`mobile.jsx` 207-213, `panels.jsx` 142-160).
+class _MenuControls extends StatelessWidget {
+  const _MenuControls({
+    required this._availability,
+    required this._onAbort,
+    required this._onResign,
+    required this._onOfferDraw,
+    required this._onAddTime,
+    required this._onTakeback,
+  });
+
+  final ControlsAvailability _availability;
+  final VoidCallback _onAbort;
+  final VoidCallback _onResign;
+  final VoidCallback _onOfferDraw;
+  final VoidCallback? _onAddTime;
+  final VoidCallback _onTakeback;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.game;
+
+    return Row(
+      mainAxisAlignment: .end,
+      children: [
+        if (_availability.canAbort)
+          TextButton.icon(
+            key: E2eKeys.gameAbort,
+            onPressed: _onAbort,
+            icon: const Icon(Icons.close, size: 16),
+            label: Text(l10n.controls.abort),
+            style: TextButton.styleFrom(foregroundColor: Palette.inkDim),
+          )
+        else
+          TextButton.icon(
+            key: E2eKeys.gameResign,
+            onPressed: _availability.canResign ? _onResign : null,
+            icon: const Icon(Icons.flag_outlined, size: 16),
+            label: Text(l10n.infoBar.resign),
+            style: TextButton.styleFrom(foregroundColor: Palette.red),
+          ),
+        PopupMenuButton<_MenuItem>(
+          key: E2eKeys.gameMoreMenu,
+          tooltip: l10n.controls.more,
+          icon: const Icon(Icons.more_horiz, size: 18),
+          onSelected: (item) => switch (item) {
+            .draw => _onOfferDraw(),
+            .addTime => _onAddTime?.call(),
+            .takeback => _onTakeback(),
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              key: E2eKeys.gameOfferDraw,
+              value: .draw,
+              enabled: _availability.canOfferDraw,
+              child: _MenuItemRow(
+                lead: Text(
+                  '½',
+                  style: AppText.bodyStrong.copyWith(color: Palette.yellow),
+                ),
+                label: l10n.infoBar.offerDraw,
+              ),
+            ),
+            if (_availability.hasClock)
+              PopupMenuItem(
+                value: .addTime,
+                enabled: _onAddTime != null,
+                child: _MenuItemRow(
+                  lead: const Icon(
+                    Icons.more_time,
+                    size: 16,
+                    color: Palette.yellow,
+                  ),
+                  label: l10n.controls.addTimeOffer,
+                ),
+              ),
+            PopupMenuItem(
+              key: E2eKeys.gameTakeback,
+              value: .takeback,
+              enabled: _availability.canTakeback,
+              child: _MenuItemRow(
+                lead: const Icon(Icons.reply, size: 16, color: Palette.yellow),
+                label: l10n.infoBar.proposeMoveBack,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _MenuItemRow extends StatelessWidget {
+  const _MenuItemRow({required this._lead, required this._label});
+
+  final Widget _lead;
+  final String _label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 10,
+      children: [
+        SizedBox(width: 18, child: Center(child: _lead)),
+        Flexible(child: Text(_label)),
+      ],
     );
   }
 }
