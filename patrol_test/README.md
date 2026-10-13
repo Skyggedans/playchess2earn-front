@@ -32,6 +32,15 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
   2.exd5 Qxd5 each hand holds a pawn; white drags its pawn from the hand onto
   e3, black drops its own on e4, both hands are empty again and black
   resigns.
+- `web/game_phone_test.dart`: the game screen at a phone's width (EG-565),
+  every action from the phone layout's own controls. The recording chip says
+  Off, the head-to-head opens from the opponent's strip, a draw goes out from
+  the "…" menu, the resignation from the phase button; with the result card
+  closed, the rematch comes from the info bar, and round 2 is won as black.
+- `web/game_tablet_test.dart`: the game screen at a tablet's width (EG-565).
+  The info bar seats black, the opponent, left of white; the moves fold into
+  one row that Expand and Collapse open and fold; the resignation comes from
+  the folded row, and the info bar offers a rematch once the card is closed.
 - `web/sponsor_page_test.dart`: a brand's public page as a visitor meets it
   (EG-553…557). White finds the brand from the tournaments schedule by the
   band over its events. The page claims "Official partner", names the person
@@ -54,6 +63,10 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
 - `support/board.dart`: the game page's board — wait for it, play a move by
   tapping two squares, wait for a position.
 - `support/waits.dart`: `logStep` and `waitUntil`.
+- `support/viewport.dart`: `usePhoneWindow` (390 px) and `useTabletWindow`
+  (1000 px) resize the browser window mid-test — the app zooms by 1.2, so an
+  820 px tablet is still the phone tier — plus `tapInView`, which scrolls a
+  control into view before tapping, and `pressEscape`.
 - `e2e.json`: the define file for the throwaway backend.
 
 One `patrolTest` per file. Patrol's web runner reloads the whole debug bundle
@@ -203,8 +216,9 @@ watch). CI runs it from the next night on.
   when the marker names none — e2e4/g1f3/f1c4 answered with e7e5/b8c6/g8f6,
   then white resigns), `rematch` (three rounds, see `web/rematch_test.dart`),
   `takeback` (a takeback granted, a draw offer left standing, see
-  `web/takeback_test.dart`) or `crazyhouse` (a drop each, see
-  `web/crazyhouse_test.dart`). Another scenario is a new step list in
+  `web/takeback_test.dart`), `phone` (a standing draw offer, a rematch from
+  the info bar and a round won as black, see `web/game_phone_test.dart`) or
+  `crazyhouse` (a drop each, see `web/crazyhouse_test.dart`). Another scenario is a new step list in
   `black.js`, in the back repo; its header describes them all.
 - **A brand, if the test visits one.** Put this line first instead:
 
