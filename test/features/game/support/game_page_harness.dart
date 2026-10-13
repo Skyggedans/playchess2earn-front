@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -14,6 +15,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
 import 'package:playchess2earn/src/features/recording/application/peer_voice.dart';
@@ -105,6 +107,8 @@ GameState harnessGame({
   String fen = harnessStartFen,
   bool isRematchOffered = false,
   String? offerNickname,
+  IList<Move> history = const IListConst([]),
+  int fullMoves = 0,
 }) => GameState(
   id: harnessGameId,
   receivedAt: DateTime.now(),
@@ -120,6 +124,8 @@ GameState harnessGame({
   fen: fen,
   rematchOffered: isRematchOffered,
   offerNickname: offerNickname,
+  history: history,
+  fullMoves: fullMoves,
   lobbyGame: Game.defaults().copyWith(
     id: harnessGameId,
     timeLimit: .limited,

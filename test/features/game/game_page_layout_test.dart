@@ -139,13 +139,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a tablet gets the rail, with the full move list', (
+  testWidgets('a tablet gets the rail, with the moves folded into one row', (
     tester,
   ) async {
     await _pumpAt(tester, 834);
 
     expect(find.byType(MoveBarBlock), findsNothing);
-    expect(find.byType(HistoryBlock), findsOneWidget);
+    expect(find.byType(MovesCollapsible), findsOneWidget);
+    expect(find.byType(HistoryBlock), findsNothing);
     expect(find.byType(ChatBlock), findsOneWidget);
     // The standalone video panel is desktop-only; on a tablet the camera
     // tiles live inside the info bar.
