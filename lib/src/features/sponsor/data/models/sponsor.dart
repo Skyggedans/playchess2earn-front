@@ -233,6 +233,11 @@ abstract class SponsorEventModel with _$SponsorEventModel {
     @Default(0) double pool,
     @Default(0) double sponsorBoost,
     String? winnerNickname,
+
+    // Both absent from a server that predates them; the row then draws the
+    // start date and a bare nickname, as it always did.
+    int? endsAt,
+    String? winnerAvatarUrl,
   }) = _SponsorEventModel;
 
   factory SponsorEventModel.fromJson(Map<String, dynamic> json) =>
@@ -242,9 +247,15 @@ abstract class SponsorEventModel with _$SponsorEventModel {
 @Freezed(copyWith: false, equal: false, toJson: false)
 abstract class SponsorPersonModel with _$SponsorPersonModel {
   const factory SponsorPersonModel({
+    // Null from a server that predates it, which leaves nothing to open a
+    // conversation with — so no "Message" either.
+    int? userId,
     required String nickname,
+    String? name,
     String? avatarUrl,
-    required String role,
+    @JsonKey(unknownEnumValue: SponsorModelRole.UNKNOWN)
+    required SponsorModelRole role,
+    @Default(false) bool acceptsMessages,
   }) = _SponsorPersonModel;
 
   factory SponsorPersonModel.fromJson(Map<String, dynamic> json) =>

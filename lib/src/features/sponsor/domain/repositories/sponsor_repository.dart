@@ -5,6 +5,13 @@ abstract interface class SponsorRepository {
   /// The public brand page at [slug].
   Future<SponsorProfile> page(String slug);
 
+  /// Counts one open of [slug]'s page. The server keeps one per device a day.
+  Future<void> recordPageOpen(String slug);
+
+  /// Counts one copy of [slug]'s promo code — never a redemption, which
+  /// happens at the merchant.
+  Future<void> recordPerkCopy(String slug);
+
   /// The public brand directory.
   Future<List<SponsorListing>> directory({int page});
 

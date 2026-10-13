@@ -23,7 +23,10 @@ import 'sponsor_mapper.auto_mappr.dart';
   ),
   MapType<SponsorStatsModel, SponsorStats>(),
   MapType<SponsorEventModel, SponsorEvent>(
-    fields: [Field('startsAt', custom: SponsorMapper.startsAt)],
+    fields: [
+      Field('startsAt', custom: SponsorMapper.startsAt),
+      Field('endsAt', custom: SponsorMapper.endsAt),
+    ],
   ),
   MapType<SponsorPersonModel, SponsorPerson>(),
   MapType<SponsorProfileModel, SponsorProfile>(
@@ -100,6 +103,8 @@ class SponsorMapper extends $SponsorMapper {
 
   static DateTime startsAt(SponsorEventModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.startsAt);
+
+  static DateTime? endsAt(SponsorEventModel model) => _at(model.endsAt);
 
   static DateTime? sponsorSince(SponsorProfileModel model) =>
       _at(model.sponsorSince);

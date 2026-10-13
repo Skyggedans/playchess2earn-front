@@ -104,6 +104,12 @@ abstract class SponsorEvent with _$SponsorEvent {
 
     /// Set only once somebody has actually won it.
     String? winnerNickname,
+
+    /// The winner's picture, when the winner has one.
+    String? winnerAvatarUrl,
+
+    /// When the arena closes. Null only from a server that predates it.
+    DateTime? endsAt,
   }) = _SponsorEvent;
 }
 
@@ -111,9 +117,18 @@ abstract class SponsorEvent with _$SponsorEvent {
 @Freezed(toJson: false, fromJson: false)
 abstract class SponsorPerson with _$SponsorPerson {
   const factory SponsorPerson({
+    /// What a conversation is opened with. Null from a server that predates it.
+    int? userId,
     required String nickname,
+
+    /// Their first and last name, when they have given one.
+    String? name,
     String? avatarUrl,
-    required String role,
+    required SponsorRole role,
+
+    /// Whether anybody may message them, rather than only their friends. The
+    /// page offers "Message" only then: a stranger's attempt would be refused.
+    @Default(false) bool acceptsMessages,
   }) = _SponsorPerson;
 }
 

@@ -33,6 +33,12 @@ class SponsorRepositoryImpl implements SponsorRepository {
       sponsorProfileModelToEntity(await _api.page(slug: slug));
 
   @override
+  Future<void> recordPageOpen(String slug) => _api.recordPageOpen(slug: slug);
+
+  @override
+  Future<void> recordPerkCopy(String slug) => _api.recordPerkCopy(slug: slug);
+
+  @override
   Future<List<SponsorListing>> directory({int page = 0}) async =>
       (await _api.directory(
         page: page,

@@ -27,6 +27,8 @@ import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_placements_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/grant_consent_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/launch_campaign_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/record_sponsor_page_open_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/record_sponsor_perk_copy_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/register_brand_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/save_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/submit_brand_for_review_use_case.dart';
@@ -62,6 +64,18 @@ SponsorRepository sponsorRepository(Ref ref) => SponsorRepositoryImpl(
 @riverpod
 GetSponsorPageUseCase getSponsorPageUseCase(Ref ref) =>
     GetSponsorPageUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+RecordSponsorPageOpenUseCase recordSponsorPageOpenUseCase(Ref ref) =>
+    RecordSponsorPageOpenUseCase(
+      repository: ref.read(sponsorRepositoryProvider),
+    );
+
+@riverpod
+RecordSponsorPerkCopyUseCase recordSponsorPerkCopyUseCase(Ref ref) =>
+    RecordSponsorPerkCopyUseCase(
+      repository: ref.read(sponsorRepositoryProvider),
+    );
 
 @riverpod
 GetSponsorDirectoryUseCase getSponsorDirectoryUseCase(Ref ref) =>

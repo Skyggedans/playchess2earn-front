@@ -35,4 +35,12 @@ abstract class SponsorApi {
     @Path() required String slug,
     @CancelRequest() CancelToken? cancelToken,
   });
+
+  /// 204 whatever the slug, so the call cannot be used to probe for brands.
+  @POST('/sponsors/{slug}/visit')
+  Future<void> recordPageOpen({@Path() required String slug});
+
+  /// 204 whatever the slug, like [recordPageOpen].
+  @POST('/sponsors/{slug}/perk/copy')
+  Future<void> recordPerkCopy({@Path() required String slug});
 }
