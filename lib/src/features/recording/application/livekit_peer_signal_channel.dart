@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:livekit_client/livekit_client.dart';
+import 'package:playchess2earn/src/features/recording/application/peer_signal_codec.dart';
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/recording/domain/peer_signal_channel.dart';
 
@@ -15,9 +15,13 @@ class LiveKitPeerSignalChannel implements PeerSignalChannel {
       ..on<ParticipantConnectedEvent>((event) {
         if (_isPeer(event.participant)) _peerJoined.add(null);
       })
-      // This player joining — a new round's room — finds the opponent already
-      // there, with no join of theirs to answer.
-      ..on<RoomConnectedEvent>((_) => _peerJoined.add(null));
+      // This player joining — a new round's room, a reload — finds the
+      // opponent already there, with no join of theirs to answer: say where
+      // things stand, and ask them to, now that this side can hear back.
+      ..on<RoomConnectedEvent>((_) {
+        unawaited(_publish(encodeHello()));
+        _peerJoined.add(null);
+      });
   }
 
   static const _topic = 'pc2e.voice';
@@ -36,15 +40,19 @@ class LiveKitPeerSignalChannel implements PeerSignalChannel {
   Stream<void> get peerJoined => _peerJoined.stream;
 
   @override
-  Future<void> sendMutedYou({required bool isMuted}) async {
+  Future<void> sendMutedYou({required bool isMuted}) =>
+      _publish(encodeMutedYou(isMuted: isMuted));
+
+  /// Sends [data] to the opponent alone; nothing while they are not here.
+  Future<void> _publish(List<int> data) async {
     final peer = recordingParticipantFor(_room, _peerNickname);
     final local = _room.localParticipant;
 
-    if (peer == null || local == null) return;
+    if (peer == null || local == null || identical(peer, local)) return;
 
     try {
       await local.publishData(
-        utf8.encode(jsonEncode({'mutedYou': isMuted})),
+        data,
         reliable: true,
         destinationIdentities: [peer.identity],
         topic: _topic,
@@ -69,14 +77,14 @@ class LiveKitPeerSignalChannel implements PeerSignalChannel {
   void _onData(DataReceivedEvent event) {
     if (event.topic != _topic || !_isPeer(event.participant)) return;
 
-    try {
-      final message = jsonDecode(utf8.decode(event.data));
-
-      if (message is Map && message['mutedYou'] is bool) {
-        _mutedYou.add(message['mutedYou'] as bool);
-      }
-    } catch (_) {
-      // Not ours, or not well formed: ignored.
+    switch (decodePeerSignal(event.data)) {
+      case MutedYouSignal(:final isMuted):
+        _mutedYou.add(isMuted);
+      // The opponent just (re)joined and asks: answer as to a join.
+      case HelloSignal():
+        _peerJoined.add(null);
+      case null:
+        break;
     }
   }
 }
