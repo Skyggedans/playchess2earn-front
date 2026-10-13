@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/features/game/presentation/blocks/board_block.dart';
 
 import 'waits.dart';
 
@@ -17,9 +18,28 @@ cg.Chessboard chessboard(PatrolIntegrationTester $) =>
 /// What the board shows: the piece placement, a FEN's first field — without
 /// a crazyhouse board's hands, which the board's FEN carries in brackets and
 /// the hands beside it show ([handCount]).
-String boardPlacement(PatrolIntegrationTester $) => chessboard(
-  $,
-).controller.fen.split(' ').first.replaceAll(RegExp(r'\[[^\]]*\]'), '');
+///
+/// Read off the post-game board once the game is over (EG-560). The live board
+/// shows a move only when the server's frame for it arrives, and an opponent
+/// who resigns the instant a move lands sends the game-over frame right behind
+/// it: the page swaps the live board for the post-game one before a poll can
+/// see the move there. The post-game board shows the final position, so a move
+/// that ended the game still reads as played.
+String boardPlacement(PatrolIntegrationTester $) {
+  final live = find.byType(cg.Chessboard);
+  final fen = live.evaluate().isNotEmpty
+      ? $.tester.widget<cg.Chessboard>(live).controller.fen
+      : $.tester
+            .widget<cg.StaticChessboard>(
+              find.descendant(
+                of: find.byType(BoardBlock),
+                matching: find.byType(cg.StaticChessboard),
+              ),
+            )
+            .fen;
+
+  return fen.split(' ').first.replaceAll(RegExp(r'\[[^\]]*\]'), '');
+}
 
 /// Waits until the game page's board is on screen, shows [placement] (the
 /// start position by default) and takes the viewer's moves.
