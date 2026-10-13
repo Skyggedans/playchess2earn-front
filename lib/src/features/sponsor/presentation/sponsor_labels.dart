@@ -55,6 +55,20 @@ String roleLabel(BuildContext context, SponsorRole role) {
   };
 }
 
+/// The line under the person on a brand's public page — a sentence, where
+/// [roleLabel] is a word in the members list.
+String personRolePhrase(BuildContext context, SponsorRole role) {
+  final t = context.t.sponsor.person;
+
+  return switch (role) {
+    .owner => t.roleOwner,
+    .finance => t.roleFinance,
+    .manager => t.roleManager,
+    .analyst => t.roleAnalyst,
+    .unknown => t.roleUnknown,
+  };
+}
+
 /// What a campaign's status is called. Shared by the list row and the detail
 /// header, so the two cannot drift.
 String campaignStatusLabel(BuildContext context, SponsorCampaignStatus status) {

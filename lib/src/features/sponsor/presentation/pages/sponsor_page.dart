@@ -1,10 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/become_sponsor_cta_block.dart';
@@ -14,6 +21,7 @@ import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_he
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_perk_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_person_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_stats_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_person_actions.dart';
 
 /// A brand's public page — design variant A, "brand hero".
 ///
@@ -21,15 +29,44 @@ import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_st
 /// brand band leads, and it has to render for a signed-out visitor and be
 /// crawlable. The authoritative `<head>` is the SSI fragment the backend
 /// renders; this is what a browser draws once Flutter boots.
-class SponsorPage extends ConsumerWidget {
+class SponsorPage extends HookConsumerWidget {
   const SponsorPage({super.key, required this.slug});
 
   final String slug;
+
+  /// How often a page with a live arena on it reads itself again. A live row
+  /// says how long its arena has left, and a page left open on a second screen
+  /// should not keep promising a tournament that has already ended.
+  static const Duration liveRefresh = Duration(minutes: 1);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.sponsor.page;
     final page = ref.watch(sponsorPageProvider(slug));
+    final hasLoaded = page.hasValue;
+    final hasLiveRows = page.value?.live.isNotEmpty ?? false;
+
+    // One open per visit, counted once the page has something to show. A
+    // refresh keeps its value, so it never counts again; a retry that finally
+    // loads does count, because that is when the visitor saw the page.
+    useEffect(() {
+      if (!hasLoaded) return null;
+
+      unawaited(ref.read(recordSponsorPageOpenUseCaseProvider)(slug));
+
+      return null;
+    }, [slug, hasLoaded]);
+
+    useEffect(() {
+      if (!hasLiveRows) return null;
+
+      final timer = Timer.periodic(
+        liveRefresh,
+        (_) => ref.invalidate(sponsorPageProvider(slug)),
+      );
+
+      return timer.cancel;
+    }, [slug, hasLiveRows]);
 
     return ColoredBox(
       color: Palette.navy1,
@@ -39,14 +76,30 @@ class SponsorPage extends ConsumerWidget {
             constraints: const BoxConstraints(
               maxWidth: AppLayout.contentMaxWidth,
             ),
+            // `skipError`: a refresh that fails keeps the page already on
+            // screen. Only a first load with nothing to show reaches `error`.
             child: page.when(
+              skipError: true,
               loading: () => const Padding(
                 padding: EdgeInsets.symmetric(vertical: 96),
                 child: Center(child: CircularProgressIndicator()),
               ),
-              error: (_, _) =>
-                  _Message(title: t.notFoundTitle, body: t.notFoundBody),
-              data: (data) => _Body(page: data),
+              // The server answers 404 for a missing slug and for a brand that
+              // is not public alike, so either is a dead link. Anything else
+              // is a load that failed, and saying "no such sponsor" about a
+              // dropped connection would be a lie.
+              error: (error, _) => isNotFoundError(error)
+                  ? const NotFoundPage()
+                  : PfError(
+                      t.loadFailed,
+                      onRetry: () => ref.invalidate(sponsorPageProvider(slug)),
+                    ),
+              data: (data) => _Body(
+                page: data,
+                onPerkCopied: () => unawaited(
+                  ref.read(recordSponsorPerkCopyUseCaseProvider)(slug),
+                ),
+              ),
             ),
           ),
         ),
@@ -55,29 +108,38 @@ class SponsorPage extends ConsumerWidget {
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body({required this.page});
+class _Body extends ConsumerWidget {
+  const _Body({required this.page, required this.onPerkCopied});
 
   final SponsorProfile page;
+  final VoidCallback onPerkCopied;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width > Breakpoints.desktop;
     final gutter = AppLayout.sidePaddingFor(width);
     final perk = page.perk;
     final person = page.person;
+    final viewerId = ref.watch(currentUserProvider).value?.id;
+    final myBrands = ref.watch(myBrandsProvider).value ?? const [];
+    final entryPrice = ref.watch(sponsorEntryPriceProvider).value;
 
     final side = [
       BrandCompanyBlock(company: page.company),
       if (person != null)
-        BrandPersonBlock(
+        _PersonBlock(
           person: person,
-          onOpenProfile: () => context.go('/@${person.nickname}'),
+          slug: page.slug,
+          viewerId: viewerId,
+          myBrands: myBrands,
         ),
       if (perk != null)
-        BrandPerkBlock(perk: perk, accent: page.accent, onCopied: () {}),
-      BecomeSponsorCtaBlock(onPressed: () => context.go('/sponsors')),
+        BrandPerkBlock(perk: perk, accent: page.accent, onCopied: onPerkCopied),
+      BecomeSponsorCtaBlock(
+        entryPrice: entryPrice,
+        onPressed: () => context.go('/sponsors'),
+      ),
     ];
 
     final events = BrandEventsBlock(
@@ -90,6 +152,7 @@ class _Body extends StatelessWidget {
       children: [
         BrandHeroBlock(
           page: page,
+          entryPrice: entryPrice,
           onBecomeSponsor: () => context.go('/sponsors'),
         ),
         Padding(
@@ -143,24 +206,37 @@ class _Body extends StatelessWidget {
   }
 }
 
-class _Message extends StatelessWidget {
-  const _Message({required this.title, required this.body});
+/// The person card with its actions decided for this viewer.
+class _PersonBlock extends StatelessWidget {
+  const _PersonBlock({
+    required this.person,
+    required this.slug,
+    required this.viewerId,
+    required this.myBrands,
+  });
 
-  final String title;
-  final String body;
+  final SponsorPerson person;
+  final String slug;
+  final int? viewerId;
+  final List<BrandSummary> myBrands;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 96),
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          Text(title, style: AppText.h3, textAlign: .center),
-          const SizedBox(height: 8),
-          Text(body, style: AppText.caption, textAlign: .center),
-        ],
-      ),
+    final actions = sponsorPersonActions(
+      person: person,
+      slug: slug,
+      viewerId: viewerId,
+      myBrands: myBrands,
+    );
+
+    return BrandPersonBlock(
+      person: person,
+      message: actions.message,
+      canCreateTournament: actions.canCreateTournament,
+      onOpenProfile: () => UserProfileRoute(person.nickname).go(context),
+      onSignInToMessage: () =>
+          SignInRoute(from: SponsorRoute(slug).location).go(context),
+      onCreateTournament: () => BrandLaunchRoute(slug).go(context),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_context_dtx/flutter_context_dtx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 class MainMenu extends ConsumerWidget {
@@ -36,6 +37,7 @@ class MainMenu extends ConsumerWidget {
             onPressed: () => router.go('/players'),
           ),
           _NavLink(
+            key: E2eKeys.navTournaments,
             label: menu.tournaments,
             active: currentLocation.startsWith('/tournament'),
             onPressed: () => router.go('/tournaments'),
@@ -53,6 +55,7 @@ class MainMenu extends ConsumerWidget {
 
 class _NavLink extends StatelessWidget {
   const _NavLink({
+    super.key,
     required this._label,
     required this._onPressed,
     this._active = false,

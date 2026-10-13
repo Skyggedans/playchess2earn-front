@@ -29,10 +29,13 @@ class BrandStatsBlock extends StatelessWidget {
         isMoney: true,
       ),
       _Stat(
-        value: '${stats.tournamentsSponsored}',
+        value: formatSponsorCount(stats.tournamentsSponsored),
         label: t.tournamentsSponsored,
       ),
-      _Stat(value: '${stats.playersReached}', label: t.playersReached),
+      _Stat(
+        value: formatSponsorCount(stats.playersReached),
+        label: t.playersReached,
+      ),
       _Stat(
         value: formatSponsorMoney(stats.biggestPrizePool),
         label: t.biggestPrizePool,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 
@@ -95,10 +96,12 @@ String formatStartsAt(DateTime at) {
       '${formatClock(local)}';
 }
 
-/// Money without trailing noise: `1500`, not `1500.00`.
-String formatMoney(double amount) => amount == amount.roundToDouble()
-    ? amount.round().toString()
-    : amount.toStringAsFixed(2);
+/// Money as the design writes it: `1,500`, `22.56` — grouped, and without
+/// trailing noise.
+///
+/// For display only. A text field takes [formatCoinAmount], whose plain digits
+/// the field can parse back.
+String formatMoney(double amount) => formatCoinAmountGrouped(amount);
 
 /// The tone a speed bucket is drawn in, matching the schedule's colour coding.
 Color speedTone(GameSpeedClass speed) => switch (speed) {

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -43,6 +44,7 @@ class LobbyBrandBand extends StatelessWidget {
     // the band and nothing else, and a band that led nowhere would be worse
     // than one that stays put.
     return InkWell(
+      key: slug == null ? null : E2eKeys.lobbyBrandBand(slug),
       borderRadius: AppRadii.brSm,
       onTap: slug == null ? null : () => SponsorRoute(slug).go(context),
       child: LayoutBuilder(

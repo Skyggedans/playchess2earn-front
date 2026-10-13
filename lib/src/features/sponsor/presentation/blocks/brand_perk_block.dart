@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
@@ -34,7 +35,14 @@ class BrandPerkBlock extends HookWidget {
     final validUntil = perk.validUntil;
 
     Future<void> copy() async {
-      await Clipboard.setData(ClipboardData(text: perk.code));
+      try {
+        await Clipboard.setData(ClipboardData(text: perk.code));
+      } on PlatformException {
+        // A browser without clipboard permission refuses the write. The code
+        // is on screen in plain text either way; what must not happen is a
+        // "Copied" that is not true, or a copy counted that never happened.
+        return;
+      }
 
       hasCopied.value = true;
       onCopied();
@@ -54,6 +62,7 @@ class BrandPerkBlock extends HookWidget {
           ),
           const SizedBox(height: 14),
           InkWell(
+            key: E2eKeys.sponsorPerkCode,
             onTap: copy,
             child: DottedCodeChip(code: perk.code, tone: tone),
           ),

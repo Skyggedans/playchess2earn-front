@@ -112,4 +112,38 @@ abstract final class E2eKeys {
   /// The count on a hand's slot; absent while the hand holds none of it.
   static ValueKey<String> pocketCount(String side, String role) =>
       ValueKey<String>('e2e-pocket-count:$side:$role');
+
+  /// The header menu's "Tournaments" link (desktop width).
+  static const navTournaments = ValueKey<String>('e2e-nav-tournaments');
+
+  /// The band over a brand's group in the tournaments schedule, which leads
+  /// to the brand's page. Absent for a brand the organizer only credited.
+  static ValueKey<String> lobbyBrandBand(String slug) =>
+      ValueKey<String>('e2e-lobby-brand-band:$slug');
+
+  /// A brand page's promo code: tapping it copies the code.
+  static const sponsorPerkCode = ValueKey<String>('e2e-sponsor-perk-code');
+
+  /// "Message" on a brand page's "Behind the sponsor" card: opens a
+  /// conversation with the person, or sends a guest to sign in first. Absent
+  /// when the person takes messages only from friends.
+  static const sponsorPersonMessage = ValueKey<String>(
+    'e2e-sponsor-person-message',
+  );
+
+  /// "Create tournament" on the same card, shown only to a member of the brand
+  /// who can spend its money.
+  static const sponsorPersonCreateTournament = ValueKey<String>(
+    'e2e-sponsor-person-create-tournament',
+  );
+
+  /// The brand dashboard's "Page opens" figure (a `Text`).
+  static const brandReachPageOpens = ValueKey<String>(
+    'e2e-brand-reach-page-opens',
+  );
+
+  /// The brand dashboard's "Perk copies" figure (a `Text`).
+  static const brandReachPerkCopies = ValueKey<String>(
+    'e2e-brand-reach-perk-copies',
+  );
 }

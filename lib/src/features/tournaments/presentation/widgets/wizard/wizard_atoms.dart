@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 
 /// The shared shell every wizard step sits in.
@@ -212,7 +213,9 @@ class WizardMoneyInput extends StatelessWidget {
           const SizedBox(height: 5),
         ],
         TextFormField(
-          initialValue: formatMoney(_value),
+          // Plain digits, not `formatMoney`'s grouped `1,500`: the formatter
+          // below strips the comma, which would turn it into 1.500.
+          initialValue: formatCoinAmount(_value),
           keyboardType: .number,
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),

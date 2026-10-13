@@ -1,21 +1,19 @@
 {
   "page": {
-    "breadcrumbTournaments": "Tournaments",
-    "breadcrumbSponsors": "Sponsors",
     "verified": "Verified",
     "verifiedTooltip": "Verified by PlayChess2Earn",
     "sponsorSince": "Sponsor since {date}",
     "becomeSponsor": "Become a sponsor",
     "fromPerEvent": "From {amount} per event",
+    "officialPartner": "Official partner · {industry}",
     "notFoundTitle": "No such sponsor",
-    "notFoundBody": "This brand does not have a page here.",
     "loadFailed": "Could not load this sponsor page."
   },
   "stats": {
     "addedToPrizePools": "Added to prize pools",
     "tournamentsSponsored": "Tournaments sponsored",
     "playersReached": "Players reached",
-    "biggestPrizePool": "Biggest prize pool"
+    "biggestPrizePool": "Biggest prize fund"
   },
   "events": {
     "title": "Sponsored tournaments",
@@ -25,6 +23,8 @@
     "past": "Past",
     "players": "{count} players",
     "wonBy": "won by {nickname}",
+    "endsIn": "ends in {time}",
+    "endingNow": "ending now",
     "empty": "No tournaments yet.",
     "emptyHint": "The first event this brand funds will appear here."
   },
@@ -35,12 +35,17 @@
     "headquarters": "Headquarters",
     "website": "Website",
     "status": "Status",
-    "verifiedValue": "Verified by PlayChess2Earn"
+    "verifiedValue": "Verified sponsor"
   },
   "person": {
     "title": "Behind the sponsor",
     "role": "Organizer",
-    "description": "Runs this brand's events, and holds its budget."
+    "roleOwner": "Owns the brand and runs its events from this account.",
+    "roleFinance": "Holds the brand's budget and funds its events from this account.",
+    "roleManager": "Manages the brand's events from this account.",
+    "roleAnalyst": "Follows the brand's numbers from this account.",
+    "roleUnknown": "Runs this brand's events, and holds its budget.",
+    "createTournament": "Create tournament"
   },
   "perk": {
     "title": "Player perk",
@@ -52,6 +57,7 @@
   "cta": {
     "title": "Want your brand here?",
     "body": "Fund a prize pool from {amount} per event — a branded header, a badge in the lobby, and a page like this one.",
+    "bodyNoAmount": "Fund a prize pool for your events — a branded header, a badge in the lobby, and a page like this one.",
     "action": "Become a sponsor"
   },
   "directory": {

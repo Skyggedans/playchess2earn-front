@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 
 /// Parses a `#rrggbb` brand accent.
 ///
@@ -12,13 +14,34 @@ Color? parseAccent(String? hex) => parseHexColor(hex);
 /// The brand accent, or the house gold when the brand has not chosen one.
 Color accentOf(String? hex) => parseAccent(hex) ?? Palette.yellow;
 
-/// Money without trailing noise: `1500`, not `1500.00`.
+/// Money as the design writes it: `24,500`, `1,500.50` — grouped, and
+/// without trailing noise.
 ///
-/// The twin of `formatMoney` in `tournament_format.dart`. Copied rather than
-/// imported for the same reason [parseAccent] is.
-String formatSponsorMoney(double amount) => amount == amount.roundToDouble()
-    ? amount.round().toString()
-    : amount.toStringAsFixed(2);
+/// For display only. A text field takes [formatCoinAmount], whose plain digits
+/// the field can parse back.
+String formatSponsorMoney(double amount) => formatCoinAmountGrouped(amount);
+
+/// A count grouped the way [formatSponsorMoney] groups money: `8,420`.
+String formatSponsorCount(int count) =>
+    NumberFormat.decimalPattern().format(count);
+
+/// `23 min`, `1 h 5 min`, `2 h` — what is left until [endsAt].
+///
+/// A part-minute rounds up: half a minute left is "1 min", not "0 min". Null
+/// once [endsAt] has passed, when there is no time left to print.
+String? formatTimeLeft(DateTime endsAt, DateTime now) {
+  final left = endsAt.difference(now);
+
+  if (left <= Duration.zero) return null;
+
+  final minutes = (left.inSeconds / 60).ceil();
+  final hours = minutes ~/ 60;
+  final rest = minutes % 60;
+
+  if (hours == 0) return '$minutes min';
+
+  return rest == 0 ? '$hours h' : '$hours h $rest min';
+}
 
 /// `3+0` — the time control, as the lobby writes it.
 String formatTimeControl(int baseMs, int incrementMs) {

@@ -19,10 +19,15 @@ class BrandHeroBlock extends StatelessWidget {
   const BrandHeroBlock({
     super.key,
     required this.page,
+    required this.entryPrice,
     required this.onBecomeSponsor,
   });
 
   final SponsorProfile page;
+
+  /// The cheapest self-serve tier's price, or null until the server has said
+  /// — in which case the hero quotes nothing rather than a guess.
+  final double? entryPrice;
   final VoidCallback onBecomeSponsor;
 
   @override
@@ -33,9 +38,13 @@ class BrandHeroBlock extends StatelessWidget {
 
     final info = _HeroInfo(page: page, accent: accent);
 
+    final price = entryPrice;
+
     final action = _HeroAction(
       label: t.becomeSponsor,
-      note: t.fromPerEvent(amount: '500'),
+      note: price == null
+          ? null
+          : t.fromPerEvent(amount: '◎${formatSponsorMoney(price)}'),
       onPressed: onBecomeSponsor,
     );
 
@@ -116,7 +125,7 @@ class _HeroInfo extends StatelessWidget {
             Text(
               page.name,
               style: AppText.brand.copyWith(
-                fontSize: 32,
+                fontSize: 34,
                 letterSpacing: 4,
                 color: ink,
               ),
@@ -130,8 +139,13 @@ class _HeroInfo extends StatelessWidget {
                   child: Text('✓ ${t.verified}'),
                 ),
               ),
+            // "Official partner" only while the brand is in good standing: a
+            // restricted brand still has a page, but not the claim.
             Text(
-              page.categoryLabel.toUpperCase(),
+              (page.isVerified
+                      ? t.officialPartner(industry: page.categoryLabel)
+                      : page.categoryLabel)
+                  .toUpperCase(),
               style: AppText.label.copyWith(color: dim),
             ),
           ],
@@ -172,18 +186,22 @@ class _HeroAction extends StatelessWidget {
   });
 
   final String label;
-  final String note;
+  final String? note;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
+    final note = this.note;
+
     return Column(
       crossAxisAlignment: .end,
       mainAxisSize: .min,
       children: [
         GoldButton(onPressed: onPressed, child: Text(label)),
-        const SizedBox(height: 8),
-        Text(note, style: AppText.captionFaint),
+        if (note != null) ...[
+          const SizedBox(height: 8),
+          Text(note, style: AppText.captionFaint),
+        ],
       ],
     );
   }

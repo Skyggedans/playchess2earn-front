@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -110,6 +112,22 @@ Future<List<SponsorListing>> sponsorDirectory(Ref ref) =>
 @riverpod
 Future<List<SponsorPackage>> sponsorPackages(Ref ref) =>
     ref.read(getSponsorPackagesUseCaseProvider)();
+
+/// What the cheapest self-serve tier costs — the "from ◎N per event" a brand
+/// page quotes. Null when no tier is self-serve.
+///
+/// Read off [sponsorPackages] rather than written into the page, which is how
+/// the hero and the call to action came to quote two hard-coded 500s.
+@riverpod
+Future<double?> sponsorEntryPrice(Ref ref) async {
+  final packages = await ref.watch(sponsorPackagesProvider.future);
+  final prices = packages
+      .where((package) => package.isSelfServe)
+      .map((package) => package.fromUsd)
+      .nonNulls;
+
+  return prices.isEmpty ? null : prices.reduce(min);
+}
 
 /// Where a brand shows up, and which of it is built.
 ///
