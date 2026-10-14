@@ -529,7 +529,8 @@ String _txLabel(BuildContext context, WalletTxType type) {
     .referralBonus => t.txLabel.referralBonus,
     .adjustment => t.txLabel.adjustment,
     .cancelPenalty => t.txLabel.cancelPenalty,
-    .fairPlayClawbackReturn || .unknown => t.txLabel.unknown,
+    .fairPlayClawbackReturn => t.txLabel.fairPlayClawbackReturn,
+    .unknown => t.txLabel.unknown,
   };
 }
 
@@ -546,5 +547,6 @@ IconData _txIcon(WalletTxType type) => switch (type) {
   .referralBonus => Icons.card_giftcard,
   .adjustment => Icons.tune,
   .cancelPenalty => Icons.event_busy_outlined,
-  .fairPlayClawbackReturn || .unknown => Icons.receipt_long_outlined,
+  .fairPlayClawbackReturn => Icons.settings_backup_restore,
+  .unknown => Icons.receipt_long_outlined,
 };

@@ -29,6 +29,7 @@ enum WalletTransactionModelType {
   REFERRAL_BONUS,
   ADJUSTMENT,
   CANCEL_PENALTY,
+  FAIRPLAY_CLAWBACK_RETURN,
   UNKNOWN,
 }
 

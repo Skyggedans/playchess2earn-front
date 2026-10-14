@@ -9,12 +9,26 @@ import 'profile_game_mapper.auto_mappr.dart';
 
 @AutoMappr([
   MapType<ProfileGameModel, ProfileGame>(
-    fields: [Field('playedAt', custom: ProfileGameMapper.playedAt)],
+    fields: [
+      Field('playedAt', custom: ProfileGameMapper.playedAt),
+      Field(
+        'fairPlayRefundPaidAt',
+        custom: ProfileGameMapper.fairPlayRefundPaidAt,
+      ),
+    ],
   ),
 ], converters: _profileGameConverters)
 class ProfileGameMapper extends $ProfileGameMapper {
   static DateTime playedAt(ProfileGameModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.playedAt);
+
+  /// Absent for every game without a refund, and from a backend that predates
+  /// the field — either way it must stay null, never become the epoch.
+  static DateTime? fairPlayRefundPaidAt(ProfileGameModel model) =>
+      switch (model.fairPlayRefundPaidAt) {
+        final millis? => DateTime.fromMillisecondsSinceEpoch(millis),
+        null => null,
+      };
 }
 
 const _profileGameConverters = [

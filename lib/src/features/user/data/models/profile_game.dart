@@ -59,6 +59,9 @@ abstract class ProfileGameModel with _$ProfileGameModel {
     double? fairPlayRefund,
     int? fairPlayCaseId,
     int? fairPlayRatingRestored,
+
+    /// When the refund was paid, epoch milliseconds.
+    int? fairPlayRefundPaidAt,
   }) = _ProfileGameModel;
 
   factory ProfileGameModel.fromJson(Map<String, dynamic> json) =>

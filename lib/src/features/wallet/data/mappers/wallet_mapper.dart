@@ -147,6 +147,7 @@ WalletTxType decodeWalletTxType(WalletTransactionModelType wire) =>
       .REFERRAL_BONUS => .referralBonus,
       .ADJUSTMENT => .adjustment,
       .CANCEL_PENALTY => .cancelPenalty,
+      .FAIRPLAY_CLAWBACK_RETURN => .fairPlayClawbackReturn,
       .UNKNOWN => .unknown,
     };
 

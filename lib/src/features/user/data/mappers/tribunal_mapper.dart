@@ -10,7 +10,13 @@ import 'tribunal_mapper.auto_mappr.dart';
   ),
   MapType<TribunalPanelistModel, TribunalPanelist>(),
   MapType<TribunalResolvedCaseModel, TribunalResolvedCase>(
-    fields: [Field('resolvedAt', custom: TribunalMapper.resolvedAt)],
+    fields: [
+      Field('resolvedAt', custom: TribunalMapper.resolvedAt),
+      Field('overturnedAt', custom: TribunalMapper.archiveOverturnedAt),
+    ],
+  ),
+  MapType<TribunalCaseGameModel, TribunalCaseGame>(
+    fields: [Field('playedAt', custom: TribunalMapper.casePlayedAt)],
   ),
   MapType<EligibilityModel, TribunalEligibility>(
     fields: [Field('meetsBaseline', custom: TribunalMapper.meetsBaseline)],
@@ -42,6 +48,8 @@ import 'tribunal_mapper.auto_mappr.dart';
       Field('appealFiledAt', custom: TribunalMapper.appealFiledAt),
       Field('appealClosesAt', custom: TribunalMapper.appealClosesAt),
       Field('overturnedAt', custom: TribunalMapper.overturnedAt),
+      Field('clawedBack', custom: TribunalMapper.clawedBack),
+      Field('clawbackReturnedAt', custom: TribunalMapper.clawbackReturnedAt),
     ],
   ),
 ], converters: _tribunalConverters)
@@ -51,6 +59,13 @@ class TribunalMapper extends $TribunalMapper {
 
   static DateTime resolvedAt(TribunalResolvedCaseModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.resolvedAt);
+
+  /// Null for every verdict that stands — which is nearly all of them.
+  static DateTime? archiveOverturnedAt(TribunalResolvedCaseModel model) =>
+      _epochOrNull(model.overturnedAt);
+
+  static DateTime casePlayedAt(TribunalCaseGameModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.playedAt);
 
   /// Null survives as null throughout: every appeal timestamp is absent until
   /// the step it belongs to has happened, and a missing one must not become
@@ -66,6 +81,11 @@ class TribunalMapper extends $TribunalMapper {
 
   static DateTime? overturnedAt(AppealStateModel model) =>
       _epochOrNull(model.overturnedAt);
+
+  static double? clawedBack(AppealStateModel model) => model.clawedBackAmount;
+
+  static DateTime? clawbackReturnedAt(AppealStateModel model) =>
+      _epochOrNull(model.clawbackReturnedAt);
 
   /// A server that predates the baseline/all split sends only `meetsAll`.
   /// Falling back to it keeps the call to action pressable — defaulting to

@@ -86,10 +86,33 @@ abstract class TribunalResolvedCaseModel with _$TribunalResolvedCaseModel {
     required int agree,
     required int total,
     required List<TribunalPanelistModel> panel,
+    int? appealOfCaseId,
+    int? overturnedAt,
+    int? overturnedByCaseId,
+    TribunalCaseGameModel? game,
   }) = _TribunalResolvedCaseModel;
 
   factory TribunalResolvedCaseModel.fromJson(Map<String, dynamic> json) =>
       _$TribunalResolvedCaseModelFromJson(json);
+}
+
+/// Wire model for the game a case is about — mirrors `TribunalCaseGameDto`.
+/// The opponent is whoever is not the accused; `playedAt` is epoch ms and the
+/// time control is in milliseconds, as in the profile's game history.
+@Freezed(copyWith: false, equal: false)
+abstract class TribunalCaseGameModel with _$TribunalCaseGameModel {
+  const factory TribunalCaseGameModel({
+    required String gameId,
+    required int roundNumber,
+    required String opponentNickname,
+    required int timeBase,
+    required int timeIncrement,
+    required double stake,
+    required int playedAt,
+  }) = _TribunalCaseGameModel;
+
+  factory TribunalCaseGameModel.fromJson(Map<String, dynamic> json) =>
+      _$TribunalCaseGameModelFromJson(json);
 }
 
 /// Wire model for the become-a-moderator checklist — mirrors `EligibilityDto`.
@@ -268,6 +291,14 @@ abstract class AppealStateModel with _$AppealStateModel {
     int? appealClosesAt,
     TribunalResolvedCaseModelVerdict? appealOutcome,
     int? overturnedAt,
+
+    /// The accused's own statement — this endpoint answers only the accused.
+    String? statement,
+
+    /// A BigDecimal: what the verdict took from the accused, or absent when it
+    /// took nothing.
+    double? clawedBackAmount,
+    int? clawbackReturnedAt,
   }) = _AppealStateModel;
 
   factory AppealStateModel.fromJson(Map<String, dynamic> json) =>
