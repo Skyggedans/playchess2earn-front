@@ -101,7 +101,7 @@ half of that table.
 | GR-PRES-06 | A win by abandonment may be claimed only by a player at the board, and only once the window has run out. | test/features/game/connection_states_test.dart | `the claim is locked until their window runs out` |
 | GR-PRES-07 | A stale game is voided with both stakes refunded, and nobody is blamed for the platform's own outage. | — | — |
 | GR-PRES-08 | Service accounts play only each other. | — | — |
-| GR-PRES-09 | A locked account cannot sit at a board. | test/app/router/lock_gate_test.dart | `every route is covered, including the catch-all game route` |
+| GR-PRES-09 | A locked account cannot sit at a board. | test/app/router/lock_gate_test.dart | `every route that leads to a seat is covered` |
 | GR-PRES-10 | A finished game is live for neither seat: the grace windows and the running-games list see only the games a player is still playing. | — | — |
 | GR-PRES-11 | A player gone past the grace window before both sides have moved voids the round against them, as a first move never made does (GR-CLOCK-07): nothing was played, so nothing is lost, and the player who stayed pays nothing. The window does not run while the maintenance wall is up (GR-CLOCK-09). | test/features/game/game_ending_text_test.dart | `a round voided by a player gone says whose it was` |
 | GR-PRES-12 | A board seats one opponent: of two players accepting it at the same moment, one sits down and the other is refused before any money moves. | — | — |

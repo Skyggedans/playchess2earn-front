@@ -39,6 +39,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required String location,
   required AsyncValue<User?> auth,
+  String? fullPath,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -67,6 +68,7 @@ Future<void> _pump(
           supportedLocales: AppLocaleUtils.supportedLocales,
           home: LockGate(
             location: location,
+            fullPath: fullPath,
             navigator: const Text('page body'),
           ),
         ),
@@ -90,24 +92,76 @@ void main() {
     expect(find.text('page body'), findsNothing);
   });
 
-  testWidgets(
-    'GR-PRES-09: every route is covered, including the catch-all game route',
-    (tester) async {
-      for (final location in ['/players', '/settings', '/some-game-id', '/']) {
-        await _pump(
-          tester,
-          location: location,
-          auth: AsyncData<User?>(_lockedUser),
-        );
+  /// The lobby, matchmaking, the tournaments and every other road to a board
+  /// stay behind the lockout. A game's own page does not (below): it shows a
+  /// board, it does not seat anyone, and the server refuses a locked account a
+  /// seat (423) whatever the client draws.
+  testWidgets('GR-PRES-09: every route that leads to a seat is covered', (
+    tester,
+  ) async {
+    for (final location in [
+      '/',
+      '/play',
+      '/tournaments',
+      '/players',
+      '/settings',
+      '/wallet/deposit',
+    ]) {
+      await _pump(
+        tester,
+        location: location,
+        auth: AsyncData<User?>(_lockedUser),
+      );
 
-        expect(
-          find.byType(LockoutPage),
-          findsOneWidget,
-          reason: 'locked at $location',
-        );
-      }
-    },
-  );
+      expect(
+        find.byType(LockoutPage),
+        findsOneWidget,
+        reason: 'locked at $location',
+      );
+      expect(find.text('page body'), findsNothing, reason: location);
+    }
+  });
+
+  /// The lockout's "Replay →" opens the game the case is about. The page
+  /// only shows the board — anything a locked player tries there, the server
+  /// refuses with 423 — so it renders in the ordinary shell.
+  testWidgets("a game's own page opens in the app shell under a lock", (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      location: '/g-4087',
+      fullPath: '/:id',
+      auth: AsyncData<User?>(_lockedUser),
+    );
+
+    expect(find.byType(LockoutPage), findsNothing);
+    expect(find.byType(MainScaffold), findsOneWidget);
+    expect(find.text('page body'), findsOneWidget);
+  });
+
+  /// "A lock never traps what's yours": the withdrawal form is a dialog, and
+  /// under a lock it opens over the lockout rather than over an app shell the
+  /// player may not see.
+  for (final (location, fullPath) in const [
+    ('/wallet/withdraw', '/wallet/withdraw'),
+    ('/wallet/withdraw/12', '/wallet/withdraw/:id'),
+  ]) {
+    testWidgets('$location opens over the lockout under a lock', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        location: location,
+        fullPath: fullPath,
+        auth: AsyncData<User?>(_lockedUser),
+      );
+
+      expect(find.byType(LockoutPage), findsOneWidget);
+      expect(find.text('page body'), findsOneWidget);
+      expect(find.byType(MainScaffold), findsNothing);
+    });
+  }
 
   // The sign-out escape hatch: without this a locked player could never leave
   // the screen, because Log out routes through /signin.

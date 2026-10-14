@@ -118,6 +118,63 @@ Future<GoRouter> _pump(WidgetTester tester, {required String location}) async {
   return router;
 }
 
+/// The routes as the app declares them: siblings of `/` rather than children,
+/// so landing on one directly — a link, a reload, the lockout's Withdraw —
+/// leaves nothing under the dialog to pop back to.
+Future<GoRouter> _land(WidgetTester tester, {required String location}) async {
+  await tester.binding.setSurfaceSize(const Size(1000, 1600));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+
+  final router = GoRouter(
+    initialLocation: location,
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) =>
+            const Scaffold(body: Center(child: Text('the lobby'))),
+      ),
+      GoRoute(
+        path: '/wallet/withdraw',
+        pageBuilder: (context, state) =>
+            const WalletWithdrawRoute().buildPage(context, state),
+      ),
+      GoRoute(
+        path: '/wallet/withdraw/:id',
+        pageBuilder: (context, state) => WalletWithdrawStatusRoute(
+          int.parse(state.pathParameters['id']!),
+        ).buildPage(context, state),
+      ),
+    ],
+  );
+
+  addTearDown(router.dispose);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        walletNetworksProvider.overrideWith((ref) async => _networks),
+        walletBalanceProvider.overrideWith((ref) async => _balance),
+        walletWithdrawalsProvider.overrideWith((ref) async => [_filed]),
+        walletWithdrawalQuoteProvider(
+          WalletNetwork.trx,
+        ).overrideWith((ref) async => _quote),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    ),
+  );
+
+  await tester.pumpAndSettle();
+
+  return router;
+}
+
 void main() {
   testWidgets('/wallet/withdraw opens the real withdrawal form', (
     tester,
@@ -158,6 +215,35 @@ void main() {
     expect(find.byType(WalletWithdrawStatusDialog), findsOneWidget);
     expect(find.text(r'Withdrawal $50.00'), findsOneWidget);
     expect(find.text('the page underneath'), findsOneWidget);
+  });
+
+  /// Popping the only page off a navigator leaves the router nothing to show.
+  /// Landed on directly, closing the form goes to the lobby instead — which,
+  /// under a lock, is the lockout again.
+  testWidgets('a form landed on directly closes to the lobby', (tester) async {
+    await _land(tester, location: '/wallet/withdraw');
+
+    expect(find.text('the lobby'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(WalletWithdrawDialog), findsNothing);
+    expect(find.text('the lobby'), findsOneWidget);
+  });
+
+  testWidgets('a request landed on directly closes to the lobby', (
+    tester,
+  ) async {
+    await _land(tester, location: '/wallet/withdraw/12');
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(WalletWithdrawStatusDialog), findsNothing);
+    expect(find.text('the lobby'), findsOneWidget);
   });
 
   test('the routes round-trip through their links', () {
