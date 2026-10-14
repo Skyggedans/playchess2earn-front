@@ -97,7 +97,9 @@ extension NotificationTypeVisuals on NotificationType {
       background: Palette.blueFill16,
       color: Palette.blue,
     ),
-    .tribunalVerdict || .tribunalCaseOpened => (
+    // Tribunal blue: news about a case, not about the reader's money — the
+    // refund it paid them stands either way.
+    .tribunalVerdict || .tribunalCaseOpened || .fairPlayVerdictOverturned => (
       icon: Icons.shield_outlined,
       background: Palette.blueFill16,
       color: Palette.blue,

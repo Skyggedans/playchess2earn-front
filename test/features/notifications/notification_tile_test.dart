@@ -304,4 +304,30 @@ void main() {
 
     expect(visited, ['/messages/12']);
   });
+
+  /// The player a cheat beat is told when the verdict against that cheat is
+  /// overturned — and that their refund stands. The row opens the archive,
+  /// where both panels' reasoning is.
+  testWidgets('an overturned verdict names itself and opens the archive', (
+    tester,
+  ) async {
+    final notification = _notification(
+      type: .fairPlayVerdictOverturned,
+      link: '/@me/tribunal',
+    );
+
+    final visited = <String>[];
+
+    await _pump(tester, notification, visited: visited);
+
+    expect(
+      find.text('Fair play — verdict overturned on appeal'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byType(GlyphBadge));
+    await tester.pumpAndSettle();
+
+    expect(visited, ['/@me/tribunal']);
+  });
 }

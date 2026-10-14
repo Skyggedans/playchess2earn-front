@@ -87,6 +87,7 @@ abstract class NotificationTile extends ConsumerWidget {
       .tribunalCaseOpened ||
       .tribunalAppealDecided ||
       .fairPlayRefundPaid ||
+      .fairPlayVerdictOverturned ||
       .responsibleLimitRaised ||
       .responsibleBreakEnded ||
       .sponsorInvite ||

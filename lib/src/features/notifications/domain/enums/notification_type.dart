@@ -13,6 +13,10 @@ enum NotificationType {
   tribunalCaseOpened,
   tribunalAppealDecided,
   fairPlayRefundPaid,
+
+  /// The verdict against the opponent who cheated this player was overturned
+  /// on appeal. Their refund stands.
+  fairPlayVerdictOverturned,
   tournamentGameReady,
   tournamentPrizeWon,
   autoWithdrawalFiled,

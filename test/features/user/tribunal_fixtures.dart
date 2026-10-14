@@ -48,7 +48,8 @@ List<TribunalCase> demoOpenCases() => [
   ),
 ];
 
-/// Resolved cases with full public panels (TRIBUNAL_RESOLVED).
+/// Resolved cases with full public panels (TRIBUNAL_RESOLVED), the last one
+/// a verdict a fresh panel overturned on appeal.
 final List<TribunalResolvedCase> demoVerdictArchive = [
   TribunalResolvedCase(
     id: 1482,
@@ -116,6 +117,20 @@ final List<TribunalResolvedCase> demoVerdictArchive = [
         rationale: 'Move times vary naturally; no flat-timing signature.',
       ),
     ].map(_panelist).toList(),
+  ),
+  TribunalResolvedCase(
+    id: 1431,
+    type: .winTrading,
+    title: 'Win trading',
+    accused: 'endgame_owl',
+    resolvedAt: DateTime(2025, 9, 20),
+    verdict: .guilty,
+    penaltySummary: '−20 reputation',
+    agree: 4,
+    total: 5,
+    panel: const [],
+    overturnedAt: DateTime(2025, 9, 24),
+    overturnedByCaseId: 1440,
   ),
 ];
 

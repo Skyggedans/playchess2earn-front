@@ -144,4 +144,17 @@ void main() {
     expect(vote, findsOneWidget);
     expect(tester.widget<Text>(vote).style?.color, Palette.inkDim);
   });
+
+  /// A verdict a fresh panel overturned stays in the archive — with the
+  /// overturn on it, or it reads as a verdict that stood.
+  testWidgets('an overturned verdict says so in the archive', (tester) async {
+    await _pump(
+      tester,
+      currentUser: _user,
+      openCases: const [],
+      moderatorStatus: demoEligibleNonModerator,
+    );
+
+    expect(find.text('Overturned on appeal'), findsOneWidget);
+  });
 }
