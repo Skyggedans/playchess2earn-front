@@ -187,4 +187,15 @@ abstract final class E2eKeys {
   static const brandReachPerkCopies = ValueKey<String>(
     'e2e-brand-reach-perk-copies',
   );
+
+  /// The lockout page — what a locked account sees in place of the app.
+  static const lockout = ValueKey<String>('e2e-lockout');
+
+  /// "Replay →" on the lockout's row for the case's game: opens the game on
+  /// the case's round.
+  static const lockoutReplay = ValueKey<String>('e2e-lockout-replay');
+
+  /// "Withdraw $X →" on the lockout's money card: the withdrawal form, as a
+  /// dialog over the lockout.
+  static const lockoutWithdraw = ValueKey<String>('e2e-lockout-withdraw');
 }

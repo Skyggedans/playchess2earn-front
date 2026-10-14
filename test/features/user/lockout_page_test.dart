@@ -3,8 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/account_lock.da
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/presentation/pages/lockout_page.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 const _caseId = 1531;
 
@@ -31,42 +32,83 @@ User _lockedUser({
   ),
 );
 
-TribunalResolvedCase _resolved({String? evidence, String? gameId}) =>
-    TribunalResolvedCase(
-      id: _caseId,
-      type: .engineAssistance,
-      title: 'Engine assistance',
-      accused: 'winged004',
-      resolvedAt: DateTime(2026, 6, 12, 21, 40),
-      verdict: .guilty,
-      penaltySummary:
-          '−40 reputation · winnings from the flagged games returned',
-      evidence: evidence,
-      gameId: gameId,
-      agree: 4,
-      total: 5,
-      panel: const [
-        TribunalPanelist(
-          nickname: 'kingslayer_x',
-          accuracyPct: 97,
-          vote: .guilty,
-          rationale: 'Engine match stays above 95% even out of book.',
-        ),
-        TribunalPanelist(
-          nickname: 'endgame_owl',
-          accuracyPct: 88,
-          vote: .abstain,
-          rationale: 'I played the accused in a club match last month.',
-        ),
-      ],
-    );
+/// The case's game from the accused's side, as the archive row carries it.
+TribunalCaseGame _game({int roundNumber = 1}) => TribunalCaseGame(
+  gameId: 'g-4087',
+  roundNumber: roundNumber,
+  opponentNickname: 'frosted_bishop',
+  timeBase: 300000,
+  timeIncrement: 0,
+  stake: 10,
+  playedAt: DateTime(2026, 6, 11, 20, 5),
+);
 
+TribunalResolvedCase _resolved({
+  String? evidence,
+  String? gameId,
+  TribunalCaseGame? game,
+}) => TribunalResolvedCase(
+  id: _caseId,
+  type: .engineAssistance,
+  title: 'Engine assistance',
+  accused: 'winged004',
+  resolvedAt: DateTime(2026, 6, 12, 21, 40),
+  verdict: .guilty,
+  penaltySummary: '−40 reputation · winnings from the flagged games returned',
+  evidence: evidence,
+  gameId: gameId,
+  game: game,
+  agree: 4,
+  total: 5,
+  panel: const [
+    TribunalPanelist(
+      nickname: 'kingslayer_x',
+      accuracyPct: 97,
+      vote: .guilty,
+      rationale: 'Engine match stays above 95% even out of book.',
+    ),
+    TribunalPanelist(
+      nickname: 'endgame_owl',
+      accuracyPct: 88,
+      vote: .abstain,
+      rationale: 'I played the accused in a club match last month.',
+    ),
+  ],
+);
+
+/// The lockout behind a real router — its buttons navigate — with the three
+/// reads it makes: the case, the appeal state (which carries what the case
+/// took) and the balance.
 Future<void> _pump(
   WidgetTester tester, {
   required User user,
   TribunalResolvedCase? resolved,
   Object? caseError,
+  bool hasAppeal = false,
+  double availableUsd = 69.5,
+  double? clawedBack,
 }) async {
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const LockoutPage()),
+      GoRoute(path: '/appeal', builder: (_, _) => const Text('appeal screen')),
+      GoRoute(
+        path: '/wallet/withdraw',
+        builder: (_, _) => const Text('withdrawal form'),
+      ),
+      GoRoute(
+        path: '/:id',
+        builder: (_, state) => Text(
+          'game ${state.pathParameters['id']} '
+          'round ${state.uri.queryParameters['round']}',
+        ),
+      ),
+    ],
+  );
+
+  addTearDown(router.dispose);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -76,43 +118,6 @@ Future<void> _pump(
               ? Future<TribunalResolvedCase>.error(caseError)
               : Future.value(resolved ?? _resolved()),
         ),
-      ],
-      child: TranslationProvider(
-        child: MaterialApp(
-          theme: darkTheme,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const LockoutPage(),
-        ),
-      ),
-    ),
-  );
-
-  await tester.pumpAndSettle();
-}
-
-/// As [_pump], but behind a real router: the appeal CTA navigates, and a plain
-/// [MaterialApp] has no [GoRouter] for it to navigate with.
-Future<void> _pumpRouted(
-  WidgetTester tester, {
-  required User user,
-  bool hasAppeal = false,
-}) async {
-  final router = GoRouter(
-    initialLocation: '/',
-    routes: [
-      GoRoute(path: '/', builder: (_, _) => const LockoutPage()),
-      GoRoute(path: '/appeal', builder: (_, _) => const Text('appeal screen')),
-    ],
-  );
-
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        currentUserProvider.overrideWith((ref) => Future.value(user)),
-        archivedCaseProvider(
-          _caseId,
-        ).overrideWith((ref) => Future.value(_resolved())),
         appealStateProvider(_caseId).overrideWith(
           (ref) => Future.value(
             AppealState(
@@ -121,6 +126,16 @@ Future<void> _pumpRouted(
               minStatementChars: 40,
               appealCaseId: hasAppeal ? 1600 : null,
               appealStatus: hasAppeal ? TribunalCaseStatus.open : null,
+              clawedBack: clawedBack,
+            ),
+          ),
+        ),
+        walletBalanceProvider.overrideWith(
+          (ref) => Future.value(
+            WalletBalance(
+              availableUsd: availableUsd,
+              pendingUsd: 0,
+              currency: 'USD',
             ),
           ),
         ),
@@ -136,6 +151,15 @@ Future<void> _pumpRouted(
     ),
   );
 
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tap(WidgetTester tester, Finder target) async {
+  // The page is taller than the test viewport, so scroll the control into
+  // view before tapping it.
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
@@ -263,32 +287,118 @@ void main() {
     },
   );
 
-  // The regression test for "we do not invent balances": there is no wallet, so
-  // the money card must state rules and show no figures.
-  testWidgets('the money card shows rules but no amounts', (tester) async {
+  testWidgets('the lockout carries its end-to-end key', (tester) async {
     await _pump(tester, user: _lockedUser());
 
-    expect(find.text('Where your money is'), findsOneWidget);
-    expect(find.text('AT STAKE'), findsOneWidget);
-    expect(find.text('WITHDRAW ANY TIME'), findsNWidgets(2));
-    expect(find.byType(CoinAmount), findsNothing);
-    expect(find.textContaining(RegExp(r'\d+\.\d\d')), findsNothing);
+    expect(find.byKey(E2eKeys.lockout), findsOneWidget);
   });
 
-  /// The card used to say the disputed winnings were "Frozen" and "on hold".
-  /// Nothing is frozen: `UserBalance` has available and pending, and a convicted
-  /// player can spend those winnings while the case is appealable — the platform
-  /// recovers what it can afterwards and covers the rest. Pinned, because a
-  /// promise of a freeze on the one screen about somebody's money is the worst
-  /// place to be wrong.
-  testWidgets('the money card claims no freeze it does not perform', (
-    tester,
-  ) async {
-    await _pump(tester, user: _lockedUser());
+  group("the case's game", () {
+    /// The mockup's flagged-games table, for the one game a case carries:
+    /// who, at what clock, for what stake. No engine match: it is not on the
+    /// row, and it is not the accused's to argue with game by game.
+    testWidgets('is one row with what was played and for what', (tester) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        resolved: _resolved(gameId: 'g-4087', game: _game()),
+      );
 
-    expect(find.textContaining('nothing is frozen'), findsOneWidget);
-    expect(find.text('FROZEN'), findsNothing);
-    expect(find.textContaining('unfreezes'), findsNothing);
+      expect(find.text('game #g-4087'), findsOneWidget);
+      expect(find.text('vs frosted_bishop · 5+0'), findsOneWidget);
+      expect(find.text(r'stake $10.00'), findsOneWidget);
+      expect(find.textContaining('%'), findsNothing);
+    });
+
+    testWidgets("Replay opens the game on the case's round", (tester) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        resolved: _resolved(gameId: 'g-4087', game: _game(roundNumber: 2)),
+      );
+
+      final replay = find.byKey(E2eKeys.lockoutReplay);
+
+      expect(
+        find.descendant(of: replay, matching: find.text('Replay →')),
+        findsOneWidget,
+      );
+
+      await _tap(tester, replay);
+
+      expect(find.text('game g-4087 round 2'), findsOneWidget);
+    });
+
+    /// A backend that sends the id but not the row still gets the reference,
+    /// and no link that would promise more than it can show.
+    testWidgets('without its details the bare reference stays', (tester) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        resolved: _resolved(gameId: 'g-4087'),
+      );
+
+      expect(find.text('game #g-4087'), findsOneWidget);
+      expect(find.text('Replay →'), findsNothing);
+    });
+  });
+
+  group('the money card', () {
+    /// Real figures, without a ledger split nobody can source: deposits and
+    /// clean winnings are one withdrawable sum, the available balance.
+    testWidgets("shows what is the player's to withdraw", (tester) async {
+      await _pump(tester, user: _lockedUser(), availableUsd: 69.5);
+
+      expect(find.text('Where your money is'), findsOneWidget);
+      expect(find.text(r'available $69.50'), findsOneWidget);
+      expect(find.text('Yours to withdraw'), findsOneWidget);
+      expect(find.text(r'$69.50'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(E2eKeys.lockoutWithdraw),
+          matching: find.text(r'Withdraw $69.50 →'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('names what the case took', (tester) async {
+      await _pump(tester, user: _lockedUser(), clawedBack: 17);
+
+      expect(find.text('Taken for the case'), findsOneWidget);
+      expect(find.text(r'$17.00'), findsOneWidget);
+    });
+
+    testWidgets('a case that took nothing has no taken row', (tester) async {
+      await _pump(tester, user: _lockedUser());
+
+      expect(find.text('Taken for the case'), findsNothing);
+    });
+
+    /// "A lock never traps what's yours" is a button now, not a sentence.
+    testWidgets('Withdraw opens the withdrawal form', (tester) async {
+      await _pump(tester, user: _lockedUser());
+
+      await _tap(tester, find.byKey(E2eKeys.lockoutWithdraw));
+
+      expect(find.text('withdrawal form'), findsOneWidget);
+    });
+
+    /// Nothing is frozen and nothing ever was: the case's money is taken at
+    /// the verdict and paid to the opponent, and an appeal that wins gets it
+    /// back from the platform. Pinned, because a promised freeze on the one
+    /// screen about somebody's money is the worst place to be wrong.
+    testWidgets('says the money was taken at the verdict, never frozen', (
+      tester,
+    ) async {
+      await _pump(tester, user: _lockedUser(), clawedBack: 17);
+
+      expect(
+        find.textContaining(RegExp('frozen', caseSensitive: false)),
+        findsNothing,
+      );
+      expect(find.textContaining('when the verdict was given'), findsOneWidget);
+    });
   });
 
   // penaltySummary lies ("7-day chat mute" -- no mute exists; "winnings
@@ -307,7 +417,7 @@ void main() {
   // exist and every destination under the takeover was unreachable. It exists
   // now, and `/appeal` is full-bleed precisely so the gate lets it through.
   testWidgets('the appeal button opens the appeal flow', (tester) async {
-    await _pumpRouted(tester, user: _lockedUser());
+    await _pump(tester, user: _lockedUser());
 
     final cta = find.text('Submit an appeal →');
 
@@ -328,7 +438,7 @@ void main() {
   testWidgets('the CTA becomes a status link once an appeal is filed', (
     tester,
   ) async {
-    await _pumpRouted(tester, user: _lockedUser(), hasAppeal: true);
+    await _pump(tester, user: _lockedUser(), hasAppeal: true);
 
     expect(find.text('Appeal status →'), findsOneWidget);
     expect(find.text('Submit an appeal →'), findsNothing);
@@ -339,7 +449,7 @@ void main() {
   testWidgets('a lock with no case still offers the appeal route', (
     tester,
   ) async {
-    await _pumpRouted(tester, user: _lockedUser(caseId: null));
+    await _pump(tester, user: _lockedUser(caseId: null));
 
     final gesture = tester.widget<GestureDetector>(
       find
