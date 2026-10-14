@@ -87,7 +87,7 @@ class _ReputationView extends StatelessWidget {
               ),
               false => null,
             },
-            _ReputationCard(reputation: reputation, isOwn: isOwn),
+            _ReputationCard(reputation: reputation),
             const SizedBox(height: 18),
             _HistoryCard(userId: userId, isOwn: isOwn),
             const SizedBox(height: 18),
@@ -145,10 +145,9 @@ class _ReputationView extends StatelessWidget {
 // ---- reputation card (dial + explainer + trend) -----------------------------
 
 class _ReputationCard extends StatelessWidget {
-  const _ReputationCard({required this.reputation, required this.isOwn});
+  const _ReputationCard({required this.reputation});
 
   final Reputation reputation;
-  final bool isOwn;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +157,6 @@ class _ReputationCard extends StatelessWidget {
     return PfCard(
       isPadded: false,
       title: rep.title,
-      action: isOwn ? null : const _ReportPlayerLink(),
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
@@ -261,32 +259,6 @@ class _TrendChart extends StatelessWidget {
       dates: dates,
       height: 140,
       hasArea: true,
-    );
-  }
-}
-
-class _ReportPlayerLink extends StatelessWidget {
-  const _ReportPlayerLink();
-
-  @override
-  Widget build(BuildContext context) {
-    final rep = context.t.user.profile.reputation;
-
-    return GestureDetector(
-      onTap: () => ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(rep.reportedSnack))),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          const Icon(Icons.flag_outlined, size: 14, color: Palette.red),
-          const SizedBox(width: 6),
-          Text(
-            rep.reportPlayer,
-            style: AppText.captionStrong.copyWith(color: Palette.red),
-          ),
-        ],
-      ),
     );
   }
 }

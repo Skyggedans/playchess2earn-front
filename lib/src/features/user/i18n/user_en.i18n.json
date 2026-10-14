@@ -161,8 +161,6 @@
     "reputation": {
       "title": "Reputation",
       "cantLoad": "Couldn't load reputation",
-      "reportPlayer": "Report player",
-      "reportedSnack": "Report submitted — our team will review it.",
       "description": "Reputation is a public 0–100 trust score. It starts at 80, grows with clean play and drops when violations are confirmed — small ones automatically, serious ones only after a public Tribunal review. The score decides how much you can stake and how fast payouts clear, so opponents always know who they're playing for money.",
       "currentBandLabel": "Current band:",
       "historyTitleOwn": "Your reputation history",
