@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/wallet/application/wallet_provider.d
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/wallet_navigation.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_buckets.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_code_field.dart';
 
@@ -69,7 +70,7 @@ class WalletWithdrawDialog extends ConsumerWidget {
                 children: [
                   Expanded(child: Text(t.withdraw.title, style: AppText.h2)),
                   IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => closeWalletRoute(context),
                     icon: const Icon(
                       Icons.close,
                       color: Palette.inkDim,
@@ -451,7 +452,7 @@ class _WithdrawForm extends HookConsumerWidget {
               Expanded(
                 child: GhostButton(
                   expand: true,
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => closeWalletRoute(context),
                   child: Text(t.withdraw.cancel),
                 ),
               ),

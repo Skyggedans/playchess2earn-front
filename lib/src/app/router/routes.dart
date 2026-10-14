@@ -363,6 +363,12 @@ bool _isGeoExempt(String location) =>
 /// Reads the VIEWER's session, never the profile being viewed: a visitor looking
 /// at a locked player's profile is unaffected and sees the ordinary page.
 ///
+/// Two routes pass under a lock, each for what the lockout itself offers. The
+/// withdrawal form (and a request's progress) opens as a dialog OVER the
+/// lockout — "a lock never traps what's yours" has to be a button, not a
+/// sentence. And a game's own page renders in the ordinary shell, so the case's
+/// "Replay →" has somewhere to go: it shows a board and seats nobody.
+///
 /// Cosmetic only. The authority is the backend, which 423s gameplay regardless.
 @visibleForTesting
 class LockGate extends ConsumerWidget {
@@ -386,12 +392,40 @@ class LockGate extends ConsumerWidget {
     // user, including anonymous visitors and SEO crawls.
     final isLocked = ref.watch(currentUserProvider).value?.lock != null;
 
-    if (isLocked && !RootShellRouteData._isFullBleed(_location)) {
-      return const LockoutPage();
+    if (!isLocked ||
+        RootShellRouteData._isFullBleed(_location) ||
+        _isGameReplay(_fullPath)) {
+      return RootShellRouteData.wrapShellChild(
+        _location,
+        _fullPath,
+        _navigator,
+      );
     }
 
-    return RootShellRouteData.wrapShellChild(_location, _fullPath, _navigator);
+    if (_isWithdrawal(_location)) {
+      // The navigator holds only the dialog — the lockout's Withdraw goes
+      // there rather than pushing it over a page the player may not see — so
+      // the lockout shows through the barrier.
+      return Stack(
+        fit: .expand,
+        children: [
+          const LockoutPage(),
+          Material(type: .transparency, child: _navigator),
+        ],
+      );
+    }
+
+    return const LockoutPage();
   }
+
+  /// Matched on the route PATTERN, as [RootShellRouteData.hasOwnBottomBar]
+  /// is: `/:id` is the catch-all, and no location test could tell a game id
+  /// from the next literal route somebody adds.
+  static bool _isGameReplay(String? fullPath) => fullPath == '/:id';
+
+  static bool _isWithdrawal(String location) =>
+      location == '/wallet/withdraw' ||
+      location.startsWith('/wallet/withdraw/');
 }
 
 class EligibleJurisdictionsRoute extends GoRouteData

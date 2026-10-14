@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/wallet_navigation.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
 
 /// How often an unsettled request is re-read. A payout runs on a queue and a
@@ -137,7 +138,7 @@ class _StatusBody extends StatelessWidget {
           children: [
             Expanded(
               child: GhostButton(
-                onPressed: () => Navigator.of(context).maybePop(),
+                onPressed: () => closeWalletRoute(context),
                 expand: true,
                 child: Text(t.withdrawStatus.close),
               ),
