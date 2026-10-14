@@ -1,30 +1,41 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
+import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
+import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/domain/repositories/profile_games_repository.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_repository.dart';
 import 'package:playchess2earn/src/features/user/presentation/pages/appeal_page.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 const _caseId = 1531;
 
-User _lockedUser({int? caseId = _caseId}) => User(
+User _lockedUser({int? caseId = _caseId, DateTime? lockedUntil}) => User(
   id: 7,
   email: 'a@example.com',
   nickname: 'winged004',
   lock: AccountLock(
     reason: 'Engine assistance confirmed by Tribunal',
     lockedAt: DateTime(2026, 6, 12, 21, 40),
+    lockedUntil: lockedUntil,
     caseId: caseId,
   ),
 );
@@ -98,6 +109,68 @@ class _AppealingRepository implements TribunalRepository {
   );
 }
 
+/// The signed-in session, read through the auth controller as the app reads
+/// it, counting every read: an upheld appeal has to re-read it, or the lock
+/// the server already lifted would still stand here.
+class _Session extends AuthController {
+  _Session(this._user, this._onRead);
+
+  final User _user;
+  final void Function() _onRead;
+
+  @override
+  FutureOr<User?> build() {
+    _onRead();
+
+    return _user;
+  }
+}
+
+/// The player's own history, and whatever the export then asked for.
+class _HistoryRepository implements ProfileGamesRepository {
+  List<String>? exported;
+
+  @override
+  Future<List<ProfileGame>> getUserGames(int userId) async => [
+    for (final id in ['g-1', 'g-2'])
+      ProfileGame(
+        id: id,
+        variant: .classic,
+        speed: .blitz,
+        timeBase: 300000,
+        timeIncrement: 0,
+        opponentNickname: 'frosted_bishop',
+        opponentRating: 1300,
+        side: .white,
+        winnerSide: .white,
+        ratingDelta: 8,
+        stake: 10,
+        money: 10,
+        playedAt: DateTime(2026, 6, 11),
+      ),
+  ];
+
+  @override
+  Future<String> exportPgn(List<String> gameIds) async {
+    exported = gameIds;
+
+    return '[Event "x"]\n\n1. e4 *\n';
+  }
+}
+
+/// The file the export handed to the platform.
+class _RecordingSaver {
+  String? filename;
+
+  Future<void> call({
+    required String filename,
+    required String text,
+    required String mimeType,
+  }) async {
+    this.filename = filename;
+  }
+}
+
 /// The case being appealed, as the archive has it.
 TribunalResolvedCase _original() => TribunalResolvedCase(
   id: _caseId,
@@ -132,6 +205,11 @@ TribunalResolvedCase _freshPanel({
   appealOfCaseId: _caseId,
 );
 
+/// The page at `/appeal` behind a real router — its buttons navigate — with
+/// every read it makes overridden.
+///
+/// [onSessionRead] reads the session through a fake auth controller, as the
+/// app does, instead of handing the page a fixed user.
 Future<void> _pump(
   WidgetTester tester, {
   required User user,
@@ -140,11 +218,38 @@ Future<void> _pump(
   AppealState? mine,
   TribunalResolvedCase? freshPanel,
   TribunalRepository? repository,
+  ProfileGamesRepository? games,
+  _RecordingSaver? saver,
+  void Function()? onSessionRead,
 }) async {
+  final router = GoRouter(
+    initialLocation: '/appeal',
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const Text('the lobby')),
+      GoRoute(path: '/appeal', builder: (_, _) => const AppealPage()),
+      GoRoute(
+        path: '/wallet/withdraw',
+        builder: (_, _) => const Text('withdrawal form'),
+      ),
+    ],
+  );
+
+  addTearDown(router.dispose);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        currentUserProvider.overrideWith((ref) => Future.value(user)),
+        ...switch (onSessionRead) {
+          final onRead? => [
+            authControllerProvider.overrideWith(() => _Session(user, onRead)),
+            currentUserProvider.overrideWith(
+              (ref) => ref.watch(authControllerProvider.future),
+            ),
+          ],
+          null => [
+            currentUserProvider.overrideWith((ref) => Future.value(user)),
+          ],
+        },
         appealStateProvider(_caseId).overrideWith(
           (ref) => error != null
               ? Future<AppealState>.error(error)
@@ -169,22 +274,42 @@ Future<void> _pump(
             ),
           ),
         ),
+        reputationProvider(user.id).overrideWith(
+          (ref) => Future.value(
+            const Reputation(score: 92, band: .excellent, trend: []),
+          ),
+        ),
         ?switch (repository) {
           final fake? => tribunalRepositoryProvider.overrideWithValue(fake),
           null => null,
         },
+        ?switch (games) {
+          final fake? => profileGamesRepositoryProvider.overrideWithValue(fake),
+          null => null,
+        },
+        ?switch (saver) {
+          final fake? => fileSaverProvider.overrideWithValue(fake.call),
+          null => null,
+        },
       ],
       child: TranslationProvider(
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const AppealPage(),
+          routerConfig: router,
         ),
       ),
     ),
   );
 
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tap(WidgetTester tester, Finder target) async {
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
@@ -438,6 +563,136 @@ void main() {
 
       expect(find.text('Your appeal was not upheld'), findsOneWidget);
       expect(find.textContaining('one appeal'), findsWidgets);
+    });
+  });
+
+  group('an upheld appeal', () {
+    AppealState upheld({DateTime? returnedAt}) => _decided(
+      .notGuilty,
+    ).copyWith(clawedBack: 17, clawbackReturnedAt: returnedAt);
+
+    /// Five things changed, and each is said with its figure.
+    testWidgets('lists everything it put right', (tester) async {
+      await _pump(
+        tester,
+        user: _unlockedUser(),
+        mine: upheld(returnedAt: DateTime(2026, 6, 16, 9, 12)),
+      );
+
+      expect(find.text('Everything is restored'), findsOneWidget);
+      expect(
+        find.text('Your account is unlocked — you can play right now.'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(r'$17.00 is back in your balance'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('restored to 92 · Excellent'), findsOneWidget);
+      expect(
+        find.textContaining('marked “Overturned on appeal”'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Your opponent was told'), findsOneWidget);
+    });
+
+    /// Until the platform has actually paid it back, it is not "back".
+    testWidgets('says nothing is back before it is', (tester) async {
+      await _pump(tester, user: _unlockedUser(), mine: upheld());
+
+      expect(find.textContaining('back in your balance'), findsNothing);
+    });
+
+    /// The server lifted the lock; the session here still carries it until it
+    /// is read again, and the gate at `/` would show the lockout once more.
+    testWidgets('Back to the lobby re-reads the session, then opens it', (
+      tester,
+    ) async {
+      var reads = 0;
+
+      await _pump(
+        tester,
+        user: _unlockedUser(),
+        mine: upheld(),
+        onSessionRead: () => reads += 1,
+      );
+
+      expect(reads, 1);
+
+      await _tap(tester, find.byKey(E2eKeys.appealBackToLobby));
+
+      expect(reads, 2);
+      expect(find.text('the lobby'), findsOneWidget);
+    });
+  });
+
+  group('a rejected appeal', () {
+    AppealState rejected() => _decided(.guilty).copyWith(clawedBack: 17);
+
+    /// What stays, what went and for how long — with the figures, and with no
+    /// deadline on the money that no rule on the server sets.
+    testWidgets('says what is still yours, what went, and the term', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _lockedUser(lockedUntil: DateTime(2026, 7, 12)),
+        state: rejected(),
+      );
+
+      expect(find.text('What happens now'), findsOneWidget);
+      expect(find.textContaining(r'$69.50 — your deposits'), findsOneWidget);
+      expect(
+        find.textContaining(r'The $17.00 the case took went to your opponent'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('The lock runs until Jul 12, 2026'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('90 days'), findsNothing);
+    });
+
+    testWidgets('says a permanent lock is permanent', (tester) async {
+      await _pump(tester, user: _lockedUser(), state: rejected());
+
+      expect(find.textContaining('The lock is permanent.'), findsOneWidget);
+    });
+
+    testWidgets('Withdraw opens the withdrawal form', (tester) async {
+      await _pump(tester, user: _lockedUser(), state: rejected());
+
+      await _tap(tester, find.text(r'Withdraw $69.50 →'));
+
+      expect(find.text('withdrawal form'), findsOneWidget);
+    });
+
+    /// "Export my games", not the mockup's "& data": there is no data export,
+    /// and there is a PGN one — of every game in the player's own history.
+    testWidgets('Export my games saves the whole history as PGN', (
+      tester,
+    ) async {
+      final games = _HistoryRepository();
+      final saver = _RecordingSaver();
+
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: rejected(),
+        games: games,
+        saver: saver,
+      );
+
+      await _tap(tester, find.text('Export my games'));
+
+      expect(games.exported, ['g-1', 'g-2']);
+      expect(saver.filename, startsWith('playchess2earn-winged004-'));
+    });
+
+    testWidgets('offers a way to reach support', (tester) async {
+      await _pump(tester, user: _lockedUser(), state: rejected());
+
+      expect(find.text('Contact support'), findsOneWidget);
     });
   });
 

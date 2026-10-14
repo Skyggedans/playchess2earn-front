@@ -213,4 +213,8 @@ abstract final class E2eKeys {
   /// The appeal form's send button, enabled once the statement is long
   /// enough and the tick is set.
   static const appealSubmit = ValueKey<String>('e2e-appeal-submit');
+
+  /// "Back to the lobby →" under an upheld appeal: re-reads the session, so
+  /// the lifted lock is gone here too, then opens the lobby.
+  static const appealBackToLobby = ValueKey<String>('e2e-appeal-back-to-lobby');
 }
