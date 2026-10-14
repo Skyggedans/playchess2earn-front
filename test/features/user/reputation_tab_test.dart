@@ -64,26 +64,20 @@ void main() {
     expect(find.text('Engine assistance'), findsOneWidget);
   });
 
-  testWidgets('own view hides Report player; visitor shows it', (tester) async {
+  /// There is no endpoint to report a player to. The button used to say
+  /// "Report submitted — our team will review it." having sent nothing at all,
+  /// which is worse than no button: the reader believes it is handled.
+  testWidgets('offers no report it cannot send, to anyone', (tester) async {
     await _pump(tester, isOwn: true);
+
     expect(find.text('Report player'), findsNothing);
     expect(find.text('Public reputation record'), findsNothing);
 
     await _pump(tester, isOwn: false);
-    expect(find.text('Report player'), findsOneWidget);
+
     expect(find.text('Public reputation record'), findsOneWidget);
-  });
-
-  testWidgets('Report player shows a placeholder snackbar', (tester) async {
-    await _pump(tester, isOwn: false);
-
-    await tester.tap(find.text('Report player'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text('Report submitted — our team will review it.'),
-      findsOneWidget,
-    );
+    expect(find.text('Report player'), findsNothing);
+    expect(find.textContaining('Report submitted'), findsNothing);
   });
 
   testWidgets('Open the Tribunal switches to the tribunal tab', (tester) async {
