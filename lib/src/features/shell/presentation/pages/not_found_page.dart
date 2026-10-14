@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -20,10 +21,6 @@ class NotFoundPage extends HookConsumerWidget {
   static const double _codeMinSize = 96;
   static const double _codeMaxSize = 168;
   static const double _codeViewportFactor = 0.16;
-
-  /// Where the support line writes to — the address the mockup's system screens
-  /// print in their footer.
-  static const String _supportEmail = 'support@playchess2earn.com';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -85,7 +82,7 @@ class NotFoundPage extends HookConsumerWidget {
               onPressed: () => launchUrl(
                 Uri(
                   scheme: 'mailto',
-                  path: _supportEmail,
+                  path: supportEmail,
                   queryParameters: {
                     'subject': l10n.supportSubject,
                     'body': l10n.supportBody,

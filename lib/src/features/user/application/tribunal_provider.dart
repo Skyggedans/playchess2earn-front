@@ -1,4 +1,6 @@
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/features/auth/integration/auth_adapter.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/user/data/api/tribunal_api.dart';
 import 'package:playchess2earn/src/features/user/data/repositories/tribunal_repository_impl.dart';
@@ -223,6 +225,18 @@ class TribunalActions extends _$TribunalActions {
         .call(caseId: caseId, statement: statement);
 
     ref.invalidate(appealStateProvider(caseId));
+  }
+
+  /// Re-reads the signed-in user once an appeal overturned the verdict, and
+  /// waits for it.
+  ///
+  /// The server lifted the lock when the panel decided; the session here still
+  /// carries it until it is read again, and the lock gate would put the
+  /// lockout straight back up over the lobby.
+  Future<void> reloadSession() async {
+    refreshCurrentUser(ref);
+
+    await ref.read(currentUserProvider.future);
   }
 
   void _invalidate() {

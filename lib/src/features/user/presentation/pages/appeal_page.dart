@@ -1,21 +1,31 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
+import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/domain/errors/appeal_exception.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/lockout_shell.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// The appeal against a Tribunal verdict — the mockup's `FpbAppeal`,
 /// `FpbStatus`, `FpbUpheld` and `FpbRejected`, as ONE page.
@@ -265,9 +275,7 @@ class _NumberBadge extends StatelessWidget {
 
 /// A tick rail badge — a promise that already holds, rather than a step.
 class _TickBadge extends StatelessWidget {
-  const _TickBadge({this.color = Palette.green});
-
-  final Color color;
+  const _TickBadge();
 
   @override
   Widget build(BuildContext context) {
@@ -275,11 +283,11 @@ class _TickBadge extends StatelessWidget {
       width: 20,
       height: 20,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
+      decoration: const BoxDecoration(
+        color: Palette.greenFill16,
         shape: .circle,
       ),
-      child: Icon(Icons.check, size: 12, color: color),
+      child: const Icon(Icons.check, size: 12, color: Palette.green),
     );
   }
 }
@@ -974,10 +982,10 @@ class _TimelineStep extends StatelessWidget {
 
 /// The decision, either way.
 ///
-/// One widget rather than two screens: the shape is identical — a hero, a list
-/// of consequences, and the fresh panel's votes — and only the colour, the
-/// words and the direction differ. Splitting them invited the two halves to
-/// drift, and the rejected half is the one nobody would keep polished.
+/// One widget rather than two screens: the shape is identical — a hero, what
+/// it means, and the fresh panel's votes — and only the colour, the words and
+/// the direction differ. Splitting them invited the two halves to drift, and
+/// the rejected half is the one nobody would keep polished.
 class _Decision extends StatelessWidget {
   const _Decision({required this.state});
 
@@ -987,51 +995,249 @@ class _Decision extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.user.lockout.appeal;
     final isUpheld = state.isUpheld;
-    final color = isUpheld ? Palette.green : Palette.red;
-
-    final lines = isUpheld
-        ? [t.upheld.r1, t.upheld.r2, t.upheld.r3(id: state.originalCaseId)]
-        : [t.rejected.m1, t.rejected.m2, t.rejected.m3];
 
     return Column(
       crossAxisAlignment: .stretch,
       children: [
         _Hero(
           icon: isUpheld ? Icons.check_rounded : Icons.gavel_rounded,
-          color: color,
+          color: isUpheld ? Palette.green : Palette.red,
           title: isUpheld ? t.upheld.title : t.rejected.title,
           body: isUpheld ? t.upheld.sub : t.rejected.sub,
         ),
         const SizedBox(height: 22),
-        PfCard(
-          title: isUpheld ? t.upheld.restoredTitle : t.rejected.meansTitle,
-          action: switch (state.overturnedAt) {
-            final overturned? when isUpheld => Text(
-              t.upheld.overturnedAt(date: _dateTime(overturned)),
-              style: AppText.captionStrong.copyWith(color: Palette.inkDim),
-            ),
-            _ => null,
-          },
-          child: Column(
-            crossAxisAlignment: .stretch,
-            spacing: 12,
-            children: [
-              for (final line in lines)
-                _RuleRow(
-                  badge: isUpheld
-                      ? const _TickBadge()
-                      : const _TickBadge(color: Palette.red),
-                  text: line,
-                ),
-            ],
-          ),
-        ),
+        if (isUpheld)
+          _UpheldCard(state: state)
+        else
+          _RejectedCard(state: state),
         const SizedBox(height: 14),
         ?switch (state.appealCaseId) {
           final appealCaseId? => _FreshPanelCard(caseId: appealCaseId),
           null => null,
         },
+        if (isUpheld) ...[
+          const SizedBox(height: 24),
+          const Center(child: _BackToLobbyButton()),
+        ],
       ],
+    );
+  }
+}
+
+/// "Everything is restored" (the mockup's `FpbUpheld`): five things, each with
+/// its figure, and each only once it is true.
+///
+/// The money is said to be back only once the platform has paid it back —
+/// the opponent keeps their refund, so it is the platform's money, and it is
+/// not "back" a moment before it arrives.
+class _UpheldCard extends ConsumerWidget {
+  const _UpheldCard({required this.state});
+
+  final AppealState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout.appeal.upheld;
+    final user = ref.watch(currentUserProvider).value;
+
+    final reputation = user == null
+        ? null
+        : ref.watch(reputationProvider(user.id)).value;
+
+    final taken = state.clawedBack;
+
+    final lines = [
+      t.unlocked,
+      if (taken != null && state.clawbackReturnedAt != null)
+        t.moneyBack(amount: taken.toStringAsFixed(2)),
+      switch (reputation) {
+        final standing? => t.reputation(
+          score: standing.score,
+          band: standing.band.label(context),
+        ),
+        null => t.reputationPlain,
+      },
+      t.archive(id: state.originalCaseId),
+      t.opponent,
+    ];
+
+    return PfCard(
+      title: t.restoredTitle,
+      action: switch (state.overturnedAt) {
+        final overturned? => Text(
+          t.overturnedAt(date: _dateTime(overturned)),
+          style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+        ),
+        null => null,
+      },
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 12,
+        children: [
+          for (final line in lines)
+            _RuleRow(badge: const _TickBadge(), text: line),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Back to the lobby →": re-reads the session first, so the lock the server
+/// lifted is gone here too, then opens the lobby — opened before, the gate
+/// would put the lockout straight back up over it.
+class _BackToLobbyButton extends HookConsumerWidget {
+  const _BackToLobbyButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLeaving = useState(false);
+
+    Future<void> leave() async {
+      // Taken before the await: re-reading the session rebuilds this page,
+      // and this button may be gone by the time the read lands.
+      final router = GoRouter.of(context);
+
+      isLeaving.value = true;
+
+      try {
+        await ref.read(tribunalActionsProvider.notifier).reloadSession();
+      } finally {
+        if (context.mounted) isLeaving.value = false;
+      }
+
+      router.go(const HomeRoute().location);
+    }
+
+    return GoldButton(
+      key: E2eKeys.appealBackToLobby,
+      onPressed: isLeaving.value ? null : leave,
+      child: Text(
+        context.t.user.lockout.appeal.upheld.lobby,
+        style: AppText.actionStrong,
+      ),
+    );
+  }
+}
+
+/// "What happens now" (the mockup's `FpbRejected`): what stays the player's,
+/// what went, and the term — with the figures, and with the ways out.
+///
+/// The mockup's "withdraw it any time in the next 90 days" is not said: no
+/// rule on the server sets such a deadline. Its "Export my games & data" is
+/// "Export my games": there is a PGN export and no data export.
+class _RejectedCard extends ConsumerWidget {
+  const _RejectedCard({required this.state});
+
+  final AppealState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout.appeal.rejected;
+    final available = ref.watch(walletBalanceProvider).value?.availableUsd;
+    final user = ref.watch(currentUserProvider).value;
+    final lock = user?.lock;
+    final taken = state.clawedBack;
+
+    return PfCard(
+      title: t.meansTitle,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 12,
+        children: [
+          _RuleRow(
+            badge: const _TickBadge(),
+            text: switch (available) {
+              final amount? => t.available(amount: amount.toStringAsFixed(2)),
+              null => t.availablePlain,
+            },
+          ),
+          if (taken != null)
+            _RuleRow(
+              badge: const _CrossBadge(),
+              text: t.taken(amount: taken.toStringAsFixed(2)),
+            ),
+          if (lock != null)
+            _RuleRow(
+              badge: const _CrossBadge(),
+              text: switch (lock.lockedUntil) {
+                final until? => t.lockUntil(
+                  date: DateFormat.yMMMd().format(until),
+                ),
+                null => t.lockPermanent,
+              },
+            ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              // Pushed over this page: under a lock the gate draws the form
+              // over the lockout, and closing it comes back here.
+              GhostButton(
+                onPressed: () =>
+                    const WalletWithdrawRoute().push<void>(context),
+                child: Text(switch (available) {
+                  final amount? => t.withdraw(
+                    amount: amount.toStringAsFixed(2),
+                  ),
+                  null => t.withdrawPlain,
+                }, style: AppText.actionStrong),
+              ),
+              _ExportGamesButton(user: user),
+              GhostButton(
+                onPressed: () => unawaited(
+                  launchUrl(
+                    Uri(scheme: 'mailto', path: supportEmail),
+                    mode: .externalApplication,
+                  ),
+                ),
+                child: Text(t.support, style: AppText.actionStrong),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Export my games": the player's whole history as one PGN file — the same
+/// export the profile's history offers, over every game instead of a page.
+class _ExportGamesButton extends HookConsumerWidget {
+  const _ExportGamesButton({required this.user});
+
+  /// Null while the session resolves; the button waits for it.
+  final User? user;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout.appeal.rejected;
+    final isBusy = useState(false);
+    final owner = user;
+
+    Future<void> export(User owner) async {
+      final messenger = ScaffoldMessenger.of(context);
+
+      isBusy.value = true;
+
+      try {
+        final export = await ref
+            .read(gamesPgnProvider.notifier)
+            .exportHistory(userId: owner.id, name: owner.nickname);
+
+        if (export.pgn.trim().isEmpty) {
+          messenger.showSnackBar(SnackBar(content: Text(t.exportEmpty)));
+        }
+      } on Object {
+        messenger.showSnackBar(SnackBar(content: Text(t.exportFailed)));
+      } finally {
+        if (context.mounted) isBusy.value = false;
+      }
+    }
+
+    return GhostButton(
+      onPressed: owner == null || isBusy.value ? null : () => export(owner),
+      child: Text(t.export, style: AppText.actionStrong),
     );
   }
 }

@@ -124,4 +124,21 @@ class GamesPgn extends _$GamesPgn {
 
     return (pgn: pgn, requested: games.length, sent: sending.length);
   }
+
+  /// Every game in [userId]'s history, as one file named after [name] — what
+  /// a rejected appeal offers on the way out. The same export as the history's
+  /// button, over the whole history rather than what a table is showing.
+  Future<GamesPgnExport> exportHistory({
+    required int userId,
+    required String name,
+  }) async {
+    final games = await ref
+        .read(getProfileGamesUseCaseProvider)
+        .call(userId: userId);
+
+    return export(
+      gameIds: games.map((game) => game.id).toList(),
+      filename: pgnFilename(name),
+    );
+  }
 }

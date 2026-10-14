@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/home/application/home_marketing_provider.dart';
@@ -18,10 +19,6 @@ import 'package:url_launcher/url_launcher.dart';
 /// stats, then the full-width mission band and footer.
 class HomePage extends HookConsumerWidget {
   const HomePage({super.key});
-
-  /// Where the footer's "Contact" writes to — the address the system screens
-  /// already print.
-  static const String _supportEmail = 'support@playchess2earn.com';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,7 +90,7 @@ class HomePage extends HookConsumerWidget {
         case .contact:
           unawaited(
             launchUrl(
-              Uri(scheme: 'mailto', path: _supportEmail),
+              Uri(scheme: 'mailto', path: supportEmail),
               mode: LaunchMode.externalApplication,
             ),
           );
