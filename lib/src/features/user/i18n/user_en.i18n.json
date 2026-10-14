@@ -657,6 +657,7 @@
       "noCaseBody": "Your account isn’t under a Tribunal case right now, so there is nothing here to appeal. If a lock was just lifted, that is why.",
       "form": {
         "title": "Your appeal — case #{id}",
+        "caseChip": "{type} · {agree} of {total}",
         "statementLabel": "Your statement",
         "statementHint": "Tell the new panel what actually happened, in your own words. The strongest appeals are concrete: openings you had prepared, similar games you have played before, where and how you were playing those evenings.",
         "placeholder": "e.g. The flagged games followed my King’s Gambit preparation move for move — the same lines I have played on this account for months…",
@@ -707,7 +708,17 @@
         "step3WhenEscalated": "staff are deciding now",
         "step3BodyEscalated": "Staff read the evidence, your statement and the panel’s reasoning, and decide. Whatever they decide is published with the panel’s votes, and you’ll be told either way.",
         "sentTitle": "What you sent",
-        "sentUnavailable": "Your statement is with the panel. It isn’t mirrored back to this page after a reload — the copy the reviewers read is the one you sent."
+        "outcomesTitle": "The two outcomes",
+        "outcomeOverturned": "Overturned — instant unlock, ${amount} back in your balance, reputation restored, and the public record marked “Overturned on appeal”.",
+        "outcomeOverturnedPlain": "Overturned — instant unlock, reputation restored, and the public record marked “Overturned on appeal”.",
+        "outcomeStands": "Stands — the lock continues, the ${amount} the case took stays with your opponent, and the decision is final.",
+        "outcomeStandsPlain": "Stands — the lock continues, and the decision is final.",
+        "moneyTitle": "Meanwhile, your money",
+        "moneyAvailable": "Available",
+        "moneyFree": "Withdraw any time",
+        "moneyTaken": "Taken for the case",
+        "moneyTakenState": "With your opponent",
+        "amount": "${amount}"
       },
       "upheld": {
         "title": "The panel agreed with you",

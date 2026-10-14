@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
@@ -14,6 +15,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/errors/appeal_exception.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/lockout_shell.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// The appeal against a Tribunal verdict — the mockup's `FpbAppeal`,
 /// `FpbStatus`, `FpbUpheld` and `FpbRejected`, as ONE page.
@@ -58,17 +60,14 @@ class AppealPage extends ConsumerWidget {
 /// The one appeal this player has, at whatever stage it is at — or null when
 /// there is genuinely nothing to show.
 ///
-/// Three sources, in order of cheapness. A standing lock names its case, which
-/// covers everybody who is still locked. The appeal filed in this session
-/// remembers its own case, which covers the moments right after filing. And
-/// when neither holds — a player who WON, so the lock that named the case is
-/// gone, arriving from the e-mail on a fresh session — the server answers
-/// "your latest appeal" directly. Without that third source the decision would
+/// Two sources. A standing lock names its case, which covers everybody who is
+/// still locked — filing an appeal leaves the lock where it is. And when there
+/// is no lock — a player who WON, so the lock that named the case is gone,
+/// arriving from the e-mail on a fresh session — the server answers "your
+/// latest appeal" directly. Without that second source the decision would
 /// disappear at the exact moment it took effect.
 final _appealProvider = FutureProvider.autoDispose<AppealState?>((ref) async {
-  final caseId =
-      ref.watch(currentUserProvider).value?.lock?.caseId ??
-      ref.watch(filedAppealStatementProvider)?.caseId;
+  final caseId = ref.watch(currentUserProvider).value?.lock?.caseId;
 
   if (caseId != null) return ref.watch(appealStateProvider(caseId).future);
 
@@ -285,8 +284,24 @@ class _TickBadge extends StatelessWidget {
   }
 }
 
-/// "While you wait" — true at every stage of an appeal, so it rides along with
-/// both the form and the review timeline.
+/// A cross rail badge — the other way it can go.
+class _CrossBadge extends StatelessWidget {
+  const _CrossBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      alignment: .center,
+      decoration: const BoxDecoration(color: Palette.redFill16, shape: .circle),
+      child: const Icon(Icons.close, size: 12, color: Palette.red),
+    );
+  }
+}
+
+/// "While you wait" — what holds while the form is being written. The review
+/// screen says the same with figures, in its own rail.
 class _WhileYouWaitCard extends StatelessWidget {
   const _WhileYouWaitCard();
 
@@ -368,6 +383,7 @@ class _AppealForm extends HookConsumerWidget {
       main: [
         PfCard(
           title: t.form.title(id: state.originalCaseId),
+          action: _CaseChip(caseId: state.originalCaseId),
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
@@ -379,6 +395,7 @@ class _AppealForm extends HookConsumerWidget {
               ),
               const SizedBox(height: 10),
               TextField(
+                key: E2eKeys.appealStatement,
                 controller: controller,
                 minLines: 6,
                 maxLines: 14,
@@ -430,6 +447,7 @@ class _AppealForm extends HookConsumerWidget {
               },
               const SizedBox(height: 16),
               _ConfirmCheck(
+                key: E2eKeys.appealConfirm,
                 isChecked: isConfirmed.value,
                 label: t.form.confirm,
                 onChanged: (value) => isConfirmed.value = value,
@@ -441,6 +459,7 @@ class _AppealForm extends HookConsumerWidget {
                 crossAxisAlignment: .center,
                 children: [
                   GoldButton(
+                    key: E2eKeys.appealSubmit,
                     onPressed: isReady && !isSending.value ? submit : null,
                     child: Text(
                       isSending.value ? t.form.sending : t.form.submit,
@@ -488,6 +507,7 @@ class _AppealForm extends HookConsumerWidget {
 /// sentence together — is the tap target.
 class _ConfirmCheck extends StatelessWidget {
   const _ConfirmCheck({
+    super.key,
     required this.isChecked,
     required this.label,
     required this.onChanged,
@@ -533,6 +553,39 @@ class _ConfirmCheck extends StatelessWidget {
   }
 }
 
+/// The case the form answers and how it was decided (the mockup's chip in the
+/// form's header), in the verdict's colour. Nothing until the case loads — the
+/// title already names it, so a spinner here would only add noise.
+class _CaseChip extends ConsumerWidget {
+  const _CaseChip({required this.caseId});
+
+  final int caseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout;
+    final resolved = ref.watch(archivedCaseProvider(caseId)).value;
+
+    if (resolved == null) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: const BoxDecoration(
+        color: Palette.redFill16,
+        borderRadius: BorderRadius.all(Radius.circular(999)),
+      ),
+      child: Text(
+        t.appeal.form.caseChip(
+          type: t.happened.human[resolved.type.name] ?? resolved.title,
+          agree: resolved.agree,
+          total: resolved.total,
+        ),
+        style: AppText.statusLabel.copyWith(color: Palette.red),
+      ),
+    );
+  }
+}
+
 class _WhoReviewsCard extends StatelessWidget {
   const _WhoReviewsCard();
 
@@ -559,33 +612,26 @@ class _WhoReviewsCard extends StatelessWidget {
 
 // ---- (b) in review ----------------------------------------------------------
 
-/// Where a filed appeal stands: a three-step timeline and the statement that
-/// was sent.
+/// Where a filed appeal stands: a three-step timeline, the statement that was
+/// sent, and — in the rail — what either outcome does and where the money is
+/// meanwhile.
 ///
 /// The two dates are printed absolutely rather than counted down. A ticking
 /// "2 d 14 h left" on the screen of somebody waiting to hear whether they get
 /// their account back turns the wait into the content; a date they can put in a
 /// calendar does not, and it cannot go stale on a backgrounded tab.
-class _InReview extends ConsumerWidget {
+class _InReview extends StatelessWidget {
   const _InReview({required this.state});
 
   final AppealState state;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.t.user.lockout.appeal;
-    final filed = ref.watch(filedAppealStatementProvider);
 
     // A split fresh panel decides nothing: the appeal goes to staff, so the
     // vote is over and the decision is what is happening now.
     final isEscalated = state.appealStatus == .escalated;
-
-    // Watched as a value, not through the notifier: the notifier instance never
-    // changes, so selecting off it would read the statement once and never see
-    // the one that was just filed.
-    final statement = filed?.caseId == state.originalCaseId
-        ? filed?.statement
-        : null;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -665,29 +711,164 @@ class _InReview extends ConsumerWidget {
                 ],
               ),
             ),
-            PfCard(
-              title: t.review.sentTitle,
-              action: switch (state.appealFiledAt) {
-                final filed? => Text(
-                  t.filedAt(date: _dateTime(filed)),
-                  style: AppText.captionStrong.copyWith(color: Palette.inkDim),
-                ),
-                null => null,
-              },
-              child: statement == null
-                  // The wire does not send the statement back and the appeal
-                  // case is still open, so it is not in the public archive
-                  // either. Rather than quote something invented, say where it
-                  // is.
-                  ? PfMuted(t.review.sentUnavailable)
-                  : Text(
-                      '“$statement”',
-                      style: AppText.body.copyWith(fontSize: 13.5, height: 1.6),
+            // The server's copy — the one the panel reads — so it is the same
+            // after a reload as right after filing. A backend from before the
+            // field sends none, and then there is nothing to quote.
+            ?switch (state.statement) {
+              final statement? => PfCard(
+                title: t.review.sentTitle,
+                action: switch (state.appealFiledAt) {
+                  final filed? => Text(
+                    t.filedAt(date: _dateTime(filed)),
+                    style: AppText.captionStrong.copyWith(
+                      color: Palette.inkDim,
                     ),
-            ),
+                  ),
+                  null => null,
+                },
+                child: Text(
+                  '“$statement”',
+                  style: AppText.body.copyWith(fontSize: 13.5, height: 1.6),
+                ),
+              ),
+              null => null,
+            },
           ],
-          rail: const [_WhileYouWaitCard()],
+          rail: [
+            _TwoOutcomesCard(clawedBack: state.clawedBack),
+            _MoneyMeanwhileCard(clawedBack: state.clawedBack),
+          ],
         ),
+      ],
+    );
+  }
+}
+
+/// What each outcome does (the mockup's "The two outcomes"), with the case's
+/// money in it.
+///
+/// Nothing is frozen, so neither line unfreezes anything: the case's money was
+/// taken at the verdict and paid to the opponent. Overturned, the platform pays
+/// it back; standing, it stays where it is.
+class _TwoOutcomesCard extends StatelessWidget {
+  const _TwoOutcomesCard({required this.clawedBack});
+
+  /// What the verdict took, or null when it took nothing.
+  final double? clawedBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.lockout.appeal.review;
+    final amount = clawedBack?.toStringAsFixed(2);
+
+    return PfCard(
+      title: t.outcomesTitle,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 10,
+        children: [
+          _RuleRow(
+            badge: const _TickBadge(),
+            text: amount == null
+                ? t.outcomeOverturnedPlain
+                : t.outcomeOverturned(amount: amount),
+          ),
+          _RuleRow(
+            badge: const _CrossBadge(),
+            text: amount == null
+                ? t.outcomeStandsPlain
+                : t.outcomeStands(amount: amount),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where the money is while the panel reads (the mockup's "Meanwhile, your
+/// money"): the available balance, withdrawable any time, and what the case
+/// took, already with the opponent. No row for a case that took nothing.
+class _MoneyMeanwhileCard extends ConsumerWidget {
+  const _MoneyMeanwhileCard({required this.clawedBack});
+
+  final double? clawedBack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.lockout.appeal.review;
+    final available = ref.watch(walletBalanceProvider).value?.availableUsd;
+    final taken = clawedBack;
+
+    return PfCard(
+      title: t.moneyTitle,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 12,
+        children: [
+          _MoneyLine(
+            label: t.moneyAvailable,
+            state: t.moneyFree,
+            color: Palette.green,
+            amount: available,
+          ),
+          if (taken != null)
+            _MoneyLine(
+              label: t.moneyTaken,
+              state: t.moneyTakenState,
+              color: Palette.red,
+              amount: taken,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One line of the money rail (the mockup's `fpb-mrow`): a label and its
+/// state on the left, the figure on the right — none while it loads.
+class _MoneyLine extends StatelessWidget {
+  const _MoneyLine({
+    required this.label,
+    required this.state,
+    required this.color,
+    required this.amount,
+  });
+
+  final String label;
+  final String state;
+  final Color color;
+  final double? amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = amount;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Wrap(
+            crossAxisAlignment: .center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Text(label, style: AppText.bodyStrong.copyWith(fontSize: 13)),
+              Text(
+                state.toUpperCase(),
+                style: AppText.statusLabel.copyWith(
+                  fontSize: 10.5,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (value != null)
+          Text(
+            context.t.user.lockout.appeal.review.amount(
+              amount: value.toStringAsFixed(2),
+            ),
+            style: AppText.bodyStrong.copyWith(fontSize: 13),
+          ),
       ],
     );
   }

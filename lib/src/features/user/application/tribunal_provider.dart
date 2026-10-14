@@ -150,22 +150,6 @@ Future<AppealState> appealState(Ref ref, int caseId) =>
 Future<AppealState?> myAppeal(Ref ref) =>
     ref.read(getMyAppealUseCaseProvider).call();
 
-/// The statement this session filed, kept so the in-review screen can show the
-/// player what they sent.
-///
-/// `AppealStateDto` does not carry the statement back — the appeal case is
-/// still open, so it is not in the public archive either. Rather than invent a
-/// quote or leave the card blank, this remembers the real text for as long as
-/// the app is running; a reload says so honestly instead.
-@Riverpod(keepAlive: true)
-class FiledAppealStatement extends _$FiledAppealStatement {
-  @override
-  ({int caseId, String statement})? build() => null;
-
-  void remember({required int caseId, required String statement}) =>
-      state = (caseId: caseId, statement: statement);
-}
-
 /// Tribunal mutations (cast vote / become moderator / file an appeal); each
 /// refreshes the affected reads. keepAlive so the notifier outlives the
 /// fire-and-forget call (see FriendActions).
@@ -228,8 +212,8 @@ class TribunalActions extends _$TribunalActions {
   ///
   /// Rethrows whatever the repository raised — including
   /// `AppealNoReviewersException`, which the screen must tell apart from a
-  /// rejection. The statement is remembered BEFORE the state refreshes, so the
-  /// in-review view that replaces the form already has it.
+  /// rejection. The refreshed state carries the statement back, so the
+  /// in-review view that replaces the form quotes what the server holds.
   Future<void> submitAppeal({
     required int caseId,
     required String statement,
@@ -237,10 +221,6 @@ class TribunalActions extends _$TribunalActions {
     await ref
         .read(submitAppealUseCaseProvider)
         .call(caseId: caseId, statement: statement);
-
-    ref
-        .read(filedAppealStatementProvider.notifier)
-        .remember(caseId: caseId, statement: statement);
 
     ref.invalidate(appealStateProvider(caseId));
   }

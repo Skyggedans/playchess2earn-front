@@ -664,6 +664,7 @@ class _AppealAction extends ConsumerWidget {
         (ref.watch(appealStateProvider(id)).value?.hasAppeal ?? false);
 
     return GoldButton(
+      key: E2eKeys.appealEntry,
       onPressed: () => const AppealRoute().go(context),
       child: Text(
         hasAppeal ? t.appealStatusCta : t.appealCta,
