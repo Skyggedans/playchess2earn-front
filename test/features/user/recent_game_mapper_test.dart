@@ -20,6 +20,7 @@ void main() {
     double? refund,
     int? caseId,
     int? ratingRestored,
+    DateTime? paidAt,
     double stake = 1,
     bool isRated = true,
     bool isTournament = false,
@@ -46,6 +47,7 @@ void main() {
     fairPlayRefund: refund,
     fairPlayCaseId: caseId,
     fairPlayRatingRestored: ratingRestored,
+    fairPlayRefundPaidAt: paidAt,
     roundNumber: roundNumber,
     roundCount: roundCount,
     isAnnulled: isAnnulled,
@@ -121,6 +123,14 @@ void main() {
     expect(row?.amount, 10.5);
     expect(row?.caseId, 1531);
     expect(row?.ratingRestored, 8);
+  });
+
+  test('a refund keeps the moment it was paid', () {
+    final row = recentGameFromProfile(
+      game(refund: 10.5, caseId: 1531, paidAt: DateTime(2026, 6, 16, 9, 12)),
+    ).fairPlay;
+
+    expect(row?.paidAt, DateTime(2026, 6, 16, 9, 12));
   });
 
   test('an ordinary game carries no refund', () {

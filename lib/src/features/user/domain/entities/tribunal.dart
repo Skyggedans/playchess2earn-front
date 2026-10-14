@@ -84,7 +84,37 @@ abstract class TribunalResolvedCase with _$TribunalResolvedCase {
     required int agree,
     required int total,
     required List<TribunalPanelist> panel,
+
+    /// The case this one appealed, when it is an appeal.
+    int? appealOfCaseId,
+
+    /// When a successful appeal overturned this verdict, and which appeal it
+    /// was. Null for every verdict that stands.
+    DateTime? overturnedAt,
+    int? overturnedByCaseId,
+
+    /// [gameId] as a row: who the accused played, at what clock, for what.
+    /// Null whenever [gameId] is.
+    TribunalCaseGame? game,
   }) = _TribunalResolvedCase;
+}
+
+/// The one game a case is about, seen from the accused's side of the board.
+@Freezed(fromJson: false, toJson: false)
+abstract class TribunalCaseGame with _$TribunalCaseGame {
+  const factory TribunalCaseGame({
+    required String gameId,
+
+    /// Which round of the game's series the case is about, 1-based.
+    required int roundNumber,
+    required String opponentNickname,
+
+    /// Milliseconds, as everywhere else the client reads a time control.
+    required int timeBase,
+    required int timeIncrement,
+    required double stake,
+    required DateTime playedAt,
+  }) = _TribunalCaseGame;
 }
 
 /// The appeal window on one case, and — once filed — where the appeal stands.
@@ -119,6 +149,18 @@ abstract class AppealState with _$AppealState {
     /// the original verdict stands.
     Verdict? appealOutcome,
     DateTime? overturnedAt,
+
+    /// What the accused wrote, as the panel reads it. Only the accused gets
+    /// this endpoint, so it is theirs to see back.
+    String? statement,
+
+    /// What was taken from the accused at the verdict and paid to the
+    /// opponent. Null when the case took nothing.
+    double? clawedBack,
+
+    /// When the platform gave [clawedBack] back after the appeal overturned
+    /// the verdict. The opponent keeps their refund either way.
+    DateTime? clawbackReturnedAt,
   }) = _AppealState;
 
   const AppealState._();

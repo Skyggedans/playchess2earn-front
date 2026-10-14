@@ -61,5 +61,8 @@ abstract class ProfileGame with _$ProfileGame {
     /// "Credited back", never "corrected" — rd, volatility, games played and
     /// every game since are untouched. The copy has to say the same.
     int? fairPlayRatingRestored,
+
+    /// When the refund was paid.
+    DateTime? fairPlayRefundPaidAt,
   }) = _ProfileGame;
 }

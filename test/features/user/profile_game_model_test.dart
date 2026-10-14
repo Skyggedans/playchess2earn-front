@@ -54,4 +54,22 @@ void main() {
 
     expect(game.playedAt, DateTime.fromMillisecondsSinceEpoch(1787227200000));
   });
+
+  /// The victim's card says when the money landed: a refund arrives weeks
+  /// after a game written off, and the time is what ties the two together.
+  test('a refund carries the moment it was paid', () {
+    final game = profileGameModelToEntity(
+      ProfileGameModel.fromJson({
+        ..._row(),
+        'fairPlayRefund': 10.5,
+        'fairPlayCaseId': 1531,
+        'fairPlayRefundPaidAt': 1787400000000,
+      }),
+    );
+
+    expect(
+      game.fairPlayRefundPaidAt,
+      DateTime.fromMillisecondsSinceEpoch(1787400000000),
+    );
+  });
 }

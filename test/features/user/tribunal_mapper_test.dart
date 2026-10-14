@@ -74,6 +74,90 @@ void main() {
     expect(entity.gameId, isNull);
   });
 
+  /// The lockout screen draws the case's game as one row with a Replay link:
+  /// who, at what clock, for what stake, and which round to open.
+  test('resolved case decodes the game it was about', () {
+    final model = TribunalResolvedCaseModel.fromJson(const {
+      'id': 1531,
+      'type': 'ENGINE_ASSISTANCE',
+      'title': 'Engine assistance',
+      'accused': 'winged004',
+      'resolvedAt': 1700000000000,
+      'verdict': 'GUILTY',
+      'penaltySummary': '−40 reputation',
+      'gameId': 'g-4087',
+      'agree': 4,
+      'total': 5,
+      'panel': <Object>[],
+      'game': {
+        'gameId': 'g-4087',
+        'roundNumber': 2,
+        'opponentNickname': 'frosted_bishop',
+        'timeBase': 300000,
+        'timeIncrement': 0,
+        'stake': 10,
+        'playedAt': 1699990000000,
+      },
+    });
+
+    final game = tribunalResolvedCaseModelToEntity(model).game;
+
+    expect(game?.gameId, 'g-4087');
+    expect(game?.roundNumber, 2);
+    expect(game?.opponentNickname, 'frosted_bishop');
+    expect(game?.timeBase, 300000);
+    expect(game?.timeIncrement, 0);
+    expect(game?.stake, 10.0);
+    expect(game?.playedAt, DateTime.fromMillisecondsSinceEpoch(1699990000000));
+  });
+
+  /// The server has always sent these; the client dropped them, so a verdict
+  /// overturned on appeal looked like one that stood.
+  test('resolved case decodes an overturned verdict and its appeal', () {
+    final model = TribunalResolvedCaseModel.fromJson(const {
+      'id': 1531,
+      'type': 'ENGINE_ASSISTANCE',
+      'title': 'Engine assistance',
+      'accused': 'winged004',
+      'resolvedAt': 1700000000000,
+      'verdict': 'GUILTY',
+      'penaltySummary': '−40 reputation',
+      'agree': 4,
+      'total': 5,
+      'panel': <Object>[],
+      'overturnedAt': 1700259200000,
+      'overturnedByCaseId': 1600,
+    });
+
+    final entity = tribunalResolvedCaseModelToEntity(model);
+
+    expect(
+      entity.overturnedAt,
+      DateTime.fromMillisecondsSinceEpoch(1700259200000),
+    );
+    expect(entity.overturnedByCaseId, 1600);
+  });
+
+  test('an appeal names the case it appealed', () {
+    final model = TribunalResolvedCaseModel.fromJson(const {
+      'id': 1600,
+      'type': 'ENGINE_ASSISTANCE',
+      'title': 'Engine assistance',
+      'accused': 'winged004',
+      'resolvedAt': 1700259200000,
+      'verdict': 'NOT_GUILTY',
+      'penaltySummary': 'Verdict overturned',
+      'agree': 4,
+      'total': 5,
+      'panel': <Object>[],
+      'appealOfCaseId': 1531,
+    });
+
+    final entity = tribunalResolvedCaseModelToEntity(model);
+
+    expect(entity.appealOfCaseId, 1531);
+  });
+
   test('resolved case decodes verdict, panel votes and resolvedAt', () {
     const model = TribunalResolvedCaseModel(
       id: 2,

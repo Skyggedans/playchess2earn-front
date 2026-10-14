@@ -23,7 +23,12 @@ Future<void> _pump(WidgetTester tester, FairPlayRefundRow refund) async {
 
 void main() {
   testWidgets('names the money, the rating and the case', (tester) async {
-    await _pump(tester, (amount: 10.5, caseId: 1531, ratingRestored: 8));
+    await _pump(tester, (
+      amount: 10.5,
+      caseId: 1531,
+      ratingRestored: 8,
+      paidAt: null,
+    ));
 
     expect(find.text('case #1531'), findsOneWidget);
     expect(
@@ -38,7 +43,12 @@ void main() {
   /// moved; claiming a rating change that never happened would not be better
   /// than saying nothing about it.
   testWidgets('claims no rating change when there was none', (tester) async {
-    await _pump(tester, (amount: 10.5, caseId: 1531, ratingRestored: null));
+    await _pump(tester, (
+      amount: 10.5,
+      caseId: 1531,
+      ratingRestored: null,
+      paidAt: null,
+    ));
 
     expect(
       find.textContaining(r'$10.50 is back on your balance'),
@@ -52,7 +62,12 @@ void main() {
   testWidgets('says the points were credited back, not the rating corrected', (
     tester,
   ) async {
-    await _pump(tester, (amount: 10.5, caseId: 1531, ratingRestored: 8));
+    await _pump(tester, (
+      amount: 10.5,
+      caseId: 1531,
+      ratingRestored: 8,
+      paidAt: null,
+    ));
 
     expect(find.textContaining('credited back'), findsOneWidget);
     expect(find.textContaining('corrected'), findsNothing);
@@ -60,7 +75,12 @@ void main() {
 
   /// Nothing here is an action: it all already happened, which is the point.
   testWidgets('asks nothing of the reader', (tester) async {
-    await _pump(tester, (amount: 10.5, caseId: 1531, ratingRestored: 8));
+    await _pump(tester, (
+      amount: 10.5,
+      caseId: 1531,
+      ratingRestored: 8,
+      paidAt: null,
+    ));
 
     expect(find.textContaining('nothing is needed from you'), findsOneWidget);
     expect(find.byType(ElevatedButton), findsNothing);

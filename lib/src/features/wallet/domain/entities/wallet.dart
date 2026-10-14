@@ -25,6 +25,9 @@ enum WalletTxType {
   /// The cancel penalty: an abort, or a round voided against its no-show.
   cancelPenalty,
 
+  /// What a fair-play verdict took, given back when an appeal overturned it.
+  fairPlayClawbackReturn,
+
   /// A movement type this client build does not know about yet.
   unknown,
 }

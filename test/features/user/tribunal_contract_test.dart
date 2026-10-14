@@ -19,7 +19,58 @@ const _neverSat =
     '"meetsBaseline":false,"meetsAll":false},'
     '"bond":{"requiredUsd":20.00,"heldUsd":0,"returnAccuracyPct":70}}';
 
+/// An archive row for a verdict the accused won on appeal, as the backend
+/// shapes it from 2026-10-14 (EG-576, EG-578): the case's game from the
+/// accused's side, and the overturn the server always sent and the client
+/// dropped. Written to the agreed contract while the backend half is built —
+/// replace it with a capture once it runs. Jackson omits nulls, so the case's
+/// own `appealOfCaseId` is absent rather than null.
+const _overturnedRow =
+    '{"id":1531,"type":"ENGINE_ASSISTANCE","title":"Engine assistance",'
+    '"accused":"winged004","resolvedAt":1781296800000,"verdict":"GUILTY",'
+    '"penaltySummary":"−40 reputation","gameId":"g-4087","agree":4,"total":5,'
+    '"panel":[],"overturnedAt":1781553120000,"overturnedByCaseId":1600,'
+    '"timedOut":false,'
+    '"game":{"gameId":"g-4087","roundNumber":1,"opponentNickname":"frosted_bishop",'
+    '"timeBase":300000,"timeIncrement":0,"stake":10.00,"playedAt":1781190000000}}';
+
+/// `GET /tribunal/cases/{id}/appeal` for an appeal that won, to the same
+/// contract (EG-577, EG-578): the statement goes back only to the accused, the
+/// amount is a BigDecimal and the return an epoch.
+const _wonAppeal =
+    '{"originalCaseId":1531,"canAppeal":false,"blockedBy":"ALREADY_APPEALED",'
+    '"minStatementChars":40,"appealCaseId":1600,"appealStatus":"RESOLVED",'
+    '"appealFiledAt":1781359320000,"appealVotesIn":5,"appealVotesNeeded":5,'
+    '"appealOutcome":"NOT_GUILTY","overturnedAt":1781553120000,'
+    '"statement":"These were my King’s Gambit prep lines.",'
+    '"clawedBackAmount":17.00,"clawbackReturnedAt":1781553120000}';
+
 void main() {
+  test('an overturned verdict decodes with its game and its appeal', () {
+    final resolved = tribunalResolvedCaseModelToEntity(
+      TribunalResolvedCaseModel.fromJson(
+        jsonDecode(_overturnedRow) as Map<String, dynamic>,
+      ),
+    );
+
+    expect(resolved.overturnedByCaseId, 1600);
+    expect(resolved.overturnedAt, isNotNull);
+    expect(resolved.appealOfCaseId, isNull);
+    expect(resolved.game?.opponentNickname, 'frosted_bishop');
+    expect(resolved.game?.stake, 10);
+  });
+
+  test('a won appeal decodes its statement and the money it gave back', () {
+    final state = appealStateModelToEntity(
+      AppealStateModel.fromJson(jsonDecode(_wonAppeal) as Map<String, dynamic>),
+    );
+
+    expect(state.isUpheld, isTrue);
+    expect(state.statement, 'These were my King’s Gambit prep lines.');
+    expect(state.clawedBack, 17);
+    expect(state.clawbackReturnedAt, isNotNull);
+  });
+
   test('a candidate who has done nothing yet decodes without a hole in it', () {
     final json = jsonDecode(_neverSat) as Map<String, dynamic>;
 

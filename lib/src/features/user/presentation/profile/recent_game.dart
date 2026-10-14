@@ -45,7 +45,13 @@ typedef RecentGame = ({
 ///
 /// [ratingRestored] is null when there was nothing to work from — a casual
 /// game, or one with no rating history behind it. The money still moved.
-typedef FairPlayRefundRow = ({double amount, int caseId, int? ratingRestored});
+/// [paidAt] is null from a server that predates it.
+typedef FairPlayRefundRow = ({
+  double amount,
+  int caseId,
+  int? ratingRestored,
+  DateTime? paidAt,
+});
 
 enum GameKind { casual, rated, tournament }
 

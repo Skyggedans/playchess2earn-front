@@ -210,6 +210,25 @@ void main() {
     expect(entity.referenceId, 'g-1');
   });
 
+  /// What a verdict took, back once an appeal overturned it. It is the money
+  /// the accused is told about on the decision screen, so the ledger has to
+  /// name it rather than file it under "Other".
+  test('a clawback returned on appeal decodes as its own movement', () {
+    final model = WalletTransactionModel.fromJson(const {
+      'type': 'FAIRPLAY_CLAWBACK_RETURN',
+      'amount': 17.0,
+      'balanceAfter': 86.5,
+      'referenceType': 'TribunalCase',
+      'referenceId': '1531',
+      'createdAt': 1735689600000,
+    });
+
+    expect(
+      walletTransactionModelToEntity(model).type,
+      WalletTxType.fairPlayClawbackReturn,
+    );
+  });
+
   test('a movement type this build does not know decodes as unknown', () {
     final model = WalletTransactionModel.fromJson(const {
       'type': 'PUZZLE_WIN',

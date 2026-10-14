@@ -56,6 +56,7 @@ FairPlayRefundRow? _fairPlay(ProfileGame game) {
     amount: amount,
     caseId: caseId,
     ratingRestored: game.fairPlayRatingRestored,
+    paidAt: null,
   );
 }
 

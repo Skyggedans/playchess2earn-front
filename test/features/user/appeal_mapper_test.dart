@@ -93,6 +93,35 @@ void main() {
     expect(entity.overturnedAt, isNull);
   });
 
+  /// The review screen quotes the statement back after a reload, and the money
+  /// rails name what the case took and whether it came back. All three are the
+  /// server's: nothing on this side remembers them.
+  test('the statement and the money the case took ride the appeal state', () {
+    final model = AppealStateModel.fromJson(const {
+      'originalCaseId': 1531,
+      'canAppeal': false,
+      'blockedBy': 'ALREADY_APPEALED',
+      'minStatementChars': 40,
+      'appealCaseId': 1600,
+      'appealStatus': 'RESOLVED',
+      'appealOutcome': 'NOT_GUILTY',
+      'statement': 'These were my King’s Gambit prep lines.',
+      // BigDecimal on the wire: a JSON number that may arrive without a
+      // fraction.
+      'clawedBackAmount': 17,
+      'clawbackReturnedAt': 1700000000000,
+    });
+
+    final entity = appealStateModelToEntity(model);
+
+    expect(entity.statement, 'These were my King’s Gambit prep lines.');
+    expect(entity.clawedBack, 17.0);
+    expect(
+      entity.clawbackReturnedAt,
+      DateTime.fromMillisecondsSinceEpoch(1700000000000),
+    );
+  });
+
   test('every block reason on the wire decodes', () {
     const wire = {
       AppealBlockReasonModel.NOT_THE_ACCUSED: AppealBlockReason.notTheAccused,
