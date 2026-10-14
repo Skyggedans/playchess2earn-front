@@ -81,6 +81,14 @@ final List<TribunalResolvedCase> demoVerdictArchive = [
         vote: VoteChoice.guilty,
         rationale: 'Matches prior warning pattern. Mute is proportionate.',
       ),
+      // Neither verdict: a reviewer who stood aside is on the public record
+      // too, and must not read as a vote either way.
+      (
+        nickname: 'endgame_owl',
+        accuracyPct: 88,
+        vote: VoteChoice.abstain,
+        rationale: 'I played the accused in a club match last month.',
+      ),
     ].map(_panelist).toList(),
   ),
   TribunalResolvedCase(

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
@@ -121,5 +122,26 @@ void main() {
     );
 
     expect(find.text('Sign in to become a moderator.'), findsOneWidget);
+  });
+
+  /// An abstention is neither verdict. It used to be drawn as NOT GUILTY in
+  /// green — on the public record, under the reviewer's own name.
+  testWidgets('an abstaining reviewer reads as abstained, not as not guilty', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      currentUser: _user,
+      openCases: const [],
+      moderatorStatus: demoEligibleNonModerator,
+    );
+
+    // The newest case opens expanded, and endgame_owl stood aside on it.
+    expect(find.text('endgame_owl'), findsOneWidget);
+
+    final vote = find.text('ABSTAINED');
+
+    expect(vote, findsOneWidget);
+    expect(tester.widget<Text>(vote).style?.color, Palette.inkDim);
   });
 }

@@ -15,13 +15,17 @@ import 'package:playchess2earn/src/features/user/presentation/pages/lockout_page
 
 const _caseId = 1531;
 
-User _lockedUser({DateTime? lockedUntil, int? caseId = _caseId}) => User(
+User _lockedUser({
+  DateTime? lockedAt,
+  DateTime? lockedUntil,
+  int? caseId = _caseId,
+}) => User(
   id: 7,
   email: 'a@example.com',
   nickname: 'winged004',
   lock: AccountLock(
     reason: 'Engine assistance confirmed by Tribunal',
-    lockedAt: DateTime(2026, 6, 12, 21, 40),
+    lockedAt: lockedAt ?? DateTime(2026, 6, 12, 21, 40),
     lockedUntil: lockedUntil,
     caseId: caseId,
   ),
@@ -47,6 +51,12 @@ TribunalResolvedCase _resolved({String? evidence, String? gameId}) =>
           accuracyPct: 97,
           vote: .guilty,
           rationale: 'Engine match stays above 95% even out of book.',
+        ),
+        TribunalPanelist(
+          nickname: 'endgame_owl',
+          accuracyPct: 88,
+          vote: .abstain,
+          rationale: 'I played the accused in a club match last month.',
         ),
       ],
     );
@@ -163,6 +173,28 @@ void main() {
     expect(find.text('Locked permanently'), findsNothing);
   });
 
+  /// The caption names the term the panel gave, not what is left of it: on
+  /// day ten of a thirty-day lock, "20 days from the verdict" reads as a
+  /// twenty-day sentence that the date beside it contradicts.
+  testWidgets('a timed term counts the whole term from the verdict', (
+    tester,
+  ) async {
+    final lockedAt = DateTime.now().subtract(const Duration(days: 10));
+
+    await _pump(
+      tester,
+      user: _lockedUser(
+        lockedAt: lockedAt,
+        lockedUntil: lockedAt.add(const Duration(days: 30)),
+      ),
+    );
+
+    expect(
+      find.text('30 days from the verdict — unlocks automatically.'),
+      findsOneWidget,
+    );
+  });
+
   // The one piece of real local state on the page (a HookWidget's useState).
   testWidgets('the panel is hidden until the expander is tapped', (
     tester,
@@ -182,6 +214,23 @@ void main() {
 
     expect(find.text('kingslayer_x'), findsOneWidget);
     expect(find.text('GUILTY'), findsOneWidget);
+  });
+
+  /// Standing aside is neither verdict, and on the screen of the person the
+  /// verdict is about it must not read as a vote for them.
+  testWidgets('an abstaining reviewer reads as abstained', (tester) async {
+    await _pump(tester, user: _lockedUser());
+
+    final expander = find.textContaining('See the full verdict');
+
+    await tester.ensureVisible(expander);
+    await tester.pumpAndSettle();
+    await tester.tap(expander);
+    await tester.pumpAndSettle();
+
+    expect(find.text('endgame_owl'), findsOneWidget);
+    expect(find.text('ABSTAINED'), findsOneWidget);
+    expect(find.text('NOT GUILTY'), findsNothing);
   });
 
   testWidgets('the evidence is rendered verbatim', (tester) async {

@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
@@ -72,12 +73,33 @@ AppealState _decided(Verdict outcome) => AppealState(
       : null,
 );
 
+/// The appeal's own case in the archive: the fresh panel, every vote public.
+TribunalResolvedCase _freshPanel({
+  required Verdict verdict,
+  required int agree,
+  required int total,
+  List<TribunalPanelist> panel = const [],
+}) => TribunalResolvedCase(
+  id: 1600,
+  type: .engineAssistance,
+  title: 'Engine assistance',
+  accused: 'winged004',
+  resolvedAt: DateTime(2026, 6, 16, 9, 12),
+  verdict: verdict,
+  penaltySummary: '',
+  agree: agree,
+  total: total,
+  panel: panel,
+  appealOfCaseId: _caseId,
+);
+
 Future<void> _pump(
   WidgetTester tester, {
   required User user,
   AppealState? state,
   Object? error,
   AppealState? mine,
+  TribunalResolvedCase? freshPanel,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -91,6 +113,10 @@ Future<void> _pump(
         // The fallback the page falls back to when no lock names a case — which
         // is exactly the state a WON appeal leaves the player in.
         myAppealProvider.overrideWith((ref) => Future.value(mine)),
+        if (freshPanel != null)
+          archivedCaseProvider(
+            freshPanel.id,
+          ).overrideWith((ref) => Future.value(freshPanel)),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -216,6 +242,24 @@ void main() {
       expect(find.textContaining('NOT GUILTY'), findsNothing);
     });
 
+    /// A split fresh panel hands the appeal to staff. The timeline used to keep
+    /// saying the panel was voting and the decision was "expected by" a date
+    /// that no longer applied.
+    testWidgets('an escalated appeal says the panel split and staff decide', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: _inReview().copyWith(appealStatus: TribunalCaseStatus.escalated),
+      );
+
+      expect(find.text('Panel split — sent to staff'), findsOneWidget);
+      expect(find.text('Fresh panel is reviewing'), findsNothing);
+      expect(find.text('staff are deciding now'), findsOneWidget);
+      expect(find.textContaining('expected by'), findsNothing);
+    });
+
     /// Filing flips `canAppeal` to false with ALREADY_APPEALED. Reading that as
     /// a refusal would answer "where is my appeal?" with "you may not appeal".
     testWidgets('a filed appeal outranks the refusal that filing caused', (
@@ -251,6 +295,67 @@ void main() {
 
       expect(find.text('Your appeal was not upheld'), findsOneWidget);
       expect(find.textContaining('one appeal'), findsWidgets);
+    });
+  });
+
+  group('the fresh panel', () {
+    /// The chip said "Confirmed 4 of 5" either way — on an appeal that WON,
+    /// "confirmed" reads as the verdict being confirmed.
+    testWidgets('an upheld appeal reads Not guilty, in green', (tester) async {
+      await _pump(
+        tester,
+        user: _unlockedUser(),
+        mine: _decided(Verdict.notGuilty),
+        freshPanel: _freshPanel(verdict: .notGuilty, agree: 4, total: 5),
+      );
+
+      final chip = find.text('Not guilty · 4 of 5');
+
+      expect(chip, findsOneWidget);
+      expect(tester.widget<Text>(chip).style?.color, Palette.green);
+      expect(find.textContaining('Confirmed'), findsNothing);
+    });
+
+    testWidgets('a rejected appeal reads Verdict stands, in red', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: _decided(Verdict.guilty),
+        freshPanel: _freshPanel(verdict: .guilty, agree: 5, total: 5),
+      );
+
+      final chip = find.text('Verdict stands · 5 of 5');
+
+      expect(chip, findsOneWidget);
+      expect(tester.widget<Text>(chip).style?.color, Palette.red);
+    });
+
+    testWidgets('a reviewer who stood aside reads as abstained', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _unlockedUser(),
+        mine: _decided(Verdict.notGuilty),
+        freshPanel: _freshPanel(
+          verdict: .notGuilty,
+          agree: 4,
+          total: 5,
+          panel: const [
+            TribunalPanelist(
+              nickname: 'endgame_owl',
+              accuracyPct: 88,
+              vote: .abstain,
+              rationale: 'I played the appellant in a club match.',
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('ABSTAINED'), findsOneWidget);
+      expect(find.text('NOT GUILTY'), findsNothing);
     });
   });
 
