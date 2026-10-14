@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -11,7 +12,9 @@ import 'package:playchess2earn/src/features/user/application/tribunal_provider.d
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_repository.dart';
 import 'package:playchess2earn/src/features/user/presentation/pages/appeal_page.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 const _caseId = 1531;
 
@@ -73,6 +76,42 @@ AppealState _decided(Verdict outcome) => AppealState(
       : null,
 );
 
+/// Only `submitAppeal` is reached: every read the page makes is overridden at
+/// its own provider, so anything else touching the wire is a miswiring and
+/// [noSuchMethod] says so rather than quietly returning null.
+class _AppealingRepository implements TribunalRepository {
+  final filed = <({int caseId, String statement})>[];
+
+  @override
+  Future<AppealState> submitAppeal({
+    required int caseId,
+    required String statement,
+  }) async {
+    filed.add((caseId: caseId, statement: statement));
+
+    return _inReview();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnsupportedError(
+    '${invocation.memberName} is not part of this test',
+  );
+}
+
+/// The case being appealed, as the archive has it.
+TribunalResolvedCase _original() => TribunalResolvedCase(
+  id: _caseId,
+  type: .engineAssistance,
+  title: 'Engine assistance',
+  accused: 'winged004',
+  resolvedAt: DateTime(2026, 6, 12, 21, 40),
+  verdict: .guilty,
+  penaltySummary: '',
+  agree: 4,
+  total: 5,
+  panel: const [],
+);
+
 /// The appeal's own case in the archive: the fresh panel, every vote public.
 TribunalResolvedCase _freshPanel({
   required Verdict verdict,
@@ -100,6 +139,7 @@ Future<void> _pump(
   Object? error,
   AppealState? mine,
   TribunalResolvedCase? freshPanel,
+  TribunalRepository? repository,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -113,10 +153,26 @@ Future<void> _pump(
         // The fallback the page falls back to when no lock names a case — which
         // is exactly the state a WON appeal leaves the player in.
         myAppealProvider.overrideWith((ref) => Future.value(mine)),
+        archivedCaseProvider(
+          _caseId,
+        ).overrideWith((ref) => Future.value(_original())),
         if (freshPanel != null)
           archivedCaseProvider(
             freshPanel.id,
           ).overrideWith((ref) => Future.value(freshPanel)),
+        walletBalanceProvider.overrideWith(
+          (ref) => Future.value(
+            const WalletBalance(
+              availableUsd: 69.5,
+              pendingUsd: 0,
+              currency: 'USD',
+            ),
+          ),
+        ),
+        ?switch (repository) {
+          final fake? => tribunalRepositoryProvider.overrideWithValue(fake),
+          null => null,
+        },
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -221,6 +277,38 @@ void main() {
       expect(_isEnabled(tester, submit), isFalse);
     });
 
+    /// Which case, and how it was decided, on the one form that answers it —
+    /// in the verdict's colour, like the mockup's chip.
+    testWidgets('names the case it answers and how it was decided', (
+      tester,
+    ) async {
+      await _pump(tester, user: _lockedUser());
+
+      final chip = find.text('Computer help in rated games · 4 of 5');
+
+      expect(chip, findsOneWidget);
+      expect(tester.widget<Text>(chip).style?.color, Palette.red);
+    });
+
+    /// Filing is the one thing on the page that cannot be taken back, and no
+    /// test ever pressed the button.
+    testWidgets('a tap files the statement against the case', (tester) async {
+      final repository = _AppealingRepository();
+
+      await _pump(tester, user: _lockedUser(), repository: repository);
+
+      await tester.enterText(find.byKey(E2eKeys.appealStatement), longEnough);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(E2eKeys.appealConfirm));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(E2eKeys.appealSubmit));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(E2eKeys.appealSubmit));
+      await tester.pumpAndSettle();
+
+      expect(repository.filed, [(caseId: _caseId, statement: longEnough)]);
+    });
+
     /// The mockup offers a dropzone for PGN, video and PDF. None of it has a
     /// store, a size limit or a scanner behind it, so the affordance is dropped
     /// and the copy says so instead of implying otherwise.
@@ -240,6 +328,61 @@ void main() {
       expect(find.text('3 of 5 votes sealed'), findsOneWidget);
       // Blind: the counts, never who voted which way.
       expect(find.textContaining('NOT GUILTY'), findsNothing);
+    });
+
+    /// The statement comes back from the server, so it survives a reload —
+    /// and this pump is exactly that: a fresh container that filed nothing.
+    testWidgets('quotes the statement the server holds', (tester) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: _inReview().copyWith(statement: longEnough),
+      );
+
+      expect(find.text('“$longEnough”'), findsOneWidget);
+      expect(find.textContaining('mirrored back'), findsNothing);
+    });
+
+    testWidgets('lays out both outcomes and what each does with the money', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: _inReview().copyWith(clawedBack: 17),
+      );
+
+      expect(find.text('The two outcomes'), findsOneWidget);
+      expect(
+        find.textContaining(r'$17.00 back in your balance'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          r'the $17.00 the case took stays with your opponent',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    /// Nothing is frozen while the panel reads: what is the player's is
+    /// withdrawable, and what the case took is already with the opponent.
+    testWidgets('shows the money meanwhile, and freezes none of it', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: _inReview().copyWith(clawedBack: 17),
+      );
+
+      expect(find.text('Meanwhile, your money'), findsOneWidget);
+      expect(find.text(r'$69.50'), findsOneWidget);
+      expect(find.text(r'$17.00'), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('frozen', caseSensitive: false)),
+        findsNothing,
+      );
     });
 
     /// A split fresh panel hands the appeal to staff. The timeline used to keep

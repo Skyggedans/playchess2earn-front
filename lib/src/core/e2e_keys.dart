@@ -198,4 +198,19 @@ abstract final class E2eKeys {
   /// "Withdraw $X →" on the lockout's money card: the withdrawal form, as a
   /// dialog over the lockout.
   static const lockoutWithdraw = ValueKey<String>('e2e-lockout-withdraw');
+
+  /// The lockout's way into the appeal: "Submit an appeal →", or "Appeal
+  /// status →" once one is filed. Both open `/appeal`.
+  static const appealEntry = ValueKey<String>('e2e-appeal-entry');
+
+  /// The appeal form's statement field.
+  static const appealStatement = ValueKey<String>('e2e-appeal-statement');
+
+  /// The appeal form's "this is true, and the one appeal" tick — the whole
+  /// row is the tap target.
+  static const appealConfirm = ValueKey<String>('e2e-appeal-confirm');
+
+  /// The appeal form's send button, enabled once the statement is long
+  /// enough and the tick is set.
+  static const appealSubmit = ValueKey<String>('e2e-appeal-submit');
 }

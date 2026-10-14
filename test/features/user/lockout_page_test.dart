@@ -419,9 +419,12 @@ void main() {
   testWidgets('the appeal button opens the appeal flow', (tester) async {
     await _pump(tester, user: _lockedUser());
 
-    final cta = find.text('Submit an appeal →');
+    final cta = find.byKey(E2eKeys.appealEntry);
 
-    expect(cta, findsOneWidget);
+    expect(
+      find.descendant(of: cta, matching: find.text('Submit an appeal →')),
+      findsOneWidget,
+    );
 
     // The actions card sits at the bottom of a long scroll, like the rules
     // button below.
