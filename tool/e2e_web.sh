@@ -31,6 +31,14 @@
 # with `member` white is also a finance member of it. The seed's E2E_SPONSOR_*
 # values reach the test as --dart-defines.
 #
+# A file whose header has the line
+#   // e2e-needs: fairplay accused|victim
+# runs on a backend with money enforced, and gets a guilty engine verdict
+# seeded before Patrol starts (the back repo's scripts/e2e-fairplay.sh) about a
+# real $10 round: with `accused` white is the one convicted and locked, with
+# `victim` white is the one refunded and the verdict has since been overturned
+# on appeal. The seed's E2E_FAIRPLAY_* values reach the test as --dart-defines.
+#
 # Environment:
 #   BACK_DIR     the back repo (default: playchess2earn-back beside this one)
 #   JAR          the backend jar (default: the one in BACK_DIR/build/libs)
@@ -61,6 +69,7 @@ BLACK_MARKER='^// e2e-needs: black'
 # The word after `black` on the marker line, when it looks like a scenario.
 SCENARIO_WORD='^[a-z][a-z0-9-]*$'
 SPONSOR_MARKER='^// e2e-needs: sponsor'
+FAIRPLAY_MARKER='^// e2e-needs: fairplay'
 
 target=patrol_test/web/first_game_test.dart
 is_all=0
@@ -226,6 +235,17 @@ else
     export E2E_SCENARIO=first-game
 fi
 
+# A fair-play file needs money enforced from the boot: a refund pays only on a
+# round the ledger settled. Its word is the seed's role.
+fairplay_role=""
+money_enforce=false
+
+if grep -qE "$FAIRPLAY_MARKER" "$FRONT_DIR/$target"; then
+    fairplay_role="$(grep -m1 -E "$FAIRPLAY_MARKER" "$FRONT_DIR/$target" | awk '{print $4}')"
+    [[ "$fairplay_role" == victim ]] || fairplay_role=accused
+    money_enforce=true
+fi
+
 RUN="$(realpath -m -- "${E2E_RUN_DIR:-$FRONT_DIR/build/e2e/$(date +%Y%m%d-%H%M%S)}")"
 mkdir -p "$RUN"
 
@@ -272,8 +292,9 @@ cd "$BACK_DIR"
 docker rm -f "$BLACK_NAME" > /dev/null 2>&1 || true
 scripts/e2e-stack.sh down > /dev/null 2>&1 || true
 
-log "starting the backend ($(basename "$jar")) for $target"
-JAR="$jar" CORS_SUBDOMAINS="http://localhost:$WEB_PORT" scripts/e2e-stack.sh up > "$RUN/stack.log" 2>&1 \
+log "starting the backend ($(basename "$jar")) for $target$([[ "$money_enforce" == true ]] && echo ', money enforced')"
+E2E_MONEY_ENFORCE="$money_enforce" JAR="$jar" CORS_SUBDOMAINS="http://localhost:$WEB_PORT" \
+    scripts/e2e-stack.sh up > "$RUN/stack.log" 2>&1 \
     || { cat "$RUN/stack.log" >&2; die "the backend did not come up (log: $RUN/stack.log)"; }
 stack_done=$SECONDS
 
@@ -300,6 +321,20 @@ if grep -qE "$SPONSOR_MARKER" "$FRONT_DIR/$target"; then
 
     for name in $(compgen -v E2E_SPONSOR_); do
         sponsor_defines+=("--dart-define=$name=${!name}")
+    done
+fi
+
+# The verdict a fair-play test lives through, seeded once both players exist.
+fairplay_defines=()
+
+if [[ -n "$fairplay_role" ]]; then
+    fairplay="$(env -u GITHUB_ENV HTTP_URL="http://localhost:$HTTP_PORT" scripts/e2e-fairplay.sh "$fairplay_role" 2> "$RUN/seed.log")" \
+        || { cat "$RUN/seed.log" >&2; die "seeding the fair-play verdict failed"; }
+    eval "$fairplay"
+    log "fair-play verdict seeded: case #$E2E_FAIRPLAY_CASE_ID against $E2E_FAIRPLAY_ACCUSED (white as $fairplay_role)"
+
+    for name in $(compgen -v E2E_FAIRPLAY_); do
+        fairplay_defines+=("--dart-define=$name=${!name}")
     done
 fi
 
@@ -346,6 +381,7 @@ patrol_args=(
     --dart-define=E2E_BLACK_NICKNAME="$E2E_BLACK_NICKNAME"
     --dart-define=E2E_WHITE_NICKNAME="$E2E_WHITE_NICKNAME"
     "${sponsor_defines[@]}"
+    "${fairplay_defines[@]}"
     --web-port "$WEB_PORT" --web-workers 1 --web-locale en-US
     --web-server-timeout 600 --web-timeout 600000 --web-global-timeout 1200000
     --web-browser-timeout 180000 --web-viewport '{"width":1440,"height":900}'

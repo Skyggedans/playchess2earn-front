@@ -235,5 +235,33 @@ watch). CI runs it from the next night on.
   `--dart-define`s (`support/sponsor.dart` reads them). Black does not run for
   these files. The schedule opens on today, so a sponsor test started in the
   last two hours before midnight finds no band.
+- **A file that needs a Tribunal verdict** starts with:
+
+  ```dart
+  // e2e-needs: fairplay accused
+  ```
+
+  or
+
+  ```dart
+  // e2e-needs: fairplay victim
+  ```
+
+  For these files the backend boots with money enforced (`E2E_MONEY_ENFORCE=true`).
+  Once the players exist, the script runs the back repo's `scripts/e2e-fairplay.sh`:
+
+  1. It funds both players and plays a real $10 round between them in k6.
+  2. It opens an engine-assistance case about that round.
+  3. A real moderator's vote passes the guilty verdict: lock, clawback, refund.
+
+  With `accused`, white is the one convicted. White lands on the lockout and
+  files the appeal; the test casts the fresh panel's votes itself
+  (`panelVotes` in `support/fairplay.dart`). With `victim`, white is the one
+  refunded, and the seed has already had black appeal and a fresh panel
+  overturn the verdict.
+
+  The seed's `E2E_FAIRPLAY_*` values reach the test as `--dart-define`s
+  (`support/fairplay.dart` reads them). Black does not run for these files.
 - **The players are new every run**: two ordinary accounts, onboarded, with a
-  zero balance, so a staked game cannot be tested yet.
+  zero balance. The staked games in the fair-play files are played and funded
+  by their seed.
