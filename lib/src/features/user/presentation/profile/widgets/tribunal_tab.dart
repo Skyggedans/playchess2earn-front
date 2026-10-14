@@ -659,9 +659,20 @@ class _ResolvedCaseTile extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      c.title,
-                      style: AppText.bodyStrong.copyWith(fontSize: 14),
+                    child: Wrap(
+                      crossAxisAlignment: .center,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          c.title,
+                          style: AppText.bodyStrong.copyWith(fontSize: 14),
+                        ),
+                        // The verdict stays on the public record, and so does
+                        // the appeal that undid it — or it reads as one that
+                        // stood.
+                        if (c.overturnedAt != null) const _OverturnedChip(),
+                      ],
                     ),
                   ),
                   _VerdictBadge(
@@ -1250,6 +1261,25 @@ class _ChoiceChip extends StatelessWidget {
             color: isSelected ? Palette.yellow : Palette.ink,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _OverturnedChip extends StatelessWidget {
+  const _OverturnedChip();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+      decoration: const BoxDecoration(
+        color: Palette.yellowFill16,
+        borderRadius: BorderRadius.all(Radius.circular(999)),
+      ),
+      child: Text(
+        context.t.user.profile.tribunal.overturned,
+        style: AppText.pill.copyWith(fontSize: 11, color: Palette.yellow),
       ),
     );
   }

@@ -49,6 +49,7 @@ NotificationType notificationModelTypeToNotificationType(
   .TRIBUNAL_CASE_OPENED => .tribunalCaseOpened,
   .TRIBUNAL_APPEAL_DECIDED => .tribunalAppealDecided,
   .FAIRPLAY_REFUND_PAID => .fairPlayRefundPaid,
+  .FAIRPLAY_VERDICT_OVERTURNED => .fairPlayVerdictOverturned,
   .TOURNAMENT_GAME_READY => .tournamentGameReady,
   .TOURNAMENT_PRIZE_WON => .tournamentPrizeWon,
   .AUTO_WITHDRAWAL_FILED => .autoWithdrawalFiled,

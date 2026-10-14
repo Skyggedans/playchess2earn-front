@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 
 /// The mockup's `FpbFairplayCard`: a game a Tribunal put right, slotted into the
@@ -8,10 +12,13 @@ import 'package:playchess2earn/src/features/user/presentation/profile/recent_gam
 ///
 /// It exists because the money arrives silently. A refund lands weeks after a
 /// game the player had written off, and without this the balance simply changes
-/// — the notification says what happened once, and this is where it stays said.
+/// — the notification says what happened once, and this is where it stays said,
+/// with the moment the money landed.
 ///
-/// Nothing here is an action. Everything it describes has already happened,
-/// which is the whole point of the copy: no form to fill, no ticket to open.
+/// Nothing here asks anything of the reader. Everything it describes has already
+/// happened, which is the whole point of the copy: no form to fill, no ticket to
+/// open. Its one link only shows the verdict, so it is a link in the line that
+/// names the archive rather than a button.
 class FairPlayRefundCard extends StatelessWidget {
   const FairPlayRefundCard({super.key, required this.refund});
 
@@ -56,6 +63,15 @@ class FairPlayRefundCard extends StatelessWidget {
                 t.caseRef(id: refund.caseId),
                 style: AppText.captionStrong.copyWith(color: Palette.inkDim),
               ),
+              // Absent from a server that predates it: no time rather than an
+              // invented one.
+              ?switch (refund.paidAt) {
+                final paidAt? => Text(
+                  DateFormat('MMM d, HH:mm').format(paidAt),
+                  style: AppText.captionMedium.copyWith(fontSize: 12.5),
+                ),
+                null => null,
+              },
             ],
           ),
           const SizedBox(height: 10),
@@ -72,7 +88,14 @@ class FairPlayRefundCard extends StatelessWidget {
             final points? => _Line(text: t.rating(points: points)),
             _ => null,
           },
-          _Line(text: t.archive),
+          _Line(
+            text: t.archive,
+            link: PfCardLink(
+              key: E2eKeys.fairPlayRefundArchive,
+              label: t.archiveLink,
+              onTap: () => const MyProfileTabRoute('tribunal').go(context),
+            ),
+          ),
         ],
       ),
     );
@@ -80,9 +103,12 @@ class FairPlayRefundCard extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.text});
+  const _Line({required this.text, this.link});
 
   final String text;
+
+  /// Read as the end of the sentence, so it wraps with it.
+  final Widget? link;
 
   @override
   Widget build(BuildContext context) {
@@ -101,9 +127,17 @@ class _Line extends StatelessWidget {
           ),
           const SizedBox(width: 9),
           Expanded(
-            child: Text(
-              text,
-              style: AppText.caption.copyWith(fontSize: 13, height: 1.5),
+            child: Wrap(
+              spacing: 5,
+              runSpacing: 2,
+              crossAxisAlignment: .center,
+              children: [
+                Text(
+                  text,
+                  style: AppText.caption.copyWith(fontSize: 13, height: 1.5),
+                ),
+                ?link,
+              ],
             ),
           ),
         ],

@@ -338,6 +338,12 @@ class _GamesView extends HookConsumerWidget {
             ],
           ),
         ),
+        // Only the player a refund was paid to is told how refunds work, and
+        // only once there is one in their history to explain.
+        if (isOwn && games.any((game) => game.fairPlay != null)) ...[
+          const SizedBox(height: 14),
+          const _FairPlayRail(),
+        ],
         const SizedBox(height: 14),
         const _Footnote(),
       ],
@@ -405,6 +411,59 @@ class _GamesView extends HookConsumerWidget {
     final byTime = a.playedAt.compareTo(b.playedAt);
 
     return byTime != 0 ? byTime : (a.round ?? 1).compareTo(b.round ?? 1);
+  }
+}
+
+/// "When cheating is confirmed" (the mockup's rail beside the victim's
+/// history): what happened to the refunded game above, as rules that hold for
+/// every case — and where to start one.
+class _FairPlayRail extends StatelessWidget {
+  const _FairPlayRail();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.profile.games.fairPlayRail;
+
+    return PfCard(
+      title: t.title,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 10,
+        children: [
+          for (final line in [t.r1, t.r2, t.r3, t.r4]) _RailLine(text: line),
+        ],
+      ),
+    );
+  }
+}
+
+class _RailLine extends StatelessWidget {
+  const _RailLine({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: .start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 2),
+          child: Icon(
+            Icons.check_circle_outline,
+            size: 15,
+            color: Palette.green,
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            text,
+            style: AppText.caption.copyWith(fontSize: 13, height: 1.5),
+          ),
+        ),
+      ],
+    );
   }
 }
 

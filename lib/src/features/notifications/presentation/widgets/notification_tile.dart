@@ -548,6 +548,7 @@ class _InfoNotificationTile extends NotificationTile {
       .tribunalCaseOpened => t.tribunalCaseOpened,
       .tribunalAppealDecided => t.tribunalAppealDecided,
       .fairPlayRefundPaid => t.fairPlayRefundPaid,
+      .fairPlayVerdictOverturned => t.fairPlayVerdictOverturned,
       .responsibleLimitRaised => t.responsibleLimitRaised,
       .responsibleBreakEnded => t.responsibleBreakEnded,
       .sponsorInvite => t.sponsorInvite,
