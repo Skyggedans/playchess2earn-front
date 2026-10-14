@@ -711,7 +711,7 @@ class _ResolvedCaseTile extends StatelessWidget {
                     PanelistRow(
                       nickname: p.nickname,
                       accuracyPct: p.accuracyPct,
-                      isGuilty: p.vote == .guilty,
+                      vote: p.vote,
                       rationale: p.rationale,
                     ),
                 ],

@@ -419,6 +419,7 @@
       "guilty": "Guilty",
       "notGuilty": "Not guilty",
       "abstain": "Abstain — conflict of interest",
+      "abstained": "Abstained",
       "rationaleHint": "Required: explain your reasoning in 1–3 sentences. It will be published with the verdict under your username.",
       "sealMyVote": "Seal my vote",
       "voteFailed": "Your vote was not recorded — try sealing it again",
@@ -644,6 +645,8 @@
       "filedAt": "Filed {date}",
       "panel": {
         "title": "How the fresh panel voted",
+        "upheldChip": "Not guilty · {agree} of {total}",
+        "rejectedChip": "Verdict stands · {agree} of {total}",
         "cantLoad": "The fresh panel’s votes aren’t readable here yet. Like every verdict, they are published in full — reviewer names, votes and written reasoning — in the Tribunal archive."
       },
       "noCaseTitle": "There’s no case to appeal",
@@ -690,10 +693,15 @@
         "step2When": "{count} of {needed} votes sealed",
         "step2WhenUnknown": "votes are being sealed",
         "step2Body": "Reviewers who had nothing to do with the original verdict vote blind — nobody sees the others’ votes until every one is in.",
+        "step2TitleEscalated": "Panel split — sent to staff",
+        "step2WhenEscalated": "no 4 of 5 either way",
+        "step2BodyEscalated": "The fresh panel didn’t reach four of five either way, so a split vote decides nothing: your appeal went to staff instead.",
         "step3Title": "Decision",
         "step3When": "expected by {date}",
         "step3WhenUnknown": "expected within 72 hours of filing",
         "step3Body": "It takes 4 of 5 to overturn. Whatever the outcome, every vote and the reasoning behind it is published — you’ll see exactly why.",
+        "step3WhenEscalated": "staff are deciding now",
+        "step3BodyEscalated": "Staff read the evidence, your statement and the panel’s reasoning, and decide. Whatever they decide is published with the panel’s votes, and you’ll be told either way.",
         "sentTitle": "What you sent",
         "sentUnavailable": "Your statement is with the panel. It isn’t mirrored back to this page after a reload — the copy the reviewers read is the one you sent."
       },

@@ -90,23 +90,23 @@ class _Hero extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        _TermRow(lockedUntil: lock.lockedUntil),
+        _TermRow(lock: lock),
       ],
     );
   }
 }
 
-/// The lock term. Driven entirely off the one nullable field: a null term is
-/// permanent (red), a date is a countdown that lifts itself (amber).
+/// The lock term. Driven off the one nullable field: a null term is permanent
+/// (red), a date is a term that lifts itself (amber).
 class _TermRow extends StatelessWidget {
-  const _TermRow({required this.lockedUntil});
+  const _TermRow({required this.lock});
 
-  final DateTime? lockedUntil;
+  final AccountLock lock;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.user.lockout;
-    final until = lockedUntil;
+    final until = lock.lockedUntil;
     final isPermanent = until == null;
 
     final color = isPermanent ? Palette.red : const Color(0xFFF0A13B);
@@ -141,21 +141,20 @@ class _TermRow extends StatelessWidget {
         Text(
           isPermanent
               ? t.termCaptionPermanent
-              : t.termCaptionTimed(days: _daysFrom(until)),
+              : t.termCaptionTimed(days: _termDays(until)),
           style: AppText.captionMedium.copyWith(fontSize: 12.5),
         ),
       ],
     );
   }
 
-  /// The term as the player experiences it — days from now to the lift, floored
-  /// at zero. Derived rather than hardcoded to "30": the term is a backend
-  /// config knob, and this must not claim a number the date contradicts.
-  int _daysFrom(DateTime until) {
-    final days = until.difference(DateTime.now()).inDays;
-
-    return days < 0 ? 0 : days;
-  }
+  /// The term the verdict gave — days from the lock to the lift, whatever day
+  /// of it today is. The caption reads "from the verdict", so counting from
+  /// now would turn day ten of a thirty-day lock into a twenty-day one.
+  /// Derived rather than hardcoded to "30": the term is a backend config knob.
+  /// Rounded, so an hour of daylight saving cannot shave a day off.
+  int _termDays(DateTime until) =>
+      (until.difference(lock.lockedAt).inHours / 24).round();
 }
 
 /// "What happened" — the verdict, in plain words, with the full panel one click
@@ -262,7 +261,7 @@ class _VerdictCard extends HookWidget {
               PanelistRow(
                 nickname: p.nickname,
                 accuracyPct: p.accuracyPct,
-                isGuilty: p.vote == .guilty,
+                vote: p.vote,
                 rationale: p.rationale,
               ),
           ],

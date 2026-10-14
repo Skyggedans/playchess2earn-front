@@ -576,6 +576,10 @@ class _InReview extends ConsumerWidget {
     final t = context.t.user.lockout.appeal;
     final filed = ref.watch(filedAppealStatementProvider);
 
+    // A split fresh panel decides nothing: the appeal goes to staff, so the
+    // vote is over and the decision is what is happening now.
+    final isEscalated = state.appealStatus == .escalated;
+
     // Watched as a value, not through the notifier: the notifier instance never
     // changes, so selecting off it would read the statement once and never see
     // the one that was just filed.
@@ -618,13 +622,16 @@ class _InReview extends ConsumerWidget {
                     body: t.review.step1Body(id: state.originalCaseId),
                   ),
                   _TimelineStep(
-                    status: .current,
+                    status: isEscalated ? .done : .current,
                     number: 2,
-                    title: t.review.step2Title,
+                    title: isEscalated
+                        ? t.review.step2TitleEscalated
+                        : t.review.step2Title,
                     when: switch ((
                       state.appealVotesIn,
                       state.appealVotesNeeded,
                     )) {
+                      _ when isEscalated => t.review.step2WhenEscalated,
                       // Blind: counts only, never who voted which way, until
                       // every vote is in — exactly like the original panel.
                       (final votesIn?, final needed?) => t.review.step2When(
@@ -633,19 +640,26 @@ class _InReview extends ConsumerWidget {
                       ),
                       _ => t.review.step2WhenUnknown,
                     },
-                    body: t.review.step2Body,
+                    body: isEscalated
+                        ? t.review.step2BodyEscalated
+                        : t.review.step2Body,
                   ),
                   _TimelineStep(
-                    status: .next,
+                    status: isEscalated ? .current : .next,
                     number: 3,
                     title: t.review.step3Title,
                     when: switch (state.appealClosesAt) {
+                      // The panel's closing date no longer applies: staff
+                      // decide on their own time.
+                      _ when isEscalated => t.review.step3WhenEscalated,
                       final closes? => t.review.step3When(
                         date: _dateTime(closes),
                       ),
                       null => t.review.step3WhenUnknown,
                     },
-                    body: t.review.step3Body,
+                    body: isEscalated
+                        ? t.review.step3BodyEscalated
+                        : t.review.step3Body,
                     isLast: true,
                   ),
                 ],
@@ -866,13 +880,7 @@ class _FreshPanelCard extends ConsumerWidget {
           error: (_, _) => PfCard(title: t.title, child: PfMuted(t.cantLoad)),
           data: (resolved) => PfCard(
             title: t.title,
-            action: Text(
-              context.t.user.lockout.happened.confirmed(
-                agree: resolved.agree,
-                total: resolved.total,
-              ),
-              style: AppText.captionStrong.copyWith(color: Palette.inkDim),
-            ),
+            action: _OutcomeChip(resolved: resolved),
             child: Column(
               crossAxisAlignment: .stretch,
               children: [
@@ -880,13 +888,46 @@ class _FreshPanelCard extends ConsumerWidget {
                   PanelistRow(
                     nickname: panelist.nickname,
                     accuracyPct: panelist.accuracyPct,
-                    isGuilty: panelist.vote == .guilty,
+                    vote: panelist.vote,
                     rationale: panelist.rationale,
                   ),
               ],
             ),
           ),
         );
+  }
+}
+
+/// The fresh panel's verdict and its margin, in the verdict's colour (the
+/// mockup's `vd clear` / `vd guilty`).
+///
+/// Read off the appeal's own case: NOT_GUILTY there is the appellant winning.
+/// It used to say "Confirmed 4 of 5" either way, and on an appeal that won,
+/// "confirmed" reads as the verdict being confirmed.
+class _OutcomeChip extends StatelessWidget {
+  const _OutcomeChip({required this.resolved});
+
+  final TribunalResolvedCase resolved;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.lockout.appeal.panel;
+    final isUpheld = resolved.verdict == .notGuilty;
+    final color = isUpheld ? Palette.green : Palette.red;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: isUpheld ? Palette.greenFill16 : Palette.redFill16,
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+      ),
+      child: Text(
+        isUpheld
+            ? t.upheldChip(agree: resolved.agree, total: resolved.total)
+            : t.rejectedChip(agree: resolved.agree, total: resolved.total),
+        style: AppText.statusLabel.copyWith(color: color),
+      ),
+    );
   }
 }
 
