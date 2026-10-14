@@ -21,6 +21,7 @@ import 'package:playchess2earn/src/features/notifications/domain/usecases/mark_n
 import 'package:playchess2earn/src/features/notifications/domain/usecases/watch_notifications_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/user/integration/appeal_adapter.dart';
 import 'package:playchess2earn/src/features/user/integration/follows.dart';
 import 'package:playchess2earn/src/features/user/integration/friends.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -399,6 +400,14 @@ class NotificationsController extends _$NotificationsController {
 
     if (arrivals.any((notification) => notification.type == .inviteToGame)) {
       refreshIncomingChallenges(ref);
+    }
+
+    // The appeal screen otherwise sits on "in review" once every vote is in,
+    // and an upheld appeal's lifted lock stays up until a reload.
+    if (arrivals.any(
+      (notification) => notification.type == .tribunalAppealDecided,
+    )) {
+      refreshDecidedAppeal(ref);
     }
   }
 

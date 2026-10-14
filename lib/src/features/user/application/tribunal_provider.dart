@@ -239,6 +239,19 @@ class TribunalActions extends _$TribunalActions {
     await ref.read(currentUserProvider.future);
   }
 
+  /// The fresh panel has decided — the server's TRIBUNAL_APPEAL_DECIDED,
+  /// arriving live.
+  ///
+  /// Every appeal read is stale at that moment: the screen still says "in
+  /// review", and going to `/appeal` from `/appeal` re-reads nothing. An upheld
+  /// appeal has also lifted the lock on the server, so the session is read
+  /// again, or the lock gate would keep the lockout up until a reload.
+  void onAppealDecided() {
+    ref.invalidate(appealStateProvider);
+    ref.invalidate(myAppealProvider);
+    refreshCurrentUser(ref);
+  }
+
   void _invalidate() {
     ref.invalidate(openCasesProvider);
     ref.invalidate(openCaseCountProvider);
