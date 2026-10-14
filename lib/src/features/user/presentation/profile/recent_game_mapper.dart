@@ -13,7 +13,7 @@ RecentGame recentGameFromProfile(ProfileGame game) {
     id: game.id,
     round: game.roundCount > 1 ? game.roundNumber : null,
     mode: _modeKey(game),
-    timeControl: _timeControl(game),
+    timeControl: timeControlLabel(game.timeBase, game.timeIncrement),
     // The server's own answer, in the server's own order. It used to be
     // `stake > 0`, which is half the rule: a tournament game carries no stake
     // because the tournament holds the money, so every arena game came through
@@ -71,9 +71,10 @@ String _modeKey(ProfileGame game) {
 }
 
 /// The "base+increment" label. Wire values are milliseconds, so reduce base to
-/// whole minutes and the increment to whole seconds (e.g. `5+8`).
-String _timeControl(ProfileGame game) =>
-    '${game.timeBase ~/ 60000}+${game.timeIncrement ~/ 1000}';
+/// whole minutes and the increment to whole seconds (e.g. `5+8`). Shared with
+/// the lockout's row for the case's game, which reads the same wire units.
+String timeControlLabel(int timeBase, int timeIncrement) =>
+    '${timeBase ~/ 60000}+${timeIncrement ~/ 1000}';
 
 /// The result from the profile user's perspective, derived from the winning
 /// side and the side they played — unless a fair-play verdict annulled the

@@ -6,6 +6,7 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
@@ -14,16 +15,18 @@ import 'package:playchess2earn/src/features/user/application/tribunal_provider.d
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/presentation/dialogs/fair_play_rules_dialog.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/lockout_shell.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// What a locked player sees instead of the app (the mockup's `FpbLockout`):
 /// why the account is locked, for how long, where their money stands, and the
 /// way out.
 ///
 /// Mounted by the router's `LockGate` in place of every non-auth route, so it
-/// brings its own chrome (brand bar + Log out) and links nowhere — anywhere it
-/// could navigate to is replaced by this page.
+/// brings its own chrome (brand bar + Log out). It links to exactly what the
+/// gate lets through: the appeal, the case's game, and the withdrawal form.
 class LockoutPage extends ConsumerWidget {
   const LockoutPage({super.key});
 
@@ -37,6 +40,7 @@ class LockoutPage extends ConsumerWidget {
     if (lock == null) return const LockoutShell(children: []);
 
     return LockoutShell(
+      key: E2eKeys.lockout,
       children: [
         _Hero(lock: lock),
         const SizedBox(height: 14),
@@ -44,7 +48,7 @@ class LockoutPage extends ConsumerWidget {
           _VerdictSection(caseId: lock.caseId!),
           const SizedBox(height: 14),
         ],
-        const _MoneyCard(),
+        _MoneyCard(caseId: lock.caseId),
         const SizedBox(height: 14),
         _ActionsCard(caseId: lock.caseId),
       ],
@@ -276,15 +280,15 @@ class _VerdictCard extends HookWidget {
   }
 }
 
-/// The evidence the panel reviewed, verbatim.
+/// The evidence the panel reviewed, verbatim, and the case's game.
 ///
-/// This is what the mockup's three-row flagged-games table becomes. That table
-/// cannot be sourced: a case carries at most ONE game id and no engine-match
-/// percentage, and the auto-detector that opens engine cases links no game at
-/// all. What it does record is a sentence — "Average engine match 96% across 4
-/// recent rated games" — which carries the same two facts as the aggregate it
-/// honestly is. Inventing the rest on the one screen that must not be wrong
-/// would be worse than showing less.
+/// This is what the mockup's three-row flagged-games table becomes. A case
+/// carries at most ONE game, so the table is one row — who was played, at
+/// what clock, for what stake, and a Replay — and it has no engine-match
+/// column: no per-game percentage is recorded, and the sentence the detector
+/// does record ("Average engine match 96% across 4 recent rated games") is
+/// shown as the aggregate it honestly is. The auto-detector that opens engine
+/// cases often links no game at all; then there is no row.
 class _Evidence extends StatelessWidget {
   const _Evidence({required this.resolved});
 
@@ -295,8 +299,9 @@ class _Evidence extends StatelessWidget {
     final t = context.t.user.lockout.happened;
     final evidence = resolved.evidence;
     final gameId = resolved.gameId;
+    final game = resolved.game;
 
-    if (evidence == null && gameId == null) {
+    if (evidence == null && gameId == null && game == null) {
       return Text(
         t.evidenceNone,
         style: AppText.captionFaint.copyWith(fontSize: 12.5, height: 1.55),
@@ -325,15 +330,78 @@ class _Evidence extends StatelessWidget {
               style: AppText.body.copyWith(fontSize: 13.5, height: 1.5),
             ),
           ],
-          if (gameId != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              t.flaggedGame(id: gameId),
-              style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+          ?switch ((game, gameId)) {
+            (final caseGame?, _) => Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: _CaseGameRow(game: caseGame),
             ),
-          ],
+            // A backend that sends the id without the row: the reference
+            // alone, and no link promising more than it can show.
+            (null, final id?) => Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                t.flaggedGame(id: id),
+                style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+              ),
+            ),
+            _ => null,
+          },
         ],
       ),
+    );
+  }
+}
+
+/// The case's game as the mockup's `fpb-game` row: which game, who, at what
+/// clock, for what stake — and a way to look at it.
+///
+/// Replay opens the game's own page on the case's round. The lock gate lets
+/// that page through: it shows a board and seats nobody, and the server
+/// refuses a locked account anything more.
+class _CaseGameRow extends StatelessWidget {
+  const _CaseGameRow({required this.game});
+
+  final TribunalCaseGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.lockout.happened;
+
+    return Wrap(
+      crossAxisAlignment: .center,
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        Text(
+          t.flaggedGame(id: game.gameId),
+          style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+        ),
+        Text(
+          t.versus(
+            opponent: game.opponentNickname,
+            timeControl: timeControlLabel(game.timeBase, game.timeIncrement),
+          ),
+          style: AppText.caption.copyWith(fontSize: 13),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+          decoration: BoxDecoration(
+            color: Palette.navy2,
+            borderRadius: const BorderRadius.all(Radius.circular(999)),
+            border: Border.all(color: Palette.line),
+          ),
+          child: Text(
+            t.stake(amount: game.stake.toStringAsFixed(2)),
+            style: AppText.captionStrong.copyWith(fontSize: 11.5),
+          ),
+        ),
+        PfCardLink(
+          key: E2eKeys.lockoutReplay,
+          label: t.replay,
+          onTap: () =>
+              GameRoute(game.gameId, round: game.roundNumber).go(context),
+        ),
+      ],
     );
   }
 }
@@ -362,46 +430,74 @@ class _ConfirmedBadge extends StatelessWidget {
   }
 }
 
-/// The lock's money policy, in plain words (the mockup's `FpbMoneyCard`), minus
-/// every number.
+/// Where the locked player's money stands (the mockup's `FpbMoneyCard`), in
+/// real figures.
 ///
-/// **No amounts, and the buckets are rules rather than balances.** The mockup
-/// splits the balance into deposits, clean winnings and frozen winnings, and
-/// only the first two of those are things the ledger can actually tell apart:
-/// `UserBalance` has `available` and `pending`, and "which of your dollars came
-/// from the games in the case" is not a question it can answer.
+/// Two rows, not the mockup's three. The ledger has `available` and `pending`,
+/// and "which of your dollars are deposits and which are clean winnings" is not
+/// a question it answers — so those merge into the one figure that matters:
+/// what is the player's to withdraw, now, which is the available balance.
 ///
-/// The frozen bucket is worse than unanswerable — it does not exist. Nothing is
-/// held back while a case is appealable: a convicted player can spend or
-/// withdraw those winnings, and if the verdict stands the platform recovers what
-/// it can from the balance and covers the rest itself (see `FairPlayRefundService`).
-/// So the copy says that plainly instead of promising a freeze the system does
-/// not perform.
-///
-/// TODO(wallet): show the real available balance here. `MoneyService` is a full
-/// ledger now, so the total and the withdrawable figure are both available — it
-/// is the per-bucket split that is not, and inventing one on the screen whose
-/// job is telling somebody where their money is would be the wrong trade.
-class _MoneyCard extends StatelessWidget {
-  const _MoneyCard();
+/// The other row is what the case took, and it is not frozen, held or pending:
+/// it was taken at the verdict and paid to the opponent. An appeal that wins
+/// gets it back from the platform. The figure is the refund record's, carried
+/// by the appeal state; a case that took nothing has no row.
+class _MoneyCard extends ConsumerWidget {
+  const _MoneyCard({required this.caseId});
+
+  final int? caseId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.user.lockout.money;
+    final available = ref.watch(walletBalanceProvider).value?.availableUsd;
+    final id = caseId;
+
+    final taken = id == null
+        ? null
+        : ref.watch(appealStateProvider(id)).value?.clawedBack;
 
     return PfCard(
       title: t.title,
+      action: switch (available) {
+        final amount? => Text(
+          t.available(amount: amount.toStringAsFixed(2)),
+          style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+        ),
+        null => null,
+      },
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
           _MoneyRow(
-            label: t.depositsLabel,
-            note: t.depositsNote,
-            isFrozen: false,
+            label: t.withdrawLabel,
+            state: t.free,
+            note: t.withdrawNote,
+            amount: available,
+            // Never disabled and never hidden while the balance loads: the
+            // way to one's own money is the last thing a lock may take away.
+            // `go`, not `push`: the gate draws the form over the lockout, and
+            // a page pushed under it would be drawn there too.
+            action: GhostButton(
+              key: E2eKeys.lockoutWithdraw,
+              onPressed: () => const WalletWithdrawRoute().go(context),
+              child: Text(switch (available) {
+                final amount? => t.withdrawCta(
+                  amount: amount.toStringAsFixed(2),
+                ),
+                null => t.withdrawCtaPlain,
+              }, style: AppText.actionStrong),
+            ),
           ),
-          _MoneyRow(label: t.cleanLabel, note: t.cleanNote, isFrozen: false),
-          _MoneyRow(label: t.flaggedLabel, note: t.flaggedNote, isFrozen: true),
-          const SizedBox(height: 12),
+          if (taken != null)
+            _MoneyRow(
+              label: t.takenLabel,
+              state: t.takenState,
+              note: t.takenNote,
+              amount: taken,
+              isTaken: true,
+            ),
+          const SizedBox(height: 4),
           Text(
             t.closingNote,
             style: AppText.captionFaint.copyWith(fontSize: 12.5, height: 1.55),
@@ -415,61 +511,96 @@ class _MoneyCard extends StatelessWidget {
 class _MoneyRow extends StatelessWidget {
   const _MoneyRow({
     required this.label,
+    required this.state,
     required this.note,
-    required this.isFrozen,
+    required this.amount,
+    this.action,
+    this.isTaken = false,
   });
 
   final String label;
+  final String state;
   final String note;
-  final bool isFrozen;
+
+  /// Null while the balance loads: no figure rather than a made-up one.
+  final double? amount;
+  final Widget? action;
+  final bool isTaken;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.user.lockout.money;
-    final color = isFrozen ? Palette.red : Palette.green;
+    final color = isTaken ? Palette.red : Palette.green;
+    final value = amount;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          Wrap(
-            crossAxisAlignment: .center,
-            spacing: 10,
-            runSpacing: 4,
+          Row(
+            crossAxisAlignment: .start,
             children: [
-              Text(label, style: AppText.bodyStrong),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-                decoration: BoxDecoration(
-                  color: isFrozen ? Palette.redFill16 : Palette.greenFill16,
-                  borderRadius: const BorderRadius.all(Radius.circular(999)),
-                ),
-                child: Text(
-                  (isFrozen ? t.frozen : t.free).toUpperCase(),
-                  style: AppText.statusLabel.copyWith(color: color),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    Wrap(
+                      crossAxisAlignment: .center,
+                      spacing: 10,
+                      runSpacing: 4,
+                      children: [
+                        Text(label, style: AppText.bodyStrong),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isTaken
+                                ? Palette.redFill16
+                                : Palette.greenFill16,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(999),
+                            ),
+                          ),
+                          child: Text(
+                            state.toUpperCase(),
+                            style: AppText.statusLabel.copyWith(color: color),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      note,
+                      style: AppText.caption.copyWith(
+                        fontSize: 12.5,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              if (value != null) ...[
+                const SizedBox(width: 12),
+                Text(
+                  t.amount(amount: value.toStringAsFixed(2)),
+                  style: AppText.bodyStrong.copyWith(fontSize: 15),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: 3),
-          Text(
-            note,
-            style: AppText.caption.copyWith(fontSize: 12.5, height: 1.5),
-          ),
+          if (action != null) ...[const SizedBox(height: 10), action!],
         ],
       ),
     );
   }
 }
 
-/// "What you can do now" — two rows, not the mockup's three.
-///
-/// The mockup's "Withdraw your available money" row is dropped rather than
-/// greyed out: there is no wallet, so the button would do nothing, and a dead
-/// withdraw affordance on a ban screen implies a wallet that does not exist. The
-/// promise it carried ("a lock never traps what's yours") already lives in the
-/// money card's copy.
+/// "What you can do now" — two rows, not the mockup's three: the mockup's
+/// "Withdraw your available money" lives on the money card, next to the figure
+/// it withdraws.
 class _ActionsCard extends StatelessWidget {
   const _ActionsCard({required this.caseId});
 
