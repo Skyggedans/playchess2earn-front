@@ -285,4 +285,27 @@ abstract final class E2eKeys {
 
   /// "Verify identity" on the screen of a request waiting for verification.
   static const withdrawVerify = ValueKey<String>('e2e-withdraw-verify');
+
+  /// The upload control of one KYC photograph ([kind] is `idDocument` or
+  /// `selfie`). Absent on a photograph that is accepted and fixed.
+  static ValueKey<String> kycUpload(String kind) =>
+      ValueKey<String>('e2e-kyc-upload:$kind');
+
+  /// "Submit for review" on the verification page.
+  static const kycSubmit = ValueKey<String>('e2e-kyc-submit');
+
+  /// "Continue withdrawal" on an approved verification.
+  static const kycContinueWithdrawal = ValueKey<String>(
+    'e2e-kyc-continue-withdrawal',
+  );
+
+  /// The "In review · ≈ N h" badge of a submission under review.
+  static const kycStatusBadge = ValueKey<String>('e2e-kyc-status-badge');
+
+  /// "Talk to support" on a rejected verification.
+  static const kycTalkToSupport = ValueKey<String>('e2e-kyc-talk-to-support');
+
+  /// One photograph's row (name, upload time, status) on the verification page.
+  static ValueKey<String> kycDocumentRow(String kind) =>
+      ValueKey<String>('e2e-kyc-document-row:$kind');
 }
