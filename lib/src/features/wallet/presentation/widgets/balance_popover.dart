@@ -142,9 +142,11 @@ class _InFlightRow extends StatelessWidget {
     // The same two words the status screen's timeline uses, rather than the
     // wire status: "approved" is a step in our queue, not news to the person
     // waiting for their money.
-    final status = withdrawal.status == .requested
-        ? t.withdrawStatus.queued
-        : t.withdrawStatus.processingStep;
+    final status = switch (withdrawal.status) {
+      .requested => t.withdrawStatus.queued,
+      .awaitingKyc => t.withdrawStatus.awaitingKyc,
+      _ => t.withdrawStatus.processingStep,
+    };
 
     return Material(
       color: Palette.yellowFill08,

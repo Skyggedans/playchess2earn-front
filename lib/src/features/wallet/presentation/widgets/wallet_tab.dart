@@ -376,12 +376,15 @@ String _withdrawalStatus(BuildContext context, WalletWithdrawalStatus status) {
     .completed => t.completed,
     .rejected => t.rejected,
     .failed => t.failed,
-    .cancelled || .awaitingKyc || .unknown => t.requested,
+    .cancelled => t.cancelled,
+    .awaitingKyc => t.awaitingKyc,
+    .unknown => t.unknown,
   };
 }
 
 Color _withdrawalColor(WalletWithdrawalStatus status) => switch (status) {
   .completed => Palette.green,
-  .rejected || .failed => Palette.red,
+  .rejected || .failed || .cancelled => Palette.red,
+  .unknown => Palette.inkDim,
   _ => Palette.yellow,
 };

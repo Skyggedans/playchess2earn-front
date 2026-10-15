@@ -202,6 +202,7 @@ abstract class WalletWithdrawalModel with _$WalletWithdrawalModel {
     required double totalChargeUsd,
     required double netAmount,
     required WalletWithdrawalModelFeeMode feeMode,
+    @JsonKey(unknownEnumValue: WalletWithdrawalModelStatus.UNKNOWN)
     required WalletWithdrawalModelStatus status,
     String? txHash,
     String? rejectionReason,

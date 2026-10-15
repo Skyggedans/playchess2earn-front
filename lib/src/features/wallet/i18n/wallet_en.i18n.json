@@ -163,7 +163,10 @@
     "processing": "Processing",
     "completed": "Completed",
     "rejected": "Rejected",
-    "failed": "Failed"
+    "failed": "Failed",
+    "cancelled": "Cancelled by you",
+    "awaitingKyc": "Waiting for verification",
+    "unknown": "Unknown"
   },
   "txLabel": {
     "gameWin": "Game win",
@@ -199,6 +202,8 @@
     "title": "Withdrawal {amount}",
     "destination": "{token} · {network} · to {address}",
     "inProgress": "In progress",
+    "cancelled": "Cancelled",
+    "awaitingKyc": "Waiting for verification",
     "underReview": "Manual review",
     "queued": "Queued",
     "queuedNow": "Filed and reserved. It moves as soon as a payout slot opens.",

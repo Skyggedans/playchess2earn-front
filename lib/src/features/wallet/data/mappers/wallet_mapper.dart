@@ -170,7 +170,9 @@ WalletWithdrawalStatus decodeWalletWithdrawalStatus(
   .COMPLETED => .completed,
   .REJECTED => .rejected,
   .FAILED => .failed,
-  .CANCELLED || .AWAITING_KYC || .UNKNOWN => .requested,
+  .CANCELLED => .cancelled,
+  .AWAITING_KYC => .awaitingKyc,
+  .UNKNOWN => .unknown,
 };
 
 WalletWithdrawalFeeMode decodeWalletWithdrawalFeeMode(

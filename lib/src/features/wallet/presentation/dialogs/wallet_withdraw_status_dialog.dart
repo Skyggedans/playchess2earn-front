@@ -171,6 +171,8 @@ class _StatusChip extends StatelessWidget {
       .completed => (DepositTone.good, t.withdrawalStatus.completed),
       .rejected => (DepositTone.bad, t.withdrawalStatus.rejected),
       .failed => (DepositTone.bad, t.withdrawalStatus.failed),
+      .cancelled => (DepositTone.bad, t.withdrawStatus.cancelled),
+      .awaitingKyc => (DepositTone.pending, t.withdrawStatus.awaitingKyc),
       _ when withdrawal.isUnderReview => (
         DepositTone.pending,
         t.withdrawStatus.underReview,

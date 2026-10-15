@@ -361,13 +361,8 @@ abstract class WalletWithdrawal with _$WalletWithdrawal {
   /// Whether anything further will happen on its own. A settled request is not
   /// worth polling and its timeline never moves again.
   bool get isSettled => switch (status) {
-    .requested ||
-    .approved ||
-    .processing ||
-    .cancelled ||
-    .awaitingKyc ||
-    .unknown => false,
-    .completed || .rejected || .failed => true,
+    .requested || .approved || .processing || .awaitingKyc => false,
+    .completed || .rejected || .failed || .cancelled || .unknown => true,
   };
 }
 
