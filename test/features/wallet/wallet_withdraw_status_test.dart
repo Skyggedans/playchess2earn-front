@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,7 +103,10 @@ Future<void> _pump(
   int id = 12,
   CancelWalletWithdrawalUseCase? cancel,
   KycStatus kycStatus = .notStarted,
+  Future<List<WalletWithdrawal>> Function()? refreshed,
 }) async {
+  var fetches = 0;
+
   await tester.binding.setSurfaceSize(const Size(800, 1200));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -112,7 +117,17 @@ Future<void> _pump(
       key: UniqueKey(),
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => _networks),
-        walletWithdrawalsProvider.overrideWith((ref) async => withdrawals),
+        // The first read is [withdrawals]; every read after it, such as the
+        // one a cancel asks for, is [refreshed] when there is one.
+        walletWithdrawalsProvider.overrideWith((ref) {
+          fetches++;
+
+          final next = refreshed;
+
+          return fetches > 1 && next != null
+              ? next()
+              : Future.value(withdrawals);
+        }),
         kycStandingProvider.overrideWith((ref) async => _standing(kycStatus)),
         if (cancel != null)
           cancelWalletWithdrawalUseCaseProvider.overrideWithValue(cancel),
@@ -404,6 +419,7 @@ void main() {
         tester,
         withdrawals: [_withdrawal(isCancellable: true)],
         cancel: cancel,
+        refreshed: () async => [_withdrawal(status: .cancelled)],
       );
 
       expect(find.text('Cancel withdrawal'), findsOneWidget);
@@ -421,6 +437,39 @@ void main() {
       expect(cancel.calls, [12]);
     },
   );
+
+  testWidgets('a cancel that went through keeps its spinner until the list '
+      'says cancelled', (tester) async {
+    final list = Completer<List<WalletWithdrawal>>();
+    final cancel = _FakeCancel();
+
+    await _pump(
+      tester,
+      withdrawals: [_withdrawal(isCancellable: true)],
+      cancel: cancel,
+      refreshed: () => list.future,
+    );
+
+    await tester.tap(find.text('Cancel withdrawal'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Cancelled on the server, not yet on screen. Offering the cancel again
+    // here would only earn a second tap the "already on its way" refusal.
+    expect(cancel.calls, [12]);
+    expect(find.text('Cancel withdrawal'), findsNothing);
+
+    await tester.tap(find.byKey(E2eKeys.withdrawCancel));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(cancel.calls, [12]);
+
+    list.complete([_withdrawal(status: .cancelled)]);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(E2eKeys.withdrawCancel), findsNothing);
+    expect(find.text('Cancelled by you'), findsOneWidget);
+  });
 
   testWidgets('a request that cannot be cancelled offers no cancel', (
     tester,
