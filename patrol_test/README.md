@@ -50,13 +50,24 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
 - `web/sponsor_member_test.dart`: the same page for a finance member of the
   brand. The visit and the promo-code copy show up as 1 and 1 on the brand's
   dashboard, and "Create tournament" opens the brand's launch flow.
+- `web/withdraw_test.dart`: a withdrawal from the form to the chain
+  (EG-584…589). The form's three cells hold the seeded $300, a wrong address
+  is called wrong while it is typed and the error goes once it is fixed, $250
+  is past the $100 no-KYC allowance and $60 within it. The $60 request is
+  first in the payout queue; its screen cancels it for free and the header's
+  balance is whole again. A second $60 is approved by the admin over HTTP and
+  goes out on the stand's chain: the screen follows it to Completed with the
+  hash and the total time, the destination's USDT grows by the $59 left after
+  the fee, and the history reads "Credited" and "Cancelled by you".
 - `support/sponsor.dart`: the seed's defines, `requireSponsor`,
   `openSponsorPage` (schedule → brand band → page), `tapOnScreen` and
   `copyPromoCode`.
 - `support/wallet.dart`: the wallet seed's defines, `requireWallet`, and the
   other side of a withdrawal over HTTP — `signInAs`, `approveWithdrawal` and
   `pendingKycId` + `approveKyc` as the admin, `whiteWithdrawals`, and
-  `usdtBalanceOf`, which reads a wallet's USDT straight from the stand's chain.
+  `usdtBalanceOf`, which reads a wallet's USDT straight from the stand's chain;
+  and for the screens, `withdrawalChip` (the withdrawal screen's verdict) and
+  `waitForWithdrawButton` (what the form's primary button reads).
 - `support/fixtures.dart`: `retakePhoto`, the 480 × 480 JPEG a KYC test
   uploads, and its file name `retakePhotoName`.
 - `support/board.dart`: the board — `waitForBoard`, `waitForPlacement`,
@@ -72,7 +83,8 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
 - `support/viewport.dart`: `usePhoneWindow` (390 px) and `useTabletWindow`
   (1000 px) resize the browser window mid-test — the app zooms by 1.2, so an
   820 px tablet is still the phone tier — plus `tapInView`, which scrolls a
-  control into view before tapping, and `pressEscape`.
+  control into view before tapping, `enterTextInView`, the same for typing,
+  and `pressEscape`.
 - `e2e.json`: the define file for the throwaway backend.
 
 One `patrolTest` per file. Patrol's web runner reloads the whole debug bundle

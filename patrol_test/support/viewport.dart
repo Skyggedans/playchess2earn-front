@@ -35,6 +35,20 @@ Future<void> tapInView(PatrolIntegrationTester $, PatrolFinder finder) async {
   await finder.tap();
 }
 
+/// Types [text] into [finder] once it exists, scrolled into view first, over
+/// whatever it held — the same reason as [tapInView]: a form that scrolls
+/// inside its dialog keeps its lower fields below the fold.
+Future<void> enterTextInView(
+  PatrolIntegrationTester $,
+  PatrolFinder finder,
+  String text,
+) async {
+  await finder.waitUntilExists();
+  await $.tester.ensureVisible(finder.first);
+  await $.pump();
+  await finder.enterText(text);
+}
+
 /// Closes whatever popup is open (a menu, the head-to-head panel).
 Future<void> pressEscape(PatrolIntegrationTester $) async {
   await $.tester.sendKeyEvent(LogicalKeyboardKey.escape);

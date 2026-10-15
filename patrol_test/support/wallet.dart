@@ -1,7 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:patrol/patrol.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_code_field.dart';
 
 import 'session.dart';
 import 'waits.dart';
@@ -23,7 +27,7 @@ const walletUsdc = String.fromEnvironment('E2E_WALLET_USDC');
 /// Flutter splits a --dart-define value on commas and joins the pieces back
 /// with ", ", so a reason with a comma would arrive with a space too many;
 /// trimming the pieces undoes that.
-String get walletKycReason => const String.fromEnvironment(
+final walletKycReason = const String.fromEnvironment(
   'E2E_WALLET_KYC_REASON',
 ).split(',').map((part) => part.trim()).join(', ');
 
@@ -33,6 +37,10 @@ const _whiteNickname = String.fromEnvironment('E2E_WHITE_NICKNAME');
 
 /// The backend the app talks to, from `patrol_test/e2e.json`.
 const _baseUrl = String.fromEnvironment('baseUrl');
+
+/// How long one request of the test's own may take: a stand that stops
+/// answering fails the step that asked, by name, rather than the whole run.
+const _requestTimeout = Duration(seconds: 20);
 
 /// Fails at once, by name, when the seed did not reach the test — before a
 /// wait for a balance that would time out a minute later for no visible
@@ -78,11 +86,13 @@ Future<String> signInAs(String email) async {
 
   if (cached != null) return cached;
 
-  final login = await http.post(
-    Uri.parse('$_baseUrl/auth/login'),
-    headers: {'Content-Type': 'application/json'},
-    body: jsonEncode({'username': email, 'password': password}),
-  );
+  final login = await http
+      .post(
+        Uri.parse('$_baseUrl/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'username': email, 'password': password}),
+      )
+      .timeout(_requestTimeout);
 
   expect(
     login.statusCode,
@@ -172,19 +182,21 @@ Future<List<Map<String, dynamic>>> whiteWithdrawals() async {
 Future<double> usdtBalanceOf(String address) async {
   final padded = address.toLowerCase().replaceFirst('0x', '').padLeft(64, '0');
 
-  final response = await http.post(
-    Uri.parse(walletRpcUrl),
-    headers: {'Content-Type': 'application/json'},
-    body: jsonEncode({
-      'jsonrpc': '2.0',
-      'id': 1,
-      'method': 'eth_call',
-      'params': [
-        {'to': walletUsdt, 'data': '0x70a08231$padded'},
-        'latest',
-      ],
-    }),
-  );
+  final response = await http
+      .post(
+        Uri.parse(walletRpcUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'jsonrpc': '2.0',
+          'id': 1,
+          'method': 'eth_call',
+          'params': [
+            {'to': walletUsdt, 'data': '0x70a08231$padded'},
+            'latest',
+          ],
+        }),
+      )
+      .timeout(_requestTimeout);
 
   expect(
     response.statusCode,
@@ -202,12 +214,72 @@ Future<double> usdtBalanceOf(String address) async {
   return units.toDouble() / 1e6;
 }
 
-Future<http.Response> _get(String email, String path) async => http.get(
-  Uri.parse('$_baseUrl$path'),
-  headers: {'Authorization': 'Bearer ${await signInAs(email)}'},
-);
+/// What the withdrawal screen's status chip says, or null while there is no
+/// screen.
+String? withdrawalChip(PatrolIntegrationTester $) {
+  final label = find.descendant(
+    of: find.byKey(E2eKeys.withdrawStatusChip),
+    matching: find.byType(Text),
+  );
 
-Future<http.Response> _post(String email, String path) async => http.post(
-  Uri.parse('$_baseUrl$path'),
-  headers: {'Authorization': 'Bearer ${await signInAs(email)}'},
-);
+  return label.evaluate().isEmpty
+      ? null
+      : $.tester.widget<Text>(label.first).data;
+}
+
+/// Waits for the withdrawal form's primary button to read [label]: "Continue"
+/// within the no-KYC allowance, "Verify identity to continue" past it.
+Future<void> waitForWithdrawButton(PatrolIntegrationTester $, String label) =>
+    waitUntil(
+      $,
+      () => find
+          .descendant(
+            of: find.byKey(E2eKeys.withdrawContinue),
+            matching: find.text(label),
+          )
+          .evaluate()
+          .isNotEmpty,
+      () => 'the form\'s button to read "$label"',
+    );
+
+/// Fills the summary's confirmation code, when it asks for one, with digits
+/// nobody checks.
+///
+/// The stand switches the e-mailed code off
+/// (CRYPTO_WITHDRAWAL_CONFIRMATION_ENABLED=false), so `POST /wallet/withdraw`
+/// takes any code or none. `POST /wallet/withdrawal-code` issues one all the
+/// same, and the summary then holds its button until six digits are in — so
+/// the test pastes six into the first box, which spreads them across the row
+/// the way a pasted code does. Nothing to do when the summary asks for none:
+/// a second code within a minute is refused, and the summary goes without.
+Future<void> enterUncheckedCode(PatrolIntegrationTester $) async {
+  final boxes = find.descendant(
+    of: find.byType(WithdrawalCodeField),
+    matching: find.byType(TextField),
+  );
+
+  if (boxes.evaluate().isEmpty) {
+    logStep('the summary asks for no code');
+
+    return;
+  }
+
+  logStep('the summary asks for an e-mailed code; pasting one');
+  await $.tester.ensureVisible(boxes.first);
+  await $.pump();
+  await $(boxes.first).enterText('000000');
+}
+
+Future<http.Response> _get(String email, String path) async => http
+    .get(
+      Uri.parse('$_baseUrl$path'),
+      headers: {'Authorization': 'Bearer ${await signInAs(email)}'},
+    )
+    .timeout(_requestTimeout);
+
+Future<http.Response> _post(String email, String path) async => http
+    .post(
+      Uri.parse('$_baseUrl$path'),
+      headers: {'Authorization': 'Bearer ${await signInAs(email)}'},
+    )
+    .timeout(_requestTimeout);
