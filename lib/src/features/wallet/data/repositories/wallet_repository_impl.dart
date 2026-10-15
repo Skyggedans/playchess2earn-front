@@ -114,17 +114,39 @@ class WalletRepositoryImpl implements WalletRepository {
     required double amount,
     bool awaitVerification = false,
   }) async {
-    final model = await _api.requestWithdrawalCode(
-      WalletWithdrawRequestModel(
-        network: encodeWalletNetwork(network),
-        token: encodeWalletToken(token),
-        toAddress: toAddress,
-        amount: amount,
-        awaitVerification: awaitVerification ? true : null,
-      ),
-    );
+    try {
+      final model = await _api.requestWithdrawalCode(
+        WalletWithdrawRequestModel(
+          network: encodeWalletNetwork(network),
+          token: encodeWalletToken(token),
+          toAddress: toAddress,
+          amount: amount,
+          awaitVerification: awaitVerification ? true : null,
+        ),
+      );
 
-    return walletWithdrawalCodeModelToEntity(model);
+      return walletWithdrawalCodeModelToEntity(model);
+    } on DioException catch (error) {
+      // A server with the confirmation switched off, or one that predates it,
+      // answers 404 or 503. Only those mean "no code step": any other failure
+      // is a failure, or the summary would open without a code the server
+      // then asks for.
+      final status = error.response?.statusCode;
+
+      if (status == 404 || status == 503) {
+        throw const WithdrawalCodeNotOfferedException();
+      }
+
+      if (_errorCode(error) == 'WITHDRAWAL_AWAITING_KYC') {
+        throw const WithdrawalAwaitingKycException();
+      }
+
+      final refusal = _codeRefusal(error);
+
+      if (refusal != null) throw WithdrawalCodeException(refusal);
+
+      rethrow;
+    }
   }
 
   @override

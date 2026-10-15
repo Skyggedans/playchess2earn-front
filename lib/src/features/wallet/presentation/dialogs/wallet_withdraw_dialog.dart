@@ -239,6 +239,14 @@ class _WithdrawForm extends HookConsumerWidget {
       }
     }
 
+    // A code asked for and refused. Only being asked too often is a refusal a
+    // code request can meet; anything else is said as a failure.
+    String codeRequestRefusal(WithdrawalCodeException refusal) =>
+        switch (refusal.reason) {
+          .throttled => t.withdraw.codeThrottled,
+          _ => t.withdraw.failed(error: _message(refusal)),
+        };
+
     // The server's verdict on this exact amount, fetched on the way to the
     // summary. It is what the summary quotes, so the numbers on the last
     // screen before the money moves are the server's, not this form's.
@@ -250,14 +258,14 @@ class _WithdrawForm extends HookConsumerWidget {
       }
 
       error.value = null;
+      // Until the code request has answered too: a second tap in between
+      // would ask for another code and void the one on its way.
       isChecking.value = true;
 
       try {
         final checked = await ref
             .read(walletActionsProvider.notifier)
             .checkWithdrawal(network: network.value, amount: amount);
-
-        isChecking.value = false;
 
         if (!checked.isValid) {
           // The allowance is not an error: the request can be filed to wait for
@@ -273,9 +281,12 @@ class _WithdrawForm extends HookConsumerWidget {
 
         // A code, if this deployment asks for one. A server that does not
         // answers 404 or 503, and the summary simply carries no code field —
-        // which is the same screen this had before the feature existed.
+        // which is the same screen this had before the feature existed. Any
+        // other failure keeps the form, with the reason, below.
+        WalletWithdrawalCode? issued;
+
         try {
-          challenge.value = await ref
+          issued = await ref
               .read(walletActionsProvider.notifier)
               .requestWithdrawalCode(
                 network: network.value,
@@ -284,21 +295,23 @@ class _WithdrawForm extends HookConsumerWidget {
                 amount: amount,
                 awaitVerification: isWaiting,
               );
-        } on WithdrawalAwaitingKycException {
-          error.value = t.withdraw.awaitingKycExists;
-
-          return;
-        } catch (_) {
-          challenge.value = null;
+        } on WithdrawalCodeNotOfferedException {
+          issued = null;
         }
 
+        challenge.value = issued;
         code.value = '';
         isDeferred.value = isWaiting;
         confirmed.value = checked;
         step.value = .confirm;
+      } on WithdrawalAwaitingKycException {
+        error.value = t.withdraw.awaitingKycExists;
+      } on WithdrawalCodeException catch (refusal) {
+        error.value = codeRequestRefusal(refusal);
       } catch (e) {
-        isChecking.value = false;
         error.value = t.withdraw.failed(error: _message(e));
+      } finally {
+        isChecking.value = false;
       }
     }
 
@@ -384,6 +397,8 @@ class _WithdrawForm extends HookConsumerWidget {
                 );
 
             code.value = '';
+          } on WithdrawalCodeException catch (refusal) {
+            error.value = codeRequestRefusal(refusal);
           } catch (e) {
             error.value = t.withdraw.failed(error: _message(e));
           }
