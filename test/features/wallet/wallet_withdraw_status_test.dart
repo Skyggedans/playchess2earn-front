@@ -170,6 +170,33 @@ void main() {
     expect(find.text('Quick manual check'), findsNothing);
   });
 
+  testWidgets('an approved request is being signed and has no hash yet', (
+    tester,
+  ) async {
+    // The stage the E2E cannot hold still long enough to see: on the stand a
+    // payout is approved, sent and confirmed within a few seconds.
+    await _pump(
+      tester,
+      withdrawals: [
+        _withdrawal(
+          status: .approved,
+          approvedAt: DateTime(2026, 6, 13, 14, 3),
+        ),
+      ],
+    );
+
+    expect(find.text('Processing'), findsWidgets);
+    expect(
+      find.text('Signing and broadcasting the transaction.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The transaction hash appears here once it is broadcast.'),
+      findsOneWidget,
+    );
+    expect(find.text('Jun 13, 14:03'), findsOneWidget);
+  });
+
   testWidgets('a broadcast request carries its hash and a way to check it', (
     tester,
   ) async {

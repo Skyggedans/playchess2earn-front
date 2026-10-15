@@ -12,6 +12,14 @@
 // time (EG-586), and the destination now holds the $59 left after the $1 fee.
 // The money history then reads "Credited" and "Cancelled by you" (EG-589).
 //
+// Only the end state of the payout is asserted here, with the on-chain delta.
+// The stand sends and confirms it in about 4 s, under the screen's 5 s poll,
+// so Processing and Sent cannot be watched deterministically. Those stages are
+// pinned by the widget tests in test/features/wallet/
+// wallet_withdraw_status_test.dart: "an approved request is being signed and
+// has no hash yet", "a broadcast request carries its hash and a way to check
+// it" and "every step a request has reached shows its time".
+//
 // The seed is the back repo's scripts/e2e-wallet.sh with the role `withdraw`:
 // white's $300 is written by SQL and black is made an admin, on a stand with
 // its own Anvil and mock USDT (E2E_CHAIN=anvil). The approval is the test's,
@@ -226,47 +234,36 @@ void main() {
 
         await approveWithdrawal(sentId);
 
-        logStep('the screen follows #$sentId to the chain by itself');
+        logStep('the screen follows #$sentId to Completed by itself');
 
+        // Only the end state is asserted. On the stand the payout is approved,
+        // sent and confirmed in about 4 s, under the screen's 5 s poll, so
+        // Processing and Sent may never be drawn; the widget tests pin those.
+        // The chips seen on the way are kept for a failure message alone.
         final started = DateTime.now();
-        final story = <String>[];
-        var lastStage = '';
-
-        String stage() {
-          final isSigning = find
-              .text(t.withdrawStatus.processingNow)
-              .evaluate()
-              .isNotEmpty;
-
-          final hasHash = find
-              .text(t.withdrawStatus.sentPending)
-              .evaluate()
-              .isEmpty;
-
-          return '${withdrawalChip($)}${isSigning ? ', signing' : ''}'
-              '${hasHash ? ', hash shown' : ''}';
-        }
+        final chips = <String>[];
+        String? lastChip;
 
         await waitUntil(
           $,
           () {
-            final now = stage();
+            final chip = withdrawalChip($);
 
-            if (now != lastStage) {
-              lastStage = now;
-              story.add(
-                '${DateTime.now().difference(started).inSeconds} s: $now',
+            if (chip != lastChip) {
+              lastChip = chip;
+              chips.add(
+                '${DateTime.now().difference(started).inSeconds} s: '
+                '${chip ?? 'no chip'}',
               );
             }
 
-            return withdrawalChip($) == t.withdrawalStatus.completed;
+            return chip == t.withdrawalStatus.completed;
           },
           () =>
-              'the screen to read ${t.withdrawalStatus.completed} (it went '
-              '${story.join(' → ')})',
+              'the screen to read ${t.withdrawalStatus.completed} (its chip '
+              'read ${chips.join(' → ')})',
           timeout: const Duration(seconds: 90),
         );
-        logStep('on its way: ${story.join(' → ')}');
 
         final sent = (await whiteWithdrawals()).firstWhere(
           (r) => r['id'] == sentId,
