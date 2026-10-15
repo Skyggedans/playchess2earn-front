@@ -23,6 +23,11 @@ final _evmAddress = RegExp(r'^0x[0-9a-fA-F]{40}$');
 /// were typed, and a second route would have to carry them there and back.
 enum _WithdrawStep { form, confirm }
 
+/// What the typed address amounts to for the selected network: nothing yet,
+/// well-formed, or wrong. Derived on every build, so a fixed address, or a
+/// switched network, changes the verdict without waiting for Continue.
+enum _AddressCheck { empty, valid, invalid }
+
 /// The withdrawal form, drawn by `/wallet/withdraw`.
 ///
 /// No `Scaffold`: it renders inside a [DialogRoute] and supplies its own modal
@@ -147,6 +152,30 @@ class _WithdrawForm extends HookConsumerWidget {
     final gate = useState<WalletWithdrawalQuote?>(null);
 
     useListenable(amountController);
+    useListenable(addressController);
+
+    // A refusal belongs to the amount and address it was given for. Once either
+    // changes it describes something that is no longer on screen.
+    useEffect(() {
+      var last = (addressController.text, amountController.text);
+
+      void clearStale() {
+        final now = (addressController.text, amountController.text);
+
+        if (now == last) return;
+
+        last = now;
+        error.value = null;
+      }
+
+      addressController.addListener(clearStale);
+      amountController.addListener(clearStale);
+
+      return () {
+        addressController.removeListener(clearStale);
+        amountController.removeListener(clearStale);
+      };
+    }, [addressController, amountController]);
 
     // The quote is fetched once per chain, with no amount: it carries the
     // limits, not the arithmetic. The fee comes out of the amount on a fixed
@@ -168,7 +197,15 @@ class _WithdrawForm extends HookConsumerWidget {
     final isOverBalance = amount > availableUsd;
     final isOverDailyLimit = !isOverBalance && amount > dailyRemaining;
 
+    final address = addressController.text.trim();
+    final addressCheck = address.isEmpty
+        ? _AddressCheck.empty
+        : (network.value == .trx ? _trcAddress : _evmAddress).hasMatch(address)
+        ? _AddressCheck.valid
+        : _AddressCheck.invalid;
+
     final canProceed =
+        addressCheck == .valid &&
         amount > 0 &&
         !isBelowMinimum &&
         !isOverBalance &&
@@ -180,17 +217,6 @@ class _WithdrawForm extends HookConsumerWidget {
     // summary. It is what the summary quotes, so the numbers on the last
     // screen before the money moves are the server's, not this form's.
     Future<void> proceed() async {
-      final address = addressController.text.trim();
-      final pattern = network.value == .trx ? _trcAddress : _evmAddress;
-
-      if (!pattern.hasMatch(address)) {
-        error.value = t.withdraw.invalidAddress(
-          network: networkLabel(network.value),
-        );
-
-        return;
-      }
-
       if (amount <= 0) {
         error.value = t.withdraw.amountRequired;
 
@@ -249,8 +275,6 @@ class _WithdrawForm extends HookConsumerWidget {
     }
 
     Future<void> submit() async {
-      final address = addressController.text.trim();
-
       error.value = null;
       isSubmitting.value = true;
 
@@ -292,7 +316,7 @@ class _WithdrawForm extends HookConsumerWidget {
       return _ConfirmStep(
         network: networkLabel(network.value),
         token: token.value == .usdt ? t.token.usdt : t.token.usdc,
-        address: addressController.text.trim(),
+        address: address,
         amount: amount,
         fee: quoted.feeUsd,
         receive: quoted.netAmountUsd ?? receive,
@@ -310,7 +334,7 @@ class _WithdrawForm extends HookConsumerWidget {
                 .requestWithdrawalCode(
                   network: network.value,
                   token: token.value,
-                  toAddress: addressController.text.trim(),
+                  toAddress: address,
                   amount: amount,
                 );
 
@@ -358,6 +382,8 @@ class _WithdrawForm extends HookConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: 6),
+        _AddressLine(check: addressCheck, network: networkLabel(network.value)),
         const SizedBox(height: 14),
         _FieldLabel(t.withdraw.amount),
         const SizedBox(height: 6),
@@ -846,6 +872,45 @@ class _BreakdownRow extends StatelessWidget {
           ),
         ),
         Text(value, style: AppText.bodyStrong.copyWith(fontSize: 13)),
+      ],
+    );
+  }
+}
+
+/// The one line under the address field: what to do, or whether what was typed
+/// fits the selected network. Format only — it cannot know the wallet exists.
+class _AddressLine extends StatelessWidget {
+  const _AddressLine({required this.check, required this.network});
+
+  final _AddressCheck check;
+  final String network;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.wallet.withdraw;
+
+    final (icon, color, text) = switch (check) {
+      .empty => (null, Palette.inkFaint, t.addressNeutral),
+      .valid => (
+        Icons.check_circle_outline,
+        Palette.green,
+        t.addressValid(network: network),
+      ),
+      .invalid => (
+        Icons.error_outline,
+        Palette.red,
+        t.addressInvalid(network: network),
+      ),
+    };
+
+    return Row(
+      crossAxisAlignment: .start,
+      spacing: 6,
+      children: [
+        if (icon != null) Icon(icon, size: 14, color: color),
+        Expanded(
+          child: Text(text, style: AppText.caption.copyWith(color: color)),
+        ),
       ],
     );
   }

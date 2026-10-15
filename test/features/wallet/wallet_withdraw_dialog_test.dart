@@ -421,22 +421,23 @@ void main() {
   });
 
   testWidgets('switching the network re-checks the address', (tester) async {
+    // Tron is preselected when offered.
     await _pump(tester, networks: [..._networks, _tron]);
     await _enterAddress(tester);
-
-    expect(
-      find.text('Address format is valid for Ethereum · ERC-20'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text('Tron · TRC-20'));
-    await tester.pumpAndSettle();
 
     expect(
       find.text(
         "This doesn't look like a Tron · TRC-20 address — check the first "
         'characters and the length',
       ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Ethereum · ERC-20'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Address format is valid for Ethereum · ERC-20'),
       findsOneWidget,
     );
   });

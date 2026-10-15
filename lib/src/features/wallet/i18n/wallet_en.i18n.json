@@ -136,7 +136,9 @@
     "destination": "To address",
     "cancel": "Cancel",
     "queued": "Withdrawal requested — track it in your history.",
-    "invalidAddress": "This doesn't look like a valid {network} address.",
+    "addressNeutral": "Paste the address of a wallet you control. Double-check the network matches.",
+    "addressValid": "Address format is valid for {network}",
+    "addressInvalid": "This doesn't look like a {network} address \u2014 check the first characters and the length",
     "amountRequired": "Enter a valid amount.",
     "noNetworks": "Withdrawals are temporarily unavailable.",
     "failed": "Withdrawal failed: {error}"
