@@ -89,6 +89,29 @@ void main() {
     expect(entity.hasBoth, isTrue);
   });
 
+  test('a document carries its own file name', () {
+    final entity = kycStandingModelToEntity(
+      const KycStandingModel(
+        status: .DRAFT,
+        verified: false,
+        reviewEtaHours: 2,
+        canSubmit: false,
+        maxDocumentBytes: 1,
+        documents: [
+          KycDocumentModel(
+            kind: .ID_DOCUMENT,
+            status: .UPLOADED,
+            fileName: 'passport.jpg',
+          ),
+          KycDocumentModel(kind: .SELFIE, status: .UPLOADED),
+        ],
+      ),
+    );
+
+    expect(entity.documentOf(.idDocument)!.fileName, 'passport.jpg');
+    expect(entity.documentOf(.selfie)!.fileName, isNull);
+  });
+
   test('a document kind goes back out under the name the server knows', () {
     expect(encodeKycDocumentKind(KycDocumentKind.idDocument), 'ID_DOCUMENT');
     expect(encodeKycDocumentKind(KycDocumentKind.selfie), 'SELFIE');

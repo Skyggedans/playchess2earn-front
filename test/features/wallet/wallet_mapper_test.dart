@@ -439,6 +439,147 @@ void main() {
     'status': status,
   };
 
+  test('a withdrawal carries the time of every step it has reached', () {
+    final json = {
+      ...withdrawalJson('COMPLETED'),
+      'createdAt': 1735689600000,
+      'approvedAt': 1735689700000,
+      'completedAt': 1735689800000,
+      'cancelledAt': 1735689900000,
+      'reviewStartedAt': 1735690000000,
+      'kycReleasedAt': 1735690100000,
+    };
+
+    final entity = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson(json),
+    );
+
+    expect(
+      entity.approvedAt,
+      DateTime.fromMillisecondsSinceEpoch(1735689700000),
+    );
+    expect(
+      entity.completedAt,
+      DateTime.fromMillisecondsSinceEpoch(1735689800000),
+    );
+    expect(
+      entity.cancelledAt,
+      DateTime.fromMillisecondsSinceEpoch(1735689900000),
+    );
+    expect(
+      entity.reviewStartedAt,
+      DateTime.fromMillisecondsSinceEpoch(1735690000000),
+    );
+    expect(
+      entity.kycReleasedAt,
+      DateTime.fromMillisecondsSinceEpoch(1735690100000),
+    );
+  });
+
+  test('a withdrawal from an older server has no step times and the default '
+      'review time', () {
+    final entity = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson(withdrawalJson('REQUESTED')),
+    );
+
+    expect(entity.approvedAt, isNull);
+    expect(entity.kycReleasedAt, isNull);
+    expect(entity.queuePosition, isNull);
+    expect(entity.reviewEtaHours, 2);
+    expect(entity.isCancellable, isFalse);
+  });
+
+  test('the server\'s cancel verdict and the queue position reach the '
+      'entity', () {
+    final entity = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson({
+        ...withdrawalJson('REQUESTED'),
+        'cancellable': true,
+        'queuePosition': 3,
+        'reviewEtaHours': 4,
+      }),
+    );
+
+    expect(entity.isCancellable, isTrue);
+    expect(entity.queuePosition, 3);
+    expect(entity.reviewEtaHours, 4);
+  });
+
+  test('a completed withdrawal knows how long it took', () {
+    final done = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson({
+        ...withdrawalJson('COMPLETED'),
+        'createdAt': 1735689600000,
+        'completedAt': 1735689600000 + 90000,
+      }),
+    );
+
+    final open = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson({
+        ...withdrawalJson('PROCESSING'),
+        'createdAt': 1735689600000,
+      }),
+    );
+
+    expect(done.totalTime, const Duration(seconds: 90));
+    expect(open.totalTime, isNull);
+  });
+
+  test('a network says how long a payout takes', () {
+    Map<String, dynamic> network(Map<String, dynamic> extra) => {
+      'network': 'ETH',
+      'supportedTokens': ['USDT'],
+      'confirmationsRequired': 12,
+      'withdrawalFeeUsd': 1.0,
+      'minWithdrawalUsd': 10.0,
+      'dailyWithdrawalLimitUsd': 1000.0,
+      'explorerTxUrl': '',
+      ...extra,
+    };
+
+    final known = walletNetworkInfoModelToEntity(
+      WalletNetworkInfoModel.fromJson(network({'withdrawalEtaMinutes': 5})),
+    );
+
+    final unknown = walletNetworkInfoModelToEntity(
+      WalletNetworkInfoModel.fromJson(network({})),
+    );
+
+    expect(known.withdrawalEtaMinutes, 5);
+    expect(unknown.withdrawalEtaMinutes, 0);
+  });
+
+  test('the quote says when today\'s limit resets', () {
+    final json = {
+      'network': 'TRX',
+      'withdrawalsEnabled': true,
+      'feeUsd': 1.0,
+      'minAmountUsd': 10.0,
+      'dailyLimitUsd': 1000.0,
+      'dailyRemainingUsd': 900.0,
+      'availableUsd': 50.0,
+      'maxAmountUsd': 50.0,
+      'valid': true,
+    };
+
+    final withReset = walletWithdrawalQuoteModelToEntity(
+      WalletWithdrawalQuoteModel.fromJson({
+        ...json,
+        'dailyResetsAt': 1735776000000,
+      }),
+    );
+
+    final without = walletWithdrawalQuoteModelToEntity(
+      WalletWithdrawalQuoteModel.fromJson(json),
+    );
+
+    expect(
+      withReset.dailyResetsAt,
+      DateTime.fromMillisecondsSinceEpoch(1735776000000),
+    );
+    expect(without.dailyResetsAt, isNull);
+  });
+
   test(
     'an unknown withdrawal status decodes as unknown instead of failing the list',
     () {
