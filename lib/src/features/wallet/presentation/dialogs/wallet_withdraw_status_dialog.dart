@@ -605,6 +605,12 @@ class _Actions extends HookConsumerWidget {
         await ref
             .read(walletActionsProvider.notifier)
             .cancelWithdrawal(withdrawal.id);
+
+        // Cancelled on the server, and the list is being read again. The
+        // spinner stays until that list says CANCELLED and the button goes
+        // with it: offered again in between, a second tap would only be told
+        // the withdrawal is already on its way.
+        return;
       } on WithdrawalNotCancellableException {
         if (!context.mounted) return;
 
