@@ -130,6 +130,10 @@ abstract class WalletNetworkInfoModel with _$WalletNetworkInfoModel {
     required double minWithdrawalUsd,
     required double dailyWithdrawalLimitUsd,
     required String explorerTxUrl,
+
+    /// Minutes the chain takes once a payout is sent; 0 when the server does
+    /// not say, and the UI then shows nothing.
+    @Default(0) int withdrawalEtaMinutes,
   }) = _WalletNetworkInfoModel;
 
   factory WalletNetworkInfoModel.fromJson(Map<String, dynamic> json) =>
@@ -211,6 +215,22 @@ abstract class WalletWithdrawalModel with _$WalletWithdrawalModel {
     int? submittedAt,
     @Default(false) bool underReview,
     int? heldUntil,
+
+    /// Epoch millis of each step the request has reached.
+    int? approvedAt,
+    int? completedAt,
+    int? cancelledAt,
+    int? reviewStartedAt,
+    int? kycReleasedAt,
+
+    /// 1-based place in the queue, null once it is not waiting in it.
+    int? queuePosition,
+
+    /// How long a manual review usually takes.
+    @Default(2) int reviewEtaHours,
+
+    /// The server's verdict on whether the owner may cancel it now.
+    @Default(false) bool cancellable,
   }) = _WalletWithdrawalModel;
 
   factory WalletWithdrawalModel.fromJson(Map<String, dynamic> json) =>
@@ -297,6 +317,9 @@ abstract class WalletWithdrawalQuoteModel with _$WalletWithdrawalQuoteModel {
     double? unverifiedAllowanceUsd,
     double? unverifiedUsedUsd,
     double? unverifiedRemainingUsd,
+
+    /// Epoch millis of the next UTC midnight, when today's limit resets.
+    int? dailyResetsAt,
   }) = _WalletWithdrawalQuoteModel;
 
   factory WalletWithdrawalQuoteModel.fromJson(Map<String, dynamic> json) =>
@@ -314,6 +337,9 @@ abstract class WalletWithdrawRequestModel with _$WalletWithdrawRequestModel {
 
     /// Omitted entirely when the server is not asking for one.
     @JsonKey(includeIfNull: false) String? confirmationCode,
+
+    /// Sent only when true, so an ordinary withdrawal's body is unchanged.
+    @JsonKey(includeIfNull: false) bool? awaitVerification,
   }) = _WalletWithdrawRequestModel;
 
   factory WalletWithdrawRequestModel.fromJson(Map<String, dynamic> json) =>

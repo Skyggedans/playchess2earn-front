@@ -28,3 +28,21 @@ class WithdrawalCodeException implements Exception {
   @override
   String toString() => 'WithdrawalCodeException($reason)';
 }
+
+/// The server would not cancel a withdrawal: it has gone out, been decided, or
+/// was never the owner's to cancel (a payout filed by an instruction).
+class WithdrawalNotCancellableException implements Exception {
+  const WithdrawalNotCancellableException();
+
+  @override
+  String toString() => 'WithdrawalNotCancellableException()';
+}
+
+/// A withdrawal is already waiting for identity verification; one waits at a
+/// time.
+class WithdrawalAwaitingKycException implements Exception {
+  const WithdrawalAwaitingKycException();
+
+  @override
+  String toString() => 'WithdrawalAwaitingKycException()';
+}

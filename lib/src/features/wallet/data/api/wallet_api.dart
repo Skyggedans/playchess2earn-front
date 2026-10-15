@@ -85,6 +85,13 @@ abstract class WalletApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// Cancels a request that has not been sent yet. A 409 means it is past that.
+  @POST('/wallet/withdrawals/{id}/cancel')
+  Future<WalletWithdrawalModel> cancelWithdrawal(
+    @Path('id') int id, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/wallet/auto-withdrawal')
   Future<WalletAutoWithdrawalModel> getAutoWithdrawal({
     @CancelRequest() CancelToken? cancelToken,

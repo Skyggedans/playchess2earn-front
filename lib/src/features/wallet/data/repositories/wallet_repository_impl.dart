@@ -112,6 +112,7 @@ class WalletRepositoryImpl implements WalletRepository {
     required WalletToken token,
     required String toAddress,
     required double amount,
+    bool awaitVerification = false,
   }) async {
     final model = await _api.requestWithdrawalCode(
       WalletWithdrawRequestModel(
@@ -119,6 +120,7 @@ class WalletRepositoryImpl implements WalletRepository {
         token: encodeWalletToken(token),
         toAddress: toAddress,
         amount: amount,
+        awaitVerification: awaitVerification ? true : null,
       ),
     );
 
@@ -132,6 +134,7 @@ class WalletRepositoryImpl implements WalletRepository {
     required String toAddress,
     required double amount,
     String? confirmationCode,
+    bool awaitVerification = false,
   }) async {
     try {
       final model = await _api.withdraw(
@@ -141,11 +144,16 @@ class WalletRepositoryImpl implements WalletRepository {
           toAddress: toAddress,
           amount: amount,
           confirmationCode: confirmationCode,
+          awaitVerification: awaitVerification ? true : null,
         ),
       );
 
       return walletWithdrawalModelToEntity(model);
     } on DioException catch (error) {
+      if (_errorCode(error) == 'WITHDRAWAL_AWAITING_KYC') {
+        throw const WithdrawalAwaitingKycException();
+      }
+
       final refusal = _codeRefusal(error);
 
       if (refusal != null) throw WithdrawalCodeException(refusal);
@@ -154,16 +162,38 @@ class WalletRepositoryImpl implements WalletRepository {
     }
   }
 
+  @override
+  Future<WalletWithdrawal> cancelWithdrawal(int id) async {
+    try {
+      final model = await _api.cancelWithdrawal(id);
+
+      return walletWithdrawalModelToEntity(model);
+    } on DioException catch (error) {
+      if (_errorCode(error) == 'WITHDRAWAL_NOT_CANCELLABLE') {
+        throw const WithdrawalNotCancellableException();
+      }
+
+      rethrow;
+    }
+  }
+
+  /// The `error` code of a refusal body, null when there is none.
+  String? _errorCode(DioException error) {
+    final data = error.response?.data;
+
+    if (data is! Map<String, dynamic>) return null;
+
+    final code = data['error'];
+
+    return code is String ? code : null;
+  }
+
   /// The server's machine-readable refusal, when it is one about the code.
   ///
   /// Read from the code and never from the message: each of these has its own
   /// way out, and matching on English would break on a reword.
   WithdrawalCodeRefusal? _codeRefusal(DioException error) {
-    final data = error.response?.data;
-
-    if (data is! Map<String, dynamic>) return null;
-
-    return switch (data['error']) {
+    return switch (_errorCode(error)) {
       'WITHDRAWAL_CODE_REQUIRED' => WithdrawalCodeRefusal.required,
       'WITHDRAWAL_CODE_INVALID' => WithdrawalCodeRefusal.invalid,
       'WITHDRAWAL_CODE_EXPIRED' => WithdrawalCodeRefusal.expired,

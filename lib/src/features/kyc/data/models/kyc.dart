@@ -22,6 +22,9 @@ abstract class KycDocumentModel with _$KycDocumentModel {
     required KycDocumentModelStatus status,
     int? uploadedAt,
     String? rejectionReason,
+
+    /// The uploaded file's own name, null when unknown or purged.
+    String? fileName,
   }) = _KycDocumentModel;
 
   factory KycDocumentModel.fromJson(Map<String, dynamic> json) =>

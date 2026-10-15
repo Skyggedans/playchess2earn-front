@@ -26,6 +26,12 @@ import 'wallet_mapper.auto_mappr.dart';
       Field('submittedAt', custom: WalletMapper.withdrawalSubmittedAt),
       Field('isUnderReview', from: 'underReview'),
       Field('heldUntil', custom: WalletMapper.withdrawalHeldUntil),
+      Field('approvedAt', custom: WalletMapper.withdrawalApprovedAt),
+      Field('completedAt', custom: WalletMapper.withdrawalCompletedAt),
+      Field('cancelledAt', custom: WalletMapper.withdrawalCancelledAt),
+      Field('reviewStartedAt', custom: WalletMapper.withdrawalReviewStartedAt),
+      Field('kycReleasedAt', custom: WalletMapper.withdrawalKycReleasedAt),
+      Field('isCancellable', from: 'cancellable'),
     ],
   ),
   MapType<WalletDepositIntentModel, WalletDepositIntent>(
@@ -41,6 +47,7 @@ import 'wallet_mapper.auto_mappr.dart';
       Field('isValid', from: 'valid'),
       Field('isVerified', from: 'verified'),
       Field('isVerificationRequired', from: 'verificationRequired'),
+      Field('dailyResetsAt', custom: WalletMapper.quoteDailyResetsAt),
     ],
   ),
   MapType<WalletWithdrawalCodeModel, WalletWithdrawalCode>(
@@ -75,6 +82,24 @@ class WalletMapper extends $WalletMapper {
 
   static DateTime? withdrawalHeldUntil(WalletWithdrawalModel model) =>
       _millis(model.heldUntil);
+
+  static DateTime? withdrawalApprovedAt(WalletWithdrawalModel model) =>
+      _millis(model.approvedAt);
+
+  static DateTime? withdrawalCompletedAt(WalletWithdrawalModel model) =>
+      _millis(model.completedAt);
+
+  static DateTime? withdrawalCancelledAt(WalletWithdrawalModel model) =>
+      _millis(model.cancelledAt);
+
+  static DateTime? withdrawalReviewStartedAt(WalletWithdrawalModel model) =>
+      _millis(model.reviewStartedAt);
+
+  static DateTime? withdrawalKycReleasedAt(WalletWithdrawalModel model) =>
+      _millis(model.kycReleasedAt);
+
+  static DateTime? quoteDailyResetsAt(WalletWithdrawalQuoteModel model) =>
+      _millis(model.dailyResetsAt);
 
   static DateTime intentExpiresAt(WalletDepositIntentModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.expiresAt);

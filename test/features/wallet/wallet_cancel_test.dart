@@ -19,6 +19,9 @@ class _ServerAdapter implements HttpClientAdapter {
 
   final requests = <RequestOptions>[];
 
+  /// What went over the wire for each request, decoded from the bytes sent.
+  final bodies = <Map<String, dynamic>>[];
+
   int count(String method, String path) =>
       requests.where((r) => r.method == method && r.path.endsWith(path)).length;
 
@@ -29,6 +32,12 @@ class _ServerAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+
+    if (requestStream != null) {
+      final bytes = await requestStream.expand((chunk) => chunk).toList();
+
+      bodies.add(jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>);
+    }
 
     final (status, body) =
         routes['${options.method} ${options.path.replaceFirst('http://test', '')}'] ??
@@ -66,7 +75,8 @@ const _balance = {'availableUsd': 1.0, 'pendingUsd': 0.0, 'currency': 'USD'};
   Map<String, (int, Object)> routes,
 ) {
   final adapter = _ServerAdapter(routes);
-  final dio = Dio()..httpClientAdapter = adapter;
+  final dio = Dio(BaseOptions(contentType: Headers.jsonContentType))
+    ..httpClientAdapter = adapter;
 
   return (
     adapter,
@@ -138,11 +148,7 @@ void main() {
       );
 
       expect(filed.status, WalletWithdrawalStatus.awaitingKyc);
-      expect(
-        (server.requests.single.data
-            as Map<String, dynamic>)['awaitVerification'],
-        isTrue,
-      );
+      expect(server.bodies.single['awaitVerification'], isTrue);
     },
   );
 
@@ -174,11 +180,10 @@ void main() {
       amount: 50,
     );
 
-    for (final request in server.requests) {
-      expect(
-        (request.data as Map<String, dynamic>).containsKey('awaitVerification'),
-        isFalse,
-      );
+    expect(server.bodies, hasLength(2));
+
+    for (final body in server.bodies) {
+      expect(body.containsKey('awaitVerification'), isFalse);
     }
   });
 

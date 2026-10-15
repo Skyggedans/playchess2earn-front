@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/features/wallet/data/repositories/wallet_repo
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/cancel_wallet_deposit_intent_use_case.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/cancel_wallet_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet_deposit_intent_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_active_deposit_intents_use_case.dart';
@@ -79,6 +80,12 @@ GetWalletDepositIntentUseCase getWalletDepositIntentUseCase(Ref ref) =>
 @riverpod
 CancelWalletDepositIntentUseCase cancelWalletDepositIntentUseCase(Ref ref) =>
     CancelWalletDepositIntentUseCase(
+      repository: ref.read(walletRepositoryProvider),
+    );
+
+@riverpod
+CancelWalletWithdrawalUseCase cancelWalletWithdrawalUseCase(Ref ref) =>
+    CancelWalletWithdrawalUseCase(
       repository: ref.read(walletRepositoryProvider),
     );
 
@@ -190,6 +197,7 @@ class WalletActions extends _$WalletActions {
     required WalletToken token,
     required String toAddress,
     required double amount,
+    bool awaitVerification = false,
   }) => ref
       .read(requestWalletWithdrawalCodeUseCaseProvider)
       .call(
@@ -197,6 +205,7 @@ class WalletActions extends _$WalletActions {
         token: token,
         toAddress: toAddress,
         amount: amount,
+        awaitVerification: awaitVerification,
       );
 
   Future<WalletWithdrawal> withdraw({
@@ -205,6 +214,7 @@ class WalletActions extends _$WalletActions {
     required String toAddress,
     required double amount,
     String? confirmationCode,
+    bool awaitVerification = false,
   }) async {
     final withdrawal = await ref
         .read(createWalletWithdrawalUseCaseProvider)
@@ -214,7 +224,20 @@ class WalletActions extends _$WalletActions {
           toAddress: toAddress,
           amount: amount,
           confirmationCode: confirmationCode,
+          awaitVerification: awaitVerification,
         );
+
+    _invalidate();
+
+    return withdrawal;
+  }
+
+  /// Cancels a withdrawal that has not gone out. The hold comes back to the
+  /// balance, so the balance, the list and the ledger are all stale.
+  Future<WalletWithdrawal> cancelWithdrawal(int id) async {
+    final withdrawal = await ref
+        .read(cancelWalletWithdrawalUseCaseProvider)
+        .call(id: id);
 
     _invalidate();
 

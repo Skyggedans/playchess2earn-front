@@ -25,6 +25,9 @@ abstract class KycDocument with _$KycDocument {
 
     /// Why this one has to be taken again, in the reviewer's own words.
     String? rejectionReason,
+
+    /// The uploaded file's own name, null when unknown or purged.
+    String? fileName,
   }) = _KycDocument;
 }
 

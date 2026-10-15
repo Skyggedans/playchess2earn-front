@@ -122,6 +122,7 @@ class _QuotingRepository implements WalletRepository {
     required WalletToken token,
     required String toAddress,
     required double amount,
+    bool awaitVerification = false,
   }) async {
     final issued = code;
 
@@ -140,6 +141,7 @@ class _QuotingRepository implements WalletRepository {
     required String toAddress,
     required double amount,
     String? confirmationCode,
+    bool awaitVerification = false,
   }) async {
     codesSubmitted.add(confirmationCode);
 

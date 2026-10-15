@@ -1,6 +1,15 @@
-// The wallet balance, exposed to other features (the header pill, the home
-// create-game stake) so they read one real balance instead of a local stub.
+// The wallet reads other features need: the balance (the header pill, the home
+// create-game stake), and the withdrawal reads the KYC page draws from.
 export 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart'
-    show walletBalanceProvider;
+    show
+        walletBalanceProvider,
+        walletNetworksProvider,
+        walletWithdrawalQuoteProvider,
+        walletWithdrawalsProvider;
 export 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart'
-    show WalletBalance;
+    show
+        WalletBalance,
+        WalletNetworkInfo,
+        WalletWithdrawal,
+        WalletWithdrawalQuote,
+        WalletWithdrawalStatus;

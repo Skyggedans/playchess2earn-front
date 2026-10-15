@@ -163,6 +163,10 @@ abstract class WalletNetworkInfo with _$WalletNetworkInfo {
     /// Transaction-link template with `{tx}` where the hash goes. Empty when
     /// this deployment has no explorer for the chain.
     required String explorerTxUrl,
+
+    /// Minutes the chain takes once a payout is sent. 0 means unknown, and the
+    /// UI hides it rather than inventing a figure.
+    @Default(0) int withdrawalEtaMinutes,
   }) = _WalletNetworkInfo;
 }
 
@@ -314,6 +318,9 @@ abstract class WalletWithdrawalQuote with _$WalletWithdrawalQuote {
     double? unverifiedAllowanceUsd,
     double? unverifiedUsedUsd,
     double? unverifiedRemainingUsd,
+
+    /// When today's daily limit window resets (the next UTC midnight).
+    DateTime? dailyResetsAt,
   }) = _WalletWithdrawalQuote;
 }
 
@@ -354,9 +361,44 @@ abstract class WalletWithdrawal with _$WalletWithdrawal {
 
     /// When a timed hold stops applying.
     DateTime? heldUntil,
+
+    /// When it became approved — the time of the Processing step.
+    DateTime? approvedAt,
+
+    /// When it was credited — the time of the Credited step.
+    DateTime? completedAt,
+
+    /// When the owner cancelled it.
+    DateTime? cancelledAt,
+
+    /// When the current manual hold began — the time of the manual-check step.
+    DateTime? reviewStartedAt,
+
+    /// When a verification released a request that was waiting for one.
+    DateTime? kycReleasedAt,
+
+    /// 1-based place among the requests waiting to be sent, null otherwise.
+    int? queuePosition,
+
+    /// How long a manual review usually takes.
+    @Default(2) int reviewEtaHours,
+
+    /// The server's verdict: the owner may cancel it now. Never worked out here
+    /// from the status — an automatic payout is not cancellable at all.
+    @Default(false) bool isCancellable,
   }) = _WalletWithdrawal;
 
   const WalletWithdrawal._();
+
+  /// How long it took from the request to the credit, null until both are known.
+  Duration? get totalTime {
+    final start = createdAt;
+    final end = completedAt;
+
+    if (start == null || end == null) return null;
+
+    return end.difference(start);
+  }
 
   /// Whether anything further will happen on its own. A settled request is not
   /// worth polling and its timeline never moves again.
