@@ -254,4 +254,31 @@ abstract final class E2eKeys {
   /// network's enum name).
   static ValueKey<String> withdrawNetwork(String network) =>
       ValueKey<String>('e2e-withdraw-network:$network');
+
+  /// The withdrawal screen's status chip ("In progress", "Cancelled", ...).
+  static const withdrawStatusChip = ValueKey<String>(
+    'e2e-withdraw-status-chip',
+  );
+
+  /// "Cancel withdrawal" on the withdrawal screen, shown while the server says
+  /// the request can still be called back.
+  static const withdrawCancel = ValueKey<String>('e2e-withdraw-cancel');
+
+  /// "Talk to a human" on the withdrawal screen of a request under review.
+  static const withdrawTalkToHuman = ValueKey<String>(
+    'e2e-withdraw-talk-to-human',
+  );
+
+  /// "View history" on the withdrawal screen.
+  static const withdrawViewHistory = ValueKey<String>(
+    'e2e-withdraw-view-history',
+  );
+
+  /// "Close" on the withdrawal screen; there is always one.
+  static const withdrawStatusClose = ValueKey<String>(
+    'e2e-withdraw-status-close',
+  );
+
+  /// "Verify identity" on the screen of a request waiting for verification.
+  static const withdrawVerify = ValueKey<String>('e2e-withdraw-verify');
 }

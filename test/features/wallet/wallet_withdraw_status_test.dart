@@ -3,9 +3,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/kyc/integration/providers.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
+import 'package:playchess2earn/src/features/wallet/domain/usecases/cancel_wallet_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 
 const _networks = [
@@ -28,6 +32,13 @@ WalletWithdrawal _withdrawal({
   DateTime? submittedAt,
   bool isUnderReview = false,
   DateTime? heldUntil,
+  DateTime? approvedAt,
+  DateTime? completedAt,
+  DateTime? cancelledAt,
+  DateTime? reviewStartedAt,
+  int? queuePosition,
+  int reviewEtaHours = 2,
+  bool isCancellable = false,
 }) => WalletWithdrawal(
   id: 12,
   network: .trx,
@@ -46,12 +57,48 @@ WalletWithdrawal _withdrawal({
   submittedAt: submittedAt,
   isUnderReview: isUnderReview,
   heldUntil: heldUntil,
+  approvedAt: approvedAt,
+  completedAt: completedAt,
+  cancelledAt: cancelledAt,
+  reviewStartedAt: reviewStartedAt,
+  queuePosition: queuePosition,
+  reviewEtaHours: reviewEtaHours,
+  isCancellable: isCancellable,
+);
+
+/// A cancel that records the ids it was asked for and answers as told.
+class _FakeCancel implements CancelWalletWithdrawalUseCase {
+  _FakeCancel({this.error});
+
+  final Object? error;
+  final List<int> calls = [];
+
+  @override
+  Future<WalletWithdrawal> call({required int id}) async {
+    calls.add(id);
+
+    final failure = error;
+
+    if (failure != null) throw failure;
+
+    return _withdrawal(status: .cancelled);
+  }
+}
+
+KycStanding _standing(KycStatus status) => KycStanding(
+  status: status,
+  isVerified: false,
+  reviewEtaHours: 24,
+  canSubmit: true,
+  maxDocumentBytes: 1000,
 );
 
 Future<void> _pump(
   WidgetTester tester, {
   required List<WalletWithdrawal> withdrawals,
   int id = 12,
+  CancelWalletWithdrawalUseCase? cancel,
+  KycStatus kycStatus = .notStarted,
 }) async {
   await tester.binding.setSurfaceSize(const Size(800, 1200));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -61,6 +108,9 @@ Future<void> _pump(
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => _networks),
         walletWithdrawalsProvider.overrideWith((ref) async => withdrawals),
+        kycStandingProvider.overrideWith((ref) async => _standing(kycStatus)),
+        if (cancel != null)
+          cancelWalletWithdrawalUseCaseProvider.overrideWithValue(cancel),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -149,7 +199,7 @@ void main() {
     );
 
     expect(find.text('Completed'), findsOneWidget);
-    expect(find.text('Arrived'), findsOneWidget);
+    expect(find.text('Credited to your wallet'), findsOneWidget);
     // The net, not the charge: the chain carries what is left after the fee.
     expect(find.textContaining(r'$49.00 sent to'), findsOneWidget);
   });
@@ -175,7 +225,7 @@ void main() {
       findsOneWidget,
     );
     // A refused request never pretends to still be on its way.
-    expect(find.text('Arrived'), findsNothing);
+    expect(find.text('Credited to your wallet'), findsNothing);
   });
 
   testWidgets('a payout the chain refused says what the chain said', (
@@ -219,5 +269,303 @@ void main() {
 
     expect(find.text('Cancelled'), findsOneWidget);
     expect(find.text('In progress'), findsNothing);
+  });
+
+  testWidgets('every step a request has reached shows its time', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      withdrawals: [
+        _withdrawal(
+          status: .completed,
+          txHash: 'f2c4aa00000000000000000000008a1d',
+          approvedAt: DateTime(2026, 6, 13, 14, 3),
+          submittedAt: DateTime(2026, 6, 13, 14, 5),
+          completedAt: DateTime(2026, 6, 13, 14, 9),
+        ),
+      ],
+    );
+
+    expect(find.text('Jun 13, 14:02'), findsOneWidget);
+    expect(find.text('Jun 13, 14:03'), findsOneWidget);
+    expect(find.text('Jun 13, 14:05'), findsOneWidget);
+    expect(find.text('Jun 13, 14:09'), findsOneWidget);
+  });
+
+  testWidgets('a request under review shows when the check began', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      withdrawals: [
+        _withdrawal(
+          isUnderReview: true,
+          reviewStartedAt: DateTime(2026, 6, 13, 14, 20),
+        ),
+      ],
+    );
+
+    expect(find.text('Jun 13, 14:20'), findsOneWidget);
+  });
+
+  testWidgets('a queued request says its place in the queue', (tester) async {
+    await _pump(tester, withdrawals: [_withdrawal(queuePosition: 3)]);
+
+    expect(
+      find.textContaining('Position 3 in the payout queue.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('You can cancel'), findsNothing);
+
+    await _pump(
+      tester,
+      withdrawals: [_withdrawal(queuePosition: 1, isCancellable: true)],
+    );
+
+    expect(
+      find.textContaining(
+        'You can cancel — funds return to your balance instantly.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a completed payout says how long it took in total', (
+    tester,
+  ) async {
+    Future<void> total(Duration took, String said) async {
+      await _pump(
+        tester,
+        withdrawals: [
+          _withdrawal(
+            status: .completed,
+            completedAt: DateTime(2026, 6, 13, 14, 2).add(took),
+          ),
+        ],
+      );
+
+      expect(find.textContaining('Total time: $said'), findsOneWidget);
+    }
+
+    await total(const Duration(minutes: 12), '12 minutes');
+    await total(const Duration(seconds: 30), 'under a minute');
+    await total(const Duration(minutes: 72), '1 h 12 m');
+  });
+
+  testWidgets(
+    'a payout without a completion time says nothing about the total',
+    (tester) async {
+      await _pump(tester, withdrawals: [_withdrawal(status: .completed)]);
+
+      expect(find.textContaining('Total time'), findsNothing);
+      expect(find.text('Credited to your wallet'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a cancellable request offers a free cancel and the cancel calls the server back',
+    (tester) async {
+      final cancel = _FakeCancel();
+
+      await _pump(
+        tester,
+        withdrawals: [_withdrawal(isCancellable: true)],
+        cancel: cancel,
+      );
+
+      expect(find.text('Cancel withdrawal'), findsOneWidget);
+      expect(
+        find.text(
+          'Cancelling is free and instant while queued — funds go straight '
+          'back to your available balance.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Cancel withdrawal'));
+      await tester.pumpAndSettle();
+
+      expect(cancel.calls, [12]);
+    },
+  );
+
+  testWidgets('a request that cannot be cancelled offers no cancel', (
+    tester,
+  ) async {
+    await _pump(tester, withdrawals: [_withdrawal()]);
+
+    expect(find.text('Cancel withdrawal'), findsNothing);
+    expect(find.text('Close'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a cancel that comes too late says the money is already on its way',
+    (tester) async {
+      final cancel = _FakeCancel(
+        error: const WithdrawalNotCancellableException(),
+      );
+
+      await _pump(
+        tester,
+        withdrawals: [_withdrawal(isCancellable: true)],
+        cancel: cancel,
+      );
+
+      await tester.tap(find.text('Cancel withdrawal'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'This withdrawal can no longer be cancelled — it is already on its way.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('any other cancel failure shows an error line', (tester) async {
+    final cancel = _FakeCancel(error: StateError('boom'));
+
+    await _pump(
+      tester,
+      withdrawals: [_withdrawal(isCancellable: true)],
+      cancel: cancel,
+    );
+
+    await tester.tap(find.text('Cancel withdrawal'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('boom'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a request under review explains the check without naming why, and offers a human',
+    (tester) async {
+      await _pump(
+        tester,
+        withdrawals: [_withdrawal(isUnderReview: true, reviewEtaHours: 4)],
+      );
+
+      expect(find.text('Why this withdrawal is being checked'), findsOneWidget);
+      expect(
+        find.textContaining('Some withdrawals get a quick human look'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          r'Your $50.00 stays reserved for this withdrawal the whole time.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Most reviews finish within 4 hours.'), findsOneWidget);
+      expect(find.text('Nothing is needed from you.'), findsOneWidget);
+      expect(find.text('Talk to a human'), findsOneWidget);
+      expect(find.text('Close'), findsOneWidget);
+      expect(find.textContaining('fair-play'), findsNothing);
+      expect(find.textContaining('e-mail'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a cancelled request says it was cancelled by you and the money is back',
+    (tester) async {
+      await _pump(
+        tester,
+        withdrawals: [
+          _withdrawal(
+            status: .cancelled,
+            cancelledAt: DateTime(2026, 6, 13, 14, 30),
+          ),
+        ],
+      );
+
+      expect(find.text('Cancelled by you'), findsOneWidget);
+      expect(find.text('Jun 13, 14:30'), findsOneWidget);
+      expect(
+        find.text(r'$50.00 is back in your available balance.'),
+        findsOneWidget,
+      );
+      expect(find.text('View history'), findsOneWidget);
+      expect(find.text('Close'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a request waiting for verification offers the check and a cancel',
+    (tester) async {
+      await _pump(
+        tester,
+        withdrawals: [_withdrawal(status: .awaitingKyc, isCancellable: true)],
+      );
+
+      expect(find.text('Waiting for verification'), findsOneWidget);
+      expect(find.text('Identity check'), findsOneWidget);
+      expect(
+        find.text(
+          'This withdrawal goes out by itself the moment your identity check passes.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Verify identity'), findsOneWidget);
+      expect(find.text('Cancel withdrawal'), findsOneWidget);
+      expect(find.text('Close'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a verification already in review is not asked for again', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      withdrawals: [_withdrawal(status: .awaitingKyc)],
+      kycStatus: .inReview,
+    );
+
+    expect(find.text('Verify identity'), findsNothing);
+    expect(find.text('Close'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a completed payout offers the history and a close, never the lobby',
+    (tester) async {
+      await _pump(tester, withdrawals: [_withdrawal(status: .completed)]);
+
+      expect(find.text('View history'), findsOneWidget);
+      expect(find.text('Close'), findsOneWidget);
+      expect(find.textContaining('lobby'), findsNothing);
+    },
+  );
+
+  testWidgets('a status this client does not know is not called in progress', (
+    tester,
+  ) async {
+    await _pump(tester, withdrawals: [_withdrawal(status: .unknown)]);
+
+    expect(find.text('Status unknown'), findsOneWidget);
+    expect(find.text('In progress'), findsNothing);
+    expect(find.text('Queued'), findsOneWidget);
+    expect(find.text('Processing'), findsNothing);
+    expect(find.text('Close'), findsOneWidget);
+  });
+
+  testWidgets('the screen\'s controls carry their e2e keys', (tester) async {
+    await _pump(
+      tester,
+      withdrawals: [_withdrawal(status: .awaitingKyc, isCancellable: true)],
+    );
+
+    expect(find.byKey(E2eKeys.withdrawStatusChip), findsOneWidget);
+    expect(find.byKey(E2eKeys.withdrawCancel), findsOneWidget);
+    expect(find.byKey(E2eKeys.withdrawVerify), findsOneWidget);
+    expect(find.byKey(E2eKeys.withdrawStatusClose), findsOneWidget);
+
+    await _pump(tester, withdrawals: [_withdrawal(isUnderReview: true)]);
+
+    expect(find.byKey(E2eKeys.withdrawTalkToHuman), findsOneWidget);
+
+    await _pump(tester, withdrawals: [_withdrawal(status: .completed)]);
+
+    expect(find.byKey(E2eKeys.withdrawViewHistory), findsOneWidget);
   });
 }
