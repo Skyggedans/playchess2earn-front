@@ -39,6 +39,8 @@ WalletWithdrawal _withdrawal({
   int? queuePosition,
   int reviewEtaHours = 2,
   bool isCancellable = false,
+  double totalChargeUsd = 50,
+  WalletWithdrawalFeeMode feeMode = .deducted,
 }) => WalletWithdrawal(
   id: 12,
   network: .trx,
@@ -46,9 +48,9 @@ WalletWithdrawal _withdrawal({
   toAddress: 'TQrY8mSomeDestinationAddress0000',
   amount: 50,
   feeUsd: 1,
-  totalChargeUsd: 50,
+  totalChargeUsd: totalChargeUsd,
   netAmount: 49,
-  feeMode: .deducted,
+  feeMode: feeMode,
   status: status,
   txHash: txHash,
   rejectionReason: rejectionReason,
@@ -472,9 +474,18 @@ void main() {
   testWidgets(
     'a request under review explains the check without naming why, and offers a human',
     (tester) async {
+      // Filed when the fee came on top: $51 is reserved for a $50 payout, and
+      // the reserved figure is the one the panel promises stays put.
       await _pump(
         tester,
-        withdrawals: [_withdrawal(isUnderReview: true, reviewEtaHours: 4)],
+        withdrawals: [
+          _withdrawal(
+            isUnderReview: true,
+            reviewEtaHours: 4,
+            totalChargeUsd: 51,
+            feeMode: .added,
+          ),
+        ],
       );
 
       expect(find.text('Why this withdrawal is being checked'), findsOneWidget);
@@ -484,7 +495,7 @@ void main() {
       );
       expect(
         find.text(
-          r'Your $50.00 stays reserved for this withdrawal the whole time.',
+          r'Your $51.00 stays reserved for this withdrawal the whole time.',
         ),
         findsOneWidget,
       );
