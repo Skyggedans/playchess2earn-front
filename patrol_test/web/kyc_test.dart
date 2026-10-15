@@ -5,8 +5,9 @@
 // failed: the ID photo was rejected with a reason, the selfie accepted. $250
 // is past the $100 that may leave without the check, so the form files it to
 // wait for one; the summary says so, and confirming lands on the verification
-// page (EG-587). The page gives the reviewer's reason, keeps the accepted
-// selfie fixed, with no control, and offers only the ID a new photo (EG-590).
+// page (EG-587). The page gives the reviewer's reason, names the $250 waiting
+// for the retake, keeps the accepted selfie fixed, with no control, and offers
+// only the ID a new photo (EG-590).
 // The new photo goes up through the browser's own file chooser, and the page
 // holds a draft with both photos — the selfie carried over from the rejected
 // attempt (EG-583) — and the $250 waiting on it. Submitted, it is in review
@@ -110,6 +111,7 @@ void main() {
         await $(KycVerificationPage).waitUntilExists();
         await $(k.rejectedTitle).waitUntilExists();
         await $(walletKycReason).waitUntilExists();
+        await $(k.waitingBanner(amount: r'$250')).waitUntilExists();
         await waitUntil(
           $,
           () => _rowShows('selfie', k.statusAccepted),

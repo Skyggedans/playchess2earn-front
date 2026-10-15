@@ -484,6 +484,32 @@ void main() {
     expect(find.textContaining('1 in 5'), findsNothing);
   });
 
+  testWidgets('a rejection names the withdrawal waiting for the retake', (
+    tester,
+  ) async {
+    final rejected = _standing.copyWith(
+      status: .rejected,
+      documents: [
+        _document(.idDocument, status: .rejected, rejectionReason: 'Blur.'),
+        _document(.selfie, status: .accepted),
+      ],
+    );
+
+    await _pump(tester, rejected, quote: _meter, withdrawals: [_withdrawal()]);
+
+    expect(
+      find.text(
+        'Your \$80 withdrawal is waiting for this check and goes out by '
+        "itself once you're verified.",
+      ),
+      findsOneWidget,
+    );
+
+    await _pump(tester, rejected, quote: _meter);
+
+    expect(find.textContaining('is waiting for this check'), findsNothing);
+  });
+
   testWidgets('a rejection offers support', (tester) async {
     await _pump(
       tester,
