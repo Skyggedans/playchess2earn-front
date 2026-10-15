@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/kyc/application/kyc_provider.dart';
 import 'package:playchess2earn/src/features/kyc/application/kyc_withdrawal_context.dart';
 import 'package:playchess2earn/src/features/kyc/domain/entities/kyc.dart';
+import 'package:playchess2earn/src/features/kyc/domain/entities/kyc_allowance.dart';
 import 'package:playchess2earn/src/features/kyc/presentation/widgets/kyc_document_row.dart';
 import 'package:playchess2earn/src/features/kyc/presentation/widgets/kyc_document_tile.dart';
 import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
@@ -200,12 +201,14 @@ class _Gate extends HookConsumerWidget {
   }
 }
 
-/// A whole-dollar figure reads as `$420`, anything else as the wallet writes it.
-String _usd(double value) {
-  final text = walletAmount(value);
+String _usd(double value) => walletAmount(value, isCompact: true);
 
-  return text.endsWith('.00') ? text.substring(0, text.length - 3) : text;
-}
+/// The mail a person sends to support about the identity check.
+Uri kycSupportUri(String subject) => Uri(
+  scheme: 'mailto',
+  path: supportEmail,
+  queryParameters: {'subject': subject},
+);
 
 /// How much of the no-verification allowance is gone.
 class _AllowanceMeter extends StatelessWidget {
@@ -339,7 +342,14 @@ class _Approved extends ConsumerWidget {
     final t = context.t.kyc;
 
     Future<void> proceed() async {
-      final id = await ref.read(kycReleasedWithdrawalIdProvider.future);
+      int? id;
+
+      try {
+        id = await ref.read(kycReleasedWithdrawalIdProvider.future);
+      } catch (_) {
+        // The withdrawals could not be read: the form is still a way forward.
+        id = null;
+      }
 
       if (!context.mounted) return;
 
@@ -419,11 +429,7 @@ class _Rejected extends StatelessWidget {
           expand: true,
           onPressed: () => unawaited(
             launchUrl(
-              Uri(
-                scheme: 'mailto',
-                path: supportEmail,
-                queryParameters: {'subject': t.supportSubject},
-              ),
+              kycSupportUri(t.supportSubject),
               mode: .externalApplication,
             ),
           ),

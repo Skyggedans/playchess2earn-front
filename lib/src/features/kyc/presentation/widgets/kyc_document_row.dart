@@ -6,11 +6,14 @@ import 'package:playchess2earn/src/features/kyc/domain/entities/kyc.dart';
 import 'package:playchess2earn/src/features/wallet/integration/formatting.dart';
 
 /// A photograph's name for the rows: the file's own name, else the kind's.
-String kycDocumentName(BuildContext context, KycDocument document) {
+String kycDocumentName(
+  BuildContext context,
+  KycDocumentKind kind,
+  KycDocument? document,
+) {
   final t = context.t.kyc;
 
-  return document.fileName ??
-      (document.kind == .idDocument ? t.idDocument : t.selfie);
+  return document?.fileName ?? (kind == .idDocument ? t.idDocument : t.selfie);
 }
 
 /// One photograph without an upload control: its name, when it was uploaded
@@ -53,9 +56,7 @@ class KycDocumentRow extends StatelessWidget {
               crossAxisAlignment: .start,
               children: [
                 Text(
-                  doc == null
-                      ? (kind == .idDocument ? t.idDocument : t.selfie)
-                      : kycDocumentName(context, doc),
+                  kycDocumentName(context, kind, doc),
                   style: AppText.bodyStrong,
                 ),
                 if (isUploadTimeShown && uploadedAt != null)

@@ -1,30 +1,17 @@
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/features/kyc/domain/entities/kyc_allowance.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-/// The no-verification allowance as the withdrawal quote states it.
-class KycAllowance {
-  const KycAllowance({
-    required this.usedUsd,
-    required this.allowanceUsd,
-    required this.remainingUsd,
-  });
-
-  final double usedUsd;
-  final double allowanceUsd;
-  final double remainingUsd;
-
-  /// How full the allowance is, 0..1.
-  double get usage =>
-      allowanceUsd <= 0 ? 1 : (usedUsd / allowanceUsd).clamp(0.0, 1.0);
-}
+part 'kyc_withdrawal_context.g.dart';
 
 /// The allowance, or null when none is in force (not enforced, already
-/// verified, no network, or the quote has not arrived).
+/// verified, withdrawals switched off, no network, or no quote yet).
 ///
 /// The quote is the one owner of these figures; the KYC standing has none.
-final kycAllowanceProvider = FutureProvider.autoDispose<KycAllowance?>((
-  ref,
-) async {
+/// `GET /wallet/networks` lists only the networks the deployment has enabled
+/// (the back filters), so the first one is an enabled network.
+@riverpod
+Future<KycAllowance?> kycAllowance(Ref ref) async {
   final networks = await ref.watch(walletNetworksProvider.future);
   final network = networks.firstOrNull?.network;
 
@@ -33,35 +20,34 @@ final kycAllowanceProvider = FutureProvider.autoDispose<KycAllowance?>((
   final quote = await ref.watch(walletWithdrawalQuoteProvider(network).future);
   final allowance = quote.unverifiedAllowanceUsd;
 
-  if (allowance == null) return null;
+  if (!quote.areWithdrawalsEnabled || allowance == null) return null;
 
   return KycAllowance(
     usedUsd: quote.unverifiedUsedUsd ?? 0,
     allowanceUsd: allowance,
     remainingUsd: quote.unverifiedRemainingUsd ?? 0,
   );
-});
+}
 
 /// The withdrawal waiting for this check, if there is one.
-final kycWaitingWithdrawalProvider =
-    FutureProvider.autoDispose<WalletWithdrawal?>((ref) async {
-      final withdrawals = await ref.watch(walletWithdrawalsProvider.future);
+@riverpod
+Future<WalletWithdrawal?> kycWaitingWithdrawal(Ref ref) async {
+  final withdrawals = await ref.watch(walletWithdrawalsProvider.future);
 
-      return withdrawals.where((w) => w.status == .awaitingKyc).firstOrNull;
-    });
+  return withdrawals.where((w) => w.status == .awaitingKyc).firstOrNull;
+}
 
 /// The id of the newest not-settled withdrawal a verification released, or
 /// null when there is none and "Continue" should open the form.
-final kycReleasedWithdrawalIdProvider = FutureProvider.autoDispose<int?>((
-  ref,
-) async {
+@riverpod
+Future<int?> kycReleasedWithdrawalId(Ref ref) async {
   final withdrawals = await ref.watch(walletWithdrawalsProvider.future);
+  final epoch = DateTime.fromMillisecondsSinceEpoch(0);
   final released =
       withdrawals.where((w) => w.kycReleasedAt != null && !w.isSettled).toList()
         ..sort(
-          (a, b) => (b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0))
-              .compareTo(a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0)),
+          (a, b) => (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch),
         );
 
   return released.firstOrNull?.id;
-});
+}

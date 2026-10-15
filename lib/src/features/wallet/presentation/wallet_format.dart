@@ -25,8 +25,15 @@ const _months = [
   'Dec',
 ];
 
-/// A USD amount, unsigned — e.g. `$10.00`.
-String walletAmount(double value) => '\$${value.abs().toStringAsFixed(2)}';
+/// A USD amount, unsigned — e.g. `$10.00`. With [isCompact] a whole-dollar
+/// amount drops its cents (`$10`); one with cents keeps them (`$10.50`).
+String walletAmount(double value, {bool isCompact = false}) {
+  final text = '\$${value.abs().toStringAsFixed(2)}';
+
+  return isCompact && text.endsWith('.00')
+      ? text.substring(0, text.length - 3)
+      : text;
+}
 
 /// A USD amount with an explicit sign — e.g. `+$17.00` / `−$5.00`.
 String walletSignedAmount(double value) =>
