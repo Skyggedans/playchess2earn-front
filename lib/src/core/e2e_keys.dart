@@ -255,6 +255,10 @@ abstract final class E2eKeys {
   static ValueKey<String> withdrawNetwork(String network) =>
       ValueKey<String>('e2e-withdraw-network:$network');
 
+  /// One withdrawal's row in the wallet tab's money history, by its id.
+  static ValueKey<String> walletHistoryWithdrawal(int id) =>
+      ValueKey<String>('e2e-wallet-history-withdrawal:$id');
+
   /// The withdrawal screen's status chip ("In progress", "Cancelled", ...).
   static const withdrawStatusChip = ValueKey<String>(
     'e2e-withdraw-status-chip',

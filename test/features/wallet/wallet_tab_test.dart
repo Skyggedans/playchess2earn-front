@@ -3,7 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_tab.dart';
@@ -85,8 +87,9 @@ Future<void> _pump(
   List<WalletDeposit> deposits = const [_pending, _credited],
   List<WalletWithdrawal> withdrawals = const [],
   List<WalletNetworkInfo> networks = _networks,
+  double width = 1000,
 }) async {
-  await tester.binding.setSurfaceSize(const Size(1000, 1400));
+  await tester.binding.setSurfaceSize(Size(width, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   await tester.pumpWidget(
@@ -172,14 +175,14 @@ void main() {
       ],
     );
 
-    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Credited'), findsOneWidget);
     expect(find.textContaining('sanctions'), findsNothing);
   });
 
   testWidgets('each transaction links out to the explorer', (tester) async {
     await _pump(tester);
 
-    expect(find.textContaining('View on explorer'), findsNWidgets(2));
+    expect(find.text('↗'), findsNWidgets(2));
   });
 
   testWidgets('no explorer configured means no link, not a dead one', (
@@ -200,18 +203,122 @@ void main() {
       ],
     );
 
-    expect(find.textContaining('View on explorer'), findsNothing);
+    expect(find.text('↗'), findsNothing);
   });
 
-  testWidgets('a cancelled withdrawal reads Cancelled by you', (tester) async {
+  testWidgets('a cancelled withdrawal reads Cancelled by you in a red chip', (
+    tester,
+  ) async {
     await _pump(tester, deposits: const [], withdrawals: const [_cancelled]);
 
     expect(find.text('Cancelled by you'), findsOneWidget);
+
+    final row = find.byKey(E2eKeys.walletHistoryWithdrawal(9));
+
+    expect(row, findsOneWidget);
+
+    final label = tester.widget<Text>(
+      find.descendant(of: row, matching: find.text('Cancelled by you')),
+    );
+
+    expect(label.style?.color, Palette.red);
   });
 
   testWidgets('a withdrawal waiting for verification says so', (tester) async {
     await _pump(tester, deposits: const [], withdrawals: const [_awaitingKyc]);
 
     expect(find.text('Waiting for verification'), findsOneWidget);
+  });
+
+  testWidgets('a wide history is a table with a header', (tester) async {
+    await _pump(tester);
+
+    for (final column in ['Date', 'Network', 'Amount', 'Status', 'Tx']) {
+      expect(find.text(column), findsOneWidget);
+    }
+
+    expect(find.text('All networks · newest first'), findsOneWidget);
+  });
+
+  testWidgets('a phone keeps the history as tiles', (tester) async {
+    await _pump(tester, width: 400);
+
+    expect(find.text('Network'), findsNothing);
+    expect(find.text('Tx'), findsNothing);
+    expect(find.text('Deposit'), findsWidgets);
+    expect(find.text('Credited'), findsOneWidget);
+  });
+
+  testWidgets('a withdrawal under review reads Manual review, as on its own '
+      'screen', (tester) async {
+    await _pump(
+      tester,
+      deposits: const [],
+      withdrawals: [
+        _cancelled.copyWith(status: .requested, isUnderReview: true),
+      ],
+    );
+
+    expect(find.text('Manual review'), findsOneWidget);
+  });
+
+  testWidgets('a held, a queued and a processing withdrawal read as such', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      deposits: const [],
+      withdrawals: [
+        _cancelled.copyWith(
+          id: 1,
+          status: .requested,
+          heldUntil: DateTime(2030),
+        ),
+        _cancelled.copyWith(id: 2, status: .requested),
+        _cancelled.copyWith(id: 3, status: .approved),
+      ],
+    );
+
+    expect(find.text('Held'), findsOneWidget);
+    expect(find.text('Queued'), findsOneWidget);
+    expect(find.text('Processing'), findsOneWidget);
+  });
+
+  testWidgets('a completed withdrawal reads Credited', (tester) async {
+    await _pump(
+      tester,
+      deposits: const [],
+      withdrawals: [_cancelled.copyWith(status: .completed)],
+    );
+
+    expect(find.text('Credited'), findsOneWidget);
+    expect(find.text('Completed'), findsNothing);
+  });
+
+  testWidgets('a transaction shows its short hash and a link, and a row '
+      'without one shows a dash', (tester) async {
+    await _pump(
+      tester,
+      deposits: const [],
+      withdrawals: [
+        _cancelled.copyWith(
+          id: 1,
+          status: .completed,
+          txHash: '0xa3f89e2cdeadbeef1234',
+        ),
+        _cancelled.copyWith(id: 2),
+      ],
+    );
+
+    expect(find.text('0xa3f8…1234'), findsOneWidget);
+    expect(find.text('↗'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+  });
+
+  testWidgets('a withdrawal row carries a key E2E can find', (tester) async {
+    await _pump(tester, deposits: const [], withdrawals: const [_rejected]);
+
+    expect(find.byKey(E2eKeys.walletHistoryWithdrawal(7)), findsOneWidget);
+    expect(find.byKey(E2eKeys.walletHistoryWithdrawal(8)), findsNothing);
   });
 }
