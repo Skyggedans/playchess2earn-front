@@ -171,10 +171,14 @@ class DepositExplorerLink extends StatelessWidget {
     super.key,
     required this.txHash,
     required this.urlTemplate,
+    this.isCompact = false,
   });
 
   final String txHash;
   final String urlTemplate;
+
+  /// Just the arrow — for a table cell that already shows the short hash.
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +194,7 @@ class DepositExplorerLink extends StatelessWidget {
         minimumSize: Size.zero,
       ),
       child: Text(
-        '${context.t.wallet.deposit.explorer} ↗',
+        isCompact ? '↗' : '${context.t.wallet.deposit.explorer} ↗',
         style: AppText.captionStrong.copyWith(color: Palette.yellow),
       ),
     );

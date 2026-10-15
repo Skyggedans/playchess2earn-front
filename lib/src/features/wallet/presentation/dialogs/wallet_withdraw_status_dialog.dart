@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_co
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_navigation.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/withdrawal_status_view.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// How often an unsettled request is re-read. A payout runs on a queue and a
@@ -164,25 +165,11 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.wallet;
-
-    final (tone, label) = switch (withdrawal.status) {
-      .completed => (DepositTone.good, t.withdrawalStatus.completed),
-      .rejected => (DepositTone.bad, t.withdrawalStatus.rejected),
-      .failed => (DepositTone.bad, t.withdrawalStatus.failed),
-      .cancelled => (DepositTone.bad, t.withdrawStatus.cancelled),
-      .awaitingKyc => (DepositTone.pending, t.withdrawStatus.awaitingKyc),
-      .unknown => (DepositTone.neutral, t.withdrawStatus.unknown),
-      _ when withdrawal.isUnderReview => (
-        DepositTone.pending,
-        t.withdrawStatus.underReview,
-      ),
-      _ => (DepositTone.pending, t.withdrawStatus.inProgress),
-    };
+    final view = withdrawalStatusView(context, withdrawal, isHeadline: true);
 
     return KeyedSubtree(
       key: E2eKeys.withdrawStatusChip,
-      child: DepositStatusPill(tone: tone, label: label),
+      child: DepositStatusPill(tone: view.tone, label: view.label),
     );
   }
 }

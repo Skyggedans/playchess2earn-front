@@ -312,7 +312,20 @@ void main() {
 
     expect(find.text('0xa3f8…1234'), findsOneWidget);
     expect(find.text('↗'), findsOneWidget);
-    expect(find.text('—'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(E2eKeys.walletHistoryWithdrawal(2)),
+        matching: find.text('—'),
+      ),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(E2eKeys.walletHistoryWithdrawal(2)),
+        matching: find.text('↗'),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('a withdrawal row carries a key E2E can find', (tester) async {
