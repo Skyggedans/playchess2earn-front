@@ -150,14 +150,7 @@ class _Gate extends HookConsumerWidget {
         ],
         if (waiting != null) ...[
           const SizedBox(height: 16),
-          RgNoticeBox(
-            icon: Icons.hourglass_top_rounded,
-            tone: .caution,
-            child: Text(
-              t.waitingBanner(amount: _usd(waiting.amount)),
-              style: AppText.caption,
-            ),
-          ),
+          _WaitingBanner(amount: waiting.amount),
         ],
         const SizedBox(height: 20),
         _DocumentSlots(standing: standing, isEnabled: !isSubmitting.value),
@@ -209,6 +202,27 @@ Uri kycSupportUri(String subject) => Uri(
   path: supportEmail,
   queryParameters: {'subject': subject},
 );
+
+/// The withdrawal that waits for this check and goes out by itself once it
+/// passes, named wherever photos can still be added: the gate, the draft and a
+/// rejection.
+class _WaitingBanner extends StatelessWidget {
+  const _WaitingBanner({required this.amount});
+
+  final double amount;
+
+  @override
+  Widget build(BuildContext context) {
+    return RgNoticeBox(
+      icon: Icons.hourglass_top_rounded,
+      tone: .caution,
+      child: Text(
+        context.t.kyc.waitingBanner(amount: _usd(amount)),
+        style: AppText.caption,
+      ),
+    );
+  }
+}
 
 /// How much of the no-verification allowance is gone.
 class _AllowanceMeter extends StatelessWidget {
@@ -387,14 +401,15 @@ class _Approved extends ConsumerWidget {
   }
 }
 
-class _Rejected extends StatelessWidget {
+class _Rejected extends ConsumerWidget {
   const _Rejected({required this.standing});
 
   final KycStanding standing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.kyc;
+    final waiting = ref.watch(kycWaitingWithdrawalProvider).asData?.value;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -419,6 +434,10 @@ class _Rejected extends StatelessWidget {
             standing.decisionNote!,
             style: AppText.bodyDim.copyWith(fontSize: 13),
           ),
+        ],
+        if (waiting != null) ...[
+          const SizedBox(height: 16),
+          _WaitingBanner(amount: waiting.amount),
         ],
         const SizedBox(height: 18),
         _DocumentSlots(standing: standing, isEnabled: true),
