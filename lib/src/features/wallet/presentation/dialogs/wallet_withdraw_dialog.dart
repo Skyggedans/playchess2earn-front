@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
@@ -90,9 +92,7 @@ class WalletWithdrawDialog extends ConsumerWidget {
                 style: AppText.bodyDim.copyWith(fontSize: 13),
               ),
               const SizedBox(height: 14),
-              WalletAvailableHero(amountUsd: balance.availableUsd),
-              const SizedBox(height: 8),
-              WalletBucketGrid(balance: balance),
+              WalletBucketRow(balance: balance),
               const SizedBox(height: 18),
               // Only the chains the backend advertises can be withdrawn to; with
               // none of them enabled the form would submit a request the server
@@ -100,10 +100,7 @@ class WalletWithdrawDialog extends ConsumerWidget {
               networksAsync.when(
                 data: (networks) => networks.isEmpty
                     ? PfMuted(t.withdraw.noNetworks)
-                    : _WithdrawForm(
-                        networks: networks,
-                        availableUsd: balance.availableUsd,
-                      ),
+                    : _WithdrawForm(networks: networks, balance: balance),
                 loading: () => const Padding(
                   padding: EdgeInsets.symmetric(vertical: 32),
                   child: Center(child: PfSpinner()),
@@ -118,13 +115,13 @@ class WalletWithdrawDialog extends ConsumerWidget {
   }
 }
 
-/// The form proper. [availableUsd] arrives live from the dialog above, so a
+/// The form proper. [balance] arrives live from the dialog above, so a
 /// deposit landing while this is open moves the ceiling with it.
 class _WithdrawForm extends HookConsumerWidget {
-  const _WithdrawForm({required this.networks, required this.availableUsd});
+  const _WithdrawForm({required this.networks, required this.balance});
 
   final List<WalletNetworkInfo> networks;
-  final double availableUsd;
+  final WalletBalance balance;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -184,6 +181,7 @@ class _WithdrawForm extends HookConsumerWidget {
     final quoteAsync = ref.watch(walletWithdrawalQuoteProvider(network.value));
     final quote = quoteAsync.asData?.value;
 
+    final availableUsd = balance.availableUsd;
     final info = networks.firstWhere((n) => n.network == network.value);
     final fee = quote?.feeUsd ?? info.withdrawalFeeUsd;
     final minimum = quote?.minAmountUsd ?? info.minWithdrawalUsd;
@@ -204,6 +202,15 @@ class _WithdrawForm extends HookConsumerWidget {
         ? _AddressCheck.valid
         : _AddressCheck.invalid;
 
+    // Live from the quote's allowance, not only after the server refuses: the
+    // user should see the wall coming while typing, not after Continue.
+    final allowanceLeft = quote?.unverifiedRemainingUsd;
+    final isPastAllowance =
+        allowanceLeft != null &&
+        amount > allowanceLeft &&
+        !isOverBalance &&
+        !isOverDailyLimit;
+
     final canProceed =
         addressCheck == .valid &&
         amount > 0 &&
@@ -212,6 +219,23 @@ class _WithdrawForm extends HookConsumerWidget {
         !isOverDailyLimit &&
         (quote?.areWithdrawalsEnabled ?? true) &&
         !isChecking.value;
+
+    Future<void> paste() async {
+      try {
+        final data = await Clipboard.getData(Clipboard.kTextPlain);
+        final text = data?.text?.trim();
+
+        if (text == null || text.isEmpty) return;
+
+        addressController.value = TextEditingValue(
+          text: text,
+          selection: .collapsed(offset: text.length),
+        );
+      } on PlatformException {
+        // A clipboard the browser or OS refuses to read: the field stays as it
+        // was and the user types the address, as before.
+      }
+    }
 
     // The server's verdict on this exact amount, fetched on the way to the
     // summary. It is what the summary quotes, so the numbers on the last
@@ -355,12 +379,17 @@ class _WithdrawForm extends HookConsumerWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
-        _ChoiceRow<WalletNetwork>(
-          label: t.withdraw.network,
-          values: networks.map((info) => info.network).toList(),
-          selected: network.value,
-          labelOf: networkLabel,
-          onSelect: (n) => network.value = n,
+        _FieldLabel(t.withdraw.network),
+        const SizedBox(height: 6),
+        ...networks.map(
+          (info) => _NetworkRow(
+            key: E2eKeys.withdrawNetwork(info.network.name),
+            label: networkLabel(info.network),
+            fee: walletAmount(info.withdrawalFeeUsd),
+            etaMinutes: info.withdrawalEtaMinutes,
+            isSelected: info.network == network.value,
+            onTap: () => network.value = info.network,
+          ),
         ),
         const SizedBox(height: 14),
         _ChoiceRow<WalletToken>(
@@ -374,11 +403,17 @@ class _WithdrawForm extends HookConsumerWidget {
         _FieldLabel(t.withdraw.address),
         const SizedBox(height: 6),
         TextField(
+          key: E2eKeys.withdrawAddress,
           controller: addressController,
           style: AppText.body.copyWith(fontSize: 13),
           decoration: InputDecoration(
             hintText: t.withdraw.addressHint(
               network: networkLabel(network.value),
+            ),
+            suffixIcon: _SuffixTextButton(
+              key: E2eKeys.withdrawPaste,
+              label: t.withdraw.paste,
+              onPressed: paste,
             ),
           ),
         ),
@@ -388,12 +423,14 @@ class _WithdrawForm extends HookConsumerWidget {
         _FieldLabel(t.withdraw.amount),
         const SizedBox(height: 6),
         TextField(
+          key: E2eKeys.withdrawAmount,
           controller: amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           style: AppText.body,
           decoration: InputDecoration(
             prefixText: r'$ ',
-            suffixIcon: _MaxButton(
+            suffixIcon: _SuffixTextButton(
+              label: t.withdraw.max,
               onPressed: maximum <= 0
                   ? null
                   : () => amountController.text = maximum.toStringAsFixed(2),
@@ -416,7 +453,14 @@ class _WithdrawForm extends HookConsumerWidget {
         ),
         if (isOverBalance) ...[
           const SizedBox(height: 10),
-          _FormNotice(t.withdraw.overBalance),
+          _FormNotice(
+            t.withdraw.overBalance,
+            detail: balance.escrowUsd > 0
+                ? t.withdraw.overBalanceEscrow(
+                    escrow: walletAmount(balance.escrowUsd),
+                  )
+                : null,
+          ),
         ],
         if (isOverDailyLimit) ...[
           const SizedBox(height: 10),
@@ -425,20 +469,38 @@ class _WithdrawForm extends HookConsumerWidget {
               limit: walletAmount(quote?.dailyLimitUsd ?? 0),
               left: walletAmount(dailyRemaining),
             ),
+            detail: quote?.dailyResetsAt == null
+                ? null
+                : t.withdraw.dailyResets(
+                    time: _utcClock(quote!.dailyResetsAt!),
+                  ),
           ),
         ],
-        if (quote?.unverifiedRemainingUsd != null && gate.value == null) ...[
+        if (quote?.verificationStatus == .inReview &&
+            allowanceLeft != null &&
+            gate.value == null) ...[
           const SizedBox(height: 10),
           Text(
-            quote!.verificationStatus == .inReview
-                ? t.withdraw.verifyInReview(
-                    left: walletAmount(quote.unverifiedRemainingUsd!),
-                  )
-                : t.withdraw.verifyLine(
-                    left: walletAmount(quote.unverifiedRemainingUsd!),
-                    allowance: walletAmount(quote.unverifiedAllowanceUsd ?? 0),
-                  ),
+            t.withdraw.verifyInReview(left: walletAmount(allowanceLeft)),
             style: AppText.captionFaint,
+          ),
+        ],
+        if (allowanceLeft != null &&
+            gate.value == null &&
+            !isOverBalance &&
+            !isOverDailyLimit &&
+            (isPastAllowance || quote?.verificationStatus != .inReview)) ...[
+          const SizedBox(height: 10),
+          _InfoNotice(
+            isPastAllowance
+                ? t.withdraw.allowancePast(
+                    allowance: walletAmount(quote?.unverifiedAllowanceUsd ?? 0),
+                    left: walletAmount(allowanceLeft),
+                  )
+                : t.withdraw.allowanceLeft(
+                    allowance: walletAmount(quote?.unverifiedAllowanceUsd ?? 0),
+                    left: walletAmount(allowanceLeft),
+                  ),
           ),
         ],
         if (gate.value != null) ...[
@@ -484,6 +546,7 @@ class _WithdrawForm extends HookConsumerWidget {
               ),
               Expanded(
                 child: GoldButton(
+                  key: E2eKeys.withdrawContinue,
                   expand: true,
                   onPressed: canProceed ? proceed : null,
                   child: isChecking.value
@@ -495,13 +558,26 @@ class _WithdrawForm extends HookConsumerWidget {
                             color: Palette.onPrimary,
                           ),
                         )
-                      : Text(t.withdraw.continueToSummary),
+                      : Text(
+                          isPastAllowance
+                              ? t.withdraw.verifyToContinue
+                              : t.withdraw.continueToSummary,
+                        ),
                 ),
               ),
             ],
           ),
       ],
     );
+  }
+
+  /// "HH:mm" in UTC — the daily limit rolls over on the server's clock, not the
+  /// user's.
+  String _utcClock(DateTime moment) {
+    final utc = moment.toUtc();
+
+    return '${utc.hour.toString().padLeft(2, '0')}:'
+        '${utc.minute.toString().padLeft(2, '0')}';
   }
 
   String _message(Object error) {
@@ -917,7 +993,40 @@ class _AddressLine extends StatelessWidget {
 }
 
 class _FormNotice extends StatelessWidget {
-  const _FormNotice(this.text);
+  const _FormNotice(this.text, {this.detail});
+
+  final String text;
+
+  /// A second sentence under [text], for what the user can do about it.
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppText.caption.copyWith(color: Palette.red);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Palette.navy3,
+        borderRadius: AppRadii.brMd,
+        border: Border.all(color: Palette.red),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        spacing: 4,
+        children: [
+          Text(text, style: style),
+          if (detail != null) Text(detail!, style: style),
+        ],
+      ),
+    );
+  }
+}
+
+/// A notice that is information rather than a refusal: a shield and quiet text,
+/// not the red of [_FormNotice].
+class _InfoNotice extends StatelessWidget {
+  const _InfoNotice(this.text);
 
   final String text;
 
@@ -928,18 +1037,109 @@ class _FormNotice extends StatelessWidget {
       decoration: BoxDecoration(
         color: Palette.navy3,
         borderRadius: AppRadii.brMd,
-        border: Border.all(color: Palette.red),
+        border: Border.all(color: Palette.line),
       ),
-      child: Text(text, style: AppText.caption.copyWith(color: Palette.red)),
+      child: Row(
+        crossAxisAlignment: .start,
+        spacing: 8,
+        children: [
+          const Icon(Icons.shield_outlined, size: 16, color: Palette.yellow),
+          Expanded(
+            child: Text(
+              text,
+              style: AppText.caption.copyWith(color: Palette.inkDim),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// Fills the field with everything that can actually leave: the lower of the
-/// balance and what is left of today's limit.
-class _MaxButton extends StatelessWidget {
-  const _MaxButton({required this.onPressed});
+/// One selectable network: a radio dot, its name, and what a payout there costs
+/// and how long it takes. The time is left out when the server does not know it.
+class _NetworkRow extends StatelessWidget {
+  const _NetworkRow({
+    required this.label,
+    required this.fee,
+    required this.etaMinutes,
+    required this.isSelected,
+    required this.onTap,
+    super.key,
+  });
 
+  final String label;
+  final String fee;
+  final int etaMinutes;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.wallet.withdraw;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadii.brMd,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: isSelected ? Palette.yellowFill12 : Palette.navy1,
+            borderRadius: AppRadii.brMd,
+            border: Border.all(
+              color: isSelected ? Palette.lineStrong : Palette.line,
+            ),
+          ),
+          child: Row(
+            spacing: 10,
+            children: [
+              Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  shape: .circle,
+                  border: Border.all(
+                    color: isSelected ? Palette.yellow : Palette.inkFaint,
+                    width: isSelected ? 5 : 1.5,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppText.bodyStrong.copyWith(fontSize: 13),
+                ),
+              ),
+              // Flexible, so on a phone the line wraps instead of pushing the
+              // row past the dialog's edge.
+              Flexible(
+                child: Text(
+                  etaMinutes > 0
+                      ? t.networkFeeEta(fee: fee, minutes: etaMinutes)
+                      : t.networkFee(fee: fee),
+                  textAlign: .end,
+                  style: AppText.captionFaint,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A text action inside a field's suffix — "Max", "Paste".
+class _SuffixTextButton extends StatelessWidget {
+  const _SuffixTextButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String label;
   final VoidCallback? onPressed;
 
   @override
@@ -954,7 +1154,7 @@ class _MaxButton extends StatelessWidget {
         minimumSize: Size.zero,
       ),
       child: Text(
-        context.t.wallet.withdraw.max,
+        label,
         style: AppText.captionStrong.copyWith(color: Palette.yellow),
       ),
     );

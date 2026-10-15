@@ -229,7 +229,13 @@ void _mockClipboard(
 ) {
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     SystemChannels.platform,
-    handler,
+    (call) async => switch (call.method) {
+      'Clipboard.getData' => handler(call),
+      // The text field's own probes of the platform, answered "no".
+      'Clipboard.hasStrings' => <String, dynamic>{'value': false},
+      'LiveText.isLiveTextInputAvailable' => false,
+      _ => null,
+    },
   );
   addTearDown(
     () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
