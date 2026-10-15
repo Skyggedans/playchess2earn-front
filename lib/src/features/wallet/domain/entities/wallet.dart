@@ -95,6 +95,16 @@ enum WalletWithdrawalStatus {
   completed,
   rejected,
   failed,
+
+  /// The owner called it back before anyone approved it; the money is back.
+  cancelled,
+
+  /// Filed past the no-verification allowance; reserved, goes out by itself
+  /// once the identity check passes.
+  awaitingKyc,
+
+  /// A status this client build does not know yet.
+  unknown,
 }
 
 /// The user's off-chain USD balance, in the buckets the wallet talks about.
@@ -351,7 +361,12 @@ abstract class WalletWithdrawal with _$WalletWithdrawal {
   /// Whether anything further will happen on its own. A settled request is not
   /// worth polling and its timeline never moves again.
   bool get isSettled => switch (status) {
-    .requested || .approved || .processing => false,
+    .requested ||
+    .approved ||
+    .processing ||
+    .cancelled ||
+    .awaitingKyc ||
+    .unknown => false,
     .completed || .rejected || .failed => true,
   };
 }

@@ -376,6 +376,7 @@ String _withdrawalStatus(BuildContext context, WalletWithdrawalStatus status) {
     .completed => t.completed,
     .rejected => t.rejected,
     .failed => t.failed,
+    .cancelled || .awaitingKyc || .unknown => t.requested,
   };
 }
 

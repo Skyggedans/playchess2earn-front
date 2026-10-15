@@ -213,4 +213,11 @@ void main() {
 
     expect(find.text("We couldn't find that withdrawal."), findsOneWidget);
   });
+
+  testWidgets('a cancelled request is not called in progress', (tester) async {
+    await _pump(tester, withdrawals: [_withdrawal(status: .cancelled)]);
+
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('In progress'), findsNothing);
+  });
 }

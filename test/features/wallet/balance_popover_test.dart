@@ -37,6 +37,19 @@ const _inFlight = WalletWithdrawal(
   status: .processing,
 );
 
+const _waiting = WalletWithdrawal(
+  id: 13,
+  network: .trx,
+  token: .usdt,
+  toAddress: 'TQrY8mSomeDestinationAddress0000',
+  amount: 49,
+  feeUsd: 1,
+  totalChargeUsd: 49,
+  netAmount: 48,
+  feeMode: .deducted,
+  status: .awaitingKyc,
+);
+
 const _done = WalletWithdrawal(
   id: 11,
   network: .trx,
@@ -140,4 +153,17 @@ void main() {
 
     expect(find.textContaining('Full history'), findsOneWidget);
   });
+
+  testWidgets(
+    'a withdrawal waiting for verification is in flight and says so',
+    (tester) async {
+      await _pump(tester, withdrawals: const [_waiting]);
+
+      expect(
+        find.text(r'Withdrawal $49.00 — waiting for verification'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('— processing'), findsNothing);
+    },
+  );
 }

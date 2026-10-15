@@ -425,4 +425,65 @@ void main() {
 
     expect(walletWithdrawalModelToEntity(model).isSettled, isTrue);
   });
+
+  Map<String, dynamic> withdrawalJson(String status) => {
+    'id': 20,
+    'network': 'TRX',
+    'token': 'USDT',
+    'toAddress': 'TQrY8m',
+    'amount': 50.0,
+    'feeUsd': 1.0,
+    'totalChargeUsd': 50.0,
+    'netAmount': 49.0,
+    'feeMode': 'DEDUCTED',
+    'status': status,
+  };
+
+  test(
+    'an unknown withdrawal status decodes as unknown instead of failing the list',
+    () {
+      final models = [
+        withdrawalJson('SOMETHING_NEW'),
+        withdrawalJson('COMPLETED'),
+      ].map(WalletWithdrawalModel.fromJson).map(walletWithdrawalModelToEntity);
+
+      expect(models.map((w) => w.status), [
+        WalletWithdrawalStatus.unknown,
+        WalletWithdrawalStatus.completed,
+      ]);
+    },
+  );
+
+  test('a cancelled and a waiting withdrawal decode to their own statuses', () {
+    final cancelled = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson(withdrawalJson('CANCELLED')),
+    );
+    final waiting = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson(withdrawalJson('AWAITING_KYC')),
+    );
+
+    expect(cancelled.status, WalletWithdrawalStatus.cancelled);
+    expect(waiting.status, WalletWithdrawalStatus.awaitingKyc);
+  });
+
+  test('a cancelled request is settled and a request waiting for '
+      'verification is not', () {
+    final cancelled = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson(withdrawalJson('CANCELLED')),
+    );
+    final waiting = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson(withdrawalJson('AWAITING_KYC')),
+    );
+
+    expect(cancelled.isSettled, isTrue);
+    expect(waiting.isSettled, isFalse);
+  });
+
+  test('an unknown status is not polled', () {
+    final unknown = walletWithdrawalModelToEntity(
+      WalletWithdrawalModel.fromJson(withdrawalJson('SOMETHING_NEW')),
+    );
+
+    expect(unknown.isSettled, isTrue);
+  });
 }

@@ -65,6 +65,10 @@ enum WalletDepositIntentModelState {
 enum WalletWithdrawalModelFeeMode { ADDED, DEDUCTED }
 
 /// Mirrors the backend `CryptoWithdrawalStatus`.
+///
+/// [UNKNOWN] is client-only: the backend enum grows independently of app
+/// releases, so an unrecognised wire value decodes here instead of throwing and
+/// taking the whole withdrawals list down on an already-shipped client.
 enum WalletWithdrawalModelStatus {
   REQUESTED,
   APPROVED,
@@ -72,6 +76,9 @@ enum WalletWithdrawalModelStatus {
   COMPLETED,
   REJECTED,
   FAILED,
+  CANCELLED,
+  AWAITING_KYC,
+  UNKNOWN,
 }
 
 /// Wire model for `GET /wallet/balance`.
