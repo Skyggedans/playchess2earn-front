@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -177,7 +175,7 @@ void main() {
 
   test('a photo taken with the camera keeps its name', () async {
     final picker = PlatformKycImagePicker(
-      camera: () async => XFile.fromData(_png, name: 'shot.png'),
+      camera: () async => XFile.fromData(_png, path: '/camera/shot.png'),
       file: () async => fail('the camera worked'),
     );
 

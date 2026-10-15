@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -6,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/kyc/application/kyc_image_picker_provider.dart';
 import 'package:playchess2earn/src/features/kyc/application/kyc_provider.dart';
 import 'package:playchess2earn/src/features/kyc/domain/entities/kyc.dart';
 import 'package:playchess2earn/src/features/kyc/presentation/widgets/kyc_document_row.dart';
@@ -35,16 +35,16 @@ class KycDocumentTile extends HookConsumerWidget {
     Future<void> pick() async {
       error.value = null;
 
-      final picked = await FilePicker.platform.pickFiles(
-        type: .custom,
-        allowedExtensions: const ['jpg', 'jpeg', 'png'],
-        withData: true,
-      );
+      final picker = ref.read(kycImagePickerProvider);
 
-      final file = picked?.files.firstOrNull;
-      final bytes = file?.bytes;
+      final file = await switch (kind) {
+        .idDocument => picker.pickDocument(),
+        .selfie => picker.takeSelfie(),
+      };
 
-      if (bytes == null) return;
+      if (file == null) return;
+
+      final bytes = file.bytes;
 
       if (bytes.length > maxBytes) {
         error.value = t.tooBig(
@@ -76,7 +76,7 @@ class KycDocumentTile extends HookConsumerWidget {
       }
 
       if (contentType == null) {
-        error.value = t.wrongType(type: file?.extension ?? '?');
+        error.value = t.wrongType(type: _extension(file.name));
 
         return;
       }
@@ -89,7 +89,7 @@ class KycDocumentTile extends HookConsumerWidget {
             .upload(
               kind: kind,
               bytes: bytes,
-              filename: file?.name ?? 'document',
+              filename: file.name,
               contentType: contentType,
             );
       } catch (e) {
@@ -149,7 +149,9 @@ class KycDocumentTile extends HookConsumerWidget {
               isUploading.value
                   ? t.uploading
                   : document == null
-                  ? t.upload
+                  ? kind == .selfie
+                        ? t.takeSelfie
+                        : t.upload
                   : document?.status == .rejected
                   ? t.uploadNew
                   : t.replace,
@@ -158,6 +160,12 @@ class KycDocumentTile extends HookConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _extension(String name) {
+    final dot = name.lastIndexOf('.');
+
+    return dot < 0 ? '?' : name.substring(dot + 1);
   }
 
   String _megabytes(int bytes) =>

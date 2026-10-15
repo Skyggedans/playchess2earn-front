@@ -94,6 +94,7 @@ dependencies:
   file_picker: ^8.1.7
   url_launcher: ^6.3.2
   qr_flutter: ^4.1.0
+  image_picker: ^1.2.4
 
 dependency_overrides:
   dartchess:

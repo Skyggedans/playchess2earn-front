@@ -25,7 +25,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Your camera is used to publish video during recorded games.</string>
+	<string>Your camera is used to publish video during recorded games and to take the selfie for the identity check.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Your microphone is used to record audio during recorded games.</string>
 	<key>UILaunchStoryboardName</key>
