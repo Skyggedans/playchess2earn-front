@@ -88,6 +88,7 @@ Future<void> _pump(
   List<WalletNetworkInfo> networks = const [_network],
   WalletWithdrawalQuote? quote,
   List<WalletWithdrawal> withdrawals = const [],
+  bool areWithdrawalsReadable = true,
 }) async {
   await tester.binding.setSurfaceSize(const Size(900, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -115,7 +116,11 @@ Future<void> _pump(
         walletWithdrawalQuoteProvider.overrideWith(
           (ref, network, {amount}) async => quote ?? _quote(),
         ),
-        walletWithdrawalsProvider.overrideWith((ref) async => withdrawals),
+        walletWithdrawalsProvider.overrideWith(
+          (ref) async => areWithdrawalsReadable
+              ? withdrawals
+              : throw Exception('unreadable'),
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp.router(
@@ -493,6 +498,12 @@ void main() {
 
     expect(find.byKey(E2eKeys.kycTalkToSupport), findsOneWidget);
     expect(find.text('Talk to support'), findsOneWidget);
+
+    final mail = kycSupportUri('Identity check');
+
+    expect(mail.scheme, 'mailto');
+    expect(mail.path, 'support@playchess2earn.com');
+    expect(mail.queryParameters['subject'], 'Identity check');
   });
 
   testWidgets('a draft after a retake keeps the accepted photo fixed', (
@@ -546,4 +557,41 @@ void main() {
     expect(find.byKey(E2eKeys.kycDocumentRow('idDocument')), findsOneWidget);
     expect(find.byKey(E2eKeys.kycDocumentRow('selfie')), findsOneWidget);
   });
+
+  testWidgets('with withdrawals switched off the gate draws no meter', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _standing,
+      quote: _meter.copyWith(areWithdrawalsEnabled: false),
+    );
+
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.textContaining('without it'), findsNothing);
+  });
+
+  testWidgets(
+    'continue withdrawal falls back to the form when the withdrawals cannot '
+    'be read',
+    (tester) async {
+      await _pump(
+        tester,
+        _standing.copyWith(
+          status: .approved,
+          isVerified: true,
+          documents: [
+            _document(.idDocument, status: .accepted),
+            _document(.selfie, status: .accepted),
+          ],
+        ),
+        areWithdrawalsReadable: false,
+      );
+
+      await tester.tap(find.byKey(E2eKeys.kycContinueWithdrawal));
+      await tester.pumpAndSettle();
+
+      expect(find.text('FORM'), findsOneWidget);
+    },
+  );
 }

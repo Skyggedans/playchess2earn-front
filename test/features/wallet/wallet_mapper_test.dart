@@ -252,6 +252,8 @@ void main() {
     expect(walletSignedAmount(17), r'+$17.00');
     expect(walletSignedAmount(-5), r'−$5.00');
     expect(walletAmount(-5), r'$5.00');
+    expect(walletAmount(420, isCompact: true), r'$420');
+    expect(walletAmount(12.5, isCompact: true), r'$12.50');
     expect(walletShortHash('0xabc1234567890def'), '0xabc1…0def');
     expect(walletShortHash(null), '—');
   });
