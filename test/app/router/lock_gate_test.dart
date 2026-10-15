@@ -163,6 +163,37 @@ void main() {
     });
   }
 
+  /// The owner's call: a locked player may withdraw at any time, so they may
+  /// also pass the identity check a larger withdrawal needs. It is a page, not
+  /// a dialog, so it renders in the ordinary shell.
+  testWidgets('a locked player reaches the identity check', (tester) async {
+    await _pump(
+      tester,
+      location: '/settings/verification',
+      fullPath: '/settings/verification',
+      auth: AsyncData<User?>(_lockedUser),
+    );
+
+    expect(find.byType(LockoutPage), findsNothing);
+    expect(find.byType(MainScaffold), findsOneWidget);
+    expect(find.text('page body'), findsOneWidget);
+  });
+
+  testWidgets('a locked player is still kept out of the settings', (
+    tester,
+  ) async {
+    for (final location in ['/settings/profile', '/settings/verification/x']) {
+      await _pump(
+        tester,
+        location: location,
+        auth: AsyncData<User?>(_lockedUser),
+      );
+
+      expect(find.byType(LockoutPage), findsOneWidget, reason: location);
+      expect(find.text('page body'), findsNothing, reason: location);
+    }
+  });
+
   // The sign-out escape hatch: without this a locked player could never leave
   // the screen, because Log out routes through /signin.
   testWidgets('the auth flow stays reachable while locked', (tester) async {
