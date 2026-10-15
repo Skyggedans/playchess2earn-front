@@ -239,6 +239,17 @@ abstract final class E2eKeys {
   /// key stays on it either way.
   static const withdrawContinue = ValueKey<String>('e2e-withdraw-continue');
 
+  /// The confirm step's submit button, which files the withdrawal. It reads
+  /// "Withdraw $X", or "Withdraw $X after verification" when the request is
+  /// filed to wait for the identity check.
+  static const withdrawConfirm = ValueKey<String>('e2e-withdraw-confirm');
+
+  /// "Withdraw $X without it" under the form's primary button: fills the amount
+  /// with what is left of the no-KYC allowance.
+  static const withdrawWithoutVerification = ValueKey<String>(
+    'e2e-withdraw-without-verification',
+  );
+
   /// The withdrawal form's row for [network] (`eth` or `trx`, the wallet
   /// network's enum name).
   static ValueKey<String> withdrawNetwork(String network) =>

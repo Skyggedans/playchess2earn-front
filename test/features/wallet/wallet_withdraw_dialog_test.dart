@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
@@ -69,6 +70,7 @@ Future<void> _pump(
   _QuotingRepository? repository,
   Size surface = const Size(1000, 1400),
   List<WalletNetworkInfo> networks = _networks,
+  bool isRouted = false,
 }) async {
   await tester.binding.setSurfaceSize(surface);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -97,18 +99,61 @@ Future<void> _pump(
         ),
       ],
       child: TranslationProvider(
-        child: MaterialApp(
-          theme: darkTheme,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: WalletWithdrawDialog(availableUsd: 482.5)),
-        ),
+        child: isRouted
+            ? MaterialApp.router(
+                theme: darkTheme,
+                localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                supportedLocales: AppLocaleUtils.supportedLocales,
+                routerConfig: _router(),
+              )
+            : MaterialApp(
+                theme: darkTheme,
+                localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                supportedLocales: AppLocaleUtils.supportedLocales,
+                home: const Scaffold(
+                  body: WalletWithdrawDialog(availableUsd: 482.5),
+                ),
+              ),
       ),
     ),
   );
 
   await tester.pumpAndSettle();
 }
+
+/// The form under a router, with stand-ins for the two places a filed
+/// withdrawal can send the user.
+GoRouter _router() => GoRouter(
+  routes: [
+    GoRoute(
+      path: '/',
+      builder: (_, _) =>
+          const Scaffold(body: WalletWithdrawDialog(availableUsd: 482.5)),
+    ),
+    GoRoute(
+      path: '/wallet/withdraw/:id',
+      builder: (_, state) =>
+          Scaffold(body: Text('request ${state.pathParameters['id']}')),
+    ),
+    GoRoute(
+      path: '/settings/verification',
+      builder: (_, _) => const Scaffold(body: Text('identity check page')),
+    ),
+  ],
+);
+
+const _filedWithdrawal = WalletWithdrawal(
+  id: 12,
+  network: .eth,
+  token: .usdt,
+  toAddress: _address,
+  amount: 100,
+  feeUsd: 1,
+  totalChargeUsd: 100,
+  netAmount: 99,
+  feeMode: .deducted,
+  status: .awaitingKyc,
+);
 
 /// Answers the one-shot quote the confirmation step asks for, and records what
 /// it was asked — the amount reaching the server is the thing under test.
@@ -123,6 +168,18 @@ class _QuotingRepository implements WalletRepository {
 
   final List<double?> amountsAsked = [];
   final List<String?> codesSubmitted = [];
+
+  /// The `awaitVerification` flag of every filing, in order.
+  final List<bool> filedAwaiting = [];
+
+  /// The `awaitVerification` flag of every code asked for.
+  final List<bool> codesAskedAwaiting = [];
+
+  /// What a filing answers with; null keeps the old "throws" behaviour.
+  WalletWithdrawal? filed;
+
+  /// Whether a filing is refused because one already waits for verification.
+  bool isAwaitingKycRefused = false;
 
   @override
   Future<WalletWithdrawalQuote> getWithdrawalQuote({
@@ -142,6 +199,8 @@ class _QuotingRepository implements WalletRepository {
     required double amount,
     bool awaitVerification = false,
   }) async {
+    codesAskedAwaiting.add(awaitVerification);
+
     final issued = code;
 
     if (issued == null) throw Exception('not enabled');
@@ -162,10 +221,17 @@ class _QuotingRepository implements WalletRepository {
     bool awaitVerification = false,
   }) async {
     codesSubmitted.add(confirmationCode);
+    filedAwaiting.add(awaitVerification);
+
+    if (isAwaitingKycRefused) throw const WithdrawalAwaitingKycException();
 
     final refusal = refuseWith;
 
     if (refusal != null) throw WithdrawalCodeException(refusal);
+
+    final result = filed;
+
+    if (result != null) return result;
 
     throw Exception('filed');
   }
@@ -246,8 +312,8 @@ void _mockClipboard(
 }
 
 final _invalidLine = find.text(
-  "This doesn't look like a Ethereum · ERC-20 address — check the first "
-  'characters and the length',
+  "This doesn't look like an address for Ethereum · ERC-20 — check the "
+  'first characters and the length',
 );
 
 double _continueOpacity(WidgetTester tester) => tester
@@ -460,8 +526,8 @@ void main() {
 
     expect(
       find.text(
-        "This doesn't look like a Tron · TRC-20 address — check the first "
-        'characters and the length',
+        "This doesn't look like an address for Tron · TRC-20 — check the "
+        'first characters and the length',
       ),
       findsOneWidget,
     );
@@ -637,48 +703,148 @@ void main() {
     expect(find.text('Verify identity'), findsNothing);
   });
 
-  testWidgets('crossing the allowance offers the two ways out', (tester) async {
-    // Hitting the cap must not freeze what is under it.
-    await _pump(
-      tester,
-      quote: _quote.copyWith(
-        isValid: false,
-        isVerificationRequired: true,
-        rejectionCode: 'KYC_ALLOWANCE_EXCEEDED',
-        rejectionReason: 'Verify your identity to withdraw more',
-        unverifiedAllowanceUsd: 500,
-        unverifiedUsedUsd: 420,
-        unverifiedRemainingUsd: 80,
-      ),
-    );
-    await _enterAmount(tester, '100');
+  testWidgets('the summary promises a free cancel while queued, not that it '
+      'cannot be called back', (tester) async {
+    await _pump(tester);
+    await _enterAmount(tester, '50');
     await _continueToSummary(tester);
 
-    expect(find.text('Confirm withdrawal'), findsNothing);
-    expect(find.text('Verify identity'), findsOneWidget);
-    expect(find.text(r'Withdraw $80.00 without it'), findsOneWidget);
+    expect(find.byKey(E2eKeys.withdrawConfirm), findsOneWidget);
+    expect(
+      find.text('You can still cancel for free while the request is queued.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('cannot be called back'), findsNothing);
   });
 
-  testWidgets('taking the remainder puts it in the amount field', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      quote: _quote.copyWith(
-        isValid: false,
-        isVerificationRequired: true,
-        unverifiedAllowanceUsd: 500,
-        unverifiedRemainingUsd: 80,
-      ),
+  group('past the allowance', () {
+    final refused = _allowanceQuote.copyWith(
+      isValid: false,
+      isVerificationRequired: true,
+      rejectionCode: 'KYC_ALLOWANCE_EXCEEDED',
+      rejectionReason: 'Verify your identity to withdraw more',
     );
-    await _enterAmount(tester, '100');
-    await _continueToSummary(tester);
 
-    await tester.tap(find.text(r'Withdraw $80.00 without it'));
-    await tester.pumpAndSettle();
+    testWidgets('the summary says the withdrawal waits for the identity '
+        'check', (tester) async {
+      await _pump(
+        tester,
+        quote: _allowanceQuote,
+        repository: _QuotingRepository(answer: refused),
+      );
+      await _enterAmount(tester, '100');
+      await _continueToSummary(tester);
 
-    expect(find.text('80.00'), findsOneWidget);
-    expect(find.text('Verify identity'), findsNothing);
+      expect(find.text('Confirm withdrawal'), findsOneWidget);
+      expect(
+        find.text(
+          "This withdrawal waits for your identity check and goes out by "
+          "itself the moment you're verified. Your \$100.00 stays reserved "
+          'until then.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(r'Withdraw $99.00 after verification'), findsOneWidget);
+      expect(find.text('Verify identity'), findsNothing);
+    });
+
+    testWidgets('a withdrawal is filed with awaitVerification and opens the '
+        'verification page', (tester) async {
+      final repository = _QuotingRepository(answer: refused)
+        ..filed = _filedWithdrawal;
+
+      await _pump(
+        tester,
+        quote: _allowanceQuote,
+        repository: repository,
+        isRouted: true,
+      );
+      await _enterAmount(tester, '100');
+      await _continueToSummary(tester);
+
+      expect(repository.codesAskedAwaiting, [true]);
+
+      await tester.tap(find.byKey(E2eKeys.withdrawConfirm));
+      await tester.pumpAndSettle();
+
+      expect(repository.filedAwaiting, [true]);
+      expect(find.text('identity check page'), findsOneWidget);
+    });
+
+    testWidgets('a withdrawal with documents in review opens its own '
+        'screen', (tester) async {
+      final repository = _QuotingRepository(
+        answer: refused.copyWith(verificationStatus: .inReview),
+      )..filed = _filedWithdrawal;
+
+      await _pump(
+        tester,
+        quote: _allowanceQuote.copyWith(verificationStatus: .inReview),
+        repository: repository,
+        isRouted: true,
+      );
+      await _enterAmount(tester, '100');
+      await _continueToSummary(tester);
+      await tester.tap(find.byKey(E2eKeys.withdrawConfirm));
+      await tester.pumpAndSettle();
+
+      expect(repository.filedAwaiting, [true]);
+      expect(find.text('request 12'), findsOneWidget);
+    });
+
+    testWidgets('taking the remainder puts it in the amount field and files '
+        'an ordinary withdrawal', (tester) async {
+      final repository = _QuotingRepository()..filed = _filedWithdrawal;
+
+      await _pump(
+        tester,
+        quote: _allowanceQuote,
+        repository: repository,
+        isRouted: true,
+      );
+      await _enterAmount(tester, '100');
+
+      expect(find.byKey(E2eKeys.withdrawWithoutVerification), findsOneWidget);
+      expect(find.text(r'Withdraw $80.00 without it'), findsOneWidget);
+
+      await tester.tap(find.byKey(E2eKeys.withdrawWithoutVerification));
+      await tester.pumpAndSettle();
+
+      expect(find.text('80.00'), findsOneWidget);
+      expect(find.byKey(E2eKeys.withdrawWithoutVerification), findsNothing);
+
+      await _continueToSummary(tester);
+
+      expect(
+        find.textContaining('waits for your identity check'),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(E2eKeys.withdrawConfirm));
+      await tester.pumpAndSettle();
+
+      expect(repository.filedAwaiting, [false]);
+      expect(find.text('request 12'), findsOneWidget);
+    });
+
+    testWidgets('a second waiting withdrawal is refused in words, and the '
+        'summary stays', (tester) async {
+      final repository = _QuotingRepository(answer: refused)
+        ..isAwaitingKycRefused = true;
+
+      await _pump(tester, quote: _allowanceQuote, repository: repository);
+      await _enterAmount(tester, '100');
+      await _continueToSummary(tester);
+      await tester.tap(find.byKey(E2eKeys.withdrawConfirm));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('A withdrawal is already waiting for your identity check.'),
+        findsOneWidget,
+      );
+      expect(find.text('Confirm withdrawal'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('three cells say where all the money is', (tester) async {
