@@ -53,6 +53,12 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
 - `support/sponsor.dart`: the seed's defines, `requireSponsor`,
   `openSponsorPage` (schedule → brand band → page), `tapOnScreen` and
   `copyPromoCode`.
+- `support/wallet.dart`: the wallet seed's defines, `requireWallet`, and the
+  other side of a withdrawal over HTTP — `signInAs`, `approveWithdrawal` and
+  `pendingKycId` + `approveKyc` as the admin, `whiteWithdrawals`, and
+  `usdtBalanceOf`, which reads a wallet's USDT straight from the stand's chain.
+- `support/fixtures.dart`: `retakePhoto`, the 480 × 480 JPEG a KYC test
+  uploads, and its file name `retakePhotoName`.
 - `support/board.dart`: the board — `waitForBoard`, `waitForPlacement`,
   `playMove`, `squareCentre` — and a crazyhouse hand's `handCount`,
   `waitForHand` and `playDrop` (a drag from the hand onto a square).
@@ -262,6 +268,45 @@ watch). CI runs it from the next night on.
 
   The seed's `E2E_FAIRPLAY_*` values reach the test as `--dart-define`s
   (`support/fairplay.dart` reads them). Black does not run for these files.
+- **A file that moves money out of the wallet** starts with:
+
+  ```dart
+  // e2e-needs: wallet withdraw
+  ```
+
+  or
+
+  ```dart
+  // e2e-needs: wallet kyc
+  ```
+
+  For these files the backend boots on a chain of its own
+  (`E2E_CHAIN=anvil`): an Anvil on `127.0.0.1:18545` with the mock USDT and
+  USDC, ETH withdrawals on it at one confirmation with a 2 s sender tick,
+  nothing auto-approved, no e-mailed code, the no-KYC allowance enforced at
+  $100, and the KYC photos kept in a local directory. The dev stack's chain on
+  `:8545` is never touched. Once the players exist, the script runs the back
+  repo's `scripts/e2e-wallet.sh` with the marker's word, `withdraw` (the
+  default) or `kyc`:
+
+  1. White gets $300 and black the `ADMIN` role, so the test can approve what
+     white asks for (`approveWithdrawal`, `pendingKycId` + `approveKyc` in
+     `support/wallet.dart`, signed in as black over HTTP).
+  2. With `withdraw`, white has no KYC at all.
+  3. With `kyc`, white has been through a verification that failed: the ID
+     photo (`passport-front.jpg`) was rejected with a reason, the selfie
+     (`selfie.jpg`) accepted.
+
+  The seed's `E2E_WALLET_*` values reach the test as `--dart-define`s
+  (`support/wallet.dart` reads them). Black does not run for these files. A
+  payout is broadcast for real: `usdtBalanceOf` reads the destination's USDT
+  on the chain, the way a player would check their own wallet.
+
+  A photo goes into a KYC tile through the browser's own file chooser, the
+  one `file_picker` opens: start `$.platform.web.uploadFile(files: …)`, which
+  waits for the chooser, tap the tile's upload control, then await the upload.
+  Playwright answers the chooser with the file, and the upload from there on
+  is the app's own.
 - **The players are new every run**: two ordinary accounts, onboarded, with a
   zero balance. The staked games in the fair-play files are played and funded
-  by their seed.
+  by their seed, and the wallet files' money by theirs.

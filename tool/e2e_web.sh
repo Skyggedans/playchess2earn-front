@@ -39,6 +39,16 @@
 # `victim` white is the one refunded and the verdict has since been overturned
 # on appeal. The seed's E2E_FAIRPLAY_* values reach the test as --dart-defines.
 #
+# A file whose header has the line
+#   // e2e-needs: wallet [withdraw|kyc]
+# runs on a backend with a chain of its own (E2E_CHAIN=anvil: ETH on the
+# stand's Anvil, the no-KYC allowance enforced, KYC files on disk), and gets a
+# wallet seeded before Patrol starts (the back repo's scripts/e2e-wallet.sh):
+# white has $300 to withdraw and black is an admin who approves what white
+# asks for. With `withdraw`, the default, white has no KYC at all; with `kyc`,
+# white's verification was rejected on the ID photo, the selfie accepted. The
+# seed's E2E_WALLET_* values reach the test as --dart-defines.
+#
 # Environment:
 #   BACK_DIR     the back repo (default: playchess2earn-back beside this one)
 #   JAR          the backend jar (default: the one in BACK_DIR/build/libs)
@@ -70,6 +80,7 @@ BLACK_MARKER='^// e2e-needs: black'
 SCENARIO_WORD='^[a-z][a-z0-9-]*$'
 SPONSOR_MARKER='^// e2e-needs: sponsor'
 FAIRPLAY_MARKER='^// e2e-needs: fairplay'
+WALLET_MARKER='^// e2e-needs: wallet'
 
 target=patrol_test/web/first_game_test.dart
 is_all=0
@@ -100,7 +111,8 @@ while (($#)); do
             shift
             ;;
         -h | --help)
-            sed -n '3,38p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            # The whole header: everything up to the first blank line.
+            sed -n '3,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         --)
@@ -246,6 +258,18 @@ if grep -qE "$FAIRPLAY_MARKER" "$FRONT_DIR/$target"; then
     money_enforce=true
 fi
 
+# A wallet file needs a chain from the boot: a withdrawal has to be broadcast
+# somewhere, and the allowance and the KYC files are boot settings. Its word is
+# the seed's role.
+wallet_role=""
+chain=""
+
+if grep -qE "$WALLET_MARKER" "$FRONT_DIR/$target"; then
+    wallet_role="$(grep -m1 -E "$WALLET_MARKER" "$FRONT_DIR/$target" | awk '{print $4}')"
+    [[ "$wallet_role" == kyc ]] || wallet_role=withdraw
+    chain=anvil
+fi
+
 RUN="$(realpath -m -- "${E2E_RUN_DIR:-$FRONT_DIR/build/e2e/$(date +%Y%m%d-%H%M%S)}")"
 mkdir -p "$RUN"
 
@@ -292,8 +316,8 @@ cd "$BACK_DIR"
 docker rm -f "$BLACK_NAME" > /dev/null 2>&1 || true
 scripts/e2e-stack.sh down > /dev/null 2>&1 || true
 
-log "starting the backend ($(basename "$jar")) for $target$([[ "$money_enforce" == true ]] && echo ', money enforced')"
-E2E_MONEY_ENFORCE="$money_enforce" JAR="$jar" CORS_SUBDOMAINS="http://localhost:$WEB_PORT" \
+log "starting the backend ($(basename "$jar")) for $target$([[ "$money_enforce" == true ]] && echo ', money enforced')$([[ -n "$chain" ]] && echo ", on a chain of its own ($chain)")"
+E2E_MONEY_ENFORCE="$money_enforce" E2E_CHAIN="$chain" JAR="$jar" CORS_SUBDOMAINS="http://localhost:$WEB_PORT" \
     scripts/e2e-stack.sh up > "$RUN/stack.log" 2>&1 \
     || { cat "$RUN/stack.log" >&2; die "the backend did not come up (log: $RUN/stack.log)"; }
 stack_done=$SECONDS
@@ -335,6 +359,20 @@ if [[ -n "$fairplay_role" ]]; then
 
     for name in $(compgen -v E2E_FAIRPLAY_); do
         fairplay_defines+=("--dart-define=$name=${!name}")
+    done
+fi
+
+# The money and the admin a wallet test needs, seeded once both players exist.
+wallet_defines=()
+
+if [[ -n "$wallet_role" ]]; then
+    wallet="$(env -u GITHUB_ENV HTTP_URL="http://localhost:$HTTP_PORT" scripts/e2e-wallet.sh "$wallet_role" 2> "$RUN/seed.log")" \
+        || { cat "$RUN/seed.log" >&2; die "seeding the wallet failed"; }
+    eval "$wallet"
+    log "wallet seeded: white has \$$E2E_WALLET_AVAILABLE, \$$E2E_WALLET_ALLOWANCE of it without KYC (white as $wallet_role)"
+
+    for name in $(compgen -v E2E_WALLET_); do
+        wallet_defines+=("--dart-define=$name=${!name}")
     done
 fi
 
@@ -382,6 +420,7 @@ patrol_args=(
     --dart-define=E2E_WHITE_NICKNAME="$E2E_WHITE_NICKNAME"
     "${sponsor_defines[@]}"
     "${fairplay_defines[@]}"
+    "${wallet_defines[@]}"
     --web-port "$WEB_PORT" --web-workers 1 --web-locale en-US
     --web-server-timeout 600 --web-timeout 600000 --web-global-timeout 1200000
     --web-browser-timeout 180000 --web-viewport '{"width":1440,"height":900}'
