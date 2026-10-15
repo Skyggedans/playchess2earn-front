@@ -35,6 +35,7 @@
   "webp": "WebP photos can't be read here. Save it as JPEG or PNG and send that.",
   "heic": "iPhone photos are HEIC by default, which we can't read. In Settings → Camera → Formats choose \"Most Compatible\", or send a screenshot of the photo instead.",
   "uploadFailed": "That photo wasn't accepted: {error}",
+  "pickFailed": "That photo couldn't be opened: {error}",
   "loadFailed": "We couldn't load your verification status.",
   "settingsRow": "Identity verification",
   "settingsNotStarted": "Not verified",

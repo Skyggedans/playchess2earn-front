@@ -1,5 +1,4 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:playchess2earn/src/features/kyc/domain/kyc_image_picker.dart';
 
@@ -23,11 +22,17 @@ class PlatformKycImagePicker implements KycImagePicker {
   Future<KycPickedImage?> takeSelfie() async {
     final XFile? shot;
 
+    // Whatever stops the camera, the player can still choose a photo: a
+    // PlatformException for a denied permission (Android declares CAMERA, so
+    // it needs a runtime grant) or no camera at all, and on a desktop with no
+    // camera delegate a StateError or an UnimplementedError.
     try {
       shot = await _camera();
-    } on PlatformException {
-      // Permission denied (Android declares CAMERA, so it needs a runtime
-      // grant) or no camera at all: the player can still choose a photo.
+    } on Exception {
+      return _file();
+    } on StateError {
+      return _file();
+    } on UnimplementedError {
       return _file();
     }
 

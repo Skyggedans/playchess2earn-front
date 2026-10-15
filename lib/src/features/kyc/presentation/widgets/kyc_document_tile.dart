@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/kyc/application/kyc_image_picker_provider.dart';
 import 'package:playchess2earn/src/features/kyc/application/kyc_provider.dart';
 import 'package:playchess2earn/src/features/kyc/domain/entities/kyc.dart';
+import 'package:playchess2earn/src/features/kyc/domain/kyc_image_picker.dart';
 import 'package:playchess2earn/src/features/kyc/presentation/widgets/kyc_document_row.dart';
 import 'package:playchess2earn/src/features/shared/domain/image_kind.dart';
 
@@ -36,11 +37,20 @@ class KycDocumentTile extends HookConsumerWidget {
       error.value = null;
 
       final picker = ref.read(kycImagePickerProvider);
+      final KycPickedImage? file;
 
-      final file = await switch (kind) {
-        .idDocument => picker.pickDocument(),
-        .selfie => picker.takeSelfie(),
-      };
+      // A picker that cannot open says so on the tile: without this the tap
+      // would end in nothing at all.
+      try {
+        file = await switch (kind) {
+          .idDocument => picker.pickDocument(),
+          .selfie => picker.takeSelfie(),
+        };
+      } catch (e) {
+        error.value = t.pickFailed(error: _message(e));
+
+        return;
+      }
 
       if (file == null) return;
 
