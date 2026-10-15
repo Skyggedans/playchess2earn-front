@@ -59,6 +59,14 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
   goes out on the stand's chain: the screen follows it to Completed with the
   hash and the total time, the destination's USDT grows by the $59 left after
   the fee, and the history reads "Credited" and "Cancelled by you".
+- `web/kyc_test.dart`: a withdrawal that waits for the identity check
+  (EG-583, EG-587, EG-590). $250 is filed to wait and lands on the
+  verification page, rejected: the reviewer's reason, the accepted selfie
+  fixed, "Upload a new photo" on the ID alone. A new ID goes up through the
+  file chooser, the draft carries the selfie over and names the $250 waiting,
+  and once submitted both photos are listed under their own names. The admin
+  approves over HTTP, the page turns verified by itself, and "Continue
+  withdrawal" opens the $250 released and first in the payout queue.
 - `support/sponsor.dart`: the seed's defines, `requireSponsor`,
   `openSponsorPage` (schedule → brand band → page), `tapOnScreen` and
   `copyPromoCode`.
@@ -316,9 +324,15 @@ watch). CI runs it from the next night on.
 
   A photo goes into a KYC tile through the browser's own file chooser, the
   one `file_picker` opens: start `$.platform.web.uploadFile(files: …)`, which
-  waits for the chooser, tap the tile's upload control, then await the upload.
-  Playwright answers the chooser with the file, and the upload from there on
-  is the app's own.
+  waits for the chooser, click the tile's button with
+  `$.platform.web.tap(WebSelector(role: 'button', text: …))`, then await the
+  upload. Playwright answers the chooser with the file, and the upload from
+  there on is the app's own. The click has to be Playwright's: Chromium opens
+  a file chooser only within about five seconds of real input ("File chooser
+  dialog can only be shown with a user activation"), and a Flutter tap is
+  not input. A Flutter tap does open it in the first five seconds of a test,
+  because Patrol starts each test from a `page.evaluate` that counts as a user
+  gesture — which is why it looks as if it worked.
 - **The players are new every run**: two ordinary accounts, onboarded, with a
   zero balance. The staked games in the fair-play files are played and funded
   by their seed, and the wallet files' money by theirs.
