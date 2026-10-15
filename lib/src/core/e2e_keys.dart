@@ -223,4 +223,24 @@ abstract final class E2eKeys {
   static const fairPlayRefundArchive = ValueKey<String>(
     'e2e-fair-play-refund-archive',
   );
+
+  /// The withdrawal form's destination-address field.
+  static const withdrawAddress = ValueKey<String>('e2e-withdraw-address');
+
+  /// The withdrawal form's amount field.
+  static const withdrawAmount = ValueKey<String>('e2e-withdraw-amount');
+
+  /// "Paste" on the withdrawal form's address field: fills it from the
+  /// clipboard.
+  static const withdrawPaste = ValueKey<String>('e2e-withdraw-paste');
+
+  /// The withdrawal form's primary button. It reads "Continue", or "Verify
+  /// identity to continue" once the amount passes the no-KYC allowance; the
+  /// key stays on it either way.
+  static const withdrawContinue = ValueKey<String>('e2e-withdraw-continue');
+
+  /// The withdrawal form's row for [network] (`eth` or `trx`, the wallet
+  /// network's enum name).
+  static ValueKey<String> withdrawNetwork(String network) =>
+      ValueKey<String>('e2e-withdraw-network:$network');
 }

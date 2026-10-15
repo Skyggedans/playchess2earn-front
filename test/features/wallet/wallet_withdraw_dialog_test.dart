@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_code_field.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
@@ -13,6 +14,8 @@ import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawal_quote_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/request_wallet_withdrawal_code_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_dialog.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_buckets.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_code_field.dart';
 
 const _networks = [
   WalletNetworkInfo(
@@ -23,6 +26,7 @@ const _networks = [
     minWithdrawalUsd: 5,
     dailyWithdrawalLimitUsd: 1000,
     explorerTxUrl: '',
+    withdrawalEtaMinutes: 5,
   ),
 ];
 
@@ -201,15 +205,38 @@ Future<void> _continueToSummary(WidgetTester tester) async {
   await _enterAddress(tester);
   // On a phone the form is taller than the viewport, so the action has to be
   // scrolled to before it can be tapped.
-  await tester.ensureVisible(find.text('Continue'));
+  await tester.ensureVisible(find.byKey(E2eKeys.withdrawContinue));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Continue'));
+  await tester.tap(find.byKey(E2eKeys.withdrawContinue));
   await tester.pumpAndSettle();
 }
 
 Future<void> _enterAmount(WidgetTester tester, String amount) async {
   await tester.enterText(find.byType(TextField).last, amount);
   await tester.pumpAndSettle();
+}
+
+final _allowanceQuote = _quote.copyWith(
+  unverifiedAllowanceUsd: 500,
+  unverifiedUsedUsd: 420,
+  unverifiedRemainingUsd: 80,
+);
+
+/// Answers the platform's clipboard channel, and puts it back afterwards.
+void _mockClipboard(
+  WidgetTester tester,
+  Future<Object?> Function(MethodCall call) handler,
+) {
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    handler,
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
 }
 
 final _invalidLine = find.text(
@@ -604,23 +631,6 @@ void main() {
     expect(find.text('Verify identity'), findsNothing);
   });
 
-  testWidgets('an allowance with room left says how much', (tester) async {
-    await _pump(
-      tester,
-      quote: _quote.copyWith(
-        unverifiedAllowanceUsd: 500,
-        unverifiedUsedUsd: 420,
-        unverifiedRemainingUsd: 80,
-      ),
-    );
-
-    expect(
-      find.textContaining(r'$80.00 left of your $500.00 allowance'),
-      findsOneWidget,
-    );
-    expect(find.text('Verify identity'), findsNothing);
-  });
-
   testWidgets('crossing the allowance offers the two ways out', (tester) async {
     // Hitting the cap must not freeze what is under it.
     await _pump(
@@ -663,6 +673,125 @@ void main() {
 
     expect(find.text('80.00'), findsOneWidget);
     expect(find.text('Verify identity'), findsNothing);
+  });
+
+  testWidgets('three cells say where all the money is', (tester) async {
+    await _pump(tester);
+
+    expect(find.byType(WalletBucket), findsNWidgets(3));
+    expect(find.text('AVAILABLE'), findsOneWidget);
+    expect(find.text(r'$482.50'), findsOneWidget);
+    expect(find.text('IN ESCROW'), findsOneWidget);
+    expect(find.text('PENDING WITHDRAWAL'), findsOneWidget);
+  });
+
+  testWidgets('each network row names its fee and payout time', (tester) async {
+    await _pump(tester, networks: [..._networks, _tron]);
+
+    expect(find.text(r'fee $1.00 · ~5 min'), findsOneWidget);
+    // Unknown payout time (0) is left out rather than invented.
+    expect(find.text(r'fee $2.00'), findsOneWidget);
+  });
+
+  testWidgets('Paste fills the address from the clipboard', (tester) async {
+    _mockClipboard(
+      tester,
+      (call) async => <String, dynamic>{'text': '  $_address \n'},
+    );
+
+    await _pump(tester);
+    await tester.tap(find.byKey(E2eKeys.withdrawPaste));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_address), findsOneWidget);
+    expect(
+      find.text('Address format is valid for Ethereum · ERC-20'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Paste survives a refused clipboard', (tester) async {
+    _mockClipboard(tester, (call) async {
+      throw PlatformException(code: 'denied');
+    });
+
+    await _pump(tester);
+    await tester.tap(find.byKey(E2eKeys.withdrawPaste));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(_address), findsNothing);
+  });
+
+  testWidgets('asking for more than the balance names the escrow', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _enterAmount(tester, '900');
+
+    expect(
+      find.text(
+        r'$45.00 is in escrow and frees up when your active games end.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('asking past the daily limit says when it resets', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      quote: _quote.copyWith(dailyResetsAt: DateTime.utc(2026, 10, 16)),
+    );
+    await _enterAmount(tester, '300');
+
+    expect(find.text('Resets at 00:00 UTC.'), findsOneWidget);
+    expect(find.textContaining('raise it'), findsNothing);
+  });
+
+  testWidgets('within the allowance the form says how much is left without '
+      'verification', (tester) async {
+    await _pump(tester, quote: _allowanceQuote);
+    await _enterAmount(tester, '50');
+
+    expect(
+      find.text(
+        r'No verification needed — $80.00 left of your $500.00 no-KYC '
+        'allowance.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Continue'), findsOneWidget);
+  });
+
+  testWidgets('past the allowance the button asks for verification', (
+    tester,
+  ) async {
+    await _pump(tester, quote: _allowanceQuote);
+    await _enterAmount(tester, '100');
+
+    expect(
+      find.text(
+        r'This takes you past the $500.00 no-verification allowance ($80.00 '
+        'left). A one-time identity check unlocks it.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Verify identity to continue'), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
+    expect(find.textContaining('No verification needed'), findsNothing);
+  });
+
+  testWidgets("the form's controls carry their e2e keys", (tester) async {
+    await _pump(tester, networks: [..._networks, _tron]);
+
+    expect(find.byKey(E2eKeys.withdrawAddress), findsOneWidget);
+    expect(find.byKey(E2eKeys.withdrawAmount), findsOneWidget);
+    expect(find.byKey(E2eKeys.withdrawPaste), findsOneWidget);
+    expect(find.byKey(E2eKeys.withdrawContinue), findsOneWidget);
+    expect(find.byKey(E2eKeys.withdrawNetwork('eth')), findsOneWidget);
+    expect(find.byKey(E2eKeys.withdrawNetwork('trx')), findsOneWidget);
   });
 
   testWidgets('an amount below the minimum cannot be submitted', (
