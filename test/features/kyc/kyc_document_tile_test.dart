@@ -50,6 +50,17 @@ class _FakePicker implements KycImagePicker {
   }
 }
 
+/// A picker that cannot open at all.
+class _BrokenPicker implements KycImagePicker {
+  @override
+  Future<KycPickedImage?> pickDocument() async =>
+      throw StateError('no file picker on this platform');
+
+  @override
+  Future<KycPickedImage?> takeSelfie() async =>
+      throw StateError('no camera on this platform');
+}
+
 class _FakeRepository implements KycRepository {
   final names = <String>[];
 
@@ -140,6 +151,30 @@ void main() {
     expect(picker.calls, ['pickDocument']);
   });
 
+  testWidgets('a picker that cannot open says so on the tile', (tester) async {
+    final repository = _FakeRepository();
+
+    await _pump(
+      tester,
+      kind: .idDocument,
+      picker: _BrokenPicker(),
+      repository: repository,
+    );
+
+    await tester.tap(find.byKey(E2eKeys.kycUpload('idDocument')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining("That photo couldn't be opened"),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('no file picker on this platform'),
+      findsOneWidget,
+    );
+    expect(repository.names, isEmpty);
+  });
+
   testWidgets("the upload carries the photo's own name", (tester) async {
     final repository = _FakeRepository();
 
@@ -171,6 +206,34 @@ void main() {
 
     expect(asked, 1);
     expect(image?.name, 'chosen.png');
+  });
+
+  test('a camera that cannot exist on this platform falls back to choosing a '
+      'file', () async {
+    // What image_picker throws where there is no camera to open: a desktop
+    // with no camera delegate, or a platform with no implementation at all.
+    final failures = <Object Function()>[
+      () => StateError('no camera delegate is set'),
+      () => UnimplementedError('pickImage() has not been implemented.'),
+      () => Exception('the camera could not be started'),
+    ];
+
+    for (final failure in failures) {
+      var asked = 0;
+      final picker = PlatformKycImagePicker(
+        camera: () async => throw failure(),
+        file: () async {
+          asked++;
+
+          return KycPickedImage(bytes: _png, name: 'chosen.png');
+        },
+      );
+
+      final image = await picker.takeSelfie();
+
+      expect(asked, 1, reason: '${failure()}');
+      expect(image?.name, 'chosen.png');
+    }
   });
 
   test('a photo taken with the camera keeps its name', () async {
