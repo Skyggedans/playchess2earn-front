@@ -310,7 +310,8 @@ watch). CI runs it from the next night on.
   withdrawal waiting for the check), and the KYC photos kept in a local
   directory. The dev stack's chain on `:8545` is never touched. Once the
   players exist, the script runs the back repo's `scripts/e2e-wallet.sh` with
-  the marker's word, `withdraw` (the default) or `kyc`:
+  the marker's word, `withdraw` (the default) or `kyc`; any other word stops
+  the run before anything boots:
 
   1. White gets $300 and black the `ADMIN` role, so the test can approve what
      white asks for (`approveWithdrawal`, `pendingKycId` + `approveKyc` in

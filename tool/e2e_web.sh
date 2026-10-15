@@ -46,8 +46,9 @@
 # wallet seeded before Patrol starts (the back repo's scripts/e2e-wallet.sh):
 # white has $300 to withdraw and black is an admin who approves what white
 # asks for. With `withdraw`, the default, white has no KYC at all; with `kyc`,
-# white's verification was rejected on the ID photo, the selfie accepted. The
-# seed's E2E_WALLET_* values reach the test as --dart-defines.
+# white's verification was rejected on the ID photo, the selfie accepted; any
+# other word is refused. The seed's E2E_WALLET_* values reach the test as
+# --dart-defines.
 #
 # Environment:
 #   BACK_DIR     the back repo (default: playchess2earn-back beside this one)
@@ -260,13 +261,20 @@ fi
 
 # A wallet file needs a chain from the boot: a withdrawal has to be broadcast
 # somewhere, and the allowance and the KYC files are boot settings. Its word is
-# the seed's role.
+# the seed's role: none means withdraw, and any other word is refused rather
+# than read as withdraw, which would seed the wrong white for a mistyped kyc.
 wallet_role=""
 chain=""
 
 if grep -qE "$WALLET_MARKER" "$FRONT_DIR/$target"; then
     wallet_role="$(grep -m1 -E "$WALLET_MARKER" "$FRONT_DIR/$target" | awk '{print $4}')"
-    [[ "$wallet_role" == kyc ]] || wallet_role=withdraw
+
+    case "$wallet_role" in
+        "") wallet_role=withdraw ;;
+        withdraw | kyc) ;;
+        *) die "$target: unknown wallet role '$wallet_role' (withdraw or kyc)" ;;
+    esac
+
     chain=anvil
 fi
 
