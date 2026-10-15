@@ -363,11 +363,14 @@ bool _isGeoExempt(String location) =>
 /// Reads the VIEWER's session, never the profile being viewed: a visitor looking
 /// at a locked player's profile is unaffected and sees the ordinary page.
 ///
-/// Two routes pass under a lock, each for what the lockout itself offers. The
+/// Three routes pass under a lock, each for what the lockout itself offers. The
 /// withdrawal form (and a request's progress) opens as a dialog OVER the
 /// lockout — "a lock never traps what's yours" has to be a button, not a
-/// sentence. And a game's own page renders in the ordinary shell, so the case's
-/// "Replay →" has somewhere to go: it shows a board and seats nobody.
+/// sentence. A game's own page renders in the ordinary shell, so the case's
+/// "Replay →" has somewhere to go: it shows a board and seats nobody. And the
+/// identity check (`/settings/verification`) renders in the shell too: a locked
+/// player may withdraw at any time, so they may also pass the check a larger
+/// withdrawal needs. Every other settings page stays behind the lockout.
 ///
 /// Cosmetic only. The authority is the backend, which 423s gameplay regardless.
 @visibleForTesting
@@ -394,7 +397,8 @@ class LockGate extends ConsumerWidget {
 
     if (!isLocked ||
         RootShellRouteData._isFullBleed(_location) ||
-        _isGameReplay(_fullPath)) {
+        _isGameReplay(_fullPath) ||
+        _isIdentityCheck(_location)) {
       return RootShellRouteData.wrapShellChild(
         _location,
         _fullPath,
@@ -422,6 +426,9 @@ class LockGate extends ConsumerWidget {
   /// is: `/:id` is the catch-all, and no location test could tell a game id
   /// from the next literal route somebody adds.
   static bool _isGameReplay(String? fullPath) => fullPath == '/:id';
+
+  static bool _isIdentityCheck(String location) =>
+      location == '/settings/verification';
 
   static bool _isWithdrawal(String location) =>
       location == '/wallet/withdraw' ||
