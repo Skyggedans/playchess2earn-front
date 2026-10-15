@@ -507,8 +507,10 @@ class _ReviewPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.wallet.withdrawStatus;
 
+    // The reserved figure, as the cancelled and refused panels give it back:
+    // with the fee on top it is more than the payout.
     final points = [
-      t.reviewReserved(amount: walletAmount(withdrawal.amount)),
+      t.reviewReserved(amount: walletAmount(withdrawal.totalChargeUsd)),
       t.reviewEta(hours: withdrawal.reviewEtaHours),
       t.reviewNothing,
     ];
