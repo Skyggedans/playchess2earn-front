@@ -204,6 +204,76 @@ void main() {
     );
   });
 
+  group('the code request', () {
+    Future<WalletWithdrawalCode> ask(WalletRepositoryImpl repository) =>
+        repository.requestWithdrawalCode(
+          network: .trx,
+          token: .usdt,
+          toAddress: 'TQrY8m',
+          amount: 50,
+        );
+
+    test('a 404 or a 503 means the server has no code step', () async {
+      for (final status in [404, 503]) {
+        final (_, repository) = _repository({
+          'POST /wallet/withdrawal-code': (
+            status,
+            {'message': 'Withdrawal confirmation is not enabled'},
+          ),
+        });
+
+        await expectLater(
+          ask(repository),
+          throwsA(isA<WithdrawalCodeNotOfferedException>()),
+          reason: '$status',
+        );
+      }
+    });
+
+    test('a 429 is a throttled refusal', () async {
+      final (_, repository) = _repository({
+        'POST /wallet/withdrawal-code': (
+          429,
+          {'error': 'WITHDRAWAL_CODE_THROTTLED'},
+        ),
+      });
+
+      await expectLater(
+        ask(repository),
+        throwsA(
+          isA<WithdrawalCodeException>().having(
+            (e) => e.reason,
+            'reason',
+            WithdrawalCodeRefusal.throttled,
+          ),
+        ),
+      );
+    });
+
+    test('a second waiting withdrawal is refused under its own name before a '
+        'code is sent', () async {
+      final (_, repository) = _repository({
+        'POST /wallet/withdrawal-code': (
+          409,
+          {'error': 'WITHDRAWAL_AWAITING_KYC'},
+        ),
+      });
+
+      await expectLater(
+        ask(repository),
+        throwsA(isA<WithdrawalAwaitingKycException>()),
+      );
+    });
+
+    test('any other failure stays a failure', () async {
+      final (_, repository) = _repository({
+        'POST /wallet/withdrawal-code': (500, {'message': 'boom'}),
+      });
+
+      await expectLater(ask(repository), throwsA(isA<DioException>()));
+    });
+  });
+
   test('a code refusal still reads as a code refusal', () async {
     final (_, repository) = _repository({
       'POST /wallet/withdraw': (409, {'error': 'WITHDRAWAL_CODE_INVALID'}),

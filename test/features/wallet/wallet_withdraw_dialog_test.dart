@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -163,8 +165,14 @@ class _QuotingRepository implements WalletRepository {
   final WalletWithdrawalQuote answer;
 
   /// Null means this deployment does not ask for a confirmation code — the
-  /// server answers the request with an error and the summary carries no boxes.
+  /// server answers the request with a 404 and the summary carries no boxes.
   final WalletWithdrawalCode? code;
+
+  /// What the code request fails with instead of answering, if anything.
+  Object? codeFailure;
+
+  /// Held open until completed: the code request has not answered yet.
+  Completer<void>? codeAnswer;
 
   final List<double?> amountsAsked = [];
   final List<String?> codesSubmitted = [];
@@ -201,9 +209,15 @@ class _QuotingRepository implements WalletRepository {
   }) async {
     codesAskedAwaiting.add(awaitVerification);
 
+    await codeAnswer?.future;
+
+    final failure = codeFailure;
+
+    if (failure != null) throw failure;
+
     final issued = code;
 
-    if (issued == null) throw Exception('not enabled');
+    if (issued == null) throw const WithdrawalCodeNotOfferedException();
 
     return issued;
   }
@@ -578,7 +592,7 @@ void main() {
     expect(find.text('Daily withdrawal limit exceeded'), findsOneWidget);
   });
 
-  testWidgets('a deployment that asks for no code shows no boxes', (
+  testWidgets('a server without the code step opens a summary with no code', (
     tester,
   ) async {
     // The state every client is in until the flag is flipped: the summary is a
@@ -596,6 +610,67 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.codesSubmitted, [null]);
+  });
+
+  testWidgets('a throttled code request says to wait and stays on the form', (
+    tester,
+  ) async {
+    final repository = _QuotingRepository(code: _code)
+      ..codeFailure = const WithdrawalCodeException(.throttled);
+
+    await _pump(tester, repository: repository);
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    expect(
+      find.text('Too many codes asked for. Wait a moment.'),
+      findsOneWidget,
+    );
+    expect(find.text('Confirm withdrawal'), findsNothing);
+    expect(find.byKey(E2eKeys.withdrawContinue), findsOneWidget);
+  });
+
+  testWidgets('a failed code request stays on the form', (tester) async {
+    // Only a server without the code step may skip it. A code request that
+    // simply failed must not open a summary that then cannot be confirmed.
+    final repository = _QuotingRepository(code: _code)
+      ..codeFailure = Exception('the server is down');
+
+    await _pump(tester, repository: repository);
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    expect(find.textContaining('Withdrawal failed'), findsOneWidget);
+    expect(find.text('Confirm withdrawal'), findsNothing);
+    expect(find.byKey(E2eKeys.withdrawContinue), findsOneWidget);
+  });
+
+  testWidgets('a second tap while the code is on its way asks for no second '
+      'code', (tester) async {
+    final answer = Completer<void>();
+    final repository = _QuotingRepository(code: _code)..codeAnswer = answer;
+
+    await _pump(tester, repository: repository);
+    await _enterAmount(tester, '50');
+    await _enterAddress(tester);
+    await tester.ensureVisible(find.byKey(E2eKeys.withdrawContinue));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(E2eKeys.withdrawContinue));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(repository.codesAskedAwaiting, hasLength(1));
+
+    await tester.tap(find.byKey(E2eKeys.withdrawContinue));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(repository.codesAskedAwaiting, hasLength(1));
+    expect(repository.amountsAsked, hasLength(1));
+
+    answer.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WithdrawalCodeField), findsOneWidget);
   });
 
   testWidgets('a code is asked for, and nothing goes until it is finished', (
@@ -825,6 +900,23 @@ void main() {
 
       expect(repository.filedAwaiting, [false]);
       expect(find.text('request 12'), findsOneWidget);
+    });
+
+    testWidgets('a second waiting withdrawal is refused before a code is '
+        'asked for', (tester) async {
+      final repository = _QuotingRepository(answer: refused, code: _code)
+        ..codeFailure = const WithdrawalAwaitingKycException();
+
+      await _pump(tester, quote: _allowanceQuote, repository: repository);
+      await _enterAmount(tester, '100');
+      await _continueToSummary(tester);
+
+      expect(
+        find.text('A withdrawal is already waiting for your identity check.'),
+        findsOneWidget,
+      );
+      expect(find.text('Confirm withdrawal'), findsNothing);
+      expect(repository.codesSubmitted, isEmpty);
     });
 
     testWidgets('a second waiting withdrawal is refused in words, and the '
