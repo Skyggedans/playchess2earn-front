@@ -13,6 +13,8 @@ import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/cancel_wallet_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_status_dialog.dart'
+    show withdrawalSupportUri;
 
 const _networks = [
   WalletNetworkInfo(
@@ -556,6 +558,15 @@ void main() {
       expect(find.textContaining('e-mail'), findsNothing);
     },
   );
+
+  test("the mail to a human goes to support under the withdrawal's number", () {
+    final t = AppLocale.en.buildSync().wallet.withdrawStatus;
+    final mail = withdrawalSupportUri(t.talkSubject(id: 12));
+
+    expect(mail.scheme, 'mailto');
+    expect(mail.path, 'support@playchess2earn.com');
+    expect(mail.queryParameters['subject'], 'Withdrawal #12');
+  });
 
   testWidgets(
     'a cancelled request says it was cancelled by you and the money is back',

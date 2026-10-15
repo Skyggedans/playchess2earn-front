@@ -569,6 +569,14 @@ class _ReviewPanel extends StatelessWidget {
   }
 }
 
+/// The mail a person sends to a human about a withdrawal under review: to
+/// support, under the withdrawal's own number.
+Uri withdrawalSupportUri(String subject) => Uri(
+  scheme: 'mailto',
+  path: supportEmail,
+  queryParameters: {'subject': subject},
+);
+
 /// What can be done from here, by stage. There is always a way to close.
 class _Actions extends HookConsumerWidget {
   const _Actions({required this.withdrawal});
@@ -649,11 +657,7 @@ class _Actions extends HookConsumerWidget {
           key: E2eKeys.withdrawTalkToHuman,
           onPressed: () => unawaited(
             launchUrl(
-              Uri(
-                scheme: 'mailto',
-                path: supportEmail,
-                queryParameters: {'subject': t.talkSubject(id: withdrawal.id)},
-              ),
+              withdrawalSupportUri(t.talkSubject(id: withdrawal.id)),
               mode: .externalApplication,
             ),
           ),
