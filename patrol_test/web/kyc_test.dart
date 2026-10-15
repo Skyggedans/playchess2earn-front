@@ -22,8 +22,8 @@
 // directory (E2E_CHAIN=anvil). The photo is Playwright's answer to
 // file_picker's chooser ($.platform.web.uploadFile); the upload, the review
 // and the release are the backend's own. The approval is the test's, over
-// HTTP, as the admin. The stand checks no e-mailed code, but the summary may
-// still ask for one: enterUncheckedCode pastes six digits.
+// HTTP, as the admin. The stand checks no e-mailed code, so its code endpoint
+// answers 404 and the summary must ask for none (expectNoCodeField, EG-593).
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
@@ -104,7 +104,7 @@ void main() {
         logStep('the summary: it waits for the check');
         await tapInView($, $(E2eKeys.withdrawContinue));
         await $(w.withdraw.deferredNote(amount: r'$250.00')).waitUntilExists();
-        await enterUncheckedCode($);
+        expectNoCodeField($);
         await tapInView($, $(E2eKeys.withdrawConfirm));
 
         logStep('the verification page, where the last attempt failed');

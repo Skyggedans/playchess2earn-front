@@ -303,11 +303,14 @@ watch). CI runs it from the next night on.
   For these files the backend boots on a chain of its own
   (`E2E_CHAIN=anvil`): an Anvil on `127.0.0.1:18545` with the mock USDT and
   USDC, ETH withdrawals on it at one confirmation with a 2 s sender tick,
-  nothing auto-approved, no e-mailed code, the no-KYC allowance enforced at
-  $100, and the KYC photos kept in a local directory. The dev stack's chain on
-  `:8545` is never touched. Once the players exist, the script runs the back
-  repo's `scripts/e2e-wallet.sh` with the marker's word, `withdraw` (the
-  default) or `kyc`:
+  nothing auto-approved, no e-mailed code (`POST /wallet/withdrawal-code`
+  answers 404, so a summary carries no code field and `expectNoCodeField`
+  fails the test if one appears), the no-KYC allowance enforced at $100, the
+  payout-hold sweep hourly (so only the approval's listener releases a
+  withdrawal waiting for the check), and the KYC photos kept in a local
+  directory. The dev stack's chain on `:8545` is never touched. Once the
+  players exist, the script runs the back repo's `scripts/e2e-wallet.sh` with
+  the marker's word, `withdraw` (the default) or `kyc`:
 
   1. White gets $300 and black the `ADMIN` role, so the test can approve what
      white asks for (`approveWithdrawal`, `pendingKycId` + `approveKyc` in

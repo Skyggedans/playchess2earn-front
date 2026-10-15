@@ -16,8 +16,9 @@
 // white's $300 is written by SQL and black is made an admin, on a stand with
 // its own Anvil and mock USDT (E2E_CHAIN=anvil). The approval is the test's,
 // over HTTP, as the admin; the signing, the broadcast and the confirmation are
-// the backend's own, against that chain. The stand checks no e-mailed code, but
-// the summary may still ask for one: enterUncheckedCode pastes six digits.
+// the backend's own, against that chain. The stand checks no e-mailed code, so
+// its code endpoint answers 404 and each summary must ask for none
+// (expectNoCodeField, EG-593).
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
@@ -124,7 +125,7 @@ void main() {
         await waitForWithdrawButton($, t.withdraw.continueToSummary);
         await tapInView($, $(E2eKeys.withdrawContinue));
         await $(t.withdraw.confirmWait).waitUntilExists();
-        await enterUncheckedCode($);
+        expectNoCodeField($);
         await tapInView($, $(E2eKeys.withdrawConfirm));
       }
 
@@ -179,7 +180,7 @@ void main() {
         await tapInView($, $(E2eKeys.withdrawContinue));
         await $(t.withdraw.confirmTitle).waitUntilExists();
         await $(t.withdraw.confirmWait).waitUntilExists();
-        await enterUncheckedCode($);
+        expectNoCodeField($);
         await tapInView($, $(E2eKeys.withdrawConfirm));
 
         logStep('its own screen: queued, first in line, the money reserved');

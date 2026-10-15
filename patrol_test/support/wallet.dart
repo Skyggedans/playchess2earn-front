@@ -242,32 +242,22 @@ Future<void> waitForWithdrawButton(PatrolIntegrationTester $, String label) =>
       () => 'the form\'s button to read "$label"',
     );
 
-/// Fills the summary's confirmation code, when it asks for one, with digits
-/// nobody checks.
+/// Fails the test when the summary asks for an e-mailed code.
 ///
-/// The stand switches the e-mailed code off
-/// (CRYPTO_WITHDRAWAL_CONFIRMATION_ENABLED=false), so `POST /wallet/withdraw`
-/// takes any code or none. `POST /wallet/withdrawal-code` issues one all the
-/// same, and the summary then holds its button until six digits are in — so
-/// the test pastes six into the first box, which spreads them across the row
-/// the way a pasted code does. Nothing to do when the summary asks for none:
-/// a second code within a minute is refused, and the summary goes without.
-Future<void> enterUncheckedCode(PatrolIntegrationTester $) async {
-  final boxes = find.descendant(
-    of: find.byType(WithdrawalCodeField),
-    matching: find.byType(TextField),
+/// The stand switches the code off (CRYPTO_WITHDRAWAL_CONFIRMATION_ENABLED=
+/// false), so `POST /wallet/withdrawal-code` answers 404 and the summary
+/// carries no code field. A field here is a code that nothing checks, e-mailed
+/// all the same (EG-593). Called once the summary is drawn: the code request
+/// has answered by then.
+void expectNoCodeField(PatrolIntegrationTester $) {
+  expect(
+    find.byType(WithdrawalCodeField).evaluate(),
+    isEmpty,
+    reason:
+        'the stand checks no code, so the summary must ask for none: '
+        '/wallet/withdrawal-code should answer 404',
   );
-
-  if (boxes.evaluate().isEmpty) {
-    logStep('the summary asks for no code');
-
-    return;
-  }
-
-  logStep('the summary asks for an e-mailed code; pasting one');
-  await $.tester.ensureVisible(boxes.first);
-  await $.pump();
-  await $(boxes.first).enterText('000000');
+  logStep('the summary asks for no code');
 }
 
 Future<http.Response> _get(String email, String path) async => http
