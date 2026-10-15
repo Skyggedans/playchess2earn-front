@@ -1,14 +1,24 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/kyc/application/kyc_provider.dart';
+import 'package:playchess2earn/src/features/kyc/application/kyc_withdrawal_context.dart';
 import 'package:playchess2earn/src/features/kyc/domain/entities/kyc.dart';
+import 'package:playchess2earn/src/features/kyc/presentation/widgets/kyc_document_row.dart';
 import 'package:playchess2earn/src/features/kyc/presentation/widgets/kyc_document_tile.dart';
+import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
+import 'package:playchess2earn/src/features/wallet/integration/formatting.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// How often a page with an open review asks again. A person is deciding, and
 /// nothing pushes that.
@@ -114,6 +124,9 @@ class _Gate extends HookConsumerWidget {
       }
     }
 
+    final allowance = ref.watch(kycAllowanceProvider).asData?.value;
+    final waiting = ref.watch(kycWaitingWithdrawalProvider).asData?.value;
+
     return Column(
       crossAxisAlignment: .stretch,
       mainAxisSize: .min,
@@ -121,19 +134,32 @@ class _Gate extends HookConsumerWidget {
         Text(t.gateTitle, style: AppText.h2),
         const SizedBox(height: 8),
         Text(
-          t.gateBody(hours: standing.reviewEtaHours),
+          allowance == null
+              ? t.gateBody(hours: standing.reviewEtaHours)
+              : t.gateBodyAllowance(
+                  used: _usd(allowance.usedUsd),
+                  allowance: _usd(allowance.allowanceUsd),
+                  hours: standing.reviewEtaHours,
+                ),
           style: AppText.bodyDim.copyWith(fontSize: 13),
         ),
-        const SizedBox(height: 20),
-        for (final kind in KycDocumentKind.values) ...[
-          KycDocumentTile(
-            kind: kind,
-            document: standing.documentOf(kind),
-            maxBytes: standing.maxDocumentBytes,
-            isEnabled: !isSubmitting.value,
-          ),
-          const SizedBox(height: 12),
+        if (allowance != null) ...[
+          const SizedBox(height: 16),
+          _AllowanceMeter(allowance: allowance),
         ],
+        if (waiting != null) ...[
+          const SizedBox(height: 16),
+          RgNoticeBox(
+            icon: Icons.hourglass_top_rounded,
+            tone: .caution,
+            child: Text(
+              t.waitingBanner(amount: _usd(waiting.amount)),
+              style: AppText.caption,
+            ),
+          ),
+        ],
+        const SizedBox(height: 20),
+        _DocumentSlots(standing: standing, isEnabled: !isSubmitting.value),
         Text(t.stored, style: AppText.captionFaint),
         const SizedBox(height: 4),
         Text(
@@ -153,23 +179,113 @@ class _Gate extends HookConsumerWidget {
         ],
         const SizedBox(height: 18),
         GoldButton(
+          key: E2eKeys.kycSubmit,
           expand: true,
           onPressed: standing.canSubmit && !isSubmitting.value ? submit : null,
           child: Text(t.submit),
+        ),
+        if (allowance != null && allowance.remainingUsd > 0) ...[
+          const SizedBox(height: 10),
+          GhostButton(
+            expand: true,
+            onPressed: () =>
+                unawaited(const WalletWithdrawRoute().push(context)),
+            child: Text(
+              t.withdrawRemainder(left: _usd(allowance.remainingUsd)),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A whole-dollar figure reads as `$420`, anything else as the wallet writes it.
+String _usd(double value) {
+  final text = walletAmount(value);
+
+  return text.endsWith('.00') ? text.substring(0, text.length - 3) : text;
+}
+
+/// How much of the no-verification allowance is gone.
+class _AllowanceMeter extends StatelessWidget {
+  const _AllowanceMeter({required this.allowance});
+
+  final KycAllowance allowance;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.kyc;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        RgUsageBar(usage: allowance.usage, isHot: allowance.usage >= 1),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: .spaceBetween,
+          children: [
+            Text(
+              t.meterUsed(used: _usd(allowance.usedUsd)),
+              style: AppText.captionFaint,
+            ),
+            Text(
+              t.meterAllowance(allowance: _usd(allowance.allowanceUsd)),
+              style: AppText.captionFaint,
+            ),
+          ],
         ),
       ],
     );
   }
 }
 
-class _InReview extends StatelessWidget {
+/// The two photographs. One an earlier review accepted is shown fixed, with no
+/// control: only what needs another take can be uploaded.
+class _DocumentSlots extends StatelessWidget {
+  const _DocumentSlots({required this.standing, required this.isEnabled});
+
+  final KycStanding standing;
+  final bool isEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        for (final kind in KycDocumentKind.values) ...[
+          if (standing.documentOf(kind)?.status == .accepted)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: KycDocumentRow(
+                kind: kind,
+                document: standing.documentOf(kind),
+              ),
+            )
+          else
+            KycDocumentTile(
+              kind: kind,
+              document: standing.documentOf(kind),
+              maxBytes: standing.maxDocumentBytes,
+              isEnabled: isEnabled,
+            ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+}
+
+class _InReview extends ConsumerWidget {
   const _InReview({required this.standing});
 
   final KycStanding standing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.kyc;
+    final waiting = ref.watch(kycWaitingWithdrawalProvider).asData?.value;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -178,9 +294,20 @@ class _InReview extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text(t.reviewTitle, style: AppText.h2)),
-            Text(
-              t.reviewPill,
-              style: AppText.captionStrong.copyWith(color: Palette.caution),
+            Container(
+              key: E2eKeys.kycStatusBadge,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Palette.caution.withValues(alpha: 0.14),
+                borderRadius: const BorderRadius.all(Radius.circular(999)),
+                border: Border.all(
+                  color: Palette.caution.withValues(alpha: 0.4),
+                ),
+              ),
+              child: Text(
+                t.reviewBadge(hours: standing.reviewEtaHours),
+                style: AppText.captionStrong.copyWith(color: Palette.caution),
+              ),
             ),
           ],
         ),
@@ -190,22 +317,38 @@ class _InReview extends StatelessWidget {
           style: AppText.bodyDim.copyWith(fontSize: 13),
         ),
         const SizedBox(height: 18),
-        _DocumentSummary(standing: standing),
+        _DocumentSummary(standing: standing, isUploadTimeShown: true),
         const SizedBox(height: 16),
+        if (waiting != null) ...[
+          Text(t.reviewQueued, style: AppText.bodyDim.copyWith(fontSize: 13)),
+          const SizedBox(height: 8),
+        ],
         Text(t.reviewBody, style: AppText.captionFaint),
       ],
     );
   }
 }
 
-class _Approved extends StatelessWidget {
+class _Approved extends ConsumerWidget {
   const _Approved({required this.standing});
 
   final KycStanding standing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.kyc;
+
+    Future<void> proceed() async {
+      final id = await ref.read(kycReleasedWithdrawalIdProvider.future);
+
+      if (!context.mounted) return;
+
+      if (id == null) {
+        unawaited(const WalletWithdrawRoute().push(context));
+      } else {
+        unawaited(WalletWithdrawStatusRoute(id).push(context));
+      }
+    }
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -222,6 +365,13 @@ class _Approved extends StatelessWidget {
         Text(t.approvedBody, style: AppText.bodyDim.copyWith(fontSize: 13)),
         const SizedBox(height: 18),
         _DocumentSummary(standing: standing),
+        const SizedBox(height: 18),
+        GoldButton(
+          key: E2eKeys.kycContinueWithdrawal,
+          expand: true,
+          onPressed: proceed,
+          child: Text(t.backToWithdraw),
+        ),
       ],
     );
   }
@@ -261,16 +411,24 @@ class _Rejected extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 18),
-        for (final kind in KycDocumentKind.values) ...[
-          KycDocumentTile(
-            kind: kind,
-            document: standing.documentOf(kind),
-            maxBytes: standing.maxDocumentBytes,
-            isEnabled: true,
-          ),
-          const SizedBox(height: 12),
-        ],
+        _DocumentSlots(standing: standing, isEnabled: true),
         const _RetakeTips(),
+        const SizedBox(height: 16),
+        GhostButton(
+          key: E2eKeys.kycTalkToSupport,
+          expand: true,
+          onPressed: () => unawaited(
+            launchUrl(
+              Uri(
+                scheme: 'mailto',
+                path: supportEmail,
+                queryParameters: {'subject': t.supportSubject},
+              ),
+              mode: .externalApplication,
+            ),
+          ),
+          child: Text(t.talkToSupport),
+        ),
       ],
     );
   }
@@ -309,47 +467,25 @@ class _RetakeTips extends StatelessWidget {
 
 /// The two documents and where each stands, without an upload control.
 class _DocumentSummary extends StatelessWidget {
-  const _DocumentSummary({required this.standing});
+  const _DocumentSummary({
+    required this.standing,
+    this.isUploadTimeShown = false,
+  });
 
   final KycStanding standing;
+  final bool isUploadTimeShown;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.kyc;
-
     return Column(
       mainAxisSize: .min,
       children: [
-        for (final kind in KycDocumentKind.values) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    kind == .idDocument ? t.idDocument : t.selfie,
-                    style: AppText.bodyStrong,
-                  ),
-                ),
-                Text(
-                  switch (standing.documentOf(kind)?.status) {
-                    null => t.notUploaded,
-                    .uploaded => t.statusUploaded,
-                    .accepted => t.statusAccepted,
-                    .rejected => t.statusRejected,
-                  },
-                  style: AppText.captionStrong.copyWith(
-                    color: switch (standing.documentOf(kind)?.status) {
-                      .accepted => Palette.green,
-                      .rejected => Palette.red,
-                      _ => Palette.inkDim,
-                    },
-                  ),
-                ),
-              ],
-            ),
+        for (final kind in KycDocumentKind.values)
+          KycDocumentRow(
+            kind: kind,
+            document: standing.documentOf(kind),
+            isUploadTimeShown: isUploadTimeShown,
           ),
-        ],
       ],
     );
   }
