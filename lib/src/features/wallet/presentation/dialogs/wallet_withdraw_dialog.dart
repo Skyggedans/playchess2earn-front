@@ -145,8 +145,9 @@ class _WithdrawForm extends HookConsumerWidget {
     // client learns the feature is switched off: nothing else announces it.
     final challenge = useState<WalletWithdrawalCode?>(null);
     final code = useState('');
-    // The refused quote, when the refusal is one a different screen fixes.
-    final gate = useState<WalletWithdrawalQuote?>(null);
+    // Set when the amount is past the no-KYC allowance: the request is then
+    // filed to wait for the identity check rather than refused.
+    final isDeferred = useState(false);
 
     useListenable(amountController);
     useListenable(addressController);
@@ -231,9 +232,10 @@ class _WithdrawForm extends HookConsumerWidget {
           text: text,
           selection: .collapsed(offset: text.length),
         );
-      } on PlatformException {
-        // A clipboard the browser or OS refuses to read: the field stays as it
-        // was and the user types the address, as before.
+      } on Exception {
+        // A clipboard the browser or OS refuses to read (on the web the refusal
+        // is not always a PlatformException): the field stays as it was and the
+        // user types the address, as before.
       }
     }
 
@@ -258,20 +260,16 @@ class _WithdrawForm extends HookConsumerWidget {
         isChecking.value = false;
 
         if (!checked.isValid) {
-          // A refusal with a way out of its own is not an error message: it is
-          // an offer to go and fix the thing, and to take the rest meanwhile.
-          if (checked.isVerificationRequired) {
-            gate.value = checked;
+          // The allowance is not an error: the request can be filed to wait for
+          // the identity check, so the summary opens in its deferred mode.
+          if (!checked.isVerificationRequired) {
+            error.value = checked.rejectionReason ?? t.withdraw.unavailable;
 
             return;
           }
-
-          error.value = checked.rejectionReason ?? t.withdraw.unavailable;
-
-          return;
         }
 
-        gate.value = null;
+        final isWaiting = checked.isVerificationRequired;
 
         // A code, if this deployment asks for one. A server that does not
         // answers 404 or 503, and the summary simply carries no code field —
@@ -284,12 +282,18 @@ class _WithdrawForm extends HookConsumerWidget {
                 token: token.value,
                 toAddress: address,
                 amount: amount,
+                awaitVerification: isWaiting,
               );
+        } on WithdrawalAwaitingKycException {
+          error.value = t.withdraw.awaitingKycExists;
+
+          return;
         } catch (_) {
           challenge.value = null;
         }
 
         code.value = '';
+        isDeferred.value = isWaiting;
         confirmed.value = checked;
         step.value = .confirm;
       } catch (e) {
@@ -311,14 +315,29 @@ class _WithdrawForm extends HookConsumerWidget {
               toAddress: address,
               amount: amount,
               confirmationCode: challenge.value == null ? null : code.value,
+              awaitVerification: isDeferred.value,
             );
 
         if (!context.mounted) return;
+
+        // A request waiting for the identity check is shown on the page that
+        // holds the check, unless the documents are already in review: then
+        // there is nothing to do there and the request's own screen is the
+        // useful one.
+        if (isDeferred.value &&
+            confirmed.value?.verificationStatus != .inReview) {
+          const VerificationRoute().go(context);
+
+          return;
+        }
 
         // Straight to the request's own screen rather than a snackbar over the
         // page: a payout takes minutes, and the one thing the user wants next
         // is to watch it move.
         WalletWithdrawStatusRoute(filed.id).pushReplacement(context);
+      } on WithdrawalAwaitingKycException {
+        isSubmitting.value = false;
+        error.value = t.withdraw.awaitingKycExists;
       } on WithdrawalCodeException catch (refusal) {
         isSubmitting.value = false;
         // Each of these has its own way out, so each says its own thing rather
@@ -346,6 +365,7 @@ class _WithdrawForm extends HookConsumerWidget {
         receive: quoted.netAmountUsd ?? receive,
         error: error.value,
         isSubmitting: isSubmitting.value,
+        isDeferred: isDeferred.value,
         challenge: challenge.value,
         code: code.value,
         onCode: (entered) => code.value = entered,
@@ -360,6 +380,7 @@ class _WithdrawForm extends HookConsumerWidget {
                   token: token.value,
                   toAddress: address,
                   amount: amount,
+                  awaitVerification: isDeferred.value,
                 );
 
             code.value = '';
@@ -369,6 +390,7 @@ class _WithdrawForm extends HookConsumerWidget {
         },
         onBack: () {
           error.value = null;
+          isDeferred.value = false;
           step.value = .form;
         },
         onConfirm: submit,
@@ -477,8 +499,7 @@ class _WithdrawForm extends HookConsumerWidget {
           ),
         ],
         if (quote?.verificationStatus == .inReview &&
-            allowanceLeft != null &&
-            gate.value == null) ...[
+            allowanceLeft != null) ...[
           const SizedBox(height: 10),
           Text(
             t.withdraw.verifyInReview(left: walletAmount(allowanceLeft)),
@@ -486,7 +507,6 @@ class _WithdrawForm extends HookConsumerWidget {
           ),
         ],
         if (allowanceLeft != null &&
-            gate.value == null &&
             !isOverBalance &&
             !isOverDailyLimit &&
             (isPastAllowance || quote?.verificationStatus != .inReview)) ...[
@@ -503,15 +523,6 @@ class _WithdrawForm extends HookConsumerWidget {
                   ),
           ),
         ],
-        if (gate.value != null) ...[
-          const SizedBox(height: 10),
-          _FormNotice(
-            t.withdraw.verifyNeeded(
-              allowance: walletAmount(gate.value!.unverifiedAllowanceUsd ?? 0),
-              left: walletAmount(gate.value!.unverifiedRemainingUsd ?? 0),
-            ),
-          ),
-        ],
         if (quote?.areWithdrawalsEnabled == false) ...[
           const SizedBox(height: 10),
           _FormNotice(t.withdraw.unavailable),
@@ -524,49 +535,54 @@ class _WithdrawForm extends HookConsumerWidget {
           ),
         ],
         const SizedBox(height: 18),
-        if (gate.value != null)
-          _VerifyGateActions(
-            remainingUsd: gate.value!.unverifiedRemainingUsd ?? 0,
-            onWithdrawRemainder: () {
-              amountController.text = (gate.value!.unverifiedRemainingUsd ?? 0)
-                  .toStringAsFixed(2);
-              gate.value = null;
-            },
-          )
-        else
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: GhostButton(
-                  expand: true,
-                  onPressed: () => closeWalletRoute(context),
-                  child: Text(t.withdraw.cancel),
-                ),
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: GhostButton(
+                expand: true,
+                onPressed: () => closeWalletRoute(context),
+                child: Text(t.withdraw.cancel),
               ),
-              Expanded(
-                child: GoldButton(
-                  key: E2eKeys.withdrawContinue,
-                  expand: true,
-                  onPressed: canProceed ? proceed : null,
-                  child: isChecking.value
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.2,
-                            color: Palette.onPrimary,
-                          ),
-                        )
-                      : Text(
-                          isPastAllowance
-                              ? t.withdraw.verifyToContinue
-                              : t.withdraw.continueToSummary,
+            ),
+            Expanded(
+              child: GoldButton(
+                key: E2eKeys.withdrawContinue,
+                expand: true,
+                onPressed: canProceed ? proceed : null,
+                child: isChecking.value
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: Palette.onPrimary,
                         ),
-                ),
+                      )
+                    : Text(
+                        isPastAllowance
+                            ? t.withdraw.verifyToContinue
+                            : t.withdraw.continueToSummary,
+                      ),
               ),
-            ],
+            ),
+          ],
+        ),
+        // The second way out wherever the allowance is crossed: hitting the cap
+        // must not freeze what is under it, and somebody who wants their $80
+        // today should not have to photograph a passport to get it.
+        if (allowanceLeft != null && isPastAllowance && allowanceLeft > 0) ...[
+          const SizedBox(height: 10),
+          GhostButton(
+            key: E2eKeys.withdrawWithoutVerification,
+            expand: true,
+            onPressed: () =>
+                amountController.text = allowanceLeft.toStringAsFixed(2),
+            child: Text(
+              t.withdraw.verifyWithoutIt(amount: walletAmount(allowanceLeft)),
+            ),
           ),
+        ],
       ],
     );
   }
@@ -605,6 +621,7 @@ class _ConfirmStep extends StatelessWidget {
     required this.receive,
     required this.error,
     required this.isSubmitting,
+    required this.isDeferred,
     required this.challenge,
     required this.code,
     required this.onCode,
@@ -621,6 +638,9 @@ class _ConfirmStep extends StatelessWidget {
   final double receive;
   final String? error;
   final bool isSubmitting;
+
+  /// The request is filed to wait for the identity check, not to go out now.
+  final bool isDeferred;
 
   /// Null when this deployment does not ask for a code — the confirm step is
   /// then a summary and nothing more.
@@ -690,6 +710,10 @@ class _ConfirmStep extends StatelessWidget {
           const SizedBox(height: 10),
           _ResendRow(challenge: challenge!, onResend: onResend),
         ],
+        if (isDeferred) ...[
+          const SizedBox(height: 14),
+          _InfoNotice(t.deferredNote(amount: walletAmount(amount))),
+        ],
         if (error != null) ...[
           const SizedBox(height: 12),
           Text(
@@ -713,6 +737,7 @@ class _ConfirmStep extends StatelessWidget {
             ),
             Expanded(
               child: GoldButton(
+                key: E2eKeys.withdrawConfirm,
                 expand: true,
                 onPressed: isSubmitting || !isComplete ? null : onConfirm,
                 child: isSubmitting
@@ -724,51 +749,17 @@ class _ConfirmStep extends StatelessWidget {
                           color: Palette.onPrimary,
                         ),
                       )
-                    : Text(t.submitAmount(amount: walletAmount(receive))),
+                    : Text(
+                        isDeferred
+                            ? t.submitAfterVerification(
+                                amount: walletAmount(receive),
+                              )
+                            : t.submitAmount(amount: walletAmount(receive)),
+                      ),
               ),
             ),
           ],
         ),
-      ],
-    );
-  }
-}
-
-/// The two ways out of a withdrawal the allowance refused.
-///
-/// Both are offered rather than only the first: hitting the cap must not freeze
-/// what is under it, and somebody who wants their $80 today should not have to
-/// photograph a passport to get it.
-class _VerifyGateActions extends StatelessWidget {
-  const _VerifyGateActions({
-    required this.remainingUsd,
-    required this.onWithdrawRemainder,
-  });
-
-  final double remainingUsd;
-  final VoidCallback onWithdrawRemainder;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.wallet.withdraw;
-
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
-      children: [
-        GoldButton(
-          expand: true,
-          onPressed: () => const VerificationRoute().go(context),
-          child: Text(t.verifyCta),
-        ),
-        if (remainingUsd > 0) ...[
-          const SizedBox(height: 10),
-          GhostButton(
-            expand: true,
-            onPressed: onWithdrawRemainder,
-            child: Text(t.verifyWithoutIt(amount: walletAmount(remainingUsd))),
-          ),
-        ],
       ],
     );
   }
