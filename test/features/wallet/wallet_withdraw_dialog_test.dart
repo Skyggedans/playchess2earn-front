@@ -26,6 +26,16 @@ const _networks = [
   ),
 ];
 
+const _tron = WalletNetworkInfo(
+  network: .trx,
+  supportedTokens: [.usdt, .usdc],
+  confirmationsRequired: 19,
+  withdrawalFeeUsd: 2,
+  minWithdrawalUsd: 5,
+  dailyWithdrawalLimitUsd: 1000,
+  explorerTxUrl: '',
+);
+
 const _balance = WalletBalance(
   availableUsd: 482.5,
   pendingUsd: 105,
@@ -54,6 +64,7 @@ Future<void> _pump(
   WalletWithdrawalQuote quote = _quote,
   _QuotingRepository? repository,
   Size surface = const Size(1000, 1400),
+  List<WalletNetworkInfo> networks = _networks,
 }) async {
   await tester.binding.setSurfaceSize(surface);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -63,11 +74,14 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        walletNetworksProvider.overrideWith((ref) async => _networks),
+        walletNetworksProvider.overrideWith((ref) async => networks),
         walletBalanceProvider.overrideWith((ref) async => _balance),
         walletWithdrawalQuoteProvider(
           WalletNetwork.eth,
         ).overrideWith((ref) async => quote),
+        walletWithdrawalQuoteProvider(
+          WalletNetwork.trx,
+        ).overrideWith((ref) async => quote.copyWith(network: .trx)),
         getWalletWithdrawalQuoteUseCaseProvider.overrideWithValue(
           GetWalletWithdrawalQuoteUseCase(repository: wallet),
         ),
@@ -197,6 +211,19 @@ Future<void> _enterAmount(WidgetTester tester, String amount) async {
   await tester.enterText(find.byType(TextField).last, amount);
   await tester.pumpAndSettle();
 }
+
+final _invalidLine = find.text(
+  "This doesn't look like a Ethereum · ERC-20 address — check the first "
+  'characters and the length',
+);
+
+double _continueOpacity(WidgetTester tester) => tester
+    .widget<Opacity>(
+      find
+          .ancestor(of: find.text('Continue'), matching: find.byType(Opacity))
+          .first,
+    )
+    .opacity;
 
 void main() {
   testWidgets('the form says where the money that is not available went', (
@@ -334,14 +361,104 @@ void main() {
     await _enterAmount(tester, '50');
     // A Tron address, on an Ethereum withdrawal.
     await _enterAddress(tester, 'TQrY8mFhWzXkD4vNpL2cJ7aB9eU6tG3sHx');
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Continue'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
     expect(find.text('Confirm withdrawal'), findsNothing);
+    expect(_invalidLine, findsOneWidget);
+  });
+
+  testWidgets('the address error shows while typing and clears once the '
+      'address is fixed', (tester) async {
+    await _pump(tester);
+    await _enterAmount(tester, '50');
+    await _enterAddress(tester, '0x123');
+
+    expect(_invalidLine, findsOneWidget);
+
+    await _enterAddress(tester);
+
+    expect(_invalidLine, findsNothing);
+  });
+
+  testWidgets('a valid address says its format fits the network', (
+    tester,
+  ) async {
+    await _pump(tester);
+
     expect(
-      find.text("This doesn't look like a valid Ethereum · ERC-20 address."),
+      find.text(
+        'Paste the address of a wallet you control. Double-check the network '
+        'matches.',
+      ),
       findsOneWidget,
     );
+
+    await _enterAddress(tester);
+
+    expect(
+      find.text('Address format is valid for Ethereum · ERC-20'),
+      findsOneWidget,
+    );
+    expect(_invalidLine, findsNothing);
+  });
+
+  testWidgets('Continue stays off while the address is invalid', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _enterAmount(tester, '50');
+
+    expect(_continueOpacity(tester), lessThan(1));
+
+    await _enterAddress(tester, '0x123');
+
+    expect(_continueOpacity(tester), lessThan(1));
+
+    await _enterAddress(tester);
+
+    expect(_continueOpacity(tester), 1);
+  });
+
+  testWidgets('switching the network re-checks the address', (tester) async {
+    await _pump(tester, networks: [..._networks, _tron]);
+    await _enterAddress(tester);
+
+    expect(
+      find.text('Address format is valid for Ethereum · ERC-20'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Tron · TRC-20'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        "This doesn't look like a Tron · TRC-20 address — check the first "
+        'characters and the length',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a stale server error clears once the address is edited', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      quote: _quote.copyWith(
+        isValid: false,
+        rejectionReason: 'Daily withdrawal limit exceeded',
+      ),
+    );
+    await _enterAmount(tester, '50');
+    await _continueToSummary(tester);
+
+    expect(find.text('Daily withdrawal limit exceeded'), findsOneWidget);
+
+    await _enterAddress(tester, '${_address}0');
+
+    expect(find.text('Daily withdrawal limit exceeded'), findsNothing);
   });
 
   testWidgets('a refusal from the server stops the summary', (tester) async {
