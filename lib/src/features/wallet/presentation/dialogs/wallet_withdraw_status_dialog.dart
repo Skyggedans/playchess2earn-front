@@ -1,17 +1,24 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/features/kyc/integration/providers.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_navigation.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// How often an unsettled request is re-read. A payout runs on a queue and a
 /// chain, both of which move in minutes, so asking faster only adds load.
@@ -121,37 +128,29 @@ class _StatusBody extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         _Timeline(steps: _stepsOf(context, withdrawal, explorerTxUrl)),
-        if (isRefused) ...[
-          const SizedBox(height: 16),
-          _RefusalPanel(withdrawal: withdrawal),
-        ] else ...[
-          const SizedBox(height: 16),
+        const SizedBox(height: 16),
+        if (isRefused)
+          _InfoPanel(
+            text: t.withdrawStatus.returned(
+              amount: walletAmount(withdrawal.totalChargeUsd),
+            ),
+          )
+        else if (withdrawal.status == .cancelled)
+          _InfoPanel(
+            text: t.withdrawStatus.cancelledBack(
+              amount: walletAmount(withdrawal.totalChargeUsd),
+            ),
+          )
+        else if (withdrawal.isUnderReview)
+          _ReviewPanel(withdrawal: withdrawal)
+        else if (!withdrawal.isSettled)
           Text(
             t.withdrawStatus.live,
             style: AppText.captionFaint,
             textAlign: .center,
           ),
-        ],
         const SizedBox(height: 20),
-        Row(
-          spacing: 10,
-          children: [
-            Expanded(
-              child: GhostButton(
-                onPressed: () => closeWalletRoute(context),
-                expand: true,
-                child: Text(t.withdrawStatus.close),
-              ),
-            ),
-            Expanded(
-              child: GoldButton(
-                onPressed: () => const MyProfileTabRoute('wallet').go(context),
-                expand: true,
-                child: Text(t.withdrawStatus.history),
-              ),
-            ),
-          ],
-        ),
+        _Actions(withdrawal: withdrawal),
       ],
     );
   }
@@ -173,6 +172,7 @@ class _StatusChip extends StatelessWidget {
       .failed => (DepositTone.bad, t.withdrawalStatus.failed),
       .cancelled => (DepositTone.bad, t.withdrawStatus.cancelled),
       .awaitingKyc => (DepositTone.pending, t.withdrawStatus.awaitingKyc),
+      .unknown => (DepositTone.neutral, t.withdrawStatus.unknown),
       _ when withdrawal.isUnderReview => (
         DepositTone.pending,
         t.withdrawStatus.underReview,
@@ -180,7 +180,10 @@ class _StatusChip extends StatelessWidget {
       _ => (DepositTone.pending, t.withdrawStatus.inProgress),
     };
 
-    return DepositStatusPill(tone: tone, label: label);
+    return KeyedSubtree(
+      key: E2eKeys.withdrawStatusChip,
+      child: DepositStatusPill(tone: tone, label: label),
+    );
   }
 }
 
@@ -221,17 +224,29 @@ List<_Step> _stepsOf(
   final isSent = status == .completed;
   final isBroadcasting = status == .processing || status == .approved;
 
-  final filedAt = walletDate(withdrawal.createdAt, withTime: true);
+  final queuedNote = switch (withdrawal.queuePosition) {
+    final position? when isWaiting =>
+      t.queuePosition(n: position) +
+          (withdrawal.isCancellable ? t.queueCancel : ''),
+    _ => isWaiting ? t.queuedNow : t.queuedDone,
+  };
+
+  final totalTime = withdrawal.totalTime;
 
   return [
     _Step(
       state: isWaiting && !withdrawal.isUnderReview ? .now : .done,
       title: t.queued,
-      time: filedAt,
-      note: isWaiting ? t.queuedNow : t.queuedDone,
+      time: _timeOf(withdrawal.createdAt),
+      note: queuedNote,
     ),
     if (withdrawal.isUnderReview)
-      _Step(state: .hold, title: t.reviewStep, note: t.reviewNote),
+      _Step(
+        state: .hold,
+        title: t.reviewStep,
+        time: _timeOf(withdrawal.reviewStartedAt),
+        note: t.reviewNote,
+      ),
     if (withdrawal.heldUntil != null)
       _Step(
         state: .hold,
@@ -240,7 +255,15 @@ List<_Step> _stepsOf(
         ),
         note: t.heldNote,
       ),
-    if (isRefused)
+    if (status == .cancelled)
+      _Step(
+        state: .refused,
+        title: t.cancelledStep,
+        time: _timeOf(withdrawal.cancelledAt),
+      )
+    else if (status == .awaitingKyc)
+      _Step(state: .hold, title: t.kycStep, note: t.kycNote)
+    else if (isRefused)
       _Step(
         state: .refused,
         title: status == .rejected ? t.rejectedStep : t.failedStep,
@@ -252,7 +275,7 @@ List<_Step> _stepsOf(
             withdrawal.failureReason ??
             t.noReason,
       )
-    else ...[
+    else if (status != .unknown) ...[
       _Step(
         state: isBroadcasting
             ? .now
@@ -260,14 +283,13 @@ List<_Step> _stepsOf(
             ? .done
             : .todo,
         title: t.processingStep,
-        time: withdrawal.submittedAt == null
-            ? null
-            : walletDate(withdrawal.submittedAt, withTime: true),
+        time: _timeOf(withdrawal.approvedAt),
         note: isBroadcasting ? t.processingNow : t.processingDone,
       ),
       _Step(
         state: isSent ? .done : .todo,
         title: t.sentStep,
+        time: _timeOf(withdrawal.submittedAt),
         note: withdrawal.txHash == null ? t.sentPending : null,
         trailing: withdrawal.txHash == null
             ? null
@@ -276,15 +298,40 @@ List<_Step> _stepsOf(
       _Step(
         state: isSent ? .done : .todo,
         title: t.creditedStep,
+        time: _timeOf(withdrawal.completedAt),
         note: isSent
             ? t.creditedNote(
-                amount: walletAmount(withdrawal.netAmount),
-                address: walletShortHash(withdrawal.toAddress),
-              )
+                    amount: walletAmount(withdrawal.netAmount),
+                    address: walletShortHash(withdrawal.toAddress),
+                  ) +
+                  (totalTime == null
+                      ? ''
+                      : t.totalTime(
+                          duration: _durationText(context, totalTime),
+                        ))
             : null,
       ),
     ],
   ];
+}
+
+String? _timeOf(DateTime? at) =>
+    at == null ? null : walletDate(at, withTime: true);
+
+/// A payout time a person can read at a glance: "under a minute", "12 minutes",
+/// "1 h 12 m".
+String _durationText(BuildContext context, Duration took) {
+  final t = context.t.wallet.withdrawStatus;
+
+  final minutes = took.inMinutes;
+
+  if (minutes < 1) return t.durationUnderMinute;
+
+  if (minutes == 1) return t.durationOneMinute;
+
+  if (minutes < 60) return t.durationMinutes(n: minutes);
+
+  return t.durationHours(h: minutes ~/ 60, m: minutes % 60);
 }
 
 /// The hash and its explorer link, once there is one to show.
@@ -439,16 +486,14 @@ class _Rail extends StatelessWidget {
   }
 }
 
-/// What a refusal means for the money: it came back.
-class _RefusalPanel extends StatelessWidget {
-  const _RefusalPanel({required this.withdrawal});
+/// What a refusal or a cancel means for the money: it came back.
+class _InfoPanel extends StatelessWidget {
+  const _InfoPanel({required this.text});
 
-  final WalletWithdrawal withdrawal;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.wallet.withdrawStatus;
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -457,9 +502,206 @@ class _RefusalPanel extends StatelessWidget {
         borderRadius: AppRadii.brMd,
       ),
       child: Text(
-        t.returned(amount: walletAmount(withdrawal.totalChargeUsd)),
+        text,
         style: AppText.caption.copyWith(color: Palette.ink, height: 1.45),
       ),
+    );
+  }
+}
+
+/// Why a request is being looked at, said the same way to everyone: the wire
+/// carries no reason and this panel must never hint at one.
+class _ReviewPanel extends StatelessWidget {
+  const _ReviewPanel({required this.withdrawal});
+
+  final WalletWithdrawal withdrawal;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.wallet.withdrawStatus;
+
+    final points = [
+      t.reviewReserved(amount: walletAmount(withdrawal.amount)),
+      t.reviewEta(hours: withdrawal.reviewEtaHours),
+      t.reviewNothing,
+    ];
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: Palette.cautionFill12,
+        border: Border.all(color: Palette.caution),
+        borderRadius: AppRadii.brMd,
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Row(
+            spacing: 8,
+            children: [
+              const Icon(
+                Icons.shield_outlined,
+                size: 16,
+                color: Palette.caution,
+              ),
+              Expanded(child: Text(t.reviewTitle, style: AppText.bodyBold)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            t.reviewBody,
+            style: AppText.caption.copyWith(
+              color: Palette.inkDim,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...points.map(
+            (point) => Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Row(
+                crossAxisAlignment: .start,
+                spacing: 8,
+                children: [
+                  const Icon(Icons.check, size: 13, color: Palette.green),
+                  Expanded(
+                    child: Text(
+                      point,
+                      style: AppText.caption.copyWith(color: Palette.ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What can be done from here, by stage. There is always a way to close.
+class _Actions extends HookConsumerWidget {
+  const _Actions({required this.withdrawal});
+
+  final WalletWithdrawal withdrawal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.wallet.withdrawStatus;
+
+    final isCancelling = useState(false);
+    final error = useState<String?>(null);
+
+    final status = withdrawal.status;
+    final isAwaitingKyc = status == .awaitingKyc;
+    final isWaiting = status == .requested || isAwaitingKyc;
+    final canCancel = isWaiting && withdrawal.isCancellable;
+
+    final isVerificationOpen =
+        isAwaitingKyc &&
+        ref.watch(kycStandingProvider).asData?.value.status != .inReview;
+
+    final showsHistory =
+        status == .completed ||
+        status == .rejected ||
+        status == .failed ||
+        status == .cancelled;
+
+    Future<void> cancel() async {
+      isCancelling.value = true;
+      error.value = null;
+
+      try {
+        await ref
+            .read(walletActionsProvider.notifier)
+            .cancelWithdrawal(withdrawal.id);
+      } on WithdrawalNotCancellableException {
+        if (!context.mounted) return;
+
+        error.value = t.cancelTooLate;
+        ref.invalidate(walletWithdrawalsProvider);
+      } on Object catch (e) {
+        if (!context.mounted) return;
+
+        final text = e.toString();
+
+        error.value = t.cancelFailed(
+          error: text.length > 120 ? '${text.substring(0, 120)}…' : text,
+        );
+      }
+
+      if (context.mounted) isCancelling.value = false;
+    }
+
+    final buttons = [
+      if (isVerificationOpen)
+        GoldButton(
+          key: E2eKeys.withdrawVerify,
+          onPressed: () => const VerificationRoute().go(context),
+          expand: true,
+          child: Text(t.verify),
+        ),
+      if (canCancel)
+        GhostButton(
+          key: E2eKeys.withdrawCancel,
+          onPressed: isCancelling.value ? null : cancel,
+          expand: true,
+          child: isCancelling.value ? const PfSpinner() : Text(t.cancel),
+        ),
+      if (withdrawal.isUnderReview)
+        GhostButton(
+          key: E2eKeys.withdrawTalkToHuman,
+          onPressed: () => unawaited(
+            launchUrl(
+              Uri(
+                scheme: 'mailto',
+                path: supportEmail,
+                queryParameters: {'subject': t.talkSubject(id: withdrawal.id)},
+              ),
+              mode: .externalApplication,
+            ),
+          ),
+          expand: true,
+          child: Text(t.talkToHuman),
+        ),
+      GhostButton(
+        key: E2eKeys.withdrawStatusClose,
+        onPressed: () => closeWalletRoute(context),
+        expand: true,
+        child: Text(t.close),
+      ),
+      if (showsHistory)
+        GoldButton(
+          key: E2eKeys.withdrawViewHistory,
+          onPressed: () => const MyProfileTabRoute('wallet').go(context),
+          expand: true,
+          child: Text(t.history),
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        if (error.value != null) ...[
+          Text(
+            error.value!,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (buttons.length > 2)
+          Column(crossAxisAlignment: .stretch, spacing: 10, children: buttons)
+        else
+          Row(
+            spacing: 10,
+            children: buttons.map((button) => Expanded(child: button)).toList(),
+          ),
+        if (canCancel) ...[
+          const SizedBox(height: 10),
+          Text(t.cancelNote, style: AppText.captionFaint, textAlign: .center),
+        ],
+      ],
     );
   }
 }

@@ -66,7 +66,7 @@ class DepositSubtitle extends StatelessWidget {
   }
 }
 
-enum DepositTone { pending, good, bad }
+enum DepositTone { pending, good, bad, neutral }
 
 /// A dot and a line of text saying where the deposit stands.
 class DepositStatusPill extends StatelessWidget {
@@ -81,6 +81,7 @@ class DepositStatusPill extends StatelessWidget {
       .pending => Palette.yellow,
       .good => Palette.green,
       .bad => Palette.red,
+      .neutral => Palette.inkFaint,
     };
 
     return Row(

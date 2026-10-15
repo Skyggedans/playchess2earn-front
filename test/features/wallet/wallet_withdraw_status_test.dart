@@ -105,6 +105,9 @@ Future<void> _pump(
 
   await tester.pumpWidget(
     ProviderScope(
+      // A fresh scope per pump: a second pumpWidget would keep the first's
+      // overrides.
+      key: UniqueKey(),
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => _networks),
         walletWithdrawalsProvider.overrideWith((ref) async => withdrawals),
