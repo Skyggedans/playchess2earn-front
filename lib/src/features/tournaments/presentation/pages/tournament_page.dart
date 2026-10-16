@@ -33,6 +33,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eli
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/eligibility_panel.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/section_nav.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_cta.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_rail_layout.dart';
 
 /// One tournament: what it is, who is in it, and how you get in.
 class TournamentPage extends HookConsumerWidget {
@@ -385,17 +386,15 @@ class _Rail extends ConsumerWidget {
     // card goes on top of the sponsor card because it is the one with something
     // to collect — and it draws nothing at all when the viewer has no missions
     // here, so an unsponsored rail is unchanged.
-    return Column(
-      crossAxisAlignment: .stretch,
-      children: [
+    return TournamentRailLayout(
+      cards: [
         MissionCardBlock(tournamentId: tournamentId),
         TournamentSponsorBlock(tournament: tournament),
         // The winner's question comes after the brand's own card and draws
         // nothing for anybody it is not asked of.
         MediaConsentCard(tournamentId: tournamentId),
-        const SizedBox(height: 12),
-        Expanded(child: chat),
       ],
+      chat: chat,
     );
   }
 }
