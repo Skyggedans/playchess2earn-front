@@ -83,6 +83,16 @@ class _CampaignEditDialog extends HookConsumerWidget {
                 missionBudget: missions.value,
               );
 
+        // The page watches the one-campaign read, not the list: without this
+        // the blockers it shows would stay those of the budget before the save.
+        // Only a page that is open has one to update.
+        if (existing != null &&
+            ref.exists(brandCampaignProvider(slug, existing.id))) {
+          ref
+              .read(brandCampaignProvider(slug, existing.id).notifier)
+              .replace(saved);
+        }
+
         ref.invalidate(brandCampaignsProvider(slug));
 
         if (context.mounted) Navigator.of(context).pop(saved);

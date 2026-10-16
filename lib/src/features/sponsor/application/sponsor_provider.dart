@@ -501,6 +501,10 @@ class BrandCampaignNotifier extends _$BrandCampaignNotifier {
     _adopt(campaign);
   }
 
+  /// Takes a campaign the server answered with, from outside the notifier —
+  /// the Edit dialog's save answers the whole detail, blockers included.
+  void replace(SponsorCampaign campaign) => _adopt(campaign);
+
   void _adopt(SponsorCampaign campaign) {
     state = AsyncData(campaign);
 
