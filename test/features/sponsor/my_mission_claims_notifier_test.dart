@@ -237,6 +237,63 @@ void main() {
     expect(rows.single.fundLeft, 100);
   });
 
+  test(
+    'a rebuilt stream does not re-apply the last push over a paid row',
+    () async {
+      await start(FakeSponsorRepository()..nextClaims = [_claim(1, 10)]);
+      await open();
+
+      push({
+        'kind': 'CLAIMABLE',
+        'missionId': 10,
+        'claim': _claimJson(1, 10, 'CLAIMABLE', 3),
+        'fundLeft': 100,
+        'fundTotal': 400,
+      });
+      await pumpEventQueue();
+
+      container
+          .read(myMissionClaimsProvider.notifier)
+          .collected(_claim(1, 10, state: .paid, progress: 3));
+
+      // A token refresh rebuilds the socket client and so the push stream, which
+      // then still holds the last frame as its previous value.
+      container.invalidate(authorizedChanneledStompClientProvider);
+      await pumpEventQueue();
+
+      final rows = await claims();
+
+      expect(rows.single.state, MissionClaimState.paid);
+    },
+  );
+
+  test('a stream error does not re-apply the last push', () async {
+    await start(FakeSponsorRepository()..nextClaims = [_claim(1, 10)]);
+    await open();
+
+    push({
+      'kind': 'CLAIMABLE',
+      'missionId': 10,
+      'claim': _claimJson(1, 10, 'CLAIMABLE', 3),
+      'fundLeft': 100,
+      'fundTotal': 400,
+    });
+    await pumpEventQueue();
+
+    container
+        .read(myMissionClaimsProvider.notifier)
+        .collected(_claim(1, 10, state: .paid, progress: 3));
+
+    container
+        .read(authorizedStompChannelProvider(_topic))
+        .onRxError(StompFrame(command: 'ERROR', body: '{}'));
+    await pumpEventQueue();
+
+    final rows = await claims();
+
+    expect(rows.single.state, MissionClaimState.paid);
+  });
+
   test('a push that lands before the REST read is not lost', () async {
     final slow = _SlowRepository()..nextClaims = [_claim(1, 10)];
 

@@ -264,6 +264,7 @@ void main() {
     );
     expect(find.text('4/10'), findsOneWidget);
   });
+
   testWidgets(
     'collecting cash says what reached the balance, and refreshes it',
     (tester) async {
@@ -309,6 +310,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('+◎2 to your balance'), findsOneWidget);
+      // The row turns paid in place, and the button is gone.
+      expect(find.byKey(E2eKeys.missionPaid(10)), findsOneWidget);
+      expect(find.byKey(E2eKeys.missionClaim(10)), findsNothing);
       expect(balanceReads, greaterThan(before));
     },
   );
@@ -355,9 +359,14 @@ void main() {
 
     expect(_pulseOpacity(tester, 10), 1);
 
-    await tester.pump(const Duration(milliseconds: 1200));
+    // 1.2 s is the whole cycle: down to 60% by 0.6 s, back to full by 1.2 s.
+    await tester.pump(const Duration(milliseconds: 600));
 
     expect(_pulseOpacity(tester, 10), closeTo(0.6, 0.02));
+
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(_pulseOpacity(tester, 10), closeTo(1, 0.02));
   });
 
   testWidgets('with animations off the Claim button does not pulse', (
@@ -401,6 +410,30 @@ void main() {
     expect(find.byKey(E2eKeys.missionPaid(10)), findsOneWidget);
     expect(find.text('✓ paid'), findsOneWidget);
     expect(find.byKey(E2eKeys.missionClaim(10)), findsNothing);
+  });
+
+  testWidgets('a paid row on an exhausted mission still says paid', (
+    tester,
+  ) async {
+    // The fund running dry afterwards must not rewrite what the player got.
+    final repository = FakeSponsorRepository()
+      ..nextClaims = const [
+        MissionClaim(
+          claimId: 1,
+          missionId: 10,
+          template: .finishEvent,
+          state: .paid,
+          progress: 1,
+          rewardAmount: 2,
+          isExhausted: true,
+        ),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.byKey(E2eKeys.missionPaid(10)), findsOneWidget);
+    expect(find.text('✓ paid'), findsOneWidget);
+    expect(find.text('Ended'), findsNothing);
   });
 
   testWidgets('every row and the meter carry the keys the E2E drives', (
