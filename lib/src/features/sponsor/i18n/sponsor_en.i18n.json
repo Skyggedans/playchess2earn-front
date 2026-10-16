@@ -363,6 +363,12 @@
             "approved": "Live",
             "rejected": "Sent back",
             "unknown": "Unknown"
+          },
+          "chip": {
+            "draft": "Quiz: draft",
+            "pendingReview": "Quiz: in review",
+            "approved": "Quiz: approved",
+            "rejected": "Quiz: rejected"
           }
         }
       },
@@ -574,5 +580,28 @@
       "body": "{brand} is on the header, the lobby row carries a Sponsored badge, and the contribution is held until the event settles.",
       "openTournament": "Open the tournament"
     }
+  },
+  "admin": {
+    "title": "Sponsor review",
+    "brands": {
+      "title": "Brands waiting for review",
+      "submitted": "submitted {date}",
+      "members": "{n} members",
+      "verify": "Verify",
+      "reject": "Reject",
+      "reason": "Reason (kept in the audit log)",
+      "loadFailed": "Could not load the brands waiting for review."
+    },
+    "quizzes": {
+      "title": "Quizzes waiting for review",
+      "approve": "Approve",
+      "reject": "Reject",
+      "note": "Note for the brand",
+      "loadFailed": "Could not load the quizzes waiting for review."
+    },
+    "empty": "Nothing waiting.",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "actionFailed": "That did not go through. Try again."
   }
 }

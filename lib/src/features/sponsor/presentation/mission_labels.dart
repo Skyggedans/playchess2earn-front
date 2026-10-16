@@ -89,6 +89,21 @@ String quizStatusLabel(BuildContext context, SponsorQuizStatus status) {
   };
 }
 
+/// The chip on a quiz mission's row: the same four states, in the words a
+/// campaign's mission list uses. Null for a status this build predates — it
+/// says nothing rather than a wrong thing.
+String? quizChipLabel(BuildContext context, SponsorQuizStatus status) {
+  final t = context.t.sponsor.brand.campaigns.missions.quiz.chip;
+
+  return switch (status) {
+    .draft => t.draft,
+    .pendingReview => t.pendingReview,
+    .approved => t.approved,
+    .rejected => t.rejected,
+    .unknown => null,
+  };
+}
+
 Color quizStatusTone(SponsorQuizStatus status) => switch (status) {
   .approved => Palette.green,
   .pendingReview => Palette.caution,

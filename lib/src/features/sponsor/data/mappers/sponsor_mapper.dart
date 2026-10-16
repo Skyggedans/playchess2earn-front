@@ -52,6 +52,9 @@ import 'sponsor_mapper.auto_mappr.dart';
   MapType<BrandMemberModel, BrandMember>(
     fields: [Field('acceptedAt', custom: SponsorMapper.acceptedAt)],
   ),
+  MapType<SponsorPendingBrandModel, SponsorPendingBrand>(
+    fields: [Field('submittedAt', custom: SponsorMapper.submittedAt)],
+  ),
   MapType<BrandModel, Brand>(
     fields: [
       Field('perkValidUntil', custom: SponsorMapper.perkValidUntil),
@@ -124,6 +127,9 @@ class SponsorMapper extends $SponsorMapper {
 
   static DateTime? perkValidUntil(BrandModel model) =>
       _at(model.perkValidUntil);
+
+  static DateTime? submittedAt(SponsorPendingBrandModel model) =>
+      _at(model.submittedAt);
 
   static DateTime? verifiedAt(BrandModel model) => _at(model.verifiedAt);
 

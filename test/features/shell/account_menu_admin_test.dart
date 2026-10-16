@@ -1,16 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/user_account_button.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
-
-import '../../support/pump_at.dart';
 
 /// Whether the account menu offers the sponsor review page: administrators
 /// only. The route is also hidden behind a not-found page, but a menu entry
@@ -24,31 +25,52 @@ class _SignedIn extends AuthController {
   FutureOr<User?> build() => _user;
 }
 
-Future<void> _openMenu(WidgetTester tester, {required bool isAdmin}) async {
+/// Opens the menu of a signed-in [isAdmin] account and returns the router the
+/// menu navigates with.
+Future<GoRouter> _openMenu(WidgetTester tester, {required bool isAdmin}) async {
+  tester.view.physicalSize = const Size(1440, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
   final router = GoRouter(
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const SizedBox()),
-      GoRoute(path: '/admin/sponsors', builder: (_, _) => const SizedBox()),
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const Scaffold(
+          body: Align(alignment: .topRight, child: UserAccountButton()),
+        ),
+      ),
+      GoRoute(
+        path: '/admin/sponsors',
+        builder: (_, _) => const Scaffold(body: Text('the review page')),
+      ),
     ],
   );
 
-  await pumpAtWidth(
-    tester,
-    1440,
-    const Align(alignment: .topRight, child: UserAccountButton()),
-    scope: (shell) => ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [
         authControllerProvider.overrideWith(
           () => _SignedIn(User(id: 7, nickname: 'zoe', isAdmin: isAdmin)),
         ),
         routerProvider.overrideWith((ref) => router),
       ],
-      child: shell,
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
     ),
   );
+  await tester.pumpAndSettle();
 
   await tester.tap(find.text('zoe'));
   await tester.pumpAndSettle();
+
+  return router;
 }
 
 void main() {
@@ -71,18 +93,15 @@ void main() {
   });
 
   testWidgets('choosing it opens the review page', (tester) async {
-    await _openMenu(tester, isAdmin: true);
+    final router = await _openMenu(tester, isAdmin: true);
 
     await tester.tap(find.byKey(E2eKeys.userMenuSponsorReview));
     await tester.pumpAndSettle();
-
-    final router = ProviderScope.containerOf(
-      tester.element(find.byType(UserAccountButton)),
-    ).read(routerProvider);
 
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
       '/admin/sponsors',
     );
+    expect(find.text('the review page'), findsOneWidget);
   });
 }

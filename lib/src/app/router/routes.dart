@@ -130,6 +130,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<BrandCampaignRoute>(
       path: '/brand/:slug/campaigns/:campaignId',
     ),
+    // The platform reviewers' queue. Two segments, so it cannot collide with
+    // the game catch-all above.
+    TypedGoRoute<AdminSponsorsRoute>(path: '/admin/sponsors'),
   ],
 )
 class RootShellRouteData extends ShellRouteData {
@@ -810,6 +813,20 @@ class SponsorRoute extends GoRouteData with $SponsorRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return SponsorPage(slug: slug);
+  }
+}
+
+/// The sponsorship review queue. Authenticated; the page itself answers
+/// not-found to anyone who is not an administrator.
+class AdminSponsorsRoute extends GoRouteData with $AdminSponsorsRoute {
+  const AdminSponsorsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AdminSponsorsPage();
   }
 }
 

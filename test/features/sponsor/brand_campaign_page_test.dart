@@ -225,30 +225,30 @@ void main() {
     expect(find.text('Quiz: in review'), findsOneWidget);
   });
 
-  testWidgets('every known quiz status has its own chip', (tester) async {
-    const expected = {
-      SponsorQuizStatus.draft: 'Quiz: draft',
-      SponsorQuizStatus.pendingReview: 'Quiz: in review',
-      SponsorQuizStatus.approved: 'Quiz: approved',
-      SponsorQuizStatus.rejected: 'Quiz: rejected',
-    };
-
-    for (final entry in expected.entries) {
+  // One test per status: a second pump in the same test keeps the first one's
+  // provider overrides.
+  for (final (status, label) in const [
+    (SponsorQuizStatus.draft, 'Quiz: draft'),
+    (SponsorQuizStatus.pendingReview, 'Quiz: in review'),
+    (SponsorQuizStatus.approved, 'Quiz: approved'),
+    (SponsorQuizStatus.rejected, 'Quiz: rejected'),
+  ]) {
+    testWidgets('a $status quiz is labelled "$label"', (tester) async {
       final repository = _repository(missionBudget: 400)
         ..nextMissions = [
           SponsorMission(
             id: 5,
             template: .brandQuiz,
             status: .active,
-            quizStatus: entry.key,
+            quizStatus: status,
           ),
         ];
 
       await _pump(tester, repository);
 
-      expect(find.text(entry.value), findsOneWidget, reason: '${entry.key}');
-    }
-  });
+      expect(find.text(label), findsOneWidget);
+    });
+  }
 
   testWidgets('a mission with no quiz status draws no chip', (tester) async {
     final repository = _repository(missionBudget: 400)

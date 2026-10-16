@@ -31,7 +31,11 @@ bool _requiresAuth(String location) =>
     // A brand's own workspace. Its public half lives at /sponsor/{slug} and
     // stays reachable signed out; everything under /brand is the team's.
     location == '/brand' ||
-    location.startsWith('/brand/');
+    location.startsWith('/brand/') ||
+    // The platform's own review queue. Who may read it is the page's call and
+    // the server's; signed out there is nothing to ask.
+    location == '/admin' ||
+    location.startsWith('/admin/');
 
 /// Auth / full-bleed flow pages the onboarding gate must never interrupt, so a
 /// mid-onboarding user can still confirm an e-mail, reset a password or sign out.

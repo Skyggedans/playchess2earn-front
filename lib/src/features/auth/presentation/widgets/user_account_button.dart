@@ -114,6 +114,8 @@ class _UserMenuCard extends ConsumerWidget {
     final menu = context.t.auth.userMenu;
     final profileLocation = const MyProfileRoute().location;
     final settingsLocation = const SettingsRoute().location;
+    final adminLocation = const AdminSponsorsRoute().location;
+    final isAdmin = ref.watch(authControllerProvider).value?.isAdmin ?? false;
 
     void close() => Navigator.of(context).pop();
 
@@ -142,6 +144,17 @@ class _UserMenuCard extends ConsumerWidget {
               router.go(settingsLocation);
             },
           ),
+          if (isAdmin)
+            _MenuRow(
+              key: E2eKeys.userMenuSponsorReview,
+              icon: Icons.fact_check,
+              label: menu.sponsorReview,
+              active: location == adminLocation,
+              onTap: () {
+                close();
+                router.go(adminLocation);
+              },
+            ),
           Container(
             height: 1,
             margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
@@ -168,6 +181,7 @@ class _UserMenuCard extends ConsumerWidget {
 
 class _MenuRow extends StatelessWidget {
   const _MenuRow({
+    super.key,
     required this._icon,
     required this._label,
     required this._onTap,
@@ -203,7 +217,13 @@ class _MenuRow extends StatelessWidget {
               size: 18,
               color: _active ? Palette.onPrimary : Palette.yellow,
             ),
-            Text(_label, style: AppText.bodyBold.copyWith(color: foreground)),
+            Flexible(
+              child: Text(
+                _label,
+                overflow: .ellipsis,
+                style: AppText.bodyBold.copyWith(color: foreground),
+              ),
+            ),
           ],
         ),
       ),

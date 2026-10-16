@@ -12,14 +12,19 @@ import 'user_mapper.auto_mappr.dart';
 
 @AutoMappr(
   [
-    MapType<UserModel, User>(),
+    MapType<UserModel, User>(
+      fields: [Field('isAdmin', custom: UserMapper.isAdmin)],
+    ),
     // StompUserModel carries no lock — the entity's field stays null, which is
     // correct: a lock only ever arrives on the /user/@me payload. Presence is
     // rebuilt from the flat `ls` the realtime shape sends instead of the nested
     // object, so a lobby row updated over the socket keeps the last-seen the
     // REST page was already showing.
     MapType<StompUserModel, User>(
-      fields: [Field('presence', custom: UserMapper.stompPresence)],
+      fields: [
+        Field('presence', custom: UserMapper.stompPresence),
+        Field('isAdmin', custom: UserMapper.stompIsAdmin),
+      ],
     ),
     MapType<AccountLockModel, AccountLock>(
       fields: [
@@ -46,6 +51,14 @@ import 'user_mapper.auto_mappr.dart';
   ],
 )
 class UserMapper extends $UserMapper {
+  /// Absent roles are "not an administrator": only the signed-in user's own
+  /// payload is guaranteed to carry them.
+  static bool isAdmin(UserModel model) =>
+      model.roles?.contains(Role.ADMIN) ?? false;
+
+  static bool stompIsAdmin(StompUserModel model) =>
+      model.roles?.contains(Role.ADMIN) ?? false;
+
   static DateTime lockedAt(AccountLockModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.lockedAt);
 

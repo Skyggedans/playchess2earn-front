@@ -882,7 +882,9 @@ abstract class SponsorPendingBrandModel with _$SponsorPendingBrandModel {
 /// Sending a brand back. The reason is kept in the audit log, not shown.
 @Freezed(copyWith: false, equal: false)
 abstract class BrandRejectRequest with _$BrandRejectRequest {
-  const factory BrandRejectRequest({String? reason}) = _BrandRejectRequest;
+  const factory BrandRejectRequest({
+    @JsonKey(includeIfNull: false) String? reason,
+  }) = _BrandRejectRequest;
 
   factory BrandRejectRequest.fromJson(Map<String, dynamic> json) =>
       _$BrandRejectRequestFromJson(json);
@@ -891,7 +893,9 @@ abstract class BrandRejectRequest with _$BrandRejectRequest {
 /// Sending a quiz back. The note is what the brand reads.
 @Freezed(copyWith: false, equal: false)
 abstract class QuizRejectRequest with _$QuizRejectRequest {
-  const factory QuizRejectRequest({String? note}) = _QuizRejectRequest;
+  const factory QuizRejectRequest({
+    @JsonKey(includeIfNull: false) String? note,
+  }) = _QuizRejectRequest;
 
   factory QuizRejectRequest.fromJson(Map<String, dynamic> json) =>
       _$QuizRejectRequestFromJson(json);

@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
@@ -151,6 +152,10 @@ class _Row extends HookConsumerWidget {
     }
 
     final message = error.value;
+    final quizStatus = mission.quizStatus;
+    final quizChip = quizStatus == null
+        ? null
+        : quizChipLabel(context, quizStatus);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -177,6 +182,14 @@ class _Row extends HookConsumerWidget {
                     style: AppText.captionStrong,
                   ),
                 ),
+                if (quizChip != null && quizStatus != null) ...[
+                  Pill(
+                    key: E2eKeys.missionQuizStatus(mission.id),
+                    foreground: quizStatusTone(quizStatus),
+                    child: Text(quizChip),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 Pill(
                   foreground: missionStatusTone(mission.status),
                   child: Text(missionStatusLabel(context, mission.status)),
