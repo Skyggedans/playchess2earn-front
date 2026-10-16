@@ -105,20 +105,44 @@ class SponsorRepositoryImpl implements SponsorRepository {
       brandModelToEntity(await _brandApi.submit(slug: slug));
 
   @override
-  Future<Brand> addMember(String slug, String nickname, SponsorRole role) =>
-      throw UnimplementedError();
+  Future<Brand> addMember(
+    String slug,
+    String nickname,
+    SponsorRole role,
+  ) async => brandModelToEntity(
+    await _brandApi.addMember(
+      slug: slug,
+      request: BrandMemberAddRequest(
+        nickname: nickname,
+        role: roleToWire(role),
+      ),
+    ),
+  );
 
   @override
-  Future<Brand> changeMemberRole(String slug, int userId, SponsorRole role) =>
-      throw UnimplementedError();
+  Future<Brand> changeMemberRole(
+    String slug,
+    int userId,
+    SponsorRole role,
+  ) async => brandModelToEntity(
+    await _brandApi.changeMemberRole(
+      slug: slug,
+      userId: userId,
+      request: BrandMemberRoleRequest(role: roleToWire(role)),
+    ),
+  );
 
   @override
-  Future<Brand> removeMember(String slug, int userId) =>
-      throw UnimplementedError();
+  Future<Brand> removeMember(String slug, int userId) async =>
+      brandModelToEntity(
+        await _brandApi.removeMember(slug: slug, userId: userId),
+      );
 
   @override
-  Future<Brand> setBillingMember(String slug, int userId) =>
-      throw UnimplementedError();
+  Future<Brand> setBillingMember(String slug, int userId) async =>
+      brandModelToEntity(
+        await _brandApi.setBillingMember(slug: slug, userId: userId),
+      );
 
   @override
   Future<BrandBudget> budget(String slug) async =>

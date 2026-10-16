@@ -97,6 +97,8 @@ Future<void> _open(
 
 Future<void> _type(WidgetTester tester, String text) async {
   await tester.enterText(find.byKey(E2eKeys.brandMemberAddNickname), text);
+  // A frame first, so the debounce timer starts before the clock moves.
+  await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
   await tester.pumpAndSettle();
 }
@@ -149,8 +151,10 @@ void main() {
     await _open(tester, FakeSponsorRepository(), players);
 
     await tester.enterText(find.byKey(E2eKeys.brandMemberAddNickname), 'an');
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.enterText(find.byKey(E2eKeys.brandMemberAddNickname), 'ann');
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 

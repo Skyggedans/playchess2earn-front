@@ -828,16 +828,20 @@ class BrandsRoute extends GoRouteData with $BrandsRoute {
 
 /// One brand's own dashboard.
 class BrandRoute extends GoRouteData with $BrandRoute {
-  const BrandRoute(this.slug);
+  const BrandRoute(this.slug, {this.focus});
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
   final String slug;
 
+  /// A part of the page to bring into view and mark (`team`), for a link from
+  /// somewhere that knows what the owner has to do here.
+  final String? focus;
+
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return BrandPage(slug: slug);
+    return BrandPage(slug: slug, focus: focus);
   }
 }
 

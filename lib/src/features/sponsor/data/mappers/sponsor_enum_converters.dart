@@ -46,6 +46,19 @@ SponsorRole roleFromModel(SponsorModelRole source) => switch (source) {
   .UNKNOWN => .unknown,
 };
 
+/// The word the server's `SponsorRole` goes by.
+///
+/// [SponsorRole.unknown] is a role this build could not read, never one it may
+/// send; it is refused here rather than posted as a word the server would turn
+/// into a 400.
+String roleToWire(SponsorRole role) => switch (role) {
+  .owner => 'OWNER',
+  .manager => 'MANAGER',
+  .finance => 'FINANCE',
+  .analyst => 'ANALYST',
+  .unknown => throw ArgumentError.value(role, 'role', 'cannot be sent'),
+};
+
 SponsorCampaignStatus campaignStatusFromModel(
   SponsorModelCampaignStatus source,
 ) => switch (source) {

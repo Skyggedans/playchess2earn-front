@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -44,7 +47,7 @@ class BrandPage extends ConsumerWidget {
             error: (error, _) => isNotFoundError(error)
                 ? const NotFoundPage()
                 : Text(context.t.sponsor.page.notFoundTitle, style: AppText.h3),
-            data: (data) => _Body(brand: data),
+            data: (data) => _Body(brand: data, focus: focus),
           ),
         ),
       ),
@@ -52,10 +55,14 @@ class BrandPage extends ConsumerWidget {
   }
 }
 
-class _Body extends ConsumerWidget {
-  const _Body({required this.brand});
+/// How long the team block keeps its edge after a link brought the owner here.
+const _highlightFor = Duration(seconds: 3);
+
+class _Body extends HookConsumerWidget {
+  const _Body({required this.brand, required this.focus});
 
   final Brand brand;
+  final String? focus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,6 +70,37 @@ class _Body extends ConsumerWidget {
     final budget = ref.watch(brandBudgetProvider(brand.slug));
     final dashboard = ref.watch(brandDashboardProvider(brand.slug));
     final hint = statusHint(context, brand.status);
+
+    final teamKey = useMemoized(GlobalKey.new);
+    final isTeamFocus = focus == 'team';
+    final isHighlighted = useState(isTeamFocus);
+
+    // Scrolled to once the money and reach cards above it have taken their
+    // height, or the team block would slide away from under the viewer.
+    useEffect(() {
+      if (!isTeamFocus) return null;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = teamKey.currentContext;
+
+        if (target != null && target.mounted) {
+          Scrollable.ensureVisible(
+            target,
+            duration: const Duration(milliseconds: 300),
+          );
+        }
+      });
+
+      return null;
+    }, [isTeamFocus, budget.isLoading, dashboard.isLoading]);
+
+    useEffect(() {
+      if (!isTeamFocus) return null;
+
+      final timer = Timer(_highlightFor, () => isHighlighted.value = false);
+
+      return timer.cancel;
+    }, [isTeamFocus]);
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -162,7 +200,11 @@ class _Body extends ConsumerWidget {
         ),
         BrandKitBlock(brand: brand),
         const SizedBox(height: 20),
-        BrandMembersBlock(brand: brand),
+        BrandMembersBlock(
+          key: teamKey,
+          brand: brand,
+          isHighlighted: isHighlighted.value,
+        ),
       ],
     );
   }

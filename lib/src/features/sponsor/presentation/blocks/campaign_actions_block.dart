@@ -118,10 +118,21 @@ class CampaignActionsBlock extends HookConsumerWidget {
         ),
         for (final blocker in _reasons(launchBlocker, closeBlocker)) ...[
           const SizedBox(height: 8),
-          Text(
-            blockerLabel(context, blocker, event: _blockingEventName()),
-            style: AppText.captionFaint,
-          ),
+          // Nobody to bill is the one reason the owner can fix from another
+          // screen, so it leads there instead of just stating the problem.
+          if (blocker == .noBillingMember)
+            Align(
+              alignment: .centerLeft,
+              child: TextButton(
+                onPressed: () => BrandRoute(_slug, focus: 'team').go(context),
+                child: Text(t.blocked.noBillingMemberLink),
+              ),
+            )
+          else
+            Text(
+              blockerLabel(context, blocker, event: _blockingEventName()),
+              style: AppText.captionFaint,
+            ),
         ],
         if (message != null) ...[
           const SizedBox(height: 10),
