@@ -599,6 +599,9 @@ abstract class SponsorMissionTemplateModel with _$SponsorMissionTemplateModel {
     @Default(false) bool available,
     @Default(false) bool paysCode,
     @Default(false) bool needsReview,
+    @Default('') String trigger,
+    @Default('CASH') String reward,
+    @Default(1) int capPerPlayer,
   }) = _SponsorMissionTemplateModel;
 
   factory SponsorMissionTemplateModel.fromJson(Map<String, dynamic> json) =>

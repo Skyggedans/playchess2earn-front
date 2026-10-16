@@ -102,6 +102,26 @@
     "live": "Go live & track",
     "liveHint": "Page opens, joins, code copies"
   },
+  "catalog": {
+    "title": "Mission catalog",
+    "subtitle": "Typed templates: a brand sets the budget and caps, never what is measured.",
+    "loadFailed": "Couldn't load the catalog",
+    "presence": "Presence",
+    "audience": "Audience",
+    "skill": "Skill · off-board",
+    "brand": "Brand actions",
+    "advocacy": "Advocacy",
+    "cash": "◎ cash",
+    "promoCode": "promo code",
+    "meta": "{reward} · {cap} / player",
+    "banHead": "✕ Never in the catalog — missions that change how people play",
+    "ban1": "“Win a game with the Scandinavian Defence”",
+    "ban1Why": "pays for in-game choices → distorts rated play. This is exactly why the old mission felt wrong.",
+    "ban2": "“Win 2 games in a row”",
+    "ban2Why": "pays for results → collusion & sandbagging incentive. Results are paid by the prize pool, never by missions.",
+    "ban3": "“Finish in the top 10”",
+    "ban3Why": "duplicates the prize pool and pressures outcomes — a sponsor boosts prizes instead (gate 5)."
+  },
   "placements": {
     "title": "Brand placements",
     "subtitle": "Where a brand shows up, and what is live today.",
@@ -290,7 +310,6 @@
         "save": "Add",
         "cancel": "Cancel",
         "saveFailed": "Could not add that mission.",
-        "integrityNote": "Missions never pay for moves, results or placings — that is a fair-play rule, not a setting.",
         "templates": {
           "finishEvent": "Join and finish the tournament",
           "playGames": "Play {count} games in the tournament",

@@ -307,6 +307,14 @@ Future<List<SponsorCampaign>> brandCampaigns(Ref ref, String slug) =>
 Future<List<MissionTemplateOption>> missionTemplates(Ref ref) =>
     ref.read(sponsorRepositoryProvider).missionTemplates();
 
+/// The catalog on the public showcase.
+///
+/// Not [missionTemplates]: that one goes through the signed-in client and
+/// answers 401 to a visitor, who is exactly who the showcase is for.
+@riverpod
+Future<List<MissionTemplateOption>> missionCatalog(Ref ref) =>
+    ref.read(sponsorRepositoryProvider).missionCatalog();
+
 /// The missions inside one campaign.
 @riverpod
 Future<List<SponsorMission>> campaignMissions(

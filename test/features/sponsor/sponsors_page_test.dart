@@ -274,7 +274,7 @@ void main() {
 
       await _pump(tester, repository);
 
-      expect(find.text('Try again'), findsNWidgets(3));
+      expect(find.text('Try again'), findsNWidgets(4));
       expect(find.text('Register a brand'), findsOneWidget);
       expect(find.text('Pick a package'), findsOneWidget);
     },
@@ -297,6 +297,9 @@ void main() {
           sponsorDirectoryProvider.overrideWith(
             (ref) => Completer<List<SponsorListing>>().future,
           ),
+          missionCatalogProvider.overrideWith(
+            (ref) => Completer<List<MissionTemplateOption>>().future,
+          ),
         ],
         child: shell,
       ),
@@ -304,7 +307,7 @@ void main() {
 
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsNWidgets(3));
+    expect(find.byType(CircularProgressIndicator), findsNWidgets(4));
   });
 
   testWidgets('a failed load says so in every section and offers a retry', (
@@ -320,7 +323,7 @@ void main() {
     );
     expect(find.text('Could not load the placements.'), findsOneWidget);
     expect(find.text('Could not load the sponsor directory.'), findsOneWidget);
-    expect(find.text('Try again'), findsNWidgets(3));
+    expect(find.text('Try again'), findsNWidgets(4));
     expect(repository.packagesCalls, 1);
     expect(repository.placementsCalls, 1);
     expect(repository.directoryCalls, 1);
@@ -346,7 +349,7 @@ void main() {
       expect(repository.placementsCalls, 1);
       expect(repository.directoryCalls, 1);
       expect(find.text('Start now'), findsOneWidget);
-      expect(find.text('Try again'), findsNWidgets(2));
+      expect(find.text('Try again'), findsNWidgets(3));
     },
   );
 

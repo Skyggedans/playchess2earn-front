@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/mission_labels.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/widgets/mission_ban_list.dart';
 
 /// Buys a mission for a draft campaign.
 ///
@@ -218,7 +219,7 @@ class _MissionAddDialog extends HookConsumerWidget {
                 ),
               ],
               const SizedBox(height: 12),
-              Text(t.integrityNote, style: AppText.captionFaint),
+              const MissionBanList(),
               if (message != null) ...[
                 const SizedBox(height: 12),
                 Text(

@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/mission_catalog_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/packages_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/placements_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/self_serve_flow_block.dart';
@@ -73,6 +74,8 @@ class SponsorsPage extends ConsumerWidget {
                 ),
                 data: (items) => PlacementsBlock(placements: items),
               ),
+              const SizedBox(height: 40),
+              const MissionCatalogBlock(),
               const SizedBox(height: 40),
               Text(t.directory.title, style: AppText.h3),
               const SizedBox(height: 8),

@@ -220,6 +220,10 @@ class SponsorRepositoryImpl implements SponsorRepository {
       );
 
   @override
+  Future<List<MissionTemplateOption>> missionCatalog() async =>
+      (await _api.missionCatalog()).map(missionTemplateModelToEntity).toList();
+
+  @override
   Future<List<MissionTemplateOption>> missionTemplates() async =>
       (await _brandApi.missionTemplates())
           .map(missionTemplateModelToEntity)

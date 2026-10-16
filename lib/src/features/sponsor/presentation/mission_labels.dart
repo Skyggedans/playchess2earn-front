@@ -133,3 +133,8 @@ String missionCategoryLabel(BuildContext context, String category) {
     _ => category,
   };
 }
+
+/// A trigger as the mockup writes it: `TOURNAMENT_FINISHED` becomes
+/// `tournament.finished` — lower case, the first underscore a dot.
+String missionTriggerCode(String trigger) =>
+    trigger.toLowerCase().replaceFirst('_', '.');

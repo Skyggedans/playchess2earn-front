@@ -438,6 +438,16 @@ abstract class MissionTemplateOption with _$MissionTemplateOption {
 
     /// What the brand writes for it waits for a human before it runs.
     @Default(false) bool needsReview,
+
+    /// What the mission listens for, as the server names it
+    /// (`TOURNAMENT_FINISHED`).
+    @Default('') String trigger,
+
+    /// `CASH` or `PROMO_CODE`.
+    @Default('CASH') String reward,
+
+    /// How many times one player can be paid for it.
+    @Default(1) int capPerPlayer,
   }) = _MissionTemplateOption;
 }
 

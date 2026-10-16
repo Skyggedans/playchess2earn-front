@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/features/sponsor/data/api/mission_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/repositories/sponsor_repository_impl.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/mission_catalog_block.dart';
 
 import 'sponsor_fakes.dart';

@@ -408,6 +408,18 @@ abstract final class E2eKeys {
   static ValueKey<String> missionPaid(int missionId) =>
       ValueKey<String>('e2e-mission-paid:$missionId');
 
+  /// The mission catalog block on /sponsors.
+  static const sponsorCatalog = ValueKey<String>('e2e-sponsor-catalog');
+
+  /// One group of the catalog ([category]: PRESENCE, AUDIENCE, SKILL, BRAND or
+  /// ADVOCACY).
+  static ValueKey<String> sponsorCatalogGroup(String category) =>
+      ValueKey<String>('e2e-sponsor-catalog-group:$category');
+
+  /// The "Never in the catalog" list, on /sponsors and in the add-mission
+  /// dialog.
+  static const sponsorBanList = ValueKey<String>('e2e-sponsor-ban-list');
+
   /// The escrow meter at the top of the player's missions card.
   static const missionFundMeter = ValueKey<String>('e2e-mission-fund-meter');
 }

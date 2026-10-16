@@ -30,6 +30,14 @@ abstract class SponsorApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// The mission templates a brand can buy, for the showcase. Anonymous: the
+  /// brand-side list of the same shape sits behind sign-in and says which of
+  /// them this deployment can measure; this one only says what exists.
+  @GET('/sponsors/mission-templates')
+  Future<List<SponsorMissionTemplateModel>> missionCatalog({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   /// What the missions of one event have paid. Anonymous: the tournament page
   /// quotes it to everyone, and it carries counts and sums, no names.
   @GET('/missions/summary')

@@ -86,6 +86,10 @@ abstract interface class SponsorRepository {
 
   Future<List<MissionTemplateOption>> missionTemplates();
 
+  /// The same templates through the public door, for a visitor who is not
+  /// signed in.
+  Future<List<MissionTemplateOption>> missionCatalog();
+
   Future<List<SponsorMission>> missions(String slug, int campaignId);
 
   Future<SponsorMission> createMission(
