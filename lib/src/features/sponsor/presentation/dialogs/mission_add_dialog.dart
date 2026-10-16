@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -112,8 +113,12 @@ class _MissionAddDialog extends HookConsumerWidget {
         ref.invalidate(brandCampaignProvider(slug, campaignId));
 
         if (context.mounted) Navigator.of(context).pop(created);
-      } catch (_) {
-        error.value = t.saveFailed;
+      } catch (cause) {
+        // A campaign holding a youth event pays no money, and the server names
+        // that; anything else keeps the generic sentence.
+        error.value = apiErrorCodeOf(cause) == 'SPONSOR_YOUTH_MONEY_MISSION'
+            ? t.youthEvent
+            : t.saveFailed;
       } finally {
         isBusy.value = false;
       }

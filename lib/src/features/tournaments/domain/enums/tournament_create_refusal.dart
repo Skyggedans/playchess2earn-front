@@ -37,7 +37,13 @@ enum TournamentCreateRefusal {
 
   /// The campaign refused the event between the check and the write; nothing
   /// was created or held.
-  campaignChanged('SPONSOR_CAMPAIGN_CHANGED');
+  campaignChanged('SPONSOR_CAMPAIGN_CHANGED'),
+
+  /// A youth event, and the brand's category is not carried for all ages.
+  youthCategory('SPONSOR_YOUTH_CATEGORY'),
+
+  /// A youth event, and the campaign named already pays money missions.
+  youthMoneyMission('SPONSOR_YOUTH_MONEY_MISSION');
 
   const TournamentCreateRefusal(this.code);
 

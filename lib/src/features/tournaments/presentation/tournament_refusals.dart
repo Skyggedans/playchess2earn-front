@@ -32,5 +32,9 @@ String? tournamentCreateRefusalText(
     .insufficientFunds => t.insufficientFunds,
     .dailyQuota => t.dailyQuota,
     .campaignChanged => t.campaignChanged,
+    .youthCategory => t.youthCategory(
+      brand: brandName ?? context.t.tournaments.createRefused.thisBrand,
+    ),
+    .youthMoneyMission => t.youthMoneyMission,
   };
 }

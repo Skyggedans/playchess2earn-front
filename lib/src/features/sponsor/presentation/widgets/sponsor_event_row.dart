@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -56,11 +57,24 @@ class SponsorEventRow extends StatelessWidget {
                 crossAxisAlignment: .start,
                 mainAxisSize: .min,
                 children: [
-                  Text(
-                    event.name,
-                    style: AppText.bodyStrong,
-                    maxLines: 1,
-                    overflow: .ellipsis,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          event.name,
+                          style: AppText.bodyStrong,
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                        ),
+                      ),
+                      if (event.eventClass != .unknown) ...[
+                        const SizedBox(width: 8),
+                        EventClassChip(
+                          event.eventClass,
+                          key: E2eKeys.eventClassChip(event.id),
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 1),
                   Text(

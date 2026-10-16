@@ -203,6 +203,11 @@
     "ZW": "Zimbabwe"
   },
   "decline": "Decline",
+  "eventClass": {
+    "casual": "Casual",
+    "rated": "Rated",
+    "youth": "Youth"
+  },
   "minutes": "{count} min",
   "ok": "OK",
   "seconds": "{count} sec",

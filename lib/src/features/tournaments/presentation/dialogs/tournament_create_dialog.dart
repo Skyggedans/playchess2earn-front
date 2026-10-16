@@ -5,6 +5,7 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
@@ -191,7 +192,11 @@ class TournamentCreateDialog extends HookConsumerWidget {
         // the validations that stay uncoded.
         error.value =
             responsibleRefusalText(context, cause) ??
-            tournamentCreateRefusalText(context, cause) ??
+            tournamentCreateRefusalText(
+              context,
+              cause,
+              brandName: draft.sponsorName,
+            ) ??
             switch (apiErrorMessageOf(cause)) {
               final message? => t.errors.createWithReason(reason: message),
               null => t.errors.create,
@@ -833,6 +838,7 @@ class _Refusal extends StatelessWidget {
   Widget build(BuildContext context) {
     final onTopUp = this.onTopUp;
     final sentence = Text(
+      key: E2eKeys.wizardRefusal,
       text,
       style: AppText.caption.copyWith(color: Palette.red),
     );

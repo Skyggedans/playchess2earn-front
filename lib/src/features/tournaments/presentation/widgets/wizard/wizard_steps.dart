@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
@@ -1283,6 +1284,16 @@ class WizardRulesStep extends ConsumerWidget {
           ),
         ),
         WizardField(
+          label: t.audience,
+          child: WizardToggleRow(
+            key: E2eKeys.wizardYouthSwitch,
+            title: t.youth,
+            description: t.youthDesc,
+            value: draft.isYouth,
+            onChanged: (isOn) => controller.setYouth(isYouth: isOn),
+          ),
+        ),
+        WizardField(
           label: t.recording,
           hint: t.recordingHint,
           child: Row(
@@ -1673,6 +1684,7 @@ class WizardReviewStep extends ConsumerWidget {
           label: t.duringGames,
           value: draft.allowsVoice ? t.callsOn : t.callsOff,
         ),
+        WizardReviewRow(label: t.youth, value: draft.isYouth ? t.yes : t.no),
         WizardReviewRow(
           label: t.sponsor,
           // A credited brand adds nothing to the pool, and the review must not

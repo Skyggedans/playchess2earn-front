@@ -214,14 +214,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(
-        find.descendant(
-          of: find.byKey(E2eKeys.wizardRefusal),
-          matching: find.text(
-            "NORDWING can't sponsor a youth event: its category is not carried "
-            'for all ages.',
-          ),
-        ),
-        findsOneWidget,
+        tester.widget<Text>(find.byKey(E2eKeys.wizardRefusal)).data,
+        "NORDWING can't sponsor a youth event: its category is not carried "
+        'for all ages.',
       );
     }),
   );
@@ -241,13 +236,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(
-        find.descendant(
-          of: find.byKey(E2eKeys.wizardRefusal),
-          matching: find.text(
-            "This campaign pays money missions, so it can't take a youth event.",
-          ),
-        ),
-        findsOneWidget,
+        tester.widget<Text>(find.byKey(E2eKeys.wizardRefusal)).data,
+        "This campaign pays money missions, so it can't take a youth event.",
       );
     }),
   );
