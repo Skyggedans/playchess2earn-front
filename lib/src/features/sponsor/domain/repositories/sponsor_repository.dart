@@ -147,6 +147,17 @@ abstract interface class SponsorRepository {
     required String filename,
     required String contentType,
   });
+
+  /// One page of the brand's money statement, newest first. [campaignId]
+  /// narrows it to one campaign and the events attached to it.
+  Future<SponsorStatementPage> statement(
+    String slug, {
+    int? campaignId,
+    int page = 0,
+  });
+
+  /// The same statement as the server's CSV text, whole.
+  Future<String> statementCsv(String slug, {int? campaignId});
 }
 
 /// A quiz on its way to the server.

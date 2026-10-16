@@ -371,4 +371,15 @@ class SponsorRepositoryImpl implements SponsorRepository {
       ),
     ),
   );
+
+  @override
+  Future<SponsorStatementPage> statement(
+    String slug, {
+    int? campaignId,
+    int page = 0,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<String> statementCsv(String slug, {int? campaignId}) =>
+      throw UnimplementedError();
 }

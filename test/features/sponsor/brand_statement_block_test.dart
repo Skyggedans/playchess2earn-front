@@ -1,0 +1,303 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_statement_block.dart';
+
+import 'sponsor_fakes.dart';
+
+SponsorStatementRow _row(
+  int day,
+  SponsorStatementKind kind,
+  double amount, {
+  int? campaignId,
+  String? campaignName,
+  String? tournamentId,
+  String? tournamentName,
+  String payer = 'm.lindqvist',
+  bool isMixed = false,
+}) => SponsorStatementRow(
+  at: DateTime(2026, 10, day, 12),
+  kind: kind,
+  amount: amount,
+  campaignId: campaignId,
+  campaignName: campaignName,
+  tournamentId: tournamentId,
+  tournamentName: tournamentName,
+  payer: payer,
+  isMixed: isMixed,
+);
+
+final _hold = _row(
+  1,
+  .campaignReserved,
+  -1200,
+  campaignId: 7,
+  campaignName: 'Spring push',
+);
+final _boost = _row(
+  2,
+  .boostEscrowed,
+  -300,
+  tournamentId: 'abc',
+  tournamentName: 'Nordwing Open',
+  isMixed: true,
+);
+final _back = _row(
+  3,
+  .campaignReleased,
+  250.5,
+  campaignId: 7,
+  campaignName: 'Spring push',
+);
+
+class _Saved {
+  final List<({String filename, String text, String mimeType})> files = [];
+
+  Future<void> call({
+    required String filename,
+    required String text,
+    required String mimeType,
+  }) async {
+    files.add((filename: filename, text: text, mimeType: mimeType));
+  }
+}
+
+const _campaigns = [
+  SponsorCampaign(id: 7, name: 'Spring push', status: .live),
+  SponsorCampaign(id: 8, name: 'Autumn cup', status: .draft),
+];
+
+FakeSponsorRepository _repository(List<SponsorStatementPage> pages) =>
+    FakeSponsorRepository()
+      ..nextCampaigns = _campaigns
+      ..nextStatementPages = pages;
+
+Future<void> _pump(
+  WidgetTester tester,
+  FakeSponsorRepository repository, {
+  _Saved? saver,
+}) async {
+  tester.view.physicalSize = const Size(1000, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sponsorRepositoryProvider.overrideWith((ref) => repository),
+        if (saver != null) fileSaverProvider.overrideWithValue(saver.call),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              child: BrandStatementBlock(slug: 'nordwing'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('each row says what happened, to whom, and signs the amount', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _repository([
+        SponsorStatementPage(items: [_hold, _boost, _back]),
+      ]),
+    );
+
+    expect(find.byKey(E2eKeys.brandStatement), findsOneWidget);
+    expect(find.byKey(E2eKeys.brandStatementRow(0)), findsOneWidget);
+    expect(find.byKey(E2eKeys.brandStatementRow(2)), findsOneWidget);
+    expect(find.text('Campaign hold (fee + missions)'), findsOneWidget);
+    expect(find.text('Prize boost held'), findsOneWidget);
+    expect(find.text('Released from campaign hold'), findsOneWidget);
+    expect(find.text('−1,200'), findsOneWidget);
+    expect(find.text('+250.50'), findsOneWidget);
+    expect(find.text('2026-10-01'), findsOneWidget);
+    expect(find.text('m.lindqvist'), findsNWidgets(3));
+  });
+
+  testWidgets('an event the payer also funded is starred and footnoted', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _repository([
+        SponsorStatementPage(items: [_hold, _boost]),
+      ]),
+    );
+
+    expect(find.text('Nordwing Open *'), findsOneWidget);
+    expect(find.text('Spring push'), findsOneWidget);
+    expect(
+      find.text("* includes the payer's own money on this event"),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('no footnote while no row is mixed', (tester) async {
+    await _pump(
+      tester,
+      _repository([
+        SponsorStatementPage(items: [_hold]),
+      ]),
+    );
+
+    expect(find.textContaining("payer's own money"), findsNothing);
+  });
+
+  testWidgets('a kind this build does not know reads as Other', (tester) async {
+    await _pump(
+      tester,
+      _repository([
+        SponsorStatementPage(items: [_row(4, .unknown, -5)]),
+      ]),
+    );
+
+    expect(find.text('Other'), findsOneWidget);
+  });
+
+  testWidgets('every kind has its own label', (tester) async {
+    await _pump(
+      tester,
+      _repository([
+        SponsorStatementPage(
+          items: [
+            _row(1, .missionPaid, -1),
+            _row(2, .feeCharged, -2),
+            _row(3, .boostReleased, 3),
+            _row(4, .boostPaid, -4),
+          ],
+        ),
+      ]),
+    );
+
+    expect(find.text('Mission reward paid'), findsOneWidget);
+    expect(find.text('Platform fee'), findsOneWidget);
+    expect(find.text('Prize boost released'), findsOneWidget);
+    expect(find.text('Prize boost paid to winners'), findsOneWidget);
+  });
+
+  testWidgets('an empty statement says no money has moved', (tester) async {
+    await _pump(tester, _repository(const []));
+
+    expect(find.text('No money has moved yet.'), findsOneWidget);
+    expect(find.byKey(E2eKeys.brandStatementMore), findsNothing);
+  });
+
+  testWidgets('a failed read says so and Retry reads again', (tester) async {
+    final repository = _repository([
+      SponsorStatementPage(items: [_hold]),
+    ])..failWith = Exception('down');
+
+    await _pump(tester, repository);
+
+    expect(find.text("Couldn't load the statement"), findsOneWidget);
+
+    repository.failWith = null;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Couldn't load the statement"), findsNothing);
+    expect(find.byKey(E2eKeys.brandStatementRow(0)), findsOneWidget);
+  });
+
+  testWidgets('Load more appends the next page and drops repeated rows', (
+    tester,
+  ) async {
+    final repository = _repository([
+      SponsorStatementPage(items: [_hold, _boost], hasMore: true),
+      // While money moves, offset paging can serve the last row again.
+      SponsorStatementPage(items: [_boost, _back], page: 1),
+    ]);
+
+    await _pump(tester, repository);
+
+    expect(find.byKey(E2eKeys.brandStatementRow(2)), findsNothing);
+
+    await tester.tap(find.byKey(E2eKeys.brandStatementMore));
+    await tester.pumpAndSettle();
+
+    expect(repository.statementCalls.last.page, 1);
+    expect(find.byKey(E2eKeys.brandStatementRow(2)), findsOneWidget);
+    expect(find.byKey(E2eKeys.brandStatementRow(3)), findsNothing);
+    expect(find.text('Prize boost held'), findsOneWidget);
+    expect(find.byKey(E2eKeys.brandStatementMore), findsNothing);
+  });
+
+  testWidgets('choosing a campaign reads the statement again for it', (
+    tester,
+  ) async {
+    final repository = _repository([
+      SponsorStatementPage(items: [_hold, _boost]),
+    ]);
+
+    await _pump(tester, repository);
+
+    expect(repository.statementCalls.last.campaignId, isNull);
+
+    await tester.tap(find.byKey(E2eKeys.brandStatementFilter));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Spring push').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.statementCalls.last, (campaignId: 7, page: 0));
+  });
+
+  testWidgets('Download CSV saves the server text under the brand filename', (
+    tester,
+  ) async {
+    final saver = _Saved();
+    final repository = _repository([
+      SponsorStatementPage(items: [_hold]),
+    ])..nextStatementCsv = 'at,kind\n2026-10-01T10:00:00Z,CAMPAIGN_RESERVED\n';
+
+    await _pump(tester, repository, saver: saver);
+    await tester.tap(find.byKey(E2eKeys.brandStatementCsv));
+    await tester.pumpAndSettle();
+
+    expect(repository.csvCalls, [null]);
+    expect(saver.files, hasLength(1));
+    expect(saver.files.single.filename, 'nordwing-statement.csv');
+    expect(saver.files.single.text, repository.nextStatementCsv);
+    expect(saver.files.single.mimeType, 'text/csv');
+  });
+
+  testWidgets('with a campaign chosen the file is that campaign only', (
+    tester,
+  ) async {
+    final saver = _Saved();
+    final repository = _repository([
+      SponsorStatementPage(items: [_hold]),
+    ])..nextStatementCsv = 'x';
+
+    await _pump(tester, repository, saver: saver);
+    await tester.tap(find.byKey(E2eKeys.brandStatementFilter));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Spring push').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(E2eKeys.brandStatementCsv));
+    await tester.pumpAndSettle();
+
+    expect(repository.csvCalls, [7]);
+    expect(saver.files.single.filename, 'nordwing-statement-7.csv');
+  });
+}

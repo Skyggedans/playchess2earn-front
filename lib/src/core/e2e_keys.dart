@@ -470,4 +470,25 @@ abstract final class E2eKeys {
   /// The quiz-status chip on one mission row of a campaign ([missionId]).
   static ValueKey<String> missionQuizStatus(int missionId) =>
       ValueKey<String>('e2e-mission-quiz-status:$missionId');
+
+  /// The statement card on a brand's cabinet.
+  static const brandStatement = ValueKey<String>('e2e-brand-statement');
+
+  /// One row of the statement, numbered from 0, newest first.
+  static ValueKey<String> brandStatementRow(int index) =>
+      ValueKey<String>('e2e-brand-statement-row:$index');
+
+  /// The campaign filter of the statement ("All campaigns" and one entry per
+  /// campaign).
+  static const brandStatementFilter = ValueKey<String>(
+    'e2e-brand-statement-filter',
+  );
+
+  /// "Download CSV" on the statement card.
+  static const brandStatementCsv = ValueKey<String>('e2e-brand-statement-csv');
+
+  /// "Load more" under the statement rows. Absent once the last page is in.
+  static const brandStatementMore = ValueKey<String>(
+    'e2e-brand-statement-more',
+  );
 }

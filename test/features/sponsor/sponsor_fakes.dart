@@ -462,6 +462,40 @@ class FakeSponsorRepository implements SponsorRepository {
     return nextBudget;
   }
 
+  // ---- statement -------------------------------------------------------
+
+  /// Pages by index, served in order; a page past the end answers empty.
+  List<SponsorStatementPage> nextStatementPages = const [];
+  String nextStatementCsv = '';
+
+  /// One entry per read: the campaign filter and the page asked for.
+  final List<({int? campaignId, int page})> statementCalls = [];
+  final List<int?> csvCalls = [];
+
+  @override
+  Future<SponsorStatementPage> statement(
+    String slug, {
+    int? campaignId,
+    int page = 0,
+  }) async {
+    statementCalls.add((campaignId: campaignId, page: page));
+
+    _maybeFail();
+
+    return page < nextStatementPages.length
+        ? nextStatementPages[page]
+        : SponsorStatementPage(page: page);
+  }
+
+  @override
+  Future<String> statementCsv(String slug, {int? campaignId}) async {
+    csvCalls.add(campaignId);
+
+    _maybeFail();
+
+    return nextStatementCsv;
+  }
+
   // ---- quiz and consent ------------------------------------------------
 
   /// What the last `createMission` was handed as a code pool.

@@ -627,3 +627,35 @@ abstract class SponsorPendingBrand with _$SponsorPendingBrand {
     @Default(0) int members,
   }) = _SponsorPendingBrand;
 }
+
+/// One line of a brand's money statement: a single move on the payer's balance.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorStatementRow with _$SponsorStatementRow {
+  const factory SponsorStatementRow({
+    required DateTime at,
+    required SponsorStatementKind kind,
+
+    /// Signed: negative went out of the payer's available balance.
+    required double amount,
+    int? campaignId,
+    String? campaignName,
+    String? tournamentId,
+    String? tournamentName,
+
+    /// The nickname of the account the row moved.
+    @Default('') String payer,
+
+    /// The payer also put their own money on this event.
+    @Default(false) bool isMixed,
+  }) = _SponsorStatementRow;
+}
+
+/// One page of the statement, newest first.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorStatementPage with _$SponsorStatementPage {
+  const factory SponsorStatementPage({
+    @Default(<SponsorStatementRow>[]) List<SponsorStatementRow> items,
+    @Default(0) int page,
+    @Default(false) bool hasMore,
+  }) = _SponsorStatementPage;
+}

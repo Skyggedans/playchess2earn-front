@@ -211,3 +211,21 @@ enum MissionClaimState {
 
   bool get isTerminal => this == paid || this == expired;
 }
+
+/// What a line of a brand's money statement says happened.
+enum SponsorStatementKind {
+  /// Launch held the platform fee and the mission budget in one row.
+  campaignReserved,
+
+  /// Came back from the campaign hold: before each mission payout, and the rest
+  /// at close.
+  campaignReleased,
+  missionPaid,
+  feeCharged,
+  boostEscrowed,
+  boostReleased,
+  boostPaid,
+
+  /// A kind this build predates. Printed as "Other", never guessed at.
+  unknown,
+}
