@@ -390,4 +390,24 @@ abstract final class E2eKeys {
   /// One photograph's row (name, upload time, status) on the verification page.
   static ValueKey<String> kycDocumentRow(String kind) =>
       ValueKey<String>('e2e-kyc-document-row:$kind');
+
+  /// One mission on the player's card ([missionId]); whatever state it is in.
+  static ValueKey<String> missionRow(int missionId) =>
+      ValueKey<String>('e2e-mission-row:$missionId');
+
+  /// The progress bar of one mission's row.
+  static ValueKey<String> missionProgress(int missionId) =>
+      ValueKey<String>('e2e-mission-progress:$missionId');
+
+  /// "Claim" on one mission's row. Present only while the reward is
+  /// collectable.
+  static ValueKey<String> missionClaim(int missionId) =>
+      ValueKey<String>('e2e-mission-claim:$missionId');
+
+  /// The "✓ paid" mark of one mission's row, once the reward is collected.
+  static ValueKey<String> missionPaid(int missionId) =>
+      ValueKey<String>('e2e-mission-paid:$missionId');
+
+  /// The escrow meter at the top of the player's missions card.
+  static const missionFundMeter = ValueKey<String>('e2e-mission-fund-meter');
 }

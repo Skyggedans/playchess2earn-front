@@ -815,3 +815,26 @@ abstract class SponsorConsentModel with _$SponsorConsentModel {
   factory SponsorConsentModel.fromJson(Map<String, dynamic> json) =>
       _$SponsorConsentModelFromJson(json);
 }
+
+/// Mirrors the backend `MissionPushDto.Kind`.
+enum SponsorModelMissionPushKind { PROGRESS, CLAIMABLE, PAID, FUND, UNKNOWN }
+
+/// Placeholder until the real model lands.
+class MissionPushModel {
+  MissionPushModel.fromJson(Map<String, dynamic> json)
+    : kind = SponsorModelMissionPushKind.PROGRESS,
+      missionId = 0,
+      claim = null,
+      fundLeft = 0,
+      fundTotal = 0,
+      exhausted = false,
+      ended = false;
+
+  final SponsorModelMissionPushKind kind;
+  final int missionId;
+  final MissionClaimModel? claim;
+  final double fundLeft;
+  final double fundTotal;
+  final bool exhausted;
+  final bool ended;
+}

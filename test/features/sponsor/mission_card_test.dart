@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/mission_card_block.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 import 'sponsor_fakes.dart';
 
@@ -260,12 +264,231 @@ void main() {
     );
     expect(find.text('4/10'), findsOneWidget);
   });
+  testWidgets(
+    'collecting cash says what reached the balance, and refreshes it',
+    (tester) async {
+      final repository = FakeSponsorRepository()
+        ..nextClaims = const [
+          MissionClaim(
+            claimId: 1,
+            missionId: 10,
+            template: .finishEvent,
+            state: .claimable,
+            progress: 1,
+            rewardAmount: 2,
+          ),
+        ];
+      var balanceReads = 0;
+
+      await _pump(
+        tester,
+        repository,
+        extraOverrides: [
+          walletBalanceProvider.overrideWith((ref) async {
+            balanceReads++;
+
+            return const WalletBalance(
+              availableUsd: 10,
+              pendingUsd: 0,
+              currency: 'USDT',
+            );
+          }),
+        ],
+      );
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MissionCardBlock)),
+      );
+
+      container.listen(walletBalanceProvider, (_, _) {});
+      await tester.pump();
+
+      final before = balanceReads;
+
+      await tester.tap(find.byKey(E2eKeys.missionClaim(10)).hitTestable());
+      await tester.pumpAndSettle();
+
+      expect(find.text('+◎2 to your balance'), findsOneWidget);
+      expect(balanceReads, greaterThan(before));
+    },
+  );
+
+  testWidgets('collecting a code says the code is theirs', (tester) async {
+    final repository = FakeSponsorRepository()
+      ..nextClaims = const [
+        MissionClaim(
+          claimId: 1,
+          missionId: 10,
+          template: .finishEvent,
+          state: .claimable,
+          progress: 1,
+          rewardType: .promoCode,
+          rewardCode: 'NORD-4821',
+        ),
+      ];
+
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Claim'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Code NORD-4821 is yours'), findsOneWidget);
+    expect(find.textContaining('to your balance'), findsNothing);
+  });
+
+  testWidgets('the Claim button pulses between full and 60% opacity', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextClaims = const [
+        MissionClaim(
+          claimId: 1,
+          missionId: 10,
+          template: .finishEvent,
+          state: .claimable,
+          progress: 1,
+          rewardAmount: 2,
+        ),
+      ];
+
+    await _pump(tester, repository, isMotionReduced: false);
+
+    expect(_pulseOpacity(tester, 10), 1);
+
+    await tester.pump(const Duration(milliseconds: 1200));
+
+    expect(_pulseOpacity(tester, 10), closeTo(0.6, 0.02));
+  });
+
+  testWidgets('with animations off the Claim button does not pulse', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextClaims = const [
+        MissionClaim(
+          claimId: 1,
+          missionId: 10,
+          template: .finishEvent,
+          state: .claimable,
+          progress: 1,
+          rewardAmount: 2,
+        ),
+      ];
+
+    await _pump(tester, repository);
+    await tester.pump(const Duration(milliseconds: 1200));
+
+    expect(_pulseOpacity(tester, 10), 1);
+    // Nothing is left animating: the frame queue is idle.
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('a paid row says so, and offers no button', (tester) async {
+    final repository = FakeSponsorRepository()
+      ..nextClaims = const [
+        MissionClaim(
+          claimId: 1,
+          missionId: 10,
+          template: .finishEvent,
+          state: .paid,
+          progress: 1,
+          rewardAmount: 2,
+        ),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.byKey(E2eKeys.missionPaid(10)), findsOneWidget);
+    expect(find.text('✓ paid'), findsOneWidget);
+    expect(find.byKey(E2eKeys.missionClaim(10)), findsNothing);
+  });
+
+  testWidgets('every row and the meter carry the keys the E2E drives', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextClaims = const [
+        MissionClaim(
+          claimId: 1,
+          missionId: 10,
+          template: .playGames,
+          state: .active,
+          progress: 1,
+          threshold: 3,
+          rewardAmount: 2,
+          fundLeft: 100,
+          fundTotal: 400,
+        ),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.byKey(E2eKeys.missionRow(10)), findsOneWidget);
+    expect(find.byKey(E2eKeys.missionProgress(10)), findsOneWidget);
+    expect(find.byKey(E2eKeys.missionFundMeter), findsOneWidget);
+    expect(find.byKey(E2eKeys.missionClaim(10)), findsNothing);
+  });
+
+  testWidgets('a failed load says so, with a Retry that reads again', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextClaims = const [
+        MissionClaim(
+          claimId: 1,
+          missionId: 10,
+          template: .finishEvent,
+          state: .claimable,
+          progress: 1,
+          rewardAmount: 2,
+        ),
+      ]
+      ..failWith = Exception('down');
+
+    await _pump(tester, repository);
+
+    expect(find.byType(PfError), findsOneWidget);
+    expect(find.text("Couldn't load your missions"), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+
+    repository.failWith = null;
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PfError), findsNothing);
+    expect(find.text('Finish the tournament'), findsOneWidget);
+  });
+
+  testWidgets('signed out the card renders nothing, not an error', (
+    tester,
+  ) async {
+    await _pump(tester, FakeSponsorRepository(), user: null);
+
+    expect(find.byType(PfError), findsNothing);
+    expect(find.text('Sponsor missions'), findsNothing);
+  });
+}
+
+double _pulseOpacity(WidgetTester tester, int missionId) {
+  final fades = find
+      .descendant(
+        of: find.byKey(E2eKeys.missionClaim(missionId)),
+        matching: find.byType(FadeTransition),
+      )
+      .evaluate()
+      .map((element) => (element.widget as FadeTransition).opacity.value);
+
+  return fades.fold<double>(1, (low, value) => value < low ? value : low);
 }
 
 Future<void> _pump(
   WidgetTester tester,
   FakeSponsorRepository repository, {
   String? tournamentId,
+  bool isMotionReduced = true,
+  User? user = const User(id: 1, nickname: 'player'),
+  List<Override> extraOverrides = const [],
 }) async {
   tester.view.physicalSize = const Size(500, 1400);
   tester.view.devicePixelRatio = 1;
@@ -277,15 +500,22 @@ Future<void> _pump(
         sponsorRepositoryProvider.overrideWith((ref) => repository),
         // Somebody has to be signed in, or the provider short-circuits to an
         // empty list before the repository is ever asked.
-        currentUserProvider.overrideWith(
-          (ref) async => const User(id: 1, nickname: 'player'),
-        ),
+        currentUserProvider.overrideWith((ref) async => user),
+        ...extraOverrides,
       ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
+          // Most tests settle the page, which a pulse that never stops would
+          // forbid; the ones about the pulse turn animations back on.
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(disableAnimations: isMotionReduced),
+            child: child!,
+          ),
           home: Scaffold(
             body: SingleChildScrollView(
               child: MissionCardBlock(tournamentId: tournamentId),
