@@ -97,6 +97,18 @@ CampaignBlocker blockerFromName(String source) => switch (source) {
   _ => .unknown,
 };
 
+/// The reason an upcoming event cannot join a campaign. Absent is null, which
+/// means it can; a word this build predates is [SponsorEventBlockedReason.unknown]
+/// so the row still refuses.
+SponsorEventBlockedReason? blockedReasonFromName(String? source) =>
+    switch (source) {
+      null => null,
+      'YOUTH_MONEY_MISSION' => .youthMoneyMission,
+      'YOUTH_CATEGORY' => .youthCategory,
+      'CAMPAIGN_CLOSED' => .campaignClosed,
+      _ => .unknown,
+    };
+
 MissionTemplateKind missionTemplateFromModel(
   SponsorModelMissionTemplate source,
 ) => switch (source) {

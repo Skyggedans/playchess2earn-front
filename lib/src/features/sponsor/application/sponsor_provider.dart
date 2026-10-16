@@ -17,10 +17,13 @@ import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/add_brand_member_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/answer_quiz_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/attach_campaign_events_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/cancel_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/change_brand_member_role_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/claim_mission_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/create_campaign_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/detach_campaign_event_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_available_events_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_budget_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaigns_use_case.dart';
@@ -439,10 +442,69 @@ Stream<MissionPush> missionPushes(Ref ref, int userId) => ref
 ClaimMissionUseCase claimMissionUseCase(Ref ref) =>
     ClaimMissionUseCase(repository: ref.watch(sponsorRepositoryProvider));
 
-/// One campaign, with the events it paid for.
 @riverpod
-Future<SponsorCampaign> brandCampaign(Ref ref, String slug, int campaignId) =>
-    ref.read(getBrandCampaignUseCaseProvider)(slug, campaignId);
+GetAvailableEventsUseCase getAvailableEventsUseCase(Ref ref) =>
+    GetAvailableEventsUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+AttachCampaignEventsUseCase attachCampaignEventsUseCase(Ref ref) =>
+    AttachCampaignEventsUseCase(
+      repository: ref.read(sponsorRepositoryProvider),
+    );
+
+@riverpod
+DetachCampaignEventUseCase detachCampaignEventUseCase(Ref ref) =>
+    DetachCampaignEventUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+/// The brand's upcoming events a campaign could take.
+@riverpod
+Future<List<SponsorAvailableEvent>> availableEvents(
+  Ref ref,
+  String slug,
+  int campaignId,
+) => ref.read(getAvailableEventsUseCaseProvider)(slug, campaignId);
+
+/// One campaign, with the events it paid for.
+///
+/// A notifier so that putting events in and taking them out can adopt the
+/// campaign the server answered with: both answer the whole detail, checks
+/// included, and reading it again would show the old events for a request.
+@riverpod
+class BrandCampaignNotifier extends _$BrandCampaignNotifier {
+  @override
+  Future<SponsorCampaign> build(String slug, int campaignId) =>
+      ref.read(getBrandCampaignUseCaseProvider)(slug, campaignId);
+
+  /// Puts events into the campaign. A refusal is thrown to the caller and
+  /// leaves the state as it was.
+  Future<void> attach(List<String> tournamentIds) async {
+    final campaign = await ref.read(attachCampaignEventsUseCaseProvider)(
+      slug,
+      campaignId,
+      tournamentIds,
+    );
+
+    _adopt(campaign);
+  }
+
+  /// Takes one event out of the (draft) campaign.
+  Future<void> detach(String tournamentId) async {
+    final campaign = await ref.read(detachCampaignEventUseCaseProvider)(
+      slug,
+      campaignId,
+      tournamentId,
+    );
+
+    _adopt(campaign);
+  }
+
+  void _adopt(SponsorCampaign campaign) {
+    state = AsyncData(campaign);
+
+    // The cabinet's list counts events too; its next look must be a read.
+    ref.invalidate(brandCampaignsProvider(slug));
+  }
+}
 
 @riverpod
 GetBrandQuizUseCase getBrandQuizUseCase(Ref ref) =>

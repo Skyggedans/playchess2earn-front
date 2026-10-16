@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
@@ -21,10 +22,14 @@ class CampaignEventRow extends StatelessWidget {
     super.key,
     required this._event,
     required this._onOpen,
+    this._onRemove,
   });
 
   final SponsorCampaignEvent _event;
   final VoidCallback _onOpen;
+
+  /// Takes the event out of the campaign. Null where it cannot be taken out.
+  final VoidCallback? _onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +85,18 @@ class CampaignEventRow extends StatelessWidget {
               ],
             ),
           ),
+          if (_onRemove != null)
+            Align(
+              alignment: .centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 10, bottom: 6),
+                child: TextButton(
+                  key: E2eKeys.campaignEventRemove(_event.tournamentId),
+                  onPressed: _onRemove,
+                  child: Text(t.removeEvent),
+                ),
+              ),
+            ),
         ],
       ),
     );

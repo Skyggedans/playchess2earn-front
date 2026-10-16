@@ -81,7 +81,7 @@ class _Body extends ConsumerWidget {
           canSpend: canSpend,
         ),
         const SizedBox(height: 20),
-        CampaignEventsBlock(campaign: campaign),
+        CampaignEventsBlock(slug: slug, campaign: campaign, canSpend: canSpend),
       ],
     );
   }

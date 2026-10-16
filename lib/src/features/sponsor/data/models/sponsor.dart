@@ -35,6 +35,14 @@ List<SponsorCampaignModel> deserializeSponsorCampaignModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(SponsorCampaignModel.fromJson).toList();
 
+List<SponsorAvailableEventModel> deserializeSponsorAvailableEventModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(SponsorAvailableEventModel.fromJson).toList();
+
+Map<String, dynamic> serializeSponsorEventsAttachRequest(
+  SponsorEventsAttachRequest value,
+) => value.toJson();
+
 Map<String, dynamic> serializeSponsorCampaignRequest(
   SponsorCampaignRequest value,
 ) => value.toJson();
@@ -553,6 +561,33 @@ abstract class SponsorCampaignEventModel with _$SponsorCampaignEventModel {
 
   factory SponsorCampaignEventModel.fromJson(Map<String, dynamic> json) =>
       _$SponsorCampaignEventModelFromJson(json);
+}
+
+/// One upcoming event of the brand, offered to a campaign.
+///
+/// [blockedReason] is the wire word (`YOUTH_MONEY_MISSION`, `YOUTH_CATEGORY`,
+/// `CAMPAIGN_CLOSED`), left out when the event can be added.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorAvailableEventModel with _$SponsorAvailableEventModel {
+  const factory SponsorAvailableEventModel({
+    required SponsorEventModel tournament,
+    String? blockedReason,
+  }) = _SponsorAvailableEventModel;
+
+  factory SponsorAvailableEventModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorAvailableEventModelFromJson(json);
+}
+
+/// Putting events into a campaign. The server refuses a property it does not
+/// know, so this carries the ids and nothing else.
+@Freezed(copyWith: false, equal: false)
+abstract class SponsorEventsAttachRequest with _$SponsorEventsAttachRequest {
+  const factory SponsorEventsAttachRequest({
+    required List<String> tournamentIds,
+  }) = _SponsorEventsAttachRequest;
+
+  factory SponsorEventsAttachRequest.fromJson(Map<String, dynamic> json) =>
+      _$SponsorEventsAttachRequestFromJson(json);
 }
 
 /// Adding somebody to the team, by the nickname the owner types.

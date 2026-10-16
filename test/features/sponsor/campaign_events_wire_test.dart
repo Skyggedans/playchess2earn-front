@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/sponsor/data/api/brand_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/mission_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/repositories/sponsor_repository_impl.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 
 /// Campaign events on the wire. The server leaves null fields out and refuses a
 /// property it does not know, so the attach body is exactly `tournamentIds`.
@@ -65,9 +66,9 @@ void main() {
     expect(wire.calls.single, 'GET /brands/nordwing/events/available');
     expect(wire.queries.single, {'campaignId': 7});
     expect(rows[0].tournament.name, 'Friday Blitz');
-    expect(rows[0].blockedReason, .youthMoneyMission);
+    expect(rows[0].blockedReason, SponsorEventBlockedReason.youthMoneyMission);
     expect(rows[1].blockedReason, isNull);
-    expect(rows[2].blockedReason, .unknown);
+    expect(rows[2].blockedReason, SponsorEventBlockedReason.unknown);
   });
 
   test('attach posts only the ids and answers the campaign', () async {

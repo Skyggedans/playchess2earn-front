@@ -160,6 +160,29 @@ abstract class BrandApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/brands/{slug}/events/available')
+  Future<List<SponsorAvailableEventModel>> availableEvents({
+    @Path() required String slug,
+    @Query('campaignId') required int campaignId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/brands/{slug}/campaigns/{campaignId}/events')
+  Future<SponsorCampaignModel> attachEvents({
+    @Path() required String slug,
+    @Path() required int campaignId,
+    @Body() required SponsorEventsAttachRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/brands/{slug}/campaigns/{campaignId}/events/{tournamentId}')
+  Future<SponsorCampaignModel> detachEvent({
+    @Path() required String slug,
+    @Path() required int campaignId,
+    @Path() required String tournamentId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/brands/{slug}/campaigns/{campaignId}/missions')
   Future<List<SponsorMissionModel>> missions({
     @Path() required String slug,

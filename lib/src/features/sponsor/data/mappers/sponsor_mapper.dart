@@ -111,6 +111,9 @@ import 'sponsor_mapper.auto_mappr.dart';
   MapType<SponsorCampaignEventModel, SponsorCampaignEvent>(
     fields: [Field('isSettled', from: 'settled')],
   ),
+  MapType<SponsorAvailableEventModel, SponsorAvailableEvent>(
+    fields: [Field('blockedReason', custom: SponsorMapper.blockedReason)],
+  ),
   MapType<SponsorCampaignModel, SponsorCampaign>(
     fields: [
       Field('fundedAt', custom: SponsorMapper.campaignFundedAt),
@@ -149,6 +152,10 @@ class SponsorMapper extends $SponsorMapper {
 
   static DateTime? brandSponsorSince(BrandModel model) =>
       _at(model.sponsorSince);
+
+  static SponsorEventBlockedReason? blockedReason(
+    SponsorAvailableEventModel model,
+  ) => blockedReasonFromName(model.blockedReason);
 
   static List<CampaignBlocker> launchBlockers(SponsorCampaignModel model) =>
       model.launchBlockers.map(blockerFromName).toList();
@@ -248,6 +255,11 @@ SponsorCampaign sponsorCampaignModelToEntity(SponsorCampaignModel source) =>
     const SponsorMapper().convert<SponsorCampaignModel, SponsorCampaign>(
       source,
     );
+
+SponsorAvailableEvent sponsorAvailableEventModelToEntity(
+  SponsorAvailableEventModel source,
+) => const SponsorMapper()
+    .convert<SponsorAvailableEventModel, SponsorAvailableEvent>(source);
 
 SponsorPendingBrand sponsorPendingBrandModelToEntity(
   SponsorPendingBrandModel source,

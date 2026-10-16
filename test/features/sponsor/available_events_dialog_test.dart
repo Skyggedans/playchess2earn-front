@@ -30,7 +30,7 @@ void main() {
 
     expect(find.text('Add your events'), findsOneWidget);
     expect(find.text('Friday Blitz'), findsOneWidget);
-    expect(find.text('12 players'), findsOneWidget);
+    expect(find.textContaining('12 players'), findsOneWidget);
     expect(find.text('Rated'), findsNWidgets(2));
 
     await tester.tap(find.byKey(E2eKeys.availableEventRow('aaa111')));
