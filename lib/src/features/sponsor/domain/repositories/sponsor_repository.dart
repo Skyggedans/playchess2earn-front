@@ -22,6 +22,9 @@ abstract interface class SponsorRepository {
   /// the server's order.
   Future<List<SponsorPlacement>> placements();
 
+  /// What the missions of [tournamentId] have paid so far, for anyone to read.
+  Future<MissionPayoutSummary> missionPayoutSummary(String tournamentId);
+
   /// Brands the viewer acts for. Empty is the ordinary case, not an error.
   Future<List<BrandSummary>> myBrands();
 

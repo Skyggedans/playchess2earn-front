@@ -183,6 +183,13 @@ abstract final class E2eKeys {
     'e2e-sponsor-person-create-tournament',
   );
 
+  /// The payout line in the sponsor's card on a tournament page: what the
+  /// event's missions paid today and in total. Absent while nothing was paid
+  /// and the campaign is still open.
+  static const tournamentSponsorPayouts = ValueKey<String>(
+    'e2e-tournament-sponsor-payouts',
+  );
+
   /// The featured live event on a brand's page: the card over the list, drawn
   /// only while the brand has an arena running.
   static const sponsorFeaturedLive = ValueKey<String>(

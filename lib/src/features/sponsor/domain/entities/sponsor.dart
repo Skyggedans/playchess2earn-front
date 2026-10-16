@@ -182,6 +182,21 @@ abstract class SponsorPlacement with _$SponsorPlacement {
   }) = _SponsorPlacement;
 }
 
+/// What one event's missions have paid, for the line on its tournament page.
+///
+/// Event-scoped missions only; [players] is a lifetime distinct headcount, so
+/// it never goes down when the day turns over.
+@Freezed(toJson: false, fromJson: false)
+abstract class MissionPayoutSummary with _$MissionPayoutSummary {
+  const factory MissionPayoutSummary({
+    required int claimedToday,
+    required double paidToday,
+    required double paidTotal,
+    required int players,
+    @Default(false) bool isClosed,
+  }) = _MissionPayoutSummary;
+}
+
 /// A brand the viewer acts for, as the picker draws it.
 @Freezed(toJson: false, fromJson: false)
 abstract class BrandSummary with _$BrandSummary {

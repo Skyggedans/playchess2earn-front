@@ -23,6 +23,7 @@ import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_da
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_consent_offer_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_mission_payout_summary_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_my_brands_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_my_consents_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_quiz_use_case.dart';
@@ -142,6 +143,20 @@ Future<double?> sponsorEntryPrice(Ref ref) async {
 @riverpod
 Future<List<SponsorPlacement>> sponsorPlacements(Ref ref) =>
     ref.read(getSponsorPlacementsUseCaseProvider)();
+
+@riverpod
+GetMissionPayoutSummaryUseCase getMissionPayoutSummaryUseCase(Ref ref) =>
+    GetMissionPayoutSummaryUseCase(
+      repository: ref.read(sponsorRepositoryProvider),
+    );
+
+/// What the missions of one event have paid, for the line in the sponsor's
+/// card on its tournament page.
+@riverpod
+Future<MissionPayoutSummary> missionPayoutSummary(
+  Ref ref,
+  String tournamentId,
+) => ref.read(getMissionPayoutSummaryUseCaseProvider)(tournamentId);
 
 @riverpod
 GetMyBrandsUseCase getMyBrandsUseCase(Ref ref) =>

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_sponsor_block.dart';
+
+import '../sponsor/sponsor_fakes.dart';
 
 /// The brand's card in the tournament rail.
 ///
@@ -94,12 +98,19 @@ Future<void> _pump(WidgetTester tester, Tournament tournament) async {
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    TranslationProvider(
-      child: MaterialApp(
-        theme: darkTheme,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: AppLocaleUtils.supportedLocales,
-        home: Scaffold(body: TournamentSponsorBlock(tournament: tournament)),
+    ProviderScope(
+      overrides: [
+        sponsorRepositoryProvider.overrideWith(
+          (ref) => FakeSponsorRepository(),
+        ),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: Scaffold(body: TournamentSponsorBlock(tournament: tournament)),
+        ),
       ),
     ),
   );

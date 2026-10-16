@@ -20,6 +20,12 @@ class FakeSponsorRepository implements SponsorRepository {
   List<SponsorListing> nextDirectory = const [];
   List<SponsorPackage> nextPackages = const [];
   List<SponsorPlacement> nextPlacements = const [];
+  MissionPayoutSummary nextPayoutSummary = const MissionPayoutSummary(
+    claimedToday: 0,
+    paidToday: 0,
+    paidTotal: 0,
+    players: 0,
+  );
 
   /// Thrown by every call until it is cleared.
   ///
@@ -91,6 +97,13 @@ class FakeSponsorRepository implements SponsorRepository {
     _maybeFail();
 
     return nextPlacements;
+  }
+
+  @override
+  Future<MissionPayoutSummary> missionPayoutSummary(String tournamentId) async {
+    _maybeFail();
+
+    return nextPayoutSummary;
   }
 
   // ---- the brand's own side -------------------------------------------

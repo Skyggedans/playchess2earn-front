@@ -90,6 +90,10 @@ List<SponsorPackageModel> deserializeSponsorPackageModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(SponsorPackageModel.fromJson).toList();
 
+MissionPayoutSummaryModel deserializeMissionPayoutSummaryModel(
+  Map<String, dynamic> json,
+) => MissionPayoutSummaryModel.fromJson(json);
+
 List<SponsorPlacementModel> deserializeSponsorPlacementModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(SponsorPlacementModel.fromJson).toList();
@@ -334,6 +338,25 @@ abstract class SponsorPlacementModel with _$SponsorPlacementModel {
 
   factory SponsorPlacementModel.fromJson(Map<String, dynamic> json) =>
       _$SponsorPlacementModelFromJson(json);
+}
+
+/// What an event's missions have paid, read off the public summary.
+///
+/// Absent numbers are zero and an absent `closed` is open: the server omits
+/// nulls, and a summary with nothing in it must read as "nothing to show", not
+/// fail.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class MissionPayoutSummaryModel with _$MissionPayoutSummaryModel {
+  const factory MissionPayoutSummaryModel({
+    @Default(0) int claimedToday,
+    @Default(0) double paidToday,
+    @Default(0) double paidTotal,
+    @Default(0) int players,
+    @Default(false) bool closed,
+  }) = _MissionPayoutSummaryModel;
+
+  factory MissionPayoutSummaryModel.fromJson(Map<String, dynamic> json) =>
+      _$MissionPayoutSummaryModelFromJson(json);
 }
 
 @Freezed(copyWith: false, equal: false, toJson: false)

@@ -53,6 +53,13 @@ class SponsorRepositoryImpl implements SponsorRepository {
       (await _api.placements()).map(sponsorPlacementModelToEntity).toList();
 
   @override
+  Future<MissionPayoutSummary> missionPayoutSummary(
+    String tournamentId,
+  ) async => missionPayoutSummaryModelToEntity(
+    await _api.missionPayoutSummary(tournamentId: tournamentId),
+  );
+
+  @override
   Future<List<BrandSummary>> myBrands() async =>
       (await _brandApi.myBrands()).map(brandSummaryModelToEntity).toList();
 

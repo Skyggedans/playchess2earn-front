@@ -45,6 +45,9 @@ import 'sponsor_mapper.auto_mappr.dart';
   MapType<SponsorPlacementModel, SponsorPlacement>(
     fields: [Field('isLive', from: 'live')],
   ),
+  MapType<MissionPayoutSummaryModel, MissionPayoutSummary>(
+    fields: [Field('isClosed', from: 'closed')],
+  ),
   MapType<BrandSummaryModel, BrandSummary>(),
   MapType<BrandMemberModel, BrandMember>(
     fields: [Field('acceptedAt', custom: SponsorMapper.acceptedAt)],
@@ -182,6 +185,11 @@ SponsorPlacement sponsorPlacementModelToEntity(SponsorPlacementModel source) =>
     const SponsorMapper().convert<SponsorPlacementModel, SponsorPlacement>(
       source,
     );
+
+MissionPayoutSummary missionPayoutSummaryModelToEntity(
+  MissionPayoutSummaryModel source,
+) => const SponsorMapper()
+    .convert<MissionPayoutSummaryModel, MissionPayoutSummary>(source);
 
 BrandSummary brandSummaryModelToEntity(BrandSummaryModel source) =>
     const SponsorMapper().convert<BrandSummaryModel, BrandSummary>(source);

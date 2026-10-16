@@ -30,6 +30,14 @@ abstract class SponsorApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// What the missions of one event have paid. Anonymous: the tournament page
+  /// quotes it to everyone, and it carries counts and sums, no names.
+  @GET('/missions/summary')
+  Future<MissionPayoutSummaryModel> missionPayoutSummary({
+    @Query('tournamentId') required String tournamentId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/sponsors/{slug}')
   Future<SponsorProfileModel> page({
     @Path() required String slug,

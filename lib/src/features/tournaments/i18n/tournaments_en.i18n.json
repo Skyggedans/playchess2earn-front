@@ -126,7 +126,10 @@
     "title": "Official sponsor",
     "adds": "Adds {amount} to this tournament's prize pool.",
     "creditOnly": "Credited by the organizer — no prize money attached.",
-    "about": "About the sponsor →"
+    "about": "About the sponsor →",
+    "payoutsOpen": "◎{paidToday} paid today · ◎{paidTotal} to {players} players in total",
+    "payoutsClosed": "Missions ended · ◎{paidTotal} paid to {players} players",
+    "payoutsCaption": "Event missions only."
   },
   "hero": {
     "by": "by {nickname}",
