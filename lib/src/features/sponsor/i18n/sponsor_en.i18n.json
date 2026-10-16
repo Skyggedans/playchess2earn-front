@@ -186,7 +186,25 @@
       "roleManager": "Manager",
       "roleFinance": "Finance",
       "roleAnalyst": "Analyst",
-      "roleUnknown": "Member"
+      "roleUnknown": "Member",
+      "add": "Add member",
+      "changeRole": "Change role",
+      "makeBilling": "Make billing",
+      "billingDisabled": "Only an Owner or Finance member can hold the budget",
+      "remove": "Remove",
+      "removeTitle": "Remove {nickname}?",
+      "removeBody": "They lose access to {brand} at once.",
+      "menu": "Member actions",
+      "actionFailed": "That did not go through. Try again.",
+      "dialog": {
+        "title": "Add a team member",
+        "nickname": "Nickname",
+        "nicknameHint": "Start typing a player's nickname",
+        "noPlayer": "No player with that nickname",
+        "role": "Role",
+        "add": "Add",
+        "cancel": "Cancel"
+      }
     },
     "kit": {
       "title": "Brand kit",
@@ -335,6 +353,7 @@
         "noBudget": "Give the campaign a budget first.",
         "budgetAboveMax": "The budget is above what one campaign may hold.",
         "noBillingMember": "Nobody is set to be billed for this brand.",
+        "noBillingMemberLink": "Set a billing member in Team",
         "feeNotCovered": "The billing member cannot cover the platform fee.",
         "alreadyClosed": "This campaign is already closed.",
         "eventsStillRunning": "An event is still running. It can be closed once every event settles.",

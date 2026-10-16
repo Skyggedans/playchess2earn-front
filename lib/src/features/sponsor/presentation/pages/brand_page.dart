@@ -19,9 +19,12 @@ import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_l
 
 /// A brand's own dashboard.
 class BrandPage extends ConsumerWidget {
-  const BrandPage({super.key, required this.slug});
+  const BrandPage({super.key, required this.slug, this.focus});
 
   final String slug;
+
+  /// A part of the page to bring into view (`team`).
+  final String? focus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -159,7 +162,7 @@ class _Body extends ConsumerWidget {
         ),
         BrandKitBlock(brand: brand),
         const SizedBox(height: 20),
-        BrandMembersBlock(members: brand.members),
+        BrandMembersBlock(brand: brand),
       ],
     );
   }

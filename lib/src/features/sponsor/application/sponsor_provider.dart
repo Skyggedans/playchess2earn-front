@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/features/players/integration/players_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/brand_api.dart';
@@ -10,8 +11,10 @@ import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/repositories/sponsor_repository_impl.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/add_brand_member_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/answer_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/cancel_campaign_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/change_brand_member_role_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/create_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_budget_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaign_use_case.dart';
@@ -32,7 +35,9 @@ import 'package:playchess2earn/src/features/sponsor/domain/usecases/launch_campa
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/record_sponsor_page_open_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/record_sponsor_perk_copy_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/register_brand_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/remove_brand_member_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/save_quiz_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/set_billing_member_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/submit_brand_for_review_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/submit_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/update_brand_use_case.dart';
@@ -212,10 +217,43 @@ Future<List<BrandSummary>> myBrands(Ref ref) async {
   return ref.read(getMyBrandsUseCaseProvider)();
 }
 
-/// One brand's private profile.
 @riverpod
-Future<Brand> brand(Ref ref, String slug) =>
-    ref.read(getBrandUseCaseProvider)(slug);
+AddBrandMemberUseCase addBrandMemberUseCase(Ref ref) =>
+    AddBrandMemberUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+ChangeBrandMemberRoleUseCase changeBrandMemberRoleUseCase(Ref ref) =>
+    ChangeBrandMemberRoleUseCase(
+      repository: ref.read(sponsorRepositoryProvider),
+    );
+
+@riverpod
+RemoveBrandMemberUseCase removeBrandMemberUseCase(Ref ref) =>
+    RemoveBrandMemberUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+SetBillingMemberUseCase setBillingMemberUseCase(Ref ref) =>
+    SetBillingMemberUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+/// One brand's private profile.
+///
+/// A notifier rather than a plain read so the team controller can put the brand
+/// a team change answered with straight into it: those writes already return
+/// the whole brand, and reading it again would only show the old team for the
+/// length of a request.
+@riverpod
+class BrandNotifier extends _$BrandNotifier {
+  @override
+  Future<Brand> build(String slug) => ref.read(getBrandUseCaseProvider)(slug);
+
+  /// Replaces the brand with one the server just answered with.
+  void replace(Brand brand) => state = AsyncData(brand);
+}
+
+/// The players offered while an owner types the nickname of a new member.
+@riverpod
+Future<List<PlayerSuggestion>> memberSuggestions(Ref ref, String query) =>
+    searchPlayerNicknames(ref, query);
 
 /// What a brand's money is doing.
 @riverpod

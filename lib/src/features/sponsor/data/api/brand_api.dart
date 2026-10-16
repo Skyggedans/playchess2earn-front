@@ -44,6 +44,37 @@ abstract class BrandApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// Team changes all answer with the whole brand, so a screen can replace
+  /// what it holds instead of reading it again.
+  @POST('/brands/{slug}/members')
+  Future<BrandModel> addMember({
+    @Path() required String slug,
+    @Body() required BrandMemberAddRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @PUT('/brands/{slug}/members/{userId}')
+  Future<BrandModel> changeMemberRole({
+    @Path() required String slug,
+    @Path() required int userId,
+    @Body() required BrandMemberRoleRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/brands/{slug}/members/{userId}')
+  Future<BrandModel> removeMember({
+    @Path() required String slug,
+    @Path() required int userId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @POST('/brands/{slug}/members/{userId}/billing')
+  Future<BrandModel> setBillingMember({
+    @Path() required String slug,
+    @Path() required int userId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/brands/{slug}/dashboard')
   Future<BrandDashboardModel> dashboard({
     @Path() required String slug,

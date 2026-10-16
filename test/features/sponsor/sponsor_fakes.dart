@@ -381,6 +381,49 @@ class FakeSponsorRepository implements SponsorRepository {
     return nextBrand ?? brandFixture(status: .pendingReview);
   }
 
+  // ---- the team ----------------------------------------------------------
+
+  /// What each team call was asked, in order: `add:nick:ROLE`, `role:id:ROLE`,
+  /// `remove:id`, `billing:id`.
+  final List<String> teamCalls = [];
+
+  /// Thrown by the next team call only, then cleared — a team write is fired
+  /// from a button, which nothing retries.
+  Object? failTeamNext;
+
+  /// What a team call answers with; the brand fixture when unset.
+  Brand? nextTeamBrand;
+
+  Future<Brand> _team(String call) async {
+    teamCalls.add(call);
+
+    final failure = failTeamNext;
+
+    if (failure != null) {
+      failTeamNext = null;
+
+      throw failure;
+    }
+
+    return nextTeamBrand ?? nextBrand ?? brandFixture();
+  }
+
+  @override
+  Future<Brand> addMember(String slug, String nickname, SponsorRole role) =>
+      _team('add:$nickname:${role.name}');
+
+  @override
+  Future<Brand> changeMemberRole(String slug, int userId, SponsorRole role) =>
+      _team('role:$userId:${role.name}');
+
+  @override
+  Future<Brand> removeMember(String slug, int userId) =>
+      _team('remove:$userId');
+
+  @override
+  Future<Brand> setBillingMember(String slug, int userId) =>
+      _team('billing:$userId');
+
   @override
   Future<BrandBudget> budget(String slug) async {
     await holdBudget?.future;

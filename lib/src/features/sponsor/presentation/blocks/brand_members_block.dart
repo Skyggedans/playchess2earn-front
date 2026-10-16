@@ -12,9 +12,16 @@ import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_labels.
 /// balance a contribution comes out of — a fact worth being visible to the rest
 /// of the team rather than buried in the money card.
 class BrandMembersBlock extends StatelessWidget {
-  const BrandMembersBlock({super.key, required this.members});
+  const BrandMembersBlock({
+    super.key,
+    required this.brand,
+    this.isHighlighted = false,
+  });
 
-  final List<BrandMember> members;
+  final Brand brand;
+
+  /// Drawn with a gold edge while the page has just brought the viewer here.
+  final bool isHighlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +35,7 @@ class BrandMembersBlock extends StatelessWidget {
         children: [
           Text(t.title, style: AppText.h2),
           const SizedBox(height: 6),
-          for (final member in members)
+          for (final member in brand.members)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(

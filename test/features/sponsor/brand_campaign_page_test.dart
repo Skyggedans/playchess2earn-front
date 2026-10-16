@@ -33,6 +33,31 @@ void main() {
     expect(find.text('PAID OUT'), findsOneWidget);
   });
 
+  testWidgets('a missing billing member is a link to the team block', (
+    tester,
+  ) async {
+    final repository = _repository(status: .draft);
+
+    repository.nextCampaigns = [
+      repository.nextCampaigns.single.copyWith(
+        launchBlockers: const [.noBillingMember],
+      ),
+    ];
+
+    final router = await _pump(tester, repository);
+
+    expect(find.text('Set a billing member in Team'), findsOneWidget);
+
+    await tester.tap(find.text('Set a billing member in Team'));
+    await tester.pumpAndSettle();
+
+    final uri = router.routerDelegate.currentConfiguration.uri;
+
+    expect(uri.path, '/brand/nordwing');
+    expect(uri.queryParameters['focus'], 'team');
+    expect(find.text('the brand page'), findsOneWidget);
+  });
+
   testWidgets('tapping an event opens that tournament', (tester) async {
     final router = await _pump(tester, _repository());
 
@@ -300,6 +325,10 @@ Future<GoRouter> _pump(
       GoRoute(
         path: '/tournament/:id',
         builder: (_, _) => const Scaffold(body: Text('the tournament')),
+      ),
+      GoRoute(
+        path: '/brand/:slug',
+        builder: (_, _) => const Scaffold(body: Text('the brand page')),
       ),
       GoRoute(
         path: '/brand/:slug/launch',

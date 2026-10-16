@@ -20,6 +20,7 @@ Future<void> _pump(
   WidgetTester tester,
   FakeSponsorRepository repository, {
   Size surface = const Size(1000, 3000),
+  String? focus,
 }) async {
   tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
@@ -33,7 +34,9 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: BrandPage(slug: 'nordwing')),
+          home: Scaffold(
+            body: BrandPage(slug: 'nordwing', focus: focus),
+          ),
         ),
       ),
     ),
@@ -269,5 +272,31 @@ void main() {
 
     expect(find.text('View public page'), findsOneWidget);
     expect(find.text('Spending suspended'), findsOneWidget);
+  });
+
+  testWidgets('arriving for the team highlights the team block', (
+    tester,
+  ) async {
+    await _pump(tester, FakeSponsorRepository(), focus: 'team');
+
+    expect(
+      tester
+          .widget<BrandMembersBlock>(find.byType(BrandMembersBlock))
+          .isHighlighted,
+      isTrue,
+    );
+  });
+
+  testWidgets('the team block is not highlighted on an ordinary visit', (
+    tester,
+  ) async {
+    await _pump(tester, FakeSponsorRepository());
+
+    expect(
+      tester
+          .widget<BrandMembersBlock>(find.byType(BrandMembersBlock))
+          .isHighlighted,
+      isFalse,
+    );
   });
 }

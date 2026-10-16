@@ -100,6 +100,14 @@ Map<String, dynamic> serializeBrandCreateRequest(BrandCreateRequest value) =>
 Map<String, dynamic> serializeBrandUpdateRequest(BrandUpdateRequest value) =>
     value.toJson();
 
+Map<String, dynamic> serializeBrandMemberAddRequest(
+  BrandMemberAddRequest value,
+) => value.toJson();
+
+Map<String, dynamic> serializeBrandMemberRoleRequest(
+  BrandMemberRoleRequest value,
+) => value.toJson();
+
 /// Mirrors the backend `Speed`.
 enum SponsorModelSpeed { BULLET, BLITZ, RAPID, CLASSICAL, UNKNOWN }
 
@@ -480,6 +488,30 @@ abstract class SponsorCampaignEventModel with _$SponsorCampaignEventModel {
 
   factory SponsorCampaignEventModel.fromJson(Map<String, dynamic> json) =>
       _$SponsorCampaignEventModelFromJson(json);
+}
+
+/// Adding somebody to the team, by the nickname the owner types.
+///
+/// [role] is the wire word (`OWNER`, `MANAGER`, `FINANCE`, `ANALYST`).
+@Freezed(copyWith: false, equal: false)
+abstract class BrandMemberAddRequest with _$BrandMemberAddRequest {
+  const factory BrandMemberAddRequest({
+    required String nickname,
+    required String role,
+  }) = _BrandMemberAddRequest;
+
+  factory BrandMemberAddRequest.fromJson(Map<String, dynamic> json) =>
+      _$BrandMemberAddRequestFromJson(json);
+}
+
+/// Moving a member to another role.
+@Freezed(copyWith: false, equal: false)
+abstract class BrandMemberRoleRequest with _$BrandMemberRoleRequest {
+  const factory BrandMemberRoleRequest({required String role}) =
+      _BrandMemberRoleRequest;
+
+  factory BrandMemberRoleRequest.fromJson(Map<String, dynamic> json) =>
+      _$BrandMemberRoleRequestFromJson(json);
 }
 
 /// Opening or editing a campaign. The budget is a promise, not a payment.

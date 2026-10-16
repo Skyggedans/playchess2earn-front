@@ -41,6 +41,17 @@ abstract interface class SponsorRepository {
   /// Hands the brand to a reviewer.
   Future<Brand> submitForReview(String slug);
 
+  /// Adds the player with this nickname to the team. Every team change answers
+  /// with the whole brand.
+  Future<Brand> addMember(String slug, String nickname, SponsorRole role);
+
+  Future<Brand> changeMemberRole(String slug, int userId, SponsorRole role);
+
+  Future<Brand> removeMember(String slug, int userId);
+
+  /// Makes this member the one whose balance carries the brand's escrow.
+  Future<Brand> setBillingMember(String slug, int userId);
+
   Future<BrandBudget> budget(String slug);
 
   Future<BrandDashboard> dashboard(String slug);

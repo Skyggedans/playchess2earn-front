@@ -105,6 +105,22 @@ class SponsorRepositoryImpl implements SponsorRepository {
       brandModelToEntity(await _brandApi.submit(slug: slug));
 
   @override
+  Future<Brand> addMember(String slug, String nickname, SponsorRole role) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Brand> changeMemberRole(String slug, int userId, SponsorRole role) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Brand> removeMember(String slug, int userId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Brand> setBillingMember(String slug, int userId) =>
+      throw UnimplementedError();
+
+  @override
   Future<BrandBudget> budget(String slug) async =>
       brandBudgetModelToEntity(await _brandApi.budget(slug: slug));
 

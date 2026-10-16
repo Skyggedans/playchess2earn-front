@@ -215,6 +215,54 @@ abstract final class E2eKeys {
     'e2e-brand-reach-perk-copies',
   );
 
+  /// "Add member" on a brand page's team card, shown to an Owner only.
+  static const brandTeamAdd = ValueKey<String>('e2e-brand-team-add');
+
+  /// The nickname field of the add-member dialog.
+  static const brandMemberAddNickname = ValueKey<String>(
+    'e2e-brand-member-add-nickname',
+  );
+
+  /// The role picker of the add-member dialog.
+  static const brandMemberAddRole = ValueKey<String>(
+    'e2e-brand-member-add-role',
+  );
+
+  /// "Add" in the add-member dialog.
+  static const brandMemberAddSubmit = ValueKey<String>(
+    'e2e-brand-member-add-submit',
+  );
+
+  /// One suggestion under the add-member dialog's nickname field.
+  static ValueKey<String> brandMemberSuggestion(String nickname) =>
+      ValueKey<String>('e2e-brand-member-suggestion:$nickname');
+
+  /// The menu button on a member's row, which opens role, billing and remove.
+  static ValueKey<String> brandMemberMenu(String nickname) =>
+      ValueKey<String>('e2e-brand-member-menu:$nickname');
+
+  /// "Make billing" in a member's menu; absent on the billing member.
+  static const brandMemberMakeBilling = ValueKey<String>(
+    'e2e-brand-member-make-billing',
+  );
+
+  /// "Remove" in a member's menu.
+  static const brandMemberRemove = ValueKey<String>('e2e-brand-member-remove');
+
+  /// "Remove" in the confirmation that follows.
+  static const brandMemberRemoveConfirm = ValueKey<String>(
+    'e2e-brand-member-remove-confirm',
+  );
+
+  /// One role in a member menu's "Change role" submenu; [role] is the lower
+  /// case name (`owner`, `manager`, `finance`, `analyst`).
+  static ValueKey<String> brandMemberRole(String role) =>
+      ValueKey<String>('e2e-brand-member-role:$role');
+
+  /// A member's row in the team card.
+  static ValueKey<String> brandMemberRow(String nickname) =>
+      ValueKey<String>('e2e-brand-member-row:$nickname');
+
   /// The lockout page — what a locked account sees in place of the app.
   static const lockout = ValueKey<String>('e2e-lockout');
 
