@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_actions_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_budget_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_checks_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_events_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_header_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/campaign_missions_block.dart';
@@ -73,6 +74,7 @@ class _Body extends ConsumerWidget {
           canSpend: canSpend,
         ),
         const SizedBox(height: 20),
+        CampaignChecksBlock(campaign: campaign),
         CampaignBudgetBlock(campaign: campaign),
         const SizedBox(height: 20),
         CampaignMissionsBlock(

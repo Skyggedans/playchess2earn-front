@@ -121,6 +121,12 @@ import 'sponsor_mapper.auto_mappr.dart';
   MapType<SponsorAvailableEventModel, SponsorAvailableEvent>(
     fields: [Field('blockedReason', custom: SponsorMapper.blockedReason)],
   ),
+  MapType<CampaignCheckModel, CampaignCheck>(
+    fields: [
+      Field('status', custom: SponsorMapper.checkStatus),
+      Field('code', custom: SponsorMapper.checkCode),
+    ],
+  ),
   MapType<SponsorCampaignModel, SponsorCampaign>(
     fields: [
       Field('fundedAt', custom: SponsorMapper.campaignFundedAt),
@@ -178,6 +184,12 @@ class SponsorMapper extends $SponsorMapper {
 
   static DateTime? campaignEndsAt(SponsorCampaignModel model) =>
       _at(model.endsAt);
+
+  static CampaignCheckStatus checkStatus(CampaignCheckModel model) =>
+      CampaignCheckStatus.fromWire(model.status);
+
+  static CampaignCheckCode checkCode(CampaignCheckModel model) =>
+      CampaignCheckCode.fromWire(model.code);
 
   static SponsorConsentPurpose offerPurpose(MediaConsentOfferModel model) =>
       SponsorConsentPurpose.fromWire(model.purpose);

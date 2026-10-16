@@ -187,6 +187,38 @@
     "withdrawFailed": "That could not be withdrawn. Try again."
   },
   "brand": {
+    "checks": {
+      "title": "Checks",
+      "gate": {
+        "category": "Category",
+        "eventClass": "Event class",
+        "integrity": "Play integrity",
+        "consent": "Consent",
+        "money": "Money"
+      },
+      "status": {
+        "pass": "Pass",
+        "warn": "Warning",
+        "block": "Blocked"
+      },
+      "code": {
+        "categoryAllowed": "Carried at every event.",
+        "categoryRestricted": "Verified by hand; not for youth events.",
+        "categoryBlocked": "We don't carry this category.",
+        "eventClassOk": "No youth event clashes with money missions.",
+        "youthMoneyMission": "A youth event can't run money missions. Remove the money missions or the youth event.",
+        "youthCategory": "Youth events take only brands we carry for all ages.",
+        "integrityOk": "Every mission is non-play or off-board.",
+        "winnersOptIn": "Winners must opt in before the brand names them.",
+        "escrowCovered": "The billing member's balance covers the fee and mission budget.",
+        "escrowHeld": "Held in escrow since launch.",
+        "escrowSettled": "Settled when the campaign closed.",
+        "boostsNotCovered": "Fee and missions are covered; prize boosts are held per event as you create them.",
+        "moneyOff": "Brand money is switched off; nothing is held.",
+        "feeNotCovered": "The billing member's balance can't cover the fee and mission budget.",
+        "noBillingMember": "Nobody is set to be billed."
+      }
+    },
     "consents": {
       "title": "Who you may name",
       "empty": "Nobody yet. Winners are asked after each event ends.",

@@ -160,3 +160,67 @@ String? consentPurposeLabel(
     .unknown => null,
   };
 }
+
+/// The name of one of a campaign's five gates. Null for a number there is no
+/// gate for.
+String? checkGateLabel(BuildContext context, int gate) {
+  final t = context.t.sponsor.brand.checks.gate;
+
+  return switch (gate) {
+    1 => t.category,
+    2 => t.eventClass,
+    3 => t.integrity,
+    4 => t.consent,
+    5 => t.money,
+    _ => null,
+  };
+}
+
+String checkStatusLabel(BuildContext context, CampaignCheckStatus status) {
+  final t = context.t.sponsor.brand.checks.status;
+
+  return switch (status) {
+    .pass => t.pass,
+    .warn => t.warn,
+    .block => t.block,
+    .unknown => '',
+  };
+}
+
+Color checkStatusTone(CampaignCheckStatus status) => switch (status) {
+  .pass => Palette.green,
+  .warn => Palette.yellow,
+  .block => Palette.red,
+  .unknown => Palette.inkFaint,
+};
+
+/// The sentence for one code. Null for a code this build predates: a guessed
+/// sentence about a gate is worse than a gate missing from a list of five.
+///
+/// The hold is released when the campaign closes, so the escrow line depends on
+/// where the campaign is: it was held since launch, or it has been settled.
+String? checkSentence(
+  BuildContext context,
+  CampaignCheckCode code,
+  SponsorCampaignStatus campaign,
+) {
+  final t = context.t.sponsor.brand.checks.code;
+
+  return switch (code) {
+    .categoryAllowed => t.categoryAllowed,
+    .categoryRestricted => t.categoryRestricted,
+    .categoryBlocked => t.categoryBlocked,
+    .eventClassOk => t.eventClassOk,
+    .youthMoneyMission => t.youthMoneyMission,
+    .youthCategory => t.youthCategory,
+    .integrityOk => t.integrityOk,
+    .winnersOptIn => t.winnersOptIn,
+    .escrowCovered => t.escrowCovered,
+    .escrowHeld => campaign.isTerminal ? t.escrowSettled : t.escrowHeld,
+    .boostsNotCovered => t.boostsNotCovered,
+    .moneyOff => t.moneyOff,
+    .feeNotCovered => t.feeNotCovered,
+    .noBillingMember => t.noBillingMember,
+    .unknown => null,
+  };
+}

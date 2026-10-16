@@ -552,10 +552,25 @@ abstract class SponsorCampaignModel with _$SponsorCampaignModel {
     @Default(<String>[]) List<String> launchBlockers,
     @Default(<String>[]) List<String> closeBlockers,
     @Default(<String>[]) List<String> blockingTournamentIds,
+    @Default(<CampaignCheckModel>[]) List<CampaignCheckModel> checks,
   }) = _SponsorCampaignModel;
 
   factory SponsorCampaignModel.fromJson(Map<String, dynamic> json) =>
       _$SponsorCampaignModelFromJson(json);
+}
+
+/// One gate's verdict. The words stay strings here and are read into enums by
+/// the mapper, so a word this build predates cannot fail the whole campaign.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class CampaignCheckModel with _$CampaignCheckModel {
+  const factory CampaignCheckModel({
+    required int gate,
+    @Default('') String status,
+    @Default('') String code,
+  }) = _CampaignCheckModel;
+
+  factory CampaignCheckModel.fromJson(Map<String, dynamic> json) =>
+      _$CampaignCheckModelFromJson(json);
 }
 
 /// One tournament inside a campaign, and what the boost did there.
