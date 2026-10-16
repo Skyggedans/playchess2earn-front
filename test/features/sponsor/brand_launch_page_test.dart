@@ -23,6 +23,7 @@ import 'package:playchess2earn/src/features/tournaments/domain/entities/tourname
 import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournaments_repository.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/controllers.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tournament_live_row_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/lobby_brand_band.dart';
@@ -380,6 +381,27 @@ void main() {
       expect(_isDisabled(tester), isFalse);
     });
 
+    testWidgets('a refresh that fails does not leave the old bounds in force', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+      await _pump(tester, repository);
+
+      expect(_isDisabled(tester), isFalse);
+
+      repository.failBudgetWith = _offline();
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(BrandLaunchPage)),
+      ).invalidate(brandBudgetProvider('nordwing'));
+
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PfError), findsOneWidget);
+      expect(_isDisabled(tester), isTrue);
+    });
+
     testWidgets('a budget that failed blocks the submit until it is retried', (
       tester,
     ) async {
@@ -409,6 +431,51 @@ void main() {
   });
 
   group('the contribution field', () {
+    testWidgets('starts empty, so a typed 5 is not 05', (tester) async {
+      final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+      await _pump(tester, repository);
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+        isEmpty,
+      );
+    });
+
+    testWidgets('clearing it drops the error and sends no stale amount', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+      await _pump(tester, repository);
+
+      await tester.enterText(find.byType(TextFormField), '10');
+      await tester.pump();
+
+      expect(_fieldText('At least ◎50'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField), '');
+      await tester.pump();
+
+      expect(_fieldText('At least ◎50'), findsNothing);
+
+      await tester.enterText(find.byType(TextFormField), '500');
+      await tester.enterText(find.byType(TextFormField), '.');
+      await tester.pump();
+
+      await tester.tap(_continueButton);
+      await tester.pumpAndSettle();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(BrandLaunchPage)),
+      );
+
+      expect(
+        container.read(tournamentCreateControllerProvider).sponsorAmount,
+        0,
+      );
+    });
+
     testWidgets('keeps digits and a dot, and drops letters', (tester) async {
       final repository = FakeSponsorRepository()..nextBudget = _spendable();
 

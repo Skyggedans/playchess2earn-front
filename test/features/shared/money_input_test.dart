@@ -44,6 +44,29 @@ void main() {
     expect(changes, [2500]);
   });
 
+  testWidgets('clearing the field reports zero, not the last amount', (
+    tester,
+  ) async {
+    final changes = <double>[];
+
+    await _pump(tester, onChanged: changes.add);
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.enterText(find.byType(TextFormField), '');
+    await tester.enterText(find.byType(TextFormField), '.');
+
+    expect(changes, [500, 0, 0]);
+  });
+
+  testWidgets('a zero starts as an empty field, not a typed 0', (tester) async {
+    await _pump(tester);
+
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      isEmpty,
+    );
+  });
+
   testWidgets('letters never reach the field or the listener', (tester) async {
     final changes = <double>[];
 
