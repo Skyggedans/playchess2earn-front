@@ -100,7 +100,6 @@ class FakeSponsorRepository implements SponsorRepository {
   List<BrandSummary> nextMyBrands = const [];
   Brand? nextBrand;
   BrandBudget nextBudget = const BrandBudget();
-  int budgetCalls = 0;
   BrandEdit? lastEdit;
   List<int>? lastLogoBytes;
   String? lastLogoContentType;
@@ -384,7 +383,6 @@ class FakeSponsorRepository implements SponsorRepository {
 
   @override
   Future<BrandBudget> budget(String slug) async {
-    budgetCalls += 1;
     await holdBudget?.future;
     _maybeFail();
 

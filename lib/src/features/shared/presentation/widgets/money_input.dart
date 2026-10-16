@@ -43,14 +43,14 @@ class MoneyInput extends StatelessWidget {
           enabled: _isEnabled,
           // Plain digits, not `formatMoney`'s grouped `1,500`: the formatter
           // below strips the comma, which would turn it into 1.500.
-          initialValue: formatCoinAmount(_value),
+          // A zero starts empty: a "0" already in the box turns a typed 5 into 05.
+          initialValue: _value == 0 ? '' : formatCoinAmount(_value),
           keyboardType: .number,
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
           ],
           decoration: InputDecoration(
             errorText: _errorText,
-
             prefixIcon: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 12),
               child: Coin(size: 14),
@@ -60,13 +60,9 @@ class MoneyInput extends StatelessWidget {
               minHeight: 0,
             ),
           ),
-          onChanged: (text) {
-            final parsed = double.tryParse(text);
-
-            if (parsed == null) return;
-
-            _onChanged(parsed);
-          },
+          // Nothing parsable (an emptied box, a lone dot) is zero, not "keep the
+          // last amount": the figure on screen and the one reported must agree.
+          onChanged: (text) => _onChanged(double.tryParse(text) ?? 0),
         ),
       ],
     );

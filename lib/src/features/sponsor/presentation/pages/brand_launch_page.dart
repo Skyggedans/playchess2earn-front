@@ -149,7 +149,9 @@ class _Preflight extends HookConsumerWidget {
     // screen without rebuilding on every keystroke inside the wizard.
     ref.watch(tournamentCreateControllerProvider.notifier);
 
-    final data = budget.value;
+    // A refresh that failed keeps the old value beside the error; bounds from
+    // a budget the page could not confirm are no bounds.
+    final data = budget.hasError ? null : budget.value;
     final billing = brand.billingMember;
 
     // Only a running campaign can take an event: a draft holds nothing, so a
@@ -283,6 +285,7 @@ class _Preflight extends HookConsumerWidget {
             style: AppText.caption,
           ),
           if (budget.hasError) ...[
+            const SizedBox(height: 10),
             PfError(
               t.budgetFailed,
               retryLabel: t.retry,
