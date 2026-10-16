@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -64,6 +65,19 @@ void main() {
 
     // Blank lines are not codes.
     expect(repository.lastPromoCodes, ['NW-1', 'NW-2', 'NW-3']);
+  });
+
+  testWidgets('the dialog shows the never-in-the-catalog list, not one line', (
+    tester,
+  ) async {
+    await _pump(tester, FakeSponsorRepository()..nextTemplates = _catalog);
+
+    expect(find.byKey(E2eKeys.sponsorBanList), findsOneWidget);
+    expect(find.text('“Win 2 games in a row”'), findsOneWidget);
+    expect(
+      find.textContaining('that is a fair-play rule, not a setting'),
+      findsNothing,
+    );
   });
 
   testWidgets('a money mission still asks for money', (tester) async {

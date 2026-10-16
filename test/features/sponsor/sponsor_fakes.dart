@@ -258,6 +258,19 @@ class FakeSponsorRepository implements SponsorRepository {
   final List<int> claimed = [];
   final List<int> deletedMissions = [];
 
+  /// What the public catalog on `/sponsors` answers.
+  List<MissionTemplateOption> nextCatalog = const [];
+  int catalogCalls = 0;
+
+  @override
+  Future<List<MissionTemplateOption>> missionCatalog() async {
+    catalogCalls++;
+
+    _maybeFail();
+
+    return nextCatalog;
+  }
+
   @override
   Future<List<MissionTemplateOption>> missionTemplates() async {
     _maybeFail();
