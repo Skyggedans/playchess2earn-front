@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/event_class.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
 import 'package:playchess2earn/src/features/sponsor/data/mappers/sponsor_mapper.dart';
 import 'package:playchess2earn/src/features/sponsor/data/models/sponsor.dart';
@@ -33,6 +34,23 @@ void main() {
 
     expect(model.speed, SponsorModelSpeed.UNKNOWN);
     expect(speedFromModelForTest(model.speed), GameSpeedClass.blitz);
+  });
+
+  test('an event class decodes, and none or a new one reads as unknown', () {
+    EventClass classOf(Map<String, dynamic> extra) =>
+        sponsorProfileModelToEntity(
+          _model(
+            past: [
+              SponsorEventModel.fromJson({..._eventJson(), ...extra}),
+            ],
+          ),
+        ).past.single.eventClass;
+
+    expect(classOf({'eventClass': 'YOUTH', 'youth': true}), EventClass.youth);
+    expect(classOf({'eventClass': 'RATED'}), EventClass.rated);
+    expect(classOf({'eventClass': 'CASUAL'}), EventClass.casual);
+    expect(classOf({'eventClass': 'JUNIOR'}), EventClass.unknown);
+    expect(classOf({}), EventClass.unknown);
   });
 
   test('a tier the server does not sell self-serve says so', () {

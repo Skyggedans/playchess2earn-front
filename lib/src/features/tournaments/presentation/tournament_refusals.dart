@@ -10,7 +10,11 @@ import 'package:playchess2earn/src/features/tournaments/domain/enums/tournament_
 /// A string rather than an exception type, as `responsibleRefusalText` is: the
 /// one caller only needs the sentence, shown in the wizard's footer where the
 /// organizer can still change what was refused.
-String? tournamentCreateRefusalText(BuildContext context, Object error) {
+String? tournamentCreateRefusalText(
+  BuildContext context,
+  Object error, {
+  String? brandName,
+}) {
   final refusal = TournamentCreateRefusal.fromCode(apiErrorCodeOf(error));
 
   if (refusal == null) return null;

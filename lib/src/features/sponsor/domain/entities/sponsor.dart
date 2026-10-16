@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/event_class.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 
@@ -110,6 +111,10 @@ abstract class SponsorEvent with _$SponsorEvent {
 
     /// When the arena closes. Null only from a server that predates it.
     DateTime? endsAt,
+
+    /// Casual, rated or youth. Unknown from a server that predates it, which
+    /// draws no chip.
+    @Default(EventClass.unknown) EventClass eventClass,
   }) = _SponsorEvent;
 }
 

@@ -1,7 +1,10 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/event_class_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
+import 'package:playchess2earn/src/features/shared/data/mappers/event_class_converter.dart';
 import 'package:playchess2earn/src/features/shared/data/mappers/game_enum_converters.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/event_class.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/data/models/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -16,6 +19,7 @@ import 'tournaments_mapper.auto_mappr.dart';
       Field('isRated', from: 'rated'),
       Field('isJoined', from: 'joined'),
       Field('isReminded', from: 'reminded'),
+      Field('isYouth', from: 'youth'),
     ],
   ),
   MapType<TournamentPageModel, TournamentPage>(),
@@ -55,6 +59,7 @@ import 'tournaments_mapper.auto_mappr.dart';
       Field('isRated', from: 'rated'),
       Field('allowsVoice', from: 'allowVoice'),
       Field('isClubOnly', from: 'clubOnly'),
+      Field('isYouth', from: 'youth'),
     ],
   ),
   MapType<TournamentStandingModel, TournamentStanding>(
@@ -164,6 +169,7 @@ class TournamentsMapper extends $TournamentsMapper {
 }
 
 const _tournamentConverters = [
+  TypeConverter<EventClassModel, EventClass>(decodeEventClass),
   TypeConverter<GameModelVariant, GameVariant>(decodeGameVariant),
   TypeConverter<GameModelSpeed, GameSpeedClass>(decodeGameSpeed),
   TypeConverter<GameModelSide, GameSide>(decodeGameSide),
@@ -347,6 +353,7 @@ TournamentCreateModel tournamentDraftToModel(TournamentDraft draft) {
     ratingMax: draft.ratingMax,
     clubOnly: draft.isClubOnly,
     allowVoice: draft.allowsVoice,
+    youth: draft.isYouth,
     recordingMode: encodeTournamentRecordingMode(draft.recordingMode),
     prizeModel: encodeTournamentPrizeModel(draft.prizeModel),
     entryFee: draft.prizeModel == .paidEntry ? draft.entryFee : 0,

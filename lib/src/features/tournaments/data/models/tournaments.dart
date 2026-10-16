@@ -1,6 +1,7 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/event_class_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 
 part 'tournaments.freezed.dart';
@@ -85,6 +86,10 @@ abstract class TournamentCardModel with _$TournamentCardModel {
     required bool joined,
     required int serverNow,
     @Default(false) bool reminded,
+    @Default(false) bool youth,
+    @JsonKey(unknownEnumValue: EventClassModel.UNKNOWN)
+    @Default(EventClassModel.UNKNOWN)
+    EventClassModel eventClass,
     int? ratingMin,
     int? ratingMax,
     String? sponsorName,
@@ -245,6 +250,10 @@ abstract class TournamentDetailModel with _$TournamentDetailModel {
     String? inviteToken,
     TournamentMeModel? me,
     @Default(0) int chatOnline,
+    @Default(false) bool youth,
+    @JsonKey(unknownEnumValue: EventClassModel.UNKNOWN)
+    @Default(EventClassModel.UNKNOWN)
+    EventClassModel eventClass,
   }) = _TournamentDetailModel;
 
   factory TournamentDetailModel.fromJson(Map<String, dynamic> json) =>
@@ -355,6 +364,7 @@ abstract class TournamentCreateModel with _$TournamentCreateModel {
     required double entryFee,
     required List<double> prizeFund,
     required double sponsorAmount,
+    @Default(false) bool youth,
     int? sponsorId,
     int? campaignId,
     int? lateJoinMins,

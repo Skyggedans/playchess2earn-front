@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,6 +79,47 @@ void main() {
       find.textContaining('that is a fair-play rule, not a setting'),
       findsNothing,
     );
+  });
+
+  testWidgets('a campaign with a youth event cannot buy a money mission', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextTemplates = _catalog;
+
+    await _pump(tester, repository);
+
+    repository.failWith = DioException(
+      requestOptions: RequestOptions(path: '/missions'),
+      response: Response<dynamic>(
+        requestOptions: RequestOptions(path: '/missions'),
+        statusCode: 409,
+        data: {'error': 'SPONSOR_YOUTH_MONEY_MISSION', 'message': 'nope'},
+      ),
+    );
+
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        "This campaign has a youth event, so it can't pay money missions.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Could not add that mission.'), findsNothing);
+  });
+
+  testWidgets('any other failure keeps the generic sentence', (tester) async {
+    final repository = FakeSponsorRepository()..nextTemplates = _catalog;
+
+    await _pump(tester, repository);
+
+    repository.failWith = Exception('offline');
+
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not add that mission.'), findsOneWidget);
   });
 
   testWidgets('a money mission still asks for money', (tester) async {

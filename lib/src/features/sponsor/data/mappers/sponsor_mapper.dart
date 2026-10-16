@@ -1,5 +1,8 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:playchess2earn/src/core/network/converters.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/event_class_model.dart';
+import 'package:playchess2earn/src/features/shared/data/mappers/event_class_converter.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/event_class.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
 import 'package:playchess2earn/src/features/sponsor/data/mappers/sponsor_enum_converters.dart';
 import 'package:playchess2earn/src/features/sponsor/data/models/sponsor.dart';
@@ -174,6 +177,7 @@ class SponsorMapper extends $SponsorMapper {
 
 const _sponsorConverters = [
   ...coreConverters,
+  TypeConverter<EventClassModel, EventClass>(decodeEventClass),
   TypeConverter<SponsorModelSpeed, GameSpeedClass>(speedFromModel),
   TypeConverter<SponsorModelStatus, SponsorStatus>(statusFromModel),
   TypeConverter<SponsorModelRole, SponsorRole>(roleFromModel),

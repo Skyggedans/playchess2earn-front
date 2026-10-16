@@ -23,7 +23,11 @@ DioException _refusal(String? code, {int statusCode = 400}) {
 }
 
 /// Reads [tournamentCreateRefusalText] with a real translation context.
-Future<String?> _textFor(WidgetTester tester, Object error) async {
+Future<String?> _textFor(
+  WidgetTester tester,
+  Object error, {
+  String? brandName,
+}) async {
   String? seen;
 
   await tester.pumpWidget(
@@ -34,7 +38,11 @@ Future<String?> _textFor(WidgetTester tester, Object error) async {
         supportedLocales: AppLocaleUtils.supportedLocales,
         home: Builder(
           builder: (context) {
-            seen = tournamentCreateRefusalText(context, error);
+            seen = tournamentCreateRefusalText(
+              context,
+              error,
+              brandName: brandName,
+            );
 
             return const SizedBox.shrink();
           },
@@ -62,6 +70,8 @@ void main() {
       'TOURNAMENT_INSUFFICIENT_FUNDS',
       'TOURNAMENT_DAILY_QUOTA',
       'SPONSOR_CAMPAIGN_CHANGED',
+      'SPONSOR_YOUTH_CATEGORY',
+      'SPONSOR_YOUTH_MONEY_MISSION',
     ]);
   });
 
@@ -85,7 +95,33 @@ void main() {
     );
   });
 
-  testWidgets('the ten refusals say ten different things', (tester) async {
+  testWidgets('a youth event for a brand not carried for all ages names it', (
+    tester,
+  ) async {
+    expect(
+      await _textFor(
+        tester,
+        _refusal('SPONSOR_YOUTH_CATEGORY', statusCode: 403),
+        brandName: 'NORDWING',
+      ),
+      "NORDWING can't sponsor a youth event: its category is not carried for "
+      'all ages.',
+    );
+  });
+
+  testWidgets('a youth event on a campaign that pays money missions says so', (
+    tester,
+  ) async {
+    expect(
+      await _textFor(
+        tester,
+        _refusal('SPONSOR_YOUTH_MONEY_MISSION', statusCode: 403),
+      ),
+      "This campaign pays money missions, so it can't take a youth event.",
+    );
+  });
+
+  testWidgets('every refusal says something different', (tester) async {
     final seen = <String>{};
 
     for (final refusal in TournamentCreateRefusal.values) {

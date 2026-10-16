@@ -72,6 +72,9 @@ class TournamentCreateController extends _$TournamentCreateController {
   void setVoice({required bool allowsVoice}) =>
       state = state.copyWith(allowsVoice: allowsVoice);
 
+  void setYouth({required bool isYouth}) =>
+      state = state.copyWith(isYouth: isYouth);
+
   void setRecordingMode(TournamentRecordingMode mode) =>
       state = state.copyWith(recordingMode: mode);
 

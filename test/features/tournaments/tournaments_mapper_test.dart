@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/event_class_model.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/event_class.dart';
 import 'package:playchess2earn/src/features/tournaments/data/mappers/tournaments_mapper.dart';
 import 'package:playchess2earn/src/features/tournaments/data/models/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -172,6 +174,81 @@ void main() {
         'Nordic routes, chess on board.',
       );
       expect(tournamentModelToEntity(_detail()).sponsorAbout, isNull);
+    });
+  });
+
+  group('the event class', () {
+    TournamentCard card(Map<String, dynamic> json) =>
+        tournamentPageModelToEntity(
+          TournamentPageModel(
+            items: [TournamentCardModel.fromJson(json)],
+            total: 1,
+            page: 0,
+            size: 50,
+          ),
+        ).items.single;
+
+    test('a schedule row says youth, rated or casual', () {
+      final youth = card({
+        ..._cardJsonWithoutReminded(),
+        'youth': true,
+        'eventClass': 'YOUTH',
+      });
+
+      expect(youth.isYouth, isTrue);
+      expect(youth.eventClass, EventClass.youth);
+      expect(
+        card({..._cardJsonWithoutReminded(), 'eventClass': 'RATED'}).eventClass,
+        EventClass.rated,
+      );
+      expect(
+        card({
+          ..._cardJsonWithoutReminded(),
+          'eventClass': 'CASUAL',
+        }).eventClass,
+        EventClass.casual,
+      );
+    });
+
+    test('a class this build does not know, or none, reads as unknown', () {
+      expect(
+        card({
+          ..._cardJsonWithoutReminded(),
+          'eventClass': 'JUNIOR',
+        }).eventClass,
+        EventClass.unknown,
+      );
+
+      final absent = card(_cardJsonWithoutReminded());
+
+      expect(absent.eventClass, EventClass.unknown);
+      expect(absent.isYouth, isFalse);
+    });
+
+    test('the tournament page carries both too', () {
+      final detail = tournamentModelToEntity(
+        _detail(youth: true, eventClass: EventClassModel.YOUTH),
+      );
+
+      expect(detail.isYouth, isTrue);
+      expect(detail.eventClass, EventClass.youth);
+      expect(tournamentModelToEntity(_detail()).eventClass, EventClass.unknown);
+    });
+
+    test('the draft sends youth, and false when the switch is off', () {
+      final on = TournamentDraft(
+        name: 'Junior Cup',
+        startsAt: DateTime.utc(2026, 11),
+        isYouth: true,
+      );
+      final off = TournamentDraft(
+        name: 'Junior Cup',
+        startsAt: DateTime.utc(2026, 11),
+      );
+
+      expect(tournamentDraftToModel(on).youth, isTrue);
+      expect(tournamentDraftToModel(on).toJson()['youth'], true);
+      expect(tournamentDraftToModel(off).toJson()['youth'], false);
     });
   });
 
@@ -389,7 +466,11 @@ void main() {
 
 /// The arena detail as an older or a newer server sends it — only the
 /// sponsor's words vary here.
-TournamentDetailModel _detail({String? sponsorAbout}) => TournamentDetailModel(
+TournamentDetailModel _detail({
+  String? sponsorAbout,
+  bool youth = false,
+  EventClassModel eventClass = EventClassModel.UNKNOWN,
+}) => TournamentDetailModel(
   id: 'tourney000001',
   name: 'Friday Night Blitz',
   slug: 'fnb9xk2',
@@ -428,6 +509,8 @@ TournamentDetailModel _detail({String? sponsorAbout}) => TournamentDetailModel(
   sponsorName: 'NORDWING',
   sponsorSlug: 'nordwing',
   sponsorAbout: sponsorAbout,
+  youth: youth,
+  eventClass: eventClass,
 );
 
 TournamentCardModel _card({

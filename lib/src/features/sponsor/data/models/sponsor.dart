@@ -1,6 +1,7 @@
 // ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/shared/data/contracts/event_class_model.dart';
 
 part 'sponsor.freezed.dart';
 part 'sponsor.g.dart';
@@ -280,6 +281,12 @@ abstract class SponsorEventModel with _$SponsorEventModel {
     // start date and a bare nickname, as it always did.
     int? endsAt,
     String? winnerAvatarUrl,
+
+    // Absent from a server that predates event classes; the row then draws no
+    // chip.
+    @JsonKey(unknownEnumValue: EventClassModel.UNKNOWN)
+    @Default(EventClassModel.UNKNOWN)
+    EventClassModel eventClass,
   }) = _SponsorEventModel;
 
   factory SponsorEventModel.fromJson(Map<String, dynamic> json) =>

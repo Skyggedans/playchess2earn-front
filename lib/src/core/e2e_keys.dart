@@ -503,4 +503,16 @@ abstract final class E2eKeys {
 
   /// The package and term lines in the campaign page's header.
   static const campaignTerm = ValueKey<String>('e2e-campaign-term');
+
+  /// The "Youth event" switch on the create wizard's rules step.
+  static const wizardYouthSwitch = ValueKey<String>('e2e-wizard-youth-switch');
+
+  /// The sentence under the create wizard's footer when the server refused the
+  /// tournament for a reason it named.
+  static const wizardRefusal = ValueKey<String>('e2e-wizard-refusal');
+
+  /// The Casual / Rated / Youth chip on one tournament ([tournamentId]): its
+  /// row in a brand's events, and the tournament page's header.
+  static ValueKey<String> eventClassChip(String tournamentId) =>
+      ValueKey<String>('e2e-event-class-chip:$tournamentId');
 }

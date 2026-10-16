@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/event_class.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 
 part 'tournaments.freezed.dart';
@@ -130,6 +131,12 @@ abstract class TournamentCard with _$TournamentCard {
     /// [isJoined] — an entrant is reminded either way, so the two are not
     /// alternatives.
     @Default(false) bool isReminded,
+
+    /// Whether this is an event for junior players.
+    @Default(false) bool isYouth,
+
+    /// What the row is called: casual, rated or youth.
+    @Default(EventClass.unknown) EventClass eventClass,
     int? ratingMin,
     int? ratingMax,
     String? sponsorName,
@@ -319,6 +326,8 @@ abstract class Tournament with _$Tournament {
 
     /// People with the arena chat open when the page was read. The live frame
     /// carries it too, so the header stays current once the socket is up.
+    @Default(false) bool isYouth,
+    @Default(EventClass.unknown) EventClass eventClass,
     @Default(0) int chatOnline,
   }) = _Tournament;
 
@@ -721,6 +730,10 @@ abstract class TournamentDraft with _$TournamentDraft {
     @Default(0) int minReputation,
     @Default(false) bool isClubOnly,
     @Default(true) bool allowsVoice,
+
+    /// Whether the event is for junior players. Only brands carried for all
+    /// ages may sponsor it, and its campaign may pay no money missions.
+    @Default(false) bool isYouth,
     @Default(TournamentRecordingMode.off) TournamentRecordingMode recordingMode,
     @Default(TournamentPrizeModel.free) TournamentPrizeModel prizeModel,
     @Default(0) double entryFee,
