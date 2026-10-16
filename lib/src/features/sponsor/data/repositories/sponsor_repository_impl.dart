@@ -393,18 +393,30 @@ class SponsorRepositoryImpl implements SponsorRepository {
       );
 
   @override
-  Future<List<MediaConsentOffer>> mediaConsentOffers(String tournamentId) =>
-      throw UnimplementedError();
+  Future<List<MediaConsentOffer>> mediaConsentOffers(
+    String tournamentId,
+  ) async => (await _missionApi.mediaConsentOffers(
+    tournamentId: tournamentId,
+  )).map(mediaConsentOfferModelToEntity).toList();
 
   @override
   Future<SponsorConsent> grantMediaConsent(
     int campaignId,
     SponsorConsentPurpose purpose,
-  ) => throw UnimplementedError();
+  ) async => sponsorConsentModelToEntity(
+    await _missionApi.grantMediaConsent(
+      request: MediaConsentRequest(
+        campaignId: campaignId,
+        purpose: purpose.wireName,
+      ),
+    ),
+  );
 
   @override
-  Future<List<SponsorConsent>> brandConsents(String slug) =>
-      throw UnimplementedError();
+  Future<List<SponsorConsent>> brandConsents(String slug) async =>
+      (await _brandApi.consents(
+        slug: slug,
+      )).map(sponsorConsentModelToEntity).toList();
 
   @override
   Future<Brand> uploadLogo(

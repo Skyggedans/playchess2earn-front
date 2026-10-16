@@ -390,6 +390,9 @@ class _Rail extends ConsumerWidget {
       children: [
         MissionCardBlock(tournamentId: tournamentId),
         TournamentSponsorBlock(tournament: tournament),
+        // The winner's question comes after the brand's own card and draws
+        // nothing for anybody it is not asked of.
+        MediaConsentCard(tournamentId: tournamentId),
         const SizedBox(height: 12),
         Expanded(child: chat),
       ],

@@ -169,7 +169,29 @@
     "open": "Open",
     "pickForPackage": "Pick the brand to open this campaign for."
   },
+  "consentPurpose": {
+    "newsletter": "Newsletter",
+    "winnerBadge": "Winner badge",
+    "nameInMedia": "Name in media"
+  },
+  "mediaConsent": {
+    "title": "Let {brand} name you",
+    "subtitle": "You placed #{place}. {brand} sponsored this event and asks before it names any winner.",
+    "allow": "Allow",
+    "withdraw": "Withdraw",
+    "allowed": "Allowed {date}",
+    "readWording": "Read the wording",
+    "hideWording": "Hide the wording",
+    "footnote": "Nothing is paid for this. You can withdraw any time in Settings → Privacy.",
+    "saveFailed": "That could not be saved. Try again.",
+    "withdrawFailed": "That could not be withdrawn. Try again."
+  },
   "brand": {
+    "consents": {
+      "title": "Who you may name",
+      "empty": "Nobody yet. Winners are asked after each event ends.",
+      "person": "{nickname} · since {date}"
+    },
     "status": {
       "draft": "Draft",
       "pendingReview": "Waiting on review",

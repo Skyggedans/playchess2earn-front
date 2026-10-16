@@ -65,6 +65,21 @@ abstract class MissionApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// Empty unless the caller holds a paid place on that settled event, so a
+  /// player who did not win learns nothing about who did.
+  @GET('/missions/media-consents')
+  Future<List<MediaConsentOfferModel>> mediaConsentOffers({
+    @Query('tournamentId') required String tournamentId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// Idempotent: agreeing again refreshes the date.
+  @POST('/missions/media-consents')
+  Future<SponsorConsentModel> grantMediaConsent({
+    @Body() required MediaConsentRequest request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   /// One click, recorded, and what was already paid stays paid.
   @DELETE('/missions/consents/{consentId}')
   Future<SponsorConsentModel> withdrawConsent({

@@ -102,6 +102,17 @@ Map<String, dynamic> serializeSponsorQuizSaveRequest(
 ConsentOfferModel deserializeConsentOfferModel(Map<String, dynamic> json) =>
     ConsentOfferModel.fromJson(json);
 
+MediaConsentOfferModel deserializeMediaConsentOfferModel(
+  Map<String, dynamic> json,
+) => MediaConsentOfferModel.fromJson(json);
+
+List<MediaConsentOfferModel> deserializeMediaConsentOfferModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(MediaConsentOfferModel.fromJson).toList();
+
+Map<String, dynamic> serializeMediaConsentRequest(MediaConsentRequest value) =>
+    value.toJson();
+
 SponsorConsentModel deserializeSponsorConsentModel(Map<String, dynamic> json) =>
     SponsorConsentModel.fromJson(json);
 
@@ -885,6 +896,41 @@ abstract class ConsentOfferModel with _$ConsentOfferModel {
       _$ConsentOfferModelFromJson(json);
 }
 
+/// What a brand asks a winner after its event, for one purpose.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class MediaConsentOfferModel with _$MediaConsentOfferModel {
+  const factory MediaConsentOfferModel({
+    required int campaignId,
+    @Default('') String sponsorSlug,
+    @Default('') String sponsorName,
+    required String tournamentId,
+    @Default(0) int place,
+    @Default('') String purpose,
+    @Default('') String shares,
+    @Default('') String text,
+    @Default('') String textVersion,
+    @Default(false) bool granted,
+    int? consentId,
+    int? grantedAt,
+  }) = _MediaConsentOfferModel;
+
+  factory MediaConsentOfferModel.fromJson(Map<String, dynamic> json) =>
+      _$MediaConsentOfferModelFromJson(json);
+}
+
+/// A winner agreeing to be named. The server refuses a property it does not
+/// know, so this carries exactly these two.
+@Freezed(copyWith: false, equal: false)
+abstract class MediaConsentRequest with _$MediaConsentRequest {
+  const factory MediaConsentRequest({
+    required int campaignId,
+    required String purpose,
+  }) = _MediaConsentRequest;
+
+  factory MediaConsentRequest.fromJson(Map<String, dynamic> json) =>
+      _$MediaConsentRequestFromJson(json);
+}
+
 /// One consent on record, withdrawn or not.
 @Freezed(copyWith: false, equal: false, toJson: false)
 abstract class SponsorConsentModel with _$SponsorConsentModel {
@@ -898,6 +944,8 @@ abstract class SponsorConsentModel with _$SponsorConsentModel {
     @Default('') String textVersion,
     @Default(0) int grantedAt,
     int? withdrawnAt,
+    String? nickname,
+    int? campaignId,
   }) = _SponsorConsentModel;
 
   factory SponsorConsentModel.fromJson(Map<String, dynamic> json) =>

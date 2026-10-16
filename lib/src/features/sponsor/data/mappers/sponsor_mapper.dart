@@ -102,6 +102,13 @@ import 'sponsor_mapper.auto_mappr.dart';
   MapType<ConsentOfferModel, ConsentOffer>(
     fields: [Field('isGranted', from: 'granted')],
   ),
+  MapType<MediaConsentOfferModel, MediaConsentOffer>(
+    fields: [
+      Field('isGranted', from: 'granted'),
+      Field('purpose', custom: SponsorMapper.offerPurpose),
+      Field('grantedAt', custom: SponsorMapper.offerGrantedAt),
+    ],
+  ),
   MapType<SponsorConsentModel, SponsorConsent>(
     fields: [
       Field('grantedAt', custom: SponsorMapper.consentGrantedAt),
@@ -171,6 +178,12 @@ class SponsorMapper extends $SponsorMapper {
 
   static DateTime? campaignEndsAt(SponsorCampaignModel model) =>
       _at(model.endsAt);
+
+  static SponsorConsentPurpose offerPurpose(MediaConsentOfferModel model) =>
+      SponsorConsentPurpose.fromWire(model.purpose);
+
+  static DateTime? offerGrantedAt(MediaConsentOfferModel model) =>
+      _at(model.grantedAt);
 
   static DateTime? consentGrantedAt(SponsorConsentModel model) =>
       _at(model.grantedAt);
@@ -291,6 +304,12 @@ QuizResult quizResultModelToEntity(QuizResultModel source) =>
 
 ConsentOffer consentOfferModelToEntity(ConsentOfferModel source) =>
     const SponsorMapper().convert<ConsentOfferModel, ConsentOffer>(source);
+
+MediaConsentOffer mediaConsentOfferModelToEntity(
+  MediaConsentOfferModel source,
+) => const SponsorMapper().convert<MediaConsentOfferModel, MediaConsentOffer>(
+  source,
+);
 
 SponsorConsent sponsorConsentModelToEntity(SponsorConsentModel source) =>
     const SponsorMapper().convert<SponsorConsentModel, SponsorConsent>(source);

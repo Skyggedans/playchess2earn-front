@@ -160,6 +160,14 @@ abstract class BrandApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// Who currently agrees to be named by this brand. A withdrawn row is gone
+  /// rather than marked, so the list cannot be read as a soft no.
+  @GET('/brands/{slug}/consents')
+  Future<List<SponsorConsentModel>> consents({
+    @Path() required String slug,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/brands/{slug}/events/available')
   Future<List<SponsorAvailableEventModel>> availableEvents({
     @Path() required String slug,

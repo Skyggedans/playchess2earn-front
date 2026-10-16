@@ -6,7 +6,9 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_labels.dart';
 
 /// What this person has agreed to share with a brand, and the way back out.
 ///
@@ -93,6 +95,13 @@ class _ConsentRow extends HookConsumerWidget {
     final message = error.value;
     final granted = consent.grantedAt;
 
+    // The two given after an event, not earned by a mission, say which they
+    // are; a newsletter is what this list always meant and stays unlabelled.
+    final purpose = SponsorConsentPurpose.fromWire(consent.purpose);
+    final purposeLabel = purpose == .winnerBadge || purpose == .nameInMedia
+        ? consentPurposeLabel(context, purpose)
+        : null;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -111,6 +120,10 @@ class _ConsentRow extends HookConsumerWidget {
                       consent.sponsorName ?? consent.purpose,
                       style: AppText.captionStrong,
                     ),
+                    if (purposeLabel != null) ...[
+                      const SizedBox(height: 2),
+                      Text(purposeLabel, style: AppText.captionFaint),
+                    ],
                     const SizedBox(height: 2),
                     Text(
                       t.shares(shares: consent.shares),

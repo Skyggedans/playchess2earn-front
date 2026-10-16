@@ -144,3 +144,19 @@ String blockerLabel(
     .unknown => t.unknown,
   };
 }
+
+/// What a person agreed to let a brand do, in a word. Null for a purpose this
+/// build predates, which has no heading to sit under.
+String? consentPurposeLabel(
+  BuildContext context,
+  SponsorConsentPurpose purpose,
+) {
+  final t = context.t.sponsor.consentPurpose;
+
+  return switch (purpose) {
+    .newsletter => t.newsletter,
+    .winnerBadge => t.winnerBadge,
+    .nameInMedia => t.nameInMedia,
+    .unknown => null,
+  };
+}
