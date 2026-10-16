@@ -122,6 +122,20 @@ enum CampaignBlocker {
   unknown,
 }
 
+/// Why one of the brand's upcoming events cannot go into a campaign.
+///
+/// The server decides; an absent reason means the event can be added. The
+/// client owns the sentence.
+enum SponsorEventBlockedReason {
+  youthMoneyMission,
+  youthCategory,
+  campaignClosed,
+
+  /// A reason this build predates. The row stays unselectable, because the
+  /// server said no.
+  unknown,
+}
+
 /// What a sponsor can actually buy.
 ///
 /// A closed set on the server too — the catalog is a Kotlin enum, not a table a

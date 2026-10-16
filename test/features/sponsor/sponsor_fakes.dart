@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:playchess2earn/src/features/shared/domain/enums/event_class.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
@@ -156,6 +157,7 @@ class FakeSponsorRepository implements SponsorRepository {
 
   @override
   Future<SponsorCampaign> campaign(String slug, int campaignId) async {
+    campaignCalls += 1;
     _maybeFail();
 
     return nextCampaigns.firstWhere((row) => row.id == campaignId);
@@ -226,6 +228,72 @@ class FakeSponsorRepository implements SponsorRepository {
     launched.add(campaignId);
 
     return _replace(campaignId, (row) => row.copyWith(status: .live));
+  }
+
+  /// What the add-events dialog is offered.
+  List<SponsorAvailableEvent> nextAvailable = const [];
+
+  final List<List<String>> attached = [];
+  final List<String> detached = [];
+
+  /// How many times one campaign was read by id. The attach and detach answers
+  /// are the new state, so a test counts that no read follows them.
+  int campaignCalls = 0;
+
+  @override
+  Future<List<SponsorAvailableEvent>> availableEvents(
+    String slug,
+    int campaignId,
+  ) async {
+    _maybeFail();
+
+    return nextAvailable;
+  }
+
+  /// Answers a campaign that is NOT written back to [nextCampaigns], so a page
+  /// that read again instead of adopting the answer would show the old events.
+  @override
+  Future<SponsorCampaign> attachEvents(
+    String slug,
+    int campaignId,
+    List<String> tournamentIds,
+  ) async {
+    _maybeFail();
+
+    attached.add(tournamentIds);
+
+    final row = nextCampaigns.firstWhere((row) => row.id == campaignId);
+
+    return row.copyWith(
+      events: [
+        ...row.events,
+        for (final offered in nextAvailable)
+          if (tournamentIds.contains(offered.tournament.id))
+            SponsorCampaignEvent(
+              tournamentId: offered.tournament.id,
+              tournament: offered.tournament,
+            ),
+      ],
+    );
+  }
+
+  @override
+  Future<SponsorCampaign> detachEvent(
+    String slug,
+    int campaignId,
+    String tournamentId,
+  ) async {
+    _maybeFail();
+
+    detached.add(tournamentId);
+
+    final row = nextCampaigns.firstWhere((row) => row.id == campaignId);
+
+    return row.copyWith(
+      events: row.events
+          .where((event) => event.tournamentId != tournamentId)
+          .toList(),
+    );
   }
 
   @override
@@ -645,6 +713,29 @@ class FakeSponsorRepository implements SponsorRepository {
     if (failure != null) throw failure;
   }
 }
+
+/// One upcoming event of the brand, as the add-events dialog is offered it.
+SponsorAvailableEvent availableEventFixture(
+  String id, {
+  String? name,
+  int players = 12,
+  EventClass eventClass = EventClass.rated,
+  SponsorEventBlockedReason? blockedReason,
+}) => SponsorAvailableEvent(
+  tournament: SponsorEvent(
+    id: id,
+    name: name ?? 'Event $id',
+    slug: id,
+    speed: .blitz,
+    timeBaseMs: 180000,
+    timeIncrementMs: 2000,
+    startsAt: DateTime.utc(2031, 5, 4, 18),
+    status: .scheduled,
+    players: players,
+    eventClass: eventClass,
+  ),
+  blockedReason: blockedReason,
+);
 
 /// A verified brand with one past event — the shape the page is drawn against.
 SponsorProfile sponsorProfileFixture({

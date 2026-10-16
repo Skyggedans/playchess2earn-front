@@ -515,4 +515,23 @@ abstract final class E2eKeys {
   /// row in a brand's events, and the tournament page's header.
   static ValueKey<String> eventClassChip(String tournamentId) =>
       ValueKey<String>('e2e-event-class-chip:$tournamentId');
+
+  /// "Add events" on the campaign page's events block.
+  static const campaignAddEvents = ValueKey<String>('e2e-campaign-add-events');
+
+  /// One row in the add-events dialog ([tournamentId]).
+  static ValueKey<String> availableEventRow(String tournamentId) =>
+      ValueKey<String>('e2e-available-event-row:$tournamentId');
+
+  /// "Add {n} events" at the foot of the add-events dialog.
+  static const availableEventsSubmit = ValueKey<String>(
+    'e2e-available-events-submit',
+  );
+
+  /// "+ New event" on the campaign page's events block.
+  static const campaignNewEvent = ValueKey<String>('e2e-campaign-new-event');
+
+  /// "Remove from campaign" on one event ([tournamentId]) of a draft campaign.
+  static ValueKey<String> campaignEventRemove(String tournamentId) =>
+      ValueKey<String>('e2e-campaign-event-remove:$tournamentId');
 }

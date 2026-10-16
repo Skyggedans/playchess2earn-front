@@ -1,0 +1,220 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/available_events_dialog.dart';
+
+import 'sponsor_fakes.dart';
+
+/// Putting the brand's own upcoming events into a campaign.
+///
+/// The list is the server's word: a row it blocked is shown with the reason and
+/// cannot be picked, so nobody fills a selection in and learns at the end.
+void main() {
+  testWidgets('a row shows the event and picking two counts them', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextAvailable = [
+        availableEventFixture('aaa111', name: 'Friday Blitz', players: 12),
+        availableEventFixture('bbb222', name: 'Saturday Rapid', players: 1),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.text('Add your events'), findsOneWidget);
+    expect(find.text('Friday Blitz'), findsOneWidget);
+    expect(find.text('12 players'), findsOneWidget);
+    expect(find.text('Rated'), findsNWidgets(2));
+
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('aaa111')));
+    await tester.pump();
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('bbb222')));
+    await tester.pump();
+
+    expect(find.text('Add 2 events'), findsOneWidget);
+
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('bbb222')));
+    await tester.pump();
+
+    expect(find.text('Add 1 events'), findsOneWidget);
+  });
+
+  testWidgets('a blocked row is dimmed, says why and cannot be picked', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextAvailable = [
+        availableEventFixture(
+          'aaa111',
+          name: 'Kids Cup',
+          eventClass: .youth,
+        ).copyWith(blockedReason: .youthMoneyMission),
+        availableEventFixture(
+          'bbb222',
+          name: 'Teens Cup',
+          eventClass: .youth,
+        ).copyWith(blockedReason: .youthCategory),
+        availableEventFixture(
+          'ccc333',
+          name: 'Late Cup',
+        ).copyWith(blockedReason: .campaignClosed),
+        availableEventFixture('ddd444', name: 'Open Cup'),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.text('youth · money missions blocked'), findsOneWidget);
+    expect(
+      find.text('youth · category not carried for all ages'),
+      findsOneWidget,
+    );
+    expect(find.text('campaign closed to new events'), findsOneWidget);
+
+    final blocked = find.descendant(
+      of: find.byKey(E2eKeys.availableEventRow('aaa111')),
+      matching: find.byType(Opacity),
+    );
+
+    expect(tester.widget<Opacity>(blocked).opacity, lessThan(1));
+
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('aaa111')));
+    await tester.pump();
+
+    expect(find.text('Add 0 events'), findsOneWidget);
+
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('ddd444')));
+    await tester.pump();
+
+    expect(find.text('Add 1 events'), findsOneWidget);
+  });
+
+  testWidgets('with nothing to add it says how to make an event', (
+    tester,
+  ) async {
+    await _pump(tester, FakeSponsorRepository());
+
+    expect(
+      find.text('No upcoming events to add. Create one with + New event.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('submit sends the picked ids and closes the dialog', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextAvailable = [
+        availableEventFixture('aaa111'),
+        availableEventFixture('bbb222'),
+        availableEventFixture('ccc333'),
+      ];
+
+    await _pump(tester, repository);
+
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('aaa111')));
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('ccc333')));
+    await tester.pump();
+    await tester.tap(find.byKey(E2eKeys.availableEventsSubmit));
+    await tester.pumpAndSettle();
+
+    expect(repository.attached, [
+      ['aaa111', 'ccc333'],
+    ]);
+    expect(find.text('Add your events'), findsNothing);
+  });
+
+  group('a refusal reads as a sentence and keeps the dialog open', () {
+    for (final (code, status, sentence) in [
+      (
+        'SPONSOR_EVENT_NOT_AVAILABLE',
+        409,
+        'That event can no longer be added. Reload the list.',
+      ),
+      (
+        'SPONSOR_YOUTH_MONEY_MISSION',
+        409,
+        "This campaign pays money missions, so it can't take a youth event.",
+      ),
+      (
+        'SPONSOR_YOUTH_CATEGORY',
+        403,
+        "NORDWING can't sponsor a youth event: its category is not carried for all ages.",
+      ),
+    ]) {
+      testWidgets(code, (tester) async {
+        final repository = FakeSponsorRepository()
+          ..nextAvailable = [availableEventFixture('aaa111')];
+
+        await _pump(tester, repository);
+
+        await tester.tap(find.byKey(E2eKeys.availableEventRow('aaa111')));
+        await tester.pump();
+
+        repository.failWith = DioException(
+          requestOptions: RequestOptions(path: '/events'),
+          response: Response<dynamic>(
+            requestOptions: RequestOptions(path: '/events'),
+            statusCode: status,
+            data: {'error': code, 'message': 'nope'},
+          ),
+        );
+
+        await tester.tap(find.byKey(E2eKeys.availableEventsSubmit));
+        await tester.pumpAndSettle();
+
+        expect(find.text(sentence), findsOneWidget);
+        expect(find.text('Add your events'), findsOneWidget);
+      });
+    }
+  });
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  FakeSponsorRepository repository,
+) async {
+  tester.view.physicalSize = const Size(900, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  repository.nextCampaigns = const [
+    SponsorCampaign(id: 7, name: 'Spring arenas', status: .draft),
+  ];
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [sponsorRepositoryProvider.overrideWith((ref) => repository)],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => showAvailableEventsDialog(
+                    context,
+                    slug: 'nordwing',
+                    campaign: repository.nextCampaigns.single,
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+}

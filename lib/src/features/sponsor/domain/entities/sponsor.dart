@@ -413,6 +413,17 @@ abstract class SponsorCampaignEvent with _$SponsorCampaignEvent {
   }) = _SponsorCampaignEvent;
 }
 
+/// One of the brand's upcoming events, offered to a campaign.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorAvailableEvent with _$SponsorAvailableEvent {
+  const factory SponsorAvailableEvent({
+    required SponsorEvent tournament,
+
+    /// Why it cannot be added. Null means it can.
+    SponsorEventBlockedReason? blockedReason,
+  }) = _SponsorAvailableEvent;
+}
+
 /// One mission a brand bought, as its own dashboard shows it.
 @Freezed(toJson: false, fromJson: false)
 abstract class SponsorMission with _$SponsorMission {

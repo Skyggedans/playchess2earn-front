@@ -216,6 +216,26 @@ class SponsorRepositoryImpl implements SponsorRepository {
       );
 
   @override
+  Future<List<SponsorAvailableEvent>> availableEvents(
+    String slug,
+    int campaignId,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<SponsorCampaign> attachEvents(
+    String slug,
+    int campaignId,
+    List<String> tournamentIds,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<SponsorCampaign> detachEvent(
+    String slug,
+    int campaignId,
+    String tournamentId,
+  ) => throw UnimplementedError();
+
+  @override
   Future<SponsorCampaign> cancelCampaign(String slug, int campaignId) async =>
       sponsorCampaignModelToEntity(
         await _brandApi.cancelCampaign(slug: slug, campaignId: campaignId),

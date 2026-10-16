@@ -83,6 +83,27 @@ abstract interface class SponsorRepository {
 
   Future<SponsorCampaign> cancelCampaign(String slug, int campaignId);
 
+  /// The brand's own upcoming events that are in no campaign, soonest first,
+  /// each marked with why [campaignId] cannot take it, if it cannot.
+  Future<List<SponsorAvailableEvent>> availableEvents(
+    String slug,
+    int campaignId,
+  );
+
+  /// Puts events into the campaign, all or none. Answers the whole campaign.
+  Future<SponsorCampaign> attachEvents(
+    String slug,
+    int campaignId,
+    List<String> tournamentIds,
+  );
+
+  /// Takes one event out of a draft campaign. Answers the whole campaign.
+  Future<SponsorCampaign> detachEvent(
+    String slug,
+    int campaignId,
+    String tournamentId,
+  );
+
   // ---- missions --------------------------------------------------------
 
   Future<List<MissionTemplateOption>> missionTemplates();
