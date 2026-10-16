@@ -173,15 +173,21 @@ void main() {
     expect(tournaments.joinCalls, isEmpty);
   });
 
-  testWidgets('the live dot pulses, and stands still under reduced motion', (
-    tester,
-  ) async {
+  testWidgets('the live dot pulses', (tester) async {
     await _pump(tester, FakeTournamentsRepository(), reduceMotion: false);
 
-    expect(tester.hasRunningAnimations, isTrue);
+    expect(_pulse(), findsOneWidget);
+  });
 
+  testWidgets('the live dot stands still under reduced motion', (tester) async {
     await _pump(tester, FakeTournamentsRepository());
 
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(_pulse(), findsNothing);
+    expect(find.text('LIVE NOW'), findsOneWidget);
   });
 }
+
+Finder _pulse() => find.descendant(
+  of: find.byKey(E2eKeys.sponsorFeaturedLive),
+  matching: find.byType(FadeTransition),
+);

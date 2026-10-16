@@ -16,31 +16,41 @@ class BrandStatsBlock extends StatelessWidget {
   const BrandStatsBlock({super.key, required this.stats, this.isBig = false});
 
   final SponsorStats stats;
+
+  /// The showcase layout: larger numbers, one row from tablet width up and two
+  /// by two on a phone, instead of the compact tiles.
   final bool isBig;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.sponsor.stats;
-    final isPhone = MediaQuery.sizeOf(context).width <= Breakpoints.phone;
+    final width = MediaQuery.sizeOf(context).width;
+    final isPhone = isBig
+        ? width < Breakpoints.tablet
+        : width <= Breakpoints.phone;
 
     final cells = [
       _Stat(
         value: formatSponsorMoney(stats.addedToPrizePools),
         label: t.addedToPrizePools,
         isMoney: true,
+        isBig: isBig,
       ),
       _Stat(
         value: formatSponsorCount(stats.tournamentsSponsored),
         label: t.tournamentsSponsored,
+        isBig: isBig,
       ),
       _Stat(
         value: formatSponsorCount(stats.playersReached),
         label: t.playersReached,
+        isBig: isBig,
       ),
       _Stat(
         value: formatSponsorMoney(stats.biggestPrizePool),
         label: t.biggestPrizePool,
         isMoney: true,
+        isBig: isBig,
       ),
     ];
 
@@ -67,14 +77,24 @@ class BrandStatsBlock extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, this.isMoney = false});
+  const _Stat({
+    required this.value,
+    required this.label,
+    required this.isBig,
+    this.isMoney = false,
+  });
 
   final String value;
   final String label;
   final bool isMoney;
+  final bool isBig;
 
   @override
   Widget build(BuildContext context) {
+    final valueStyle = isBig
+        ? AppText.display.copyWith(fontSize: 42, color: Palette.yellow)
+        : AppText.h3.copyWith(color: Palette.yellow);
+
     return SurfaceCard(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       child: Column(
@@ -90,13 +110,10 @@ class _Stat extends StatelessWidget {
             child: isMoney
                 ? CoinAmount(
                     amount: value,
-                    size: 19,
-                    style: AppText.h3.copyWith(color: Palette.yellow),
+                    size: isBig ? 26 : 19,
+                    style: valueStyle,
                   )
-                : Text(
-                    value,
-                    style: AppText.h3.copyWith(color: Palette.yellow),
-                  ),
+                : Text(value, style: valueStyle),
           ),
           const SizedBox(height: 4),
           Text(label.toUpperCase(), style: AppText.label),

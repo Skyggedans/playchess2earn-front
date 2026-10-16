@@ -16,7 +16,8 @@
     "biggestPrizePool": "Biggest prize fund"
   },
   "events": {
-    "title": "Sponsored tournaments",
+    "title": "Tournaments by {brand}",
+    "recentResults": "Recent results",
     "total": "{count} total",
     "live": "Live",
     "upcoming": "Upcoming",
@@ -27,6 +28,14 @@
     "endingNow": "ending now",
     "empty": "No tournaments yet.",
     "emptyHint": "The first event this brand funds will appear here."
+  },
+  "featured": {
+    "liveNow": "LIVE NOW",
+    "watch": "Watch",
+    "joinNow": "Join now",
+    "facts": "{timeControl} · ends in {time} · {count} players",
+    "factsNoEnd": "{timeControl} · {count} players",
+    "factsEndingNow": "{timeControl} · ending now · {count} players"
   },
   "company": {
     "title": "Company",

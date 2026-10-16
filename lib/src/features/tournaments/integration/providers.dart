@@ -5,3 +5,9 @@ export 'package:playchess2earn/src/features/tournaments/application/tournaments_
     show tournamentScheduleProvider;
 export 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart'
     show TournamentCard, TournamentPage, TournamentScheduleFilter;
+// The tournament on screen, exposed so another feature can read whether the
+// viewer has joined it and whether late entry is still open.
+// Consumer: sponsor (the featured live event on a brand's page, which offers
+// Join now only to a viewer who could actually enter).
+export 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart'
+    show tournamentProvider;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -33,8 +34,11 @@ Future<void> _pump(
   );
 }
 
-Offset _cell(WidgetTester tester, String label) =>
-    tester.getTopLeft(find.text(label));
+/// Where the tile holding [label] starts. The tile, not the label: a tile's
+/// number can be scaled down to fit, which moves the label inside it.
+Offset _cell(WidgetTester tester, String label) => tester.getTopLeft(
+  find.ancestor(of: find.text(label), matching: find.byType(SurfaceCard)),
+);
 
 double _fontSize(WidgetTester tester, String value) =>
     tester.widget<Text>(find.text(value)).style!.fontSize!;

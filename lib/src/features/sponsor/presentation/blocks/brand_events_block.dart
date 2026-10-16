@@ -6,7 +6,8 @@ import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/sponsor_event_row.dart';
 
-/// Everything the brand has funded, grouped live / upcoming / past.
+/// What the brand has funded that is still ahead or under way, grouped live /
+/// upcoming.
 ///
 /// The grouping arrives from the server already done, so the client never has
 /// to decide where the boundary between "upcoming" and "live" falls — that
@@ -17,14 +18,27 @@ class BrandEventsBlock extends StatelessWidget {
     super.key,
     required this.page,
     required this.onOpenEvent,
+    this.featuredId,
   });
 
   final SponsorProfile page;
+
+  /// The live row the page features above the list, left out here so a
+  /// tournament is never named twice. Finished events are not listed at all:
+  /// the page gives them a "Recent results" card of their own.
+  final String? featuredId;
   final void Function(SponsorEvent event) onOpenEvent;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.sponsor.events;
+    final live = page.live.where((event) => event.id != featuredId).toList();
+
+    // Everything it has is featured or finished: a card with a heading and
+    // nothing under it would be an empty box.
+    if (page.hasEvents && live.isEmpty && page.upcoming.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     return SurfaceCard(
       padding: EdgeInsets.zero,
@@ -36,7 +50,9 @@ class BrandEventsBlock extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 4),
             child: Row(
               children: [
-                Expanded(child: Text(t.title, style: AppText.h2)),
+                Expanded(
+                  child: Text(t.title(brand: page.name), style: AppText.h2),
+                ),
                 Pill(child: Text(t.total(count: page.totalTournaments))),
               ],
             ),
@@ -51,19 +67,13 @@ class BrandEventsBlock extends StatelessWidget {
           _Group(
             label: t.live,
             tone: .live,
-            events: page.live,
+            events: live,
             onOpenEvent: onOpenEvent,
           ),
           _Group(
             label: t.upcoming,
             tone: .upcoming,
             events: page.upcoming,
-            onOpenEvent: onOpenEvent,
-          ),
-          _Group(
-            label: t.past,
-            tone: .past,
-            events: page.past,
             onOpenEvent: onOpenEvent,
           ),
           const SizedBox(height: 6),

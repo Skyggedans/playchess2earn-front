@@ -20,7 +20,9 @@ import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_ev
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_hero_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_perk_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_person_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_recent_results_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_stats_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/featured_live_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_person_actions.dart';
 
 /// A brand's public page — design variant A, "brand hero".
@@ -118,6 +120,7 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width > Breakpoints.desktop;
+    final isPhone = width <= Breakpoints.phone;
     final gutter = AppLayout.sidePaddingFor(width);
     final perk = page.perk;
     final person = page.person;
@@ -136,15 +139,14 @@ class _Body extends ConsumerWidget {
         ),
       if (perk != null)
         BrandPerkBlock(perk: perk, accent: page.accent, onCopied: onPerkCopied),
-      BecomeSponsorCtaBlock(
-        entryPrice: entryPrice,
-        onPressed: () => context.go('/sponsors'),
-      ),
     ];
+
+    void openEvent(SponsorEvent event) => TournamentRoute(event.id).go(context);
 
     final events = BrandEventsBlock(
       page: page,
-      onOpenEvent: (event) => TournamentRoute(event.id).go(context),
+      featuredId: page.live.firstOrNull?.id,
+      onOpenEvent: openEvent,
     );
 
     return Column(
@@ -165,8 +167,16 @@ class _Body extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              BrandStatsBlock(stats: page.stats),
+              BrandStatsBlock(stats: page.stats, isBig: true),
               const SizedBox(height: 20),
+              if (page.live.isNotEmpty) ...[
+                FeaturedLiveBlock(
+                  live: page.live,
+                  slug: page.slug,
+                  accent: page.accent,
+                ),
+                const SizedBox(height: 20),
+              ],
               if (isWide)
                 Row(
                   crossAxisAlignment: .start,
@@ -198,6 +208,19 @@ class _Body extends ConsumerWidget {
                     ],
                   ],
                 ),
+              if (page.past.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                BrandRecentResultsBlock(
+                  past: page.past,
+                  onOpenEvent: openEvent,
+                ),
+              ],
+              const SizedBox(height: 20),
+              BecomeSponsorCtaBlock(
+                entryPrice: entryPrice,
+                onPressed: () => context.go('/sponsors'),
+                variant: isPhone ? .column : .wide,
+              ),
             ],
           ),
         ),

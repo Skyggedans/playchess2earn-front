@@ -217,7 +217,13 @@ void main() {
   });
 
   testWidgets('the events heading names the brand', (tester) async {
-    await _pump(tester, FakeSponsorRepository());
+    await _pump(
+      tester,
+      FakeSponsorRepository()
+        ..nextPage = sponsorProfileFixture(
+          upcoming: [sponsorEventFixture(id: 'next1', name: 'Rapid Open')],
+        ),
+    );
 
     expect(find.text('Tournaments by NORDWING'), findsOneWidget);
     expect(find.text('Sponsored tournaments'), findsNothing);
@@ -233,7 +239,13 @@ void main() {
   });
 
   testWidgets('one wide call to action closes the page', (tester) async {
-    await _pump(tester, FakeSponsorRepository());
+    await _pump(
+      tester,
+      FakeSponsorRepository()
+        ..nextPage = sponsorProfileFixture(
+          upcoming: [sponsorEventFixture(id: 'next1', name: 'Rapid Open')],
+        ),
+    );
 
     final cta = find.byType(BecomeSponsorCtaBlock);
 
