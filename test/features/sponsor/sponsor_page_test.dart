@@ -12,20 +12,24 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/become_sponsor_cta_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_company_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_events_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_hero_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_perk_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_person_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_stats_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/featured_live_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/pages/sponsor_page.dart';
 
+import 'featured_live_fakes.dart';
 import 'sponsor_fakes.dart';
 
 Future<void> _pump(
   WidgetTester tester,
   FakeSponsorRepository repository, {
   Size surface = const Size(1400, 3400),
+  FakeTournamentsRepository? tournaments,
 }) async {
   tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
@@ -38,12 +42,22 @@ Future<void> _pump(
       overrides: [
         sponsorRepositoryProvider.overrideWith((ref) => repository),
         currentUserProvider.overrideWith((ref) async => null),
+        ...featuredTournamentOverrides(
+          tournaments ?? FakeTournamentsRepository(),
+          ['live1', 'live2', 'tourney000001'],
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
+          // The featured live dot pulses forever, and `pumpAndSettle` would
+          // wait on it for good.
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
           home: const Scaffold(body: SponsorPage(slug: 'nordwing')),
         ),
       ),
@@ -113,7 +127,7 @@ void main() {
     },
   );
 
-  testWidgets('a live event is grouped apart from a finished one', (
+  testWidgets('a second live event stays in the list under the featured one', (
     tester,
   ) async {
     final repository = FakeSponsorRepository()
@@ -124,14 +138,137 @@ void main() {
             name: 'Scandinavian Defence Rapid',
             winnerNickname: null,
           ),
+          sponsorEventFixture(
+            id: 'live2',
+            name: 'Caro-Kann Blitz Night',
+            winnerNickname: null,
+          ),
         ],
       );
 
     await _pump(tester, repository);
 
-    expect(find.text('Scandinavian Defence Rapid'), findsOneWidget);
-    expect(find.text('Nordwing Weekly Arena #11'), findsOneWidget);
     expect(find.text('● LIVE'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BrandEventsBlock),
+        matching: find.text('Caro-Kann Blitz Night'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the featured live row is not repeated in the list', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextPage = _withLiveRow();
+
+    await _pump(tester, repository);
+
+    expect(
+      find.descendant(
+        of: find.byType(FeaturedLiveBlock),
+        matching: find.text('Scandinavian Defence Rapid'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Scandinavian Defence Rapid'), findsOneWidget);
+    expect(find.text('● LIVE'), findsNothing);
+  });
+
+  testWidgets('finished events sit in the Recent results card, not the list', (
+    tester,
+  ) async {
+    await _pump(tester, FakeSponsorRepository());
+
+    final recent = find.byKey(E2eKeys.sponsorRecentResults);
+
+    expect(recent, findsOneWidget);
+    expect(find.text('Recent results'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: recent,
+        matching: find.text('Nordwing Weekly Arena #11'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: recent, matching: find.text('won by dr_caro_kann')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BrandEventsBlock),
+        matching: find.text('Nordwing Weekly Arena #11'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a brand with no finished event draws no Recent results card', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextPage = sponsorProfileFixture(past: const []);
+
+    await _pump(tester, repository);
+
+    expect(find.byKey(E2eKeys.sponsorRecentResults), findsNothing);
+  });
+
+  testWidgets('the events heading names the brand', (tester) async {
+    await _pump(tester, FakeSponsorRepository());
+
+    expect(find.text('Tournaments by NORDWING'), findsOneWidget);
+    expect(find.text('Sponsored tournaments'), findsNothing);
+  });
+
+  testWidgets('the numbers are the big layout', (tester) async {
+    await _pump(tester, FakeSponsorRepository());
+
+    expect(
+      tester.widget<BrandStatsBlock>(find.byType(BrandStatsBlock)).isBig,
+      isTrue,
+    );
+  });
+
+  testWidgets('one wide call to action closes the page', (tester) async {
+    await _pump(tester, FakeSponsorRepository());
+
+    final cta = find.byType(BecomeSponsorCtaBlock);
+
+    expect(cta, findsOneWidget);
+    expect(
+      tester.widget<BecomeSponsorCtaBlock>(cta).variant,
+      BecomeSponsorCtaVariant.wide,
+    );
+    expect(
+      tester.getTopLeft(cta).dy,
+      greaterThan(tester.getBottomLeft(find.byType(BrandEventsBlock)).dy),
+    );
+    expect(
+      tester.getTopLeft(cta).dy,
+      greaterThan(
+        tester.getBottomLeft(find.byKey(E2eKeys.sponsorRecentResults)).dy,
+      ),
+    );
+  });
+
+  testWidgets('on a phone the closing call to action is the column one', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      FakeSponsorRepository(),
+      surface: const Size(420, 4200),
+    );
+
+    expect(
+      tester
+          .widget<BecomeSponsorCtaBlock>(find.byType(BecomeSponsorCtaBlock))
+          .variant,
+      BecomeSponsorCtaVariant.column,
+    );
   });
 
   testWidgets('an unknown brand gets the app\'s not-found page', (

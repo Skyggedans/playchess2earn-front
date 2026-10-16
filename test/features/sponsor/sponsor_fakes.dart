@@ -590,6 +590,7 @@ SponsorEvent sponsorEventFixture({
   int players = 743,
   double pool = 1500,
   String? winnerNickname = 'dr_caro_kann',
+  DateTime? endsAt,
 }) => SponsorEvent(
   id: id,
   name: name,
@@ -602,6 +603,7 @@ SponsorEvent sponsorEventFixture({
   pool: pool,
   sponsorBoost: 500,
   winnerNickname: winnerNickname,
+  endsAt: endsAt,
 );
 
 /// A verified brand with one owner who also holds the budget.

@@ -13,9 +13,10 @@ import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.
 /// no denominator. "Players reached" is what stands in their place, and it is a
 /// count of real distinct entrants.
 class BrandStatsBlock extends StatelessWidget {
-  const BrandStatsBlock({super.key, required this.stats});
+  const BrandStatsBlock({super.key, required this.stats, this.isBig = false});
 
   final SponsorStats stats;
+  final bool isBig;
 
   @override
   Widget build(BuildContext context) {

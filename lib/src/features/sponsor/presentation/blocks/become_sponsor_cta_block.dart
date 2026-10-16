@@ -4,13 +4,19 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 
+/// How the sales line is laid out.
+enum BecomeSponsorCtaVariant { column, wide }
+
 /// "Want your brand here?" — the page's one sales line.
 class BecomeSponsorCtaBlock extends StatelessWidget {
   const BecomeSponsorCtaBlock({
     super.key,
     required this.entryPrice,
     required this.onPressed,
+    this.variant = .column,
   });
+
+  final BecomeSponsorCtaVariant variant;
 
   /// The same figure the hero quotes; null words the line without one.
   final double? entryPrice;

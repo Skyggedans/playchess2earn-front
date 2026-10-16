@@ -183,6 +183,28 @@ abstract final class E2eKeys {
     'e2e-sponsor-person-create-tournament',
   );
 
+  /// The featured live event on a brand's page: the card over the list, drawn
+  /// only while the brand has an arena running.
+  static const sponsorFeaturedLive = ValueKey<String>(
+    'e2e-sponsor-featured-live',
+  );
+
+  /// "Watch" on that card: opens the arena.
+  static const sponsorFeaturedWatch = ValueKey<String>(
+    'e2e-sponsor-featured-watch',
+  );
+
+  /// "Join now" on that card: joins the arena, or sends a guest to sign in.
+  /// Absent once the viewer has joined or late entry has closed.
+  static const sponsorFeaturedJoin = ValueKey<String>(
+    'e2e-sponsor-featured-join',
+  );
+
+  /// The "Recent results" card on a brand's page, holding its finished events.
+  static const sponsorRecentResults = ValueKey<String>(
+    'e2e-sponsor-recent-results',
+  );
+
   /// The brand dashboard's "Page opens" figure (a `Text`).
   static const brandReachPageOpens = ValueKey<String>(
     'e2e-brand-reach-page-opens',
