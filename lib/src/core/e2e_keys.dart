@@ -162,6 +162,11 @@ abstract final class E2eKeys {
   static ValueKey<String> lobbyBrandBand(String slug) =>
       ValueKey<String>('e2e-lobby-brand-band:$slug');
 
+  /// One dot of the brand launch page's seven-step rail, numbered from 1.
+  /// Tappable only once its step has been passed.
+  static ValueKey<String> launchRailStep(int number) =>
+      ValueKey<String>('launch-rail-step-$number');
+
   /// A brand page's promo code: tapping it copies the code.
   static const sponsorPerkCode = ValueKey<String>('e2e-sponsor-perk-code');
 

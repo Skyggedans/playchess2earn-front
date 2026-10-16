@@ -50,9 +50,17 @@ enum LaunchStep {
 }
 
 class LaunchStepper extends StatelessWidget {
-  const LaunchStepper({super.key, required this.current, this.accent});
+  const LaunchStepper({
+    super.key,
+    required this.current,
+    this.accent,
+    this.onStepTap,
+  });
 
   final LaunchStep current;
+
+  /// Told which dot was tapped. Null leaves the whole rail inert.
+  final ValueChanged<LaunchStep>? onStepTap;
 
   /// The brand's `#rrggbb`, painted onto the contribution step — the one the
   /// storyboard marks as new — so the rail shows whose launch this is.
