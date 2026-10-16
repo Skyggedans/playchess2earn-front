@@ -195,6 +195,10 @@ class FakeSponsorRepository implements SponsorRepository {
     return created;
   }
 
+  /// When set, an update answers this campaign and writes nothing back, so a
+  /// page that read the campaign again would still see the old one.
+  SponsorCampaign Function(SponsorCampaign saved)? updateAnswer;
+
   @override
   Future<SponsorCampaign> updateCampaign(
     String slug,
@@ -210,6 +214,20 @@ class FakeSponsorRepository implements SponsorRepository {
       prizeBoostBudget: prizeBoostBudget,
       missionBudget: missionBudget,
     );
+
+    final answer = updateAnswer;
+
+    if (answer != null) {
+      return answer(
+        nextCampaigns
+            .firstWhere((row) => row.id == campaignId)
+            .copyWith(
+              name: name,
+              prizeBoostBudget: prizeBoostBudget,
+              missionBudget: missionBudget,
+            ),
+      );
+    }
 
     return _replace(
       campaignId,

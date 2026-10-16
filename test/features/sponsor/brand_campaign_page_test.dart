@@ -442,6 +442,44 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a saved budget clears the blocker and enables Launch without a '
+      'reload', (tester) async {
+    final repository = _repository(status: .draft)
+      ..nextPackages = sponsorPackagesFixture();
+
+    repository.nextCampaigns = [
+      repository.nextCampaigns.single.copyWith(
+        packageId: 'series',
+        launchBlockers: const [.belowPackageMinimum],
+      ),
+    ];
+    // The server's answer to the save carries the new detail; the stored row
+    // stays blocked, so only a page that adopts the answer can pass.
+    repository.updateAnswer = (saved) =>
+        saved.copyWith(launchBlockers: const []);
+
+    await _pump(tester, repository);
+
+    expect(
+      find.text('Below the package minimum: raise the budget to ◎2,500.'),
+      findsOneWidget,
+    );
+    expect(_isEnabled(tester, 'Launch'), isFalse);
+
+    final reads = repository.campaignCalls;
+
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '2500');
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Below the package minimum'), findsNothing);
+    expect(_isEnabled(tester, 'Launch'), isTrue);
+    expect(repository.campaignCalls, reads);
+  });
 }
 
 final DateTime _startsAt = DateTime.utc(2026, 8, 24, 18);
