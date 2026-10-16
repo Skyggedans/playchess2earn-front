@@ -26,6 +26,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/tournament_
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/prize_podium.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_atoms.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_brand_register.dart';
 
 export 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_atoms.dart';
 
@@ -492,6 +493,47 @@ class WizardSponsorStep extends HookConsumerWidget {
     final hasSponsor = draft.sponsorName != null;
     final isCreditOnly = useState(false);
 
+    // A brand the organizer just registered that cannot fund yet, and a seed
+    // that re-creates the credit field when its name is set from outside.
+    final unverified = useState<BrandSummary?>(null);
+    final creditSeed = useState(0);
+
+    /// Registers a brand from right here. A verified one (unlikely, but the
+    /// server decides) is picked like any other; one still in review is kept
+    /// aside, because it cannot fund and the organizer has to be told so.
+    Future<void> registerBrand() async {
+      final slug = await ref.read(wizardBrandRegisterProvider)(context);
+
+      if (slug == null || !context.mounted) return;
+
+      ref.invalidate(myBrandsProvider);
+
+      final fresh = await ref.read(myBrandsProvider.future);
+      final made = fresh.where((brand) => brand.slug == slug).firstOrNull;
+
+      if (made == null || !context.mounted) return;
+
+      if (made.canSpend) {
+        unverified.value = null;
+        isCreditOnly.value = false;
+        _select(controller, made);
+
+        return;
+      }
+
+      unverified.value = made;
+    }
+
+    /// Runs the unverified brand credit-only: its name and colour go on the
+    /// event through the free-text path, and no money moves.
+    void useCreditOnly(BrandSummary made) {
+      isCreditOnly.value = true;
+      creditSeed.value++;
+      unverified.value = null;
+      controller.setSponsorCredit(made.name);
+      controller.setSponsorAccent(made.accent);
+    }
+
     void enable() {
       final first = brands.where((brand) => brand.canSpend).firstOrNull;
 
@@ -552,6 +594,7 @@ class WizardSponsorStep extends HookConsumerWidget {
               hasBrands: brands.isNotEmpty,
               // The name, not the whole credit: this fires per keystroke, and
               // an accent picked below must survive the next letter.
+              seed: creditSeed.value,
               onChanged: controller.setSponsorCreditName,
               onUseBrand: brands.isEmpty
                   ? null
@@ -576,6 +619,21 @@ class WizardSponsorStep extends HookConsumerWidget {
                 controller.setSponsorCredit('');
               },
             ),
+          if (unverified.value case final made?)
+            _UnverifiedBrand(
+              brand: made,
+              onUseCreditOnly: () => useCreditOnly(made),
+            ),
+          WizardField(
+            label: '',
+            child: Align(
+              alignment: .centerLeft,
+              child: GhostButton(
+                onPressed: registerBrand,
+                child: Text(t.registerBrand),
+              ),
+            ),
+          ),
           if (!isCreditOnly.value && brands.isNotEmpty) ...[
             WizardField(
               label: t.contribution,
@@ -960,12 +1018,17 @@ class _AccentField extends HookConsumerWidget {
 class _CreditOnly extends StatelessWidget {
   const _CreditOnly({
     required this.name,
+    required this.seed,
     required this.hasBrands,
     required this.onChanged,
     required this.onUseBrand,
   });
 
   final String name;
+
+  /// Changes when the name is set from outside the field, so the field is
+  /// built again with it: a text field takes its initial value only once.
+  final int seed;
   final bool hasBrands;
   final ValueChanged<String> onChanged;
   final VoidCallback? onUseBrand;
@@ -985,6 +1048,7 @@ class _CreditOnly extends StatelessWidget {
         WizardField(
           label: t.creditOnlyBrand,
           child: TextFormField(
+            key: ValueKey(seed),
             initialValue: name,
             onChanged: onChanged,
             decoration: InputDecoration(hintText: t.brandPlaceholder),
@@ -1006,6 +1070,68 @@ class _CreditOnly extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// A brand just registered that cannot fund yet: who it is, where it stands
+/// and the one way forward — run it credit-only.
+class _UnverifiedBrand extends StatelessWidget {
+  const _UnverifiedBrand({required this.brand, required this.onUseCreditOnly});
+
+  final BrandSummary brand;
+  final VoidCallback onUseCreditOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard.sponsor;
+
+    return WizardField(
+      label: '',
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Palette.navy2,
+          borderRadius: AppRadii.brMd,
+          border: Border.all(color: Palette.line),
+        ),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            Row(
+              children: [
+                BrandLogo(
+                  name: brand.name,
+                  logoUrl: brand.logoUrl,
+                  accent: brand.accent,
+                  size: 28,
+                ),
+                const SizedBox(width: 9),
+                Flexible(
+                  child: Text(
+                    brand.name,
+                    style: AppText.bodyBold,
+                    overflow: .ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Pill(
+                  child: Text(
+                    brand.status == .draft ? t.statusDraft : t.statusPending,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(t.unverified(brand: brand.name), style: AppText.captionFaint),
+            const SizedBox(height: 10),
+            GhostButton(
+              onPressed: onUseCreditOnly,
+              child: Text(t.useCreditOnly),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

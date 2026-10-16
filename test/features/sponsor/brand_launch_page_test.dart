@@ -600,7 +600,8 @@ void main() {
     expect(find.text('CARD IN THE RAIL'), findsOneWidget);
     expect(find.text('BOARD WATERMARK'), findsOneWidget);
     expect(find.text('planned'), findsNWidgets(2));
-    expect(find.text('live'), findsNWidgets(4));
+    expect(find.text('live'), findsNWidgets(5));
+    expect(find.text('CREATE WIZARD — STEP 4'), findsOneWidget);
   });
 
   testWidgets('once it is live the map points at the event itself', (
@@ -818,6 +819,57 @@ void main() {
 
     expect(_railStep(tester), LaunchStep.sponsorship);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a passed dot takes the wizard back, the second one closes it', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    await _pump(tester, repository, createUseCase: _FakeCreateTournament());
+
+    LaunchStepper rail() =>
+        tester.widget<LaunchStepper>(find.byType(LaunchStepper));
+
+    // Nothing to go back to before the wizard has opened.
+    expect(rail().onStepTap, isNull);
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    final name = find
+        .descendant(
+          of: find.byType(TournamentCreateDialog),
+          matching: find.byType(TextFormField),
+        )
+        .first;
+
+    await tester.enterText(name, 'Friday Night Blitz');
+    await tester.pumpAndSettle();
+
+    for (final _ in Iterable<int>.generate(2)) {
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(_railStep(tester), LaunchStep.sponsorship);
+
+    // The prizes dot (3 of 7) asks the wizard for its step.
+    rail().onStepTap!(.prizes);
+    await tester.pumpAndSettle();
+
+    expect(_railStep(tester), LaunchStep.prizes);
+    expect(find.byType(TournamentCreateDialog), findsOneWidget);
+
+    // The format dot (2 of 7) goes back to the pre-flight: the wizard closes.
+    rail().onStepTap!(.format);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TournamentCreateDialog), findsNothing);
+    expect(_railStep(tester), LaunchStep.brand);
+    expect(rail().onStepTap, isNull);
+    expect(find.text('Continue to the wizard'), findsOneWidget);
   });
 
   testWidgets('backing out of the wizard puts the rail back on the brand', (

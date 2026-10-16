@@ -108,6 +108,20 @@ class TournamentCreateDialog extends HookConsumerWidget {
       step.value = next;
     }
 
+    // A rail drawn behind the modal asks for a step it has passed. Answered
+    // and cleared at once, so the same ask can be made again; ignored while the
+    // wizard is posting or already showing its confirmation, where a step
+    // change would lie about what is being created.
+    ref.listen(tournamentWizardRequestProvider, (_, asked) {
+      if (asked == null) return;
+
+      ref.read(tournamentWizardRequestProvider.notifier).clear();
+
+      if (isBusy.value || step.value == .done) return;
+
+      goTo(asked);
+    });
+
     /// The deposit dialog over the wizard, on the same navigator: the draft
     /// stays where it is, and the organizer comes back to a Create button.
     Future<void> topUp() => showDialog<void>(

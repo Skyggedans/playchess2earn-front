@@ -461,6 +461,12 @@
       "review": "Review",
       "live": "Live"
     },
+    "rail": {
+      "step": "Step {n} of 7: {name}, {state}",
+      "done": "done",
+      "current": "current",
+      "upcoming": "upcoming"
+    },
     "preflight": {
       "title": "Funding this from {brand}",
       "budgetHeld": "Held on @{nickname}'s balance",
@@ -496,6 +502,13 @@
       "railBody": "A card of your own beside the arena chat, linking back to your page.",
       "hub": "Your brand page",
       "hubBody": "The public hub every other placement points at, listing each event you funded.",
+      "hubVerified": "✓ Verified · {industry}",
+      "totalPools": "added to pools",
+      "totalEvents": "events",
+      "totalPlayers": "players reached",
+      "toPool": "{amount} to pool",
+      "wizard": "Create wizard — step 4",
+      "wizardBody": "Attach the brand while creating an event",
       "watermark": "Board watermark",
       "watermarkBody": "A subtle mark on the board in sponsored games.",
       "winnerBadge": "Winner badge",

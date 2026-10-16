@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
@@ -34,6 +35,19 @@ enum LaunchStep {
     .done => .live,
   };
 
+  /// The wizard step this dot stands for, or null for the two the page owns.
+  ///
+  /// The second dot is the wizard's first step, but the rail goes back from it
+  /// to the pre-flight rather than into the wizard — the format is the one
+  /// step with nothing before it to return to.
+  TournamentWizardStep? get wizardStep => switch (this) {
+    .prizes => .prizes,
+    .sponsorship => .sponsorship,
+    .rules => .rules,
+    .review => .review,
+    .brand || .format || .live => null,
+  };
+
   String label(BuildContext context) {
     final t = context.t.sponsor.launch.steps;
 
@@ -59,7 +73,9 @@ class LaunchStepper extends StatelessWidget {
 
   final LaunchStep current;
 
-  /// Told which dot was tapped. Null leaves the whole rail inert.
+  /// Told which dot was tapped. Only a passed dot reports: the current one is
+  /// where the organizer already is, and a future one has nothing to go back
+  /// to. Null leaves the whole rail inert.
   final ValueChanged<LaunchStep>? onStepTap;
 
   /// The brand's `#rrggbb`, painted onto the contribution step — the one the
@@ -89,6 +105,9 @@ class LaunchStepper extends StatelessWidget {
             // A seven-item rail with labels does not fit a phone; the numbers
             // still carry the position, which is what the rail is for.
             showsLabel: !isPhone,
+            onTap: onStepTap != null && step.index < current.index
+                ? () => onStepTap!(step)
+                : null,
           ),
       ],
     );
@@ -104,6 +123,7 @@ class _Dot extends StatelessWidget {
     required this.isNew,
     required this.accent,
     required this.showsLabel,
+    required this.onTap,
   });
 
   final int index;
@@ -118,6 +138,9 @@ class _Dot extends StatelessWidget {
   final Color? accent;
 
   final bool showsLabel;
+
+  /// Null for a dot that is not a way back.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +159,15 @@ class _Dot extends StatelessWidget {
 
     final fill = accent ?? Palette.yellow;
 
-    return Row(
+    final t = context.t.sponsor.launch.rail;
+
+    final state = isCurrent
+        ? t.current
+        : isDone
+        ? t.done
+        : t.upcoming;
+
+    final dot = Row(
       mainAxisSize: .min,
       children: [
         Container(
@@ -173,6 +204,22 @@ class _Dot extends StatelessWidget {
           Text(label, style: AppText.captionFaint.copyWith(color: tone)),
         ],
       ],
+    );
+
+    // One spoken label for the whole dot, whether or not it can be tapped; only
+    // a passed one is announced as a button.
+    return Semantics(
+      key: E2eKeys.launchRailStep(index),
+      button: onTap != null,
+      label: t.step(n: index, name: label, state: state),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: onTap == null
+          ? dot
+          : MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(onTap: onTap, child: dot),
+            ),
     );
   }
 }

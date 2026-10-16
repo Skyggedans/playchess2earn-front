@@ -126,7 +126,8 @@ void main() {
     await toggleOn(tester);
     await register(tester, .pendingReview);
 
-    expect(find.text('Zenith'), findsOneWidget);
+    // Once on its picker chip, once in the notice beside its status.
+    expect(find.text('Zenith'), findsNWidgets(2));
     expect(find.text('Pending review'), findsOneWidget);
     expect(
       find.text(

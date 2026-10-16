@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_previews.dart';
 
@@ -18,7 +20,7 @@ import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_p
 ///
 /// Before the event exists this is a preview; afterwards [tournamentId] turns
 /// the three event placements into links to the thing itself.
-class BrandVisibilityMap extends StatelessWidget {
+class BrandVisibilityMap extends ConsumerWidget {
   const BrandVisibilityMap({
     super.key,
     required this._brand,
@@ -31,9 +33,14 @@ class BrandVisibilityMap extends StatelessWidget {
   final String? tournamentId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.sponsor.launch.visibility;
     final id = tournamentId;
+
+    // The public page is where the hub's totals and events live. A brand that
+    // is not public yet has no page to read, and the card then shows only what
+    // the private profile knows — a failed read is not a total of zero.
+    final page = ref.watch(sponsorPageProvider(_brand.slug)).value;
 
     final tiles = <Widget>[
       _Placement(
@@ -54,13 +61,30 @@ class BrandVisibilityMap extends StatelessWidget {
         preview: BrandRailCard(name: _brand.name, accent: _brand.accent),
         onOpen: id == null ? null : () => TournamentRoute(id).go(context),
       ),
+      // Where the organizer attaches the brand: not a surface players see, but
+      // the first place the brand is drawn, and the one the organizer controls.
       _Placement(
-        title: t.hub,
-        body: t.hubBody,
-        preview: BrandHub(
+        title: t.wizard,
+        body: t.wizardBody,
+        preview: BrandWizardStep(
           name: _brand.name,
           logoUrl: _brand.logoUrl,
           accent: _brand.accent,
+        ),
+      ),
+      _Placement(
+        title: t.hub,
+        body: t.hubBody,
+        preview: BrandHubDetail(
+          name: _brand.name,
+          logoUrl: _brand.logoUrl,
+          accent: _brand.accent,
+          categoryLabel: _brand.categoryLabel,
+          isVerified: _brand.status == .verified,
+          stats: page?.stats,
+          live: page?.live ?? const [],
+          upcoming: page?.upcoming ?? const [],
+          past: page?.past ?? const [],
         ),
         onOpen: () => SponsorRoute(_brand.slug).go(context),
       ),

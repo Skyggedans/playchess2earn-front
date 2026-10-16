@@ -50,6 +50,22 @@ class BrandLaunchPage extends HookConsumerWidget {
     // back on the brand when the organizer backs out.
     final reached = useState(LaunchStep.brand);
 
+    // The rail is a way back, and only while the wizard is up: before it opens
+    // the organizer is on the first step already, and once the event exists
+    // there is nothing left to go back to. The first two dots return to the
+    // pre-flight by closing the wizard; the next four ask it for their step.
+    void goBack(LaunchStep step) {
+      final target = step.wizardStep;
+
+      if (target == null) {
+        Navigator.of(context, rootNavigator: true).maybePop();
+
+        return;
+      }
+
+      ref.read(tournamentWizardRequestProvider.notifier).ask(target);
+    }
+
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
@@ -66,6 +82,9 @@ class BrandLaunchPage extends HookConsumerWidget {
               LaunchStepper(
                 current: createdId.value == null ? reached.value : .live,
                 accent: brand.value?.accent,
+                onStepTap: createdId.value == null && reached.value != .brand
+                    ? goBack
+                    : null,
               ),
               const SizedBox(height: 24),
               brand.when(
