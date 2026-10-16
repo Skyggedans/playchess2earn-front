@@ -13,7 +13,11 @@ abstract class User with _$User {
     required int id,
     String? email,
     required String nickname,
-    // required List<Role> roles,
+
+    /// Whether the account holds the ADMIN role — the only role the client acts
+    /// on (the sponsor review page and its menu entry). The server enforces it
+    /// on every admin call; this only decides what is drawn.
+    @Default(false) bool isAdmin,
     String? country,
     String? bio,
     String? firstName,

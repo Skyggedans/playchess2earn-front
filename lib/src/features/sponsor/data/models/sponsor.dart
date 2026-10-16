@@ -68,6 +68,20 @@ Map<String, dynamic> serializeQuizAnswersRequest(QuizAnswersRequest value) =>
 SponsorQuizModel deserializeSponsorQuizModel(Map<String, dynamic> json) =>
     SponsorQuizModel.fromJson(json);
 
+List<SponsorPendingBrandModel> deserializeSponsorPendingBrandModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(SponsorPendingBrandModel.fromJson).toList();
+
+List<SponsorQuizModel> deserializeSponsorQuizModelList(
+  List<Map<String, dynamic>> json,
+) => json.map(SponsorQuizModel.fromJson).toList();
+
+Map<String, dynamic> serializeBrandRejectRequest(BrandRejectRequest value) =>
+    value.toJson();
+
+Map<String, dynamic> serializeQuizRejectRequest(QuizRejectRequest value) =>
+    value.toJson();
+
 Map<String, dynamic> serializeSponsorQuizSaveRequest(
   SponsorQuizSaveRequest value,
 ) => value.toJson();
@@ -578,6 +592,8 @@ abstract class SponsorMissionModel with _$SponsorMissionModel {
     @Default(false) bool requiresJoinedEvent,
     @Default(0) int claimsReached,
     @Default(0) int claimsPaid,
+    @JsonKey(unknownEnumValue: SponsorModelQuizStatus.UNKNOWN)
+    SponsorModelQuizStatus? quizStatus,
   }) = _SponsorMissionModel;
 
   factory SponsorMissionModel.fromJson(Map<String, dynamic> json) =>
@@ -710,6 +726,8 @@ abstract class SponsorQuizModel with _$SponsorQuizModel {
     List<SponsorQuizQuestionModel> questions,
     @Default(0) int codesLeft,
     @Default(0) int codesTotal,
+    String? brandSlug,
+    String? brandName,
   }) = _SponsorQuizModel;
 
   factory SponsorQuizModel.fromJson(Map<String, dynamic> json) =>
@@ -841,4 +859,40 @@ abstract class MissionPushModel with _$MissionPushModel {
 
   factory MissionPushModel.fromJson(Map<String, dynamic> json) =>
       _$MissionPushModelFromJson(json);
+}
+
+/// A brand in the reviewers' queue. The server omits what it does not have.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorPendingBrandModel with _$SponsorPendingBrandModel {
+  const factory SponsorPendingBrandModel({
+    required String slug,
+    required String name,
+    String? logoUrl,
+    String? accent,
+    String? website,
+    @Default('') String categoryLabel,
+    int? submittedAt,
+    @Default(0) int members,
+  }) = _SponsorPendingBrandModel;
+
+  factory SponsorPendingBrandModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorPendingBrandModelFromJson(json);
+}
+
+/// Sending a brand back. The reason is kept in the audit log, not shown.
+@Freezed(copyWith: false, equal: false)
+abstract class BrandRejectRequest with _$BrandRejectRequest {
+  const factory BrandRejectRequest({String? reason}) = _BrandRejectRequest;
+
+  factory BrandRejectRequest.fromJson(Map<String, dynamic> json) =>
+      _$BrandRejectRequestFromJson(json);
+}
+
+/// Sending a quiz back. The note is what the brand reads.
+@Freezed(copyWith: false, equal: false)
+abstract class QuizRejectRequest with _$QuizRejectRequest {
+  const factory QuizRejectRequest({String? note}) = _QuizRejectRequest;
+
+  factory QuizRejectRequest.fromJson(Map<String, dynamic> json) =>
+      _$QuizRejectRequestFromJson(json);
 }

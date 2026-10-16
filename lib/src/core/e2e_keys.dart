@@ -422,4 +422,52 @@ abstract final class E2eKeys {
 
   /// The escrow meter at the top of the player's missions card.
   static const missionFundMeter = ValueKey<String>('e2e-mission-fund-meter');
+
+  /// "Sponsor review" in the account menu — drawn for administrators only.
+  static const userMenuSponsorReview = ValueKey<String>(
+    'e2e-user-menu-sponsor-review',
+  );
+
+  /// "Verify" on one brand waiting for review ([slug]).
+  static ValueKey<String> adminSponsorsBrandVerify(String slug) =>
+      ValueKey<String>('e2e-admin-sponsors-brand-verify:$slug');
+
+  /// "Reject" on one brand waiting for review ([slug]); opens the reason
+  /// dialog.
+  static ValueKey<String> adminSponsorsBrandReject(String slug) =>
+      ValueKey<String>('e2e-admin-sponsors-brand-reject:$slug');
+
+  /// "Approve" on one quiz waiting for review ([missionId]).
+  static ValueKey<String> adminSponsorsQuizApprove(int missionId) =>
+      ValueKey<String>('e2e-admin-sponsors-quiz-approve:$missionId');
+
+  /// "Reject" on one quiz waiting for review ([missionId]); opens the note
+  /// dialog.
+  static ValueKey<String> adminSponsorsQuizReject(int missionId) =>
+      ValueKey<String>('e2e-admin-sponsors-quiz-reject:$missionId');
+
+  /// "Nothing waiting." under the brands section.
+  static const adminSponsorsEmptyBrands = ValueKey<String>(
+    'e2e-admin-sponsors-empty-brands',
+  );
+
+  /// "Nothing waiting." under the quizzes section.
+  static const adminSponsorsEmptyQuizzes = ValueKey<String>(
+    'e2e-admin-sponsors-empty-quizzes',
+  );
+
+  /// The text field of the review dialogs — the reason for a brand, the note
+  /// for a quiz.
+  static const adminSponsorsRejectText = ValueKey<String>(
+    'e2e-admin-sponsors-reject-text',
+  );
+
+  /// The "Reject" button inside the review dialogs.
+  static const adminSponsorsRejectConfirm = ValueKey<String>(
+    'e2e-admin-sponsors-reject-confirm',
+  );
+
+  /// The quiz-status chip on one mission row of a campaign ([missionId]).
+  static ValueKey<String> missionQuizStatus(int missionId) =>
+      ValueKey<String>('e2e-mission-quiz-status:$missionId');
 }

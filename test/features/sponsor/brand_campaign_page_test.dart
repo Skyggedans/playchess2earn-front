@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -201,6 +202,73 @@ void main() {
     expect(find.text('30 reached · 20 paid'), findsOneWidget);
     expect(find.text('Remove'), findsNothing);
     expect(find.text('Add a mission'), findsNothing);
+  });
+
+  testWidgets('a quiz mission says where its quiz stands with a reviewer', (
+    tester,
+  ) async {
+    final repository = _repository(missionBudget: 400)
+      ..nextMissions = const [
+        SponsorMission(
+          id: 5,
+          template: .brandQuiz,
+          status: .active,
+          rewardAmount: 2,
+          totalBudget: 400,
+          quizStatus: .pendingReview,
+        ),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.byKey(E2eKeys.missionQuizStatus(5)), findsOneWidget);
+    expect(find.text('Quiz: in review'), findsOneWidget);
+  });
+
+  testWidgets('every known quiz status has its own chip', (tester) async {
+    const expected = {
+      SponsorQuizStatus.draft: 'Quiz: draft',
+      SponsorQuizStatus.pendingReview: 'Quiz: in review',
+      SponsorQuizStatus.approved: 'Quiz: approved',
+      SponsorQuizStatus.rejected: 'Quiz: rejected',
+    };
+
+    for (final entry in expected.entries) {
+      final repository = _repository(missionBudget: 400)
+        ..nextMissions = [
+          SponsorMission(
+            id: 5,
+            template: .brandQuiz,
+            status: .active,
+            quizStatus: entry.key,
+          ),
+        ];
+
+      await _pump(tester, repository);
+
+      expect(find.text(entry.value), findsOneWidget, reason: '${entry.key}');
+    }
+  });
+
+  testWidgets('a mission with no quiz status draws no chip', (tester) async {
+    final repository = _repository(missionBudget: 400)
+      ..nextMissions = const [
+        SponsorMission(
+          id: 5,
+          template: .brandQuiz,
+          status: .active,
+          quizStatus: .unknown,
+        ),
+        SponsorMission(id: 6, template: .playGames, status: .active),
+      ];
+
+    await _pump(tester, repository);
+
+    // A status this build predates says nothing rather than a wrong thing, and
+    // a mission that is not a quiz has no chip at all.
+    expect(find.byKey(E2eKeys.missionQuizStatus(5)), findsNothing);
+    expect(find.byKey(E2eKeys.missionQuizStatus(6)), findsNothing);
+    expect(find.textContaining('Quiz:'), findsNothing);
   });
 
   testWidgets('the budget bar draws segments with actual height', (

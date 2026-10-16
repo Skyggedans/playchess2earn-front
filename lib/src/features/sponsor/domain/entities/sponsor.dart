@@ -417,6 +417,10 @@ abstract class SponsorMission with _$SponsorMission {
     /// How many players reached the bar, and how many collected.
     @Default(0) int claimsReached,
     @Default(0) int claimsPaid,
+
+    /// Where the quiz behind a quiz mission stands with a reviewer; null for
+    /// every other kind of mission, so the cabinet row needs no extra call.
+    SponsorQuizStatus? quizStatus,
   }) = _SponsorMission;
 }
 
@@ -523,6 +527,11 @@ abstract class SponsorQuiz with _$SponsorQuiz {
     /// How many of the brand's codes are still in the pool.
     @Default(0) int codesLeft,
     @Default(0) int codesTotal,
+
+    /// Whose quiz it is. Filled only on the reviewers' queue, where a quiz has
+    /// to say which brand wrote it; null everywhere else.
+    String? brandSlug,
+    String? brandName,
   }) = _SponsorQuiz;
 }
 
@@ -600,4 +609,21 @@ abstract class SponsorConsent with _$SponsorConsent {
     DateTime? grantedAt,
     DateTime? withdrawnAt,
   }) = _SponsorConsent;
+}
+
+/// A brand waiting in the reviewers' queue.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorPendingBrand with _$SponsorPendingBrand {
+  const factory SponsorPendingBrand({
+    required String slug,
+    required String name,
+    String? logoUrl,
+    String? accent,
+    String? website,
+    @Default('') String categoryLabel,
+
+    /// When the brand was sent for review; null when the server has no record.
+    DateTime? submittedAt,
+    @Default(0) int members,
+  }) = _SponsorPendingBrand;
 }

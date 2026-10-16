@@ -217,6 +217,11 @@ SponsorCampaign sponsorCampaignModelToEntity(SponsorCampaignModel source) =>
       source,
     );
 
+SponsorPendingBrand sponsorPendingBrandModelToEntity(
+  SponsorPendingBrandModel source,
+) => const SponsorMapper()
+    .convert<SponsorPendingBrandModel, SponsorPendingBrand>(source);
+
 SponsorMission sponsorMissionModelToEntity(SponsorMissionModel source) =>
     const SponsorMapper().convert<SponsorMissionModel, SponsorMission>(source);
 
