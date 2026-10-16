@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -222,7 +223,7 @@ Future<void> _runWizard(WidgetTester tester) async {
 
 /// Where the page's own rail says the launch is.
 LaunchStep _railStep(WidgetTester tester) =>
-    tester.widget<LaunchStepper>(find.byType(LaunchStepper)).current;
+    tester.widget<LaunchStepper>(find.byType(LaunchStepper).first).current;
 
 /// The pre-flight with a billing member and room to spend.
 BrandBudget _spendable() => const BrandBudget(
@@ -845,7 +846,9 @@ void main() {
 
     await _runWizard(tester);
 
-    final stepper = tester.widget<LaunchStepper>(find.byType(LaunchStepper));
+    final stepper = tester.widget<LaunchStepper>(
+      find.byType(LaunchStepper).first,
+    );
 
     expect(stepper.current, LaunchStep.live);
   });
@@ -888,31 +891,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a passed dot takes the wizard back, the second one closes it', (
+  testWidgets('the wizard draws its own rail, and a passed dot answers a tap', (
     tester,
   ) async {
+    // The page's rail is behind the wizard's modal barrier, where a click only
+    // dismisses the wizard — so the wizard carries the rail itself.
     final repository = FakeSponsorRepository()..nextBudget = _spendable();
 
     await _pump(tester, repository, createUseCase: _FakeCreateTournament());
 
-    LaunchStepper rail() =>
-        tester.widget<LaunchStepper>(find.byType(LaunchStepper));
-
-    // Nothing to go back to before the wizard has opened.
-    expect(rail().onStepTap, isNull);
+    // Before the wizard opens the page's rail is the only one, keyed.
+    expect(find.byKey(E2eKeys.launchRailStep(3)), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField), '500');
     await tester.tap(find.text('Continue to the wizard'));
     await tester.pumpAndSettle();
 
-    final name = find
-        .descendant(
-          of: find.byType(TournamentCreateDialog),
-          matching: find.byType(TextFormField),
-        )
-        .first;
+    final dialog = find.byType(TournamentCreateDialog);
 
-    await tester.enterText(name, 'Friday Night Blitz');
+    Finder dot(int number) => find.descendant(
+      of: dialog,
+      matching: find.byKey(E2eKeys.launchRailStep(number)),
+    );
+
+    // One set of keys on screen while the wizard is up, and it is the wizard's.
+    for (final number in Iterable<int>.generate(7, (i) => i + 1)) {
+      expect(find.byKey(E2eKeys.launchRailStep(number)), findsOneWidget);
+      expect(dot(number), findsOneWidget);
+    }
+
+    await tester.enterText(
+      find.descendant(of: dialog, matching: find.byType(TextFormField)).first,
+      'Friday Night Blitz',
+    );
     await tester.pumpAndSettle();
 
     for (final _ in Iterable<int>.generate(2)) {
@@ -922,21 +933,50 @@ void main() {
 
     expect(_railStep(tester), LaunchStep.sponsorship);
 
-    // The prizes dot (3 of 7) asks the wizard for its step.
-    rail().onStepTap!(.prizes);
+    // A real tap on the prizes dot (3 of 7) goes back to that step.
+    await tester.tap(dot(3));
     await tester.pumpAndSettle();
 
+    expect(dialog, findsOneWidget);
+    expect(find.text('Prizes & money'), findsOneWidget);
     expect(_railStep(tester), LaunchStep.prizes);
-    expect(find.byType(TournamentCreateDialog), findsOneWidget);
 
-    // The format dot (2 of 7) goes back to the pre-flight: the wizard closes.
-    rail().onStepTap!(.format);
+    // A real tap on the second dot goes back to the pre-flight: the wizard
+    // closes, and only that route.
+    await tester.tap(dot(2));
     await tester.pumpAndSettle();
 
-    expect(find.byType(TournamentCreateDialog), findsNothing);
+    expect(dialog, findsNothing);
+    expect(find.byType(BrandLaunchPage), findsOneWidget);
     expect(_railStep(tester), LaunchStep.brand);
-    expect(rail().onStepTap, isNull);
     expect(find.text('Continue to the wizard'), findsOneWidget);
+  });
+
+  testWidgets('the current and later dots in the wizard do nothing', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+    await _pump(tester, repository, createUseCase: _FakeCreateTournament());
+
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tester.tap(find.text('Continue to the wizard'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(TournamentCreateDialog);
+
+    for (final number in [2, 4]) {
+      await tester.tap(
+        find.descendant(
+          of: dialog,
+          matching: find.byKey(E2eKeys.launchRailStep(number)),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    expect(dialog, findsOneWidget);
+    expect(_railStep(tester), LaunchStep.format);
   });
 
   testWidgets('backing out of the wizard puts the rail back on the brand', (

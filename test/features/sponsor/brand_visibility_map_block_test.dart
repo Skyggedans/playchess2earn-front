@@ -93,6 +93,16 @@ void main() {
     expect(find.text('Aviation · travel'), findsOneWidget);
   });
 
+  testWidgets('a brand that is not verified does not ask for its public page', (
+    tester,
+  ) async {
+    // That page is a 404 for it, and a failed read is something a client
+    // reports.
+    await pump(tester, isVerified: false);
+
+    expect(repository.pageCalls, isEmpty);
+  });
+
   testWidgets('the hub prints three totals, each under its caption', (
     tester,
   ) async {

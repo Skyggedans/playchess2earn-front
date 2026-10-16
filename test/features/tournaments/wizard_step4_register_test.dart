@@ -181,4 +181,18 @@ void main() {
     expect(find.text('Use credit-only'), findsNothing);
     expect(find.textContaining("isn't verified yet"), findsNothing);
   });
+
+  testWidgets('picking another brand drops the notice', (tester) async {
+    await pump(tester);
+    await toggleOn(tester);
+    await register(tester, .pendingReview);
+
+    expect(find.text('Use credit-only'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey(42)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Use credit-only'), findsNothing);
+    expect(draft().sponsorId, 42);
+  });
 }
