@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,7 +8,10 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_visibility_map_block.dart';
@@ -122,6 +128,7 @@ Future<void> _pump(
   Size surface = const Size(1000, 2400),
   CreateTournamentUseCase? createUseCase,
   int? campaignId,
+  bool settles = true,
 }) async {
   tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
@@ -163,7 +170,13 @@ Future<void> _pump(
     ),
   );
 
-  await tester.pumpAndSettle();
+  // A held read keeps a spinner turning, and a turning spinner never settles.
+  if (settles) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }
 
 /// Drives the five wizard steps the launch page brackets, and creates.
@@ -206,7 +219,226 @@ BrandBudget _spendable() => const BrandBudget(
   maxEventBoost: 25000,
 );
 
+DioException _notFound() {
+  final request = RequestOptions(path: '/sponsors/nordwing');
+
+  return DioException.badResponse(
+    statusCode: 404,
+    requestOptions: request,
+    response: Response(requestOptions: request, statusCode: 404),
+  );
+}
+
+DioException _offline() => DioException.connectionError(
+  requestOptions: RequestOptions(path: '/sponsors/nordwing'),
+  reason: 'offline',
+);
+
+Finder get _continueButton =>
+    find.widgetWithText(GoldButton, 'Continue to the wizard');
+
+bool _isDisabled(WidgetTester tester) =>
+    tester.widget<GoldButton>(_continueButton).onPressed == null;
+
+/// What the contribution field itself prints, under the input.
+Finder _fieldText(String text) => find.descendant(
+  of: find.byType(MoneyInput),
+  matching: find.textContaining(text),
+);
+
 void main() {
+  group('a failed load is not an empty one', () {
+    testWidgets('an unknown brand is the not-found page', (tester) async {
+      final repository = FakeSponsorRepository()..failWith = _notFound();
+
+      await _pump(tester, repository);
+
+      expect(find.byType(NotFoundPage), findsOneWidget);
+      expect(find.byType(PfError), findsNothing);
+    });
+
+    testWidgets('a brand that failed to load can be asked for again', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()
+        ..nextBudget = _spendable()
+        ..failWith = _offline();
+
+      await _pump(tester, repository);
+
+      expect(find.byType(PfError), findsOneWidget);
+      expect(find.byType(NotFoundPage), findsNothing);
+      expect(find.text('No such sponsor'), findsNothing);
+
+      repository.failWith = null;
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PfError), findsNothing);
+      expect(_continueButton, findsOneWidget);
+    });
+
+    testWidgets('campaigns that failed are an error, never an empty list', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()
+        ..nextBudget = _spendable()
+        ..failCampaignsWith = _offline();
+
+      await _pump(tester, repository);
+
+      expect(find.byType(PfError), findsOneWidget);
+      expect(find.text('Start a campaign instead'), findsNothing);
+
+      repository.failCampaignsWith = null;
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PfError), findsNothing);
+      expect(find.text('Start a campaign instead'), findsOneWidget);
+    });
+
+    testWidgets('campaigns still loading offer no way to start one', (
+      tester,
+    ) async {
+      final hold = Completer<void>();
+      final repository = FakeSponsorRepository()
+        ..nextBudget = _spendable()
+        ..holdCampaigns = hold;
+
+      await _pump(tester, repository, settles: false);
+
+      expect(find.byType(PfCardSpinner), findsOneWidget);
+      expect(find.text('Start a campaign instead'), findsNothing);
+
+      hold.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Start a campaign instead'), findsOneWidget);
+    });
+
+    testWidgets('a brand with no campaigns is still offered to start one', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+      await _pump(tester, repository);
+
+      expect(find.text('Start a campaign instead'), findsOneWidget);
+      expect(find.byType(PfError), findsNothing);
+    });
+
+    testWidgets('while the budget loads the field and the submit are off', (
+      tester,
+    ) async {
+      final hold = Completer<void>();
+      final repository = FakeSponsorRepository()
+        ..nextBudget = _spendable()
+        ..holdBudget = hold;
+
+      await _pump(tester, repository, settles: false);
+
+      expect(_isDisabled(tester), isTrue);
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: find.byType(MoneyInput),
+                matching: find.byType(TextField),
+              ),
+            )
+            .enabled,
+        isFalse,
+      );
+
+      hold.complete();
+      await tester.pumpAndSettle();
+
+      expect(_isDisabled(tester), isFalse);
+    });
+
+    testWidgets('a budget that failed blocks the submit until it is retried', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()
+        ..nextBudget = _spendable()
+        ..failBudgetWith = _offline();
+
+      await _pump(tester, repository);
+
+      expect(find.byType(PfError), findsOneWidget);
+      expect(_isDisabled(tester), isTrue);
+
+      repository.failBudgetWith = null;
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PfError), findsNothing);
+      expect(_isDisabled(tester), isFalse);
+
+      // The bounds come from the budget that loaded, not from a fallback.
+      await tester.enterText(find.byType(TextFormField), '10');
+      await tester.pump();
+
+      expect(_fieldText('starts at 50'), findsOneWidget);
+    });
+  });
+
+  group('the contribution field', () {
+    testWidgets('keeps digits and a dot, and drops letters', (tester) async {
+      final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+      await _pump(tester, repository);
+
+      await tester.enterText(find.byType(TextFormField), 'abc');
+      await tester.pump();
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+        isEmpty,
+      );
+    });
+
+    testWidgets('says what is wrong with an amount under the field', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+      await _pump(tester, repository);
+
+      await tester.enterText(find.byType(TextFormField), '10');
+      await tester.pump();
+
+      expect(_fieldText('A contribution starts at 50.'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField), '100');
+      await tester.pump();
+
+      expect(_fieldText('starts at 50'), findsNothing);
+    });
+
+    testWidgets('says so under the field when it is over the ceiling', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()
+        ..nextBudget = const BrandBudget(
+          heldBy: 'm.lindqvist',
+          isMoneyEnabled: true,
+          minEventBoost: 50,
+          maxEventBoost: 500,
+        );
+
+      await _pump(tester, repository);
+
+      await tester.enterText(find.byType(TextFormField), '900');
+      await tester.pump();
+
+      expect(_fieldText('cannot contribute more than 500'), findsOneWidget);
+    });
+  });
   testWidgets('the rail shows all seven steps, starting on the brand', (
     tester,
   ) async {

@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'dart:async';
+
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
@@ -27,6 +31,26 @@ class FakeSponsorRepository implements SponsorRepository {
   /// untestable. The other fake gets away with one-shot because it stubs
   /// writes fired from a controller, which nothing retries.
   Object? failWith;
+
+  /// Like [failWith] but for one read only, so a test can break the campaigns
+  /// or the budget while the brand itself still loads.
+  Object? failCampaignsWith;
+  Object? failBudgetWith;
+
+  /// Holds the read open until completed, so a test can look at the loading
+  /// state — a fake that answers at once never shows one.
+  Completer<void>? holdCampaigns;
+  Completer<void>? holdBudget;
+
+  /// Like [failWith] but for one read only, so a test can break the campaigns
+  /// or the budget while the brand itself still loads.
+  Object? failCampaignsWith;
+  Object? failBudgetWith;
+
+  /// Holds the read open until completed, so a test can look at the loading
+  /// state — a fake that answers at once never shows one.
+  Completer<void>? holdCampaigns;
+  Completer<void>? holdBudget;
 
   @override
   Future<SponsorProfile> page(String slug) async {
@@ -88,6 +112,7 @@ class FakeSponsorRepository implements SponsorRepository {
   List<BrandSummary> nextMyBrands = const [];
   Brand? nextBrand;
   BrandBudget nextBudget = const BrandBudget();
+  int budgetCalls = 0;
   BrandEdit? lastEdit;
   List<int>? lastLogoBytes;
   String? lastLogoContentType;
@@ -119,7 +144,12 @@ class FakeSponsorRepository implements SponsorRepository {
   @override
   Future<List<SponsorCampaign>> campaigns(String slug) async {
     campaignsCalls += 1;
+    await holdCampaigns?.future;
     _maybeFail();
+
+    final failure = failCampaignsWith;
+
+    if (failure != null) throw failure;
 
     return nextCampaigns;
   }
@@ -366,7 +396,13 @@ class FakeSponsorRepository implements SponsorRepository {
 
   @override
   Future<BrandBudget> budget(String slug) async {
+    budgetCalls += 1;
+    await holdBudget?.future;
     _maybeFail();
+
+    final failure = failBudgetWith;
+
+    if (failure != null) throw failure;
 
     return nextBudget;
   }
