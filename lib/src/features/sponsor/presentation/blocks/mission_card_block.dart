@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -65,7 +66,7 @@ class MissionCardBlock extends HookConsumerWidget {
     Future<void> claim(MissionClaim row) async {
       if (isBusy.value) return;
 
-      final messenger = ScaffoldMessenger.maybeOf(context);
+      final snack = AppSnack.of(context);
 
       isBusy.value = true;
       error.value = null;
@@ -76,22 +77,18 @@ class MissionCardBlock extends HookConsumerWidget {
         ref.read(myMissionClaimsProvider.notifier).collected(paid);
         ref.invalidate(walletBalanceProvider);
 
-        final code = paid.rewardCode ?? row.rewardCode;
-
-        if (paid.rewardType.isCode) {
-          if (code != null) {
-            messenger?.showSnackBar(
-              SnackBar(content: Text(t.toastCode(code: code))),
+        switch (paid.rewardType) {
+          case .cash:
+            snack.confirm(
+              t.toastCash(amount: formatSponsorMoney(paid.rewardAmount)),
             );
-          }
-        } else {
-          messenger?.showSnackBar(
-            SnackBar(
-              content: Text(
-                t.toastCash(amount: formatSponsorMoney(paid.rewardAmount)),
-              ),
-            ),
-          );
+          case .promoCode:
+            final code = paid.rewardCode ?? row.rewardCode;
+
+            if (code != null) snack.confirm(t.toastCode(code: code));
+          // A reward kind this build predates: collected, but not described.
+          case .unknown:
+            break;
         }
       } catch (_) {
         error.value = t.claimFailed;

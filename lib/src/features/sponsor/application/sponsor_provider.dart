@@ -325,9 +325,9 @@ Future<List<SponsorMission>> campaignMissions(
 
 /// What the viewer can see and collect right now.
 ///
-/// Signed out it is simply empty — the call 401s and this reports no missions
-/// rather than an error, because "you have none" and "you are not signed in"
-/// lead to the same card.
+/// Signed out it is simply empty — no call is made, because "you have none"
+/// and "you are not signed in" lead to the same card. A signed-in read that
+/// fails is an error, which the card shows with a Retry.
 ///
 /// Kept current by the player's own missions topic: a mission moving, a reward
 /// becoming collectable, a payout, the fund draining. Before it, a card showed
@@ -351,10 +351,17 @@ class MyMissionClaimsNotifier extends _$MyMissionClaimsNotifier {
     final held = <MissionPush>[];
     var isSeeded = false;
 
-    ref.listen(missionPushesProvider(user.id), (_, next) {
+    ref.onDispose(held.clear);
+
+    ref.listen(missionPushesProvider(user.id), (previous, next) {
+      // Only a frame that is new. While the stream rebuilds (a token refresh
+      // rebuilds the socket client) or errors, `value` is still the last frame,
+      // and applying it again would put a collected row back to collectable.
+      if (next.isLoading || next.hasError) return;
+
       final push = next.value;
 
-      if (push == null) return;
+      if (push == null || identical(push, previous?.value)) return;
 
       final current = state.value;
 
@@ -367,7 +374,17 @@ class MyMissionClaimsNotifier extends _$MyMissionClaimsNotifier {
       state = AsyncData(mergeMissionPush(current, push));
     });
 
-    final claims = await ref.read(sponsorRepositoryProvider).myClaims();
+    final List<MissionClaim> claims;
+
+    try {
+      claims = await ref.read(sponsorRepositoryProvider).myClaims();
+    } catch (_) {
+      // The Retry reads again and starts from a clean slate; what was held
+      // would be older than that read.
+      held.clear();
+
+      rethrow;
+    }
 
     isSeeded = true;
 

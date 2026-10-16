@@ -144,8 +144,12 @@ class _Action extends ConsumerWidget {
     final t = context.t.sponsor.missions;
 
     // Ended before anything else: a mission whose fund is gone is over, however
-    // far this player got, and saying so beats a button that would fail.
-    if (claim.isExhausted && claim.state != .claimable) {
+    // far this player got, and saying so beats a button that would fail. Not
+    // for a reward already collected, though: the fund running dry afterwards
+    // does not undo what the player was paid.
+    if (claim.isExhausted &&
+        claim.state != .claimable &&
+        claim.state != .paid) {
       return Text(t.ended, style: AppText.captionFaint);
     }
 
@@ -189,7 +193,7 @@ class _Action extends ConsumerWidget {
 
 /// Draws the eye to a reward that is ready, without shouting.
 ///
-/// Fades between full and 60% opacity over 1.2 s, and not at all when the
+/// Fades to 60% opacity and back over 1.2 s, and not at all when the
 /// platform asks for less motion — the button is just as findable still.
 class _Pulse extends HookWidget {
   const _Pulse({super.key, required this.child});
@@ -200,7 +204,12 @@ class _Pulse extends HookWidget {
   Widget build(BuildContext context) {
     final isStill = MediaQuery.disableAnimationsOf(context);
     final controller = useAnimationController(
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 600),
+    );
+
+    final opacity = useMemoized(
+      () => Tween<double>(begin: 1, end: 0.6).animate(controller),
+      [controller],
     );
 
     useEffect(() {
@@ -211,10 +220,7 @@ class _Pulse extends HookWidget {
 
     if (isStill) return child;
 
-    return FadeTransition(
-      opacity: Tween<double>(begin: 1, end: 0.6).animate(controller),
-      child: child,
-    );
+    return FadeTransition(opacity: opacity, child: child);
   }
 }
 
