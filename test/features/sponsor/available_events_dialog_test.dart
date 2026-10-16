@@ -43,7 +43,7 @@ void main() {
     await tester.tap(find.byKey(E2eKeys.availableEventRow('bbb222')));
     await tester.pump();
 
-    expect(find.text('Add 1 events'), findsOneWidget);
+    expect(find.text('Add 1 event'), findsOneWidget);
   });
 
   testWidgets('a blocked row is dimmed, says why and cannot be picked', (
@@ -87,12 +87,12 @@ void main() {
     await tester.tap(find.byKey(E2eKeys.availableEventRow('aaa111')));
     await tester.pump();
 
-    expect(find.text('Add 0 events'), findsOneWidget);
+    expect(find.text('Add events'), findsOneWidget);
 
     await tester.tap(find.byKey(E2eKeys.availableEventRow('ddd444')));
     await tester.pump();
 
-    expect(find.text('Add 1 events'), findsOneWidget);
+    expect(find.text('Add 1 event'), findsOneWidget);
   });
 
   testWidgets('with nothing to add it says how to make an event', (

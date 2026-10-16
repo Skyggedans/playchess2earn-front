@@ -85,6 +85,16 @@ void main() {
     expect(uri.queryParameters['campaign'], '7');
   });
 
+  testWidgets('a live campaign past its term no longer offers funding', (
+    tester,
+  ) async {
+    // The server's takesEvents already folds in the term, so the button follows
+    // the campaign, not its status: live is not the same as open for events.
+    await _pump(tester, _repository(takesEvents: false));
+
+    expect(find.text('Fund a tournament from this campaign'), findsNothing);
+  });
+
   testWidgets('a close held up by an event names the event', (tester) async {
     // The list row could only ever say "some event"; this screen has the
     // tournament on hand, so it says which one — before the click, not as a
@@ -434,12 +444,14 @@ FakeSponsorRepository _repository({
   SponsorCampaignStatus status = SponsorCampaignStatus.live,
   List<SponsorCampaignEvent>? events,
   List<String>? blocking,
+  bool? takesEvents,
 }) => FakeSponsorRepository()
   ..nextCampaigns = [
     SponsorCampaign(
       id: 7,
       name: 'Spring arenas',
       status: status,
+      takesEvents: takesEvents ?? status == SponsorCampaignStatus.live,
       missionBudget: missionBudget,
       prizeBoostBudget: budget,
       committedBoost: committed,
