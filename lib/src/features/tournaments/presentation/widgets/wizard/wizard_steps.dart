@@ -584,7 +584,15 @@ class WizardSponsorStep extends HookConsumerWidget {
             title: t.toggle,
             description: t.toggleDesc,
             value: hasSponsor,
-            onChanged: (isOn) => isOn ? enable() : controller.clearSponsor(),
+            onChanged: (isOn) {
+              unverified.value = null;
+
+              if (isOn) {
+                enable();
+              } else {
+                controller.clearSponsor();
+              }
+            },
           ),
         ),
         if (hasSponsor) ...[
@@ -599,6 +607,7 @@ class WizardSponsorStep extends HookConsumerWidget {
               onUseBrand: brands.isEmpty
                   ? null
                   : () {
+                      unverified.value = null;
                       isCreditOnly.value = false;
                       _select(controller, brands.first);
                     },
@@ -613,8 +622,12 @@ class WizardSponsorStep extends HookConsumerWidget {
               selectedId: draft.sponsorId,
               preview: preview,
               accent: accent,
-              onSelect: (brand) => _select(controller, brand),
+              onSelect: (brand) {
+                unverified.value = null;
+                _select(controller, brand);
+              },
               onCreditInstead: () {
+                unverified.value = null;
                 isCreditOnly.value = true;
                 controller.setSponsorCredit('');
               },

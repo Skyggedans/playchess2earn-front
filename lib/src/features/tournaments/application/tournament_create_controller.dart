@@ -1,5 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart'
-    show Notifier, NotifierProvider;
 import 'package:playchess2earn/src/features/game/domain/enums/game_time_limit.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -9,25 +7,6 @@ part 'tournament_create_controller.g.dart';
 
 /// The create wizard's five steps, plus the confirmation that follows.
 enum TournamentWizardStep { format, prizes, sponsorship, rules, review, done }
-
-/// A step another feature asks the open wizard to show, or null.
-///
-/// The wizard's step is its own dialog's state, so a rail drawn behind the
-/// modal asks through this instead of reaching in. The dialog answers by
-/// moving there and clearing the request; nothing is shown twice.
-final tournamentWizardRequestProvider =
-    NotifierProvider<TournamentWizardRequest, TournamentWizardStep?>(
-      TournamentWizardRequest.new,
-    );
-
-class TournamentWizardRequest extends Notifier<TournamentWizardStep?> {
-  @override
-  TournamentWizardStep? build() => null;
-
-  void ask(TournamentWizardStep step) => state = step;
-
-  void clear() => state = null;
-}
 
 /// The wizard's draft, held across its steps.
 ///

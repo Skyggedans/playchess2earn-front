@@ -69,6 +69,7 @@ class LaunchStepper extends StatelessWidget {
     required this.current,
     this.accent,
     this.onStepTap,
+    this.hasKeys = true,
   });
 
   final LaunchStep current;
@@ -78,6 +79,11 @@ class LaunchStepper extends StatelessWidget {
   /// to. Null leaves the whole rail inert.
   final ValueChanged<LaunchStep>? onStepTap;
 
+  /// Whether the dots carry their E2E keys. A second rail on screen at once —
+  /// the page's, behind the wizard that draws its own — gives its keys up so
+  /// each key finds one dot.
+  final bool hasKeys;
+
   /// The brand's `#rrggbb`, painted onto the contribution step — the one the
   /// storyboard marks as new — so the rail shows whose launch this is.
   final String? accent;
@@ -85,6 +91,7 @@ class LaunchStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isPhone = MediaQuery.sizeOf(context).width <= Breakpoints.phone;
+    final onTap = onStepTap;
     final brandTone = parseAccent(accent);
 
     return Wrap(
@@ -105,9 +112,10 @@ class LaunchStepper extends StatelessWidget {
             // A seven-item rail with labels does not fit a phone; the numbers
             // still carry the position, which is what the rail is for.
             showsLabel: !isPhone,
-            onTap: onStepTap != null && step.index < current.index
-                ? () => onStepTap!(step)
+            onTap: onTap != null && step.index < current.index
+                ? () => onTap(step)
                 : null,
+            hasKey: hasKeys,
           ),
       ],
     );
@@ -124,6 +132,7 @@ class _Dot extends StatelessWidget {
     required this.accent,
     required this.showsLabel,
     required this.onTap,
+    required this.hasKey,
   });
 
   final int index;
@@ -141,6 +150,8 @@ class _Dot extends StatelessWidget {
 
   /// Null for a dot that is not a way back.
   final VoidCallback? onTap;
+
+  final bool hasKey;
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +220,7 @@ class _Dot extends StatelessWidget {
     // One spoken label for the whole dot, whether or not it can be tapped; only
     // a passed one is announced as a button.
     return Semantics(
-      key: E2eKeys.launchRailStep(index),
+      key: hasKey ? E2eKeys.launchRailStep(index) : null,
       button: onTap != null,
       label: t.step(n: index, name: label, state: state),
       onTap: onTap,

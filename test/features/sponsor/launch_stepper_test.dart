@@ -78,6 +78,7 @@ void main() {
     expect(find.text('Contribution'), findsNothing);
     expect(find.text('◆'), findsOneWidget);
   });
+
   group('the rail is a way back', () {
     testWidgets('every dot carries its E2E key', (tester) async {
       await pumpAtWidth(tester, 1200, const LaunchStepper(current: .rules));

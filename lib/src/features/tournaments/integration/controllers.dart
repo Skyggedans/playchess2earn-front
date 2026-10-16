@@ -4,10 +4,7 @@
 // opens rather than asking the organizer to pick it again, and keeps a rail of
 // its own in step with the wizard's.
 export 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart'
-    show
-        TournamentWizardStep,
-        tournamentCreateControllerProvider,
-        tournamentWizardRequestProvider;
+    show TournamentWizardStep, tournamentCreateControllerProvider;
 
 // The "remind me" toggle, exposed for cross-feature composition.
 // Consumer: the Watch hub's quiet-hours schedule, whose readers are deciding

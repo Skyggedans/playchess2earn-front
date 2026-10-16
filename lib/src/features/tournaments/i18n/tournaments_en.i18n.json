@@ -308,7 +308,6 @@
       "pickBrand": "Which brand is funding this?",
       "noBrands": "You do not act for a brand yet.",
       "noBrandsHint": "Register one and its contribution is escrowed from the brand's budget, not yours.",
-      "registerBrand": "Register a brand",
       "brandLocked": "The logo and the accent come from {brand}'s brand kit.",
       "fundedBy": "Funded by {brand}",
       "brandCannotSpend": "{brand} cannot fund an event yet — it is still waiting on review.",

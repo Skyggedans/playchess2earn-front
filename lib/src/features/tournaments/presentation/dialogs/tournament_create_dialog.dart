@@ -21,6 +21,20 @@ import 'package:playchess2earn/src/features/tournaments/presentation/tournament_
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_steps.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 
+/// What a caller draws across the top of the wizard: given the step the wizard
+/// is on, a way to move it to an earlier step, and a way to close it.
+///
+/// The brand launch flow hands in its seven-step rail this way. The page's own
+/// rail is behind the dialog's barrier, where a click would only dismiss the
+/// wizard, so the wizard carries the rail itself.
+typedef WizardHeaderBuilder =
+    Widget Function(
+      BuildContext context,
+      TournamentWizardStep step,
+      ValueChanged<TournamentWizardStep> goTo,
+      VoidCallback close,
+    );
+
 /// Opens the five-step create wizard.
 ///
 /// Returns the created tournament's id, or null if the organizer backed out.
@@ -37,16 +51,21 @@ import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 /// [onStepChanged] tells the caller which step the wizard is on — on open, and
 /// on every change after it — so a rail drawn behind the modal can keep up
 /// with the one inside it.
+///
+/// [headerBuilder] draws something across the top of the wizard; see
+/// [WizardHeaderBuilder].
 Future<String?> showTournamentCreateDialog(
   BuildContext context, {
   bool closesOnCreate = false,
   ValueChanged<TournamentWizardStep>? onStepChanged,
+  WizardHeaderBuilder? headerBuilder,
 }) => showDialog<String>(
   context: context,
   barrierColor: Palette.overlayScrim,
   builder: (_) => TournamentCreateDialog(
     closesOnCreate: closesOnCreate,
     onStepChanged: onStepChanged,
+    headerBuilder: headerBuilder,
   ),
 );
 
@@ -60,6 +79,7 @@ class TournamentCreateDialog extends HookConsumerWidget {
     super.key,
     this.closesOnCreate = false,
     this._onStepChanged,
+    this._headerBuilder,
   });
 
   /// Pop with the new tournament's id instead of drawing the created step.
@@ -68,6 +88,9 @@ class TournamentCreateDialog extends HookConsumerWidget {
   /// Told which step the wizard is on: the first as soon as it opens, then
   /// every change, the created step included.
   final ValueChanged<TournamentWizardStep>? _onStepChanged;
+
+  /// Drawn above the step, when the caller has something to show there.
+  final WizardHeaderBuilder? _headerBuilder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,20 +130,6 @@ class TournamentCreateDialog extends HookConsumerWidget {
       refusal.value = null;
       step.value = next;
     }
-
-    // A rail drawn behind the modal asks for a step it has passed. Answered
-    // and cleared at once, so the same ask can be made again; ignored while the
-    // wizard is posting or already showing its confirmation, where a step
-    // change would lie about what is being created.
-    ref.listen(tournamentWizardRequestProvider, (_, asked) {
-      if (asked == null) return;
-
-      ref.read(tournamentWizardRequestProvider.notifier).clear();
-
-      if (isBusy.value || step.value == .done) return;
-
-      goTo(asked);
-    });
 
     /// The deposit dialog over the wizard, on the same navigator: the draft
     /// stays where it is, and the organizer comes back to a Create button.
@@ -200,9 +209,24 @@ class TournamentCreateDialog extends HookConsumerWidget {
       }
     }
 
+    final header = _headerBuilder;
+
     Widget body() => Column(
       crossAxisAlignment: .stretch,
       children: [
+        if (header != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(26, 18, 26, 0),
+            child: header(
+              context,
+              step.value,
+              // Never while posting: the draft is being sent as it stands.
+              (next) {
+                if (!isBusy.value) goTo(next);
+              },
+              () => Navigator.of(context).maybePop(),
+            ),
+          ),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(26),

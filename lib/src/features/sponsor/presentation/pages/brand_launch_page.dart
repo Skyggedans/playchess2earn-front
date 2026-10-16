@@ -50,22 +50,6 @@ class BrandLaunchPage extends HookConsumerWidget {
     // back on the brand when the organizer backs out.
     final reached = useState(LaunchStep.brand);
 
-    // The rail is a way back, and only while the wizard is up: before it opens
-    // the organizer is on the first step already, and once the event exists
-    // there is nothing left to go back to. The first two dots return to the
-    // pre-flight by closing the wizard; the next four ask it for their step.
-    void goBack(LaunchStep step) {
-      final target = step.wizardStep;
-
-      if (target == null) {
-        Navigator.of(context, rootNavigator: true).maybePop();
-
-        return;
-      }
-
-      ref.read(tournamentWizardRequestProvider.notifier).ask(target);
-    }
-
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
@@ -82,9 +66,9 @@ class BrandLaunchPage extends HookConsumerWidget {
               LaunchStepper(
                 current: createdId.value == null ? reached.value : .live,
                 accent: brand.value?.accent,
-                onStepTap: createdId.value == null && reached.value != .brand
-                    ? goBack
-                    : null,
+                // The wizard draws a rail of its own while it is up, and this one
+                // gives its keys to it.
+                hasKeys: createdId.value != null || reached.value == .brand,
               ),
               const SizedBox(height: 24),
               brand.when(
@@ -245,6 +229,22 @@ class _Preflight extends HookConsumerWidget {
         context,
         closesOnCreate: true,
         onStepChanged: (step) => onStep(LaunchStep.ofWizardStep(step)),
+        // The page's rail is behind the wizard's barrier, where a click only
+        // dismisses it; so the wizard draws the same rail, and a passed dot
+        // goes back to its step, or closes the wizard for the first two.
+        headerBuilder: (context, step, goTo, close) => LaunchStepper(
+          current: LaunchStep.ofWizardStep(step),
+          accent: brand.accent,
+          onStepTap: (dot) {
+            final target = dot.wizardStep;
+
+            if (target == null) {
+              close();
+            } else {
+              goTo(target);
+            }
+          },
+        ),
       );
 
       // Backing out leaves the pre-flight standing, and the rail says so.

@@ -571,26 +571,4 @@ void main() {
       expect(second, findsNothing);
     });
   });
-
-  testWidgets('a step asked for from outside moves the open wizard there', (
-    tester,
-  ) async {
-    // The brand launch page keeps a rail behind the modal; a tap on a passed
-    // dot reaches the wizard through this request and nothing else.
-    await _run(tester, (create) async {
-      await _open(tester, create);
-      await _toReview(tester);
-
-      expect(find.text(t.tournaments.wizard.format.title), findsNothing);
-
-      final container = ProviderScope.containerOf(tester.element(_dialog));
-
-      container.read(tournamentWizardRequestProvider.notifier).ask(.prizes);
-      await tester.pumpAndSettle();
-
-      expect(find.text(t.tournaments.wizard.prizes.title), findsOneWidget);
-      // Answered once: the request is spent, not left to fire again.
-      expect(container.read(tournamentWizardRequestProvider), isNull);
-    });
-  });
 }

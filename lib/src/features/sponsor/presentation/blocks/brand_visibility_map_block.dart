@@ -14,9 +14,11 @@ import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_p
 /// The mockup calls it a visibility map, and it maps **placements**, not
 /// impressions: nothing on the platform counts a render, so a reach figure here
 /// would be invented. What it can say truthfully is where the mark lands, in
-/// the brand's own accent, and which of those surfaces exist today. The four
-/// live ones are drawn as small previews rather than described, because a brand
-/// deciding what it is buying should see it rather than read about it.
+/// the brand's own accent, and which of those surfaces exist today. The five
+/// live ones — four players meet, and the wizard step where the organizer
+/// attaches the brand — are drawn as small previews rather than described,
+/// because a brand deciding what it is buying should see it rather than read
+/// about it.
 ///
 /// Before the event exists this is a preview; afterwards [tournamentId] turns
 /// the three event placements into links to the thing itself.
@@ -40,7 +42,11 @@ class BrandVisibilityMap extends ConsumerWidget {
     // The public page is where the hub's totals and events live. A brand that
     // is not public yet has no page to read, and the card then shows only what
     // the private profile knows — a failed read is not a total of zero.
-    final page = ref.watch(sponsorPageProvider(_brand.slug)).value;
+    // Not asked for at all until the brand is verified: for any other it is a
+    // 404 that a client would report.
+    final page = _brand.status == .verified
+        ? ref.watch(sponsorPageProvider(_brand.slug)).value
+        : null;
 
     final tiles = <Widget>[
       _Placement(
