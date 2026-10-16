@@ -17,6 +17,11 @@ Future<List<PlayerSuggestion>> searchPlayerNicknames(
   Ref ref,
   String query,
 ) async {
+  // Keep the repository (and its CancelToken, cancelled when it is disposed)
+  // alive for the whole call: the use case below is only read, and nothing
+  // else holds the repository, so it would be disposed under the request.
+  ref.watch(playersRepositoryProvider);
+
   final players = await ref.read(getPlayersUseCaseProvider)(
     pageNumber: 0,
     pageSize: playerSuggestionCount,
