@@ -118,6 +118,15 @@ MissionRewardKind rewardKindFromModel(SponsorModelRewardType source) =>
       .UNKNOWN => .unknown,
     };
 
+MissionPushKind pushKindFromModel(SponsorModelMissionPushKind source) =>
+    switch (source) {
+      .PROGRESS => .progress,
+      .CLAIMABLE => .claimable,
+      .PAID => .paid,
+      .FUND => .fund,
+      .UNKNOWN => .unknown,
+    };
+
 SponsorQuizStatus quizStatusFromModel(SponsorModelQuizStatus source) =>
     switch (source) {
       .DRAFT => .draft,

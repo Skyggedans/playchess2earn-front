@@ -5,9 +5,13 @@ import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/players/integration/players_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/sponsor/application/mission_claims_merge.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/brand_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/mission_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
+import 'package:playchess2earn/src/features/sponsor/data/datasources/mission_realtime_datasource.dart';
+import 'package:playchess2earn/src/features/sponsor/data/datasources/mission_topics.dart';
+import 'package:playchess2earn/src/features/sponsor/data/mappers/sponsor_mapper.dart';
 import 'package:playchess2earn/src/features/sponsor/data/repositories/sponsor_repository_impl.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
@@ -15,6 +19,7 @@ import 'package:playchess2earn/src/features/sponsor/domain/usecases/add_brand_me
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/answer_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/cancel_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/change_brand_member_role_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/claim_mission_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/create_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_budget_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaign_use_case.dart';
@@ -315,14 +320,87 @@ Future<List<SponsorMission>> campaignMissions(
 /// Signed out it is simply empty — the call 401s and this reports no missions
 /// rather than an error, because "you have none" and "you are not signed in"
 /// lead to the same card.
+///
+/// Kept current by the player's own missions topic: a mission moving, a reward
+/// becoming collectable, a payout, the fund draining. Before it, a card showed
+/// the numbers of page open and a Claim could be a 409 by the time it was
+/// pressed.
+///
+/// The class name is load-bearing. `riverpod_generator` strips a `Notifier`
+/// suffix, so this generates `myMissionClaimsProvider` and every reader and
+/// every `ref.invalidate` keeps working.
 @riverpod
-Future<List<MissionClaim>> myMissionClaims(Ref ref) async {
-  final user = await ref.watch(currentUserProvider.future);
+class MyMissionClaimsNotifier extends _$MyMissionClaimsNotifier {
+  @override
+  Future<List<MissionClaim>> build() async {
+    final user = await ref.watch(currentUserProvider.future);
 
-  if (user == null) return const [];
+    if (user == null) return const [];
 
-  return ref.read(sponsorRepositoryProvider).myClaims();
+    // Registered before the REST await, so a push that lands inside the round
+    // trip is neither dropped nor attached to a `ref` that is already gone.
+    // Held back until the read returns, then folded in on top of it.
+    final held = <MissionPush>[];
+    var isSeeded = false;
+
+    ref.listen(missionPushesProvider(user.id), (_, next) {
+      final push = next.value;
+
+      if (push == null) return;
+
+      final current = state.value;
+
+      if (!isSeeded || current == null) {
+        held.add(push);
+
+        return;
+      }
+
+      state = AsyncData(mergeMissionPush(current, push));
+    });
+
+    final claims = await ref.read(sponsorRepositoryProvider).myClaims();
+
+    isSeeded = true;
+
+    return held.fold<List<MissionClaim>>(claims, mergeMissionPush);
+  }
+
+  /// A claim the player just collected, shown as paid without a second read.
+  /// The push that follows says the same and changes nothing.
+  void collected(MissionClaim claim) {
+    final current = state.value;
+
+    if (current == null) return;
+
+    state = AsyncData(
+      mergeMissionPush(
+        current,
+        MissionPush(kind: .paid, missionId: claim.missionId, claim: claim),
+      ),
+    );
+  }
 }
+
+/// The player's own missions channel.
+@riverpod
+MissionRealtimeDataSource missionRealtime(Ref ref, int userId) =>
+    MissionRealtimeDataSource(
+      ref.watch(authorizedStompChannelProvider(MissionTopics.user(userId))),
+    );
+
+/// What happens to the player's missions, as it happens. A kind this build
+/// predates is dropped here, before anything can act on it.
+@riverpod
+Stream<MissionPush> missionPushes(Ref ref, int userId) => ref
+    .watch(missionRealtimeProvider(userId))
+    .watch()
+    .map(missionPushModelToEntity)
+    .where((push) => push.kind != .unknown);
+
+@riverpod
+ClaimMissionUseCase claimMissionUseCase(Ref ref) =>
+    ClaimMissionUseCase(repository: ref.watch(sponsorRepositoryProvider));
 
 /// One campaign, with the events it paid for.
 @riverpod

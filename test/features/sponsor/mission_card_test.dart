@@ -526,5 +526,11 @@ Future<void> _pump(
     ),
   );
 
-  await tester.pumpAndSettle();
+  if (isMotionReduced) {
+    await tester.pumpAndSettle();
+  } else {
+    // A pulse never settles; two frames carry the read through to the card.
+    await tester.pump();
+    await tester.pump();
+  }
 }

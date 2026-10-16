@@ -474,6 +474,25 @@ abstract class MissionClaim with _$MissionClaim {
   }) = _MissionClaim;
 }
 
+/// One thing that happened to a mission the player holds.
+///
+/// [claim] is the player's own claim after the change and is absent on a fund
+/// frame, which concerns every holder of the mission rather than one claim.
+@Freezed(toJson: false, fromJson: false)
+abstract class MissionPush with _$MissionPush {
+  const factory MissionPush({
+    required MissionPushKind kind,
+    required int missionId,
+    MissionClaim? claim,
+    @Default(0) double fundLeft,
+    @Default(0) double fundTotal,
+    @Default(false) bool isExhausted,
+
+    /// The campaign closed: this mission's unpaid claims just expired.
+    @Default(false) bool isEnded,
+  }) = _MissionPush;
+}
+
 /// A quiz as the brand composing it sees it — answer key and all.
 @Freezed(toJson: false, fromJson: false)
 abstract class SponsorQuiz with _$SponsorQuiz {

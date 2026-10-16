@@ -74,6 +74,12 @@ import 'sponsor_mapper.auto_mappr.dart';
   MapType<MissionClaimModel, MissionClaim>(
     fields: [Field('isExhausted', from: 'exhausted')],
   ),
+  MapType<MissionPushModel, MissionPush>(
+    fields: [
+      Field('isExhausted', from: 'exhausted'),
+      Field('isEnded', from: 'ended'),
+    ],
+  ),
   MapType<SponsorQuizQuestionModel, SponsorQuizQuestion>(),
   MapType<SponsorQuizModel, SponsorQuiz>(
     fields: [Field('isEditable', from: 'editable')],
@@ -164,6 +170,9 @@ const _sponsorConverters = [
     missionStatusFromModel,
   ),
   TypeConverter<SponsorModelClaimState, MissionClaimState>(claimStateFromModel),
+  TypeConverter<SponsorModelMissionPushKind, MissionPushKind>(
+    pushKindFromModel,
+  ),
   TypeConverter<SponsorModelQuizStatus, SponsorQuizStatus>(quizStatusFromModel),
   TypeConverter<SponsorModelRewardType, MissionRewardKind>(rewardKindFromModel),
   TypeConverter<SponsorModelCategoryPolicy, SponsorCategoryPolicy>(
@@ -218,6 +227,9 @@ MissionTemplateOption missionTemplateModelToEntity(
 
 MissionClaim missionClaimModelToEntity(MissionClaimModel source) =>
     const SponsorMapper().convert<MissionClaimModel, MissionClaim>(source);
+
+MissionPush missionPushModelToEntity(MissionPushModel source) =>
+    const SponsorMapper().convert<MissionPushModel, MissionPush>(source);
 
 SponsorQuiz sponsorQuizModelToEntity(SponsorQuizModel source) =>
     const SponsorMapper().convert<SponsorQuizModel, SponsorQuiz>(source);

@@ -819,22 +819,23 @@ abstract class SponsorConsentModel with _$SponsorConsentModel {
 /// Mirrors the backend `MissionPushDto.Kind`.
 enum SponsorModelMissionPushKind { PROGRESS, CLAIMABLE, PAID, FUND, UNKNOWN }
 
-/// Placeholder until the real model lands.
-class MissionPushModel {
-  MissionPushModel.fromJson(Map<String, dynamic> json)
-    : kind = SponsorModelMissionPushKind.PROGRESS,
-      missionId = 0,
-      claim = null,
-      fundLeft = 0,
-      fundTotal = 0,
-      exhausted = false,
-      ended = false;
+/// One frame on `/topic/user/{id}/missions`.
+///
+/// [claim] is the recipient's own claim after the change and is absent on a
+/// fund frame; the server omits null fields rather than sending them.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class MissionPushModel with _$MissionPushModel {
+  const factory MissionPushModel({
+    @JsonKey(unknownEnumValue: SponsorModelMissionPushKind.UNKNOWN)
+    required SponsorModelMissionPushKind kind,
+    required int missionId,
+    MissionClaimModel? claim,
+    @Default(0) double fundLeft,
+    @Default(0) double fundTotal,
+    @Default(false) bool exhausted,
+    @Default(false) bool ended,
+  }) = _MissionPushModel;
 
-  final SponsorModelMissionPushKind kind;
-  final int missionId;
-  final MissionClaimModel? claim;
-  final double fundLeft;
-  final double fundTotal;
-  final bool exhausted;
-  final bool ended;
+  factory MissionPushModel.fromJson(Map<String, dynamic> json) =>
+      _$MissionPushModelFromJson(json);
 }

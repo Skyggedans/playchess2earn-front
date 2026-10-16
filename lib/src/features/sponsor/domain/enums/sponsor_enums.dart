@@ -190,6 +190,17 @@ enum MissionStatus {
   bool get isTerminal => this == ended || this == refunded;
 }
 
+/// What a frame on the player's own missions topic says happened.
+enum MissionPushKind {
+  progress,
+  claimable,
+  paid,
+  fund,
+
+  /// A kind this build predates. The frame is ignored, never guessed at.
+  unknown,
+}
+
 /// Where one player stands on one mission.
 enum MissionClaimState {
   active,

@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/consent_dialog.dart';
@@ -38,6 +39,7 @@ class MissionRow extends StatelessWidget {
     );
 
     return Padding(
+      key: E2eKeys.missionRow(_claim.missionId),
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         crossAxisAlignment: .start,
@@ -102,6 +104,7 @@ class _Progress extends StatelessWidget {
     final done = (claim.progress / claim.threshold).clamp(0.0, 1.0);
 
     return ClipRRect(
+      key: E2eKeys.missionProgress(claim.missionId),
       borderRadius: AppRadii.brSm,
       child: SizedBox(
         height: 5,
@@ -149,12 +152,16 @@ class _Action extends ConsumerWidget {
     return switch (claim.state) {
       .paid => Text(
         t.claimed,
+        key: E2eKeys.missionPaid(claim.missionId),
         style: AppText.caption.copyWith(color: Palette.green),
       ),
       .expired => Text(t.ended, style: AppText.captionFaint),
-      .claimable => GoldButton(
-        onPressed: isBusy ? null : onClaim,
-        child: Text(t.claim),
+      .claimable => _Pulse(
+        key: E2eKeys.missionClaim(claim.missionId),
+        child: GoldButton(
+          onPressed: isBusy ? null : onClaim,
+          child: Text(t.claim),
+        ),
       ),
       // The two missions whose progress is something the player does here
       // rather than something the server watches them do elsewhere. Both open
@@ -177,6 +184,37 @@ class _Action extends ConsumerWidget {
         style: AppText.captionFaint,
       ),
     };
+  }
+}
+
+/// Draws the eye to a reward that is ready, without shouting.
+///
+/// Fades between full and 60% opacity over 1.2 s, and not at all when the
+/// platform asks for less motion — the button is just as findable still.
+class _Pulse extends HookWidget {
+  const _Pulse({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isStill = MediaQuery.disableAnimationsOf(context);
+    final controller = useAnimationController(
+      duration: const Duration(milliseconds: 1200),
+    );
+
+    useEffect(() {
+      if (!isStill) controller.repeat(reverse: true);
+
+      return controller.stop;
+    }, [isStill]);
+
+    if (isStill) return child;
+
+    return FadeTransition(
+      opacity: Tween<double>(begin: 1, end: 0.6).animate(controller),
+      child: child,
+    );
   }
 }
 

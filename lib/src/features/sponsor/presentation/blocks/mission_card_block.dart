@@ -3,11 +3,14 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/mission_row.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// What this player can earn from a sponsor, here.
 ///
@@ -28,7 +31,8 @@ class MissionCardBlock extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.sponsor.missions;
-    final claims = ref.watch(myMissionClaimsProvider).value ?? const [];
+    final loaded = ref.watch(myMissionClaimsProvider);
+    final claims = loaded.value ?? const [];
     final isBusy = useState(false);
     final error = useState<String?>(null);
 
@@ -42,18 +46,53 @@ class MissionCardBlock extends HookConsumerWidget {
               )
               .toList();
 
+    // A failed read says so. Signed out is not a failure: it loads as empty.
+    if (loaded.hasError && !loaded.hasValue) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: SurfaceCard(
+          child: PfError(
+            t.loadFailed,
+            retryLabel: t.retry,
+            onRetry: () => ref.invalidate(myMissionClaimsProvider),
+          ),
+        ),
+      );
+    }
+
     if (shown.isEmpty) return const SizedBox.shrink();
 
     Future<void> claim(MissionClaim row) async {
       if (isBusy.value) return;
 
+      final messenger = ScaffoldMessenger.maybeOf(context);
+
       isBusy.value = true;
       error.value = null;
 
       try {
-        await ref.read(sponsorRepositoryProvider).claimMission(row.claimId);
+        final paid = await ref.read(claimMissionUseCaseProvider)(row.claimId);
 
-        ref.invalidate(myMissionClaimsProvider);
+        ref.read(myMissionClaimsProvider.notifier).collected(paid);
+        ref.invalidate(walletBalanceProvider);
+
+        final code = paid.rewardCode ?? row.rewardCode;
+
+        if (paid.rewardType.isCode) {
+          if (code != null) {
+            messenger?.showSnackBar(
+              SnackBar(content: Text(t.toastCode(code: code))),
+            );
+          }
+        } else {
+          messenger?.showSnackBar(
+            SnackBar(
+              content: Text(
+                t.toastCash(amount: formatSponsorMoney(paid.rewardAmount)),
+              ),
+            ),
+          );
+        }
       } catch (_) {
         error.value = t.claimFailed;
       } finally {
@@ -126,6 +165,7 @@ class _FundMeter extends StatelessWidget {
     final share = total <= 0 ? 0.0 : (left / total).clamp(0.0, 1.0);
 
     return Column(
+      key: E2eKeys.missionFundMeter,
       crossAxisAlignment: .stretch,
       mainAxisSize: .min,
       children: [
