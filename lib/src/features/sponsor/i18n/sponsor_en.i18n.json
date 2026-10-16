@@ -199,6 +199,32 @@
       "explainer": "A brand has no pool of its own — escrow sits on one member's balance, and their available balance drops while an event is running.",
       "perEvent": "Between {min} and {max} per event"
     },
+    "statement": {
+      "title": "Statement",
+      "allCampaigns": "All campaigns",
+      "colDate": "Date",
+      "colWhat": "What",
+      "colWhere": "Campaign / event",
+      "colPayer": "Paid by",
+      "colAmount": "Amount",
+      "kind": {
+        "campaignReserved": "Campaign hold (fee + missions)",
+        "campaignReleased": "Released from campaign hold",
+        "missionPaid": "Mission reward paid",
+        "feeCharged": "Platform fee",
+        "boostEscrowed": "Prize boost held",
+        "boostReleased": "Prize boost released",
+        "boostPaid": "Prize boost paid to winners",
+        "unknown": "Other"
+      },
+      "mixedNote": "* includes the payer's own money on this event",
+      "loadMore": "Load more",
+      "downloadCsv": "Download CSV",
+      "downloadFailed": "Couldn't download the statement",
+      "empty": "No money has moved yet.",
+      "loadFailed": "Couldn't load the statement",
+      "retry": "Retry"
+    },
     "members": {
       "title": "Team",
       "billing": "Holds the budget",

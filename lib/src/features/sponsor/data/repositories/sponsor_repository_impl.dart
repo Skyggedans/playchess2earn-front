@@ -377,9 +377,11 @@ class SponsorRepositoryImpl implements SponsorRepository {
     String slug, {
     int? campaignId,
     int page = 0,
-  }) => throw UnimplementedError();
+  }) async => sponsorStatementPageModelToEntity(
+    await _brandApi.statement(slug: slug, campaignId: campaignId, page: page),
+  );
 
   @override
   Future<String> statementCsv(String slug, {int? campaignId}) =>
-      throw UnimplementedError();
+      _brandApi.statementCsv(slug: slug, campaignId: campaignId);
 }

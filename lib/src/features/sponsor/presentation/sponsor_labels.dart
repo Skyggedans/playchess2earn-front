@@ -70,6 +70,22 @@ String personRolePhrase(BuildContext context, SponsorRole role) {
   };
 }
 
+/// What a line of the money statement says happened.
+String statementKindLabel(BuildContext context, SponsorStatementKind kind) {
+  final t = context.t.sponsor.brand.statement.kind;
+
+  return switch (kind) {
+    .campaignReserved => t.campaignReserved,
+    .campaignReleased => t.campaignReleased,
+    .missionPaid => t.missionPaid,
+    .feeCharged => t.feeCharged,
+    .boostEscrowed => t.boostEscrowed,
+    .boostReleased => t.boostReleased,
+    .boostPaid => t.boostPaid,
+    .unknown => t.unknown,
+  };
+}
+
 /// What a campaign's status is called. Shared by the list row and the detail
 /// header, so the two cannot drift.
 String campaignStatusLabel(BuildContext context, SponsorCampaignStatus status) {

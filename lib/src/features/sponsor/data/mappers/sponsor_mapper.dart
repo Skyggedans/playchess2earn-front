@@ -66,6 +66,13 @@ import 'sponsor_mapper.auto_mappr.dart';
     fields: [Field('isMoneyEnabled', from: 'moneyEnabled')],
   ),
   MapType<BrandDashboardModel, BrandDashboard>(),
+  MapType<SponsorStatementRowModel, SponsorStatementRow>(
+    fields: [
+      Field('at', custom: SponsorMapper.statementAt),
+      Field('isMixed', from: 'mixed'),
+    ],
+  ),
+  MapType<SponsorStatementPageModel, SponsorStatementPage>(),
   MapType<SponsorMissionModel, SponsorMission>(),
   MapType<SponsorMissionTemplateModel, MissionTemplateOption>(
     fields: [
@@ -112,6 +119,9 @@ import 'sponsor_mapper.auto_mappr.dart';
 ], converters: _sponsorConverters)
 class SponsorMapper extends $SponsorMapper {
   const SponsorMapper();
+
+  static DateTime statementAt(SponsorStatementRowModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.at);
 
   static DateTime startsAt(SponsorEventModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.startsAt);
@@ -180,6 +190,9 @@ const _sponsorConverters = [
     pushKindFromModel,
   ),
   TypeConverter<SponsorModelQuizStatus, SponsorQuizStatus>(quizStatusFromModel),
+  TypeConverter<SponsorModelStatementKind, SponsorStatementKind>(
+    statementKindFromModel,
+  ),
   TypeConverter<SponsorModelRewardType, MissionRewardKind>(rewardKindFromModel),
   TypeConverter<SponsorModelCategoryPolicy, SponsorCategoryPolicy>(
     categoryPolicyFromModel,
@@ -211,6 +224,11 @@ BrandSummary brandSummaryModelToEntity(BrandSummaryModel source) =>
 
 Brand brandModelToEntity(BrandModel source) =>
     const SponsorMapper().convert<BrandModel, Brand>(source);
+
+SponsorStatementPage sponsorStatementPageModelToEntity(
+  SponsorStatementPageModel source,
+) => const SponsorMapper()
+    .convert<SponsorStatementPageModel, SponsorStatementPage>(source);
 
 BrandBudget brandBudgetModelToEntity(BrandBudgetModel source) =>
     const SponsorMapper().convert<BrandBudgetModel, BrandBudget>(source);

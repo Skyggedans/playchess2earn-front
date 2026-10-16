@@ -17,6 +17,7 @@ import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_ca
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_kit_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_members_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_reach_block.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_statement_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_labels.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 
@@ -187,6 +188,8 @@ class _Body extends HookConsumerWidget {
         ),
         const SizedBox(height: 20),
         BrandCampaignsBlock(brand: brand),
+        const SizedBox(height: 20),
+        BrandStatementBlock(slug: brand.slug),
         const SizedBox(height: 20),
         dashboard.when(
           loading: () => const SizedBox.shrink(),

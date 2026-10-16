@@ -136,6 +136,18 @@ SponsorQuizStatus quizStatusFromModel(SponsorModelQuizStatus source) =>
       .UNKNOWN => .unknown,
     };
 
+SponsorStatementKind statementKindFromModel(SponsorModelStatementKind source) =>
+    switch (source) {
+      .CAMPAIGN_RESERVED => .campaignReserved,
+      .CAMPAIGN_RELEASED => .campaignReleased,
+      .MISSION_PAID => .missionPaid,
+      .FEE_CHARGED => .feeCharged,
+      .BOOST_ESCROWED => .boostEscrowed,
+      .BOOST_RELEASED => .boostReleased,
+      .BOOST_PAID => .boostPaid,
+      .UNKNOWN => .unknown,
+    };
+
 MissionStatus missionStatusFromModel(SponsorModelMissionStatus source) =>
     switch (source) {
       .DRAFT => .draft,

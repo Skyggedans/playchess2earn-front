@@ -19,6 +19,10 @@ BrandModel deserializeBrandModel(Map<String, dynamic> json) =>
 BrandBudgetModel deserializeBrandBudgetModel(Map<String, dynamic> json) =>
     BrandBudgetModel.fromJson(json);
 
+SponsorStatementPageModel deserializeSponsorStatementPageModel(
+  Map<String, dynamic> json,
+) => SponsorStatementPageModel.fromJson(json);
+
 BrandDashboardModel deserializeBrandDashboardModel(Map<String, dynamic> json) =>
     BrandDashboardModel.fromJson(json);
 
@@ -166,6 +170,18 @@ enum SponsorModelMissionTemplate {
 
 /// Mirrors the backend `MissionRewardType`.
 enum SponsorModelRewardType { CASH, PROMO_CODE, UNKNOWN }
+
+/// Mirrors the backend `SponsorStatementKind`.
+enum SponsorModelStatementKind {
+  CAMPAIGN_RESERVED,
+  CAMPAIGN_RELEASED,
+  MISSION_PAID,
+  FEE_CHARGED,
+  BOOST_ESCROWED,
+  BOOST_RELEASED,
+  BOOST_PAID,
+  UNKNOWN,
+}
 
 /// Mirrors the backend `SponsorQuizStatus`.
 enum SponsorModelQuizStatus {
@@ -899,4 +915,39 @@ abstract class QuizRejectRequest with _$QuizRejectRequest {
 
   factory QuizRejectRequest.fromJson(Map<String, dynamic> json) =>
       _$QuizRejectRequestFromJson(json);
+}
+
+/// One line of the money statement. The server leaves a null field out of the
+/// JSON, so every optional one is parsed as absent.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorStatementRowModel with _$SponsorStatementRowModel {
+  const factory SponsorStatementRowModel({
+    required int at,
+    @JsonKey(unknownEnumValue: SponsorModelStatementKind.UNKNOWN)
+    @Default(SponsorModelStatementKind.UNKNOWN)
+    SponsorModelStatementKind kind,
+    @Default(0) double amount,
+    int? campaignId,
+    String? campaignName,
+    String? tournamentId,
+    String? tournamentName,
+    @Default('') String payer,
+    @Default(false) bool mixed,
+  }) = _SponsorStatementRowModel;
+
+  factory SponsorStatementRowModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorStatementRowModelFromJson(json);
+}
+
+/// One page of the money statement.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class SponsorStatementPageModel with _$SponsorStatementPageModel {
+  const factory SponsorStatementPageModel({
+    @Default(<SponsorStatementRowModel>[]) List<SponsorStatementRowModel> items,
+    @Default(0) int page,
+    @Default(false) bool hasMore,
+  }) = _SponsorStatementPageModel;
+
+  factory SponsorStatementPageModel.fromJson(Map<String, dynamic> json) =>
+      _$SponsorStatementPageModelFromJson(json);
 }

@@ -26,6 +26,8 @@ import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_ca
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaigns_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_dashboard_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_quiz_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_statement_csv_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_statement_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_consent_offer_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_mission_payout_summary_use_case.dart';
@@ -202,6 +204,16 @@ GetBrandDashboardUseCase getBrandDashboardUseCase(Ref ref) =>
 @riverpod
 GetBrandBudgetUseCase getBrandBudgetUseCase(Ref ref) =>
     GetBrandBudgetUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GetBrandStatementUseCase getBrandStatementUseCase(Ref ref) =>
+    GetBrandStatementUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GetBrandStatementCsvUseCase getBrandStatementCsvUseCase(Ref ref) =>
+    GetBrandStatementCsvUseCase(
+      repository: ref.read(sponsorRepositoryProvider),
+    );
 
 @riverpod
 RegisterBrandUseCase registerBrandUseCase(Ref ref) =>

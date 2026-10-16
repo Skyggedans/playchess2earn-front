@@ -87,6 +87,32 @@ abstract class BrandApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// One page of the money statement, newest first. A null [campaignId] is
+  /// left out of the query and means every campaign.
+  @GET('/brands/{slug}/statement')
+  Future<SponsorStatementPageModel> statement({
+    @Path() required String slug,
+    @Query('campaignId') int? campaignId,
+    @Query('page') int page = 0,
+    @Query('size') int size = 50,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// The whole statement as the server's CSV text.
+  ///
+  /// `ResponseType.plain` keeps Dio from trying to parse a spreadsheet as JSON,
+  /// and `Accept` is a parameter with a default for the same reason as the PGN
+  /// export: `createDio` sets `Accept: application/json` on every request, and
+  /// an endpoint that produces `text/csv` would answer 406.
+  @GET('/brands/{slug}/statement.csv')
+  @DioResponseType(ResponseType.plain)
+  Future<String> statementCsv({
+    @Path() required String slug,
+    @Query('campaignId') int? campaignId,
+    @Header('Accept') String accept = 'text/csv',
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @GET('/brands/{slug}/campaigns')
   Future<List<SponsorCampaignModel>> campaigns({
     @Path() required String slug,
