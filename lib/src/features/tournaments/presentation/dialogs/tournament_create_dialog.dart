@@ -406,15 +406,25 @@ class _Rail extends StatelessWidget {
         color: Palette.navy2,
         borderRadius: BorderRadius.horizontal(left: Radius.circular(20)),
       ),
+      // The head and the steps scroll on a short window instead of
+      // overflowing; the footnote stays pinned to the bottom.
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          const MainLogo(),
-          const SizedBox(height: 10),
-          Text(t.brandSub, style: AppText.h3),
-          const SizedBox(height: 22),
-          ...railSteps,
-          const Spacer(),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  const MainLogo(),
+                  const SizedBox(height: 10),
+                  Text(t.brandSub, style: AppText.h3),
+                  const SizedBox(height: 22),
+                  ...railSteps,
+                ],
+              ),
+            ),
+          ),
           Text(t.foot, style: AppText.captionFaint),
         ],
       ),

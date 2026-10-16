@@ -35,20 +35,29 @@ class MainLogo extends ConsumerWidget {
               child: BrandPawn(),
             ),
             if (hasWordmark)
-              Text.rich(
-                accentIndex < 0
-                    ? TextSpan(text: title)
-                    : TextSpan(
-                        children: [
-                          TextSpan(text: title.substring(0, accentIndex)),
-                          TextSpan(
-                            text: title[accentIndex],
-                            style: const TextStyle(color: Palette.yellow),
+              // Shrinks rather than overflows: in a face wider than the
+              // designed one (Google Fonts not loaded) the word would
+              // otherwise run past a narrow slot such as the wizard's rail.
+              Flexible(
+                child: FittedBox(
+                  fit: .scaleDown,
+                  alignment: .centerLeft,
+                  child: Text.rich(
+                    accentIndex < 0
+                        ? TextSpan(text: title)
+                        : TextSpan(
+                            children: [
+                              TextSpan(text: title.substring(0, accentIndex)),
+                              TextSpan(
+                                text: title[accentIndex],
+                                style: const TextStyle(color: Palette.yellow),
+                              ),
+                              TextSpan(text: title.substring(accentIndex + 1)),
+                            ],
                           ),
-                          TextSpan(text: title.substring(accentIndex + 1)),
-                        ],
-                      ),
-                style: AppText.brand,
+                    style: AppText.brand,
+                  ),
+                ),
               ),
           ],
         ),
