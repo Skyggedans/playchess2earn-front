@@ -130,6 +130,41 @@ void main() {
     expect(find.text('Withdraw'), findsNothing);
   });
 
+  testWidgets('Settings labels a winner badge and a name in media', (
+    tester,
+  ) async {
+    // These two are given after an event, not earned by a mission, but they are
+    // withdrawn from the same place and with the same button.
+    final repository = FakeSponsorRepository()
+      ..nextConsents = [
+        SponsorConsent(
+          id: 5,
+          sponsorName: 'NORDWING',
+          purpose: 'WINNER_BADGE',
+          shares: 'nickname,avatar,placing',
+          grantedAt: DateTime(2026, 8, 1),
+        ),
+        SponsorConsent(
+          id: 6,
+          sponsorName: 'NORDWING',
+          purpose: 'NAME_IN_MEDIA',
+          shares: 'nickname,placing',
+          grantedAt: DateTime(2026, 8, 1),
+        ),
+      ];
+
+    await _pumpConsents(tester, repository);
+
+    expect(find.text('Winner badge'), findsOneWidget);
+    expect(find.text('Name in media'), findsOneWidget);
+    expect(find.text('Withdraw'), findsNWidgets(2));
+
+    await tester.tap(find.text('Withdraw').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.withdrawn, [6]);
+  });
+
   testWidgets('nothing agreed to renders no card at all', (tester) async {
     // A card explaining an empty list would advertise the feature in the one
     // place it should not be advertised.

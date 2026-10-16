@@ -534,4 +534,19 @@ abstract final class E2eKeys {
   /// "Remove from campaign" on one event ([tournamentId]) of a draft campaign.
   static ValueKey<String> campaignEventRemove(String tournamentId) =>
       ValueKey<String>('e2e-campaign-event-remove:$tournamentId');
+
+  /// The "Let {brand} name you" card on a settled sponsored tournament's rail.
+  static const mediaConsentCard = ValueKey<String>('e2e-media-consent-card');
+
+  /// "Allow" on one row of that card ([purpose] is the wire word, e.g.
+  /// `WINNER_BADGE`). Disabled while the grant is in flight.
+  static ValueKey<String> mediaConsentAllow(String purpose) =>
+      ValueKey<String>('e2e-media-consent-allow:$purpose');
+
+  /// "Withdraw" on one granted row of that card ([purpose], as above).
+  static ValueKey<String> mediaConsentWithdraw(String purpose) =>
+      ValueKey<String>('e2e-media-consent-withdraw:$purpose');
+
+  /// The "Who you may name" block on the brand's cabinet.
+  static const brandConsents = ValueKey<String>('e2e-brand-consents');
 }

@@ -161,6 +161,18 @@ abstract interface class SponsorRepository {
 
   Future<SponsorConsent> withdrawConsent(int consentId);
 
+  /// What the brand behind a settled event asks this winner, one per purpose.
+  /// Empty unless the caller holds a paid place there.
+  Future<List<MediaConsentOffer>> mediaConsentOffers(String tournamentId);
+
+  Future<SponsorConsent> grantMediaConsent(
+    int campaignId,
+    SponsorConsentPurpose purpose,
+  );
+
+  /// Who currently agrees to be named by the brand. Withdrawn rows are gone.
+  Future<List<SponsorConsent>> brandConsents(String slug);
+
   /// [contentType] must be sniffed from [bytes], not guessed from the name:
   /// the server checks the declared type against the first bytes.
   Future<Brand> uploadLogo(

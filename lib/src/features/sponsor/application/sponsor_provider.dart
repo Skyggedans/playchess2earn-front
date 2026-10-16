@@ -27,12 +27,14 @@ import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_availabl
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_budget_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_campaigns_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_consents_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_dashboard_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_quiz_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_statement_csv_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_statement_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_brand_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_consent_offer_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_media_consent_offers_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_mission_payout_summary_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_my_brands_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_my_consents_use_case.dart';
@@ -42,6 +44,7 @@ import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_page_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_placements_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/grant_consent_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/grant_media_consent_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/launch_campaign_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/record_sponsor_page_open_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/record_sponsor_perk_copy_use_case.dart';
@@ -542,6 +545,20 @@ GetMyConsentsUseCase getMyConsentsUseCase(Ref ref) =>
 WithdrawConsentUseCase withdrawConsentUseCase(Ref ref) =>
     WithdrawConsentUseCase(repository: ref.read(sponsorRepositoryProvider));
 
+@riverpod
+GetMediaConsentOffersUseCase getMediaConsentOffersUseCase(Ref ref) =>
+    GetMediaConsentOffersUseCase(
+      repository: ref.read(sponsorRepositoryProvider),
+    );
+
+@riverpod
+GrantMediaConsentUseCase grantMediaConsentUseCase(Ref ref) =>
+    GrantMediaConsentUseCase(repository: ref.read(sponsorRepositoryProvider));
+
+@riverpod
+GetBrandConsentsUseCase getBrandConsentsUseCase(Ref ref) =>
+    GetBrandConsentsUseCase(repository: ref.read(sponsorRepositoryProvider));
+
 /// The quiz behind one mission, as the brand that wrote it sees it.
 @riverpod
 Future<SponsorQuiz> brandQuiz(Ref ref, String slug, int missionId) =>
@@ -569,3 +586,25 @@ Future<List<SponsorConsent>> myConsents(Ref ref) async {
 
   return ref.read(getMyConsentsUseCaseProvider)();
 }
+
+/// What the brand behind one settled event asks this winner.
+///
+/// Empty for anybody who holds no paid place there, and signed out: the server
+/// answers `[]` rather than a refusal so a player who did not win learns
+/// nothing about who did.
+@riverpod
+Future<List<MediaConsentOffer>> mediaConsentOffers(
+  Ref ref,
+  String tournamentId,
+) async {
+  final user = await ref.watch(currentUserProvider.future);
+
+  if (user == null) return const [];
+
+  return ref.read(getMediaConsentOffersUseCaseProvider)(tournamentId);
+}
+
+/// Who currently agrees to be named by one brand.
+@riverpod
+Future<List<SponsorConsent>> brandConsents(Ref ref, String slug) =>
+    ref.read(getBrandConsentsUseCaseProvider)(slug);

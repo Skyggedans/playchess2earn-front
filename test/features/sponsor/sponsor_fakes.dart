@@ -676,6 +676,10 @@ class FakeSponsorRepository implements SponsorRepository {
   Future<SponsorConsent> withdrawConsent(int consentId) async {
     _maybeFail();
 
+    final refusal = failWithdrawWith;
+
+    if (refusal != null) throw refusal;
+
     withdrawn.add(consentId);
 
     // Withdrawn, not deleted: the row stays and the date is what changes.
@@ -689,7 +693,95 @@ class FakeSponsorRepository implements SponsorRepository {
 
     nextConsents = updated;
 
-    return updated.firstWhere((row) => row.id == consentId);
+    // A media consent lives in the offers, not in the player's list.
+    nextMediaOffers = nextMediaOffers
+        .map(
+          (offer) => offer.consentId == consentId
+              ? offer.copyWith(isGranted: false, consentId: null)
+              : offer,
+        )
+        .toList();
+
+    return updated.firstWhere(
+      (row) => row.id == consentId,
+      orElse: () => SponsorConsent(id: consentId),
+    );
+  }
+
+  // ---- media consents --------------------------------------------------
+
+  /// What the winner is offered, one per purpose.
+  List<MediaConsentOffer> nextMediaOffers = const [];
+
+  /// Who the brand's own list names.
+  List<SponsorConsent> nextBrandConsents = const [];
+
+  /// How many times the offers were read.
+  int mediaOfferCalls = 0;
+
+  final List<(int, SponsorConsentPurpose)> mediaGrants = [];
+
+  /// Thrown by a grant, which then records nothing.
+  Object? failGrantWith;
+
+  /// Thrown by a grant AFTER it was recorded: the server's unique key refusing
+  /// the second of two concurrent first grants, which did land.
+  Object? failGrantAfterRecording;
+
+  /// Thrown by a withdrawal, which then records nothing.
+  Object? failWithdrawWith;
+
+  /// Holds a grant open, so a test can look at the button while it is in flight.
+  Completer<void>? holdGrant;
+
+  @override
+  Future<List<MediaConsentOffer>> mediaConsentOffers(
+    String tournamentId,
+  ) async {
+    mediaOfferCalls += 1;
+
+    _maybeFail();
+
+    return nextMediaOffers;
+  }
+
+  @override
+  Future<SponsorConsent> grantMediaConsent(
+    int campaignId,
+    SponsorConsentPurpose purpose,
+  ) async {
+    await holdGrant?.future;
+
+    final failure = failGrantWith;
+
+    if (failure != null) throw failure;
+
+    mediaGrants.add((campaignId, purpose));
+
+    nextMediaOffers = nextMediaOffers
+        .map(
+          (offer) => offer.purpose == purpose
+              ? offer.copyWith(
+                  isGranted: true,
+                  consentId: 100 + mediaGrants.length,
+                  grantedAt: DateTime(2020, 10, 3),
+                )
+              : offer,
+        )
+        .toList();
+
+    final landed = failGrantAfterRecording;
+
+    if (landed != null) throw landed;
+
+    return SponsorConsent(id: 100 + mediaGrants.length);
+  }
+
+  @override
+  Future<List<SponsorConsent>> brandConsents(String slug) async {
+    _maybeFail();
+
+    return nextBrandConsents;
   }
 
   @override
@@ -925,3 +1017,25 @@ class SponsorCampaignRequestLog {
   /// What the repository was handed. An update never hands one over.
   final String? packageId;
 }
+
+/// One offer to a winner, in the state the server would send it.
+MediaConsentOffer mediaOfferFixture(
+  SponsorConsentPurpose purpose, {
+  bool isGranted = false,
+  int? consentId,
+}) => MediaConsentOffer(
+  campaignId: 7,
+  sponsorSlug: 'nordwing',
+  sponsorName: 'Nordwing',
+  tournamentId: 'tourney000001',
+  place: 2,
+  purpose: purpose,
+  shares: purpose == .winnerBadge
+      ? 'nickname,avatar,placing'
+      : 'nickname,placing',
+  text: 'Server wording for ${purpose.wireName}.',
+  textVersion: '2026-10-17',
+  isGranted: isGranted,
+  consentId: consentId,
+  grantedAt: isGranted ? DateTime(2020, 10, 3) : null,
+);

@@ -393,6 +393,20 @@ class SponsorRepositoryImpl implements SponsorRepository {
       );
 
   @override
+  Future<List<MediaConsentOffer>> mediaConsentOffers(String tournamentId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SponsorConsent> grantMediaConsent(
+    int campaignId,
+    SponsorConsentPurpose purpose,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<List<SponsorConsent>> brandConsents(String slug) =>
+      throw UnimplementedError();
+
+  @override
   Future<Brand> uploadLogo(
     String slug,
     List<int> bytes, {

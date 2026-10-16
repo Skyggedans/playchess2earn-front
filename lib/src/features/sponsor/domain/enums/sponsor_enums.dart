@@ -243,3 +243,35 @@ enum SponsorStatementKind {
   /// A kind this build predates. Printed as "Other", never guessed at.
   unknown,
 }
+
+/// What a person agreed to let a brand do with their details.
+enum SponsorConsentPurpose {
+  /// Mail from the brand, earned through a mission.
+  newsletter,
+
+  /// The brand shows the winner's nickname, avatar and placing on a badge.
+  winnerBadge,
+
+  /// The brand names the winner in its own posts and press.
+  nameInMedia,
+
+  /// A purpose this build predates. Listed under no heading it knows.
+  unknown;
+
+  /// The word the server's `SponsorConsentPurpose` goes by.
+  String get wireName => switch (this) {
+    newsletter => 'NEWSLETTER',
+    winnerBadge => 'WINNER_BADGE',
+    nameInMedia => 'NAME_IN_MEDIA',
+    unknown => 'UNKNOWN',
+  };
+
+  /// Anything this build does not know becomes [unknown], so a purpose the
+  /// server adds later cannot blank a list.
+  static SponsorConsentPurpose fromWire(String? source) => switch (source) {
+    'NEWSLETTER' => newsletter,
+    'WINNER_BADGE' => winnerBadge,
+    'NAME_IN_MEDIA' => nameInMedia,
+    _ => unknown,
+  };
+}

@@ -641,7 +641,39 @@ abstract class SponsorConsent with _$SponsorConsent {
     @Default('') String textVersion,
     DateTime? grantedAt,
     DateTime? withdrawnAt,
+
+    /// Who agreed. Filled only on a brand's own list.
+    String? nickname,
+
+    /// The campaign whose event the agreement was made for, when there was one.
+    int? campaignId,
   }) = _SponsorConsent;
+}
+
+/// A brand asking a winner, after the event, whether it may name them.
+///
+/// One per purpose. The wording is the server's, because that exact text is
+/// what the record stores.
+@Freezed(toJson: false, fromJson: false)
+abstract class MediaConsentOffer with _$MediaConsentOffer {
+  const factory MediaConsentOffer({
+    required int campaignId,
+    @Default('') String sponsorSlug,
+    @Default('') String sponsorName,
+    required String tournamentId,
+    @Default(0) int place,
+    @Default(SponsorConsentPurpose.unknown) SponsorConsentPurpose purpose,
+
+    /// The exact fields that leave, enumerated.
+    @Default('') String shares,
+    @Default('') String text,
+    @Default('') String textVersion,
+    @Default(false) bool isGranted,
+
+    /// The active consent, when [isGranted]; what Withdraw deletes.
+    int? consentId,
+    DateTime? grantedAt,
+  }) = _MediaConsentOffer;
 }
 
 /// A brand waiting in the reviewers' queue.
