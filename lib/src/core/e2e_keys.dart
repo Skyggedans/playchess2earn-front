@@ -549,4 +549,11 @@ abstract final class E2eKeys {
 
   /// The "Who you may name" block on the brand's cabinet.
   static const brandConsents = ValueKey<String>('e2e-brand-consents');
+
+  /// The five-gate checks block on the campaign page.
+  static const campaignChecks = ValueKey<String>('e2e-campaign-checks');
+
+  /// One gate's row in that block ([gate] is 1..5).
+  static ValueKey<String> campaignCheck(int gate) =>
+      ValueKey<String>('e2e-campaign-check:$gate');
 }

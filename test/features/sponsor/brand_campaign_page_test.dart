@@ -95,6 +95,28 @@ void main() {
     expect(find.text('Fund a tournament from this campaign'), findsNothing);
   });
 
+  testWidgets('the page lists the campaign\'s five checks', (tester) async {
+    final repository = _repository(status: .draft);
+
+    repository.nextCampaigns = [
+      repository.nextCampaigns.single.copyWith(
+        checks: const [
+          CampaignCheck(gate: 1, status: .pass, code: .categoryAllowed),
+          CampaignCheck(gate: 4, status: .warn, code: .winnersOptIn),
+        ],
+      ),
+    ];
+
+    await _pump(tester, repository);
+
+    expect(find.byKey(E2eKeys.campaignChecks), findsOneWidget);
+    expect(find.text('Carried at every event.'), findsOneWidget);
+    expect(
+      find.text('Winners must opt in before the brand names them.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a close held up by an event names the event', (tester) async {
     // The list row could only ever say "some event"; this screen has the
     // tournament on hand, so it says which one — before the click, not as a

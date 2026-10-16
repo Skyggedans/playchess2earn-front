@@ -395,7 +395,20 @@ abstract class SponsorCampaign with _$SponsorCampaign {
 
     /// The events holding Close up, so the screen can name them.
     @Default(<String>[]) List<String> blockingTournamentIds,
+
+    /// One verdict per gate, in gate order. Detail only; empty elsewhere.
+    @Default(<CampaignCheck>[]) List<CampaignCheck> checks,
   }) = _SponsorCampaign;
+}
+
+/// One gate's verdict on a campaign.
+@Freezed(toJson: false, fromJson: false)
+abstract class CampaignCheck with _$CampaignCheck {
+  const factory CampaignCheck({
+    required int gate,
+    @Default(CampaignCheckStatus.unknown) CampaignCheckStatus status,
+    @Default(CampaignCheckCode.unknown) CampaignCheckCode code,
+  }) = _CampaignCheck;
 }
 
 @Freezed(toJson: false, fromJson: false)

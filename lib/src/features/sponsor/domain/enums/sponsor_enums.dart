@@ -275,3 +275,60 @@ enum SponsorConsentPurpose {
     _ => unknown,
   };
 }
+
+/// How one of a campaign's five gates came out.
+enum CampaignCheckStatus {
+  pass,
+  warn,
+  block,
+
+  /// A verdict this build predates. Drawn neutrally.
+  unknown;
+
+  static CampaignCheckStatus fromWire(String? source) => switch (source) {
+    'PASS' => pass,
+    'WARN' => warn,
+    'BLOCK' => block,
+    _ => unknown,
+  };
+}
+
+/// Why a gate came out the way it did. The client owns the sentence for each;
+/// the server owns the rule.
+enum CampaignCheckCode {
+  categoryAllowed,
+  categoryRestricted,
+  categoryBlocked,
+  eventClassOk,
+  youthMoneyMission,
+  youthCategory,
+  integrityOk,
+  winnersOptIn,
+  escrowCovered,
+  escrowHeld,
+  boostsNotCovered,
+  moneyOff,
+  feeNotCovered,
+  noBillingMember,
+
+  /// A reason this build predates. Its row is left out rather than guessed at.
+  unknown;
+
+  static CampaignCheckCode fromWire(String? source) => switch (source) {
+    'CATEGORY_ALLOWED' => categoryAllowed,
+    'CATEGORY_RESTRICTED' => categoryRestricted,
+    'CATEGORY_BLOCKED' => categoryBlocked,
+    'EVENT_CLASS_OK' => eventClassOk,
+    'YOUTH_MONEY_MISSION' => youthMoneyMission,
+    'YOUTH_CATEGORY' => youthCategory,
+    'INTEGRITY_OK' => integrityOk,
+    'WINNERS_OPT_IN' => winnersOptIn,
+    'ESCROW_COVERED' => escrowCovered,
+    'ESCROW_HELD' => escrowHeld,
+    'BOOSTS_NOT_COVERED' => boostsNotCovered,
+    'MONEY_OFF' => moneyOff,
+    'FEE_NOT_COVERED' => feeNotCovered,
+    'NO_BILLING_MEMBER' => noBillingMember,
+    _ => unknown,
+  };
+}
