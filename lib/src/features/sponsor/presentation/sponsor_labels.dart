@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 
 /// What a brand's status is called, and what it means for its owner.
 ///
@@ -94,10 +95,15 @@ Color campaignStatusTone(SponsorCampaignStatus status) => switch (status) {
 ///
 /// [event] names the tournament holding a close up, when the screen knows it —
 /// "still running" is a worse sentence than "still running: Nordwing Weekly".
+///
+/// [minimum] is the package's smallest budget, the one place a figure joins
+/// the [CampaignBlocker.belowPackageMinimum] sentence. Without it the sentence
+/// still says what to do, just not by how much.
 String blockerLabel(
   BuildContext context,
   CampaignBlocker blocker, {
   String? event,
+  double? minimum,
 }) {
   final t = context.t.sponsor.brand.campaigns.blocked;
 
@@ -106,8 +112,14 @@ String blockerLabel(
     .brandCannotSpend => t.brandCannotSpend,
     .noBudget => t.noBudget,
     .budgetAboveMax => t.budgetAboveMax,
+    .belowPackageMinimum =>
+      minimum == null
+          ? t.belowPackageMinimum
+          : t.belowPackageMinimumFigure(min: formatSponsorMoney(minimum)),
+    .youthMoneyMission => t.youthMoneyMission,
     .noBillingMember => t.noBillingMember,
     .feeNotCovered => t.feeNotCovered,
+    .quizNotReviewed => t.quizNotReviewed,
     .alreadyClosed => t.alreadyClosed,
     .eventsStillRunning =>
       event == null

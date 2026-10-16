@@ -110,8 +110,11 @@ enum CampaignBlocker {
   brandCannotSpend,
   noBudget,
   budgetAboveMax,
+  belowPackageMinimum,
+  youthMoneyMission,
   noBillingMember,
   feeNotCovered,
+  quizNotReviewed,
   alreadyClosed,
   eventsStillRunning,
 
