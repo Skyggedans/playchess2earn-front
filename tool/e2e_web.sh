@@ -25,11 +25,15 @@
 # crazyhouse).
 #
 # A file whose header has the line
-#   // e2e-needs: sponsor [visitor|member]
+#   // e2e-needs: sponsor [visitor|member|owner|campaign|admin|missions|packages]
 # gets a public brand seeded before Patrol starts (the back repo's
 # scripts/e2e-sponsor.sh): black is the person behind it, white visits it, and
-# with `member` white is also a finance member of it. The seed's E2E_SPONSOR_*
-# values reach the test as --dart-defines.
+# the word says what else white is to it (a finance member, an owner, an admin)
+# and what else the brand has going on; no word means visitor, and any other
+# word is refused before the stack boots. `missions`, `campaign` and `owner`
+# boot the backend with money and sponsor money enforced, since a launch holds
+# nothing otherwise. The seed's E2E_SPONSOR_* values reach the test as
+# --dart-defines.
 #
 # A file whose header has the line
 #   // e2e-needs: fairplay accused|victim
@@ -278,6 +282,26 @@ if grep -qE "$WALLET_MARKER" "$FRONT_DIR/$target"; then
     chain=anvil
 fi
 
+# A sponsor file's word is the seed's role. Read here, before the stack boots,
+# so that a mistyped word dies at once and a role that moves money gets it
+# enforced from the boot; none means visitor.
+sponsor_role=""
+sponsor_enforce=false
+
+if grep -qE "$SPONSOR_MARKER" "$FRONT_DIR/$target"; then
+    sponsor_role="$(grep -m1 -E "$SPONSOR_MARKER" "$FRONT_DIR/$target" | awk '{print $4}')"
+
+    case "$sponsor_role" in
+        "") sponsor_role=visitor ;;
+        visitor | member | admin | packages) ;;
+        owner | campaign | missions)
+            money_enforce=true
+            sponsor_enforce=true
+            ;;
+        *) die "$target: unknown sponsor role '$sponsor_role' (visitor member owner campaign admin missions packages)" ;;
+    esac
+fi
+
 RUN="$(realpath -m -- "${E2E_RUN_DIR:-$FRONT_DIR/build/e2e/$(date +%Y%m%d-%H%M%S)}")"
 mkdir -p "$RUN"
 
@@ -325,7 +349,7 @@ docker rm -f "$BLACK_NAME" > /dev/null 2>&1 || true
 scripts/e2e-stack.sh down > /dev/null 2>&1 || true
 
 log "starting the backend ($(basename "$jar")) for $target$([[ "$money_enforce" == true ]] && echo ', money enforced')$([[ -n "$chain" ]] && echo ", on a chain of its own ($chain)")"
-E2E_MONEY_ENFORCE="$money_enforce" E2E_CHAIN="$chain" JAR="$jar" CORS_SUBDOMAINS="http://localhost:$WEB_PORT" \
+E2E_MONEY_ENFORCE="$money_enforce" E2E_SPONSOR_ENFORCE="$sponsor_enforce" E2E_CHAIN="$chain" JAR="$jar" CORS_SUBDOMAINS="http://localhost:$WEB_PORT" \
     scripts/e2e-stack.sh up > "$RUN/stack.log" 2>&1 \
     || { cat "$RUN/stack.log" >&2; die "the backend did not come up (log: $RUN/stack.log)"; }
 stack_done=$SECONDS
@@ -342,10 +366,7 @@ log "players ready: white $E2E_WHITE_NICKNAME, black $E2E_BLACK_NICKNAME"
 # person behind it, and the marker's word says whether white is a member too.
 sponsor_defines=()
 
-if grep -qE "$SPONSOR_MARKER" "$FRONT_DIR/$target"; then
-    sponsor_role="$(grep -m1 -E "$SPONSOR_MARKER" "$FRONT_DIR/$target" | awk '{print $4}')"
-    [[ "$sponsor_role" == member ]] || sponsor_role=visitor
-
+if [[ -n "$sponsor_role" ]]; then
     sponsor="$(env -u GITHUB_ENV HTTP_URL="http://localhost:$HTTP_PORT" scripts/e2e-sponsor.sh "$sponsor_role" 2> "$RUN/seed.log")" \
         || { cat "$RUN/seed.log" >&2; die "seeding the sponsor failed"; }
     eval "$sponsor"
