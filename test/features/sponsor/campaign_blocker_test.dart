@@ -71,4 +71,47 @@ void main() {
       });
     }
   });
+
+  group('the package minimum names its figure', () {
+    Future<String> label(WidgetTester tester, {double? minimum}) async {
+      late String text;
+
+      await tester.pumpWidget(
+        TranslationProvider(
+          child: MaterialApp(
+            theme: darkTheme,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            home: Builder(
+              builder: (context) {
+                text = blockerLabel(
+                  context,
+                  CampaignBlocker.belowPackageMinimum,
+                  minimum: minimum,
+                );
+
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+
+      return text;
+    }
+
+    testWidgets('a known minimum is grouped into the sentence', (tester) async {
+      expect(
+        await label(tester, minimum: 2500),
+        'Below the package minimum: raise the budget to ◎2,500.',
+      );
+    });
+
+    testWidgets('an unknown minimum leaves the sentence bare', (tester) async {
+      expect(
+        await label(tester),
+        'Below the package minimum: raise the budget.',
+      );
+    });
+  });
 }

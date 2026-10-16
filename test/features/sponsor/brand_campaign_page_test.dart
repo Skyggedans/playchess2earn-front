@@ -305,6 +305,111 @@ void main() {
     expect(find.byType(CampaignBudgetBar), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  group('the package and the term', () {
+    testWidgets('a package with a term says both, and when it ends', (
+      tester,
+    ) async {
+      final repository = _repository()..nextPackages = sponsorPackagesFixture();
+
+      repository.nextCampaigns = [
+        repository.nextCampaigns.single.copyWith(
+          packageId: 'series',
+          endsAt: DateTime(2031, 3, 9, 12),
+        ),
+      ];
+
+      await _pump(tester, repository);
+
+      expect(find.byKey(E2eKeys.campaignTerm), findsOneWidget);
+      expect(find.text('Series Partner · 30 days'), findsOneWidget);
+      expect(find.text('Ends Mar 9, 2031'), findsOneWidget);
+    });
+
+    testWidgets('a package without a term is named and nothing more', (
+      tester,
+    ) async {
+      final repository = _repository()..nextPackages = sponsorPackagesFixture();
+
+      repository.nextCampaigns = [
+        repository.nextCampaigns.single.copyWith(packageId: 'event'),
+      ];
+
+      await _pump(tester, repository);
+
+      expect(find.text('Event Sponsor'), findsOneWidget);
+      expect(find.textContaining('days'), findsNothing);
+      expect(find.textContaining('Ends'), findsNothing);
+    });
+
+    testWidgets('a draft of a series has a term but no end date yet', (
+      tester,
+    ) async {
+      final repository = _repository(status: .draft)
+        ..nextPackages = sponsorPackagesFixture();
+
+      repository.nextCampaigns = [
+        repository.nextCampaigns.single.copyWith(packageId: 'series'),
+      ];
+
+      await _pump(tester, repository);
+
+      expect(find.text('Series Partner · 30 days'), findsOneWidget);
+      expect(find.textContaining('Ends'), findsNothing);
+    });
+
+    testWidgets('a campaign opened without a package shows no term', (
+      tester,
+    ) async {
+      final repository = _repository()..nextPackages = sponsorPackagesFixture();
+
+      await _pump(tester, repository);
+
+      expect(find.byKey(E2eKeys.campaignTerm), findsNothing);
+    });
+  });
+
+  testWidgets('below the package minimum names the figure to reach', (
+    tester,
+  ) async {
+    final repository = _repository(status: .draft)
+      ..nextPackages = sponsorPackagesFixture();
+
+    repository.nextCampaigns = [
+      repository.nextCampaigns.single.copyWith(
+        packageId: 'series',
+        launchBlockers: const [.belowPackageMinimum],
+      ),
+    ];
+
+    await _pump(tester, repository);
+
+    expect(
+      find.text('Below the package minimum: raise the budget to ◎2,500.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a package the list no longer knows leaves the sentence bare', (
+    tester,
+  ) async {
+    final repository = _repository(status: .draft)
+      ..nextPackages = sponsorPackagesFixture();
+
+    repository.nextCampaigns = [
+      repository.nextCampaigns.single.copyWith(
+        packageId: 'retired',
+        launchBlockers: const [.belowPackageMinimum],
+      ),
+    ];
+
+    await _pump(tester, repository);
+
+    expect(
+      find.text('Below the package minimum: raise the budget.'),
+      findsOneWidget,
+    );
+  });
 }
 
 final DateTime _startsAt = DateTime.utc(2026, 8, 24, 18);

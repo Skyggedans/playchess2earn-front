@@ -64,6 +64,7 @@ String? resolveRedirect({
   required bool isLoading,
   required bool isSignedIn,
   required bool needsOnboarding,
+  String? uri,
 }) {
   if (isLoading) return null;
 

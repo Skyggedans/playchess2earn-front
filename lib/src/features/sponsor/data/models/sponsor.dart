@@ -353,6 +353,8 @@ abstract class SponsorPackageModel with _$SponsorPackageModel {
     @Default(false) bool featured,
     @Default(false) bool selfServe,
     @Default(<String>[]) List<String> features,
+    double? minBudget,
+    int? periodDays,
   }) = _SponsorPackageModel;
 
   factory SponsorPackageModel.fromJson(Map<String, dynamic> json) =>
@@ -516,6 +518,9 @@ abstract class SponsorCampaignModel with _$SponsorCampaignModel {
     @Default(false) bool editable,
     int? fundedAt,
     int? settledAt,
+    String? packageId,
+    int? endsAt,
+    @Default(false) bool takesEvents,
     @Default(<SponsorCampaignEventModel>[])
     List<SponsorCampaignEventModel> events,
     @Default(<String>[]) List<String> launchBlockers,
@@ -574,6 +579,10 @@ abstract class SponsorCampaignRequest with _$SponsorCampaignRequest {
     required String name,
     required double prizeBoostBudget,
     @Default(0) double missionBudget,
+
+    /// Create only. The server's update body rejects a property it does not
+    /// know, so the update never sets this and the null is left out.
+    String? packageId,
   }) = _SponsorCampaignRequest;
 
   factory SponsorCampaignRequest.fromJson(Map<String, dynamic> json) =>

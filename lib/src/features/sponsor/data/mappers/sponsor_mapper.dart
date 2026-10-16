@@ -112,6 +112,7 @@ import 'sponsor_mapper.auto_mappr.dart';
     fields: [
       Field('fundedAt', custom: SponsorMapper.campaignFundedAt),
       Field('settledAt', custom: SponsorMapper.campaignSettledAt),
+      Field('endsAt', custom: SponsorMapper.campaignEndsAt),
       Field('launchBlockers', custom: SponsorMapper.launchBlockers),
       Field('closeBlockers', custom: SponsorMapper.closeBlockers),
     ],
@@ -157,6 +158,9 @@ class SponsorMapper extends $SponsorMapper {
 
   static DateTime? campaignSettledAt(SponsorCampaignModel model) =>
       _at(model.settledAt);
+
+  static DateTime? campaignEndsAt(SponsorCampaignModel model) =>
+      _at(model.endsAt);
 
   static DateTime? consentGrantedAt(SponsorConsentModel model) =>
       _at(model.grantedAt);

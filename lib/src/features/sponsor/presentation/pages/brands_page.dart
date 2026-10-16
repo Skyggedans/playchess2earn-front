@@ -17,7 +17,10 @@ import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_l
 /// Authenticated and never indexed — `/brand` is disallowed in robots, and the
 /// public half of a brand lives at `/sponsor/{slug}`.
 class BrandsPage extends ConsumerWidget {
-  const BrandsPage({super.key});
+  const BrandsPage({super.key, this.package});
+
+  /// The package id chosen on /sponsors, if the visitor came from there.
+  final String? package;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

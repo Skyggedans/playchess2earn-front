@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
@@ -136,7 +137,8 @@ void main() {
     await _pump(tester, _repository());
 
     expect(find.text('Event Sponsor'), findsOneWidget);
-    expect(find.text('Start now'), findsOneWidget);
+    // Both the event and the series tier are sold self-serve, from the data.
+    expect(find.text('Start now'), findsNWidgets(2));
 
     for (final id in _placementIds) {
       expect(_tile(id), findsOneWidget, reason: id);
@@ -249,7 +251,7 @@ void main() {
       // Under the tier cards, above the placement board.
       expect(
         tester.getTopLeft(find.text('Pick a package')).dy,
-        greaterThan(tester.getBottomLeft(find.text('Start now')).dy),
+        greaterThan(tester.getBottomLeft(find.text('Start now').first).dy),
       );
       expect(
         tester.getTopLeft(find.text('Brand placements')).dy,
@@ -348,21 +350,36 @@ void main() {
       expect(repository.packagesCalls, 2);
       expect(repository.placementsCalls, 1);
       expect(repository.directoryCalls, 1);
-      expect(find.text('Start now'), findsOneWidget);
+      expect(find.text('Start now'), findsNWidgets(2));
       expect(find.text('Try again'), findsNWidgets(3));
     },
   );
 
-  testWidgets('Start now goes to the brand workspace', (tester) async {
+  testWidgets('Start now carries the chosen package to the brand workspace', (
+    tester,
+  ) async {
     final router = await _pumpRouted(tester, _repository());
-    final start = find.text('Start now');
+    final start = find.byKey(E2eKeys.packageStart('series'));
 
     await tester.ensureVisible(start);
     await tester.tap(start);
     await tester.pumpAndSettle();
 
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/brand');
+    final uri = router.routerDelegate.currentConfiguration.uri;
+
+    expect(uri.path, '/brand');
+    expect(uri.queryParameters, {'package': 'series'});
     expect(find.text('brands'), findsOneWidget);
+  });
+
+  testWidgets('every self-serve tier has a Start now keyed by its id', (
+    tester,
+  ) async {
+    await _pump(tester, _repository());
+
+    expect(find.byKey(E2eKeys.packageStart('event')), findsOneWidget);
+    expect(find.byKey(E2eKeys.packageStart('series')), findsOneWidget);
+    expect(find.byKey(E2eKeys.packageStart('title')), findsNothing);
   });
 
   testWidgets('Register a brand goes to the brand workspace', (tester) async {
@@ -373,7 +390,11 @@ void main() {
     await tester.tap(register);
     await tester.pumpAndSettle();
 
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/brand');
+    final uri = router.routerDelegate.currentConfiguration.uri;
+
+    expect(uri.path, '/brand');
+    // Registering is not choosing a package: no query rides along.
+    expect(uri.queryParameters, isEmpty);
     expect(find.text('brands'), findsOneWidget);
   });
 

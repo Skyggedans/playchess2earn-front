@@ -17,16 +17,19 @@ Future<SponsorCampaign?> showCampaignEditDialog(
   BuildContext context, {
   required String slug,
   SponsorCampaign? campaign,
+  String? package,
 }) => showDialog<SponsorCampaign>(
   context: context,
-  builder: (_) => _CampaignEditDialog(slug: slug, campaign: campaign),
+  builder: (_) =>
+      _CampaignEditDialog(slug: slug, campaign: campaign, package: package),
 );
 
 class _CampaignEditDialog extends HookConsumerWidget {
-  const _CampaignEditDialog({required this.slug, this.campaign});
+  const _CampaignEditDialog({required this.slug, this.campaign, this.package});
 
   final String slug;
   final SponsorCampaign? campaign;
+  final String? package;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

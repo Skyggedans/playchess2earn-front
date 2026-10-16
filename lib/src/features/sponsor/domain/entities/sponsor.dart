@@ -164,6 +164,13 @@ abstract class SponsorPackage with _$SponsorPackage {
     @Default(false) bool isFeatured,
     @Default(false) bool isSelfServe,
     @Default(<String>[]) List<String> features,
+
+    /// The floor for prize boosts plus missions. Null: no floor.
+    double? minBudget,
+
+    /// How long a campaign under this package runs. Null: until its last
+    /// event settles.
+    int? periodDays,
   }) = _SponsorPackage;
 }
 
@@ -361,6 +368,16 @@ abstract class SponsorCampaign with _$SponsorCampaign {
     @Default(0) double feeAmount,
     DateTime? fundedAt,
     DateTime? settledAt,
+
+    /// The package this campaign was opened under, fixed at create. Null for
+    /// a campaign opened without one.
+    String? packageId,
+
+    /// When the term ends. Set at launch, and only for a package with a term.
+    DateTime? endsAt,
+
+    /// Whether an event may be attached right now: live and inside the term.
+    @Default(false) bool takesEvents,
 
     /// Empty on the list endpoint; filled on the detail one.
     @Default(<SponsorCampaignEvent>[]) List<SponsorCampaignEvent> events,

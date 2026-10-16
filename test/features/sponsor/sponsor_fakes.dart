@@ -167,17 +167,21 @@ class FakeSponsorRepository implements SponsorRepository {
     required String name,
     required double prizeBoostBudget,
     double missionBudget = 0,
+    String? packageId,
   }) async {
     _maybeFail();
 
     lastCampaignWrite = SponsorCampaignRequestLog(
       name: name,
       prizeBoostBudget: prizeBoostBudget,
+      missionBudget: missionBudget,
+      packageId: packageId,
     );
 
     final created = SponsorCampaign(
       id: nextCampaigns.length + 1,
       name: name,
+      packageId: packageId,
       status: .draft,
       prizeBoostBudget: prizeBoostBudget,
       missionBudget: missionBudget,
@@ -202,6 +206,7 @@ class FakeSponsorRepository implements SponsorRepository {
     lastCampaignWrite = SponsorCampaignRequestLog(
       name: name,
       prizeBoostBudget: prizeBoostBudget,
+      missionBudget: missionBudget,
     );
 
     return _replace(
@@ -767,6 +772,7 @@ List<SponsorPackage> sponsorPackagesFixture() => const [
     fromUsd: 500,
     per: 'event',
     isSelfServe: true,
+    minBudget: 500,
     features: [
       'Branded tournament header & lobby badge',
       'Pinned row in the sponsored table',
@@ -779,9 +785,13 @@ List<SponsorPackage> sponsorPackagesFixture() => const [
     fromUsd: 2500,
     per: 'month',
     isFeatured: true,
+    isSelfServe: true,
+    minBudget: 2500,
+    periodDays: 30,
     features: [
       'Everything in Event Sponsor',
-      'Promo-code rewards for participants',
+      'Puzzle missions for your players',
+      '30-day campaign term',
     ],
   ),
   SponsorPackage(
@@ -813,8 +823,14 @@ class SponsorCampaignRequestLog {
   const SponsorCampaignRequestLog({
     required this.name,
     required this.prizeBoostBudget,
+    this.missionBudget = 0,
+    this.packageId,
   });
 
   final String name;
   final double prizeBoostBudget;
+  final double missionBudget;
+
+  /// What the repository was handed. An update never hands one over.
+  final String? packageId;
 }

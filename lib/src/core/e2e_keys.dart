@@ -491,4 +491,16 @@ abstract final class E2eKeys {
   static const brandStatementMore = ValueKey<String>(
     'e2e-brand-statement-more',
   );
+
+  /// "Start now" on one package tier ([id]: `event` or `series`) on /sponsors.
+  static ValueKey<String> packageStart(String id) =>
+      ValueKey<String>('e2e-package-start:$id');
+
+  /// The package chip at the top of the new-campaign dialog.
+  static const campaignPackageChip = ValueKey<String>(
+    'e2e-campaign-package-chip',
+  );
+
+  /// The package and term lines in the campaign page's header.
+  static const campaignTerm = ValueKey<String>('e2e-campaign-term');
 }

@@ -832,14 +832,18 @@ class AdminSponsorsRoute extends GoRouteData with $AdminSponsorsRoute {
 
 /// The brands the viewer acts for. Authenticated, and never indexed.
 class BrandsRoute extends GoRouteData with $BrandsRoute {
-  const BrandsRoute();
+  const BrandsRoute({this.package});
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
+  /// The package chosen on /sponsors (`series`), carried into the campaign
+  /// dialog this page opens.
+  final String? package;
+
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const BrandsPage();
+    return BrandsPage(package: package);
   }
 }
 

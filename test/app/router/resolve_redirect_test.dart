@@ -108,6 +108,35 @@ void main() {
       );
     });
 
+    test('the sign-in return address keeps the query of the page asked for', () {
+      // `/brand?package=series` is the package chosen on /sponsors. The guard
+      // decides on the path, but the address it remembers must be the whole of
+      // what was asked for, or the choice is lost on the way through sign-in.
+      expect(
+        resolveRedirect(
+          location: '/brand',
+          uri: '/brand?package=series',
+          isLoading: false,
+          isSignedIn: false,
+          needsOnboarding: false,
+        ),
+        '/signin?from=%2Fbrand%3Fpackage%3Dseries',
+      );
+    });
+
+    test('the query never decides whether a page needs a session', () {
+      expect(
+        resolveRedirect(
+          location: '/watch',
+          uri: '/watch?package=series',
+          isLoading: false,
+          isSignedIn: false,
+          needsOnboarding: false,
+        ),
+        isNull,
+      );
+    });
+
     test('the brand workspace bounces a guest to sign-in and back', () {
       expect(
         resolveRedirect(

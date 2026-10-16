@@ -177,6 +177,7 @@ class SponsorRepositoryImpl implements SponsorRepository {
     required String name,
     required double prizeBoostBudget,
     double missionBudget = 0,
+    String? packageId,
   }) async => sponsorCampaignModelToEntity(
     await _brandApi.createCampaign(
       slug: slug,
@@ -184,6 +185,7 @@ class SponsorRepositoryImpl implements SponsorRepository {
         name: name,
         prizeBoostBudget: prizeBoostBudget,
         missionBudget: missionBudget,
+        packageId: packageId,
       ),
     ),
   );

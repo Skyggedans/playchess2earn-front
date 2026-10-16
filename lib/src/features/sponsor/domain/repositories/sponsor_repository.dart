@@ -68,6 +68,7 @@ abstract interface class SponsorRepository {
     required String name,
     required double prizeBoostBudget,
     double missionBudget,
+    String? packageId,
   });
 
   Future<SponsorCampaign> updateCampaign(
