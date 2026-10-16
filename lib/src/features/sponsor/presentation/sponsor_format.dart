@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 
 /// Parses a `#rrggbb` brand accent.
 ///
@@ -20,6 +21,14 @@ Color accentOf(String? hex) => parseAccent(hex) ?? Palette.yellow;
 /// For display only. A text field takes [formatCoinAmount], whose plain digits
 /// the field can parse back.
 String formatSponsorMoney(double amount) => formatCoinAmountGrouped(amount);
+
+/// The package with [id], or null when there is no id, the list has not
+/// loaded, or the list no longer carries it.
+///
+/// A campaign keeps the id it was opened under for good, while the list is the
+/// server's present word — so a miss is a normal answer, not a fault.
+SponsorPackage? packageById(List<SponsorPackage>? packages, String? id) =>
+    id == null ? null : packages?.where((tier) => tier.id == id).firstOrNull;
 
 /// A count grouped the way [formatSponsorMoney] groups money: `8,420`.
 String formatSponsorCount(int count) =>

@@ -232,7 +232,7 @@ void main() {
       await _pump(tester, _repository());
 
       expect(find.text('Pick a package'), findsOneWidget);
-      expect(find.text('Launch an event'), findsOneWidget);
+      expect(find.text('Pick or launch events'), findsOneWidget);
       expect(
         find.text('The tournament wizard, with your brand on it'),
         findsOneWidget,

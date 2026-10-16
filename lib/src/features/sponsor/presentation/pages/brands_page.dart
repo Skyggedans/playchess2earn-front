@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -9,6 +10,7 @@ import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/brand_register_dialog.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/campaign_edit_dialog.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_labels.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 
@@ -16,7 +18,12 @@ import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_l
 ///
 /// Authenticated and never indexed — `/brand` is disallowed in robots, and the
 /// public half of a brand lives at `/sponsor/{slug}`.
-class BrandsPage extends ConsumerWidget {
+///
+/// With a [package] (`/brand?package=series`, from "Start now" on /sponsors)
+/// the page does not wait to be told what comes next: no brand yet, it asks
+/// for one and then opens the campaign for it; one brand, it opens the campaign
+/// at once; several, it asks which brand and opens the campaign on that one.
+class BrandsPage extends HookConsumerWidget {
   const BrandsPage({super.key, this.package});
 
   /// The package id chosen on /sponsors, if the visitor came from there.
@@ -26,6 +33,30 @@ class BrandsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.sponsor.brands;
     final brands = ref.watch(myBrandsProvider);
+    final rows = brands.value;
+    final isStarted = useRef(false);
+
+    // Once per visit: the list is invalidated after a registration, and the
+    // new row must not open a second dialog behind the first.
+    useEffect(() {
+      if (package == null || rows == null || isStarted.value) return null;
+
+      if (rows.length > 1) return null;
+
+      isStarted.value = true;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+
+        if (rows.isEmpty) {
+          _register(context, ref);
+        } else {
+          _openCampaign(context, rows.single.slug);
+        }
+      });
+
+      return null;
+    }, [rows, package]);
 
     return ColoredBox(
       color: Palette.navy1,
@@ -39,16 +70,25 @@ class BrandsPage extends ConsumerWidget {
               Text(t.title, style: AppText.h3),
               const SizedBox(height: 8),
               Text(t.subtitle, style: AppText.caption),
+              if (package != null && (rows?.isNotEmpty ?? false)) ...[
+                const SizedBox(height: 8),
+                Text(t.pickForPackage, style: AppText.caption),
+              ],
               const SizedBox(height: 20),
               brands.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, _) => Text(t.empty, style: AppText.caption),
                 data: (rows) => rows.isEmpty
                     ? _Empty(onRegister: () => _register(context, ref))
-                    : _Brands(brands: rows),
+                    : _Brands(
+                        brands: rows,
+                        onOpen: (brand) => package == null
+                            ? BrandRoute(brand.slug).go(context)
+                            : _openCampaign(context, brand.slug),
+                      ),
               ),
               const SizedBox(height: 24),
-              if (brands.value?.isNotEmpty ?? false)
+              if (rows?.isNotEmpty ?? false)
                 Align(
                   alignment: .centerLeft,
                   child: GhostButton(
@@ -63,6 +103,8 @@ class BrandsPage extends ConsumerWidget {
     );
   }
 
+  /// Registers a brand. With a package in hand the campaign for it follows;
+  /// without one, or if that dialog is dismissed, the new brand's page opens.
   Future<void> _register(BuildContext context, WidgetRef ref) async {
     final slug = await showBrandRegisterDialog(context);
 
@@ -70,7 +112,27 @@ class BrandsPage extends ConsumerWidget {
 
     ref.invalidate(myBrandsProvider);
 
+    if (package != null && await _openCampaign(context, slug)) return;
+
+    if (!context.mounted) return;
+
     BrandRoute(slug).go(context);
+  }
+
+  /// Opens the new-campaign dialog for the package, and the campaign once it
+  /// is saved. False when the dialog was dismissed.
+  Future<bool> _openCampaign(BuildContext context, String slug) async {
+    final campaign = await showCampaignEditDialog(
+      context,
+      slug: slug,
+      package: package,
+    );
+
+    if (campaign == null || !context.mounted) return false;
+
+    BrandCampaignRoute(slug, '${campaign.id}').go(context);
+
+    return true;
   }
 }
 
@@ -99,9 +161,10 @@ class _Empty extends StatelessWidget {
 }
 
 class _Brands extends StatelessWidget {
-  const _Brands({required this.brands});
+  const _Brands({required this.brands, required this.onOpen});
 
   final List<BrandSummary> brands;
+  final void Function(BrandSummary brand) onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +175,7 @@ class _Brands extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: InkWell(
-              onTap: () => BrandRoute(brand.slug).go(context),
+              onTap: () => onOpen(brand),
               child: SurfaceCard(
                 padding: const EdgeInsets.all(16),
                 child: Row(

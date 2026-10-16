@@ -55,9 +55,10 @@ class SponsorsPage extends ConsumerWidget {
                   packages: tiers,
                   // Buying the self-serve tier is launching an event under a
                   // brand, and that starts in the brand workspace: register
-                  // one, or pick one, and launch from there. The router walks
-                  // a signed-out visitor through sign-in and back.
-                  onStart: (_) => const BrandsRoute().go(context),
+                  // one, or pick one, and launch from there. The tier travels
+                  // with the visitor, and the router walks a signed-out one
+                  // through sign-in and back with it.
+                  onStart: (tier) => BrandsRoute(package: tier.id).go(context),
                   onTalk: () => launchUrl(_contact),
                 ),
               ),

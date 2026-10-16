@@ -582,7 +582,7 @@ abstract class SponsorCampaignRequest with _$SponsorCampaignRequest {
 
     /// Create only. The server's update body rejects a property it does not
     /// know, so the update never sets this and the null is left out.
-    String? packageId,
+    @JsonKey(includeIfNull: false) String? packageId,
   }) = _SponsorCampaignRequest;
 
   factory SponsorCampaignRequest.fromJson(Map<String, dynamic> json) =>

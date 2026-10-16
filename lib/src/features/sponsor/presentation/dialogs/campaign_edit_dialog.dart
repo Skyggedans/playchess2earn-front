@@ -3,16 +3,23 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 
 /// Opens or edits a campaign. Returns the saved campaign, or null on dismiss.
 ///
 /// One dialog for both because the two forms are the same two fields, and a
 /// separate "edit" that drifted from "create" is how a budget ends up meaning
 /// something different depending on which door it came through.
+///
+/// [package] is the package chosen on /sponsors. It is sent on create and
+/// never on an edit — the package is fixed when the campaign is opened, and
+/// the server's update body does not know the property. An edit still shows
+/// the package its campaign was opened under.
 Future<SponsorCampaign?> showCampaignEditDialog(
   BuildContext context, {
   required String slug,
@@ -37,28 +44,22 @@ class _CampaignEditDialog extends HookConsumerWidget {
     final existing = campaign;
 
     final name = useTextEditingController(text: existing?.name ?? '');
-
-    final budget = useTextEditingController(
-      text: existing == null
-          ? ''
-          // Plain digits: the field is parsed back on save, and a grouped
-          // `20,000` would read as nothing.
-          : formatCoinAmount(existing.prizeBoostBudget),
-    );
-
-    final missions = useTextEditingController(
-      text: existing == null || existing.missionBudget <= 0
-          ? ''
-          : formatCoinAmount(existing.missionBudget),
-    );
-
+    final budget = useState(existing?.prizeBoostBudget ?? 0);
+    final missions = useState(existing?.missionBudget ?? 0);
     final isBusy = useState(false);
     final error = useState<String?>(null);
 
+    // The list is the server's present word on the tier; until it arrives, or
+    // if it no longer carries the id, there is simply nothing to say about it.
+    final tier = packageById(
+      ref.watch(sponsorPackagesProvider).value,
+      existing?.packageId ?? package,
+    );
+
+    final minimum = tier?.minBudget;
+
     Future<void> submit() async {
       final typed = name.text.trim();
-      final amount = double.tryParse(budget.text.trim()) ?? 0;
-      final missionAmount = double.tryParse(missions.text.trim()) ?? 0;
 
       if (isBusy.value || typed.length < 2) return;
 
@@ -70,15 +71,16 @@ class _CampaignEditDialog extends HookConsumerWidget {
             ? await ref.read(createCampaignUseCaseProvider)(
                 slug,
                 name: typed,
-                prizeBoostBudget: amount,
-                missionBudget: missionAmount,
+                prizeBoostBudget: budget.value,
+                missionBudget: missions.value,
+                packageId: package,
               )
             : await ref.read(updateCampaignUseCaseProvider)(
                 slug,
                 existing.id,
                 name: typed,
-                prizeBoostBudget: amount,
-                missionBudget: missionAmount,
+                prizeBoostBudget: budget.value,
+                missionBudget: missions.value,
               );
 
         ref.invalidate(brandCampaignsProvider(slug));
@@ -97,38 +99,61 @@ class _CampaignEditDialog extends HookConsumerWidget {
       title: Text(existing == null ? t.newTitle : t.editTitle),
       content: SizedBox(
         width: 420,
-        child: Column(
-          crossAxisAlignment: .stretch,
-          mainAxisSize: .min,
-          children: [
-            TextField(
-              controller: name,
-              decoration: InputDecoration(labelText: t.name),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: budget,
-              keyboardType: .number,
-              decoration: InputDecoration(labelText: t.budget),
-            ),
-            const SizedBox(height: 4),
-            Text(t.budgetHint, style: AppText.captionFaint),
-            const SizedBox(height: 14),
-            TextField(
-              controller: missions,
-              keyboardType: .number,
-              decoration: InputDecoration(labelText: t.missionBudget),
-            ),
-            const SizedBox(height: 4),
-            Text(t.missionBudgetHint, style: AppText.captionFaint),
-            if (message != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                message,
-                style: AppText.caption.copyWith(color: Palette.red),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            children: [
+              if (tier != null) ...[
+                Align(
+                  alignment: .centerLeft,
+                  child: _PackageChip(tier: tier),
+                ),
+                const SizedBox(height: 14),
+              ],
+              TextField(
+                controller: name,
+                decoration: InputDecoration(labelText: t.name),
               ),
+              const SizedBox(height: 14),
+              MoneyInput(
+                label: t.budget,
+                value: budget.value,
+                onChanged: (amount) => budget.value = amount,
+              ),
+              const SizedBox(height: 4),
+              Text(t.budgetHint, style: AppText.captionFaint),
+              const SizedBox(height: 14),
+              MoneyInput(
+                label: t.missionBudget,
+                value: missions.value,
+                onChanged: (amount) => missions.value = amount,
+              ),
+              const SizedBox(height: 4),
+              Text(t.missionBudgetHint, style: AppText.captionFaint),
+              // Judged as it is typed, but only said, never enforced: a draft
+              // costs nothing, and the launch is what holds the floor.
+              if (tier != null &&
+                  minimum != null &&
+                  budget.value + missions.value < minimum) ...[
+                const SizedBox(height: 12),
+                Text(
+                  t.belowMinimum(
+                    name: tier.name,
+                    min: formatSponsorMoney(minimum),
+                  ),
+                  style: AppText.caption.copyWith(color: Palette.caution),
+                ),
+              ],
+              if (message != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  message,
+                  style: AppText.caption.copyWith(color: Palette.red),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
       actions: [
@@ -144,5 +169,35 @@ class _CampaignEditDialog extends HookConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// The package the campaign is opened under: its name, its floor and, when it
+/// has one, its term.
+class _PackageChip extends StatelessWidget {
+  const _PackageChip({required this.tier});
+
+  final SponsorPackage tier;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.sponsor.brand.campaigns;
+    final minimum = tier.minBudget;
+    final term = tier.periodDays;
+
+    final label = switch ((minimum, term)) {
+      (null, _) => tier.name,
+      (final min?, null) => t.packageChip(
+        name: tier.name,
+        min: formatSponsorMoney(min),
+      ),
+      (final min?, final days?) => t.packageChipTerm(
+        name: tier.name,
+        min: formatSponsorMoney(min),
+        days: days,
+      ),
+    };
+
+    return Pill(key: E2eKeys.campaignPackageChip, child: Text(label));
   }
 }

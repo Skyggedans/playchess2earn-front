@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
@@ -142,6 +143,7 @@ class _Tier extends StatelessWidget {
           const SizedBox(height: 8),
           if (tier.isSelfServe)
             GoldButton(
+              key: E2eKeys.packageStart(tier.id),
               onPressed: onStart,
               expand: true,
               child: Text(t.startNow),

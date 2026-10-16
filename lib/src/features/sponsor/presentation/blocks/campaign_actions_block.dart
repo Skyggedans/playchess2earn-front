@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/campaign_edit_dialog.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_labels.dart';
 
 /// What a brand can still do about a campaign, and why it cannot.
@@ -58,6 +59,14 @@ class CampaignActionsBlock extends HookConsumerWidget {
         isBusy.value = false;
       }
     }
+
+    // The package's floor joins the sentence about it. The list is the
+    // server's present word, so a package it no longer carries leaves the
+    // sentence without a figure rather than with a stale one.
+    final minimum = packageById(
+      ref.watch(sponsorPackagesProvider).value,
+      _campaign.packageId,
+    )?.minBudget;
 
     final launchBlocker = _campaign.launchBlockers.firstOrNull;
     final closeBlocker = _campaign.closeBlockers.firstOrNull;
@@ -130,7 +139,12 @@ class CampaignActionsBlock extends HookConsumerWidget {
             )
           else
             Text(
-              blockerLabel(context, blocker, event: _blockingEventName()),
+              blockerLabel(
+                context,
+                blocker,
+                event: _blockingEventName(),
+                minimum: minimum,
+              ),
               style: AppText.captionFaint,
             ),
         ],

@@ -58,6 +58,11 @@ bool _isAuthFlowLocation(String location) =>
 /// [isLoading] is the session still resolving on cold start — we never redirect
 /// then (the page renders and the redirect re-runs once auth settles), which is
 /// what keeps cold starts and SEO crawls from spinner-blocking.
+///
+/// [location] is the path the guard decides on; [uri] is the whole address
+/// with its query, and is what sign-in remembers to return to. Without it a
+/// choice carried in the query (`/brand?package=series`) would be lost on the
+/// way through sign-in.
 @visibleForTesting
 String? resolveRedirect({
   required String location,
@@ -101,7 +106,7 @@ String? resolveRedirect({
 
   // Signed out on a protected route → the full-bleed sign-in page, carrying the
   // requested location so we can return there after login.
-  return SignInRoute(from: location).location;
+  return SignInRoute(from: uri ?? location).location;
 }
 
 @riverpod
@@ -128,6 +133,7 @@ GoRouter router(Ref ref) {
 
       return resolveRedirect(
         location: state.matchedLocation,
+        uri: state.uri.toString(),
         isLoading: auth.isLoading,
         isSignedIn: user != null,
         needsOnboarding: user != null && user.onboardingCompletedAt == null,

@@ -95,7 +95,7 @@
     "pickHint": "Fixed pricing, no calls",
     "brand": "Upload logo & accent",
     "brandHint": "Live preview of every placement",
-    "events": "Launch an event",
+    "events": "Pick or launch events",
     "eventsHint": "The tournament wizard, with your brand on it",
     "fund": "Fund in escrow",
     "fundHint": "Unused budget comes back",
@@ -166,7 +166,8 @@
     "empty": "You do not act for a brand yet.",
     "emptyHint": "Register one and you can fund tournaments under its name.",
     "register": "Register a brand",
-    "open": "Open"
+    "open": "Open",
+    "pickForPackage": "Pick the brand to open this campaign for."
   },
   "brand": {
     "status": {
@@ -279,6 +280,9 @@
       "budget": "Prize-boost budget",
       "budgetHint": "What you plan to add to prize pools across the campaign. Nothing is charged until you launch it.",
       "missionBudget": "Mission budget",
+      "packageChip": "{name} · from ◎{min}",
+      "packageChipTerm": "{name} · from ◎{min} · {days} days",
+      "belowMinimum": "{name} starts at ◎{min}: prize boosts plus missions.",
       "missionBudgetHint": "Set aside for what players can earn — missions pay out of this, and whatever they do not use comes back. Leave it empty to run no missions.",
       "save": "Save",
       "cancel": "Cancel",
@@ -291,6 +295,8 @@
       "remaining": "{amount} left to commit",
       "detail": {
         "backTitle": "Campaign",
+        "packageTerm": "{name} · {days} days",
+        "ends": "Ends {date}",
         "fee": "Platform fee",
         "funded": "Launched {at}",
         "settled": "Closed {at}",
