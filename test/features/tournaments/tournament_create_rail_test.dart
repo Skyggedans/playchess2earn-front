@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
+import 'package:playchess2earn/src/core/utils/providers/talker.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/main_logo.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -19,14 +23,24 @@ import 'package:playchess2earn/src/features/tournaments/presentation/tournament_
 void main() {
   late ProviderContainer container;
 
-  setUp(() => container = ProviderContainer());
+  // A plain talker, so a framework error such as an overflow reaches the test
+  // binding and fails the test instead of being printed and swallowed.
+  setUp(
+    () => container = ProviderContainer(
+      overrides: [talkerProvider.overrideWithValue(createTalker())],
+    ),
+  );
   tearDown(() => container.dispose());
 
   TournamentCreateController controller() =>
       container.read(tournamentCreateControllerProvider.notifier);
 
-  Future<void> open(WidgetTester tester, {double width = 1000}) async {
-    tester.view.physicalSize = Size(width, 800);
+  Future<void> open(
+    WidgetTester tester, {
+    double width = 1000,
+    double height = 800,
+  }) async {
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -62,6 +76,44 @@ void main() {
 
   Color? colorOf(WidgetTester tester, String text) =>
       tester.widget<Text>(label(text)).style?.color;
+
+  testWidgets('the rail fits a short window without an overflow', (
+    tester,
+  ) async {
+    await open(tester, height: 600);
+
+    expect(tester.takeException(), isNull);
+    expect(label(t.tournaments.wizard.steps.review), findsOneWidget);
+  });
+
+  testWidgets('a wide fallback font cannot push the wordmark out of its slot', (
+    tester,
+  ) async {
+    // Where Google Fonts do not load the wordmark is set in a wider face; a
+    // text scale stands in for it, in the 196 px the rail leaves the logo.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [routerProvider.overrideWith((ref) => GoRouter(routes: []))],
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: darkTheme,
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: const Scaffold(
+                body: Align(
+                  alignment: .topLeft,
+                  child: SizedBox(width: 196, child: MainLogo()),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(MainLogo)).width, lessThanOrEqualTo(196));
+  });
 
   testWidgets('the rail lists every wizard step but the created screen', (
     tester,
