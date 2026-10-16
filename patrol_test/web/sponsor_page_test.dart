@@ -8,7 +8,11 @@
 // with its winner — white — and a pool grouped by thousands. White is not a
 // member, so "Create tournament" is not on offer. Copying the promo code says
 // so, and "Message" opens a conversation with the person (black, who takes
-// messages from anyone).
+// messages from anyone). The page also leads with the arena that is running:
+// a LIVE NOW card whose Watch opens the arena itself; lists the finished event
+// under "Recent results" and heads its list "Tournaments by {brand}". The
+// sponsors page then lays out the mission catalog in its five groups, with the
+// list of what no mission ever pays for.
 //
 // The brand is the back repo's scripts/e2e-sponsor.sh with the role
 // `visitor`: black registers it, it is verified by SQL, and it gets a live
@@ -18,7 +22,9 @@ import 'package:patrol/patrol.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/features/messages/presentation/pages/conversation_page.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/pages/tournament_page.dart';
 
+import '../support/fairplay.dart';
 import '../support/real_app.dart';
 import '../support/session.dart';
 import '../support/sponsor.dart';
@@ -27,8 +33,12 @@ import '../support/waits.dart';
 /// A money figure grouped by thousands: `1,500`, `24,500.50`.
 final _grouped = RegExp(r'^\d{1,3}(,\d{3})+(\.\d{2})?$');
 
-/// A live row's time left: `ends in 44 min` (the seed's arena runs 45).
-final _timeLeft = RegExp(r'^ends in \d+ min$');
+/// The running arena's time left, inside the LIVE NOW card's line of facts
+/// (`5+0 · ends in 44 min · 0 players`; the seed's arena runs 45).
+final _timeLeft = RegExp(r'ends in \d+ min');
+
+/// The catalog's five groups, in the order the page draws them.
+const _categories = ['PRESENCE', 'AUDIENCE', 'SKILL', 'BRAND', 'ADVOCACY'];
 
 void main() {
   patrolTest(
@@ -67,11 +77,14 @@ void main() {
           reason: 'a visitor who is not a member must not be offered a launch',
         );
 
+        logStep('the running arena has its LIVE NOW card');
+        await $(E2eKeys.sponsorFeaturedLive).waitUntilExists();
+
         logStep('the live arena says how long it has left');
         await waitUntil(
           $,
           () => find.textContaining(_timeLeft).evaluate().isNotEmpty,
-          () => 'a live row reading "ends in N min"',
+          () => 'the LIVE NOW card reading "ends in N min"',
         );
 
         logStep('the past event names its winner, $whiteNickname');
@@ -88,6 +101,38 @@ void main() {
         );
 
         await copyPromoCode($, t.sponsor.perk.copied);
+
+        logStep('the list is headed by the brand\'s name');
+        await $(t.sponsor.events.title(brand: sponsorName)).waitUntilExists();
+
+        logStep('the running arena leads the page, as a LIVE NOW card');
+        await showOnScreen($, $(E2eKeys.sponsorFeaturedLive));
+        expect(
+          $(E2eKeys.sponsorFeaturedLive).$(sponsorLive),
+          findsOneWidget,
+          reason: 'the featured card names the running arena, $sponsorLive',
+        );
+
+        logStep('the finished event is under "Recent results"');
+        await showOnScreen($, $(E2eKeys.sponsorRecentResults));
+        expect(
+          $(E2eKeys.sponsorRecentResults).$(t.sponsor.events.recentResults),
+          findsOneWidget,
+        );
+        expect(
+          $(E2eKeys.sponsorRecentResults).$(sponsorPast),
+          findsOneWidget,
+          reason: 'the past event, $sponsorPast, is listed in Recent results',
+        );
+
+        logStep('Watch opens the arena itself');
+        await tapOnScreen($, $(E2eKeys.sponsorFeaturedWatch));
+        await $(TournamentPage).waitUntilExists();
+        logStep('the tournament page is open');
+        await $(sponsorLive).waitUntilExists();
+
+        await openPath($, '/sponsor/$sponsorSlug');
+        await $(E2eKeys.sponsorPerkCode).waitUntilExists();
 
         logStep('messaging the person behind the brand');
         await tapOnScreen($, $(E2eKeys.sponsorPersonMessage));
@@ -106,6 +151,21 @@ void main() {
         );
 
         logStep('the conversation is open with $blackNickname');
+
+        logStep('the sponsors page lays out the mission catalog');
+        await openPath($, '/sponsors');
+        await $(E2eKeys.sponsorCatalog).waitUntilExists();
+
+        for (final category in _categories) {
+          await $(E2eKeys.sponsorCatalogGroup(category)).waitUntilExists();
+        }
+
+        expect(
+          $(E2eKeys.sponsorBanList).exists,
+          isTrue,
+          reason: 'the list of what no mission pays for sits with the catalog',
+        );
+        logStep('five groups and the ban list are on the page');
       });
     },
   );
