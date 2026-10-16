@@ -8,7 +8,7 @@ Future<void> _pump(
   double value = 0,
   ValueChanged<double>? onChanged,
   String? errorText,
-  bool enabled = true,
+  bool isEnabled = true,
 }) {
   return tester.pumpWidget(
     MaterialApp(
@@ -19,7 +19,7 @@ Future<void> _pump(
           value: value,
           onChanged: onChanged ?? (_) {},
           errorText: errorText,
-          enabled: enabled,
+          isEnabled: isEnabled,
         ),
       ),
     ),
@@ -69,7 +69,7 @@ void main() {
   });
 
   testWidgets('a disabled field takes no input', (tester) async {
-    await _pump(tester, enabled: false);
+    await _pump(tester, isEnabled: false);
 
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
   });

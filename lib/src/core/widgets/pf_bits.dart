@@ -39,10 +39,18 @@ class PfMuted extends StatelessWidget {
 /// [onRetry] is what makes it worth its own name; without one this is a
 /// [PfMuted] and should be written as one.
 class PfError extends StatelessWidget {
-  const PfError(this.message, {super.key, required this.onRetry});
+  const PfError(
+    this.message, {
+    super.key,
+    required this.onRetry,
+    this.retryLabel,
+  });
 
   final String message;
   final VoidCallback onRetry;
+
+  /// Overrides the shared "Try again" for a screen whose copy says otherwise.
+  final String? retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +59,7 @@ class PfError extends StatelessWidget {
       icon: Icons.cloud_off_rounded,
       action: GhostButton(
         onPressed: onRetry,
-        child: Text(context.t.user.profile.recentGames.retry),
+        child: Text(retryLabel ?? context.t.user.profile.recentGames.retry),
       ),
       padding: const EdgeInsets.symmetric(vertical: 26),
     );

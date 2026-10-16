@@ -2,8 +2,10 @@
 // Consumers: auth, user, game, sponsor (the player avatar); every feature that
 // draws a chess piece as decoration (the piece mark); tournaments and players
 // (the search field); players, tournaments and the lobby (the title badge);
-// tournaments and puzzles (the rank medal).
+// tournaments and puzzles (the rank medal); tournaments and sponsor (the money
+// input).
 export 'package:playchess2earn/src/features/shared/presentation/widgets/dropdown_card.dart';
+export 'package:playchess2earn/src/features/shared/presentation/widgets/money_input.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/piece_mark.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/rank_medal.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/search_field.dart';

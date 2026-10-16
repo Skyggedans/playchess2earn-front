@@ -4,8 +4,13 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_visibility_map_block.dart';
@@ -16,6 +21,7 @@ import 'package:playchess2earn/src/features/sponsor/presentation/widgets/launch_
 import 'package:playchess2earn/src/features/tournaments/integration/blocks.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/controllers.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/dialogs.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// Launching a sponsored tournament, brand-first.
 ///
@@ -63,11 +69,16 @@ class BrandLaunchPage extends HookConsumerWidget {
               ),
               const SizedBox(height: 24),
               brand.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Text(
-                  context.t.sponsor.page.notFoundTitle,
-                  style: AppText.h3,
-                ),
+                loading: () => const PfCardSpinner(),
+                // A dead link is the not-found screen; a load that failed is
+                // not "no such brand", and gets a way to try again.
+                error: (error, _) => isNotFoundError(error)
+                    ? const NotFoundPage()
+                    : PfError(
+                        t.preflight.brandFailed,
+                        retryLabel: t.preflight.retry,
+                        onRetry: () => ref.invalidate(brandProvider(slug)),
+                      ),
                 data: (data) => createdId.value == null
                     ? _Preflight(
                         brand: data,
@@ -110,7 +121,6 @@ class _Preflight extends HookConsumerWidget {
     final t = context.t.sponsor.launch.preflight;
     final budget = ref.watch(brandBudgetProvider(brand.slug));
     final amount = useState<double>(0);
-    final error = useState<String?>(null);
 
     // Watched, not read, and watched here rather than inside `go`: the draft is
     // an autoDispose provider, so presetting it through a bare `read` with
@@ -125,51 +135,70 @@ class _Preflight extends HookConsumerWidget {
 
     // Only a running campaign can take an event: a draft holds nothing, so a
     // boost booked against one would advertise a prize nobody is carrying.
-    final campaigns =
-        (ref.watch(brandCampaignsProvider(brand.slug)).value ??
-                const <SponsorCampaign>[])
-            .where((row) => row.status.takesEvents)
-            .toList();
+    // Loading and failed are not "none": the list stays null until it is known.
+    final campaignRows = ref.watch(brandCampaignsProvider(brand.slug));
+
+    final campaigns = campaignRows.value
+        ?.where((row) => row.status.takesEvents)
+        .toList();
 
     final campaignId = useState<int?>(initialCampaignId);
 
     final chosen = campaigns
-        .where((row) => row.id == campaignId.value)
+        ?.where((row) => row.id == campaignId.value)
         .firstOrNull;
 
-    Future<void> go() async {
-      final min = data?.minEventBoost ?? 0;
-      final max = data?.maxEventBoost ?? double.infinity;
+    final isBilling =
+        billing != null &&
+        ref.watch(currentUserProvider).value?.id == billing.userId;
+
+    final balance = isBilling
+        ? ref.watch(walletBalanceProvider).value?.availableUsd
+        : null;
+
+    // What is wrong with the amount, judged against a budget that has loaded —
+    // there are no bounds to fall back on while it has not.
+    String? problem() {
+      if (data == null) return null;
+
       final wanted = amount.value;
 
-      if (wanted > 0 && wanted < min) {
-        error.value = t.belowMin(min: formatSponsorMoney(min));
-
-        return;
+      if (wanted > 0 && wanted < data.minEventBoost) {
+        return t.belowMin(min: formatSponsorMoney(data.minEventBoost));
       }
 
-      if (wanted > max) {
-        error.value = t.aboveMax(
-          brand: brand.name,
-          max: formatSponsorMoney(max),
-        );
-
-        return;
+      if (wanted > data.maxEventBoost) {
+        return t.aboveMax(max: formatSponsorMoney(data.maxEventBoost));
       }
 
       // The campaign's remaining budget is the second ceiling, and it gets its
       // own sentence: "more than the brand allows" and "more than this campaign
       // has left" are different problems with different fixes.
       if (chosen != null && wanted > chosen.remainingBudget) {
-        error.value = t.aboveCampaign(
-          campaign: chosen.name,
-          remaining: formatSponsorMoney(chosen.remainingBudget),
+        return t.aboveCampaign(
+          left: formatSponsorMoney(chosen.remainingBudget),
         );
-
-        return;
       }
 
-      error.value = null;
+      // The escrow comes off the billing member's own balance, so only they
+      // can be told they are short. Anyone else is judged by the server, which
+      // knows a balance this screen was never shown.
+      if (balance != null && wanted > balance) {
+        return t.aboveBalance(balance: formatSponsorMoney(balance));
+      }
+
+      return null;
+    }
+
+    final message = problem();
+
+    Future<void> go() async {
+      // Judged again here rather than read from `message`: that is the value
+      // of the last frame, and a tap can arrive before the keystroke before it
+      // has been drawn.
+      if (problem() != null) return;
+
+      final wanted = amount.value;
 
       // Attach the brand before the wizard opens rather than making the
       // organizer pick it again on step three — they arrived here from the
@@ -207,8 +236,6 @@ class _Preflight extends HookConsumerWidget {
       onCreated(created);
     }
 
-    final message = error.value;
-
     return SurfaceCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -236,6 +263,13 @@ class _Preflight extends HookConsumerWidget {
                 : t.budgetHeld(nickname: billing.nickname),
             style: AppText.caption,
           ),
+          if (budget.hasError) ...[
+            PfError(
+              t.budgetFailed,
+              retryLabel: t.retry,
+              onRetry: () => ref.invalidate(brandBudgetProvider(brand.slug)),
+            ),
+          ],
           if (data != null && !data.isMoneyEnabled) ...[
             const SizedBox(height: 10),
             Text(
@@ -255,15 +289,26 @@ class _Preflight extends HookConsumerWidget {
           const SizedBox(height: 6),
           SizedBox(
             width: 200,
-            child: TextFormField(
-              keyboardType: .number,
-              onChanged: (raw) => amount.value = double.tryParse(raw) ?? 0,
+            child: MoneyInput(
+              label: '',
+              value: 0,
+              isEnabled: data != null,
+              errorText: message,
+              onChanged: (value) => amount.value = value,
             ),
           ),
           const SizedBox(height: 6),
           Text(t.amountHint, style: AppText.captionFaint),
-          if (campaigns.isNotEmpty) ...[
-            const SizedBox(height: 18),
+          const SizedBox(height: 18),
+          if (campaigns == null && campaignRows.hasError)
+            PfError(
+              t.campaignsFailed,
+              retryLabel: t.retry,
+              onRetry: () => ref.invalidate(brandCampaignsProvider(brand.slug)),
+            )
+          else if (campaigns == null)
+            const PfCardSpinner()
+          else if (campaigns.isNotEmpty) ...[
             Text(t.campaign, style: AppText.fieldLabel),
             const SizedBox(height: 6),
             SizedBox(
@@ -292,8 +337,7 @@ class _Preflight extends HookConsumerWidget {
             ),
             const SizedBox(height: 6),
             Text(t.campaignHint, style: AppText.captionFaint),
-          ] else ...[
-            const SizedBox(height: 18),
+          ] else
             Align(
               alignment: .centerLeft,
               child: GhostButton(
@@ -302,16 +346,13 @@ class _Preflight extends HookConsumerWidget {
                 child: Text(t.startCampaign),
               ),
             ),
-          ],
-          if (message != null) ...[
-            const SizedBox(height: 10),
-            Text(message, style: AppText.caption.copyWith(color: Palette.red)),
-          ],
           const SizedBox(height: 18),
           Align(
             alignment: .centerLeft,
             child: GoldButton(
-              onPressed: brand.canSpend && billing != null ? go : null,
+              onPressed: brand.canSpend && billing != null && data != null
+                  ? go
+                  : null,
               child: Text(t.continueLabel),
             ),
           ),

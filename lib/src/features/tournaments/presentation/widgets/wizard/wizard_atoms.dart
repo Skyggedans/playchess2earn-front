@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 
 /// The shared shell every wizard step sits in.
@@ -185,57 +184,6 @@ class WizardNumberInput extends StatelessWidget {
 
         _onChanged(parsed.clamp(_min, _max));
       },
-    );
-  }
-}
-
-/// A money input, prefixed with the coin so nobody has to guess the currency.
-class WizardMoneyInput extends StatelessWidget {
-  const WizardMoneyInput({
-    super.key,
-    required this._label,
-    required this._value,
-    required this._onChanged,
-  });
-
-  final String _label;
-  final double _value;
-  final ValueChanged<double> _onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: .start,
-      mainAxisSize: .min,
-      children: [
-        if (_label.isNotEmpty) ...[
-          Text(_label, style: AppText.captionFaint),
-          const SizedBox(height: 5),
-        ],
-        TextFormField(
-          // Plain digits, not `formatMoney`'s grouped `1,500`: the formatter
-          // below strips the comma, which would turn it into 1.500.
-          initialValue: formatCoinAmount(_value),
-          keyboardType: .number,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-          ],
-          decoration: const InputDecoration(
-            prefixIcon: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: Coin(size: 14),
-            ),
-            prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
-          ),
-          onChanged: (text) {
-            final parsed = double.tryParse(text);
-
-            if (parsed == null) return;
-
-            _onChanged(parsed);
-          },
-        ),
-      ],
     );
   }
 }

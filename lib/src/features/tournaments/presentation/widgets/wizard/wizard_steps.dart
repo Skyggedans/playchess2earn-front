@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/shared/domain/time_control_presets.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_create_controller.dart';
@@ -354,7 +355,7 @@ class WizardPrizesStep extends ConsumerWidget {
                     return Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: index == 2 ? 0 : 10),
-                        child: WizardMoneyInput(
+                        child: MoneyInput(
                           label: formatPlace(context, index + 1),
                           value: draft.prizeFund.length > index
                               ? draft.prizeFund[index]
@@ -391,7 +392,7 @@ class WizardPrizesStep extends ConsumerWidget {
               children: [
                 SizedBox(
                   width: 200,
-                  child: WizardMoneyInput(
+                  child: MoneyInput(
                     label: t.perPlayer,
                     value: draft.entryFee,
                     onChanged: controller.setEntryFee,
@@ -581,7 +582,7 @@ class WizardSponsorStep extends HookConsumerWidget {
               hint: t.contributionHint,
               child: SizedBox(
                 width: 200,
-                child: WizardMoneyInput(
+                child: MoneyInput(
                   label: '',
                   value: draft.sponsorAmount,
                   onChanged: controller.setSponsorAmount,

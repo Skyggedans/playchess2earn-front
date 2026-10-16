@@ -27,6 +27,8 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/tour
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/lobby_brand_band.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/sponsor_tag.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 import 'sponsor_fakes.dart';
 
@@ -129,6 +131,8 @@ Future<void> _pump(
   CreateTournamentUseCase? createUseCase,
   int? campaignId,
   bool settles = true,
+  User? user,
+  double? balance,
 }) async {
   tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
@@ -141,7 +145,15 @@ Future<void> _pump(
         // The wizard's sponsor step asks who is signed in before it lists the
         // viewer's brands. Nobody, here: the launch flow attached the brand
         // before the wizard opened, so the picker has nothing left to ask.
-        currentUserProvider.overrideWith((ref) async => null),
+        currentUserProvider.overrideWith((ref) async => user),
+        if (balance != null)
+          walletBalanceProvider.overrideWith(
+            (ref) async => WalletBalance(
+              availableUsd: balance,
+              pendingUsd: 0,
+              currency: 'USD',
+            ),
+          ),
         if (createUseCase != null)
           createTournamentUseCaseProvider.overrideWith((ref) => createUseCase),
         // The seventh step's live row reads the created event back and would
@@ -237,8 +249,17 @@ DioException _offline() => DioException.connectionError(
 Finder get _continueButton =>
     find.widgetWithText(GoldButton, 'Continue to the wizard');
 
+/// A disabled button keeps its label but drops its tap handler.
 bool _isDisabled(WidgetTester tester) =>
-    tester.widget<GoldButton>(_continueButton).onPressed == null;
+    tester
+        .widget<GestureDetector>(
+          find.descendant(
+            of: _continueButton,
+            matching: find.byType(GestureDetector),
+          ),
+        )
+        .onTap ==
+    null;
 
 /// What the contribution field itself prints, under the input.
 Finder _fieldText(String text) => find.descendant(
@@ -272,7 +293,7 @@ void main() {
 
       repository.failWith = null;
 
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
 
       expect(find.byType(PfError), findsNothing);
@@ -293,7 +314,7 @@ void main() {
 
       repository.failCampaignsWith = null;
 
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
 
       expect(find.byType(PfError), findsNothing);
@@ -373,7 +394,7 @@ void main() {
 
       repository.failBudgetWith = null;
 
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
 
       expect(find.byType(PfError), findsNothing);
@@ -383,7 +404,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField), '10');
       await tester.pump();
 
-      expect(_fieldText('starts at 50'), findsOneWidget);
+      expect(_fieldText('At least ◎50'), findsOneWidget);
     });
   });
 
@@ -412,12 +433,50 @@ void main() {
       await tester.enterText(find.byType(TextFormField), '10');
       await tester.pump();
 
-      expect(_fieldText('A contribution starts at 50.'), findsOneWidget);
+      expect(_fieldText('At least ◎50'), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField), '100');
       await tester.pump();
 
-      expect(_fieldText('starts at 50'), findsNothing);
+      expect(_fieldText('At least ◎50'), findsNothing);
+    });
+
+    testWidgets(
+      'the billing member is told when it is more than their balance',
+      (tester) async {
+        final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+        // The fixture brand bills user 1.
+        await _pump(
+          tester,
+          repository,
+          user: const User(id: 1, nickname: 'm.lindqvist'),
+          balance: 100,
+        );
+
+        await tester.enterText(find.byType(TextFormField), '500');
+        await tester.pump();
+
+        expect(_fieldText('More than your balance (◎100)'), findsOneWidget);
+      },
+    );
+
+    testWidgets('anyone else is left to the server to judge the balance', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()..nextBudget = _spendable();
+
+      await _pump(
+        tester,
+        repository,
+        user: const User(id: 2, nickname: 'someone.else'),
+        balance: 100,
+      );
+
+      await tester.enterText(find.byType(TextFormField), '500');
+      await tester.pump();
+
+      expect(_fieldText('More than your balance'), findsNothing);
     });
 
     testWidgets('says so under the field when it is over the ceiling', (
@@ -436,7 +495,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField), '900');
       await tester.pump();
 
-      expect(_fieldText('cannot contribute more than 500'), findsOneWidget);
+      expect(_fieldText('At most ◎500 per event'), findsOneWidget);
     });
   });
   testWidgets('the rail shows all seven steps, starting on the brand', (
@@ -608,7 +667,7 @@ void main() {
     await tester.tap(find.text('Continue to the wizard'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('200 left to commit'), findsOneWidget);
+    expect(find.textContaining('This campaign has ◎200 left'), findsOneWidget);
     expect(find.byType(TournamentCreateDialog), findsNothing);
 
     // Inside the campaign's remaining budget, it goes through and the plan
@@ -650,7 +709,7 @@ void main() {
     await tester.tap(find.text('Continue to the wizard'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('200 left to commit'), findsOneWidget);
+    expect(find.textContaining('This campaign has ◎200 left'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField), '150');
     await tester.tap(find.text('Continue to the wizard'));
@@ -815,7 +874,7 @@ void main() {
       await tester.tap(find.text('Continue to the wizard'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('starts at 50'), findsOneWidget);
+      expect(find.textContaining('At least ◎50'), findsOneWidget);
     },
   );
 
@@ -836,10 +895,7 @@ void main() {
     await tester.tap(find.text('Continue to the wizard'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('cannot contribute more than 500'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('At most ◎500 per event'), findsOneWidget);
   });
 
   testWidgets('a brand nobody is billing cannot start a launch at all', (

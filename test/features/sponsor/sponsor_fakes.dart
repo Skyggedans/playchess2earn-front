@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'dart:async';
-
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
@@ -31,16 +29,6 @@ class FakeSponsorRepository implements SponsorRepository {
   /// untestable. The other fake gets away with one-shot because it stubs
   /// writes fired from a controller, which nothing retries.
   Object? failWith;
-
-  /// Like [failWith] but for one read only, so a test can break the campaigns
-  /// or the budget while the brand itself still loads.
-  Object? failCampaignsWith;
-  Object? failBudgetWith;
-
-  /// Holds the read open until completed, so a test can look at the loading
-  /// state — a fake that answers at once never shows one.
-  Completer<void>? holdCampaigns;
-  Completer<void>? holdBudget;
 
   /// Like [failWith] but for one read only, so a test can break the campaigns
   /// or the budget while the brand itself still loads.
