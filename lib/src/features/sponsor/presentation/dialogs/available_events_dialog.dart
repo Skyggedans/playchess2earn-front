@@ -122,7 +122,11 @@ class _AvailableEventsDialog extends HookConsumerWidget {
         GoldButton(
           key: E2eKeys.availableEventsSubmit,
           onPressed: isBusy.value || picked.value.isEmpty ? null : submit,
-          child: Text(t.submit(n: picked.value.length)),
+          child: Text(
+            picked.value.isEmpty
+                ? t.submitNone
+                : t.submit(n: picked.value.length),
+          ),
         ),
       ],
     );

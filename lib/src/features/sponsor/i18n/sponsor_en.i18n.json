@@ -316,7 +316,11 @@
           "subtitle": "Your upcoming events that aren't in a campaign yet.",
           "empty": "No upcoming events to add. Create one with + New event.",
           "loadFailed": "Could not load your events.",
-          "submit": "Add {n} events",
+          "submit(plural, param=n)": {
+            "one": "Add {n} event",
+            "other": "Add {n} events"
+          },
+          "submitNone": "Add events",
           "cancel": "Cancel",
           "youthMoneyMission": "youth · money missions blocked",
           "youthCategory": "youth · category not carried for all ages",

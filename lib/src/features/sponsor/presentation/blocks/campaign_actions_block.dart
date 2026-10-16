@@ -103,7 +103,7 @@ class CampaignActionsBlock extends HookConsumerWidget {
                 child: Text(t.edit),
               ),
             ],
-            if (_campaign.status.takesEvents)
+            if (_campaign.takesEvents)
               GoldButton(
                 onPressed: () => BrandLaunchRoute(
                   _slug,
