@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,6 +93,65 @@ void main() {
       router.routerDelegate.currentConfiguration.uri.path,
       '/brand/kestrel/campaigns/1',
     );
+  });
+
+  testWidgets('a package id that is not sold self-serve opens the plain page', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextMyBrands = [brandSummaryFixture()];
+
+    for (final id in ['title', 'no-such-package']) {
+      await _pump(tester, repository, package: id);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('NORDWING'), findsOneWidget);
+    }
+  });
+
+  testWidgets('a viewer who cannot spend is not taken to the dialog', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextMyBrands = [brandSummaryFixture(myRole: .analyst)];
+
+    final router = await _pump(tester, repository, package: 'series');
+
+    expect(find.byType(AlertDialog), findsNothing);
+
+    await tester.tap(find.text('NORDWING'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/brand/nordwing',
+    );
+  });
+
+  testWidgets('a refused save in the dialog shows the server sentence', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()
+      ..nextMyBrands = [brandSummaryFixture()];
+
+    await _pump(tester, repository, package: 'series');
+
+    repository.failWith = DioException(
+      requestOptions: RequestOptions(path: '/campaigns'),
+      response: Response<dynamic>(
+        requestOptions: RequestOptions(path: '/campaigns'),
+        statusCode: 400,
+        data: {'message': 'That package is not sold self-serve'},
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField).first, 'Autumn series');
+    await tester.enterText(find.byType(TextFormField).first, '2500');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('That package is not sold self-serve'), findsOneWidget);
   });
 
   testWidgets('without a package nothing opens, and a tap opens the brand', (
