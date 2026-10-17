@@ -133,6 +133,7 @@ String blockerLabel(
           ? t.belowPackageMinimum
           : t.belowPackageMinimumFigure(min: formatSponsorMoney(minimum)),
     .youthMoneyMission => t.youthMoneyMission,
+    .eventsAlreadyRun => t.eventsAlreadyRun,
     .noBillingMember => t.noBillingMember,
     .feeNotCovered => t.feeNotCovered,
     .quizNotReviewed => t.quizNotReviewed,

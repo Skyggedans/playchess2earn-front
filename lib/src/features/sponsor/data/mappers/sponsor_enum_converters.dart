@@ -89,6 +89,7 @@ CampaignBlocker blockerFromName(String source) => switch (source) {
   'BUDGET_ABOVE_MAX' => .budgetAboveMax,
   'BELOW_PACKAGE_MINIMUM' => .belowPackageMinimum,
   'YOUTH_MONEY_MISSION' => .youthMoneyMission,
+  'EVENTS_ALREADY_RUN' => .eventsAlreadyRun,
   'NO_BILLING_MEMBER' => .noBillingMember,
   'FEE_NOT_COVERED' => .feeNotCovered,
   'QUIZ_NOT_REVIEWED' => .quizNotReviewed,

@@ -490,6 +490,7 @@
         "belowPackageMinimum": "Below the package minimum: raise the budget.",
         "belowPackageMinimumFigure": "Below the package minimum: raise the budget to ◎{min}.",
         "youthMoneyMission": "A youth event can't run money missions. Remove the money missions or the youth event.",
+        "eventsAlreadyRun": "Every event in this campaign has already run; add an upcoming one or take them out.",
         "quizNotReviewed": "A quiz is waiting for platform review",
         "noBillingMember": "Nobody is set to be billed for this brand.",
         "noBillingMemberLink": "Set a billing member in Team",

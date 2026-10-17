@@ -422,6 +422,29 @@ void main() {
     );
   });
 
+  testWidgets('a campaign whose events have all run says so and cannot launch', (
+    tester,
+  ) async {
+    final repository = _repository(status: .draft);
+
+    repository.nextCampaigns = [
+      repository.nextCampaigns.single.copyWith(
+        launchBlockers: const [.eventsAlreadyRun],
+      ),
+    ];
+
+    await _pump(tester, repository);
+
+    expect(
+      find.text(
+        'Every event in this campaign has already run; add an upcoming one or '
+        'take them out.',
+      ),
+      findsOneWidget,
+    );
+    expect(_isEnabled(tester, 'Launch'), isFalse);
+  });
+
   testWidgets('a package the list no longer knows leaves the sentence bare', (
     tester,
   ) async {
