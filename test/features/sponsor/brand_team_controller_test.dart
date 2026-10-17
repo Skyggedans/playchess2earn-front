@@ -63,6 +63,26 @@ void main() {
     expect(repository.brandCalls, ['nordwing']);
   });
 
+  test('a change reads the cabinet list and the budget again', () async {
+    await start();
+
+    container.listen(myBrandsProvider, (_, _) {});
+    container.listen(brandBudgetProvider('nordwing'), (_, _) {});
+    await container.read(myBrandsProvider.future);
+    await container.read(brandBudgetProvider('nordwing').future);
+
+    repository.nextTeamBrand = brandFixture(members: [joiner]);
+
+    await container
+        .read(brandTeamControllerProvider('nordwing').notifier)
+        .makeBilling(2);
+    await container.read(myBrandsProvider.future);
+    await container.read(brandBudgetProvider('nordwing').future);
+
+    expect(repository.myBrandsCalls, 2);
+    expect(repository.budgetCalls, 2);
+  });
+
   test('removing and making billing go to their own calls', () async {
     await start();
 

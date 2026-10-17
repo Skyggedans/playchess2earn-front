@@ -118,8 +118,13 @@ class FakeSponsorRepository implements SponsorRepository {
   List<int>? lastLogoBytes;
   String? lastLogoContentType;
 
+  /// How many times the cabinet list and one brand's budget were read.
+  int myBrandsCalls = 0;
+  int budgetCalls = 0;
+
   @override
   Future<List<BrandSummary>> myBrands() async {
+    myBrandsCalls += 1;
     _maybeFail();
 
     return nextMyBrands;
@@ -543,6 +548,7 @@ class FakeSponsorRepository implements SponsorRepository {
 
   @override
   Future<BrandBudget> budget(String slug) async {
+    budgetCalls += 1;
     await holdBudget?.future;
     _maybeFail();
 
