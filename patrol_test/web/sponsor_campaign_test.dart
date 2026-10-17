@@ -24,59 +24,12 @@ import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/balance_pill.dart';
 
 import '../support/fairplay.dart' show openPath;
+import '../support/finders.dart';
 import '../support/real_app.dart';
 import '../support/session.dart';
 import '../support/sponsor.dart';
 import '../support/viewport.dart';
 import '../support/waits.dart';
-
-/// Every [Text] under [key], joined, or null while [key] is not on screen.
-String? _textUnder(Key key) {
-  final texts = find.descendant(
-    of: find.byKey(key),
-    matching: find.byType(Text),
-  );
-
-  if (texts.evaluate().isEmpty) return null;
-
-  return texts.evaluate().map((e) => (e.widget as Text).data ?? '').join(' | ');
-}
-
-/// The gold button reading [label] (the last one, when a dialog stands over a
-/// page that has one of its own).
-Finder _goldButton(String label) => find.widgetWithText(GoldButton, label).last;
-
-/// Whether the gold button reading [label] is on screen and can be pressed:
-/// a button without an action is drawn at under full opacity.
-bool _isEnabled(String label) {
-  final button = find.widgetWithText(GoldButton, label);
-
-  if (button.evaluate().isEmpty) return false;
-
-  final drawn = find.descendant(
-    of: button.last,
-    matching: find.byType(Opacity),
-  );
-
-  return drawn.evaluate().isNotEmpty &&
-      (drawn.evaluate().first.widget as Opacity).opacity == 1;
-}
-
-/// Waits for [finder] to match nothing.
-Future<void> _waitGone(PatrolIntegrationTester $, Finder finder, String what) =>
-    waitUntil($, () => finder.evaluate().isEmpty, () => '$what to go');
-
-/// Waits for the gold button reading [label] to be enabled, then presses it.
-Future<void> _press(PatrolIntegrationTester $, String label) async {
-  await waitUntil(
-    $,
-    () => _isEnabled(label),
-    () => 'the "$label" button to be on screen and enabled',
-  );
-  await $.tester.ensureVisible(_goldButton(label));
-  await $.pump();
-  await $(_goldButton(label)).tap();
-}
 
 void main() {
   patrolTest(
@@ -124,6 +77,7 @@ void main() {
         await $(E2eKeys.campaignChecks).waitUntilExists();
 
         logStep('the five checks, one row per gate');
+
         for (final gate in [1, 2, 3, 4, 5]) {
           expect(
             find.byKey(E2eKeys.campaignCheck(gate)).evaluate(),
@@ -136,11 +90,11 @@ void main() {
         await $(
           RegExp(
             'Below the package minimum: raise the budget to ◎'
-            '${_grouped(sponsorSeriesMin)}',
+            '${groupedMoney(sponsorSeriesMin)}',
           ),
         ).waitUntilExists();
         expect(
-          _isEnabled(campaigns.launch),
+          isGoldEnabled(campaigns.launch),
           isFalse,
           reason: 'Launch is pressable below the package minimum',
         );
@@ -190,7 +144,7 @@ void main() {
         await $(E2eKeys.availableEventRow(sponsorUpcomingId)).tap();
         await $(available.submit(n: 1)).waitUntilExists();
         await $(E2eKeys.availableEventsSubmit).tap();
-        await _waitGone(
+        await waitGone(
           $,
           find.byKey(E2eKeys.availableEventsSubmit),
           'the add-events dialog',
@@ -208,7 +162,7 @@ void main() {
 
         await $(Dialog).$(TextFormField).first.enterText('$boost');
         await $(campaigns.save).tap();
-        await _waitGone($, find.text(campaigns.editTitle), 'the edit dialog');
+        await waitGone($, find.text(campaigns.editTitle), 'the edit dialog');
 
         logStep('the floor is reached: no blocker, and Launch is pressable');
         await waitUntil(
@@ -218,33 +172,33 @@ void main() {
                   .textContaining('Below the package minimum')
                   .evaluate()
                   .isEmpty &&
-              _isEnabled(campaigns.launch),
+              isGoldEnabled(campaigns.launch),
           () => 'the package-minimum blocker to go and Launch to be enabled',
         );
 
         logStep('launching');
-        await _press($, campaigns.launch);
+        await pressGold($, campaigns.launch);
 
         logStep('the campaign is live and says when it ends');
         await $(campaigns.status.live).waitUntilExists();
         await waitUntil(
           $,
-          () => (_textUnder(E2eKeys.campaignTerm) ?? '').contains('Ends '),
+          () => (textUnder(E2eKeys.campaignTerm) ?? '').contains('Ends '),
           () =>
               'the campaign term to say "Ends {date}" (it reads '
-              '${_textUnder(E2eKeys.campaignTerm)})',
+              '${textUnder(E2eKeys.campaignTerm)})',
         );
 
         logStep('+ New event leads to the launch page');
         await tapInView($, $(E2eKeys.campaignNewEvent));
-        await _press($, t.sponsor.launch.preflight.continueLabel);
+        await pressGold($, t.sponsor.launch.preflight.continueLabel);
 
         logStep('the wizard: name, then Continue to prizes and sponsorship');
         await $(wizard.format.subtitle).waitUntilExists();
         await $(Dialog).$(TextFormField).first.enterText('Nordwing Youth Cup');
-        await _press($, wizard.continueLabel);
+        await pressGold($, wizard.continueLabel);
         await $(wizard.prizes.subtitle).waitUntilExists();
-        await _press($, wizard.continueLabel);
+        await pressGold($, wizard.continueLabel);
         await $(wizard.sponsor.subtitle).waitUntilExists();
 
         logStep('the rail inside the wizard takes a passed dot back to prizes');
@@ -252,16 +206,16 @@ void main() {
         await $(wizard.prizes.subtitle).waitUntilExists();
 
         logStep('forward again, to the rules, and tick Youth');
-        await _press($, wizard.continueLabel);
+        await pressGold($, wizard.continueLabel);
         await $(wizard.sponsor.subtitle).waitUntilExists();
-        await _press($, wizard.continueLabel);
+        await pressGold($, wizard.continueLabel);
         await $(wizard.rules.subtitle).waitUntilExists();
         await tapInView($, $(E2eKeys.wizardYouthSwitch).$(MiniSwitch));
-        await _press($, wizard.continueLabel);
+        await pressGold($, wizard.continueLabel);
 
         logStep('submitting: the campaign pays money missions, so no youth');
         await $(wizard.review.subtitle).waitUntilExists();
-        await _press($, wizard.review.createFree);
+        await pressGold($, wizard.review.createFree);
         await $(E2eKeys.wizardRefusal).waitUntilExists();
 
         expect(
@@ -273,7 +227,3 @@ void main() {
     },
   );
 }
-
-/// [plain] digits with a thousands comma, the way the app prints money.
-String _grouped(String plain) =>
-    plain.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');

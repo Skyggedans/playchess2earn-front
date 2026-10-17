@@ -36,7 +36,7 @@ final walletKycReason = const String.fromEnvironment(
 const _whiteNickname = String.fromEnvironment('E2E_WHITE_NICKNAME');
 
 /// The backend the app talks to, from `patrol_test/e2e.json`.
-const _baseUrl = String.fromEnvironment('baseUrl');
+const apiBaseUrl = String.fromEnvironment('baseUrl');
 
 /// How long one request of the test's own may take: a stand that stops
 /// answering fails the step that asked, by name, rather than the whole run.
@@ -57,7 +57,7 @@ void requireWallet() {
       walletUsdt,
       walletUsdc,
       _whiteNickname,
-      _baseUrl,
+      apiBaseUrl,
     ].every((v) => v.isNotEmpty),
     isTrue,
     reason:
@@ -88,7 +88,7 @@ Future<String> signInAs(String email) async {
 
   final login = await http
       .post(
-        Uri.parse('$_baseUrl/auth/login'),
+        Uri.parse('$apiBaseUrl/auth/login'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'username': email, 'password': password}),
       )
@@ -109,7 +109,7 @@ Future<String> signInAs(String email) async {
 /// The admin approves withdrawal [id], the way a person on the payouts desk
 /// would: from here on the server signs it and puts it on the chain.
 Future<void> approveWithdrawal(int id) async {
-  final response = await _post(
+  final response = await apiPost(
     walletAdminEmail,
     '/admin/withdrawals/$id/approve',
   );
@@ -124,7 +124,7 @@ Future<void> approveWithdrawal(int id) async {
 
 /// The id of white's verification waiting in the admin's queue.
 Future<int> pendingKycId() async {
-  final response = await _get(walletAdminEmail, '/admin/kyc?status=PENDING');
+  final response = await apiGet(walletAdminEmail, '/admin/kyc?status=PENDING');
 
   expect(
     response.statusCode,
@@ -150,7 +150,7 @@ Future<int> pendingKycId() async {
 
 /// The admin approves verification [id].
 Future<void> approveKyc(int id) async {
-  final response = await _post(walletAdminEmail, '/admin/kyc/$id/approve');
+  final response = await apiPost(walletAdminEmail, '/admin/kyc/$id/approve');
 
   expect(
     response.statusCode,
@@ -163,7 +163,7 @@ Future<void> approveKyc(int id) async {
 /// White's withdrawals as the server lists them (`GET /wallet/withdrawals`),
 /// newest first.
 Future<List<Map<String, dynamic>>> whiteWithdrawals() async {
-  final response = await _get(whiteEmail, '/wallet/withdrawals');
+  final response = await apiGet(whiteEmail, '/wallet/withdrawals');
 
   expect(
     response.statusCode,
@@ -260,16 +260,28 @@ void expectNoCodeField(PatrolIntegrationTester $) {
   logStep('the summary asks for no code');
 }
 
-Future<http.Response> _get(String email, String path) async => http
+/// A GET [path] as [email], the way the app would send it (the signed-in
+/// token, the stand's base URL, a bounded wait). Public for the other seeds'
+/// helpers; the status is the caller's to judge.
+Future<http.Response> apiGet(String email, String path) async => http
     .get(
-      Uri.parse('$_baseUrl$path'),
+      Uri.parse('$apiBaseUrl$path'),
       headers: {'Authorization': 'Bearer ${await signInAs(email)}'},
     )
     .timeout(_requestTimeout);
 
-Future<http.Response> _post(String email, String path) async => http
+/// A POST [path] as [email], with a JSON [body] when given.
+Future<http.Response> apiPost(
+  String email,
+  String path, {
+  Map<String, Object?>? body,
+}) async => http
     .post(
-      Uri.parse('$_baseUrl$path'),
-      headers: {'Authorization': 'Bearer ${await signInAs(email)}'},
+      Uri.parse('$apiBaseUrl$path'),
+      headers: {
+        'Authorization': 'Bearer ${await signInAs(email)}',
+        if (body != null) 'Content-Type': 'application/json',
+      },
+      body: body == null ? null : jsonEncode(body),
     )
     .timeout(_requestTimeout);

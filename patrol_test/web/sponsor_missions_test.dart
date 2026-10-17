@@ -7,7 +7,7 @@
 // follow the server's push: the streak mission reads 1/2 and the solve mission
 // offers a Claim. White collects the reward: the row turns "✓ paid", the toast
 // says +◎2 to your balance, the header's balance grows by the same ◎2, and the
-// fund meter keeps its figure (a payout is paid from a promise already held).
+// fund meter counts down by it (the sum was promised, it is now spent).
 // On the settled past event's page the sponsor card then carries the payout
 // line, and the media-consent card takes an Allow for "Name in media".
 //
@@ -22,6 +22,7 @@ import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/balance_pill.dart';
 
 import '../support/fairplay.dart' show openPath;
+import '../support/finders.dart';
 import '../support/real_app.dart';
 import '../support/session.dart';
 import '../support/sponsor.dart';
@@ -39,18 +40,6 @@ double? _pill(PatrolIntegrationTester $) {
   final text = $.tester.widget<Text>(figure.first).data ?? '';
 
   return double.tryParse(text.replaceAll(RegExp('[^0-9.]'), ''));
-}
-
-/// The text of the first [Text] under [key], or null while it is not on screen.
-String? _textUnder(Key key) {
-  final texts = find.descendant(
-    of: find.byKey(key),
-    matching: find.byType(Text),
-  );
-
-  if (texts.evaluate().isEmpty) return null;
-
-  return texts.evaluate().map((e) => (e.widget as Text).data ?? '').join(' | ');
 }
 
 /// White solves today's free puzzle over HTTP: the seed made exactly two fit
@@ -187,7 +176,7 @@ void main() {
         await showOnScreen($, $(E2eKeys.missionFundMeter));
         await waitUntil(
           $,
-          () => (_textUnder(E2eKeys.missionFundMeter) ?? '').contains(
+          () => (textUnder(E2eKeys.missionFundMeter) ?? '').contains(
             t.sponsor.missions.fundLeft(
               left: sponsorFundLeft,
               total: sponsorFundTotal,
@@ -195,7 +184,7 @@ void main() {
           ),
           () =>
               'the meter to read $sponsorFundLeft of $sponsorFundTotal '
-              '(it reads ${_textUnder(E2eKeys.missionFundMeter)})',
+              '(it reads ${textUnder(E2eKeys.missionFundMeter)})',
         );
 
         logStep('on the settled event, $sponsorPast');
@@ -205,10 +194,10 @@ void main() {
           $,
           () => RegExp(
             '◎$sponsorPastPaid(\\.00)?(?![0-9])',
-          ).hasMatch(_textUnder(E2eKeys.tournamentSponsorPayouts) ?? ''),
+          ).hasMatch(textUnder(E2eKeys.tournamentSponsorPayouts) ?? ''),
           () =>
               'the payout line to carry ◎$sponsorPastPaid (it reads '
-              '${_textUnder(E2eKeys.tournamentSponsorPayouts)})',
+              '${textUnder(E2eKeys.tournamentSponsorPayouts)})',
         );
 
         logStep('white may allow the brand to name him in media');
@@ -219,12 +208,12 @@ void main() {
         ).waitUntilExists();
         await waitUntil(
           $,
-          () => (_textUnder(E2eKeys.mediaConsentCard) ?? '').contains(
+          () => (textUnder(E2eKeys.mediaConsentCard) ?? '').contains(
             RegExp(r'Allowed \S'),
           ),
           () =>
               'the consent card to say Allowed (it reads '
-              '${_textUnder(E2eKeys.mediaConsentCard)})',
+              '${textUnder(E2eKeys.mediaConsentCard)})',
         );
 
         logStep('the other offer is still open');

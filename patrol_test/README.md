@@ -67,9 +67,28 @@ with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
   and once submitted both photos are listed under their own names. The admin
   approves over HTTP, the page turns verified by itself, and "Continue
   withdrawal" opens the $250 released and first in the payout queue.
+- `web/sponsor_missions_test.dart` (`missions`): the live missions card on the
+  running arena follows a puzzle solved over HTTP (streak 1/2, a Claim), the
+  reward lands in the header balance, the fund meter counts down, the past
+  event's card carries the payout line, and "Name in media" is allowed.
+- `web/sponsor_team_test.dart` (`owner`): the brand's team card (billing
+  member, role change, remove, add by nickname) and the statement's launch
+  hold paid by the billing member; the quiz blocker reads first.
+- `web/sponsor_campaign_test.dart` (`campaign`): the draft Series campaign's
+  five checks, Add events with the youth event dimmed, the package floor held
+  until the boost reaches it, Launch, Live with its end date, and "+ New event".
+- `web/sponsor_admin_test.dart` (`admin`): an administrator verifies the
+  waiting brand and approves the quiz from the sponsor review; the lists empty
+  and the quiz campaign loses QUIZ_NOT_REVIEWED.
+- `web/sponsor_packages_test.dart` (`packages`): signed out, Series "Start
+  now" on /sponsors → sign-in → `/brand?package=series` → register a brand →
+  the campaign dialog with the Series chip → "Series Partner · 30 days".
 - `support/sponsor.dart`: the seed's defines, `requireSponsor`,
-  `openSponsorPage` (schedule → brand band → page), `tapOnScreen` and
-  `copyPromoCode`.
+  `openSponsorPage` (schedule → brand band → page), `tapOnScreen`,
+  `showOnScreen`, `copyPromoCode`, and `whiteGet`/`whitePost` (white's signed-in
+  HTTP, through wallet.dart's `apiGet`/`apiPost`).
+- `support/finders.dart`: `textUnder`, `goldButton`, `isGoldEnabled`,
+  `waitGone`, `pressGold` and `groupedMoney`, shared by the sponsor files.
 - `support/wallet.dart`: the wallet seed's defines, `requireWallet`, and the
   other side of a withdrawal over HTTP — `signInAs`, `approveWithdrawal` and
   `pendingKycId` + `approveKyc` as the admin, `whiteWithdrawals`, and
@@ -252,15 +271,19 @@ watch). CI runs it from the next night on.
   // e2e-needs: sponsor member
   ```
 
-  The script then runs the back repo's `scripts/e2e-sponsor.sh` with `visitor`
-  (the default) or `member`, after the players exist. That seeds a verified
+  The role is `visitor` (the default), `member`, `owner`, `campaign`,
+  `missions`, `admin` or `packages`; any other word stops the run before the
+  stack boots. `owner`, `campaign` and `missions` also boot with
+  `E2E_MONEY_ENFORCE` and `E2E_SPONSOR_ENFORCE`. The script then runs the back
+  repo's `scripts/e2e-sponsor.sh` with the role, after the players exist. That seeds a verified
   brand with black as the person behind it (named, open to messages), a promo
   code, a live arena, an upcoming sponsored event two hours out and a past event white
   won. With `member`, white is also a finance member. The seed's
   `E2E_SPONSOR_*` values and `E2E_WHITE_NICKNAME` reach the test as
   `--dart-define`s (`support/sponsor.dart` reads them). Black does not run for
   these files. The schedule opens on today, so a sponsor test started in the
-  last two hours before midnight finds no band.
+  last two hours before midnight finds no band: `openSponsorPage` then logs it
+  and opens the brand page by address (the band step is skipped from 22:00).
 - **A file that needs a Tribunal verdict** starts with:
 
   ```dart

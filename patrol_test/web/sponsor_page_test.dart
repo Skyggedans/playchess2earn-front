@@ -129,7 +129,7 @@ void main() {
         await tapOnScreen($, $(E2eKeys.sponsorFeaturedWatch));
         await $(TournamentPage).waitUntilExists();
         logStep('the tournament page is open');
-        await $(sponsorLive).waitUntilExists();
+        await $(TournamentPage).$(sponsorLive).waitUntilExists();
 
         await openPath($, '/sponsor/$sponsorSlug');
         await $(E2eKeys.sponsorPerkCode).waitUntilExists();
@@ -160,11 +160,7 @@ void main() {
           await $(E2eKeys.sponsorCatalogGroup(category)).waitUntilExists();
         }
 
-        expect(
-          $(E2eKeys.sponsorBanList).exists,
-          isTrue,
-          reason: 'the list of what no mission pays for sits with the catalog',
-        );
+        await $(E2eKeys.sponsorBanList).waitUntilExists();
         logStep('five groups and the ban list are on the page');
       });
     },

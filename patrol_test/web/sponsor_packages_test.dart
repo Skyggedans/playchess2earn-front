@@ -10,11 +10,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 
 import '../support/fairplay.dart' show openPath;
+import '../support/finders.dart';
 import '../support/real_app.dart';
 import '../support/session.dart';
 import '../support/sponsor.dart';
@@ -23,31 +23,15 @@ import '../support/waits.dart';
 const _brandName = 'Aurora E2E';
 const _campaignName = 'Aurora Series E2E';
 
-/// Every [Text] under [key], joined, or null while [key] is not on screen.
-String? _textUnder(Key key) {
-  final texts = find.descendant(
-    of: find.byKey(key),
-    matching: find.byType(Text),
-  );
-
-  if (texts.evaluate().isEmpty) return null;
-
-  return texts.evaluate().map((e) => (e.widget as Text).data ?? '').join(' | ');
-}
-
-/// The gold button reading [label] (the last one, when a dialog stands over a
-/// page that has one of its own).
-Finder _goldButton(String label) => find.widgetWithText(GoldButton, label).last;
+/// What the spec states for the Series package; the server's own read of the
+/// tier is only a cross-check on top.
+const _tierName = 'Series Partner';
+const _floor = '◎2,500';
+const _termDays = 30;
 
 /// The text field whose label reads [label], inside the dialog on top.
 Finder _field(String label) =>
     find.widgetWithText(TextField, label, skipOffstage: false).last;
-
-/// [amount] grouped by thousands, the way the app writes money.
-String _grouped(num amount) => amount.toInt().toString().replaceAllMapped(
-  RegExp(r'\B(?=(\d{3})+(?!\d))'),
-  (_) => ',',
-);
 
 void main() {
   patrolTest(
@@ -67,16 +51,19 @@ void main() {
       final register = t.sponsor.brand.register;
       final campaigns = t.sponsor.brand.campaigns;
 
-      // The floor the server states for the tier, read as the app reads it.
+      // The server's word on the tier must agree with the spec's figures.
       final packages = await whiteGet('/sponsors/packages') as List<Object?>;
       final series = packages.cast<Map<String, Object?>>().singleWhere(
         (p) => p['id'] == 'series',
       );
-      final floor = series['minBudget'] as num;
-      final days = series['periodDays'] as num;
-      final tierName = series['name'] as String;
 
-      expect(floor, greaterThan(0), reason: 'Series has no floor');
+      expect(series['name'], _tierName, reason: 'the server names the tier');
+      expect(
+        groupedMoney('${(series['minBudget'] as num).toInt()}'),
+        _floor.substring(1),
+        reason: 'the server states the Series floor',
+      );
+      expect(series['periodDays'], _termDays, reason: 'the server states it');
 
       await runRealApp($, () async {
         logStep('opening /sponsors signed out');
@@ -98,7 +85,13 @@ void main() {
         logStep('back on /brand?package=series: the register dialog opens');
         await waitUntil(
           $,
-          () => find.byType(AlertDialog).evaluate().isNotEmpty,
+          () => find
+              .descendant(
+                of: find.byType(AlertDialog),
+                matching: find.text(register.title),
+              )
+              .evaluate()
+              .isNotEmpty,
           () =>
               'the register dialog to open by itself on '
               '/brand?package=series (the package was lost on the way)',
@@ -107,42 +100,42 @@ void main() {
         logStep('registering $_brandName');
         await $.tester.enterText(_field(register.name), _brandName);
         await $.pump();
-        await $.tester.tap(_goldButton(register.submit));
+        await $.tester.tap(goldButton(register.submit));
         await $.pump();
 
         logStep('the new campaign dialog opens with the Series chip');
         await $(E2eKeys.campaignPackageChip).waitUntilExists();
 
-        final chip = _textUnder(E2eKeys.campaignPackageChip);
+        final chip = textUnder(E2eKeys.campaignPackageChip);
 
-        expect(chip, contains(tierName), reason: 'the chip names the tier');
+        expect(chip, contains(_tierName), reason: 'the chip names the tier');
         expect(
           chip,
-          contains('◎${_grouped(floor)}'),
-          reason: 'the chip states the ◎${_grouped(floor)} floor',
+          contains(_floor),
+          reason: 'the chip states the $_floor floor',
         );
         expect(
           chip,
-          contains('$days days'),
+          contains('$_termDays days'),
           reason: 'the chip states the term',
         );
 
         logStep('creating the campaign $_campaignName');
         await $.tester.enterText(_field(campaigns.name), _campaignName);
         await $.pump();
-        await $.tester.tap(_goldButton(campaigns.save));
+        await $.tester.tap(goldButton(campaigns.save));
         await $.pump();
 
         logStep('the campaign page names the package and its term');
         await $(E2eKeys.campaignTerm).waitUntilExists();
         await waitUntil(
           $,
-          () => (_textUnder(E2eKeys.campaignTerm) ?? '').contains(
-            '$tierName · $days days',
+          () => (textUnder(E2eKeys.campaignTerm) ?? '').contains(
+            '$_tierName · $_termDays days',
           ),
           () =>
-              'the header to read "$tierName · $days days" (it reads '
-              '${_textUnder(E2eKeys.campaignTerm)})',
+              'the header to read "$_tierName · $_termDays days" (it reads '
+              '${textUnder(E2eKeys.campaignTerm)})',
         );
       });
     },

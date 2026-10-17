@@ -12,7 +12,6 @@
 // white is the Owner, black holds the budget and paid ◎110 for launching
 // "Nordwing Autumn Cup", and "Nordwing Quiz Drive" is a draft whose quiz waits
 // for the platform's review.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -20,22 +19,11 @@ import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/balance_pill.dart';
 
 import '../support/fairplay.dart' show openPath;
+import '../support/finders.dart';
 import '../support/real_app.dart';
 import '../support/session.dart';
 import '../support/sponsor.dart';
 import '../support/waits.dart';
-
-/// Every [Text] under [key], joined, or null while [key] is not on screen.
-String? _textUnder(Key key) {
-  final texts = find.descendant(
-    of: find.byKey(key),
-    matching: find.byType(Text),
-  );
-
-  if (texts.evaluate().isEmpty) return null;
-
-  return texts.evaluate().map((e) => (e.widget as Text).data ?? '').join(' | ');
-}
 
 /// Opens [nickname]'s action menu on the team card.
 Future<void> _openMemberMenu(PatrolIntegrationTester $, String nickname) async {
@@ -50,10 +38,10 @@ Future<void> _waitForRow(
   String describe,
 ) => waitUntil(
   $,
-  () => what(_textUnder(E2eKeys.brandMemberRow(nickname)) ?? ''),
+  () => what(textUnder(E2eKeys.brandMemberRow(nickname)) ?? ''),
   () =>
       '@$nickname\'s row to $describe (it reads '
-      '${_textUnder(E2eKeys.brandMemberRow(nickname))})',
+      '${textUnder(E2eKeys.brandMemberRow(nickname))})',
 );
 
 void main() {
@@ -177,15 +165,14 @@ void main() {
 
         final hold = t.sponsor.brand.statement.kind.campaignReserved;
 
+        Iterable<String> statementRows() => [
+          for (var i = 0; i < 20; i++) textUnder(E2eKeys.brandStatementRow(i)),
+        ].nonNulls;
+
         await waitUntil(
           $,
           () {
-            final rows = [
-              for (var i = 0; i < 20; i++)
-                _textUnder(E2eKeys.brandStatementRow(i)),
-            ].nonNulls;
-
-            return rows.any(
+            return statementRows().any(
               (row) =>
                   row.contains(hold) &&
                   row.contains(blackNickname) &&
@@ -197,7 +184,7 @@ void main() {
           },
           () =>
               'a "$hold" row paid by @$blackNickname for -$sponsorLaunchReserve '
-              '(rows: ${[for (var i = 0; i < 20; i++) _textUnder(E2eKeys.brandStatementRow(i))].nonNulls.toList()})',
+              '(rows: ${statementRows().toList()})',
         );
       });
     },
