@@ -39,26 +39,43 @@ Future<void> _pump(WidgetTester tester, Tournament tournament) async {
   await tester.pump();
 }
 
-/// The class an event is — casual, rated, or for juniors — is said once in the
-/// page header, beside the name, so a parent or a brand sees it before joining.
+/// The header says the class once. Rated or casual is already in the facts row
+/// ("Arena · Rated"), so only the one thing that row cannot say, a junior
+/// event, gets a chip beside the name.
 void main() {
-  for (final (eventClass, label) in [
-    (EventClass.casual, 'Casual'),
-    (EventClass.rated, 'Rated'),
-    (EventClass.youth, 'Youth'),
+  for (final (eventClass, isRated, label) in [
+    (EventClass.casual, false, 'Casual'),
+    (EventClass.rated, true, 'Rated'),
   ]) {
-    testWidgets('the header of a $label event says $label', (tester) async {
-      await _pump(tester, tournamentFixture().copyWith(eventClass: eventClass));
-
-      final chip = find.byKey(E2eKeys.eventClassChip('tourney000001'));
-
-      expect(chip, findsOneWidget);
-      expect(
-        find.descendant(of: chip, matching: find.text(label)),
-        findsOneWidget,
+    testWidgets('the header of a $label event says $label once', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        tournamentFixture().copyWith(eventClass: eventClass, isRated: isRated),
       );
+
+      expect(find.byKey(E2eKeys.eventClassChip('tourney000001')), findsNothing);
+      expect(find.textContaining(label), findsOneWidget);
     });
   }
+
+  testWidgets('the header of a youth event shows the Youth chip', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      tournamentFixture().copyWith(eventClass: .youth, isRated: true),
+    );
+
+    final chip = find.byKey(E2eKeys.eventClassChip('tourney000001'));
+
+    expect(chip, findsOneWidget);
+    expect(
+      find.descendant(of: chip, matching: find.text('Youth')),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a server that sends no class gets no chip in the header', (
     tester,
