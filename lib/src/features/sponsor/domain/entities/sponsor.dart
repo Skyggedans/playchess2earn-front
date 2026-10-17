@@ -494,7 +494,7 @@ abstract class MissionTemplateOption with _$MissionTemplateOption {
     @Default('') String trigger,
 
     /// `CASH` or `PROMO_CODE`.
-    @Default('CASH') String reward,
+    @Default('') String reward,
 
     /// How many times one player can be paid for it.
     @Default(1) int capPerPlayer,

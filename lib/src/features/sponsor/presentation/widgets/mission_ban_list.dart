@@ -30,7 +30,7 @@ class MissionBanList extends StatelessWidget {
           t.banHead,
           style: AppText.statusLabel.copyWith(
             color: Palette.red,
-            fontWeight: FontWeight.w900,
+            fontWeight: .w900,
             letterSpacing: .6,
           ),
         ),

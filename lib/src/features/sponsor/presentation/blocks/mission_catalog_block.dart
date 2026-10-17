@@ -62,7 +62,9 @@ class _Groups extends StatelessWidget {
               .where(
                 (option) =>
                     option.category == group.category &&
-                    option.template != .unknown,
+                    option.template != .unknown &&
+                    // A reward kind this build predates would read as cash.
+                    (option.reward == 'CASH' || option.reward == 'PROMO_CODE'),
               )
               .toList(),
         ),
@@ -145,7 +147,7 @@ class _GroupCard extends StatelessWidget {
           crossAxisAlignment: .stretch,
           children: [
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: .centerLeft,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: group.color.withValues(alpha: .14),
@@ -160,7 +162,7 @@ class _GroupCard extends StatelessWidget {
                     group.label(context),
                     style: AppText.statusLabel.copyWith(
                       color: group.color,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: .w900,
                       letterSpacing: .7,
                     ),
                   ),

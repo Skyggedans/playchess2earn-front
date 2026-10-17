@@ -709,7 +709,7 @@ abstract class SponsorMissionTemplateModel with _$SponsorMissionTemplateModel {
     @Default(false) bool paysCode,
     @Default(false) bool needsReview,
     @Default('') String trigger,
-    @Default('CASH') String reward,
+    @Default('') String reward,
     @Default(1) int capPerPlayer,
   }) = _SponsorMissionTemplateModel;
 
