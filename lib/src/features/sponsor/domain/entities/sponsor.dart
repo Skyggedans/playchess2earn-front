@@ -531,6 +531,12 @@ abstract class MissionClaim with _$MissionClaim {
 
     /// Whether collecting this one means agreeing to something first.
     @Default(false) bool needsConsent,
+
+    /// True only when this claim's payout moved money to the player or handed
+    /// them a code. The server computes it at the claim, so only the claim
+    /// answer and the PAID push carry it; a brand whose money is off pays
+    /// nothing, and the card must not say it did.
+    @Default(false) bool credited,
   }) = _MissionClaim;
 }
 

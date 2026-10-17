@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/sponsor/data/mappers/sponsor_mapper.dart';
 import 'package:playchess2earn/src/features/sponsor/data/models/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 
 /// The wire shapes phases 4-6 added, decoded the way the server sends them.
@@ -118,6 +119,22 @@ void main() {
     expect(claim.rewardType.isCode, isTrue);
     expect(claim.rewardCode, 'NORDWING-7X2');
     expect(claim.needsQuiz, isTrue);
+  });
+
+  test('credited is read off the claim and is false when it is absent', () {
+    MissionClaim read(String extra) => missionClaimModelToEntity(
+      MissionClaimModel.fromJson(
+        jsonDecode(
+              '{"claimId": 7, "missionId": 10, "template": "FINISH_EVENT", '
+              '"state": "PAID", "rewardType": "CASH", "rewardAmount": 2$extra}',
+            )
+            as Map<String, dynamic>,
+      ),
+    );
+
+    expect(read(', "credited": true').credited, isTrue);
+    expect(read(', "credited": false').credited, isFalse);
+    expect(read('').credited, isFalse);
   });
 
   test('a watch claim maps to the audience template', () {

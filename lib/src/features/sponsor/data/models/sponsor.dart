@@ -741,6 +741,7 @@ abstract class MissionClaimModel with _$MissionClaimModel {
     String? rewardCode,
     @Default(false) bool needsQuiz,
     @Default(false) bool needsConsent,
+    @Default(false) bool credited,
   }) = _MissionClaimModel;
 
   factory MissionClaimModel.fromJson(Map<String, dynamic> json) =>
