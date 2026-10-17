@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +8,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
+import 'package:playchess2earn/src/features/sponsor/application/brand_statement_controller.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
@@ -241,6 +244,105 @@ void main() {
     expect(find.byKey(E2eKeys.brandStatementRow(3)), findsNothing);
     expect(find.text('Prize boost held'), findsOneWidget);
     expect(find.byKey(E2eKeys.brandStatementMore), findsNothing);
+  });
+
+  testWidgets('identical rows within one page are all kept, only a repeat of '
+      'the previous page\'s tail is dropped', (tester) async {
+    final repository = _repository([
+      SponsorStatementPage(items: [_hold, _back, _back], hasMore: true),
+      SponsorStatementPage(items: [_back, _boost], page: 1),
+    ]);
+
+    await _pump(tester, repository);
+
+    expect(find.byKey(E2eKeys.brandStatementRow(2)), findsOneWidget);
+
+    await tester.tap(find.byKey(E2eKeys.brandStatementMore));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(E2eKeys.brandStatementRow(3)), findsOneWidget);
+    expect(find.byKey(E2eKeys.brandStatementRow(4)), findsNothing);
+  });
+
+  test('leaving while Load more is in flight throws nothing and the new '
+      'filter keeps its own rows', () async {
+    final repository = _repository([
+      SponsorStatementPage(items: [_hold, _boost], hasMore: true),
+      SponsorStatementPage(items: [_back], page: 1),
+    ])..holdStatementMore = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [sponsorRepositoryProvider.overrideWith((ref) => repository)],
+    );
+    addTearDown(container.dispose);
+
+    final all = container.listen(
+      brandStatementControllerProvider('nordwing', null),
+      (_, _) {},
+    );
+
+    await container.read(
+      brandStatementControllerProvider('nordwing', null).future,
+    );
+
+    final inFlight = container
+        .read(brandStatementControllerProvider('nordwing', null).notifier)
+        .loadMore();
+
+    await Future<void>.delayed(Duration.zero);
+
+    // The filter changes: the old controller is let go, a new one reads.
+    all.close();
+    await container.pump();
+
+    final other = container.listen(
+      brandStatementControllerProvider('nordwing', 7),
+      (_, _) {},
+    );
+
+    await container.read(
+      brandStatementControllerProvider('nordwing', 7).future,
+    );
+
+    repository.holdStatementMore!.complete();
+    await inFlight;
+
+    expect(other.read().requireValue.rows, hasLength(2));
+  });
+
+  test('a CSV that arrives after the screen was left is still saved', () async {
+    final repository = _repository(const [SponsorStatementPage()])
+      ..holdCsv = Completer<void>()
+      ..nextStatementCsv = 'a,b';
+    final saver = _Saved();
+    final container = ProviderContainer(
+      overrides: [
+        sponsorRepositoryProvider.overrideWith((ref) => repository),
+        fileSaverProvider.overrideWithValue(saver.call),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final subscription = container.listen(
+      brandStatementControllerProvider('nordwing', null),
+      (_, _) {},
+    );
+
+    await container.read(
+      brandStatementControllerProvider('nordwing', null).future,
+    );
+
+    final inFlight = container
+        .read(brandStatementControllerProvider('nordwing', null).notifier)
+        .downloadCsv();
+
+    await Future<void>.delayed(Duration.zero);
+    subscription.close();
+    await container.pump();
+
+    repository.holdCsv!.complete();
+    await inFlight;
+
+    expect(saver.files.single.text, 'a,b');
   });
 
   testWidgets('choosing a campaign reads the statement again for it', (

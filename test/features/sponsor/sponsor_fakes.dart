@@ -587,6 +587,11 @@ class FakeSponsorRepository implements SponsorRepository {
   final List<({int? campaignId, int page})> statementCalls = [];
   final List<int?> csvCalls = [];
 
+  /// Holds a statement read past page 0, or the CSV read, open until completed,
+  /// so a test can leave while it is in flight.
+  Completer<void>? holdStatementMore;
+  Completer<void>? holdCsv;
+
   @override
   Future<SponsorStatementPage> statement(
     String slug, {
@@ -596,6 +601,8 @@ class FakeSponsorRepository implements SponsorRepository {
     statementCalls.add((campaignId: campaignId, page: page));
 
     _maybeFail();
+
+    if (page > 0) await holdStatementMore?.future;
 
     return page < nextStatementPages.length
         ? nextStatementPages[page]
@@ -607,6 +614,7 @@ class FakeSponsorRepository implements SponsorRepository {
     csvCalls.add(campaignId);
 
     _maybeFail();
+    await holdCsv?.future;
 
     return nextStatementCsv;
   }
