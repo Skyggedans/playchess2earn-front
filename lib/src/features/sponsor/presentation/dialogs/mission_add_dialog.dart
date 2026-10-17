@@ -115,10 +115,11 @@ class _MissionAddDialog extends HookConsumerWidget {
         if (context.mounted) Navigator.of(context).pop(created);
       } catch (cause) {
         // A campaign holding a youth event pays no money, and the server names
-        // that; anything else keeps the generic sentence.
+        // that; any other refusal shows the server's own sentence, and only a
+        // failure with none keeps the generic one.
         error.value = apiErrorCodeOf(cause) == 'SPONSOR_YOUTH_MONEY_MISSION'
             ? t.youthEvent
-            : t.saveFailed;
+            : apiErrorMessageOf(cause) ?? t.saveFailed;
       } finally {
         isBusy.value = false;
       }
