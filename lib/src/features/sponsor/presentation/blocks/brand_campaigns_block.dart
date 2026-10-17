@@ -130,7 +130,7 @@ class _Row extends StatelessWidget {
                   ),
                 ],
               ),
-              if (campaign.status.takesEvents) ...[
+              if (campaign.takesEvents) ...[
                 const SizedBox(height: 10),
                 Text(
                   t.remaining(

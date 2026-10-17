@@ -33,6 +33,7 @@ void main() {
           id: 2,
           name: 'Winter series',
           status: .live,
+          takesEvents: true,
           prizeBoostBudget: 5000,
           committedBoost: 1500,
           remainingBudget: 3500,

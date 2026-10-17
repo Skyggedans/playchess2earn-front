@@ -76,9 +76,6 @@ enum SponsorCampaignStatus {
   bool get isEditable => this == draft;
 
   bool get isTerminal => this == completed || this == cancelled;
-
-  /// Whether a tournament may be funded from it right now.
-  bool get takesEvents => this == live;
 }
 
 /// Where one of the brand's events is in its life.

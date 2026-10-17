@@ -144,11 +144,14 @@ class _Preflight extends HookConsumerWidget {
     final campaignRows = ref.watch(brandCampaignsProvider(brand.slug));
 
     final campaigns = campaignRows.value
-        ?.where((row) => row.status.takesEvents)
+        ?.where((row) => row.takesEvents)
         .toList();
 
     final campaignId = useState<int?>(initialCampaignId);
 
+    // A deep link or a list that moved since can name a campaign that is not on
+    // offer. The id is kept as it came (the list may still be loading), but it
+    // only counts, and only reaches the dropdown, when the list holds it.
     final chosen = campaigns
         ?.where((row) => row.id == campaignId.value)
         .firstOrNull;
@@ -223,7 +226,7 @@ class _Preflight extends HookConsumerWidget {
 
       ref
           .read(tournamentCreateControllerProvider.notifier)
-          .setSponsorCampaign(campaignId.value);
+          .setSponsorCampaign(chosen?.id);
 
       final created = await showTournamentCreateDialog(
         context,
@@ -339,7 +342,9 @@ class _Preflight extends HookConsumerWidget {
                 // Expanded so a long campaign name ellipsizes rather than
                 // overflowing the field.
                 isExpanded: true,
-                initialValue: campaignId.value,
+                initialValue: campaigns.any((row) => row.id == campaignId.value)
+                    ? campaignId.value
+                    : null,
                 items: [
                   DropdownMenuItem(value: null, child: Text(t.noCampaign)),
                   for (final row in campaigns)

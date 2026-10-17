@@ -266,7 +266,7 @@ void main() {
     );
 
     expect(campaign.status, SponsorCampaignStatus.unknown);
-    expect(campaign.status.takesEvents, isFalse);
+    expect(campaign.takesEvents, isFalse);
     expect(campaign.status.isEditable, isFalse);
   });
 
