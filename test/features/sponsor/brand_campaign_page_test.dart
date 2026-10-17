@@ -443,8 +443,8 @@ void main() {
     );
   });
 
-  testWidgets('a saved budget clears the blocker and enables Launch without a '
-      'reload', (tester) async {
+  testWidgets('a saved budget clears the blocker and enables Launch, and the '
+      'events and checks stay drawn', (tester) async {
     final repository = _repository(status: .draft)
       ..nextPackages = sponsorPackagesFixture();
 
@@ -452,12 +452,22 @@ void main() {
       repository.nextCampaigns.single.copyWith(
         packageId: 'series',
         launchBlockers: const [.belowPackageMinimum],
+        checks: const [
+          CampaignCheck(gate: 4, status: .warn, code: .winnersOptIn),
+        ],
       ),
     ];
-    // The server's answer to the save carries the new detail; the stored row
-    // stays blocked, so only a page that adopts the answer can pass.
-    repository.updateAnswer = (saved) =>
-        saved.copyWith(launchBlockers: const []);
+    // The server answers a save with the bare campaign (no events, blockers or
+    // checks) and recomputes them on the next read.
+    repository.updateAnswer = (saved) {
+      repository.nextCampaigns = [saved.copyWith(launchBlockers: const [])];
+
+      return saved.copyWith(
+        events: const [],
+        checks: const [],
+        launchBlockers: const [],
+      );
+    };
 
     await _pump(tester, repository);
 
@@ -478,7 +488,9 @@ void main() {
 
     expect(find.textContaining('Below the package minimum'), findsNothing);
     expect(_isEnabled(tester, 'Launch'), isTrue);
-    expect(repository.campaignCalls, reads);
+    expect(find.text('Nordwing Weekly #12'), findsWidgets);
+    expect(find.byKey(E2eKeys.campaignChecks), findsOneWidget);
+    expect(repository.campaignCalls, reads + 1);
   });
 }
 
