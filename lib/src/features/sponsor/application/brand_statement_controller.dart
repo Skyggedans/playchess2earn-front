@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -49,7 +51,7 @@ class BrandStatementController extends _$BrandStatementController {
     );
 
     return BrandStatementRows(
-      rows: _distinct(const [], first.items),
+      rows: first.items,
       page: 0,
       hasMore: first.hasMore,
     );
@@ -58,7 +60,9 @@ class BrandStatementController extends _$BrandStatementController {
   /// Appends the next page.
   ///
   /// Paging is by offset and money keeps moving, so a row can be served again
-  /// at the start of the next page; those are dropped. A failed page leaves
+  /// at the start of the next page; those are dropped. The filter may change
+  /// while the page is in flight, which lets this controller go, so nothing is
+  /// written after the await unless it is still alive. A failed page leaves
   /// what is on screen alone, and Load more is still there to try again.
   Future<void> loadMore() async {
     final current = state.value;
@@ -74,6 +78,8 @@ class BrandStatementController extends _$BrandStatementController {
         page: current.page + 1,
       );
 
+      if (!ref.mounted) return;
+
       state = AsyncData(
         BrandStatementRows(
           rows: _distinct(current.rows, next.items),
@@ -82,18 +88,21 @@ class BrandStatementController extends _$BrandStatementController {
         ),
       );
     } on Object {
-      state = AsyncData(current);
+      if (ref.mounted) state = AsyncData(current);
     }
   }
 
   /// Fetches the server's CSV as text and hands it to the platform as a file.
   Future<void> downloadCsv() async {
+    // Taken before the await: the screen may be left while the file loads.
+    final save = ref.read(fileSaverProvider);
+
     final text = await ref.read(getBrandStatementCsvUseCaseProvider)(
       slug,
       campaignId: campaignId,
     );
 
-    await ref.read(fileSaverProvider)(
+    await save(
       filename: statementFilename(slug, campaignId),
       text: text,
       mimeType: 'text/csv',
@@ -104,10 +113,25 @@ class BrandStatementController extends _$BrandStatementController {
     List<SponsorStatementRow> held,
     List<SponsorStatementRow> incoming,
   ) {
-    final seen = held.map(_identity).toSet();
+    // The longest tail of what is held that the new page opens with again.
+    // Never within a page: two payments can be identical down to the
+    // millisecond, and both are real.
+    final longest = min(held.length, incoming.length);
+    final repeated = Iterable<int>.generate(longest, (i) => longest - i)
+        .firstWhere(
+          (k) =>
+              _sameRows(held.sublist(held.length - k), incoming.sublist(0, k)),
+          orElse: () => 0,
+        );
 
-    return [...held, ...incoming.where((row) => seen.add(_identity(row)))];
+    return [...held, ...incoming.skip(repeated)];
   }
+
+  static bool _sameRows(
+    List<SponsorStatementRow> a,
+    List<SponsorStatementRow> b,
+  ) =>
+      a.indexed.every((entry) => _identity(entry.$2) == _identity(b[entry.$1]));
 
   static Object _identity(SponsorStatementRow row) => (
     row.at,
