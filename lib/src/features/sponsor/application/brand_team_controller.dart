@@ -29,6 +29,12 @@ class BrandTeamController extends _$BrandTeamController {
   Future<void> makeBilling(int userId) async =>
       _keep(await ref.read(setBillingMemberUseCaseProvider)(slug, userId));
 
-  void _keep(Brand brand) =>
-      ref.read(brandProvider(slug).notifier).replace(brand);
+  void _keep(Brand brand) {
+    ref.read(brandProvider(slug).notifier).replace(brand);
+
+    // The cabinet list carries the viewer's role and the budget card names the
+    // billing holder, so both read again.
+    ref.invalidate(myBrandsProvider);
+    ref.invalidate(brandBudgetProvider(slug));
+  }
 }

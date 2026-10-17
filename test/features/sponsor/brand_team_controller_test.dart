@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/application/brand_team_controller.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 import 'sponsor_fakes.dart';
 
@@ -16,7 +18,12 @@ void main() {
   Future<void> start() async {
     repository = FakeSponsorRepository();
     container = ProviderContainer(
-      overrides: [sponsorRepositoryProvider.overrideWith((ref) => repository)],
+      overrides: [
+        sponsorRepositoryProvider.overrideWith((ref) => repository),
+        currentUserProvider.overrideWith(
+          (ref) async => const User(id: 1, nickname: 'm.lindqvist'),
+        ),
+      ],
     );
     addTearDown(container.dispose);
 
