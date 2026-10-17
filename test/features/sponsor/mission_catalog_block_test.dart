@@ -95,6 +95,31 @@ void main() {
     expect(find.byKey(E2eKeys.sponsorCatalogGroup('GALAXY')), findsNothing);
   });
 
+  testWidgets('a reward kind this build does not know, or none, is skipped '
+      'rather than shown as cash', (tester) async {
+    await _pump(
+      tester,
+      FakeSponsorRepository()
+        ..nextCatalog = [
+          ..._catalog,
+          const MissionTemplateOption(
+            template: .playGames,
+            category: 'PRESENCE',
+            trigger: 'GAME_PLAYED',
+            reward: 'RAFFLE',
+          ),
+          const MissionTemplateOption(
+            template: .newsletterOptIn,
+            category: 'BRAND',
+            trigger: 'NEWSLETTER_OPT_IN',
+          ),
+        ],
+    );
+
+    expect(find.text('◎ cash · 1 / player'), findsNWidgets(4));
+    expect(find.text('promo code · 1 / player'), findsOneWidget);
+  });
+
   testWidgets('the never-in-the-catalog list sits under the groups', (
     tester,
   ) async {
