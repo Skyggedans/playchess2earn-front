@@ -174,6 +174,78 @@ void main() {
       });
     }
   });
+  testWidgets('a refusal that says the list moved reads the list again and '
+      'drops the picks', (tester) async {
+    final repository = FakeSponsorRepository()
+      ..nextAvailable = [availableEventFixture('aaa111')];
+
+    await _pump(tester, repository);
+
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('aaa111')));
+    await tester.pump();
+
+    repository.failAttachWith = DioException(
+      requestOptions: RequestOptions(path: '/events'),
+      response: Response<dynamic>(
+        requestOptions: RequestOptions(path: '/events'),
+        statusCode: 409,
+        data: {'error': 'SPONSOR_EVENT_NOT_AVAILABLE', 'message': 'nope'},
+      ),
+    );
+
+    final reads = repository.availableCalls;
+
+    await tester.tap(find.byKey(E2eKeys.availableEventsSubmit));
+    await tester.pumpAndSettle();
+
+    expect(repository.availableCalls, reads + 1);
+    expect(find.text('Add events'), findsOneWidget);
+    expect(find.text('Add 1 event'), findsNothing);
+  });
+
+  testWidgets('a list that failed to load offers a retry', (tester) async {
+    final repository = FakeSponsorRepository()
+      ..nextAvailable = [availableEventFixture('aaa111', name: 'Friday Blitz')]
+      ..failAvailableWith = StateError('down');
+
+    await _pump(tester, repository);
+
+    expect(find.text('Could not load your events.'), findsOneWidget);
+    expect(find.text('Friday Blitz'), findsNothing);
+
+    repository.failAvailableWith = null;
+
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Friday Blitz'), findsOneWidget);
+  });
+
+  testWidgets('once fifty are picked the rest cannot be, and unpicking one '
+      'frees a place', (tester) async {
+    tester.view.physicalSize = const Size(900, 40000);
+
+    final repository = FakeSponsorRepository()
+      ..nextAvailable = [
+        for (var i = 0; i < 52; i++) availableEventFixture('t${i + 1000}'),
+      ];
+
+    await _pump(tester, repository);
+
+    for (var i = 0; i < 52; i++) {
+      await tester.tap(find.byKey(E2eKeys.availableEventRow('t${i + 1000}')));
+      await tester.pump();
+    }
+
+    expect(find.text('Add 50 events'), findsOneWidget);
+
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('t1000')));
+    await tester.pump();
+    await tester.tap(find.byKey(E2eKeys.availableEventRow('t1051')));
+    await tester.pump();
+
+    expect(find.text('Add 50 events'), findsOneWidget);
+  });
 }
 
 Future<void> _pump(

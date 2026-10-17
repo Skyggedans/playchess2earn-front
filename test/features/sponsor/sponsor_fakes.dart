@@ -42,6 +42,15 @@ class FakeSponsorRepository implements SponsorRepository {
   Object? failCampaignsWith;
   Object? failBudgetWith;
 
+  /// Breaks only the add-events dialog's list read.
+  Object? failAvailableWith;
+
+  /// Refuses only the attach, so the list can be read again afterwards.
+  Object? failAttachWith;
+
+  /// How many times the dialog's list was read.
+  int availableCalls = 0;
+
   /// Holds the read open until completed, so a test can look at the loading
   /// state — a fake that answers at once never shows one.
   Completer<void>? holdCampaigns;
@@ -268,7 +277,12 @@ class FakeSponsorRepository implements SponsorRepository {
     String slug,
     int campaignId,
   ) async {
+    availableCalls += 1;
     _maybeFail();
+
+    final failure = failAvailableWith;
+
+    if (failure != null) throw failure;
 
     return nextAvailable;
   }
@@ -282,6 +296,10 @@ class FakeSponsorRepository implements SponsorRepository {
     List<String> tournamentIds,
   ) async {
     _maybeFail();
+
+    final refusal = failAttachWith;
+
+    if (refusal != null) throw refusal;
 
     attached.add(tournamentIds);
 
