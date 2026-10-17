@@ -109,6 +109,29 @@ void main() {
     expect(find.text('Could not add that mission.'), findsNothing);
   });
 
+  testWidgets('a 400 with a sentence of its own shows that sentence', (
+    tester,
+  ) async {
+    final repository = FakeSponsorRepository()..nextTemplates = _catalog;
+
+    await _pump(tester, repository);
+
+    repository.failWith = DioException(
+      requestOptions: RequestOptions(path: '/missions'),
+      response: Response<dynamic>(
+        requestOptions: RequestOptions(path: '/missions'),
+        statusCode: 400,
+        data: {'message': 'That event is not in this campaign'},
+      ),
+    );
+
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('That event is not in this campaign'), findsOneWidget);
+    expect(find.text('Could not add that mission.'), findsNothing);
+  });
+
   testWidgets('any other failure keeps the generic sentence', (tester) async {
     final repository = FakeSponsorRepository()..nextTemplates = _catalog;
 
