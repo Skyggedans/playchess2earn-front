@@ -313,6 +313,7 @@ void main() {
             state: .claimable,
             progress: 1,
             rewardAmount: 2,
+            credited: true,
           ),
         ];
       var balanceReads = 0;

@@ -81,13 +81,17 @@ class MissionCardBlock extends HookConsumerWidget {
         final paid = await ref.read(claimMissionUseCaseProvider)(row.claimId);
 
         claims.collected(paid);
-        container.invalidate(walletBalanceProvider);
 
         switch (paid.rewardType) {
           case .cash:
-            snack.confirm(
-              t.toastCash(amount: formatSponsorMoney(paid.rewardAmount)),
-            );
+            // Only money that moved is announced: with brand money off the
+            // claim is paid on the card and the balance has not changed.
+            if (paid.credited) {
+              container.invalidate(walletBalanceProvider);
+              snack.confirm(
+                t.toastCash(amount: formatSponsorMoney(paid.rewardAmount)),
+              );
+            }
           case .promoCode:
             final code = paid.rewardCode ?? row.rewardCode;
 
