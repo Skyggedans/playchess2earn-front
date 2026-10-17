@@ -18,6 +18,7 @@ void main() {
       'QUIZ_NOT_REVIEWED': 'quizNotReviewed',
       'BELOW_PACKAGE_MINIMUM': 'belowPackageMinimum',
       'YOUTH_MONEY_MISSION': 'youthMoneyMission',
+      'EVENTS_ALREADY_RUN': 'eventsAlreadyRun',
     };
 
     for (final entry in names.entries) {
@@ -41,6 +42,9 @@ void main() {
       'youthMoneyMission':
           "A youth event can't run money missions. Remove the money missions "
           'or the youth event.',
+      'eventsAlreadyRun':
+          'Every event in this campaign has already run; add an upcoming one '
+          'or take them out.',
     };
 
     for (final entry in sentences.entries) {
