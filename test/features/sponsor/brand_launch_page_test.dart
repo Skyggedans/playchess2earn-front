@@ -716,6 +716,7 @@ void main() {
           id: 7,
           name: 'Spring arenas',
           status: .live,
+          takesEvents: true,
           prizeBoostBudget: 5000,
           committedBoost: 4800,
           remainingBudget: 200,
@@ -763,6 +764,7 @@ void main() {
           id: 7,
           name: 'Spring arenas',
           status: .live,
+          takesEvents: true,
           prizeBoostBudget: 5000,
           committedBoost: 4800,
           remainingBudget: 200,
@@ -804,6 +806,38 @@ void main() {
     expect(find.text('Start a campaign instead'), findsOneWidget);
   });
 
+  testWidgets('a live campaign past its term is not offered', (tester) async {
+    // The server folds the term into takesEvents; the status alone says live.
+    final repository = FakeSponsorRepository()
+      ..nextBudget = _spendable()
+      ..nextCampaigns = const [
+        SponsorCampaign(id: 7, name: 'Spring arenas', status: .live),
+      ];
+
+    await _pump(tester, repository);
+
+    expect(find.byType(DropdownButtonFormField<int?>), findsNothing);
+  });
+
+  testWidgets('a deep-linked campaign that is not on offer leaves the '
+      'dropdown standing', (tester) async {
+    final repository = FakeSponsorRepository()
+      ..nextBudget = _spendable()
+      ..nextCampaigns = const [
+        SponsorCampaign(
+          id: 7,
+          name: 'Spring arenas',
+          status: .live,
+          takesEvents: true,
+        ),
+      ];
+
+    await _pump(tester, repository, campaignId: 99);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DropdownButtonFormField<int?>), findsOneWidget);
+  });
+
   testWidgets('with no campaign chosen the event is funded on its own', (
     tester,
   ) async {
@@ -814,6 +848,7 @@ void main() {
           id: 7,
           name: 'Spring arenas',
           status: .live,
+          takesEvents: true,
           prizeBoostBudget: 5000,
           remainingBudget: 5000,
         ),
