@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
@@ -93,8 +94,8 @@ class _CampaignEditDialog extends HookConsumerWidget {
         ref.invalidate(brandCampaignsProvider(slug));
 
         if (context.mounted) Navigator.of(context).pop(saved);
-      } catch (_) {
-        error.value = t.saveFailed;
+      } catch (cause) {
+        error.value = apiErrorMessageOf(cause) ?? t.saveFailed;
       } finally {
         isBusy.value = false;
       }

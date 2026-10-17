@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/brand_register_dialog.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/dialogs/campaign_edit_dialog.dart';
+import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_labels.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
 
@@ -36,12 +37,23 @@ class BrandsPage extends HookConsumerWidget {
     final rows = brands.value;
     final isStarted = useRef(false);
 
+    // Only a package sold self-serve carries into the dialog: a hand-made or
+    // stale link would otherwise open a form every save of which is refused.
+    // While the list loads there is no package yet, and the effect waits.
+    final tier = package == null
+        ? null
+        : packageById(ref.watch(sponsorPackagesProvider).value, package);
+    final chosen = tier != null && tier.isSelfServe ? package : null;
+
     // Once per visit: the list is invalidated after a registration, and the
     // new row must not open a second dialog behind the first.
     useEffect(() {
-      if (package == null || rows == null || isStarted.value) return null;
+      if (chosen == null || rows == null || isStarted.value) return null;
 
       if (rows.length > 1) return null;
+
+      // A brand the viewer cannot spend for would only refuse every save.
+      if (rows.isNotEmpty && !rows.single.myRole.canSpend) return null;
 
       isStarted.value = true;
 
@@ -49,14 +61,14 @@ class BrandsPage extends HookConsumerWidget {
         if (!context.mounted) return;
 
         if (rows.isEmpty) {
-          _register(context, ref);
+          _register(context, ref, chosen);
         } else {
-          _openCampaign(context, rows.single.slug);
+          _openCampaign(context, rows.single.slug, chosen);
         }
       });
 
       return null;
-    }, [rows, package]);
+    }, [rows, chosen]);
 
     return ColoredBox(
       color: Palette.navy1,
@@ -70,7 +82,7 @@ class BrandsPage extends HookConsumerWidget {
               Text(t.title, style: AppText.h3),
               const SizedBox(height: 8),
               Text(t.subtitle, style: AppText.caption),
-              if (package != null && (rows?.isNotEmpty ?? false)) ...[
+              if (chosen != null && (rows?.isNotEmpty ?? false)) ...[
                 const SizedBox(height: 8),
                 Text(t.pickForPackage, style: AppText.caption),
               ],
@@ -79,12 +91,13 @@ class BrandsPage extends HookConsumerWidget {
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, _) => Text(t.empty, style: AppText.caption),
                 data: (rows) => rows.isEmpty
-                    ? _Empty(onRegister: () => _register(context, ref))
+                    ? _Empty(onRegister: () => _register(context, ref, chosen))
                     : _Brands(
                         brands: rows,
-                        onOpen: (brand) => package == null
+                        onOpen: (brand) =>
+                            chosen == null || !brand.myRole.canSpend
                             ? BrandRoute(brand.slug).go(context)
-                            : _openCampaign(context, brand.slug),
+                            : _openCampaign(context, brand.slug, chosen),
                       ),
               ),
               const SizedBox(height: 24),
@@ -92,7 +105,7 @@ class BrandsPage extends HookConsumerWidget {
                 Align(
                   alignment: .centerLeft,
                   child: GhostButton(
-                    onPressed: () => _register(context, ref),
+                    onPressed: () => _register(context, ref, chosen),
                     child: Text(t.register),
                   ),
                 ),
@@ -105,14 +118,18 @@ class BrandsPage extends HookConsumerWidget {
 
   /// Registers a brand. With a package in hand the campaign for it follows;
   /// without one, or if that dialog is dismissed, the new brand's page opens.
-  Future<void> _register(BuildContext context, WidgetRef ref) async {
+  Future<void> _register(
+    BuildContext context,
+    WidgetRef ref,
+    String? chosen,
+  ) async {
     final slug = await showBrandRegisterDialog(context);
 
     if (slug == null || !context.mounted) return;
 
     ref.invalidate(myBrandsProvider);
 
-    if (package != null && await _openCampaign(context, slug)) return;
+    if (chosen != null && await _openCampaign(context, slug, chosen)) return;
 
     if (!context.mounted) return;
 
@@ -121,11 +138,15 @@ class BrandsPage extends HookConsumerWidget {
 
   /// Opens the new-campaign dialog for the package, and the campaign once it
   /// is saved. False when the dialog was dismissed.
-  Future<bool> _openCampaign(BuildContext context, String slug) async {
+  Future<bool> _openCampaign(
+    BuildContext context,
+    String slug,
+    String chosen,
+  ) async {
     final campaign = await showCampaignEditDialog(
       context,
       slug: slug,
-      package: package,
+      package: chosen,
     );
 
     if (campaign == null || !context.mounted) return false;
