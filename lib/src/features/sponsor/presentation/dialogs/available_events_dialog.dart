@@ -6,10 +6,14 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
+
+/// The most events one attach takes: the contract refuses 51 with a bare 400.
+const _maxPicks = 50;
 
 /// Picks the brand's own upcoming events to put into a campaign.
 ///
@@ -44,9 +48,11 @@ class _AvailableEventsDialog extends HookConsumerWidget {
     final error = useState<String?>(null);
 
     void toggle(String id) {
-      picked.value = picked.value.contains(id)
-          ? picked.value.where((other) => other != id).toList()
-          : [...picked.value, id];
+      if (picked.value.contains(id)) {
+        picked.value = picked.value.where((other) => other != id).toList();
+      } else if (picked.value.length < _maxPicks) {
+        picked.value = [...picked.value, id];
+      }
     }
 
     Future<void> submit() async {
@@ -62,9 +68,19 @@ class _AvailableEventsDialog extends HookConsumerWidget {
 
         if (context.mounted) Navigator.of(context).pop();
       } catch (cause) {
-        if (context.mounted) error.value = _refusal(context, brandName, cause);
+        if (context.mounted) {
+          // The list the picks came from is out of date: reading it again is
+          // what "Reload the list" asks for, and the stale ids must not be
+          // sent a second time.
+          if (apiErrorCodeOf(cause) == 'SPONSOR_EVENT_NOT_AVAILABLE') {
+            picked.value = const [];
+            ref.invalidate(availableEventsProvider(slug, campaignId));
+          }
+
+          error.value = _refusal(context, brandName, cause);
+        }
       } finally {
-        isBusy.value = false;
+        if (context.mounted) isBusy.value = false;
       }
     }
 
@@ -83,9 +99,10 @@ class _AvailableEventsDialog extends HookConsumerWidget {
               const SizedBox(height: 12),
               available.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Text(
+                error: (_, _) => PfError(
                   t.loadFailed,
-                  style: AppText.caption.copyWith(color: Palette.red),
+                  onRetry: () =>
+                      ref.invalidate(availableEventsProvider(slug, campaignId)),
                 ),
                 data: (rows) => rows.isEmpty
                     ? Text(t.empty, style: AppText.body)
@@ -98,6 +115,9 @@ class _AvailableEventsDialog extends HookConsumerWidget {
                               isPicked: picked.value.contains(
                                 row.tournament.id,
                               ),
+                              isFull:
+                                  picked.value.length >= _maxPicks &&
+                                  !picked.value.contains(row.tournament.id),
                               onToggle: () => toggle(row.tournament.id),
                             ),
                         ],
@@ -155,11 +175,15 @@ class _AvailableEventRow extends StatelessWidget {
   const _AvailableEventRow({
     required this.row,
     required this.isPicked,
+    required this.isFull,
     required this.onToggle,
   });
 
   final SponsorAvailableEvent row;
   final bool isPicked;
+
+  /// The pick limit is reached and this row is not among the picks.
+  final bool isFull;
   final VoidCallback onToggle;
 
   @override
@@ -168,19 +192,20 @@ class _AvailableEventRow extends StatelessWidget {
     final event = row.tournament;
     final reason = row.blockedReason;
     final isBlocked = reason != null;
+    final isDisabled = isBlocked || isFull;
 
     return InkWell(
       key: E2eKeys.availableEventRow(event.id),
-      onTap: isBlocked ? null : onToggle,
+      onTap: isDisabled ? null : onToggle,
       child: Opacity(
-        opacity: isBlocked ? 0.45 : 1,
+        opacity: isDisabled ? 0.45 : 1,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
               Checkbox(
                 value: isPicked,
-                onChanged: isBlocked ? null : (_) => onToggle(),
+                onChanged: isDisabled ? null : (_) => onToggle(),
               ),
               const SizedBox(width: 8),
               Expanded(

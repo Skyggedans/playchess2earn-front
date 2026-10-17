@@ -223,14 +223,12 @@ void main() {
 
   testWidgets('once fifty are picked the rest cannot be, and unpicking one '
       'frees a place', (tester) async {
-    tester.view.physicalSize = const Size(900, 40000);
-
     final repository = FakeSponsorRepository()
       ..nextAvailable = [
         for (var i = 0; i < 52; i++) availableEventFixture('t${i + 1000}'),
       ];
 
-    await _pump(tester, repository);
+    await _pump(tester, repository, height: 40000);
 
     for (var i = 0; i < 52; i++) {
       await tester.tap(find.byKey(E2eKeys.availableEventRow('t${i + 1000}')));
@@ -250,9 +248,10 @@ void main() {
 
 Future<void> _pump(
   WidgetTester tester,
-  FakeSponsorRepository repository,
-) async {
-  tester.view.physicalSize = const Size(900, 1600);
+  FakeSponsorRepository repository, {
+  double height = 1600,
+}) async {
+  tester.view.physicalSize = Size(900, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
