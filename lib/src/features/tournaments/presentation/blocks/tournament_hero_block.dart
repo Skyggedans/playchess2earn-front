@@ -140,7 +140,9 @@ class _Title extends StatelessWidget {
           const SizedBox(width: 8),
           Icon(Icons.lock_rounded, size: 16, color: ink.withValues(alpha: 0.6)),
         ],
-        if (tournament.eventClass != .unknown) ...[
+        // Rated or casual is already in the facts row; only a junior event
+        // has something the row cannot say.
+        if (tournament.eventClass == .youth) ...[
           const SizedBox(width: 10),
           EventClassChip(
             tournament.eventClass,

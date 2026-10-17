@@ -324,10 +324,14 @@ abstract class Tournament with _$Tournament {
     String? inviteToken,
     TournamentMe? me,
 
+    /// Whether this is an event for junior players.
+    @Default(false) bool isYouth,
+
+    /// What the event is called: casual, rated or youth.
+    @Default(EventClass.unknown) EventClass eventClass,
+
     /// People with the arena chat open when the page was read. The live frame
     /// carries it too, so the header stays current once the socket is up.
-    @Default(false) bool isYouth,
-    @Default(EventClass.unknown) EventClass eventClass,
     @Default(0) int chatOnline,
   }) = _Tournament;
 
