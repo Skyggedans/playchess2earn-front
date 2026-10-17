@@ -68,14 +68,20 @@ class MissionCardBlock extends HookConsumerWidget {
 
       final snack = AppSnack.of(context);
 
+      // Everything the answer touches is taken before the await: the player may
+      // leave the page while the claim is in flight, and a widget ref is dead
+      // by then. The claim itself still lands in the list and the balance.
+      final claims = ref.read(myMissionClaimsProvider.notifier);
+      final container = ProviderScope.containerOf(context);
+
       isBusy.value = true;
       error.value = null;
 
       try {
         final paid = await ref.read(claimMissionUseCaseProvider)(row.claimId);
 
-        ref.read(myMissionClaimsProvider.notifier).collected(paid);
-        ref.invalidate(walletBalanceProvider);
+        claims.collected(paid);
+        container.invalidate(walletBalanceProvider);
 
         switch (paid.rewardType) {
           case .cash:
@@ -91,9 +97,9 @@ class MissionCardBlock extends HookConsumerWidget {
             break;
         }
       } catch (_) {
-        error.value = t.claimFailed;
+        if (context.mounted) error.value = t.claimFailed;
       } finally {
-        isBusy.value = false;
+        if (context.mounted) isBusy.value = false;
       }
     }
 

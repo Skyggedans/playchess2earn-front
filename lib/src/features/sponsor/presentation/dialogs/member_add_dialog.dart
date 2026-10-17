@@ -74,6 +74,8 @@ class MemberAddDialog extends HookConsumerWidget {
 
         if (context.mounted) Navigator.of(context).pop();
       } catch (failure) {
+        if (!context.mounted) return;
+
         error.value = apiErrorMessageOf(failure) ?? t.actionFailed;
       } finally {
         if (context.mounted) isBusy.value = false;

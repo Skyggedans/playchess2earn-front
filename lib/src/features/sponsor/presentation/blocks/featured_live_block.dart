@@ -66,6 +66,8 @@ class FeaturedLiveBlock extends HookConsumerWidget {
           tournament: tournament!,
         );
 
+        if (!context.mounted) return;
+
         if (isConfirmed) await joinTournamentFromWidget(ref, event.id);
       } catch (_) {
         if (context.mounted) {
@@ -74,7 +76,7 @@ class FeaturedLiveBlock extends HookConsumerWidget {
           );
         }
       } finally {
-        isBusy.value = false;
+        if (context.mounted) isBusy.value = false;
       }
     }
 
