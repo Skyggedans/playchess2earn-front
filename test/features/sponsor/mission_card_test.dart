@@ -56,6 +56,42 @@ void main() {
     expect(repository.claimed, [1]);
   });
 
+  for (final (isCredited, label) in [(true, 'is'), (false, 'is not')]) {
+    testWidgets('a cash claim the server $label credited '
+        '${isCredited ? 'toasts the balance' : 'toasts nothing'}', (
+      tester,
+    ) async {
+      final repository = FakeSponsorRepository()
+        ..nextClaims = [
+          MissionClaim(
+            claimId: 1,
+            missionId: 10,
+            template: .finishEvent,
+            state: .claimable,
+            category: 'PRESENCE',
+            progress: 1,
+            threshold: 1,
+            rewardAmount: 2,
+            fundLeft: 248,
+            fundTotal: 400,
+            credited: isCredited,
+          ),
+        ];
+
+      await _pump(tester, repository);
+      await tester.tap(find.text('Claim'));
+      await tester.pumpAndSettle();
+
+      // The row is paid either way: the claim happened.
+      expect(repository.claimed, [1]);
+      expect(find.text('Claim'), findsNothing);
+      expect(
+        find.text('+◎2 to your balance'),
+        isCredited ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
   testWidgets('a mission whose fund ran out says ended, never a dead button', (
     tester,
   ) async {
