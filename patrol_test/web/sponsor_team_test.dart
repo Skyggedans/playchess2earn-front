@@ -171,17 +171,15 @@ void main() {
 
         await waitUntil(
           $,
-          () {
-            return statementRows().any(
-              (row) =>
-                  row.contains(hold) &&
-                  row.contains(blackNickname) &&
-                  RegExp(
-                    '[-−]\\s*◎?\\s*${RegExp.escape(_whole(sponsorLaunchReserve))}'
-                    r'(\.00)?(\s|\||$)',
-                  ).hasMatch(row),
-            );
-          },
+          () => statementRows().any(
+            (row) =>
+                row.contains(hold) &&
+                row.contains(blackNickname) &&
+                RegExp(
+                  '[-−]\\s*◎?\\s*${RegExp.escape(_whole(sponsorLaunchReserve))}'
+                  r'(\.00)?(\s|\||$)',
+                ).hasMatch(row),
+          ),
           () =>
               'a "$hold" row paid by @$blackNickname for -$sponsorLaunchReserve '
               '(rows: ${statementRows().toList()})',

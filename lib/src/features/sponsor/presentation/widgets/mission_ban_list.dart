@@ -76,7 +76,7 @@ class _Ban extends StatelessWidget {
       decoration: BoxDecoration(
         color: Palette.redFill12,
         border: Border.all(color: Palette.redBorder),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadii.brMd,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),

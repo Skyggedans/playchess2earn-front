@@ -111,7 +111,7 @@ class LaunchStepper extends StatelessWidget {
             accent: step == .sponsorship ? brandTone : null,
             // A seven-item rail with labels does not fit a phone; the numbers
             // still carry the position, which is what the rail is for.
-            showsLabel: !isPhone,
+            isLabelShown: !isPhone,
             onTap: onTap != null && step.index < current.index
                 ? () => onTap(step)
                 : null,
@@ -130,7 +130,7 @@ class _Dot extends StatelessWidget {
     required this.isCurrent,
     required this.isNew,
     required this.accent,
-    required this.showsLabel,
+    required this.isLabelShown,
     required this.onTap,
     required this.hasKey,
   });
@@ -146,7 +146,7 @@ class _Dot extends StatelessWidget {
   /// Paints the dot in the brand's colour instead of the rail's own three.
   final Color? accent;
 
-  final bool showsLabel;
+  final bool isLabelShown;
 
   /// Null for a dot that is not a way back.
   final VoidCallback? onTap;
@@ -210,7 +210,7 @@ class _Dot extends StatelessWidget {
             ),
           ),
         ],
-        if (showsLabel) ...[
+        if (isLabelShown) ...[
           const SizedBox(width: 7),
           Text(label, style: AppText.captionFaint.copyWith(color: tone)),
         ],

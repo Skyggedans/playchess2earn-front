@@ -105,7 +105,7 @@ abstract class BrandApi {
   /// export: `createDio` sets `Accept: application/json` on every request, and
   /// an endpoint that produces `text/csv` would answer 406.
   @GET('/brands/{slug}/statement.csv')
-  @DioResponseType(ResponseType.plain)
+  @DioResponseType(.plain)
   Future<String> statementCsv({
     @Path() required String slug,
     @Query('campaignId') int? campaignId,

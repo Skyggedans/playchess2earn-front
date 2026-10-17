@@ -57,6 +57,13 @@ abstract final class Palette {
   /// present-but-quiet, which is exactly what it is.
   static const idle = Color(0xFF8A8F6A);
 
+  // ---- sponsor mission catalog groups (design `sponsors.css`) ----
+  //
+  // The first two groups reuse [green] and [yellow]; these are the other three.
+  static const catalogSkill = Color(0xFF9DB5FF);
+  static const catalogBrand = Color(0xFFDDE66A);
+  static const catalogAdvocacy = Color(0xFFFF9B82);
+
   // ---- join / bet pair (the live-seat stake tiers) ----
   //
   // `joinGreen` is deliberately not [green]: the status green says "online" or

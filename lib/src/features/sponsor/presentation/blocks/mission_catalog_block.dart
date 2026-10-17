@@ -105,9 +105,9 @@ class _Groups extends StatelessWidget {
 enum _CatalogGroup {
   presence('PRESENCE', Palette.green),
   audience('AUDIENCE', Palette.yellow),
-  skill('SKILL', Color(0xFF9DB5FF)),
-  brand('BRAND', Color(0xFFDDE66A)),
-  advocacy('ADVOCACY', Color(0xFFFF9B82));
+  skill('SKILL', Palette.catalogSkill),
+  brand('BRAND', Palette.catalogBrand),
+  advocacy('ADVOCACY', Palette.catalogAdvocacy);
 
   const _CatalogGroup(this.category, this.color);
 
@@ -139,7 +139,7 @@ class _GroupCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Palette.navy2,
         border: Border.all(color: Palette.line),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadii.brMd,
       ),
       child: Padding(
         padding: const EdgeInsets.all(10),
@@ -151,7 +151,7 @@ class _GroupCard extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: group.color.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: AppRadii.brXs,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -195,7 +195,7 @@ class _Row extends StatelessWidget {
       decoration: BoxDecoration(
         color: Palette.navy1,
         border: Border.all(color: Palette.line),
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: AppRadii.brSm,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

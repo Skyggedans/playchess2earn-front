@@ -186,13 +186,13 @@ class SponsorMapper extends $SponsorMapper {
       _at(model.endsAt);
 
   static CampaignCheckStatus checkStatus(CampaignCheckModel model) =>
-      CampaignCheckStatus.fromWire(model.status);
+      .fromWire(model.status);
 
   static CampaignCheckCode checkCode(CampaignCheckModel model) =>
-      CampaignCheckCode.fromWire(model.code);
+      .fromWire(model.code);
 
   static SponsorConsentPurpose offerPurpose(MediaConsentOfferModel model) =>
-      SponsorConsentPurpose.fromWire(model.purpose);
+      .fromWire(model.purpose);
 
   static DateTime? offerGrantedAt(MediaConsentOfferModel model) =>
       _at(model.grantedAt);

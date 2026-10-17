@@ -213,7 +213,7 @@ class _LivePill extends HookWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Palette.navy0,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: AppRadii.brPill,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
