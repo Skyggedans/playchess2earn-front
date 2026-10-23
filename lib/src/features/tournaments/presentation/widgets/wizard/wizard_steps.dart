@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
@@ -1218,41 +1219,27 @@ class WizardRulesStep extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: .start,
             children: [
-              Row(
+              // Two halves while both have room for what they hold, stacked
+              // below that: the bands need about 240px to stay readable, and
+              // the pair squeezed into a narrow dialog used to push them off
+              // the step instead of giving each its own line (EG-406).
+              AdaptiveColumns(
+                minItemWidth: 240,
+                spacing: 12,
+                runSpacing: 12,
+                isStretched: true,
                 children: [
-                  Expanded(
-                    child: WizardNumberInput(
-                      value: draft.minGamesPlayed,
-                      suffix: t.minGames,
-                      min: 0,
-                      max: 10000,
-                      onChanged: controller.setMinGamesPlayed,
-                    ),
+                  WizardNumberInput(
+                    value: draft.minGamesPlayed,
+                    suffix: t.minGames,
+                    min: 0,
+                    max: 10000,
+                    onChanged: controller.setMinGamesPlayed,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Row(
-                      children: config.reputationLevels
-                          .map(
-                            (level) => Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: AppFilterChip(
-                                icon: const Icon(
-                                  Icons.shield_outlined,
-                                  size: 15,
-                                  color: Palette.yellow,
-                                ),
-                                // The mockup's scale is 0-10 and the server's is
-                                // 0-100, so the numbers differ from the drawing
-                                // while the three bands do not.
-                                label: level == 0 ? t.repAny : '$level+',
-                                selected: draft.minReputation == level,
-                                onTap: () => controller.setMinReputation(level),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
+                  _ReputationBands(
+                    levels: config.reputationLevels,
+                    selected: draft.minReputation,
+                    onChanged: controller.setMinReputation,
                   ),
                 ],
               ),
@@ -1343,6 +1330,48 @@ class WizardRulesStep extends ConsumerWidget {
                   '${t.recNoteTail}',
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// The fair-play bands, drawn as the mockup draws them: chips that share the
+/// row in equal parts (`flex: 1`), not three chips of their own width with a
+/// gap left over at the end.
+class _ReputationBands extends StatelessWidget {
+  const _ReputationBands({
+    required this._levels,
+    required this._selected,
+    required this._onChanged,
+  });
+
+  final List<int> _levels;
+  final int _selected;
+  final ValueChanged<int> _onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.wizard.rules;
+
+    return Row(
+      children: [
+        for (final (index, level) in _levels.indexed) ...[
+          if (index > 0) const SizedBox(width: 8),
+          Expanded(
+            child: AppFilterChip(
+              icon: const Icon(
+                Icons.shield_outlined,
+                size: 15,
+                color: Palette.yellow,
+              ),
+              // The mockup's scale is 0-10 and the server's is 0-100, so the
+              // numbers differ from the drawing while the three bands do not.
+              label: level == 0 ? t.repAny : '$level+',
+              selected: _selected == level,
+              onTap: () => _onChanged(level),
+            ),
+          ),
+        ],
       ],
     );
   }

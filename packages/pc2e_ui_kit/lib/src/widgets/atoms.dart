@@ -342,16 +342,25 @@ class AppFilterChip extends StatelessWidget {
           borderRadius: _brSm,
           border: Border.all(color: _selected ? ui.lineStrong : ui.line),
         ),
+        // Centred and flexible so the chip survives a caller that gives it a
+        // width of its own — a row of chips sharing the space in equal parts
+        // hands each one a box that may be narrower than its label, and a
+        // label that cannot shrink takes the chip off the edge instead.
         child: Row(
           mainAxisSize: .min,
+          mainAxisAlignment: .center,
           children: [
             if (_icon case final icon?) ...[icon, const SizedBox(width: 6)],
-            Text(
-              _label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: _selected ? ui.primary : ui.inkDim,
+            Flexible(
+              child: Text(
+                _label,
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: _selected ? ui.primary : ui.inkDim,
+                ),
               ),
             ),
           ],

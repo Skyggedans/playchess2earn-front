@@ -640,25 +640,43 @@ class _Bar extends StatelessWidget {
               onBack: onBack,
               onCancel: onCancel,
             ),
-            // Wrapped, not spaced: the figures are the part of the footer
-            // that may take a second line, never the buttons.
+            // Back keeps its width and the rest is the figures' and the CTA's
+            // to share, flush right. Both take only what they need, so with
+            // room to spare the gap falls to their left and the footer reads
+            // as it is drawn. Squeezed, each yields on its own terms: wrapped,
+            // not spaced, the figures are the part that may take a second
+            // line, and the CTA gives up words before it gives up its figure.
+            //
+            // Shares, not leftovers: a CTA sized before the figures were
+            // considered took the whole line at the widest labels and left
+            // them a slot narrower than an amount, which put the amount off
+            // the footer's right edge (EG-406).
             Expanded(
-              child: Wrap(
-                alignment: .end,
-                crossAxisAlignment: .center,
-                spacing: 14,
-                runSpacing: 4,
-                children: figures,
+              child: Row(
+                mainAxisAlignment: .end,
+                children: [
+                  Flexible(
+                    child: Wrap(
+                      alignment: .end,
+                      crossAxisAlignment: .center,
+                      spacing: 14,
+                      runSpacing: 4,
+                      children: figures,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Flexible(
+                    child: _CreateButton(
+                      step: step,
+                      draft: draft,
+                      isEnabled: canContinue,
+                      isBusy: isBusy,
+                      onNext: onNext,
+                      onSubmit: onSubmit,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 14),
-            _CreateButton(
-              step: step,
-              draft: draft,
-              isEnabled: canContinue,
-              isBusy: isBusy,
-              onNext: onNext,
-              onSubmit: onSubmit,
             ),
           ],
         );
