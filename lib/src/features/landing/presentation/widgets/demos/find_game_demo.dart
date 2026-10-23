@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -10,6 +9,7 @@ import 'package:playchess2earn/src/core/network/converters.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/landing/presentation/widgets/demos/demo_frame.dart';
 import 'package:playchess2earn/src/features/running_games/integration/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 
@@ -50,7 +50,7 @@ class FindGameDemo extends HookConsumerWidget {
       return timer.cancel;
     }, [phase.value, stake.value]);
 
-    final match = _closestLiveGame(ref, stake.value);
+    final feed = _closestLiveGame(ref, stake.value);
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -84,7 +84,15 @@ class FindGameDemo extends HookConsumerWidget {
             onPressed: () => phase.value = _FindPhase.idle,
             child: Text(t.findCancel),
           ),
-        ] else if (match != null) ...[
+        ]
+        // A feed that failed, and one that has not answered yet, are not a
+        // platform with no boards on it — the scan has to say which it is
+        // rather than report an empty live feed three times over.
+        else if (feed.hasError)
+          const DemoFeedError()
+        else if (!feed.hasValue)
+          const DemoFeedConnecting()
+        else if (feed.value case final match?) ...[
           Text(
             match.stake == stake.value
                 ? t.findResultLead(stake: match.stake)
@@ -144,28 +152,30 @@ class _SearchingRow extends StatelessWidget {
   }
 }
 
-/// The live board whose stake is nearest [wanted], or null when the feed is
-/// empty.
+/// The live board whose stake is nearest [wanted] — null once the feed has
+/// answered with no board to offer, and still loading or failed while that is
+/// what the feed is.
+///
+/// The three states are kept apart on purpose; see [topLiveGame] for why.
 ///
 /// Stake per board is read the same way [LiveGameCard] reads it, so the number
 /// the copy names is the number the card shows. Ties keep the earlier board:
 /// the feed arrives most-interesting-first, and a strict comparison preserves
 /// that order.
-_StakeMatch? _closestLiveGame(WidgetRef ref, int wanted) {
-  final live =
-      ref.watch(liveGamesProvider).value ?? const IListConst<GameState>([]);
+AsyncValue<_StakeMatch?> _closestLiveGame(WidgetRef ref, int wanted) {
+  return ref.watch(liveGamesProvider).whenData((live) {
+    final candidates = live.where(
+      (g) => g.id != null && g.fen != null && g.lobbyGame != null,
+    );
 
-  final candidates = live.where(
-    (g) => g.id != null && g.fen != null && g.lobbyGame != null,
-  );
+    return candidates.fold<_StakeMatch?>(null, (best, game) {
+      final stake = moneyToDouble(game.lobbyGame!.bet).round();
 
-  return candidates.fold<_StakeMatch?>(null, (best, game) {
-    final stake = moneyToDouble(game.lobbyGame!.bet).round();
+      if (best == null) return (game: game, stake: stake);
 
-    if (best == null) return (game: game, stake: stake);
+      final isCloser = (stake - wanted).abs() < (best.stake - wanted).abs();
 
-    final isCloser = (stake - wanted).abs() < (best.stake - wanted).abs();
-
-    return isCloser ? (game: game, stake: stake) : best;
+      return isCloser ? (game: game, stake: stake) : best;
+    });
   });
 }

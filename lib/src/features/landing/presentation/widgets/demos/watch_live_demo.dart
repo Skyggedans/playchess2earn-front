@@ -23,7 +23,15 @@ class WatchLiveDemo extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.landing.demos;
-    final game = topLiveGame(ref);
+    final feed = topLiveGame(ref);
+
+    // Three answers, three lines. "Check back soon" is only true of a feed that
+    // has actually answered and had nothing on it.
+    if (feed.hasError) return const DemoFeedError();
+
+    if (!feed.hasValue) return const DemoFeedConnecting();
+
+    final game = feed.value;
 
     if (game == null) {
       return DemoEmpty(label: t.watchNoLive);

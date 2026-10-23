@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
@@ -38,14 +39,24 @@ GameState _board(String id, {required int stake, int? viewers}) => GameState(
   ),
 );
 
+/// A feed that has subscribed and not answered yet — the first moment of a cold
+/// page load. It never emits and never closes, so it leaves no timer behind.
+Stream<IList<GameState>> _connecting() =>
+    Stream.fromFuture(Completer<IList<GameState>>().future);
+
 /// The stand at the width its desktop branches assume.
 ///
 /// Every board the feed carries is also seeded into `liveGameStateProvider`,
 /// because the card re-subscribes per game rather than trusting the snapshot it
 /// was handed.
+///
+/// [feed] replaces the snapshot topic itself, for the states a list of boards
+/// cannot express — still connecting, or failed. It is called again on every
+/// re-subscribe, which is how a retry is observed.
 Future<void> _pump(
   WidgetTester tester, {
   List<GameState> boards = const [],
+  Stream<IList<GameState>> Function()? feed,
   PuzzleDemo? puzzle,
   double area = 1100,
 }) async {
@@ -60,7 +71,9 @@ Future<void> _pump(
       retry: (_, _) => null,
       overrides: [
         currentUserProvider.overrideWith((ref) => Future.value(null)),
-        liveGamesProvider.overrideWith((ref) => Stream.value(boards.lock)),
+        liveGamesProvider.overrideWith(
+          (ref) => feed == null ? Stream.value(boards.lock) : feed(),
+        ),
         for (final board in boards)
           liveGameStateProvider(
             board.id!,
@@ -183,6 +196,52 @@ void main() {
 
       expect(find.text('Find a game at this stake'), findsOneWidget);
     });
+
+    testWidgets('a feed still connecting is not an empty platform', (
+      tester,
+    ) async {
+      await _pump(tester, feed: _connecting);
+
+      await _search(tester);
+
+      // The regression: `.value ?? []` made a socket that had not answered yet
+      // indistinguishable from a platform with no boards on it, so the first
+      // moment of every cold load announced an empty platform.
+      expect(find.text('Connecting to the live feed\u2026'), findsOneWidget);
+      expect(find.text('No live boards right now'), findsNothing);
+    });
+
+    testWidgets('a failed feed says so, and the retry re-subscribes', (
+      tester,
+    ) async {
+      final board = _board('aaaaaaaa', stake: 10);
+      var attempts = 0;
+
+      await _pump(
+        tester,
+        boards: [board],
+        feed: () {
+          attempts++;
+
+          return attempts == 1
+              ? Stream.error(const SocketException('offline'))
+              : Stream.value([board].lock);
+        },
+      );
+
+      await _search(tester);
+
+      expect(find.text('Couldn\u2019t reach the live feed.'), findsOneWidget);
+      expect(find.text('No live boards right now'), findsNothing);
+
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      await tester.pump();
+
+      // Reconnecting is a re-subscribe, so the board the second subscription
+      // carries is what the search was asked for in the first place.
+      expect(find.text('A game at 10 USDT is live right now:'), findsOneWidget);
+    });
   });
 
   group('watch live', () {
@@ -232,6 +291,61 @@ void main() {
       await _openTab(tester, 'Watch live');
 
       expect(find.byType(ChatInput), findsNothing);
+    });
+
+    testWidgets('a feed still connecting has nothing to check back for', (
+      tester,
+    ) async {
+      await _pump(tester, feed: _connecting);
+
+      await _openTab(tester, 'Watch live');
+
+      expect(find.text('Connecting to the live feed\u2026'), findsOneWidget);
+      expect(
+        find.text('No live boards right now \u2014 check back soon.'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a failed feed gets the visitor back onto it', (tester) async {
+      final board = _board('aaaaaaaa', stake: 10);
+      var attempts = 0;
+
+      await _pump(
+        tester,
+        boards: [board],
+        feed: () {
+          attempts++;
+
+          return attempts == 1
+              ? Stream.error(const SocketException('offline'))
+              : Stream.value([board].lock);
+        },
+      );
+
+      await _openTab(tester, 'Watch live');
+
+      expect(find.text('Couldn\u2019t reach the live feed.'), findsOneWidget);
+
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(FeaturedChat), findsOneWidget);
+    });
+
+    testWidgets('a quiet platform is still reported as quiet', (tester) async {
+      await _pump(tester);
+
+      await _openTab(tester, 'Watch live');
+
+      // The other half of the distinction: an answered feed with no boards on
+      // it must not be dressed up as a connection still in progress.
+      expect(
+        find.text('No live boards right now \u2014 check back soon.'),
+        findsOneWidget,
+      );
+      expect(find.text('Connecting to the live feed\u2026'), findsNothing);
     });
   });
 

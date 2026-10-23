@@ -137,6 +137,8 @@
     "tabWatch": "Watch live",
     "tabPuzzle": "Solve a puzzle",
     "badge": "Demo · no real money",
+    "feedConnecting": "Connecting to the live feed…",
+    "feedError": "Couldn’t reach the live feed.",
     "findTitle": "Find a game",
     "findSubtitle": "Pick a stake and meet a board being played for it right now.",
     "findStakeLabel": "Pick a stake (USDT)",
