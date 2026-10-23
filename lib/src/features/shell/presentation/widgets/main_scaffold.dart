@@ -46,6 +46,18 @@ const double _compactTitleSpacing = 0;
 const double _wideActionGap = 10;
 const double _compactActionGap = 8;
 
+/// Width at which the bar can carry the nickname beside the avatar with the
+/// main menu behind the burger. Measured: the compact bar spends 592 logical
+/// px on the burger, the brand, the balance pill, the icon row and the gaps
+/// between them, and the name slot — the avatar, the caret, the paddings and
+/// the 96 the nickname itself is capped at — costs 172 more. 764, rounded up.
+const double _nameFitsCompact = 768;
+
+/// The same with the menu inline, which costs 470 more: the five links, the 24
+/// between them and the brand, and the title spacing the burger's slot used to
+/// stand in for. 1234, rounded up.
+const double _nameFitsWide = 1240;
+
 class MainScaffold extends ConsumerWidget {
   const MainScaffold({
     super.key,
@@ -66,17 +78,28 @@ class MainScaffold extends ConsumerWidget {
     final authUser = ref.watch(currentUserProvider);
     final isLoggedIn = authUser.value != null;
     final width = MediaQuery.sizeOf(context).width;
-    // At or below the desktop breakpoint the inline nav links collapse into a
-    // burger that opens a drawer.
+    // At or below this the inline nav links collapse into a burger that opens
+    // a drawer.
     //
-    // The mockups disagree with each other about where: `design/styles.css:148`
-    // hides the links at 760, `design/homepage.css:764` — the only rule that
-    // actually surfaces a burger — says 980, and `design/notif.css:145` says
-    // 1140. 1024 is the documented snap for that spread
-    // (`Breakpoints.desktop`, "mockups: 1000 / 1024 / 1100"), and it is kept:
-    // an iPad in landscape sits exactly on it and gets the drawer, which is the
-    // right call for a touch device however the CSS files argue.
-    final isCompact = width <= Breakpoints.desktop;
+    // Measured rather than picked off a mockup, because the mockups disagree:
+    // `design/styles.css:148` hides the links at 760, `design/homepage.css:764`
+    // says 980, `design/notif.css:145` says 1140. The full desktop bar comes
+    // to 1106 logical px before a nickname — brand 200, the five links 452 and
+    // the 24 between them, the balance pill 180, the icon row 144, the avatar
+    // 44, and 62 of title spacing and action gaps. The rung used to be
+    // `Breakpoints.desktop`, so every window from 1025 to a real 1416 drew the
+    // brand and all five labels at 0.8 of their size: the title is a
+    // `FittedBox(scaleDown)` and `AppBar` serves its actions before the
+    // min-width title, so the whole shortfall came quietly out of the title
+    // instead of striping over it (EG-91).
+    //
+    // `Breakpoints.wide` is where the mockups' own trim snaps —
+    // `design/notif.css:145` drops `.nav-links` at 1140 under "mid widths: the
+    // full header doesn't fit — trim it" — and it leaves 74 px of slack for a
+    // locale whose labels run wider than English's. An iPad in landscape is
+    // well below it and keeps the drawer, which is the right call for a touch
+    // device however the CSS files argue.
+    final isCompact = width <= Breakpoints.wide;
     // The bottom bar is the phone's navigation, as in the mockup. A tablet has
     // room for the drawer and would only lose content height to it.
     //
@@ -101,6 +124,19 @@ class MainScaffold extends ConsumerWidget {
     // the burger carries a dot while anything is unread. Same rung as the tab
     // bar, so "a phone" means one thing in this file.
     final hasIconRow = width > Breakpoints.phone;
+    // The nickname beside the avatar is the bar's last-priority item, and the
+    // only one whose width a player sets: unbounded, a 20-character one
+    // squeezed the mark to 0.6 of its size at every window up to a real 1552.
+    // The button caps it at 96 now, and it is shown only where the rest of the
+    // bar has its full size and the slot to spare.
+    //
+    // `design/notif.css:147` hides `.av-name` in the same breath as the nav
+    // links, and the menu behind the avatar still names you. A deviation from
+    // `design/homepage.css:769`, which keeps the name down to a real 820 — that
+    // is 683 logical px here, 81 short of carrying it, and the brand mark was
+    // paying the difference.
+    final hasAccountName =
+        width > (isCompact ? _nameFitsCompact : _nameFitsWide);
 
     final unread = isLoggedIn && !hasIconRow
         ? (ref.watch(unreadNotificationsCountProvider).value ?? 0) +
@@ -155,7 +191,7 @@ class MainScaffold extends ConsumerWidget {
             actionGap,
             if (hasIconRow) ...[const MainIcons(), actionGap],
           ],
-          const UserAccountButton(),
+          UserAccountButton(hasName: hasAccountName),
           actionGap,
         ],
       ),

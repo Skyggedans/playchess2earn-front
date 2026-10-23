@@ -45,11 +45,13 @@ abstract final class Breakpoints {
   /// Content stops stacking and goes side by side. (mockups: 980)
   static const double laptop = 980;
 
-  /// Shell navigation — inline menu above, burger + drawer below — and the
-  /// desktop tier of the game page. (mockups: 1000 / 1024 / 1100)
+  /// The desktop tier of the game page. (mockups: 1000 / 1024 / 1100)
   static const double desktop = 1024;
 
-  /// Wide desktop: 3-up grids earn their third column.
+  /// Wide desktop: 3-up grids earn their third column, and shell navigation
+  /// goes inline — above this rung the app bar carries the main menu, below it
+  /// a burger and a drawer. The menu moved up from [desktop] once the bar was
+  /// measured: it wants 1106 logical px with nothing shrunk (EG-91).
   /// (mockups: 1080 / 1140 / 1180 / 1240)
   static const double wide = 1180;
 }

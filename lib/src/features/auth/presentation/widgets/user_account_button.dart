@@ -24,8 +24,24 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 /// name up to a real 984, blanking the 834 bench all over again.
 const double _nameHiddenAtOrBelow = 820 / GlobalUiScale.factor;
 
+/// The widest the nickname draws before it ellipsises. The name is the only
+/// part of the app bar a player writes, and the bar's width budget belongs to
+/// the design: uncapped, a 20-character nickname took 155 logical px of the
+/// title's room and the brand mark was scaled down to pay for it (EG-91).
+///
+/// 96 holds the 12-character bench (`zugzwang_zoe`, 91) whole, and the menu
+/// behind the avatar names you in full.
+const double _nameSlotWidth = 96;
+
 class UserAccountButton extends ConsumerWidget {
-  const UserAccountButton({super.key});
+  const UserAccountButton({super.key, this.hasName = true});
+
+  /// Whether the bar has room for the nickname beside the avatar. Told rather
+  /// than measured, like the logo's wordmark: what is left for the name
+  /// depends on what else the bar is carrying — the inline menu above all —
+  /// and only the shell knows that. A window too narrow for a name in any
+  /// layout still hides it on its own.
+  final bool hasName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,6 +59,7 @@ class UserAccountButton extends ConsumerWidget {
               child: _AccountButton(
                 nickname: authUser.nickname,
                 avatarUrl: authUser.avatarUrl,
+                hasName: hasName,
               ),
             )
           : _SignInButton(),
@@ -54,10 +71,15 @@ class UserAccountButton extends ConsumerWidget {
 /// The signed-in trigger — avatar + nickname + caret. Matches the mockup's
 /// `.avatar-btn`: a rounded navy fill (`--bg-3`) fades in while hovered.
 class _AccountButton extends HookWidget {
-  const _AccountButton({required this._nickname, this._avatarUrl});
+  const _AccountButton({
+    required this._nickname,
+    this._avatarUrl,
+    this._hasName = true,
+  });
 
   final String _nickname;
   final String? _avatarUrl;
+  final bool _hasName;
 
   @override
   Widget build(BuildContext context) {
@@ -89,8 +111,16 @@ class _AccountButton extends HookWidget {
           spacing: 8,
           children: [
             TileAvatar(name: _nickname, imageUrl: _avatarUrl, size: 32),
-            if (width > _nameHiddenAtOrBelow) ...[
-              Text(_nickname, style: AppText.bodyBold),
+            if (_hasName && width > _nameHiddenAtOrBelow) ...[
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _nameSlotWidth),
+                child: Text(
+                  _nickname,
+                  style: AppText.bodyBold,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                ),
+              ),
               const Icon(
                 Icons.arrow_drop_down,
                 size: 16,
