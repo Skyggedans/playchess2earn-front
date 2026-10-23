@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 
 /// A heart toggle that follows / unfollows [userId], styled after the design's
@@ -26,7 +27,8 @@ class FollowHeartButton extends HookConsumerWidget {
   /// Whether the enclosing row is hovered. Mirrors the design's `.ac-icon`
   /// reveal: while not following, the heart stays hidden until the row is
   /// hovered; a followed player's heart is always visible. Defaults to true
-  /// (always visible) for hosts without row hover.
+  /// (always visible) for rows that do not track hover — and it is ignored
+  /// altogether where the host cannot hover at all, see [build].
   final bool isRowHovered;
   final double size;
 
@@ -34,6 +36,7 @@ class FollowHeartButton extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final optimistic = useState<bool?>(null);
     final isHovered = useState(false);
+    final hasHover = useHasHover();
 
     // Hands the row back to the server once it has caught up. The effect fires
     // only when the seed *changes*, so a tap still shows instantly while the
@@ -73,7 +76,12 @@ class FollowHeartButton extends HookConsumerWidget {
         ? (Palette.navy4, Palette.lineStrong)
         : (Palette.navy1, Palette.line);
 
-    final isShown = isFollowing || isRowHovered;
+    // A reveal is only a reveal where there is a pointer to reveal it with. On
+    // a touch device nothing ever enters the row, so the heart used to sit at
+    // opacity 0 behind the IgnorePointer below with no gesture left to follow
+    // the player by — unreachable on every tablet wide enough for the table
+    // (EG-127). Where the host cannot hover, the reveal is simply on.
+    final isShown = isFollowing || isRowHovered || !hasHover;
 
     return IgnorePointer(
       ignoring: !isShown,

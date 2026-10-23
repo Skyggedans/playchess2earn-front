@@ -29,3 +29,11 @@ Future<void> registerAppSchemeWin(String scheme) async {
 void navigateBack() {}
 
 String? currentWebOrigin() => null;
+
+/// What the host itself says about hovering, where there is a host to ask.
+///
+/// Only a browser can answer, through the `(any-hover: hover)` media query the
+/// design's CSS `:hover` rules already depend on. Null here: an app binary has
+/// nobody to ask, so the caller decides from the platform and the pointers
+/// Flutter has actually seen.
+bool? hostHasHoverPointer() => null;

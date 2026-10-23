@@ -1,8 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:playchess2earn/src/core/utils/platform.dart'
+    if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 
 /// Copy-to-clipboard with a transient "Copied ✓" that falls back after 1.6s.
 ///
@@ -60,6 +64,30 @@ DateTime useNow([Duration interval = const Duration(seconds: 1)]) {
 
   return now.value;
 }
+
+/// Whether this host hovers — the gate every hover-only reveal has to pass, so
+/// that touch is not left looking at a control it can never bring out.
+///
+/// Three sources, least to most certain. A browser answers for itself
+/// ([hostHasHoverPointer]); off the web nobody can be asked, so the desktop
+/// platforms are taken at their word — a pointer is a given there even before
+/// it has moved, and assuming otherwise would show every hover-revealed control
+/// on the first frame and take it away the moment the mouse arrives. A mouse
+/// Flutter has actually seen outranks both, and it is live: plug one into a
+/// tablet and the reveals come back, unplug it and the controls stay out.
+bool useHasHover() {
+  final tracker = RendererBinding.instance.mouseTracker;
+
+  // MouseTracker notifies exactly when mouseIsConnected flips.
+  useListenable(tracker);
+
+  return tracker.mouseIsConnected || (hostHasHoverPointer() ?? _isDesktopHost);
+}
+
+bool get _isDesktopHost => switch (defaultTargetPlatform) {
+  .linux || .macOS || .windows => true,
+  .android || .iOS || .fuchsia => false,
+};
 
 OverlayPortalController useOverlayPortalController() {
   return use(const _OverlayPortalControllerHook());

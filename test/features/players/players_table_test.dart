@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/players/domain/enums/player_category
 import 'package:playchess2earn/src/features/players/domain/enums/players_sort.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_table.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/follow_heart_button.dart';
 
 import '../../support/pump_at.dart';
 import 'players_fixtures.dart';
@@ -162,6 +163,27 @@ void main() {
 
     expect(find.text('RECENT FORM'), findsNothing);
     expect(find.text('TOTAL WON'), findsOneWidget);
+  });
+
+  testWidgets('a touch device can reach the follow heart in a row', (
+    tester,
+  ) async {
+    // The table is the wide layout, but wide is not the same as hovered: on a
+    // tablet nothing ever enters the row, so a hover-only reveal left the heart
+    // behind an IgnorePointer and following unreachable from the board — the
+    // nickname link to the profile was the only way through (EG-127).
+    await pumpTable(tester, rows: [player()]);
+
+    final gate = tester.widget<IgnorePointer>(
+      find
+          .descendant(
+            of: find.byType(FollowHeartButton),
+            matching: find.byType(IgnorePointer),
+          )
+          .first,
+    );
+
+    expect(gate.ignoring, isFalse);
   });
 
   testWidgets('an empty page still shows its header', (tester) async {
