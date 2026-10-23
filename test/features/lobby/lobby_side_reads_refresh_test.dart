@@ -2,6 +2,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/core/domain/entities/page.dart' as domain;
+import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
@@ -45,6 +46,9 @@ class _CountingRepository implements LobbyRepository {
   @override
   Future<Game> acceptGame(String id) async =>
       Game.defaults().copyWith(id: id, status: .accepted);
+
+  @override
+  Future<Game> createGame(Game game) async => game.copyWith(id: 'g2');
 
   @override
   Future<void> cancelGame(String id) async {}
@@ -102,6 +106,22 @@ void main() {
       expect(repository.topRowReads, topBefore + 1);
     },
   );
+
+  // Posting one changes the list the same way an accept does, and the lobby
+  // is now where the player stays to read the confirmation: without this the
+  // strip that names their place only appeared on the next refetch.
+  test('posting a game refreshes them too', () async {
+    final (container, repository) = await _lobbyOnScreen();
+    final ownBefore = repository.ownGameReads;
+
+    await container
+        .read(createGameControllerProvider.notifier)
+        .create(Game.defaults());
+
+    await container.read(myWaitingGameProvider.future);
+
+    expect(repository.ownGameReads, ownBefore + 1);
+  });
 
   test('cancelling your game refreshes them the same way', () async {
     final (container, repository) = await _lobbyOnScreen();

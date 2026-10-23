@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -14,8 +13,13 @@ import 'package:playchess2earn/src/features/responsible/integration/providers.da
 import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 
 /// Bet summary and the primary action: when the stake exceeds the balance it
-/// shows the shortfall and an add-funds prompt, otherwise the start button which
-/// creates the game from the draft and navigates to it.
+/// shows the shortfall and an add-funds prompt, otherwise the start button
+/// which creates the game from the draft.
+///
+/// Posting a game leaves the player where they are (`design/home.jsx:33-37`):
+/// the confirmation names the place the row took, and that is a sentence about
+/// the list underneath it. The lobby is also where the board comes to them when
+/// an opponent sits down, so nothing is lost by not walking there now.
 class StartGameSection extends HookConsumerWidget {
   const StartGameSection({
     super.key,
@@ -70,17 +74,16 @@ class StartGameSection extends HookConsumerWidget {
 
       creating.value = true;
 
-      // Resolved before navigating: the messenger behind it belongs to the app
-      // shell and outlives this widget, whereas `context` stops being usable
-      // the moment the router swaps the page in.
-      final snack = AppSnack.of(context);
-
       try {
         final created = await ref
             .read(createGameControllerProvider.notifier)
             .create(_game);
 
         if (context.mounted) {
+          // The player stays here. The form goes back to offering the next
+          // game, and the lobby beside it gains the row and the strip.
+          creating.value = false;
+
           final position = created.position;
 
           // Where it landed, when the server said — the row's rank is what
@@ -91,9 +94,7 @@ class StartGameSection extends HookConsumerWidget {
               ? context.t.home.cg.created
               : context.t.home.cg.createdAt(pos: position);
 
-          context.go('/${created.id}');
-
-          snack.confirm(confirmation);
+          AppSnack.of(context).confirm(confirmation);
         }
       } catch (error) {
         if (context.mounted) {

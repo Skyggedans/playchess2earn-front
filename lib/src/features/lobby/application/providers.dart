@@ -21,6 +21,7 @@ import 'package:playchess2earn/src/features/lobby/domain/usecases/set_lobby_comm
 import 'package:playchess2earn/src/features/lobby/domain/usecases/watch_filtered_lobby_updates_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/watch_lobby_updates_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/integration/actions_adapter.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_speed_class.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -489,6 +490,34 @@ Future<Lobby> myWaitingGame(Ref ref) {
   return ref
       .read(getLobbyGamesUseCaseProvider)
       .call(status: .waiting, owner: '@me', pageNumber: 0, pageSize: 1);
+}
+
+/// The id of the viewer's own waiting game, the moment somebody takes it.
+///
+/// Posting a game leaves the player in the lobby, so the board has to come to
+/// them: the first-move deadline starts when the game is accepted and runs for
+/// thirty seconds, which is no time at all to notice a notification and find
+/// your way to the board. The backend broadcasts every transition of a public
+/// game on `/topic/lobby`, and the accept is the one that takes the row off the
+/// waiting list.
+///
+/// Matched by creator nickname rather than by the id the create flow just
+/// returned: a game posted before a reload is no less yours. A game the viewer
+/// accepts themselves carries somebody else's nickname and is left alone — the
+/// join that opened it already navigates.
+@riverpod
+Stream<String> myGameStarted(Ref ref) async* {
+  final me = ref.watch(currentUserProvider).value?.nickname;
+
+  if (me == null) return;
+
+  await for (final update in ref.watch(lobbyUpdatesProvider)) {
+    final creator = update.creator?.nickname ?? update.creatorNickname;
+
+    if (update.status == .accepted && creator == me) {
+      yield update.id;
+    }
+  }
 }
 
 @riverpod

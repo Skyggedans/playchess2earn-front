@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
-/// The app's toast — the mockup's `.hp-toast` (`design/homepage.css:590-594`).
+/// The app's toast — the mockup's `.hp-toast` (`design/homepage.css:590-595`).
 ///
-/// The card itself is `snackBarTheme` in `dark_theme.dart`, so every plain
-/// `showSnackBar` in the app already looks right. What this adds is the glyph
-/// tile the mockup puts beside a confirmation, and one duration for all of them.
+/// It draws its own [AppSnackCard] inside a transparent snack bar rather than
+/// taking the `snackBarTheme` card in `dark_theme.dart`: that one is a Material
+/// snack bar, which runs the width of the window and leaves the sentence at the
+/// bottom-left corner. The mockup's toast is a card the width of its own
+/// sentence, centred. The theme still dresses every plain `showSnackBar`
+/// elsewhere in the app, and still decides how far off the bottom this floats.
 ///
 /// Constructed from a context rather than taking one per call because the
-/// messenger belongs to the app shell and outlives the page: a caller that
-/// navigates and *then* confirms — creating a game does exactly that — can hold
-/// an [AppSnack] across the route swap, where a [BuildContext] would already be
-/// dead.
+/// messenger belongs to the app shell and outlives the page: a toast raised on
+/// the way out of a page survives the route swap, where a [BuildContext] would
+/// already be dead.
 class AppSnack {
   const AppSnack._(this._messenger);
 
@@ -51,16 +53,60 @@ class AppSnack {
     ..showSnackBar(
       SnackBar(
         duration: _duration,
-        content: Row(
-          mainAxisSize: .min,
-          children: [
-            _GlyphTile(icon: icon, accent: accent, fill: fill),
-            const SizedBox(width: 12),
-            Flexible(child: Text(message)),
-          ],
+        // The snack bar is only the slot the card floats in: it keeps the
+        // theme's 26px off the bottom and gives up everything it would
+        // otherwise paint, so what is seen is the card and nothing else.
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        padding: EdgeInsets.zero,
+        content: Center(
+          child: AppSnackCard(
+            message: message,
+            icon: icon,
+            accent: accent,
+            fill: fill,
+          ),
         ),
       ),
     );
+}
+
+/// The toast card itself (`.hp-toast`): the glyph tile, then the sentence, in a
+/// bordered surface that is as wide as the two of them and no wider.
+class AppSnackCard extends StatelessWidget {
+  const AppSnackCard({
+    super.key,
+    required this._message,
+    required this._icon,
+    required this._accent,
+    required this._fill,
+  });
+
+  final String _message;
+  final IconData _icon;
+  final Color _accent;
+  final Color _fill;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      decoration: BoxDecoration(
+        color: Palette.navy3,
+        borderRadius: AppRadii.brLg,
+        border: Border.all(color: Palette.lineStrong),
+        boxShadow: surfaceShadow,
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          _GlyphTile(icon: _icon, accent: _accent, fill: _fill),
+          const SizedBox(width: 12),
+          Flexible(child: Text(_message)),
+        ],
+      ),
+    );
+  }
 }
 
 /// The 30×30 tinted square that heads the toast (`.hp-toast .tic`).

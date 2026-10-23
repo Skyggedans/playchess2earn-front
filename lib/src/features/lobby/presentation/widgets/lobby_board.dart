@@ -173,6 +173,17 @@ class LobbyBoard extends HookConsumerWidget {
     // is joining is minutes at a time.
     final now = useNow();
 
+    // The one lobby event that moves the player off the page: their own game
+    // being taken. Creating a game leaves them here, and the clock the accept
+    // starts does not wait for them to find the board (see [myGameStarted]).
+    ref.listen(myGameStartedProvider, (_, next) {
+      final id = next.value;
+
+      if (id == null || !context.mounted) return;
+
+      context.go('/$id');
+    });
+
     Future<void> join(String id) async {
       try {
         await ref.read(lobbyControllerProvider.notifier).acceptGame(id);
@@ -328,6 +339,7 @@ class LobbyBoard extends HookConsumerWidget {
                   total: lobbyTotal,
                   isBoostOpen: boostOpen.value,
                   onToggleBoost: toggleBoost,
+                  onOpen: () => context.go('/${mine.first.id}'),
                 ),
               if (boostOpen.value &&
                   mine.isNotEmpty &&
@@ -736,6 +748,7 @@ class _YourPositionStrip extends StatelessWidget {
     required this._total,
     required this._isBoostOpen,
     required this._onToggleBoost,
+    required this._onOpen,
   });
 
   final LobbyRow _row;
@@ -743,23 +756,54 @@ class _YourPositionStrip extends StatelessWidget {
   final bool _isBoostOpen;
   final VoidCallback _onToggleBoost;
 
+  /// Opens the board of the game the strip is about. The mockup has no such
+  /// button — in it a game is posted and watched from here, and that is all —
+  /// but the player who posts one now stays in the lobby, so the way to their
+  /// own board has to be somewhere. This is the only row that is always theirs.
+  final VoidCallback _onOpen;
+
   @override
   Widget build(BuildContext context) {
     final info = _YourGameInfo(row: _row);
 
-    final rankBoost = Row(
-      mainAxisSize: .min,
+    // A Wrap, not a Row: the rank and two buttons are more than a phone's
+    // width holds beside each other, and a strip that is about the player's
+    // own game is the last place to drop one of them.
+    final rankBoost = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: .center,
       children: [
-        Text.rich(
-          TextSpan(
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: '#${_row.position}'),
+                TextSpan(text: ' / $_total', style: AppText.caption),
+              ],
+            ),
+            style: AppText.display.copyWith(
+              fontSize: 20,
+              color: Palette.yellow,
+            ),
+          ),
+        ),
+        GhostButton(
+          onPressed: _onOpen,
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+          child: Row(
+            mainAxisSize: .min,
             children: [
-              TextSpan(text: '#${_row.position}'),
-              TextSpan(text: ' / $_total', style: AppText.caption),
+              const Icon(Icons.grid_view_rounded, size: 14),
+              const SizedBox(width: 6),
+              Text(
+                context.t.lobby.board.openBoard,
+                style: AppText.captionStrong,
+              ),
             ],
           ),
-          style: AppText.display.copyWith(fontSize: 20, color: Palette.yellow),
         ),
-        const SizedBox(width: 14),
         BoostButton(isOpen: _isBoostOpen, onTap: _onToggleBoost),
       ],
     );

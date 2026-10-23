@@ -31,6 +31,7 @@
     "retry": "Try again",
     "yourGame": "Your game · ",
     "waitingFor": "waiting {wait} for an opponent · starts when you both move",
+    "openBoard": "Open board",
     "noMatch": "No open games match this filter.",
     "noMatchHint": "Widen the filter, or clear it to see the whole lobby.",
     "noGames": "No one is waiting right now.",
