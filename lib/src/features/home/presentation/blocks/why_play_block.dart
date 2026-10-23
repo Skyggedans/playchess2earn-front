@@ -77,6 +77,9 @@ class WhyPlayBlock extends StatelessWidget {
             measure: .window,
             spacing: 14,
             runSpacing: 14,
+            // `display: grid` (`:428`), so the row shares the tallest card's
+            // height instead of each card ending with its own copy.
+            isStretched: true,
             children: [
               for (final item in items)
                 _WhyItem(icon: item.icon, title: item.title, desc: item.desc),

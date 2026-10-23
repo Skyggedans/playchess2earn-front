@@ -1,7 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
@@ -9,37 +7,8 @@ import 'package:playchess2earn/src/features/home/presentation/pages/home_page.da
 import 'package:playchess2earn/src/features/lobby/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
+import '../../support/grid_cells.dart';
 import '../../support/pump_at.dart';
-
-/// How many grid cells share the top row of the [SteppedColumns] inside [block].
-///
-/// Column counts were the one thing about the home blocks nothing asserted, and
-/// that is exactly where the ladder went wrong: `.why-grid` drew a single
-/// column across the whole 681–860 band because its rung was read against the
-/// content column rather than the viewport. The cells are the `Wrap`'s own
-/// children, so counting the ones that share a `dy` states the rule the CSS
-/// states.
-int _topRowCount(WidgetTester tester, Type block) {
-  final wrap = find
-      .descendant(
-        of: find.descendant(
-          of: find.byType(block),
-          matching: find.byType(SteppedColumns),
-        ),
-        matching: find.byType(Wrap),
-      )
-      .first;
-
-  final tops = tester
-      .widget<Wrap>(wrap)
-      .children
-      .map((cell) => tester.getTopLeft(find.byWidget(cell)).dy)
-      .toList();
-
-  final first = tops.first;
-
-  return tops.where((dy) => (dy - first).abs() < 0.5).length;
-}
 
 /// The real window at which a logical [rung] is reached: the app lays out
 /// inside `GlobalUiScale`, so a rule written against 980 fires at 1176.
@@ -61,7 +30,7 @@ void main() {
     testWidgets('is a single column on a phone', (tester) async {
       await _pumpHome(tester, 390);
 
-      expect(_topRowCount(tester, WhyPlayBlock), 1);
+      expect(topRowCount(tester, WhyPlayBlock), 1);
     });
 
     testWidgets('is two columns on the tablet bench', (tester) async {
@@ -69,7 +38,7 @@ void main() {
       // 680 wide, which is what made an area-measured rung pick one.
       await _pumpHome(tester, 834);
 
-      expect(_topRowCount(tester, WhyPlayBlock), 2);
+      expect(topRowCount(tester, WhyPlayBlock), 2);
     });
 
     testWidgets('is two columns one pixel past the single-column rung', (
@@ -78,26 +47,26 @@ void main() {
       // The rung is 680 logical, which the global scale puts at a real 816.
       await _pumpHome(tester, windowFor(680) + 1);
 
-      expect(_topRowCount(tester, WhyPlayBlock), 2);
+      expect(topRowCount(tester, WhyPlayBlock), 2);
     });
 
     testWidgets('is one column at the rung itself', (tester) async {
       await _pumpHome(tester, windowFor(680));
 
-      expect(_topRowCount(tester, WhyPlayBlock), 1);
+      expect(topRowCount(tester, WhyPlayBlock), 1);
     });
 
     testWidgets('is four columns once past the laptop rung', (tester) async {
       // 980 logical — a real window of 1176.
       await _pumpHome(tester, windowFor(980) + 1);
 
-      expect(_topRowCount(tester, WhyPlayBlock), 4);
+      expect(topRowCount(tester, WhyPlayBlock), 4);
     });
 
     testWidgets('stays four columns on a desktop', (tester) async {
       await _pumpHome(tester, 1440);
 
-      expect(_topRowCount(tester, WhyPlayBlock), 4);
+      expect(topRowCount(tester, WhyPlayBlock), 4);
     });
   });
 
@@ -106,13 +75,13 @@ void main() {
     testWidgets('pairs up on a small phone', (tester) async {
       await _pumpHome(tester, windowFor(460));
 
-      expect(_topRowCount(tester, FooterBlock), 2);
+      expect(topRowCount(tester, FooterBlock), 2);
     });
 
     testWidgets('is four columns one pixel above the rung', (tester) async {
       await _pumpHome(tester, windowFor(460) + 1);
 
-      expect(_topRowCount(tester, FooterBlock), 4);
+      expect(topRowCount(tester, FooterBlock), 4);
     });
   });
 
@@ -136,6 +105,35 @@ void main() {
 
       expect(lobby.dx, greaterThan(rail.dx));
       expect(lobby.dy, rail.dy);
+    });
+  });
+
+  group('stretched rows', () {
+    // Both grids are `display: grid` (`design/homepage.css:428,624`), whose
+    // tracks are `align-items: stretch` — a row of cards shares the tallest
+    // card's height. Ours ended wherever each card's own copy ran out.
+    testWidgets('.why-grid cards all reach the tallest card', (tester) async {
+      await _pumpHome(tester, 1440);
+
+      final heights = gridCells(
+        tester,
+        WhyPlayBlock,
+      ).map((cell) => cell.height).toSet();
+
+      expect(heights, hasLength(1));
+    });
+
+    testWidgets('.foot-cols link columns all reach the longest', (
+      tester,
+    ) async {
+      await _pumpHome(tester, 1440);
+
+      final heights = gridCells(
+        tester,
+        FooterBlock,
+      ).map((cell) => cell.height).toSet();
+
+      expect(heights, hasLength(1));
     });
   });
 }

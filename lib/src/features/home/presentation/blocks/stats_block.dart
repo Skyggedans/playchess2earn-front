@@ -524,6 +524,10 @@ class _Tiles extends StatelessWidget {
       measure: .window,
       spacing: 14,
       runSpacing: 14,
+      // `1fr 1fr` (`design/homepage.css:574`) — the footers under the values
+      // are not the same length, and a stretched row hides that rather than
+      // stepping down mid-row.
+      isStretched: true,
       children: tiles,
     );
   }

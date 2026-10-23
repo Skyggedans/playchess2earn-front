@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/performance.dart';
 
+import '../../support/grid_cells.dart';
 import '../../support/pump_at.dart';
 
 /// The rungs the last measurement found unpinned: `.live-grid`, `.stats-tiles`,
@@ -23,29 +24,6 @@ import '../../support/pump_at.dart';
 /// rule written against 980 fires at a real 1176 — [windowFor] does that sum
 /// once rather than leaving a bare number to be misread.
 double windowFor(double rung) => rung * GlobalUiScale.factor;
-
-/// How many grid cells share the top row of the [SteppedColumns] inside [block].
-int _topRowCount(WidgetTester tester, Type block) {
-  final wrap = find
-      .descendant(
-        of: find.descendant(
-          of: find.byType(block),
-          matching: find.byType(SteppedColumns),
-        ),
-        matching: find.byType(Wrap),
-      )
-      .first;
-
-  final tops = tester
-      .widget<Wrap>(wrap)
-      .children
-      .map((cell) => tester.getTopLeft(find.byWidget(cell)).dy)
-      .toList();
-
-  final first = tops.first;
-
-  return tops.where((dy) => (dy - first).abs() < 0.5).length;
-}
 
 const _viewer = User(id: 7, email: 'zoe@example.com', nickname: 'zoe');
 
@@ -75,14 +53,19 @@ UserPerformance _performance() => UserPerformance(
   chart: [PerformanceBucket(startAt: DateTime.utc(2026, 8, 17), net: 22)],
 );
 
-Future<void> _pumpLive(WidgetTester tester, double width) => pumpAtWidth(
+Future<void> _pumpLive(
+  WidgetTester tester,
+  double width, {
+  List<GameState>? games,
+}) => pumpAtWidth(
   tester,
   width,
   const SingleChildScrollView(child: LiveBlock()),
   scope: (shell) => ProviderScope(
     overrides: [
       liveGamesProvider.overrideWith(
-        (ref) => Stream.value(IList([_game('a'), _game('b'), _game('c')])),
+        (ref) =>
+            Stream.value(IList(games ?? [_game('a'), _game('b'), _game('c')])),
       ),
       watchPulseProvider.overrideWith(
         (ref) => const Stream<WatchPulse>.empty(),
@@ -119,25 +102,61 @@ Future<void> _pumpFooter(WidgetTester tester, double width) => pumpAtWidth(
   const SingleChildScrollView(child: FooterBlock()),
 );
 
+final Finder _liveGrid = find.descendant(
+  of: find.byType(LiveBlock),
+  matching: find.byType(SteppedColumns),
+);
+
 void main() {
   group('.live-grid', () {
     // `design/homepage.css:637,665` — 3 up, 2 at ≤1180, 1 at ≤860.
     testWidgets('is a single column at the tablet rung', (tester) async {
       await _pumpLive(tester, windowFor(Breakpoints.tablet));
 
-      expect(_topRowCount(tester, LiveBlock), 1);
+      expect(topRowCount(tester, LiveBlock), 1);
     });
 
     testWidgets('is two columns above it', (tester) async {
       await _pumpLive(tester, windowFor(Breakpoints.tablet) + 1);
 
-      expect(_topRowCount(tester, LiveBlock), 2);
+      expect(topRowCount(tester, LiveBlock), 2);
     });
 
     testWidgets('earns its third column past the wide rung', (tester) async {
       await _pumpLive(tester, windowFor(Breakpoints.wide) + 1);
 
-      expect(_topRowCount(tester, LiveBlock), 3);
+      expect(topRowCount(tester, LiveBlock), 3);
+    });
+
+    testWidgets('a lone game keeps to one of the three tracks', (tester) async {
+      // What a variant chip leaves behind. `repeat(3, 1fr)` keeps its tracks
+      // and the remaining card stays a third of the row wide instead of
+      // stretching across a grid it is the only member of.
+      await _pumpLive(
+        tester,
+        windowFor(Breakpoints.wide) + 1,
+        games: [_game('a')],
+      );
+
+      // Both rects are read in the window's own pixels, where the two 16px
+      // gaps between the tracks are scaled along with everything else.
+      final row = tester.getRect(_liveGrid).width;
+      final gaps = 2 * 16 * GlobalUiScale.factor;
+
+      expect(
+        gridCells(tester, LiveBlock).single.width,
+        closeTo((row - gaps) / 3, 0.5),
+      );
+    });
+
+    testWidgets('and its tracks are asked to stretch', (tester) async {
+      // `display: grid` (`design/homepage.css:442`) stretches its tracks. The
+      // flag rather than two measured heights: every line on this card
+      // ellipsizes, so two cards of one width come out the same height whether
+      // the row stretches or not, and the measurement would hold either way.
+      await _pumpLive(tester, windowFor(Breakpoints.wide) + 1);
+
+      expect(tester.widget<SteppedColumns>(_liveGrid).isStretched, isTrue);
     });
   });
 
@@ -146,13 +165,26 @@ void main() {
     testWidgets('is a single column at the tiny-phone rung', (tester) async {
       await _pumpStats(tester, windowFor(Breakpoints.tinyPhone));
 
-      expect(_topRowCount(tester, StatsBlock), 1);
+      expect(topRowCount(tester, StatsBlock), 1);
     });
 
     testWidgets('pairs up one pixel above it', (tester) async {
       await _pumpStats(tester, windowFor(Breakpoints.tinyPhone) + 1);
 
-      expect(_topRowCount(tester, StatsBlock), 2);
+      expect(topRowCount(tester, StatsBlock), 2);
+    });
+
+    testWidgets('and each pair shares the taller tile\'s height', (
+      tester,
+    ) async {
+      // `1fr 1fr` (`design/homepage.css:574`) stretches; the footers under the
+      // values are not the same length, so without it the row is ragged.
+      await _pumpStats(tester, 1440);
+
+      final cells = gridCells(tester, StatsBlock);
+
+      expect(cells[1].height, cells[0].height);
+      expect(cells[3].height, cells[2].height);
     });
   });
 

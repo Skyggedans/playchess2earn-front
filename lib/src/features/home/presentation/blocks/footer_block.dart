@@ -177,6 +177,9 @@ class _Columns extends StatelessWidget {
       measure: .window,
       spacing: 24,
       runSpacing: 24,
+      // `.foot-cols` is a grid (`design/homepage.css:624`): the four columns
+      // run to one depth however many links each of them carries.
+      isStretched: true,
       children: [
         for (final col in _cols)
           _LinkColumn(title: col.title, links: col.links, onFollow: _onFollow),

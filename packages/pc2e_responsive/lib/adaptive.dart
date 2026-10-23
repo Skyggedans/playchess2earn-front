@@ -93,6 +93,10 @@ extension AdaptiveConstraints on BoxConstraints {
 /// regardless of device class — a tablet in portrait and a narrow desktop pane
 /// both collapse to fewer columns automatically.
 ///
+/// Tracks it cannot fill collapse, as `repeat(auto-fit, minmax(…, 1fr))` does:
+/// a single child takes the whole row. A grid whose count comes from the design
+/// rather than from the room keeps them — see [SteppedColumns].
+///
 /// When the design pins specific column counts to specific widths, the
 /// heuristic cannot always reproduce them (one [minItemWidth] has to satisfy
 /// every rung at once). Use [SteppedColumns] there.
@@ -157,6 +161,13 @@ class AdaptiveColumns extends StatelessWidget {
 /// [narrower] reads as CSS media queries do — `max width → columns` — and the
 /// narrowest matching rung wins; wider than every rung, [columns] applies.
 ///
+/// The count is the design's, not the children's: a ladder asking for three
+/// keeps three tracks when a filter leaves one child, and that child stays one
+/// track wide. This is what `repeat(3, 1fr)` does, and it is why a lone live
+/// game sits where its card sat rather than stretching across the feed — it
+/// also means the card no longer centres, which the mockup's grid does not do
+/// either. [AdaptiveColumns] follows the other rule, `auto-fit`.
+///
 /// ```dart
 /// // 3-up by default, 2-up at or below 1180, single column at or below 860.
 /// SteppedColumns(
@@ -214,8 +225,11 @@ class SteppedColumns extends StatelessWidget {
   int _columnsFor(double width) {
     final rungs = narrower.keys.toList()..sort();
     final matched = rungs.where((rung) => width <= rung);
+    final count = matched.isEmpty ? columns : narrower[matched.first]!;
 
-    return matched.isEmpty ? columns : narrower[matched.first]!;
+    // The count divides the row, so zero is not an option even from a ladder
+    // that asks for it.
+    return count < 1 ? 1 : count;
   }
 
   @override
@@ -229,7 +243,7 @@ class SteppedColumns extends StatelessWidget {
         final available = constraints.maxWidth;
 
         return _ColumnsWrap(
-          columns: _columnsFor(window ?? available).clamp(1, children.length),
+          columns: _columnsFor(window ?? available),
           available: available,
           spacing: spacing,
           runSpacing: runSpacing,

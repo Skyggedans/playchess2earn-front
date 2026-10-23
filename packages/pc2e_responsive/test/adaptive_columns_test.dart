@@ -50,6 +50,21 @@ void main() {
 
       expect(await pumpAndMeasure(tester, 1400, grid), 692);
     });
+
+    testWidgets('one item takes the row, the way auto-fit drops tracks', (
+      tester,
+    ) async {
+      // The deliberate difference from [SteppedColumns]: this grid is
+      // `repeat(auto-fit, minmax(minItemWidth, 1fr))`, and auto-fit collapses
+      // the tracks it has nothing to put in. A pinned ladder keeps them.
+      final grid = AdaptiveColumns(
+        minItemWidth: 300,
+        maxColumns: 3,
+        children: _items(1),
+      );
+
+      expect(await pumpAndMeasure(tester, 1400, grid), 1400);
+    });
   });
 
   group('SteppedColumns', () {
@@ -77,10 +92,45 @@ void main() {
       );
     });
 
-    testWidgets('never asks for more columns than there are children', (
+    testWidgets('fewer children than columns leaves the tracks standing', (
       tester,
     ) async {
-      expect(await pumpAndMeasure(tester, 1400, grid(2)), 692);
+      // `repeat(3, 1fr)` given one item keeps its three tracks and fills the
+      // first; the item does not grow into the two it leaves empty. This is the
+      // filtered "Live now" feed, where the one remaining card took the row.
+      expect(await pumpAndMeasure(tester, 1400, grid(1)), (1400 - 32) / 3);
+    });
+
+    testWidgets('and the lone item stays in the first track', (tester) async {
+      await pumpAndMeasure(tester, 1400, grid(1));
+
+      expect(tester.getTopLeft(find.byKey(const ValueKey(0))).dx, 0);
+    });
+
+    testWidgets('a stretched grid keeps its empty tracks as well', (
+      tester,
+    ) async {
+      final stretched = SteppedColumns(
+        columns: 3,
+        narrower: const {},
+        isStretched: true,
+        children: _items(1),
+      );
+
+      expect(await pumpAndMeasure(tester, 1400, stretched), (1400 - 32) / 3);
+    });
+
+    testWidgets('no children draws an empty grid rather than asserting', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: .ltr,
+          child: SteppedColumns(columns: 3, narrower: {}, children: []),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
     });
   });
 

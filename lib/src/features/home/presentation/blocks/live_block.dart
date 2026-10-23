@@ -159,6 +159,9 @@ class LiveBlock extends HookConsumerWidget {
               measure: .window,
               spacing: 16,
               runSpacing: 16,
+              // `display: grid` (`design/homepage.css:442`) — equal tracks of
+              // equal height, whatever each board's own copy measures.
+              isStretched: true,
               children: [
                 for (final g in shown)
                   LiveGameCard(key: ValueKey(g.id), snapshot: g),
