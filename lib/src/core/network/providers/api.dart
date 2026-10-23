@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/core/network/api/client_error_interceptor.dart';
+import 'package:playchess2earn/src/core/network/api/content_type_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/maintenance_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/redirect_interceptor.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
@@ -54,6 +55,10 @@ Dio createDio(Ref ref, {Iterable<Interceptor> interceptors = const []}) {
   );
 
   dio.interceptors.add(RedirectInterceptor(ref));
+  // Ahead of the outage watch, which counts a page where JSON should be
+  // against the platform: an answer we cannot read is the API not answering
+  // (EG-369).
+  dio.interceptors.add(ContentTypeInterceptor());
   // Registered here rather than per-caller so it sees traffic from BOTH the
   // plain and the authorized client: an outage is not something a feature opts
   // into noticing.

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/network/api/content_type_interceptor.dart';
 
 typedef ReadAccessToken = Future<String?> Function();
 typedef RefreshAccessToken = Future<String?> Function();
@@ -13,7 +14,14 @@ class TokenInterceptor extends Interceptor {
     required this._refreshAccessToken,
     required this._clearSession,
     Dio? retryDio,
-  }) : _dio = retryDio ?? Dio(BaseOptions(baseUrl: AppConfig.baseurl));
+  }) : _dio =
+           retryDio ??
+           // The replay client is built here rather than taken from
+           // `createDio`, so it carries none of its interceptors — but a page
+           // where JSON should be would otherwise be resolved to the caller as
+           // a successful replay (EG-369), so it carries that one guard.
+           (Dio(BaseOptions(baseUrl: AppConfig.baseurl))
+             ..interceptors.add(ContentTypeInterceptor()));
 
   static const _retryHeader = 'Retry-Count';
 

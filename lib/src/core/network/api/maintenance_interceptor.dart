@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
+import 'package:playchess2earn/src/core/network/api/content_type_interceptor.dart';
 
 /// A 503 the server itself produced to say the whole platform is down for work.
 ///
@@ -93,7 +94,13 @@ class MaintenanceInterceptor extends Interceptor {
   /// A 503 that carries any error code at all was produced BY the application,
   /// so the platform is plainly reachable and this must not count it. A 503 with
   /// no code is a proxy or a dead upstream, and does.
+  ///
+  /// So does a page where JSON should be (EG-369): whatever its status says,
+  /// an SPA fallback or a proxy answered and our API did not, which is as
+  /// absent as a timeout.
   bool _isReachabilityFailure(DioException err) {
+    if (isHtmlResponseError(err)) return true;
+
     final status = err.response?.statusCode;
 
     if (status == null) {

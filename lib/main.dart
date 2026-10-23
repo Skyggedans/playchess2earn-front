@@ -3,8 +3,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
+import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/bootstrap.dart';
 import 'package:playchess2earn/firebase_options.dart';
+import 'package:playchess2earn/src/core/config/startup_configuration.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_hooks.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/core/diagnostics/zone_guard.dart';
@@ -20,6 +22,18 @@ void main() {
   runGuardedForClientErrors(() async {
     WidgetsFlutterBinding.ensureInitialized();
     Logger.root.level = Level.ALL;
+
+    // Before anything is built or asked for: a build that cannot reach a
+    // backend says so instead of booting an app whose every screen would wait
+    // forever on a server it was never given (EG-369).
+    final fault = configurationFault(baseUrl: AppConfig.baseurl);
+
+    if (fault != null) {
+      Logger('main').severe(fault);
+      runApp(ConfigurationErrorApp(fault: fault));
+
+      return;
+    }
 
     final scope = createAppContainer();
 

@@ -82,6 +82,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
+import 'package:playchess2earn/src/core/network/api/content_type_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/maintenance_interceptor.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/currencies.dart';
@@ -148,6 +149,11 @@ Widget buildApp(ProviderContainer container) {
 /// hammering a server that has told us not to. Only the DECLARED case is
 /// skipped — an ordinary 5xx still retries, because that is a hiccup and a
 /// repeat may well work.
+///
+/// A page where JSON should be is pointless for the same reason: an
+/// HTML-serving layer in front of the API path answers the same way however
+/// often it is asked (EG-369), and the retry budget spent on it is precisely
+/// the silent spinner the guard exists to remove.
 @visibleForTesting
 Duration? appRetry(int retryCount, Object error) {
   if (error is DioException) {
@@ -158,6 +164,10 @@ Duration? appRetry(int retryCount, Object error) {
     }
 
     if (isDeclaredMaintenanceError(error)) {
+      return null;
+    }
+
+    if (isHtmlResponseError(error)) {
       return null;
     }
   }

@@ -8,6 +8,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_hooks.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
+import 'package:playchess2earn/src/core/network/api/content_type_interceptor.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/utils/app_observer.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
@@ -43,6 +44,18 @@ DioException _status(int status, {Object? body}) {
   return DioException(
     requestOptions: options,
     response: Response(requestOptions: options, statusCode: status, data: body),
+  );
+}
+
+/// A JSON request answered with a page, as `ContentTypeInterceptor` rejects it.
+DioException _htmlForJson() {
+  final options = RequestOptions(path: '/lobby');
+
+  return DioException(
+    requestOptions: options,
+    response: Response(requestOptions: options, statusCode: 200),
+    type: .badResponse,
+    error: const HtmlResponse(contentType: 'text/html'),
   );
 }
 
@@ -112,6 +125,13 @@ void main() {
 
     test('gives up at once on a declared outage', () {
       expect(appRetry(0, _status(503, body: {'error': 'MAINTENANCE'})), isNull);
+    });
+
+    /// EG-369: an HTML-serving layer in front of the API path answers the
+    /// same way however often it is asked, and a retry budget spent on it is
+    /// the silent spinner the fix exists to remove.
+    test('gives up at once on a page where JSON should be', () {
+      expect(appRetry(0, _htmlForJson()), isNull);
     });
 
     test('backs off like the default on anything else', () {

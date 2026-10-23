@@ -3,15 +3,25 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/core/network/api/content_type_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/maintenance_interceptor.dart';
 
 /// Answers every request with a fixed status and body, so a test can drive the
 /// interceptor without a live backend.
 class _CannedAdapter implements HttpClientAdapter {
-  _CannedAdapter({required this.statusCode, this.body = const {}, this.error});
+  _CannedAdapter({
+    required this.statusCode,
+    this.body = const {},
+    this.error,
+    this.page,
+  });
 
   final int statusCode;
   final Map<String, dynamic> body;
+
+  /// When set, the answer is this page served as `text/html` instead of the
+  /// JSON body — an SPA fallback standing in for the API.
+  final String? page;
 
   /// When set, the request fails at the transport layer instead of answering.
   final DioExceptionType? error;
@@ -28,11 +38,15 @@ class _CannedAdapter implements HttpClientAdapter {
       throw DioException(requestOptions: options, type: type);
     }
 
+    final html = page;
+
     return ResponseBody.fromString(
-      jsonEncode(body),
+      html ?? jsonEncode(body),
       statusCode,
       headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
+        Headers.contentTypeHeader: [
+          html == null ? Headers.jsonContentType : 'text/html; charset=utf-8',
+        ],
       },
     );
   }
@@ -59,16 +73,21 @@ Future<List<String>> _run({
   required int statusCode,
   Map<String, dynamic> body = const {},
   DioExceptionType? error,
+  String? page,
   String path = '/lobby',
 }) async {
   final reporter = _RecordingReporter();
 
+  // Registered in the order `createDio` registers them, so a rejected
+  // response reaches the maintenance interceptor exactly as it does in the app.
   final dio = Dio(BaseOptions(baseUrl: 'http://test.local'))
     ..httpClientAdapter = _CannedAdapter(
       statusCode: statusCode,
       body: body,
       error: error,
+      page: page,
     )
+    ..interceptors.add(ContentTypeInterceptor())
     ..interceptors.add(MaintenanceInterceptor(reporter));
 
   try {
@@ -121,6 +140,25 @@ void main() {
         await _run(statusCode: 200, error: DioExceptionType.receiveTimeout),
         contains('failure'),
       );
+    });
+
+    /// EG-369: an SPA fallback, a reverse proxy or a captive portal answering
+    /// `/lobby` with a page is our API not answering at all, however cheerful
+    /// the 200 — as absent as a timeout, and the wall should say so.
+    test('a page where JSON should be counts against the platform', () async {
+      expect(
+        await _run(statusCode: 200, page: '<!DOCTYPE html><html></html>'),
+        contains('failure'),
+      );
+    });
+
+    test('and is never counted as the platform answering', () async {
+      final events = await _run(
+        statusCode: 200,
+        page: '<!DOCTYPE html><html></html>',
+      );
+
+      expect(events, isNot(contains('success')));
     });
 
     test('a dead upstream counts against the platform', () async {
