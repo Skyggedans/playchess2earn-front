@@ -9,11 +9,13 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 import 'package:playchess2earn/src/features/wallet/integration/widgets.dart';
 
 /// The header wallet pill: coin, spendable balance, a lock badge when money is
-/// staked, and a gold "+" — all one target that opens the balance popover.
+/// staked, and — above the phone rung, where the bar can afford it — a gold
+/// "+". All one target, which opens the balance popover.
 ///
 /// The whole pill rather than only the "+": the pill is the wallet's front
 /// door, and the popover is where both money actions and the three buckets
 /// live, so one tap answers "how much do I have" as well as "let me top up".
+/// That is also what lets a phone drop the glyph without dropping the action.
 class BalancePill extends HookConsumerWidget {
   const BalancePill({super.key});
 
@@ -133,20 +135,32 @@ class _PillBody extends StatelessWidget {
             children: [
               CoinAmount(amount: label, size: 15),
               if (escrowUsd > 0) _EscrowBadge(amountUsd: escrowUsd),
-              Container(
-                width: 24,
-                height: 24,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  shape: .circle,
-                  gradient: primaryGradient,
+              // No "+" on a phone. A deviation, and named as one: the mockups
+              // carry `.bal-plus` at every width and only tighten the pill
+              // around it. But the circle and the gap before it are 32 of the
+              // logical px the app bar does not have — at 320 real the fixed
+              // cluster came to 287 in a 267-wide header, and the brand mark
+              // was being scaled to a degenerate zero to pay for it (EG-240).
+              //
+              // It is a signpost rather than the action: the whole pill is one
+              // target and the popover behind it is where a top-up actually
+              // happens, so dropping the glyph moves nothing further away than
+              // one tap, which is where it already was.
+              if (!isPhone)
+                Container(
+                  width: 24,
+                  height: 24,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    shape: .circle,
+                    gradient: primaryGradient,
+                  ),
+                  child: const Icon(
+                    Icons.add,
+                    size: 16,
+                    color: Palette.onPrimary,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.add,
-                  size: 16,
-                  color: Palette.onPrimary,
-                ),
-              ),
             ],
           ),
         ),

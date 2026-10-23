@@ -238,6 +238,74 @@ void main() {
     expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, isFalse);
   });
 
+  testWidgets('the brand mark survives the narrowest phones (EG-240)', (
+    tester,
+  ) async {
+    // The 28px overflow the ticket measured is long gone — folding the icon
+    // row into the drawer and hiding the nickname paid for the 390 bench, and
+    // the title's `FittedBox(scaleDown)` absorbs what is left instead of
+    // striping over it. The shortage itself outlived that fix and merely
+    // stopped looking like one: the compact bar's fixed cluster came to 287
+    // logical px with a four-figure balance and a locked stake, so below a
+    // real 376 the title slot held less than the mark's 26, and at 340 and
+    // under it held nothing at all and the mark was scaled to a degenerate
+    // zero. 320 is the floor a desktop browser will give you; 360 is the
+    // commonest Android width there is.
+    for (final width in [320.0, 360.0, 375.0]) {
+      await _pump(tester, width, balance: _rich);
+
+      expect(tester.takeException(), isNull, reason: 'at $width');
+      expect(
+        _pawnWidthOnScreen(tester),
+        moreOrLessEquals(_fullPawn, epsilon: 0.5),
+        reason: 'the mark is squeezed rather than drawn at $width',
+      );
+    }
+  });
+
+  testWidgets('a phone trades the pill\'s "+" for the brand mark', (
+    tester,
+  ) async {
+    // A deviation, and named as one: the mockups carry `.bal-plus` at every
+    // width and only tighten the pill around it. It buys the 32 logical px
+    // the mark needs on a 320 phone, and it takes nothing out of reach —
+    // the whole pill is one target and the popover behind it is where a
+    // top-up actually happens, so the glyph was signposting an action that
+    // is still exactly one tap away.
+    await _pump(tester, 390, balance: _rich);
+
+    expect(find.byIcon(Icons.add), findsNothing);
+
+    // What the pill is *for* is all still on it.
+    expect(find.text('1250.50'), findsOneWidget);
+    expect(find.text('25.00'), findsOneWidget);
+  });
+
+  testWidgets('above the phone rung the "+" is back on the pill', (
+    tester,
+  ) async {
+    await _pump(tester, 1000, balance: _rich);
+
+    expect(find.byIcon(Icons.add), findsOneWidget);
+  });
+
+  testWidgets('the wordmark is full size the moment it appears', (
+    tester,
+  ) async {
+    // `hasWordmark` fires just above `Breakpoints.tinyPhone` — 460 logical, a
+    // real 552 — and the word wants 193 logical beside the mark. The slot was
+    // 173, so the title arrived pre-shrunk: the rung turned the word on some
+    // 40px before the bar had room for it, and a reader's first sight of the
+    // brand was a scaled-down one.
+    await _pump(tester, 560, balance: _rich);
+
+    expect(find.text('PlayChess2Earn', findRichText: true), findsOneWidget);
+    expect(
+      _pawnWidthOnScreen(tester),
+      moreOrLessEquals(_fullPawn, epsilon: 0.5),
+    );
+  });
+
   testWidgets('above the phone rung the icon row stays in the bar', (
     tester,
   ) async {

@@ -24,14 +24,21 @@ import 'package:playchess2earn/src/features/shell/presentation/widgets/main_logo
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_tab_bar.dart';
 
-/// The app bar's title spacing on a compact window, where the burger sits in
-/// the leading slot. The default 16 logical on each side of the title was
-/// width a phone's header does not have, and it bought nothing the mockup
-/// asks for: the burger glyph already sits 17 logical px inside its 56 slot,
-/// so even at 4 the gap from glyph to mark is 21 logical (25 real) against
-/// the mockup's 12. Shared with the drawer, which lines its wordmark up with
-/// the bar's.
-const double _compactTitleSpacing = 4;
+/// The app bar's leading slot on a compact window, where the burger sits in
+/// it. Tighter than AppBar's default [kToolbarHeight]: the slot is centred on
+/// a 22 logical px glyph, so 56 pushed the mark 17 px clear of it against the
+/// mockup's 12, and 44 lands at 11 — the mockup's gap, and 12 logical px of
+/// the title's own width handed back. The tap target is still 44 logical, a
+/// real 53, comfortably over the 48 Material asks for.
+const double _compactLeadingWidth = 44;
+
+/// The app bar's title spacing on a compact window. Zero, because
+/// [_compactLeadingWidth] already spends 11 logical px on the gap from the
+/// burger glyph to the mark and the mockup wants 12 there, not 23: the
+/// default 16 on each side of the title, and even the 4 this held while the
+/// slot was 56, were width a phone's header does not have (EG-240). Shared
+/// with the drawer, which lines its wordmark up with the bar's.
+const double _compactTitleSpacing = 0;
 
 /// Gap between the app bar's actions: 10 on a wide window, the mockup's
 /// phone-tier 8 (`homepage.css` ≤560: `.nav-right { gap: 8px }`) on a compact
@@ -118,6 +125,7 @@ class MainScaffold extends ConsumerWidget {
             : kIsWeb || currentLocation == '/'
             ? null
             : const _BackButton(),
+        leadingWidth: isCompact ? _compactLeadingWidth : null,
         titleSpacing: isCompact ? _compactTitleSpacing : null,
         // AppBar gives its actions priority, so a tight window squeezes the
         // (min-width) title and it overflows — and Firefox renders the menu a
@@ -221,9 +229,10 @@ class _MainDrawer extends ConsumerWidget {
 
   /// Left offset that lines the drawer wordmark up pixel-for-pixel with the app
   /// bar's logo. AppBar lays the title (the logo) out at `leadingWidth +
-  /// titleSpacing`; with the burger present the first takes its default,
-  /// `kToolbarHeight` (56), and the second is the bar's compact spacing.
-  static const double _logoLeadingInset = kToolbarHeight + _compactTitleSpacing;
+  /// titleSpacing`, which on a compact window is exactly what these two name —
+  /// so the pair moves together and the drawer cannot drift off the bar.
+  static const double _logoLeadingInset =
+      _compactLeadingWidth + _compactTitleSpacing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
