@@ -266,23 +266,28 @@ class _InsufficientNotice extends StatelessWidget {
         children: [
           Icon(Icons.bolt, size: 16, color: accent),
           const SizedBox(width: 10),
+          // One line of text with the coin inside it, rather than three
+          // widgets in a row of which only the last could give way: the
+          // prefix was sized to its natural width and overflowed the notice
+          // by 24px on a 390px phone (EG-623).
           Expanded(
-            child: Row(
-              children: [
-                Text(
-                  '${context.t.home.cg.needPrefix} ',
-                  style: AppText.captionMedium.copyWith(color: accent),
-                ),
-                Coin(size: 12, color: accent),
-                Flexible(
-                  child: Text(
-                    ' ${_shortfall.toStringAsFixed(0)} '
-                    '${context.t.home.cg.needSuffix}',
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.captionMedium.copyWith(color: accent),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '${context.t.home.cg.needPrefix} '),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Coin(size: 12, color: accent),
                   ),
-                ),
-              ],
+                  TextSpan(
+                    text:
+                        ' ${_shortfall.toStringAsFixed(0)} '
+                        '${context.t.home.cg.needSuffix}',
+                  ),
+                ],
+              ),
+              overflow: TextOverflow.ellipsis,
+              style: AppText.captionMedium.copyWith(color: accent),
             ),
           ),
           BlueButton(

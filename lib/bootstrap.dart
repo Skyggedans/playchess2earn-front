@@ -22,13 +22,14 @@
 ///   `runZonedGuarded`; a Patrol / integration binding already exists in a
 ///   different zone, and `runApp` from the guard's zone trips the framework's
 ///   zone-mismatch check.
-/// * **Pass [e2eOverrides], or framework errors stop failing the test.** The
-///   app eagerly starts `talkerProvider`, which takes `FlutterError.onError`
-///   for itself and does NOT chain to the handler it replaced — in a test,
-///   the binding's. Without the override a build exception, an overflow or a
-///   failed assertion is printed by Talker and the test passes regardless.
-///   [e2eOverrides] swaps in the same Talker without the takeover, so the
-///   binding keeps the handler and a framework error fails the test.
+/// * **Pass [e2eOverrides] on a device run, or framework errors stop failing
+///   the test.** The app eagerly starts `talkerProvider`, which takes
+///   `FlutterError.onError` for itself. Under `flutter test` it now passes
+///   each error on to the handler it replaced — the binding's — so a build
+///   exception, an overflow or a failed assertion fails the test either way
+///   (EG-623). A Patrol run on a device has no `FLUTTER_TEST` in its
+///   environment and still needs [e2eOverrides], which swaps in the same
+///   Talker without the takeover.
 /// * **Firebase is not needed and may stay uninitialised.** Nothing but push
 ///   touches it: `pushMessagingProvider` (started eagerly below) bails out on
 ///   web before reaching Firebase unless the build defines `FCM_VAPID_KEY`

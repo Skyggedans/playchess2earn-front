@@ -199,9 +199,16 @@ class _Head extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(
-                context.t.home.cg.title,
-                style: AppText.display.copyWith(fontSize: 19),
+              // Flexible, so the row divides the room it has: the title was
+              // sized to its natural width and overflowed the card by 29px on
+              // a 390px phone once the subtitle beside it had already given up
+              // everything it had (EG-623).
+              Flexible(
+                child: Text(
+                  context.t.home.cg.title,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.display.copyWith(fontSize: 19),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
