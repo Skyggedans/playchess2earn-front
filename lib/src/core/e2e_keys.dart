@@ -134,6 +134,10 @@ abstract final class E2eKeys {
   /// only, while recording and publishing keep running.
   static const gameHideVideo = ValueKey<String>('e2e-game-hide-video');
 
+  /// Turns the board around on the compact tiers, where the move card that
+  /// carries the wide layout's flip is not mounted (EG-568).
+  static const gameFlipBoard = ValueKey<String>('e2e-game-flip-board');
+
   /// The media overlay's Mute/Unmute for the opponent's sound, on this screen.
   static const gameMuteOpponent = ValueKey<String>('e2e-game-mute-opponent');
 

@@ -22,7 +22,7 @@
     },
     "moves": "Moves",
     "noMovesYet": "No moves yet",
-    "noMovesYetWaiting": "No moves yet \u2014 game starts when both are ready"
+    "noMovesYetWaiting": "No moves yet — game starts when both are ready"
   },
   "gamePage": {
     "gameNotFoundError": "Game not found"
@@ -54,7 +54,7 @@
     "decline": "Decline",
     "sentSubtitle": "Waiting for {nickname} to answer.",
     "sentTitle": "Draw offer sent",
-    "stakeBackLead": "Both stakes come back \u2014 ",
+    "stakeBackLead": "Both stakes come back — ",
     "stakeBackTail": " each.",
     "title": "{nickname} offers a draw",
     "withdraw": "Withdraw offer"
@@ -78,9 +78,10 @@
     "proposeMoveBack": "Request move-back",
     "rated": "Rated",
     "ready": "ready",
-    "checkingCamera": "checking\u2026",
+    "checkingCamera": "checking…",
     "noCamera": "no camera",
     "resign": "Resign",
+    "flipBoard": "Flip board",
     "resignConfirm": "Resign the game?",
     "resignConfirmYes": "Yes, resign",
     "timeControl": "{minutes} min+{seconds} sec",
@@ -158,14 +159,14 @@
     "share": "Share the invite",
     "shareSubject": "Play me on PlayChess2Earn",
     "cameraReady": "Camera & mic ready",
-    "cameraChecking": "Checking camera & mic\u2026",
+    "cameraChecking": "Checking camera & mic…",
     "cameraDenied": "Camera or mic blocked",
     "cameraDeniedHint": "Allow camera and microphone for this site in your browser settings, then check again.",
     "cameraRetry": "Check again",
     "recordingReady": "This game will be recorded",
     "recordingOff": "This game isn't being recorded",
     "spectatorsNote": "Spectators can watch live once the game starts",
-    "spectatorsWatching": "{count} already watching \u2014 they see the game the moment it starts"
+    "spectatorsWatching": "{count} already watching — they see the game the moment it starts"
   },
   "welcomeMessage": "Hi {name}. Let's play and win money!",
   "connection": {
@@ -276,7 +277,7 @@
   "rematchStake": {
     "needMore": "Need {amount} more to play the rematch",
     "needMoreShort": "Need {amount} more",
-    "paused": "Money play is paused \u2014 the rematch can wait for your break to end",
+    "paused": "Money play is paused — the rematch can wait for your break to end",
     "pausedShort": "Money play paused"
   },
   "refusal": {

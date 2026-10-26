@@ -26,6 +26,12 @@ class RecModeChip extends StatelessWidget {
   /// Narrower still and even the REC word goes; the pulsing dot says it.
   static const double _recLabelMinWidth = 110;
 
+  /// Below this the steady word goes as well, recording or not, and the chip
+  /// is its two glyphs — whose colour already carries the answer. The compact
+  /// bar gained the board's flip (EG-568), and the room for it comes from
+  /// here rather than from a control that would overflow the row.
+  static const double _steadyLabelMinWidth = 90;
+
   /// Whether this game is recorded at all.
   final bool isOn;
 
@@ -50,7 +56,8 @@ class RecModeChip extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final hasSteadyLabel =
-              !isRecording || constraints.maxWidth >= _bothLabelsMinWidth;
+              constraints.maxWidth >=
+              (isRecording ? _bothLabelsMinWidth : _steadyLabelMinWidth);
 
           return Row(
             children: [

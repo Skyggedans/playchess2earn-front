@@ -230,6 +230,10 @@ class _CompactBar extends ConsumerWidget {
       ),
       onToggleHidden: () =>
           ref.read(videoHiddenProvider(_gameId).notifier).toggle(),
+      // Resolved on tap rather than captured here: the provider is
+      // autoDispose, and a tear-off taken at build time goes stale the moment
+      // the board watching it is rebuilt, as the move card's flip found out.
+      onFlip: () => ref.read(boardFlippedProvider(_gameId).notifier).toggle(),
     );
   }
 }
@@ -245,6 +249,7 @@ class _CompactRows extends StatelessWidget {
     required this._metrics,
     required this._seats,
     required this._onToggleHidden,
+    required this._onFlip,
   });
 
   final String _gameId;
@@ -259,6 +264,11 @@ class _CompactRows extends StatelessWidget {
   final SeatMetrics _metrics;
   final Seats _seats;
   final VoidCallback _onToggleHidden;
+
+  /// Turns the board around. On this tier there is nowhere else to do it: the
+  /// move card that carries the wide layout's flip is not mounted, and the
+  /// move bar that replaces it is gone once the game ends (EG-568).
+  final VoidCallback _onFlip;
 
   /// The player across the board, whose camera is news to this one; none for
   /// a spectator, who has no opponent.
@@ -286,7 +296,13 @@ class _CompactRows extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(11, 8, 11, 8),
           child: Row(
-            spacing: 9,
+            // The smallest phones close the gaps rather than drop a control:
+            // the row carries the variant, the meta, the recording chip and
+            // the two buttons, and at 320px nine-pixel gaps are what the chip
+            // runs out of room by (EG-568).
+            spacing: MediaQuery.sizeOf(context).width <= Breakpoints.tinyPhone
+                ? 5
+                : 9,
             children: [
               Container(
                 width: 26,
@@ -312,8 +328,18 @@ class _CompactRows extends StatelessWidget {
                   isLive: isBeingRecorded(_gameState),
                 ),
               ),
-              if (game.recordable && !isWaiting)
-                _HideButton(hidden: _isHidden, onTap: _onToggleHidden),
+              // One cluster rather than two children of the meta row: the
+              // row's own 9px gaps are what a 320px phone cannot spare, and
+              // the two buttons sit closer to each other than to the chip.
+              Row(
+                mainAxisSize: .min,
+                spacing: 4,
+                children: [
+                  _FlipButton(onTap: _onFlip),
+                  if (game.recordable && !isWaiting)
+                    _HideButton(hidden: _isHidden, onTap: _onToggleHidden),
+                ],
+              ),
             ],
           ),
         ),
@@ -772,6 +798,44 @@ class _CompactWaitingTile extends StatelessWidget {
         width: 16,
         height: 16,
         child: CircularProgressIndicator(strokeWidth: 2, color: Palette.yellow),
+      ),
+    );
+  }
+}
+
+/// Turns the board around from the compact bar — the one place on these tiers
+/// that is on screen in every phase and for everyone, player or spectator
+/// (EG-568). Icon only: the row already carries the game's meta and the
+/// recording chip, and a 390px phone has no width for another word.
+class _FlipButton extends StatelessWidget {
+  const _FlipButton({required this._onTap});
+
+  final VoidCallback _onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = context.t.game.infoBar.flipBoard;
+
+    return Tooltip(
+      message: label,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: AppRadii.brSm,
+        child: InkWell(
+          key: E2eKeys.gameFlipBoard,
+          onTap: _onTap,
+          borderRadius: AppRadii.brSm,
+          child: Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border.all(color: Palette.line),
+              borderRadius: AppRadii.brSm,
+            ),
+            child: const Icon(Icons.cached, size: 14, color: Palette.inkDim),
+          ),
+        ),
       ),
     );
   }
