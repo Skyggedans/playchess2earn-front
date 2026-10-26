@@ -76,17 +76,12 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
     );
   }
 
-  if (path == '/puzzles') {
-    return SeoMeta(
-      title: 'Chess puzzles for money — $_siteName',
-      description:
-          'Solve tactics with real stakes on $_siteName: a free daily puzzle, '
-          'head-to-head duels, timed races and puzzle tournaments, with every '
-          'move checked server-side.',
-      canonicalUrl: canonical,
-      ogImageUrl: _defaultOgImage,
-    );
-  }
+  // No `/puzzles` branch on purpose. The hub is one player's rating, streak
+  // and earnings, so `_requiresAuth` bounces a signed-out visitor to /signin,
+  // and the SSI fragment answers `noindex` (EG-325). A marketing head here
+  // only disagreed with that: a crawler that runs JS read the invitation, one
+  // that does not read the refusal. It falls to the site default below, and
+  // the backend's own branch says `noindex` deliberately.
 
   if (path == '/tournaments') {
     return SeoMeta(

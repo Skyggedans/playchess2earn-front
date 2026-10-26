@@ -29,6 +29,16 @@ void main() {
       expect(meta.canonicalUrl, 'https://playchess2earn.com/watch');
     });
 
+    test('the puzzle hub is not advertised, because it is behind sign-in', () {
+      // `_requiresAuth` bounces a signed-out visitor to /signin and the SSI
+      // fragment answers `noindex`; a full marketing head here only
+      // disagreed with that, and a JS-executing crawler saw both (EG-325).
+      final meta = resolveSeoMeta(Uri.parse('/puzzles'), origin: origin);
+
+      expect(meta.title.toLowerCase(), isNot(contains('puzzles for money')));
+      expect(meta.ogType, 'website');
+    });
+
     test('players resolves to the leaderboard', () {
       final meta = resolveSeoMeta(Uri.parse('/players'), origin: origin);
 
