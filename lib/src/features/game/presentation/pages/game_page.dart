@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
+import 'package:playchess2earn/src/features/game/presentation/controllers/analysis_board_position.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_refusal_listener.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/pocket_bar.dart';
@@ -359,7 +360,9 @@ class _BoardSeats extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final seats = seatsFor(
-      own: ref.watch(gameStateFeedProvider(_gameId)).value?.ownSide,
+      // The round on the board, which after the game is the one the analysis
+      // cursor sits on rather than the live one (EG-569).
+      own: ref.watch(boardGameStateProvider(_gameId))?.ownSide,
       isFlipped: ref.watch(boardFlippedProvider(_gameId)),
     );
 

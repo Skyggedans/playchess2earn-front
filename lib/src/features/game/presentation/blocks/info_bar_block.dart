@@ -19,6 +19,7 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/video_block.dart';
+import 'package:playchess2earn/src/features/game/presentation/controllers/analysis_board_position.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/extensions/game_enum_extensions.dart';
 import 'package:playchess2earn/src/features/game/presentation/extensions/game_state_extensions.dart';
@@ -728,7 +729,9 @@ class BoardPlayerStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameState = ref.watch(gameStateFeedProvider(_gameId)).value;
+    // The round the board shows: after the game that is the one under the
+    // analysis cursor, whose seats a rematch may have swapped (EG-569).
+    final gameState = ref.watch(boardGameStateProvider(_gameId));
 
     if (gameState?.lobbyGame == null) return const SizedBox.shrink();
 

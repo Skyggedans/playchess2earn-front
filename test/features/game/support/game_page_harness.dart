@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -149,6 +150,10 @@ Future<void> pumpGamePage(
   double height = 1400,
   Room? room,
   RecordingRoom Function()? recordingRoom,
+
+  /// The series behind [state], for a page that reads its rounds. Empty is a
+  /// game that is not part of one, which is what most of these tests are.
+  List<GameRound> rounds = const [],
   List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = Size(width, height);
@@ -173,7 +178,7 @@ Future<void> pumpGamePage(
         spectatorsFeedProvider(
           harnessGameId,
         ).overrideWith(_StubSpectatorsFeed.new),
-        gameRoundsProvider(harnessGameId).overrideWith((ref) async => const []),
+        gameRoundsProvider(harnessGameId).overrideWith((ref) async => rounds),
         gameAnalysisFeedProvider(
           harnessGameId,
           0,

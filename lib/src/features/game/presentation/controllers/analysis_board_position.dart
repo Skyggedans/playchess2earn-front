@@ -1,5 +1,7 @@
 import 'package:playchess2earn/src/features/analysis/integration/application.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/extensions/game_state_extensions.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -44,20 +46,31 @@ const analysisStartFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
   );
 }
 
+/// The game as everything around the board reads it: the live state while the
+/// game runs, and from the moment it ends the state projected onto the round
+/// the analysis cursor is on — that round's seats, result and final position.
+///
+/// Every rematch swaps the colours (EG-501), so the board, the hands beside it
+/// and the strips around it all read this one state. Reading the live round
+/// instead left the strip under the board on the side the viewer has now while
+/// the board faced the side they had in the round being reviewed (EG-569).
+@riverpod
+GameState? boardGameState(Ref ref, String gameId) {
+  final live = ref.watch(gameStateFeedProvider(gameId)).value;
+
+  if (live == null || !(live.status?.isFinished ?? false)) return live;
+
+  final cursor = ref.watch(analysisCursorProvider(gameId));
+  final number = cursor.round ?? live.currentRoundNumber;
+  final rounds = ref.watch(gameRoundsProvider(gameId)).value ?? const [];
+
+  return live.forRound(rounds.where((r) => r.number == number).firstOrNull);
+}
+
 /// The side the viewer played in the round the post-game board shows: every
 /// rematch swaps the colours (EG-501), so an earlier round may have had them
 /// the other way round. The board and the hands beside it turn by it. Null for
 /// a spectator.
 @riverpod
-GameSide? analysisOwnSide(Ref ref, String gameId) {
-  final gameState = ref.watch(gameStateFeedProvider(gameId)).value;
-
-  if (gameState == null) return null;
-
-  final cursor = ref.watch(analysisCursorProvider(gameId));
-  final number = cursor.round ?? gameState.currentRoundNumber;
-  final rounds = ref.watch(gameRoundsProvider(gameId)).value ?? const [];
-  final round = rounds.where((r) => r.number == number).firstOrNull;
-
-  return gameState.forRound(round).ownSide;
-}
+GameSide? analysisOwnSide(Ref ref, String gameId) =>
+    ref.watch(boardGameStateProvider(gameId))?.ownSide;

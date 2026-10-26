@@ -45,12 +45,24 @@ extension GameStateForRound on GameState {
       null => null,
     };
 
+    // The plates beside the board read their player off the lobby game by
+    // side, so those swap with the nicknames: otherwise a strip showing the
+    // round's white carries the player who is white in the live round (EG-569).
+    final game = lobbyGame;
+    final played = game == null || white == whitePlayerNickname
+        ? game
+        : game.copyWith(
+            whitePlayer: game.blackPlayer,
+            blackPlayer: game.whitePlayer,
+          );
+
     return copyWith(
       status: round.status,
       winnerSide: round.winnerSide,
       conclusionReason: round.conclusionReason,
       concludedBy: round.concludedBy,
       fen: round.fen,
+      lobbyGame: played,
       whitePlayerNickname: white,
       blackPlayerNickname: black,
       ownSide: me == null
