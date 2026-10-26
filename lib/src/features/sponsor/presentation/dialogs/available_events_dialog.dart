@@ -241,6 +241,7 @@ class _AvailableEventRow extends StatelessWidget {
                           .youthMoneyMission => t.youthMoneyMission,
                           .youthCategory => t.youthCategory,
                           .campaignClosed => t.campaignClosed,
+                          .eventAfterTerm => t.afterTerm,
                           .unknown => t.unknownBlock,
                         },
                         style: AppText.caption.copyWith(color: Palette.caution),

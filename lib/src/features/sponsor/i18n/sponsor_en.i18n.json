@@ -379,6 +379,7 @@
           "youthMoneyMission": "youth · money missions blocked",
           "youthCategory": "youth · category not carried for all ages",
           "campaignClosed": "campaign closed to new events",
+          "afterTerm": "starts after the campaign's term ends",
           "unknownBlock": "can't be added right now",
           "notAvailable": "That event can no longer be added. Reload the list.",
           "failed": "Could not add those events."

@@ -72,6 +72,7 @@ void main() {
       'SPONSOR_CAMPAIGN_CHANGED',
       'SPONSOR_YOUTH_CATEGORY',
       'SPONSOR_YOUTH_MONEY_MISSION',
+      'SPONSOR_EVENT_AFTER_TERM',
     ]);
   });
 

@@ -107,6 +107,7 @@ SponsorEventBlockedReason? blockedReasonFromName(String? source) =>
       'YOUTH_MONEY_MISSION' => .youthMoneyMission,
       'YOUTH_CATEGORY' => .youthCategory,
       'CAMPAIGN_CLOSED' => .campaignClosed,
+      'EVENT_AFTER_TERM' => .eventAfterTerm,
       _ => .unknown,
     };
 

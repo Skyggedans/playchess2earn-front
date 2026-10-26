@@ -65,6 +65,10 @@ void main() {
           'ccc333',
           name: 'Late Cup',
         ).copyWith(blockedReason: .campaignClosed),
+        availableEventFixture(
+          'eee555',
+          name: 'Spring Cup',
+        ).copyWith(blockedReason: .eventAfterTerm),
         availableEventFixture('ddd444', name: 'Open Cup'),
       ];
 
@@ -76,6 +80,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('campaign closed to new events'), findsOneWidget);
+    expect(find.text("starts after the campaign's term ends"), findsOneWidget);
 
     final blocked = find.descendant(
       of: find.byKey(E2eKeys.availableEventRow('aaa111')),

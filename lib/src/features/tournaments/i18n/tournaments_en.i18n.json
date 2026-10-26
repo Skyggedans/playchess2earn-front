@@ -120,6 +120,7 @@
     "youthCategory": "{brand} can't sponsor a youth event: its category is not carried for all ages.",
     "thisBrand": "This brand",
     "youthMoneyMission": "This campaign pays money missions, so it can't take a youth event.",
+    "sponsorEventAfterTerm": "That event starts after the campaign's term ends. Move the start inside the term, or create it without the campaign.",
     "campaignChanged": "The campaign changed while you were setting this up — nothing was created or held, and it's been taken off this event. Try again and the brand's own budget covers the contribution."
   },
   "liveRow": {

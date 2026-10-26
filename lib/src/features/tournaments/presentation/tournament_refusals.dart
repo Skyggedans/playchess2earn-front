@@ -36,5 +36,6 @@ String? tournamentCreateRefusalText(
       brand: brandName ?? context.t.tournaments.createRefused.thisBrand,
     ),
     .youthMoneyMission => t.youthMoneyMission,
+    .sponsorEventAfterTerm => t.sponsorEventAfterTerm,
   };
 }

@@ -129,6 +129,10 @@ enum SponsorEventBlockedReason {
   youthCategory,
   campaignClosed,
 
+  /// The event starts after the campaign's term ends, so the campaign cannot
+  /// hold it: it waits for every event it has before it closes.
+  eventAfterTerm,
+
   /// A reason this build predates. The row stays unselectable, because the
   /// server said no.
   unknown,

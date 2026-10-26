@@ -43,7 +43,11 @@ enum TournamentCreateRefusal {
   youthCategory('SPONSOR_YOUTH_CATEGORY'),
 
   /// A youth event, and the campaign named already pays money missions.
-  youthMoneyMission('SPONSOR_YOUTH_MONEY_MISSION');
+  youthMoneyMission('SPONSOR_YOUTH_MONEY_MISSION'),
+
+  /// The campaign is running, and this event starts after the term the brand
+  /// bought ends. The remedy is the event's own date, not another campaign.
+  sponsorEventAfterTerm('SPONSOR_EVENT_AFTER_TERM');
 
   const TournamentCreateRefusal(this.code);
 

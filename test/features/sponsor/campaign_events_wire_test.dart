@@ -59,6 +59,16 @@ void main() {
         },
         'blockedReason': 'SOMETHING_NEW',
       },
+      {
+        'tournament': {
+          'id': 'ddd444',
+          'name': 'Late',
+          'slug': 'la',
+          'speed': 'BLITZ',
+          'startsAt': 1920000000000,
+        },
+        'blockedReason': 'EVENT_AFTER_TERM',
+      },
     ]);
 
     final rows = await repository.availableEvents('nordwing', 7);
@@ -69,6 +79,7 @@ void main() {
     expect(rows[0].blockedReason, SponsorEventBlockedReason.youthMoneyMission);
     expect(rows[1].blockedReason, isNull);
     expect(rows[2].blockedReason, SponsorEventBlockedReason.unknown);
+    expect(rows[3].blockedReason, SponsorEventBlockedReason.eventAfterTerm);
   });
 
   test('attach posts only the ids and answers the campaign', () async {
