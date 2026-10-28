@@ -25,15 +25,17 @@ class LobbyGameCard extends StatelessWidget {
     required this._now,
     required this._onJoin,
     required this._onBoost,
-    required this._isBoostOpen,
+    required this._boostingId,
     this._hasRisen = false,
   });
 
   final LobbyRow _game;
   final DateTime _now;
   final ValueChanged<String> _onJoin;
-  final VoidCallback _onBoost;
-  final bool _isBoostOpen;
+  final ValueChanged<String> _onBoost;
+
+  /// The game whose boost panel is open, if any.
+  final String? _boostingId;
   final bool _hasRisen;
 
   @override
@@ -130,8 +132,8 @@ class LobbyGameCard extends StatelessWidget {
               const SizedBox(width: 8),
               _game.mine
                   ? BoostButton(
-                      isOpen: _isBoostOpen,
-                      onTap: _onBoost,
+                      isOpen: _boostingId == _game.id,
+                      onTap: () => _onBoost(_game.id),
                       isDense: true,
                     )
                   : JoinButton(

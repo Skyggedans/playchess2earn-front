@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// What the lobby shows when it has no rows to draw, in either layout.
 ///
@@ -25,9 +26,14 @@ class LobbyEmptyState extends StatelessWidget {
     return EmptyState(
       title: isFiltered ? board.noMatch : board.noGames,
       subtitle: isFiltered ? board.noMatchHint : board.noGamesHint,
-      icon: isFiltered
-          ? Icons.filter_alt_off_outlined
-          : Icons.hourglass_empty_rounded,
+      icon: isFiltered ? Icons.filter_alt_off_outlined : null,
+      // `design/home-lobby.jsx:215` marks the empty lobby with a pawn. An
+      // hourglass tells the viewer to wait, and this state exists to say the
+      // opposite: post a game and be first in line. The filter state keeps an
+      // icon of its own, which names the control to reach for.
+      badge: isFiltered
+          ? null
+          : const Opacity(opacity: .5, child: PieceMark(role: .pawn, size: 48)),
       action: isFiltered
           ? GhostButton(
               onPressed: onClearFilter,

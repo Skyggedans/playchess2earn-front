@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
+import 'package:playchess2earn/src/features/lobby/integration/lobby_adapter.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 
 /// Counts the two whole-list reads — the viewer's own waiting game and the top
@@ -123,11 +124,22 @@ void main() {
     expect(repository.ownGameReads, ownBefore + 1);
   });
 
+  // Withdrawing one goes through the lobby's integration adapter — the Cancel
+  // on the game's own board is the only caller, and the only way to withdraw a
+  // game at all. The lobby used to carry a second, unreachable path
+  // (`LobbyController.cancelGame`, which nothing in `lib/` called) and the bump
+  // lived there, so the one path that is reachable left the strip for a
+  // withdrawn game in place, Boost button and all.
   test('cancelling your game refreshes them the same way', () async {
     final (container, repository) = await _lobbyOnScreen();
     final ownBefore = repository.ownGameReads;
 
-    await container.read(lobbyControllerProvider.notifier).cancelGame('g1');
+    final cancel = Provider<Future<void> Function(String)>(
+      (ref) =>
+          (id) => cancelLobbyGame(ref, id),
+    );
+
+    await container.read(cancel)('g1');
     await container.read(myWaitingGameProvider.future);
 
     expect(repository.ownGameReads, ownBefore + 1);

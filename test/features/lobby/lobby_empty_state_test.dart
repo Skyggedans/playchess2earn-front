@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// The wide table used to render a bare header when it had no rows — the empty
 /// state existed only in the narrow card layout, and neither told the viewer
@@ -29,8 +30,8 @@ Future<void> _pump(
               now: DateTime(2026, 8, 23, 12),
               flashedId: null,
               onJoin: (_) {},
-              onBoost: () {},
-              isBoostOpen: false,
+              onBoost: (_) {},
+              boostingId: null,
               onClearFilter: onClear,
             ),
           ),
@@ -53,6 +54,29 @@ void main() {
     expect(find.text(board.noGames), findsOneWidget);
     expect(find.text(board.noMatch), findsNothing);
     expect(find.text(board.clearFilter), findsNothing);
+  });
+
+  testWidgets('an empty lobby is marked with a pawn, not an hourglass', (
+    tester,
+  ) async {
+    // `design/home-lobby.jsx:215` draws `.le-art ♟`. An hourglass says "wait
+    // for something to happen"; the state exists to say the opposite — post a
+    // game and be first in line.
+    await _pump(tester, onClear: null);
+
+    expect(find.byType(PieceMark), findsOneWidget);
+    expect(find.byIcon(Icons.hourglass_empty_rounded), findsNothing);
+  });
+
+  testWidgets('a filter that hides every row keeps its own mark', (
+    tester,
+  ) async {
+    // The filter state is the viewer's own doing, and its icon says which
+    // control to reach for; the pawn belongs to the other message.
+    await _pump(tester, onClear: () {});
+
+    expect(find.byIcon(Icons.filter_alt_off_outlined), findsOneWidget);
+    expect(find.byType(PieceMark), findsNothing);
   });
 
   testWidgets('a filter that hides every row is named as such and reversible', (

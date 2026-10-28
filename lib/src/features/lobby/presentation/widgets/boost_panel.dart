@@ -160,6 +160,7 @@ class BoostPanel extends HookWidget {
                 isSelected: offer.tier == quote.tier,
                 fromPosition: _position,
                 isTight: isTightPanel,
+                isStacked: window <= Breakpoints.tinyPhone,
                 rankWidth: rankWidth,
                 onTap: () => selected.value = offer.tier,
               ),
@@ -413,6 +414,7 @@ class _TierRow extends StatelessWidget {
     required this._isSelected,
     required this._fromPosition,
     required this._isTight,
+    required this._isStacked,
     required this._rankWidth,
     required this._onTap,
   });
@@ -424,6 +426,12 @@ class _TierRow extends StatelessWidget {
   /// The panel's two compaction steps, decided once above rather than measured
   /// here: every tier is the panel's width, so they cannot differ.
   final bool _isTight;
+
+  /// The ≤460 regrid (`design/homepage.css:739`): the rank keeps its column
+  /// and everything right of it stacks into 'name price' over 'benefit', so
+  /// the sentence explaining the tier gets the whole width rather than the
+  /// third of it left between the name and the price.
+  final bool _isStacked;
   final double _rankWidth;
   final VoidCallback _onTap;
 
@@ -431,6 +439,51 @@ class _TierRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final quote = _quote;
     final isStarred = quote.tier == .spotlight;
+
+    final name = Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: .center,
+      children: [
+        Text(_tierName(context, quote.tier), style: AppText.bodyStrong),
+        if (quote.tier == .front)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: const BoxDecoration(
+              color: Palette.yellow,
+              borderRadius: BorderRadius.all(Radius.circular(6)),
+            ),
+            child: Text(
+              context.t.lobby.boost.recommended,
+              style: AppText.badge.copyWith(color: Palette.onPrimary),
+            ),
+          ),
+      ],
+    );
+
+    final benefit = Text(
+      _tierBenefit(context, quote),
+      style: AppText.caption.copyWith(height: 1.4),
+    );
+
+    final price = Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .end,
+      children: [
+        CoinAmount(
+          amount: quote.cost.toStringAsFixed(0),
+          size: 14,
+          style: AppText.bodyStrong.copyWith(fontSize: 19),
+        ),
+        Text(
+          context.t.lobby.boost.oneOff.toUpperCase(),
+          style: AppText.badge.copyWith(
+            letterSpacing: .3,
+            color: Palette.inkFaint,
+          ),
+        ),
+      ],
+    );
 
     return GestureDetector(
       onTap: _onTap,
@@ -481,71 +534,41 @@ class _TierRow extends StatelessWidget {
               ),
             ),
             SizedBox(width: _isTight ? 10 : 14),
-            Expanded(
-              child: Column(
-                mainAxisSize: .min,
-                crossAxisAlignment: .start,
-                children: [
-                  // The badge drops to its own line rather than pushing the
-                  // name off the tier: it is fixed width, so in a three-across
-                  // grid there is not always room for both. The name is bounded
-                  // by the tier so a long one wraps instead of overflowing —
-                  // `Wrap` hands its children no width of their own.
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: .center,
-                    children: [
-                      Text(
-                        _tierName(context, quote.tier),
-                        style: AppText.bodyStrong,
-                      ),
-                      if (quote.tier == .front)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: const BoxDecoration(
-                            color: Palette.yellow,
-                            borderRadius: BorderRadius.all(Radius.circular(6)),
-                          ),
-                          child: Text(
-                            context.t.lobby.boost.recommended,
-                            style: AppText.badge.copyWith(
-                              color: Palette.onPrimary,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    _tierBenefit(context, quote),
-                    style: AppText.caption.copyWith(height: 1.4),
-                  ),
-                ],
+            // The badge in [name] drops to its own line rather than pushing
+            // the name off the tier: it is fixed width, so in a three-across
+            // grid there is not always room for both. The name is bounded by
+            // the tier so a long one wraps instead of overflowing — `Wrap`
+            // hands its children no width of their own.
+            if (_isStacked)
+              Expanded(
+                child: Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: .end,
+                      children: [
+                        Expanded(child: name),
+                        const SizedBox(width: 10),
+                        price,
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    benefit,
+                  ],
+                ),
+              )
+            else ...[
+              Expanded(
+                child: Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: .start,
+                  children: [name, const SizedBox(height: 3), benefit],
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              mainAxisSize: .min,
-              crossAxisAlignment: .end,
-              children: [
-                CoinAmount(
-                  amount: quote.cost.toStringAsFixed(0),
-                  size: 14,
-                  style: AppText.bodyStrong.copyWith(fontSize: 19),
-                ),
-                Text(
-                  context.t.lobby.boost.oneOff.toUpperCase(),
-                  style: AppText.badge.copyWith(
-                    letterSpacing: .3,
-                    color: Palette.inkFaint,
-                  ),
-                ),
-              ],
-            ),
+              const SizedBox(width: 10),
+              price,
+            ],
           ],
         ),
       ),

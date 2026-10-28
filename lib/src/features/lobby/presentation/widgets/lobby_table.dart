@@ -73,7 +73,7 @@ class LobbyTable extends StatelessWidget {
     required this._flashedId,
     required this._onJoin,
     required this._onBoost,
-    required this._isBoostOpen,
+    required this._boostingId,
     required this._onClearFilter,
     this._density = LobbyDensity.full,
     this._boostPanel,
@@ -88,8 +88,11 @@ class LobbyTable extends StatelessWidget {
   /// The row that just rose, still flashing. Null the rest of the time.
   final String? _flashedId;
   final ValueChanged<String> _onJoin;
-  final VoidCallback _onBoost;
-  final bool _isBoostOpen;
+  final ValueChanged<String> _onBoost;
+
+  /// The game whose boost panel is open, if any — a player may hold several
+  /// waiting games, and the panel belongs to the one that was pressed.
+  final String? _boostingId;
   final VoidCallback? _onClearFilter;
   final LobbyDensity _density;
   final Widget? _boostPanel;
@@ -115,11 +118,11 @@ class LobbyTable extends StatelessWidget {
                   hasRisen: game.id == _flashedId,
                   onJoin: _onJoin,
                   onBoost: _onBoost,
-                  isBoostOpen: _isBoostOpen,
+                  boostingId: _boostingId,
                   density: _density,
                 ),
               ),
-              if (game.mine && _boostPanel != null)
+              if (game.id == _boostingId && _boostPanel != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: _boostPanel,
@@ -147,7 +150,24 @@ class _TableHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const SizedBox(width: 28),
+          // The glyph is the design's (`#`, `design/home-lobby.jsx:259`); the
+          // semantics are what it means, because "number sign" over a column
+          // of positions tells a screen reader nothing.
+          SizedBox(
+            width: 28,
+            child: Semantics(
+              container: true,
+              excludeSemantics: true,
+              label: l10n.lobby.board.colRankSemantics,
+              child: Text(
+                l10n.lobby.board.colRank,
+                style: AppText.label.copyWith(
+                  letterSpacing: .5,
+                  color: Palette.inkFaint,
+                ),
+              ),
+            ),
+          ),
           _HeaderCell(label: l10n.lobby.board.colPlayer, flex: 30),
           if (_density.hasOptionalColumns)
             _HeaderCell(label: l10n.lobby.board.colReputation, flex: 16),
@@ -201,7 +221,7 @@ class _TableRow extends StatelessWidget {
     required this._hasRisen,
     required this._onJoin,
     required this._onBoost,
-    required this._isBoostOpen,
+    required this._boostingId,
     required this._density,
   });
 
@@ -209,8 +229,11 @@ class _TableRow extends StatelessWidget {
   final DateTime _now;
   final bool _hasRisen;
   final ValueChanged<String> _onJoin;
-  final VoidCallback _onBoost;
-  final bool _isBoostOpen;
+  final ValueChanged<String> _onBoost;
+
+  /// The game whose boost panel is open, if any — a player may hold several
+  /// waiting games, and the panel belongs to the one that was pressed.
+  final String? _boostingId;
   final LobbyDensity _density;
 
   @override
@@ -305,8 +328,8 @@ class _TableRow extends StatelessWidget {
               // offered nothing (`design/home-lobby.jsx:303-305`).
               child: _game.mine
                   ? BoostButton(
-                      isOpen: _isBoostOpen,
-                      onTap: _onBoost,
+                      isOpen: _boostingId == _game.id,
+                      onTap: () => _onBoost(_game.id),
                       isDense: true,
                     )
                   : JoinButton(

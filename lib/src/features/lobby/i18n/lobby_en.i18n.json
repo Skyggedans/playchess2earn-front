@@ -43,6 +43,8 @@
     "online": "online",
     "offline": "offline",
     "lastSeen": "seen {ago} ago",
+    "colRank": "#",
+    "colRankSemantics": "Rank",
     "colPlayer": "Player",
     "colReputation": "Reputation",
     "colMode": "Mode",

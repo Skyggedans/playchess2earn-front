@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/boost_quote.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
 
@@ -57,6 +58,36 @@ void main() {
     // the app's global scale, less its 18px padding a side.
     expect(confirm, cancel);
     expect(confirm, closeTo(350 - 2 * 18, 4));
+  });
+
+  testWidgets(
+    'on a small phone the benefit runs under the price, not beside it',
+    (tester) async {
+      // `.boost-opt` regrids at ≤460 (`design/homepage.css:739`) into
+      // 'pos name price' / 'pos benefit benefit': the rank keeps its column and
+      // everything right of it stacks, so the sentence explaining what the tier
+      // buys gets the whole width instead of a third of it.
+      await _pumpAtWidth(tester, 420);
+
+      final benefit = tester.getRect(
+        find.text(t.lobby.boost.tierSurfaceBenefit),
+      );
+      final price = tester.getRect(find.byType(CoinAmount).first);
+
+      expect(benefit.right, greaterThan(price.left));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('above it the price keeps its own column beside the benefit', (
+    tester,
+  ) async {
+    await _pumpAtWidth(tester, 620);
+
+    final benefit = tester.getRect(find.text(t.lobby.boost.tierSurfaceBenefit));
+    final price = tester.getRect(find.byType(CoinAmount).first);
+
+    expect(benefit.right, lessThanOrEqualTo(price.left));
   });
 
   testWidgets('above it they sit together at the end of the row', (

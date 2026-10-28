@@ -233,14 +233,6 @@ class LobbyController extends _$LobbyController {
     return game;
   }
 
-  /// Withdraws the caller's own waiting game. Their your-position strip has to
-  /// go with it — nothing else would have removed it.
-  Future<void> cancelGame(String id) async {
-    await ref.read(cancelLobbyGameUseCaseProvider).call(id: id);
-
-    _invalidateSideReads();
-  }
-
   /// The two reads that describe the whole waiting list rather than this page.
   ///
   /// They ride the controller's own lifecycle for everything it refetches, but
@@ -471,10 +463,19 @@ Future<Lobby> lobbyTopRows(Ref ref) {
       .call(status: .waiting, pageNumber: 0, pageSize: _topRowCount);
 }
 
-/// The viewer's own waiting game, wherever it sits in the list.
+/// How many of the viewer's own waiting games the strip list will show.
 ///
-/// `owner: '@me'` is resolved to the caller's nickname server-side, and the row
-/// comes back carrying its global position. Without this the your-position
+/// There is no server-side limit on how many a player may post — each one
+/// holds its own escrowed stake — and this read used to ask for a single row,
+/// so a second game had no strip and no way to be boosted. Five is where a
+/// column of strips stops being a lobby; a player holding more than that sees
+/// the five bidding highest.
+const _myWaitingGamesCap = 5;
+
+/// The viewer's own waiting games, wherever they sit in the list.
+///
+/// `owner: '@me'` is resolved to the caller's nickname server-side, and each
+/// row comes back carrying its global position. Without this the your-position
 /// strip was derived from the page on screen, so a game at #20 lost its strip —
 /// and its boost button — the moment you were not looking at page two.
 ///
@@ -489,7 +490,12 @@ Future<Lobby> myWaitingGame(Ref ref) {
 
   return ref
       .read(getLobbyGamesUseCaseProvider)
-      .call(status: .waiting, owner: '@me', pageNumber: 0, pageSize: 1);
+      .call(
+        status: .waiting,
+        owner: '@me',
+        pageNumber: 0,
+        pageSize: _myWaitingGamesCap,
+      );
 }
 
 /// The id of the viewer's own waiting game, the moment somebody takes it.

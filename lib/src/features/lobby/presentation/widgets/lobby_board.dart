@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -143,7 +144,7 @@ class LobbyBoard extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final boostOpen = useState(false);
+    final boostingId = useState<String?>(null);
     final filter = ref.watch(lobbyFilterSelectionProvider);
 
     // Which row just moved, and so is still glowing. Cleared by a real Timer so
@@ -199,7 +200,7 @@ class LobbyBoard extends HookConsumerWidget {
     }
 
     Future<void> confirmBoost(String id, double amount) async {
-      boostOpen.value = false;
+      boostingId.value = null;
 
       try {
         final boosted = await ref
@@ -283,37 +284,45 @@ class LobbyBoard extends HookConsumerWidget {
               .map(
                 (game) => lobbyRowFrom(game, myNick, now, fallbackPosition: 1),
               )
-              .where((row) => row.mine);
+              .where((row) => row.mine)
+              .toList();
+
+          // A player may hold several waiting games, each with its own stake
+          // in escrow, so the panel belongs to the one whose button was
+          // pressed rather than to "the player's game".
+          final boosted = mine.firstWhereOrNull(
+            (row) => row.id == boostingId.value,
+          );
 
           final controller = ref.read(lobbyControllerProvider.notifier);
 
           Future<void> clearFilter() =>
               controller.filterBy(const LobbyFilter());
 
-          // Your row is on this page, so the panel can open under it. When it
-          // is not — you are on page two, or a chip excludes it — the panel
-          // goes under the strip instead, which is the other thing that is
-          // always there. It used to have nowhere to render at all, and the
-          // Boost button simply did nothing.
-          final isMineOnPage = rows.any((row) => row.mine);
+          // The boosted row is on this page, so the panel can open under it.
+          // When it is not — you are on page two, or a chip excludes it — the
+          // panel goes under that game's strip instead, which is the other
+          // thing that is always there. It used to have nowhere to render at
+          // all, and the Boost button simply did nothing.
+          final isBoostedOnPage = rows.any((row) => row.id == boostingId.value);
 
-          void toggleBoost() {
-            boostOpen.value = !boostOpen.value;
+          void toggleBoost(String id) {
+            boostingId.value = boostingId.value == id ? null : id;
           }
 
-          final boostPanel = mine.isEmpty
+          final boostPanel = boosted == null
               ? null
               : BoostPanel(
-                  quotes: boostQuotes(rows: topRows, mine: mine.first),
-                  position: mine.first.position,
+                  quotes: boostQuotes(rows: topRows, mine: boosted),
+                  position: boosted.position,
                   total: lobbyTotal,
                   sortLabel: _sortLabel(
                     context,
                     ref.watch(lobbySortingSelectionProvider),
                   ),
                   balance: _balance,
-                  onClose: () => boostOpen.value = false,
-                  onConfirm: (amount) => confirmBoost(mine.first.id, amount),
+                  onClose: () => boostingId.value = null,
+                  onConfirm: (amount) => confirmBoost(boosted.id, amount),
                   onAddFunds: _onAddFunds,
                 );
 
@@ -333,22 +342,21 @@ class LobbyBoard extends HookConsumerWidget {
             mainAxisSize: .min,
             children: [
               _Header(total: total, isBare: isBare),
-              if (mine.isNotEmpty && !isBare)
-                _YourPositionStrip(
-                  row: mine.first,
-                  total: lobbyTotal,
-                  isBoostOpen: boostOpen.value,
-                  onToggleBoost: toggleBoost,
-                  onOpen: () => context.go('/${mine.first.id}'),
-                ),
-              if (boostOpen.value &&
-                  mine.isNotEmpty &&
-                  !isMineOnPage &&
-                  !isBare)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: boostPanel,
-                ),
+              if (!isBare)
+                for (final row in mine) ...[
+                  _YourPositionStrip(
+                    row: row,
+                    total: lobbyTotal,
+                    isBoostOpen: boostingId.value == row.id,
+                    onToggleBoost: () => toggleBoost(row.id),
+                    onOpen: () => context.go('/${row.id}'),
+                  ),
+                  if (boostingId.value == row.id && !isBoostedOnPage)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: boostPanel,
+                    ),
+                ],
               if (!isBare)
                 _ChipRow(
                   filter: filter,
@@ -356,9 +364,7 @@ class LobbyBoard extends HookConsumerWidget {
                 ),
               LayoutBuilder(
                 builder: (context, c) {
-                  final boost = boostOpen.value && isMineOnPage
-                      ? boostPanel
-                      : null;
+                  final boost = isBoostedOnPage ? boostPanel : null;
 
                   final density = LobbyDensity.of(
                     area: c.maxWidth,
@@ -372,7 +378,7 @@ class LobbyBoard extends HookConsumerWidget {
                           flashedId: flashedId.value,
                           onJoin: join,
                           onBoost: toggleBoost,
-                          isBoostOpen: boostOpen.value,
+                          boostingId: boostingId.value,
                           onClearFilter: filter.isEmpty ? null : clearFilter,
                           boostPanel: boost,
                         )
@@ -382,7 +388,7 @@ class LobbyBoard extends HookConsumerWidget {
                           flashedId: flashedId.value,
                           onJoin: join,
                           onBoost: toggleBoost,
-                          isBoostOpen: boostOpen.value,
+                          boostingId: boostingId.value,
                           onClearFilter: filter.isEmpty ? null : clearFilter,
                           density: density,
                           boostPanel: boost,
@@ -1004,7 +1010,7 @@ class _LobbyCardList extends StatelessWidget {
     required this._flashedId,
     required this._onJoin,
     required this._onBoost,
-    required this._isBoostOpen,
+    required this._boostingId,
     required this._onClearFilter,
     this._boostPanel,
   });
@@ -1013,8 +1019,10 @@ class _LobbyCardList extends StatelessWidget {
   final DateTime _now;
   final String? _flashedId;
   final ValueChanged<String> _onJoin;
-  final VoidCallback _onBoost;
-  final bool _isBoostOpen;
+  final ValueChanged<String> _onBoost;
+
+  /// The game whose boost panel is open, if any.
+  final String? _boostingId;
   final VoidCallback? _onClearFilter;
   final Widget? _boostPanel;
 
@@ -1040,10 +1048,10 @@ class _LobbyCardList extends StatelessWidget {
                     hasRisen: e.$2.id == _flashedId,
                     onJoin: _onJoin,
                     onBoost: _onBoost,
-                    isBoostOpen: _isBoostOpen,
+                    boostingId: _boostingId,
                   ),
                 ),
-                if (e.$2.mine && _boostPanel != null)
+                if (e.$2.id == _boostingId && _boostPanel != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: _boostPanel,

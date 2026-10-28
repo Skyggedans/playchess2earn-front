@@ -23,5 +23,16 @@ Future<Game> createLobbyGame(Ref ref, Game game) async {
 /// Public adapter: cancel the waiting lobby game [id] — the backend removes it
 /// from the waiting list and broadcasts the removal over the lobby topic. Used
 /// to abandon a table while it is still waiting for an opponent.
-Future<void> cancelLobbyGame(Ref ref, String id) =>
-    ref.read(cancelLobbyGameUseCaseProvider).call(id: id);
+///
+/// This is the only way to withdraw a game: the Cancel on its own board. The
+/// lobby used to carry a second, unreachable one — `LobbyController.cancelGame`
+/// had no caller anywhere — and a destructive action over money in escrow
+/// belongs where the game itself is, not beside a Boost button.
+Future<void> cancelLobbyGame(Ref ref, String id) async {
+  await ref.read(cancelLobbyGameUseCaseProvider).call(id: id);
+
+  // Same reason as [createLobbyGame]: the your-position strip and the top rows
+  // are refetched rather than merged, so without this the strip for a game
+  // that no longer exists can outlive it — offering a Boost on nothing.
+  ref.read(lobbyListRevisionProvider.notifier).bump();
+}

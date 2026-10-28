@@ -175,6 +175,57 @@ void main() {
     expect(find.textContaining('/ 6'), findsNothing);
   });
 
+  testWidgets('two waiting games get a strip each', (tester) async {
+    // Each one holds its own escrowed stake. The read asked for a single row,
+    // so the second game — and the only way to boost it — was invisible: the
+    // player saw a strip for whichever of their games was bidding higher and
+    // no sign that the other existed.
+    await _pump(
+      tester,
+      _ThreeReadRepository(
+        board: _page(otherPage(), number: 1),
+        top: topThree(),
+        mine: _page([
+          _game(19, nickname: _me, position: 20),
+          _game(30, nickname: _me, position: 31),
+        ], totalElements: 2),
+      ),
+    );
+
+    expect(find.text(board.yourGame), findsNWidgets(2));
+    expect(find.textContaining('#20'), findsWidgets);
+    expect(find.textContaining('#31'), findsWidgets);
+  });
+
+  testWidgets('boost prices the game whose button was pressed', (tester) async {
+    // One shared "is the panel open" flag opened a panel priced for the first
+    // game however many games the player had, so boosting the second would
+    // have bid on the first.
+    await _pump(
+      tester,
+      _ThreeReadRepository(
+        board: _page(otherPage(), number: 1),
+        top: topThree(),
+        mine: _page([
+          _game(19, nickname: _me, position: 20),
+          _game(30, nickname: _me, position: 31),
+        ], totalElements: 2),
+      ),
+    );
+
+    await tester.tap(find.text(t.lobby.lobbyGrid.boost).last);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(BoostPanel), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BoostPanel),
+        matching: find.textContaining('#31 of'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('boost opens and prices from any page', (tester) async {
     await _pump(
       tester,
