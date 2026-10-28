@@ -161,6 +161,13 @@ class _Empty extends StatelessWidget {
   }
 }
 
+/// `.stats-head` turns from a row into a column at 680
+/// (`design/homepage.css:705`). Stated exactly rather than snapped to
+/// `Breakpoints.phone`: 720 would stack the picker on an iPad, where the
+/// mockup keeps the heading one row — the same call `.live-head`,
+/// `.why-grid` and `.foot-bottom` make.
+const _headColumnBelow = 680.0;
+
 class _Head extends StatelessWidget {
   const _Head({required this._period, required this._onPeriod});
 
@@ -169,49 +176,79 @@ class _Head extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      runSpacing: 12,
-      spacing: 16,
+    // A width rule, not a content one: as a `Wrap` this broke wherever the
+    // translated heading stopped fitting, so the row's shape depended on the
+    // locale rather than on the window.
+    return AdaptiveWindow(
+      at: _headColumnBelow,
+      narrow: (context) => Column(
+        crossAxisAlignment: .start,
+        mainAxisSize: .min,
+        children: [
+          _Title(),
+          const SizedBox(height: 12),
+          _PeriodPicker(period: _period, onPeriod: _onPeriod),
+        ],
+      ),
+      wide: (context) => Row(
+        // `align-items: flex-end` above the rung.
+        crossAxisAlignment: .end,
+        children: [
+          Expanded(child: _Title()),
+          const SizedBox(width: 16),
+          _PeriodPicker(period: _period, onPeriod: _onPeriod),
+        ],
+      ),
+    );
+  }
+}
+
+class _Title extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
       children: [
-        Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .start,
-          children: [
-            Text(
-              context.t.home.stats.heading,
-              style: AppText.h3.sizedAt(
-                context,
-                at: Breakpoints.phone,
-                narrow: 21,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(context.t.home.stats.subtitle, style: AppText.bodyDim),
-          ],
+        Text(
+          context.t.home.stats.heading,
+          style: AppText.h3.sizedAt(context, at: Breakpoints.phone, narrow: 21),
         ),
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Palette.navy3,
-            borderRadius: AppRadii.brMd,
-            border: Border.all(color: Palette.line),
-          ),
-          child: Row(
-            mainAxisSize: .min,
-            children: PerformancePeriod.values
-                .map(
-                  (p) => _SegButton(
-                    label: p.label(context),
-                    isSelected: p == _period,
-                    onTap: () => _onPeriod(p),
-                  ),
-                )
-                .toList(),
-          ),
-        ),
+        const SizedBox(height: 5),
+        Text(context.t.home.stats.subtitle, style: AppText.bodyDim),
       ],
+    );
+  }
+}
+
+/// `.stats-seg` — the three windows the block can be read over.
+class _PeriodPicker extends StatelessWidget {
+  const _PeriodPicker({required this._period, required this._onPeriod});
+
+  final PerformancePeriod _period;
+  final ValueChanged<PerformancePeriod> _onPeriod;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Palette.navy3,
+        borderRadius: AppRadii.brMd,
+        border: Border.all(color: Palette.line),
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        children: PerformancePeriod.values
+            .map(
+              (p) => _SegButton(
+                label: p.label(context),
+                isSelected: p == _period,
+                onTap: () => _onPeriod(p),
+              ),
+            )
+            .toList(),
+      ),
     );
   }
 }
@@ -367,7 +404,11 @@ class _ProfitChart extends StatelessWidget {
                   (e) => [
                     if (e.$1 > 0) const SizedBox(width: 8),
                     Expanded(
-                      child: _Bar(value: e.$2.net, max: max),
+                      child: _Bar(
+                        value: e.$2.net,
+                        max: max,
+                        label: _period.bucketLabel(e.$2.startAt, e.$1),
+                      ),
                     ),
                   ],
                 )
@@ -397,16 +438,24 @@ class _ProfitChart extends StatelessWidget {
 }
 
 /// A single up/down bar growing from a centre axis.
+///
+/// The bars are scaled against the window's own maximum, so a height is a
+/// shape rather than a quantity: the figure itself has to be readable some
+/// other way. [_label] and the value make the one sentence a screen reader
+/// gets, and the hover title is the mockup's own
+/// (`design/home-stats.jsx:43`).
 class _Bar extends StatelessWidget {
-  const _Bar({required this._value, required this._max});
+  const _Bar({required this._value, required this._max, required this._label});
 
   final double _value;
   final double _max;
+  final String _label;
 
   @override
   Widget build(BuildContext context) {
     final isUp = _value >= 0;
     final frac = (_value.abs() / _max).clamp(0.0, 1.0);
+    final amount = formatSignedCoinAmount(_value);
 
     final bar = FractionallySizedBox(
       heightFactor: frac == 0 ? 0.03 : frac,
@@ -426,22 +475,32 @@ class _Bar extends StatelessWidget {
       ),
     );
 
-    return Column(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: isUp ? bar : const SizedBox(),
-          ),
+    return Semantics(
+      container: true,
+      label: context.t.home.stats.chartBucket(label: _label, amount: amount),
+      child: Tooltip(
+        message: amount,
+        child: Column(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: isUp ? bar : const SizedBox(),
+              ),
+            ),
+            const SizedBox(
+              height: 1,
+              child: ColoredBox(color: Palette.lineStrong),
+            ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: isUp ? const SizedBox() : bar,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 1, child: ColoredBox(color: Palette.lineStrong)),
-        Expanded(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: isUp ? const SizedBox() : bar,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

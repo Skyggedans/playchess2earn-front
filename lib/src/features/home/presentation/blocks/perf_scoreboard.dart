@@ -297,10 +297,14 @@ class _AntiCheatCard extends ConsumerWidget {
             bottom: -18,
             child: Opacity(
               opacity: .15,
+              // `design/homepage.css:540` paints it `var(--gold)`. Green is
+              // already the live dot and the "all clear" word in this card's
+              // own heading, and a green shield behind them reads as a third
+              // status light rather than a watermark.
               child: Icon(
                 Icons.shield_outlined,
                 size: 96,
-                color: Palette.green,
+                color: Palette.yellow,
               ),
             ),
           ),

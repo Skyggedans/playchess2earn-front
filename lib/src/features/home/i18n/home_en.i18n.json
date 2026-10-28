@@ -71,6 +71,7 @@
     "vsPreviousWeek": "{pct}% vs previous week",
     "vsPreviousMonth": "{pct}% vs previous month",
     "noComparison": "no previous window to compare with",
+    "chartBucket": "{label}: {amount}",
     "winRate": "Win rate",
     "gamesPlayed": "Games played",
     "rating": "Rating",
@@ -104,6 +105,7 @@
     "win": "Win",
     "pool": "pool",
     "inProgress": "{count} money games in progress",
+    "inProgressAtLeast": "{count}+ money games in progress",
     "openWatch": "Open Watch →",
     "loading": "Looking for live games…",
     "empty": "No live games right now — check back in a moment.",
@@ -113,6 +115,7 @@
   "cg": {
     "title": "Create a game",
     "smartDefaults": "Smart defaults · tweak below",
+    "allOptions": "All options",
     "balance": "Balance",
     "yourStake": "Your stake",
     "gameType": "Game type",

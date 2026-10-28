@@ -60,6 +60,24 @@ void main() {
     expect(find.textContaining('3+2'), findsOneWidget);
   });
 
+  testWidgets('the hint says which of the two forms is on screen', (
+    tester,
+  ) async {
+    // `design/home-form.jsx:83` swaps the sentence with the form: "Smart
+    // defaults · tweak below" is an instruction that only makes sense while
+    // there is something below to tweak.
+    await _pump(tester);
+
+    expect(find.text(t.home.cg.allOptions), findsOneWidget);
+    expect(find.text(t.home.cg.smartDefaults), findsNothing);
+
+    await tester.tap(find.text(t.home.cg.title));
+    await tester.pump();
+
+    expect(find.text(t.home.cg.smartDefaults), findsOneWidget);
+    expect(find.text(t.home.cg.allOptions), findsNothing);
+  });
+
   testWidgets('the head expands it again', (tester) async {
     await _pump(tester);
 

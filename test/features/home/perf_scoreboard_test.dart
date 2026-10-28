@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
@@ -81,6 +82,20 @@ void main() {
     expect(find.text('1263'), findsOneWidget);
     expect(find.text('▲ 38'), findsOneWidget);
     expect(find.textContaining('124.50'), findsOneWidget);
+  });
+
+  testWidgets('the shield watermark is gold, as the design has it', (
+    tester,
+  ) async {
+    // `design/homepage.css:540` paints `.pb-shield` in `var(--gold)`,
+    // which is `Palette.yellow`. Green is
+    // the colour of the live dot and of the "all clear" word beside it in the
+    // same card, so a green shield reads as a second status light.
+    await _pump(tester);
+
+    final shield = tester.widget<Icon>(find.byIcon(Icons.shield_outlined));
+
+    expect(shield.color, Palette.yellow);
   });
 
   testWidgets('names the rung above and how far it is', (tester) async {

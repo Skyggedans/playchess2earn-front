@@ -52,10 +52,11 @@ Future<void> _pump(
   WidgetTester tester, {
   required Future<UserPerformance> Function() answer,
   User? viewer = _viewer,
+  double width = 1100,
 }) async {
   await pumpAtWidth(
     tester,
-    1100,
+    width,
     const SingleChildScrollView(child: StatsBlock()),
     scope: (shell) => ProviderScope(
       // The app retries a failed build (main.dart), so an error otherwise
@@ -99,6 +100,51 @@ void main() {
 
     expect(find.text(stats.loadError), findsOneWidget);
     expect(find.text(stats.retry), findsOneWidget);
+  });
+
+  group('the heading row', () {
+    // `.stats-head` is a flex row that turns into a column at 680
+    // (`design/homepage.css:705`). Ours was a `Wrap`, which breaks when its
+    // children stop fitting — so the period picker dropped below the title at
+    // whatever width the translated heading happened to need, and that width
+    // is different in every locale.
+    testWidgets('keeps the picker beside the title above 680', (tester) async {
+      await _pump(tester, answer: () async => _performance(), width: 1000);
+
+      final heading = tester.getRect(find.text(stats.heading));
+      final picker = tester.getRect(find.text(stats.periodWeek));
+
+      expect(picker.left, greaterThan(heading.right));
+    });
+
+    testWidgets('drops it under the title below 680', (tester) async {
+      // 700 reaches the layout as 583 through the app's global scale.
+      await _pump(tester, answer: () async => _performance(), width: 700);
+
+      final heading = tester.getRect(find.text(stats.heading));
+      final picker = tester.getRect(find.text(stats.periodWeek));
+
+      expect(picker.top, greaterThan(heading.bottom));
+      expect(picker.left, lessThan(heading.right));
+    });
+  });
+
+  testWidgets('every bar in the chart says its own figure', (tester) async {
+    // `design/home-stats.jsx:43` puts the value in a hover title on each
+    // bucket. Without it the exact number is unreadable: the bars are drawn
+    // against the window's own maximum, so their heights are a shape, not a
+    // quantity, and a screen reader is told nothing at all.
+    final handle = tester.ensureSemantics();
+
+    await _pump(tester, answer: () async => _performance());
+
+    expect(find.byTooltip('+22'), findsOneWidget);
+    expect(find.byTooltip('−14'), findsOneWidget);
+
+    expect(find.bySemanticsLabel(RegExp(r'\+22')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('−14')), findsOneWidget);
+
+    handle.dispose();
   });
 
   testWidgets('an empty window says so instead of reporting zeros', (

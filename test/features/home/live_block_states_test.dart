@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/live_block.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
+import 'package:playchess2earn/src/features/running_games/domain/entities/live_snapshot.dart';
 import 'package:playchess2earn/src/features/running_games/domain/entities/watch_pulse.dart';
 
 Future<void> _pump(
@@ -122,6 +123,48 @@ void main() {
     await tester.pump();
 
     expect(find.text(live.inProgress(count: 4)), findsOneWidget);
+  });
+
+  testWidgets('a snapshot at its cap is counted as a floor, not a total', (
+    tester,
+  ) async {
+    // The feed carries the top thirty boards and no more. Printing "30 money
+    // games in progress" while the pulse is in flight states the cap as the
+    // total, and a busy platform spends that second claiming to be quiet.
+    await _pump(
+      tester,
+      live: Stream.value(
+        IList([for (var i = 0; i < liveSnapshotCap; i++) _game('g$i')]),
+      ),
+    );
+
+    await tester.pump();
+
+    expect(
+      find.text(live.inProgressAtLeast(count: liveSnapshotCap)),
+      findsOneWidget,
+    );
+    expect(find.text(live.inProgress(count: liveSnapshotCap)), findsNothing);
+  });
+
+  testWidgets('the pulse still outranks the floor once it lands', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      live: Stream.value(
+        IList([for (var i = 0; i < liveSnapshotCap; i++) _game('g$i')]),
+      ),
+      pulse: const WatchPulse(boards: 312),
+    );
+
+    await tester.pump();
+
+    expect(find.text(live.inProgress(count: 312)), findsOneWidget);
+    expect(
+      find.text(live.inProgressAtLeast(count: liveSnapshotCap)),
+      findsNothing,
+    );
   });
 
   testWidgets('the way out to the hub is offered', (tester) async {

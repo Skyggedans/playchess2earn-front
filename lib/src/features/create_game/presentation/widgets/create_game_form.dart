@@ -211,9 +211,14 @@ class _Head extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
+              // The sentence belongs to the form that is on screen
+              // (`design/home-form.jsx:83`): "tweak below" is an instruction,
+              // and there is nothing below to tweak while it is folded away.
               Expanded(
                 child: Text(
-                  context.t.home.cg.smartDefaults,
+                  isExpanded
+                      ? context.t.home.cg.allOptions
+                      : context.t.home.cg.smartDefaults,
                   textAlign: TextAlign.right,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.captionFaint,

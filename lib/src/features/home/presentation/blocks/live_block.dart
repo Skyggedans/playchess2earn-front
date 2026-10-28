@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
+import 'package:playchess2earn/src/features/running_games/domain/entities/live_snapshot.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 
 /// `.live-head` wraps at 680 (`design/homepage.css:704`). Stated exactly rather
@@ -52,10 +53,11 @@ class LiveBlock extends HookConsumerWidget {
     final liveAsync = ref.watch(liveGamesProvider);
     final games = liveAsync.value ?? const IListConst<GameState>([]);
 
-    // The snapshot is capped at thirty boards, so counting it says "30 games in
-    // progress" on a platform running three hundred. The honest total rides its
-    // own frame; until that frame lands the snapshot's length is the best the
-    // page has, and it is at least never larger than the truth.
+    // The snapshot is capped at [liveSnapshotCap] boards, so counting it says
+    // "30 games in progress" on a platform running three hundred. The honest
+    // total rides its own frame; until that frame lands the snapshot's length
+    // is the best the page has — and where it is sitting on the cap, it is a
+    // floor rather than a total and is written as one.
     final pulse = ref.watch(watchPulseProvider).value;
 
     // No frame has arrived yet, so an empty list means "not known", not "none".
@@ -72,6 +74,7 @@ class LiveBlock extends HookConsumerWidget {
         .toList();
 
     final liveCount = pulse?.boards ?? games.length;
+    final isFloor = pulse == null && games.length >= liveSnapshotCap;
 
     return Padding(
       padding: const EdgeInsets.only(top: 28),
@@ -93,7 +96,11 @@ class LiveBlock extends HookConsumerWidget {
               children: [
                 const _LiveDot(),
                 _LiveHeading(),
-                _LiveCount(isResolving: isResolving, count: liveCount),
+                _LiveCount(
+                  isResolving: isResolving,
+                  count: liveCount,
+                  isFloor: isFloor,
+                ),
                 const _OpenWatchLink(),
               ],
             ),
@@ -104,7 +111,11 @@ class LiveBlock extends HookConsumerWidget {
                 _LiveHeading(),
                 const SizedBox(width: 12),
                 Flexible(
-                  child: _LiveCount(isResolving: isResolving, count: liveCount),
+                  child: _LiveCount(
+                    isResolving: isResolving,
+                    count: liveCount,
+                    isFloor: isFloor,
+                  ),
                 ),
                 const Spacer(),
                 const SizedBox(width: 12),
@@ -188,17 +199,29 @@ class _LiveHeading extends StatelessWidget {
 
 /// The platform-wide board count beside the heading.
 class _LiveCount extends StatelessWidget {
-  const _LiveCount({required this._isResolving, required this._count});
+  const _LiveCount({
+    required this._isResolving,
+    required this._count,
+    required this._isFloor,
+  });
 
   final bool _isResolving;
   final int _count;
 
+  /// Whether [_count] is all the page can see rather than all there is — a
+  /// snapshot sitting on its cap, with the pulse frame still in flight.
+  final bool _isFloor;
+
   @override
   Widget build(BuildContext context) {
+    final live = context.t.home.live;
+
     return Text(
       _isResolving
-          ? context.t.home.live.loading
-          : context.t.home.live.inProgress(count: _count),
+          ? live.loading
+          : _isFloor
+          ? live.inProgressAtLeast(count: _count)
+          : live.inProgress(count: _count),
       style: AppText.caption,
       overflow: TextOverflow.ellipsis,
     );
