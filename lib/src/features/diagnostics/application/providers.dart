@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/diagnostics/data/api/client_errors_a
 import 'package:playchess2earn/src/features/diagnostics/data/mappers/client_error_mapper.dart';
 import 'package:playchess2earn/src/features/diagnostics/data/repositories/client_error_repository_impl.dart';
 import 'package:playchess2earn/src/features/diagnostics/domain/repositories/client_error_repository.dart';
+import 'package:playchess2earn/src/features/diagnostics/domain/usecases/send_client_errors_by_beacon_use_case.dart';
 import 'package:playchess2earn/src/features/diagnostics/domain/usecases/send_client_errors_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -26,12 +27,19 @@ ClientErrorRepository clientErrorRepository(Ref ref) {
     ClientErrorsApi(_bareDio(), baseUrl: AppConfig.baseurl),
     const ClientErrorMapper(),
     readAccessToken: () => session.accessToken,
+    beaconUrl: '${AppConfig.baseurl}/client-errors',
   );
 }
 
 @Riverpod(keepAlive: true)
 SendClientErrorsUseCase sendClientErrorsUseCase(Ref ref) =>
     SendClientErrorsUseCase(
+      clientErrorRepository: ref.read(clientErrorRepositoryProvider),
+    );
+
+@Riverpod(keepAlive: true)
+SendClientErrorsByBeaconUseCase sendClientErrorsByBeaconUseCase(Ref ref) =>
+    SendClientErrorsByBeaconUseCase(
       clientErrorRepository: ref.read(clientErrorRepositoryProvider),
     );
 

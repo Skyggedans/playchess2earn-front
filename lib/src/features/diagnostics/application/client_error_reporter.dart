@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
 import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
+import 'package:playchess2earn/src/core/diagnostics/page_beacon.dart'
+    if (dart.library.js_interop) 'package:playchess2earn/src/core/diagnostics/page_beacon_web.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/current_route.dart';
 import 'package:playchess2earn/src/features/diagnostics/application/providers.dart';
 import 'package:playchess2earn/src/features/diagnostics/domain/entities/client_error_batch.dart';
@@ -74,7 +76,12 @@ class ClientErrorReporter extends _$ClientErrorReporter
 
   @override
   void build() {
+    // The browser's own last word before the page is discarded. A no-op off
+    // the web, where a reload cannot cut a request in half.
+    final removeListener = whenPageHidden(flushBeforeUnload);
+
     ref.onDispose(() {
+      removeListener();
       _debounce?.cancel();
       _pause?.cancel();
     });
@@ -87,6 +94,40 @@ class ClientErrorReporter extends _$ClientErrorReporter
   void report(ClientErrorReport report) {
     try {
       _accept(report);
+    } catch (error, stack) {
+      if (kDebugMode) debugPrint('ClientErrorReporter failed: $error\n$stack');
+    }
+  }
+
+  /// Hands whatever is queued to the browser, on the way out.
+  ///
+  /// An ordinary report waits two seconds for company, and a user whose page
+  /// has broken reloads inside those two seconds — taking the XHR with it. A
+  /// beacon is delivered after the page is gone, so this is the only send that
+  /// survives the reload the report is about.
+  ///
+  /// Total, like [report]: it runs inside a browser event, where a throw has
+  /// nowhere to go. Reports the browser would not take stay queued, so the
+  /// ordinary flush still owns them.
+  void flushBeforeUnload() {
+    try {
+      while (_queue.isNotEmpty) {
+        final batch = _queue.take(batchSize).toList();
+
+        final isQueued = ref
+            .read(sendClientErrorsByBeaconUseCaseProvider)
+            .call(
+              ClientErrorBatch(
+                reports: batch,
+                buildId: _buildId,
+                platform: _platform,
+              ),
+            );
+
+        if (!isQueued) return;
+
+        _queue.removeRange(0, batch.length);
+      }
     } catch (error, stack) {
       if (kDebugMode) debugPrint('ClientErrorReporter failed: $error\n$stack');
     }

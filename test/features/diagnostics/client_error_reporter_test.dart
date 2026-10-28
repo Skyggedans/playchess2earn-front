@@ -14,13 +14,28 @@ import 'package:playchess2earn/src/features/maintenance/integration/providers.da
 /// Records every batch; fails each send while [isFailing].
 class _FakeRepository implements ClientErrorRepository {
   final List<ClientErrorBatch> batches = [];
+
+  /// The batches handed to the browser on the way out.
+  final List<ClientErrorBatch> beacons = [];
+
   bool isFailing = false;
+
+  /// What the browser answers — false off the web, and when the page has
+  /// already spent its beacon budget.
+  bool isBeaconRefused = false;
 
   @override
   Future<void> send(ClientErrorBatch batch) async {
     batches.add(batch);
 
     if (isFailing) throw Exception('502');
+  }
+
+  @override
+  bool sendByBeacon(ClientErrorBatch batch) {
+    beacons.add(batch);
+
+    return !isBeaconRefused;
   }
 }
 
@@ -375,6 +390,83 @@ void main() {
       await tester.pump(ClientErrorReporter.debounce);
 
       expect(h.repository.batches, isEmpty);
+    });
+  });
+
+  /// The gap EG-448 left: an ordinary report waits two seconds for company,
+  /// and a user whose page is broken enough to reload does it inside those two
+  /// seconds. The XHR dies with the page, so the report of the worst failures
+  /// is the one that never arrives.
+  group('the page going away', () {
+    testWidgets('hands the queue to the browser instead of losing it', (
+      tester,
+    ) async {
+      final h = _harness();
+
+      h.reporter.report(_report('Bad state: boom'));
+      h.reporter.flushBeforeUnload();
+
+      expect(h.repository.beacons, hasLength(1));
+      expect(
+        h.repository.beacons.single.reports.single.message,
+        'Bad state: boom',
+      );
+
+      // And it is not sent twice: the debounced flush behind it finds the
+      // queue empty.
+      await tester.pump(ClientErrorReporter.debounce);
+
+      expect(h.repository.batches, isEmpty);
+
+      h.container.dispose();
+    });
+
+    testWidgets('sends nothing at all with an empty queue', (tester) async {
+      final h = _harness();
+
+      h.reporter.flushBeforeUnload();
+
+      expect(h.repository.beacons, isEmpty);
+
+      h.container.dispose();
+    });
+
+    testWidgets('leaves the reports queued when the browser refuses', (
+      tester,
+    ) async {
+      // Off the web there is no beacon to send, and a page can spend its
+      // budget; either way the ordinary flush still owns the queue.
+      final h = _harness();
+
+      h.repository.isBeaconRefused = true;
+
+      h.reporter.report(_report('Bad state: boom'));
+      h.reporter.flushBeforeUnload();
+      await tester.pump(ClientErrorReporter.debounce);
+
+      expect(h.repository.batches, hasLength(1));
+
+      h.container.dispose();
+    });
+
+    testWidgets('never throws: it runs inside a browser event', (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          clientErrorRepositoryProvider.overrideWith(
+            (ref) => throw StateError('no repository'),
+          ),
+          maintenanceSignalProvider.overrideWith(
+            () => _FixedSignal(const MaintenanceSignal()),
+          ),
+        ],
+      );
+
+      final reporter = container.read(clientErrorReporterProvider.notifier);
+
+      expect(reporter.flushBeforeUnload, returnsNormally);
+
+      await tester.pump();
+      container.dispose();
     });
   });
 }
