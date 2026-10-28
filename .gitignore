@@ -91,3 +91,25 @@ test/**/failures/
 # .patrol.env is its per-run environment. Neither is source.
 **/test_bundle.dart
 .patrol.env
+
+# Per-machine agent state. Only .claude/skills/** and .claude/settings.json are
+# shared — the style and progress skills both developers' agents read, and the
+# project hooks. Everything else under .claude/ is one machine's session:
+# plans, checkpoints, mailbox, worktrees, scheduled tasks, settings.local.json.
+/.claude/*
+!/.claude/skills/
+!/.claude/settings.json
+CLAUDE.local.md
+/.remember/
+/.superpowers/
+
+# Per-machine editor config. launch.json and tasks.json are shared (they go
+# through ${config:playchess2earn.lanHost}); these two hold one machine's
+# theme and hostname. Copy .vscode/settings.json.example to start.
+/.vscode/settings.json
+/.zed/debug.json
+
+# The retired dev TLS pair. `dart run tool/gen_lan_cert.dart` generates the
+# replacement into the ignored .certs/, per machine and with a real SAN list.
+/pc2e.key
+/pc2e.pem

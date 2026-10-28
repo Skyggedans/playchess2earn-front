@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v jq >/dev/null 2>&1 || exit 0; f=$(jq -r '.tool_response.filePath // .tool_input.file_path // empty'); case \"$f\" in *.dart) command -v dart >/dev/null 2>&1 && dart format \"$f\" >/dev/null 2>&1; jq -n --arg c 'Apply .claude/skills/dart-style/SKILL.md to this Dart edit \u2014 read it now if you have not this session. Check at least: a blank line before return unless it is the first statement; blank lines around control-flow blocks and after multi-line declarations; enum dot-shorthands (.min, .start) wherever the type is inferable; booleans prefixed is/has/was; imports sorted (dart:, package:, then relative, alphabetical within each); a widget class rather than a _buildX() helper; HookWidget rather than StatefulWidget for local state; private-named initializing formals (this._x); functional iteration, always final; no hand-built TextStyle \u2014 start from an AppText token. Revise the edit if it violates any.' '{hookSpecificOutput:{hookEventName:\"PostToolUse\",additionalContext:$c},suppressOutput:true}';; esac; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}

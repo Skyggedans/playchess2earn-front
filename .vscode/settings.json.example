@@ -1,0 +1,13 @@
+{
+    "java.configuration.updateBuildConfiguration": "interactive",
+    // Your editor theme. Personal — this file is only a template.
+    "workbench.colorTheme": "Default Dark Modern",
+    "cmake.ignoreCMakeListsMissing": true,
+    // A hostname that resolves to THIS machine, from your router or
+    // /etc/hosts. The LAN and LAN-HTTPS launch profiles substitute it, and
+    // `dart run tool/gen_lan_cert.dart` puts it in the certificate's SAN list.
+    "playchess2earn.lanHost": "pc2e.home",
+    "files.watcherExclude": {
+        "**/target": true
+    }
+}

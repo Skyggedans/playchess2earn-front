@@ -11,8 +11,8 @@
                 "--dart-define-from-file=config.json",
                 "--web-hostname=${config:playchess2earn.lanHost}",
                 "--web-port=8090",
-                "--web-tls-cert-path=./pc2e.pem",
-                "--web-tls-cert-key-path=./pc2e.key"
+                "--web-tls-cert-path=./.certs/lan.pem",
+                "--web-tls-cert-key-path=./.certs/lan-key.pem"
             ],
             "args": [
                 "-d",
@@ -140,8 +140,8 @@
                 "--dart-define-from-file=config.json",
                 "--web-hostname=${config:playchess2earn.lanHost}",
                 "--web-port=8090",
-                "--web-tls-cert-path=./pc2e.pem",
-                "--web-tls-cert-key-path=./pc2e.key"
+                "--web-tls-cert-path=./.certs/lan.pem",
+                "--web-tls-cert-key-path=./.certs/lan-key.pem"
             ],
             "args": [
                 "-d",
@@ -158,8 +158,8 @@
                 "--dart-define-from-file=config.json",
                 "--web-hostname=${config:playchess2earn.lanHost}",
                 "--web-port=8090",
-                "--web-tls-cert-path=./pc2e.pem",
-                "--web-tls-cert-key-path=./pc2e.key"
+                "--web-tls-cert-path=./.certs/lan.pem",
+                "--web-tls-cert-key-path=./.certs/lan-key.pem"
             ],
             "args": [
                 "-d",
