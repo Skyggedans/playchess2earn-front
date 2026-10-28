@@ -45,12 +45,17 @@ RUN mv build/web/main.dart.js.map main.dart.js.map \
     && ! grep -q '^//# sourceMappingURL=' build/web/main.dart.js \
     && [ -z "$(find build/web -name '*.map')" ]
 
-# Cache-buster for the two entry files that are NOT content-hashed. nginx now
+# The build id the boot reporter in index.html sends with a load that never
+# reached Dart — it cannot read the dart-define the app uses — and the
+# cache-buster for the two entry files that are NOT content-hashed. nginx now
 # serves them `no-cache`, but browsers that cached them under the old
 # 1-year-immutable rule never revalidate — a `?v=` query is the only thing
 # that reaches them. BUILD_ID is the git sha when the build passes it
 # (scripts/deploy.sh does), a timestamp otherwise.
 RUN V="${BUILD_ID:-$(date +%s)}" \
+    && B="${BUILD_ID:-dev}" \
+    && sed -i "s|name=\"pc2e-build\" content=\"dev\"|name=\"pc2e-build\" content=\"$B\"|" build/web/index.html \
+    && grep -q "name=\"pc2e-build\" content=\"$B\"" build/web/index.html \
     && sed -i "s|\"flutter_bootstrap.js\"|\"flutter_bootstrap.js?v=$V\"|" build/web/index.html \
     && sed -i "s|\"mainJsPath\":\"main.dart.js\"|\"mainJsPath\":\"main.dart.js?v=$V\"|" build/web/flutter_bootstrap.js \
     && grep -q "flutter_bootstrap.js?v=$V" build/web/index.html \

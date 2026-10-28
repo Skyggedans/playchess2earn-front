@@ -42,6 +42,61 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <!-- The build this page came from. Stamped by the image (see Dockerfile);
+       `dev` in a local build, which is what the app's own BUILD_ID defaults to.
+       The boot reporter below needs it and cannot read a dart-define. -->
+  <meta name="pc2e-build" content="dev">
+
+  <!-- Reports a load that never reaches Dart (EG-449).
+       A 404 on main.dart.js, a CanvasKit that will not load, a JS throw before
+       main() — no Dart hook can hear any of these, because no Dart is running.
+       One report per load, to our own origin (nginx forwards it: the page has
+       no way to know the API base URL), and only until the app's own handlers
+       take over at the first frame. -->
+  <script>
+    (function () {
+      var isSent = false;
+
+      function report(message) {
+        if (isSent || !message || !navigator.sendBeacon) return;
+
+        isSent = true;
+
+        var build = document.querySelector('meta[name="pc2e-build"]');
+
+        navigator.sendBeacon('/client-errors', JSON.stringify({
+          reports: [{
+            kind: 'BOOT',
+            message: String(message).slice(0, 1000),
+            source: 'index.html',
+            occurredAt: Date.now()
+          }],
+          buildId: build ? build.content : 'dev',
+          platform: 'web'
+        }));
+      }
+
+      function onError(event) {
+        var target = event.target || {};
+        var asset = target.src || target.href;
+        var reason = event.reason || {};
+
+        report(event.message || reason.message || (typeof reason === 'string' && reason) ||
+          (asset && 'failed to load ' + asset));
+      }
+
+      // Capture phase: a failed resource load fires at the element and never
+      // bubbles to window, so without it the 404 case is missed entirely.
+      window.addEventListener('error', onError, true);
+      window.addEventListener('unhandledrejection', onError);
+
+      window.addEventListener('flutter-first-frame', function () {
+        window.removeEventListener('error', onError, true);
+        window.removeEventListener('unhandledrejection', onError);
+      });
+    })();
+  </script>
+
   <!-- Fallback title, used only when the SSI include above is empty (backend
        unreachable). The per-route <title> from the include wins when present. -->
   <title>PlayChess2Earn — Play Live Chess for Stakes</title>
