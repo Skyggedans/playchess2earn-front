@@ -134,6 +134,11 @@ abstract class PuzzleSessionCreateModel with _$PuzzleSessionCreateModel {
   const factory PuzzleSessionCreateModel({
     required PuzzleModelMode mode,
     required double stake,
+
+    /// The open table this request is for. Left out of the body entirely when
+    /// there is none — a backend that predates the field refuses a property it
+    /// does not know, and that would break every plain Play, not just a join.
+    @JsonKey(includeIfNull: false) String? tableId,
   }) = _PuzzleSessionCreateModel;
 
   factory PuzzleSessionCreateModel.fromJson(Map<String, dynamic> json) =>

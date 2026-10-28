@@ -132,7 +132,8 @@
     "start": "Start run",
     "cancel": "Cancel",
     "fairPlay": "Fair-play protected · escrowed stake · instant payout",
-    "failed": "Could not start the session. Try again."
+    "failed": "Could not start the session. Try again.",
+    "tableGone": "That table is no longer open. Pick another one."
   },
   "rails": {
     "rush": {

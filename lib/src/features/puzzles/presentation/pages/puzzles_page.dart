@@ -248,8 +248,15 @@ class _HubBody extends StatelessWidget {
               if (mode == null) return;
 
               // Joining a seat means playing at its stake — the dialog opens
-              // on that amount rather than asking the player to find it.
-              showPuzzleEntryDialog(context, mode, initialStake: seat.stake);
+              // on that amount rather than asking the player to find it — and
+              // at its table: the strip can hold two tables at one stake, and
+              // the pairing would otherwise pick between them by rating.
+              showPuzzleEntryDialog(
+                context,
+                mode,
+                initialStake: seat.stake,
+                tableId: seat.tableId,
+              );
             },
           ),
         ],

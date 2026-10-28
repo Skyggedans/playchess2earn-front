@@ -18,9 +18,14 @@ abstract interface class PuzzlesRepository {
 
   /// Opens a staked session. The server refuses an unpublished stake, a mode it
   /// has not enabled, and a second live session.
+  ///
+  /// [tableId] asks for one particular open table — the live card the player
+  /// tapped. The server seats them there or refuses with a 409; it never seats
+  /// them somewhere else.
   Future<PuzzleSession> startSession({
     required PuzzleMode mode,
     required double stake,
+    String? tableId,
   });
 
   /// Takes the money and stops, once the target is reached.

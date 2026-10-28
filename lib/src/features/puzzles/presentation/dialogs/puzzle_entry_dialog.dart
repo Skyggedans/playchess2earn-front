@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/network/api/conflict.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
@@ -15,7 +16,12 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 /// Only the stakes the server published are offered — the amount is never free
 /// text, and the server refuses anything it did not publish anyway.
 class PuzzleEntryDialog extends HookConsumerWidget {
-  const PuzzleEntryDialog({super.key, required this._mode, this._initialStake});
+  const PuzzleEntryDialog({
+    super.key,
+    required this._mode,
+    this._initialStake,
+    this._tableId,
+  });
 
   final PuzzleModeInfo _mode;
 
@@ -23,6 +29,13 @@ class PuzzleEntryDialog extends HookConsumerWidget {
   /// it does not ask the player to find the amount again. Honoured only when
   /// it is one the server published; anything else falls back to the default.
   final double? _initialStake;
+
+  /// The open table the player tapped, if they arrived from a live card.
+  ///
+  /// Sent only while [_initialStake] is still the selected stake: the table is
+  /// open at that one amount, so a player who moves the chip has stopped
+  /// asking for it and wants an ordinary seat at the new price.
+  final String? _tableId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,7 +57,11 @@ class PuzzleEntryDialog extends HookConsumerWidget {
       try {
         final session = await ref
             .read(startPuzzleSessionUseCaseProvider)
-            .call(mode: _mode.key, stake: stake.value);
+            .call(
+              mode: _mode.key,
+              stake: stake.value,
+              tableId: stake.value == _initialStake ? _tableId : null,
+            );
 
         if (context.mounted) {
           // The stake has left the balance, so the pill in the app bar is stale
@@ -53,12 +70,22 @@ class PuzzleEntryDialog extends HookConsumerWidget {
           Navigator.of(context).pop();
           PuzzleSessionRoute(session.id).go(context);
         }
-      } catch (_) {
+      } catch (error) {
         if (context.mounted) {
           isBusy.value = false;
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(t.entry.failed)));
+
+          // A 409 is the table itself, not the request: somebody filled it
+          // while the dialog was open. Say so, and re-read the strip so the
+          // card the player is looking at goes away.
+          final isTableGone = isConflictError(error);
+
+          if (isTableGone) ref.invalidate(puzzleHubProvider);
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(isTableGone ? t.entry.tableGone : t.entry.failed),
+            ),
+          );
         }
       }
     }
@@ -229,12 +256,18 @@ class _SummaryRow extends StatelessWidget {
 }
 
 /// Opens the entry dialog for [mode], preselecting [initialStake] when it is
-/// one of the mode's published stakes.
+/// one of the mode's published stakes, and binding the dialog to [tableId]
+/// while that stake is the selected one.
 Future<void> showPuzzleEntryDialog(
   BuildContext context,
   PuzzleModeInfo mode, {
   double? initialStake,
+  String? tableId,
 }) => showDialog<void>(
   context: context,
-  builder: (_) => PuzzleEntryDialog(mode: mode, initialStake: initialStake),
+  builder: (_) => PuzzleEntryDialog(
+    mode: mode,
+    initialStake: initialStake,
+    tableId: tableId,
+  ),
 );

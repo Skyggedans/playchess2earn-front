@@ -9,5 +9,6 @@ class StartPuzzleSessionUseCase {
   Future<PuzzleSession> call({
     required PuzzleMode mode,
     required double stake,
-  }) => _repository.startSession(mode: mode, stake: stake);
+    String? tableId,
+  }) => _repository.startSession(mode: mode, stake: stake, tableId: tableId);
 }

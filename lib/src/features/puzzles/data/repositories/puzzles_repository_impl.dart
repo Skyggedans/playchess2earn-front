@@ -55,9 +55,14 @@ class PuzzlesRepositoryImpl implements PuzzlesRepository {
   Future<PuzzleSession> startSession({
     required PuzzleMode mode,
     required double stake,
+    String? tableId,
   }) async {
     final model = await _api.startSession(
-      PuzzleSessionCreateModel(mode: encodePuzzleMode(mode), stake: stake),
+      PuzzleSessionCreateModel(
+        mode: encodePuzzleMode(mode),
+        stake: stake,
+        tableId: tableId,
+      ),
     );
 
     return puzzleSessionModelToEntity(model);
