@@ -17,6 +17,15 @@ Flutter **3.44.2** / Dart 3.12, trunk-based on `master`, remote `playchess2earn-
 - `pubspec.lock` is tracked and CI resolves with `--enforce-lockfile`; a dependency change commits the lockfile in the same commit.
 - The Flutter version is hardcoded in `Dockerfile` (`ARG FLUTTER_VERSION`) and in `.github/workflows/{tests,e2e-web,replay}.yml`. Run 3.44.2 locally and change all four together.
 
+## The agent harness
+
+- `bash tool/setup_agent.sh` installs what an agent needs here, and `--check` reports it without installing. It is deliberately **not** part of `clean_setup.sh`: it talks to npm, to the plugin marketplace and to the network, and a build must not.
+- **Skills**: `flutter-skill` (`ai-dashboad/flutter-skill`) and `find-skills`, installed globally through the `skills` CLI — the agent id is **`claude-code`**, and a plain `claude` is refused with "Invalid agents". The two project skills, `.claude/skills/dart-style` and `.claude/skills/progress`, are committed instead; the `PostToolUse` hook in `.claude/settings.json` points the agent at dart-style by path on every `.dart` edit.
+- **Plugins** (all from `claude-plugins-official`): `superpowers` — the process skills the house workflow is built on, and the reason an agent here brainstorms before building and writes a failing test first; `remember`; `atlassian` for Jira and Confluence; `playwright` and `chrome-devtools-mcp` for the browser passes.
+- **MCP**: `.mcp.json` is committed, so a fresh clone sees `codegraph` and `flutter-skill` and Claude Code asks once whether to trust them. `flutter_skill` comes from `flutter pub global activate flutter_skill` and is named bare in that file, so **`~/.pub-cache/bin` has to be on PATH** or the server never starts. `codegraph` is `npm i -g @colbymchenry/codegraph`; the `.codegraph/` index is per-machine and building it is your decision (`codegraph init .`).
+- The interaction tools (tap, screenshot, widget tree) additionally need the SDK inside the running app — `flutter pub add flutter_skill` plus `if (kDebugMode) FlutterSkillBinding.ensureInitialized();` before `runApp`. It is a regular dependency, so add it deliberately, say so, and keep it out of the commit unless we agree otherwise.
+- Not installed by the script and not shared: anything that authenticates per person (the Jira login, Telegram, Figma, Firebase), your model and effort settings, your permission allow-list, and `rtk`. `--extras` installs the public optional half and prints the one user-scope hook rtk needs rather than editing your settings for you.
+
 ## The pre-commit hook
 
 - `.githooks/pre-commit` runs two deterministic checks and nothing else: the `dart format` gate above and `tool/check_feature_boundaries.sh` (~5 s, pure bash). No LLM, no network, no GPU — it works on any machine.

@@ -30,3 +30,9 @@ echo
 echo "Setup done. Next:"
 echo "  flutter test"
 echo "  dart format --output=none --set-exit-if-changed lib test tool packages/pc2e_responsive packages/pc2e_ui_kit"
+echo
+echo "Working with a coding agent here? The harness this repository is written"
+echo "for — skills, plugins, MCP servers — installs separately, because none of"
+echo "it belongs in a build:"
+echo "  bash tool/setup_agent.sh          # install what is missing"
+echo "  bash tool/setup_agent.sh --check  # report only"
