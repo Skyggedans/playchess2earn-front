@@ -70,6 +70,13 @@ void clientErrorHooks(Ref ref) {
 
     if (isExpectedClientError(error)) return;
 
+    if (isLibraryHousekeepingLog(
+      loggerName: record.loggerName,
+      isSevere: record.level >= Level.SEVERE,
+    )) {
+      return;
+    }
+
     sink.report(
       ClientErrorReport.fromError(
         .log,

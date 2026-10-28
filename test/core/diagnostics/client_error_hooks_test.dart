@@ -263,6 +263,41 @@ void main() {
       expect(h.sink.reports, isEmpty);
     });
 
+    /// `livekit_client`'s own housekeeping: every room teardown that races a
+    /// connection logs `[id] error during dispose: ...` with the error
+    /// attached, from inside the SDK. It is one row per failed dispose, about
+    /// code we do not own and cannot fix, for a room the user has already
+    /// left — and on a call that reconnects a few times it is the loudest
+    /// thing in the table.
+    test('skips the livekit SDK own warnings', () {
+      final h = _harness();
+
+      Logger('livekit').warning(
+        '[LocalParticipant] error during dispose: boom',
+        StateError('boom'),
+      );
+
+      expect(h.sink.reports, isEmpty);
+    });
+
+    test('still reports what the livekit SDK calls severe', () {
+      // The SDK's own line between housekeeping and a failure. A severe
+      // record from it is a room that did not work, which is a defect.
+      final h = _harness();
+
+      Logger('livekit').severe('[WebSocket] did throw', StateError('boom'));
+
+      expect(h.sink.reports, hasLength(1));
+    });
+
+    test('a warning from our own code is unaffected', () {
+      final h = _harness();
+
+      Logger('recording').warning('room failed', StateError('boom'));
+
+      expect(h.sink.reports, hasLength(1));
+    });
+
     test('dispose cancels the subscription', () {
       final h = _harness();
 

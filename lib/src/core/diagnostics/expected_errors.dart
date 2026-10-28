@@ -30,6 +30,22 @@ bool isExpectedClientError(Object error) {
   return status != null && status >= 400 && status < 500;
 }
 
+/// Loggers whose warnings are their own housekeeping rather than our defects.
+///
+/// `livekit_client` logs `[id] error during dispose: ...` with the error
+/// attached from inside its own teardown, which a room that is torn down while
+/// still connecting reaches every time. It is a row per failed dispose, about
+/// code we do not own, for a call the user has already left. The SDK keeps a
+/// line of its own between that and a failure — `severe` — and that side is
+/// still reported.
+const _housekeepingLoggers = {'livekit'};
+
+/// Whether a log record is a dependency talking to itself.
+bool isLibraryHousekeepingLog({
+  required String loggerName,
+  required bool isSevere,
+}) => !isSevere && _housekeepingLoggers.contains(loggerName);
+
 /// The root cause behind riverpod's wrapper, however many providers deep.
 ///
 /// Riverpod 3 hands a dependent that `ref.watch`es a failed provider a
