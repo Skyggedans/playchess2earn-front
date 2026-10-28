@@ -222,6 +222,7 @@
     "consents": {
       "title": "Who you may name",
       "empty": "Nobody yet. Winners are asked after each event ends.",
+      "loadFailed": "Couldn't load who agreed to what.",
       "person": "{nickname} · since {date}"
     },
     "status": {
@@ -274,6 +275,7 @@
       },
       "mixedNote": "* includes the payer's own money on this event",
       "loadMore": "Load more",
+      "loadMoreFailed": "Couldn't load the next page. Try again.",
       "downloadCsv": "Download CSV",
       "downloadFailed": "Couldn't download the statement",
       "empty": "No money has moved yet.",
@@ -368,6 +370,9 @@
         "available": {
           "title": "Add your events",
           "subtitle": "Your upcoming events that aren't in a campaign yet.",
+          "rowPicked": "selected",
+          "rowUnpicked": "not selected",
+          "rowBlocked": "cannot be added: {reason}",
           "empty": "No upcoming events to add. Create one with + New event.",
           "loadFailed": "Could not load your events.",
           "submit(plural, param=n)": {

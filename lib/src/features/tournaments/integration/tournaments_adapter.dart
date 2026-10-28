@@ -9,6 +9,13 @@ export 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tou
 
 /// Registers the signed-in player in [id], then re-reads the tournament so
 /// every surface showing it drops its Join button.
+///
+/// Two of these, with the same two lines in them, and deliberately so
+/// (EG-629): `Ref` and `WidgetRef` are unrelated types that happen to share
+/// these members, and the only way to write the body once is to pass
+/// `ref.read` and `ref.invalidate` in as a generic function type — which the
+/// analyser cannot infer the type arguments of, and which is harder to read
+/// than the two lines it removes. **Change both.**
 Future<void> joinTournament(Ref ref, String id) async {
   await ref.read(joinTournamentUseCaseProvider).call(tournamentId: id);
 

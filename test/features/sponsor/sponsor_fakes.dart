@@ -45,6 +45,10 @@ class FakeSponsorRepository implements SponsorRepository {
   /// Breaks only the add-events dialog's list read.
   Object? failAvailableWith;
 
+  /// Breaks only a Load more — the first statement page still answers, so the
+  /// block is on screen with rows when the second read fails.
+  Object? failStatementMoreWith;
+
   /// Refuses only the attach, so the list can be read again afterwards.
   Object? failAttachWith;
 
@@ -602,7 +606,11 @@ class FakeSponsorRepository implements SponsorRepository {
 
     _maybeFail();
 
-    if (page > 0) await holdStatementMore?.future;
+    if (page > 0) {
+      await holdStatementMore?.future;
+
+      if (failStatementMoreWith case final failure?) throw failure;
+    }
 
     return page < nextStatementPages.length
         ? nextStatementPages[page]

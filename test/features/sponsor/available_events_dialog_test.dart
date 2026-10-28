@@ -46,6 +46,49 @@ void main() {
     expect(find.text('Add 1 event'), findsOneWidget);
   });
 
+  testWidgets(
+    'every row says, to a screen reader, what it is and where it stands',
+    (tester) async {
+      // A bare Checkbox and a column of Texts: a screen reader read the name and
+      // the chip and said nothing about whether the box was ticked, which is the
+      // one thing this dialog is for.
+      final handle = tester.ensureSemantics();
+
+      final repository = FakeSponsorRepository()
+        ..nextAvailable = [
+          availableEventFixture('aaa111', name: 'Friday Blitz'),
+          availableEventFixture(
+            'bbb222',
+            name: 'Kids Cup',
+            eventClass: .youth,
+          ).copyWith(blockedReason: .youthMoneyMission),
+        ];
+
+      await _pump(tester, repository);
+
+      final labels = t.sponsor.brand.campaigns.detail.available;
+
+      String labelOf(String id) =>
+          tester.getSemantics(find.byKey(E2eKeys.availableEventRow(id))).label;
+
+      // The state first, then the row's own words: the name and the class are
+      // already on screen and read after it.
+      expect(labelOf('aaa111'), startsWith(labels.rowUnpicked));
+      expect(labelOf('aaa111'), contains('Friday Blitz'));
+      expect(
+        labelOf('bbb222'),
+        startsWith(labels.rowBlocked(reason: labels.youthMoneyMission)),
+      );
+
+      await tester.tap(find.byKey(E2eKeys.availableEventRow('aaa111')));
+      await tester.pump();
+
+      expect(labelOf('aaa111'), startsWith(labels.rowPicked));
+
+      handle.dispose();
+    },
+  );
+
   testWidgets('a blocked row is dimmed, says why and cannot be picked', (
     tester,
   ) async {

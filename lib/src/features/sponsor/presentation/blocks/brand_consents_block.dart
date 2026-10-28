@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/network/api/refusal.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
@@ -17,7 +18,9 @@ import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_labels.
 /// is exactly who may be named today. A purpose this build cannot name is left
 /// out instead of being listed under a heading that would be a guess. A role
 /// the server does not show the list to sees no block, not an error box on a
-/// page whose other parts are fine.
+/// page whose other parts are fine — but a backend that is *down* is a
+/// different thing and says so (EG-629): hiding the section left the brand
+/// unable to tell a failure from "nobody has agreed yet".
 class BrandConsentsBlock extends ConsumerWidget {
   const BrandConsentsBlock({super.key, required this._slug});
 
@@ -26,9 +29,33 @@ class BrandConsentsBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.sponsor.brand.consents;
-    final consents = ref.watch(brandConsentsProvider(_slug)).value;
+    final read = ref.watch(brandConsentsProvider(_slug));
+    final consents = read.value;
 
-    if (consents == null) return const SizedBox.shrink();
+    // A refusal is this viewer's answer and the block goes away; anything
+    // else is a fault worth a line. Still loading is neither.
+    if (consents == null) {
+      final isRefused = read.error == null || isRefusalError(read.error);
+
+      if (isRefused) return const SizedBox.shrink();
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: SurfaceCard(
+          key: E2eKeys.brandConsents,
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            children: [
+              Text(t.title, style: AppText.h3),
+              const SizedBox(height: 12),
+              Text(t.loadFailed, style: AppText.caption),
+            ],
+          ),
+        ),
+      );
+    }
 
     final groups = SponsorConsentPurpose.values
         .where((purpose) => purpose != .unknown)

@@ -145,6 +145,24 @@ void main() {
     expect(find.byKey(E2eKeys.brandMemberSuggestion('anders')), findsOneWidget);
   });
 
+  testWidgets('a leading at-sign is not part of the nickname searched for', (
+    tester,
+  ) async {
+    // The field invites one — people type `@anna` — and `submit` already
+    // strips it, so the search asking for "@anna" and the add asking for
+    // "anna" were two different questions and the suggestions came back empty.
+    final players = _Players();
+
+    await _open(tester, FakeSponsorRepository(), players);
+    await _type(tester, '@an');
+
+    expect(players.searches, ['an']);
+    expect(
+      find.byKey(E2eKeys.brandMemberSuggestion('anna.berg')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('typing fast asks once, for what was typed last', (tester) async {
     final players = _Players();
 

@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 
 /// The most events one attach takes: the contract refuses 51 with a bare 400.
@@ -194,66 +195,89 @@ class _AvailableEventRow extends StatelessWidget {
     final isBlocked = reason != null;
     final isDisabled = isBlocked || isFull;
 
-    return InkWell(
-      key: E2eKeys.availableEventRow(event.id),
-      onTap: isDisabled ? null : onToggle,
-      child: Opacity(
-        opacity: isDisabled ? 0.45 : 1,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              Checkbox(
-                value: isPicked,
-                onChanged: isDisabled ? null : (_) => onToggle(),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: .start,
-                  mainAxisSize: .min,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            event.name,
-                            style: AppText.bodyStrong,
-                            maxLines: 1,
-                            overflow: .ellipsis,
+    // The state, said first and once: a bare Checkbox beside a column of Texts
+    // read the name and the class and said nothing about whether the box was
+    // ticked, which is the one thing this dialog is for. Only the state, since
+    // the container's own texts are read after it — a label repeating the name
+    // would have a screen reader say it twice.
+    return Semantics(
+      container: true,
+      label: reason != null
+          ? t.rowBlocked(reason: _reasonLabel(context, reason))
+          : isPicked
+          ? t.rowPicked
+          : t.rowUnpicked,
+      child: InkWell(
+        key: E2eKeys.availableEventRow(event.id),
+        onTap: isDisabled ? null : onToggle,
+        child: Opacity(
+          opacity: isDisabled ? 0.45 : 1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                Checkbox(
+                  value: isPicked,
+                  onChanged: isDisabled ? null : (_) => onToggle(),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    mainAxisSize: .min,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              event.name,
+                              style: AppText.bodyStrong,
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        EventClassChip(event.eventClass),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${formatTimeControl(event.timeBaseMs, event.timeIncrementMs)}'
-                      ' · ${formatEventDate(event.startsAt, DateTime.now())}'
-                      ' · ${context.t.sponsor.events.players(count: formatSponsorCount(event.players))}',
-                      style: AppText.captionFaint,
-                    ),
-                    if (reason != null) ...[
+                          const SizedBox(width: 8),
+                          EventClassChip(event.eventClass),
+                        ],
+                      ),
                       const SizedBox(height: 2),
                       Text(
-                        switch (reason) {
-                          .youthMoneyMission => t.youthMoneyMission,
-                          .youthCategory => t.youthCategory,
-                          .campaignClosed => t.campaignClosed,
-                          .eventAfterTerm => t.afterTerm,
-                          .unknown => t.unknownBlock,
-                        },
-                        style: AppText.caption.copyWith(color: Palette.caution),
+                        '${formatTimeControl(event.timeBaseMs, event.timeIncrementMs)}'
+                        ' · ${formatEventDate(event.startsAt, DateTime.now())}'
+                        ' · ${context.t.sponsor.events.players(count: formatSponsorCount(event.players))}',
+                        style: AppText.captionFaint,
                       ),
+                      if (reason != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          _reasonLabel(context, reason),
+                          style: AppText.caption.copyWith(
+                            color: Palette.caution,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Why a row cannot be added, in the words the row itself shows — one source,
+/// so the sentence a screen reader hears and the one on the page are the same.
+String _reasonLabel(BuildContext context, SponsorEventBlockedReason reason) {
+  final t = context.t.sponsor.brand.campaigns.detail.available;
+
+  return switch (reason) {
+    .youthMoneyMission => t.youthMoneyMission,
+    .youthCategory => t.youthCategory,
+    .campaignClosed => t.campaignClosed,
+    .eventAfterTerm => t.afterTerm,
+    .unknown => t.unknownBlock,
+  };
 }

@@ -87,8 +87,9 @@ Future<void> _pump(
   WidgetTester tester,
   FakeSponsorRepository repository, {
   _Saved? saver,
+  double width = 1000,
 }) async {
-  tester.view.physicalSize = const Size(1000, 2400);
+  tester.view.physicalSize = Size(width, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -244,6 +245,65 @@ void main() {
     expect(find.byKey(E2eKeys.brandStatementRow(3)), findsNothing);
     expect(find.text('Prize boost held'), findsOneWidget);
     expect(find.byKey(E2eKeys.brandStatementMore), findsNothing);
+  });
+
+  testWidgets('a Load more that fails says so and leaves the rows alone', (
+    tester,
+  ) async {
+    // It used to restore the previous state and say nothing at all, so the
+    // button looked like it had done nothing — and on a ledger that is the one
+    // reading the viewer must not be left to guess at.
+    final repository = _repository([
+      SponsorStatementPage(items: [_hold, _boost], hasMore: true),
+    ])..failStatementMoreWith = Exception('502');
+
+    await _pump(tester, repository);
+
+    await tester.tap(find.byKey(E2eKeys.brandStatementMore));
+    await tester.pumpAndSettle();
+
+    expect(find.text(t.sponsor.brand.statement.loadMoreFailed), findsOneWidget);
+    expect(find.byKey(E2eKeys.brandStatementRow(1)), findsOneWidget);
+    expect(find.byKey(E2eKeys.brandStatementMore), findsOneWidget);
+  });
+
+  testWidgets('a mixed row with no name at all is not a lone asterisk', (
+    tester,
+  ) async {
+    // Both names null is reachable: a ledger row whose campaign and tournament
+    // are gone. " *" in the Where column reads as a typo.
+    await _pump(
+      tester,
+      _repository([
+        SponsorStatementPage(
+          items: [_row(4, .boostEscrowed, -10, isMixed: true)],
+        ),
+      ]),
+    );
+
+    expect(find.text(' *'), findsNothing);
+    expect(find.text('*'), findsOneWidget);
+  });
+
+  testWidgets('the campaign filter is given the whole row to sit in', (
+    tester,
+  ) async {
+    // `isExpanded`: without it the button is as wide as its widest item, and a
+    // campaign name of any length overflowed the card on a phone.
+    await _pump(
+      tester,
+      _repository([
+        SponsorStatementPage(items: [_hold]),
+      ]),
+      width: 390,
+    );
+
+    final filter = tester.widget<DropdownButton<int?>>(
+      find.byKey(E2eKeys.brandStatementFilter),
+    );
+
+    expect(filter.isExpanded, isTrue);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('identical rows within one page are all kept, only a repeat of '

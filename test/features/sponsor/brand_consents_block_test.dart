@@ -93,6 +93,25 @@ void main() {
     expect(find.text('Newsletter'), findsNothing);
   });
 
+  testWidgets('a backend that is down says so rather than vanishing', (
+    tester,
+  ) async {
+    // A 403 is an answer — this viewer may not read it — and hiding the block
+    // is right. A 500 is not: the brand is left looking at a cabinet with no
+    // consents section at all and no way to tell that from "nobody yet".
+    await _pump(
+      tester,
+      FakeSponsorRepository()
+        ..failWith = DioException(
+          requestOptions: RequestOptions(),
+          response: Response(requestOptions: RequestOptions(), statusCode: 500),
+        ),
+    );
+
+    expect(find.byKey(E2eKeys.brandConsents), findsOneWidget);
+    expect(find.text(t.sponsor.brand.consents.loadFailed), findsOneWidget);
+  });
+
   testWidgets('a role the server refuses sees no block at all', (tester) async {
     await _pump(
       tester,

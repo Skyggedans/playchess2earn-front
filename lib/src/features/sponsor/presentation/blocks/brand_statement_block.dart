@@ -52,6 +52,9 @@ class BrandStatementBlock extends HookConsumerWidget {
               Text(t.title, style: AppText.h2),
               DropdownButton<int?>(
                 key: E2eKeys.brandStatementFilter,
+                // Without it the button is as wide as its widest item, and a
+                // campaign name of any length overflowed the card on a phone.
+                isExpanded: true,
                 value: campaignId.value,
                 hint: Text(t.allCampaigns),
                 items: [
@@ -106,7 +109,17 @@ class BrandStatementBlock extends HookConsumerWidget {
                 key: E2eKeys.brandStatementMore,
                 onPressed: statement.value!.isLoadingMore
                     ? null
-                    : () => ref.read(provider.notifier).loadMore(),
+                    : () async {
+                        final hasLoaded = await ref
+                            .read(provider.notifier)
+                            .loadMore();
+
+                        if (!hasLoaded && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(t.loadMoreFailed)),
+                          );
+                        }
+                      },
                 child: Text(t.loadMore),
               ),
             ),
@@ -185,10 +198,26 @@ class _StatementRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final date = DateFormat('yyyy-MM-dd').format(row.at.toLocal());
+    // The pattern is deliberate — a ledger date is read, sorted and pasted into
+    // a spreadsheet — but the locale was simply left out, so the digits came
+    // out in whatever locale happened to be the default.
+    final date = DateFormat(
+      'yyyy-MM-dd',
+      LocaleSettings.currentLocale.languageCode,
+    ).format(row.at.toLocal());
+
     final what = statementKindLabel(context, row.kind);
     final name = row.tournamentName ?? row.campaignName ?? '';
-    final where = row.isMixed ? '$name *' : name;
+
+    // A row whose campaign and tournament are both gone has no name to star,
+    // and " *" in the Where column reads as a typo rather than as the footnote
+    // marker it is.
+    final where = switch ((name.isEmpty, row.isMixed)) {
+      (true, true) => '*',
+      (true, false) => '',
+      (false, true) => '$name *',
+      (false, false) => name,
+    };
     final amount = Text(
       row.amount < 0
           ? formatSponsorMoney(row.amount)

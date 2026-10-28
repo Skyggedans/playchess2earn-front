@@ -64,10 +64,17 @@ class BrandStatementController extends _$BrandStatementController {
   /// while the page is in flight, which lets this controller go, so nothing is
   /// written after the await unless it is still alive. A failed page leaves
   /// what is on screen alone, and Load more is still there to try again.
-  Future<void> loadMore() async {
+  /// Fetches the next page, and says whether it arrived.
+  ///
+  /// False is a failure the caller has to show: a ledger that quietly puts the
+  /// rows back looks like a button that does nothing, and on a page of money
+  /// movements that is the one reading the viewer must not be left to guess at.
+  Future<bool> loadMore() async {
     final current = state.value;
 
-    if (current == null || !current.hasMore || current.isLoadingMore) return;
+    if (current == null || !current.hasMore || current.isLoadingMore) {
+      return true;
+    }
 
     state = AsyncData(current.copyWith(isLoadingMore: true));
 
@@ -78,7 +85,9 @@ class BrandStatementController extends _$BrandStatementController {
         page: current.page + 1,
       );
 
-      if (!ref.mounted) return;
+      // The screen was left while the page loaded. Nothing to show it to, and
+      // nothing failed.
+      if (!ref.mounted) return true;
 
       state = AsyncData(
         BrandStatementRows(
@@ -87,8 +96,12 @@ class BrandStatementController extends _$BrandStatementController {
           hasMore: next.hasMore,
         ),
       );
+
+      return true;
     } on Object {
       if (ref.mounted) state = AsyncData(current);
+
+      return false;
     }
   }
 

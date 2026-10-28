@@ -41,7 +41,12 @@ class MemberAddDialog extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.sponsor.brand.members;
     final nickname = useTextEditingController();
-    final text = useValueListenable(nickname).text.trim();
+
+    // The at-sign comes off here rather than at submit: the field invites one
+    // — people type `@anna` — and a search for "@anna" with an add of "anna"
+    // were two different questions, so the suggestions came back empty for
+    // anybody who typed it.
+    final text = _withoutAt(useValueListenable(nickname).text.trim());
     final debounced = useDebounced(text, memberSearchDebounce) ?? '';
     final role = useState<SponsorRole>(.analyst);
     final picked = useState<String?>(null);
@@ -59,10 +64,8 @@ class MemberAddDialog extends HookConsumerWidget {
         text.length >= memberSearchMinLength &&
         text != picked.value;
 
-    final name = text.startsWith('@') ? text.substring(1) : text;
-
     Future<void> submit() async {
-      if (isBusy.value || name.isEmpty) return;
+      if (isBusy.value || text.isEmpty) return;
 
       isBusy.value = true;
       error.value = null;
@@ -70,7 +73,7 @@ class MemberAddDialog extends HookConsumerWidget {
       try {
         await ref
             .read(brandTeamControllerProvider(slug).notifier)
-            .add(name, role.value);
+            .add(text, role.value);
 
         if (context.mounted) Navigator.of(context).pop();
       } catch (failure) {
@@ -145,7 +148,7 @@ class MemberAddDialog extends HookConsumerWidget {
         ),
         GoldButton(
           key: E2eKeys.brandMemberAddSubmit,
-          onPressed: isBusy.value || name.isEmpty ? null : submit,
+          onPressed: isBusy.value || text.isEmpty ? null : submit,
           child: Text(t.dialog.add),
         ),
       ],
@@ -197,3 +200,8 @@ class _Suggestions extends ConsumerWidget {
     );
   }
 }
+
+/// A nickname as the player meant it: the field invites a leading `@` and the
+/// server knows nothing about one.
+String _withoutAt(String text) =>
+    text.startsWith('@') ? text.substring(1) : text;
