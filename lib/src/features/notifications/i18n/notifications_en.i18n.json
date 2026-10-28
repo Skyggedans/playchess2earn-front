@@ -53,6 +53,7 @@
     "sponsorshipSettled": "A sponsored tournament settled",
     "kycApproved": "You're verified",
     "kycRejected": "One of your documents didn't pass",
+    "lobbyGameOutbid": "Your game slipped down the lobby",
     "unknown": "New notification"
   },
   "fairPlayToast": {

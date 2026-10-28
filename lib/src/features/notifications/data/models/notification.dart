@@ -63,6 +63,7 @@ enum NotificationModelType {
   DIRECT_MESSAGE,
   KYC_APPROVED,
   KYC_REJECTED,
+  LOBBY_GAME_OUTBID,
   UNKNOWN,
 }
 

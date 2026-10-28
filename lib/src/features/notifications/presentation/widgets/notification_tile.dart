@@ -94,6 +94,7 @@ abstract class NotificationTile extends ConsumerWidget {
       .sponsorshipSettled ||
       .kycApproved ||
       .kycRejected ||
+      .lobbyGameOutbid ||
       .unknown => _InfoNotificationTile(
         notification: notification,
         onNavigated: onNavigated,
@@ -555,6 +556,7 @@ class _InfoNotificationTile extends NotificationTile {
       .sponsorshipSettled => t.sponsorshipSettled,
       .kycApproved => t.kycApproved,
       .kycRejected => t.kycRejected,
+      .lobbyGameOutbid => t.lobbyGameOutbid,
       _ => t.unknown,
     };
   }

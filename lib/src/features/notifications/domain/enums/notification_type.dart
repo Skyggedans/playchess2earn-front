@@ -34,5 +34,10 @@ enum NotificationType {
   directMessage,
   kycApproved,
   kycRejected,
+
+  /// Somebody's boost pushed the viewer's own boosted game down the waiting
+  /// list — the one notification the boost panel promises before it takes the
+  /// money for the bid (EG-372).
+  lobbyGameOutbid,
   unknown,
 }

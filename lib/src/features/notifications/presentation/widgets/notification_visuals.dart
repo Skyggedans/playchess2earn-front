@@ -151,6 +151,14 @@ extension NotificationTypeVisuals on NotificationType {
       color: Palette.yellow,
     ),
 
+    // The lobby's own boost glyph, in the boost's own colour: the row is about
+    // a bid, and the control it sends the reader to is the gold one.
+    .lobbyGameOutbid => (
+      icon: Icons.bolt,
+      background: Palette.yellowFill16,
+      color: Palette.yellow,
+    ),
+
     // A type this build has never heard of still gets a badge rather than a
     // hole in the row.
     .unknown => (

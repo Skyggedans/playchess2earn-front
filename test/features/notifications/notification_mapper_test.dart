@@ -131,6 +131,7 @@ void main() {
       'DIRECT_MESSAGE',
       'KYC_APPROVED',
       'KYC_REJECTED',
+      'LOBBY_GAME_OUTBID',
     ];
 
     for (final wire in backendTypes) {
@@ -192,6 +193,22 @@ void main() {
         reason: '${entry.key} must decode as ${entry.value}, not unknown',
       );
     }
+  });
+
+  test('an outbid game decodes to its own type and carries its label', () {
+    // The notification the boost panel promises in writing (EG-372). As
+    // `unknown` the row would read "New notification" with no icon, which is
+    // the one failure mode this suite exists to stop.
+    final model = StompNotificationModel.fromJson(const {
+      'id': 1,
+      't': 'LOBBY_GAME_OUTBID',
+      'ca': '2026-08-18T12:00:00Z',
+    });
+
+    expect(
+      notificationModelTypeToNotificationType(model.type),
+      NotificationType.lobbyGameOutbid,
+    );
   });
 
   test('priority and link ride the wire onto the entity', () {

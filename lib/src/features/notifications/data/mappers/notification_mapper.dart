@@ -67,6 +67,7 @@ NotificationType notificationModelTypeToNotificationType(
   .DIRECT_MESSAGE => .directMessage,
   .KYC_APPROVED => .kycApproved,
   .KYC_REJECTED => .kycRejected,
+  .LOBBY_GAME_OUTBID => .lobbyGameOutbid,
   .UNKNOWN => .unknown,
 };
 

@@ -305,6 +305,23 @@ void main() {
     expect(visited, ['/messages/12']);
   });
 
+  /// The notification the boost panel promises in writing before it takes the
+  /// money for a bid (EG-372).
+  ///
+  /// The row, not the route: the link is `/` — the lobby, where the Boost
+  /// button that buys the place back is — and this harness's `/` is the list
+  /// itself, so there is nothing for it to observe. Which link the type gets
+  /// is decided and tested on the server (`NotificationLinkTest`).
+  testWidgets('an outbid game names itself rather than reading as unknown', (
+    tester,
+  ) async {
+    await _pump(tester, _notification(type: .lobbyGameOutbid, link: '/'));
+
+    expect(find.text('Your game slipped down the lobby'), findsOneWidget);
+    expect(find.text('New notification'), findsNothing);
+    expect(find.byIcon(Icons.bolt), findsOneWidget);
+  });
+
   /// The player a cheat beat is told when the verdict against that cheat is
   /// overturned — and that their refund stands. The row opens the archive,
   /// where both panels' reasoning is.
