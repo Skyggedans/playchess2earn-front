@@ -99,6 +99,7 @@ test/**/failures/
 /.claude/*
 !/.claude/skills/
 !/.claude/settings.json
+!/.claude/commands/
 CLAUDE.local.md
 /.remember/
 /.superpowers/
