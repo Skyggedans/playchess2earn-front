@@ -26,6 +26,7 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
     this._isCameraGranted = true,
     this._isMicrophoneGranted = true,
     this._screenGate,
+    this._isScreenEndedInPrompts = false,
   });
 
   @override
@@ -39,6 +40,10 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
   /// stays open for as long as the player takes.
   final Completer<void>? _screenGate;
 
+  /// The browser ends the screen while the camera is still being asked for:
+  /// its `ended` fires before anything could listen for it, and never again.
+  final bool _isScreenEndedInPrompts;
+
   /// Every source asked for, in the order asked. A source is recorded the
   /// moment it is asked, before its answer.
   final List<CaptureSource> asked = [];
@@ -47,6 +52,7 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
   final Map<CaptureSource, LocalTrack> opened = {};
 
   final Map<LocalTrack, List<void Function()>> _endedListeners = {};
+  final Set<LocalTrack> _ended = {};
 
   /// Whether [track] was stopped — the device handed back to the browser.
   bool isStopped(LocalTrack track) {
@@ -57,14 +63,17 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
   }
 
   /// The browser ends the last screen handed out, as its own "Stop sharing"
-  /// bar does: every `whenEnded` listener on it is called.
+  /// bar does: every `whenEnded` listener on it is called, once.
   void endScreen() {
     final screen = opened[CaptureSource.screen];
 
-    if (screen == null) return;
+    if (screen == null || !_ended.add(screen)) return;
 
     [...?_endedListeners[screen]].forEach((onEnded) => onEnded());
   }
+
+  /// Whether the browser has ended [track], heard or not.
+  bool hasEnded(LocalTrack track) => _ended.contains(track);
 
   @override
   Future<ScreenCapture> captureScreen() async {
@@ -90,6 +99,8 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
   @override
   Future<CameraCapture> openCamera() async {
     asked.add(.camera);
+
+    if (_isScreenEndedInPrompts) endScreen();
 
     if (!_isCameraGranted) return (isGranted: false, track: null);
 

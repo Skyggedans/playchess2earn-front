@@ -548,6 +548,42 @@ void main() {
     },
   );
 
+  test(
+    'a screen the browser ended while the camera was asked for is known lost the moment the grant is taken',
+    () async {
+      final app = await _app(
+        devices: FakeCaptureDevices(isScreenEndedInPrompts: true),
+      );
+
+      await app.granted();
+
+      expect(app.grant?.isScreenLost, isTrue);
+    },
+  );
+
+  test(
+    'a seat whose screen ended in the prompts is withdrawn as soon as the server takes it',
+    () async {
+      final app = await _app(
+        devices: FakeCaptureDevices(isScreenEndedInPrompts: true),
+      );
+
+      final seating = await app.notifier.seat<String>(
+        isRecordable: true,
+        call: (_) async => 'g1',
+        seatOf: CaptureSeat.waiting,
+      );
+
+      await pumpEventQueue();
+
+      expect(seating, isA<CaptureSeated<String>>());
+      expect(app.lobby.cancelled, ['g1']);
+      expect(app.withdrawn, CaptureWithdrawal.lobbyGame);
+      expect(app.grant, isNull);
+      expect(app.devices.opened.values.every(app.devices.isStopped), isTrue);
+    },
+  );
+
   test('a withdrawal the server refuses announces nothing', () async {
     final app = await _app(lobby: _Lobby(isCancelRefused: true));
 
