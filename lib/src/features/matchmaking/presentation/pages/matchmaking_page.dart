@@ -137,7 +137,8 @@ class MatchmakingPage extends HookConsumerWidget {
   /// grant for itself; one the server refused lets it go. Both land on the
   /// app's own grant notifier, captured before the request, so they happen even
   /// when the page is gone by the time the server answers. A page left before
-  /// any search started lets a pending grant go with it.
+  /// any search started lets a pending grant go with it, and one that lands in
+  /// a search already running settles it there.
   void _useAutoStart(
     BuildContext context,
     WidgetRef ref,
@@ -166,6 +167,7 @@ class MatchmakingPage extends HookConsumerWidget {
 
       if (state.value.phase.isActive) {
         hasStarted.value = true;
+        _settleGrantOfRunningSearch(context, ref, state.value);
 
         return null;
       }
@@ -214,6 +216,36 @@ class MatchmakingPage extends HookConsumerWidget {
     }, [state]);
   }
 
+  /// Settles a grant the Find an opponent click left pending when the page
+  /// lands in a search already running — one a reload left on the server, or
+  /// one left running behind the page — which starts nothing here.
+  ///
+  /// A recorded search holds it, as one this page started would, so the game
+  /// it finds takes it. Any other search has no use for it, and it is let go
+  /// rather than keep the camera, the microphone and the screen shared with
+  /// nothing to take them. After the frame, since this runs while the page
+  /// builds and no provider may change then; registered ahead of the matched
+  /// redirect's own callback, so a search found already matched hands the
+  /// grant on.
+  static void _settleGrantOfRunningSearch(
+    BuildContext context,
+    WidgetRef ref,
+    MatchmakingState search,
+  ) {
+    if (ref.read(captureGrantProvider)?.seat is! PendingCaptureSeat) return;
+
+    final grants = ref.read(captureGrantProvider.notifier);
+    final isRecorded = search.criteria?.recordable ?? false;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (isRecorded && context.mounted) {
+        grants.holdFor(const .searching());
+      } else {
+        unawaited(grants.abandon());
+      }
+    });
+  }
+
   /// Sends a recorded draft that arrived with no grant to run on — a reload,
   /// a typed address, a table already holding the capture — back to the form,
   /// whose Find an opponent asks for it in the click.
@@ -232,7 +264,8 @@ class MatchmakingPage extends HookConsumerWidget {
   ///
   /// A recorded search's capture belongs to the game it found from here on, so
   /// that game's room takes it. A search this page did not start — a reload
-  /// landed in it — holds nothing, and nothing is handed on.
+  /// landed in it — holds nothing unless the click that led here left a grant
+  /// for it; with nothing held, nothing is handed on.
   void _useMatchedRedirect(
     BuildContext context,
     WidgetRef ref,
