@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/matchmaking/application/providers.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/entities/matchmaking.dart';
@@ -61,6 +62,9 @@ Future<void> _pump(WidgetTester tester, _SlowRepository repository) async {
         currentUserProvider.overrideWith((ref) async => _user),
         matchmakingRepositoryProvider.overrideWithValue(repository),
         matchmakingUpdatesRepositoryProvider.overrideWithValue(repository),
+        // An Off draft asks for no capture, so these keep testing the search
+        // request's own lifecycle.
+        newGameDraftProvider.overrideWith(_OffDraft.new),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -89,6 +93,12 @@ const _user = User(
   email: 'winged004@example.com',
   nickname: 'winged004',
 );
+
+/// An unrecorded draft, fixed for the test rather than seeded from the region.
+class _OffDraft extends NewGameDraft {
+  @override
+  Game build() => Game.defaults().copyWith(recordable: false);
+}
 
 /// A repository whose search never answers until the test says so.
 class _SlowRepository
