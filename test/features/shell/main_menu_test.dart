@@ -27,6 +27,10 @@ GoRouter _buildRouter() => GoRouter(
       path: '/tournaments',
       builder: (_, _) => const Scaffold(body: Text('tournaments-lobby')),
     ),
+    GoRoute(
+      path: '/welcome',
+      builder: (_, _) => const Scaffold(body: Text('about-the-project')),
+    ),
   ],
 );
 
@@ -84,5 +88,19 @@ void main() {
 
     expect(find.text('puzzles-hub'), findsOneWidget);
     expect(router.routerDelegate.currentConfiguration.uri.path, '/puzzles');
+  });
+
+  testWidgets('the About menu link opens the landing', (tester) async {
+    // The landing is the "about the project" page now that the lobby is the
+    // front door, and the menu beside the logo is one of its two ways in.
+    final router = _buildRouter();
+
+    await _pump(tester, router);
+
+    await tester.tap(find.byTooltip('About'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('about-the-project'), findsOneWidget);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/welcome');
   });
 }

@@ -3,7 +3,10 @@ import 'package:playchess2earn/src/app/router/providers/router.dart';
 
 void main() {
   group('resolveRedirect', () {
-    test('a signed-out guest on the lobby is sent to the promo landing', () {
+    test('a signed-out guest on the lobby stays put', () {
+      // The lobby is the front door for everybody. A guest sent from it to the
+      // landing could never reach it at all — not even through the logo, which
+      // points at `/` and so bounced straight back.
       expect(
         resolveRedirect(
           location: '/',
@@ -11,11 +14,13 @@ void main() {
           isSignedIn: false,
           needsOnboarding: false,
         ),
-        '/welcome',
+        isNull,
       );
     });
 
-    test('a signed-in user on the promo landing is sent to the lobby', () {
+    test('a signed-in user on the promo landing stays put', () {
+      // The landing is the "about the project" page now, linked from the menu
+      // and the footer — a member following that link must get to read it.
       expect(
         resolveRedirect(
           location: '/welcome',
@@ -23,7 +28,7 @@ void main() {
           isSignedIn: true,
           needsOnboarding: false,
         ),
-        '/',
+        isNull,
       );
     });
 

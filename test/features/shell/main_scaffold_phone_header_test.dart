@@ -81,6 +81,10 @@ GoRouter _buildRouter() => GoRouter(
       path: '/',
       builder: (_, _) => const MainScaffold(child: SizedBox.shrink()),
     ),
+    GoRoute(
+      path: '/welcome',
+      builder: (_, _) => const Scaffold(body: Text('about-the-project')),
+    ),
   ],
 );
 
@@ -207,6 +211,18 @@ void main() {
     expect(find.byType(RunningGameTile), findsOneWidget);
     expect(find.text('magnus'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the drawer carries the way to the landing too', (tester) async {
+    // The bar's About moves behind the burger with the links, or a tablet and
+    // a phone would have only the footer to find the landing by.
+    await _pump(tester, 390);
+    await _openDrawer(tester);
+
+    await tester.tap(find.text('About'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('about-the-project'), findsOneWidget);
   });
 
   testWidgets('no running games, no section in the drawer', (tester) async {

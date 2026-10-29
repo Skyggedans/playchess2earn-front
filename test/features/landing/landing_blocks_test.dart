@@ -199,18 +199,34 @@ void main() {
 
     await _pump(tester, FooterBlock(onFollow: followed.add));
 
-    await tester.tap(find.text('Watch live'));
-    await tester.tap(find.text('Tournaments'));
+    // Lobby and Create a game came alive once `/` stopped bouncing a guest
+    // back here; the rest point where the lobby's own footer already does.
+    const live = [
+      'Lobby',
+      'Create a game',
+      'Watch live',
+      'Tournaments',
+      'Puzzles',
+      'Contact',
+      'Responsible play',
+      'AML / KYC',
+      'Licensing',
+    ];
+
+    for (final label in live) {
+      await tester.tap(find.text(label));
+    }
+
     await tester.pump();
 
-    expect(followed, ['Watch live', 'Tournaments']);
+    expect(followed, live);
 
-    // "Licensing" has no page behind it, and the mockup's own link for it is a
+    // "Blog" has no site behind it, and the mockup's own link for it is a
     // preventDefault placeholder. Tapping it must do nothing rather than
     // pretend.
-    await tester.tap(find.text('Licensing'));
+    await tester.tap(find.text('Blog'));
     await tester.pump();
 
-    expect(followed, ['Watch live', 'Tournaments']);
+    expect(followed, live);
   });
 }
