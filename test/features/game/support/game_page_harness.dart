@@ -142,7 +142,9 @@ GameState harnessGame({
   ),
 );
 
-/// Pumps the whole game page over [state] at a logical [width].
+/// Pumps the whole game page over [state] at a logical [width], with
+/// [presence] as the last presence frame — both players online and no capture
+/// deadline unless it says otherwise.
 ///
 /// A recordable game mounts camera tiles, and those reach for the LiveKit room:
 /// pass [room] (see [roomOutsideFakeClock]) for any recordable [state].
@@ -165,6 +167,7 @@ Future<void> pumpGamePage(
   required double width,
   required GameState state,
   double height = 1400,
+  GamePresence presence = const GamePresence(gameId: harnessGameId),
   Room? room,
   RecordingRoom Function()? recordingRoom,
 
@@ -189,9 +192,9 @@ Future<void> pumpGamePage(
         gameStateFeedProvider(
           harnessGameId,
         ).overrideWith(() => StubGameStateFeed(state)),
-        gamePresenceFeedProvider(harnessGameId).overrideWith(
-          (ref) => Stream.value(const GamePresence(gameId: harnessGameId)),
-        ),
+        gamePresenceFeedProvider(
+          harnessGameId,
+        ).overrideWith((ref) => Stream.value(presence)),
         spectatorsFeedProvider(
           harnessGameId,
         ).overrideWith(_StubSpectatorsFeed.new),
