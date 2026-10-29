@@ -40,10 +40,14 @@ class _TribunalRepository implements TribunalRepository {
   }
 
   @override
-  Future<List<TribunalResolvedCase>> getArchive() async {
+  Future<TribunalArchivePage> getArchive({
+    DateTime? from,
+    String? after,
+    int? size,
+  }) async {
     archiveReads += 1;
 
-    return const [];
+    return const TribunalArchivePage(items: [], hasMore: false);
   }
 
   // getModeratorStatus is deliberately not stubbed: nothing here watches the

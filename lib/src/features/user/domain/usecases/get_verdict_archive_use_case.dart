@@ -6,5 +6,6 @@ class GetVerdictArchiveUseCase {
 
   final TribunalRepository _repository;
 
-  Future<List<TribunalResolvedCase>> call() => _repository.getArchive();
+  Future<TribunalArchivePage> call({DateTime? from, String? after}) =>
+      _repository.getArchive(from: from, after: after);
 }

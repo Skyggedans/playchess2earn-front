@@ -112,7 +112,9 @@ Future<_RecordingTribunalRepository> _pumpTab(
       overrides: [
         currentUserProvider.overrideWith((ref) async => _moderator),
         openCasesProvider.overrideWith((ref) async => openCases),
-        verdictArchiveProvider.overrideWith((ref) async => demoVerdictArchive),
+        verdictArchiveProvider.overrideWith(
+          () => _StubArchive(demoVerdictArchive),
+        ),
         moderatorStatusProvider.overrideWith((ref) async => moderatorStatus),
         tribunalRepositoryProvider.overrideWith((ref) => repository),
       ],
@@ -265,4 +267,15 @@ void main() {
     expect(find.text("Couldn't load the detector working"), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
+}
+
+/// The archive as a page of its own, so the paged notifier can be overridden
+/// with a fixed answer (EG-657).
+class _StubArchive extends VerdictArchive {
+  _StubArchive(this._cases);
+
+  final List<TribunalResolvedCase> _cases;
+
+  @override
+  Future<List<TribunalResolvedCase>> build() async => _cases;
 }

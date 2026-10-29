@@ -81,7 +81,7 @@ void main() {
             return Future<List<TribunalCase>>.error(Exception('offline'));
           }),
           verdictArchiveProvider.overrideWith(
-            (ref) async => const <TribunalResolvedCase>[],
+            () => _StubArchive(const <TribunalResolvedCase>[]),
           ),
           moderatorStatusProvider.overrideWith(
             (ref) => Completer<TribunalModeratorStatus>().future,
@@ -105,4 +105,15 @@ void main() {
 
     expect(calls, 2);
   });
+}
+
+/// The archive as a page of its own, so the paged notifier can be overridden
+/// with a fixed answer (EG-657).
+class _StubArchive extends VerdictArchive {
+  _StubArchive(this._cases);
+
+  final List<TribunalResolvedCase> _cases;
+
+  @override
+  Future<List<TribunalResolvedCase>> build() async => _cases;
 }

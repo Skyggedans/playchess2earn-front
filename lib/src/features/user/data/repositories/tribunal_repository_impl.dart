@@ -21,10 +21,22 @@ class TribunalRepositoryImpl implements TribunalRepository {
   }
 
   @override
-  Future<List<TribunalResolvedCase>> getArchive() async {
-    final models = await _api.getArchive();
+  Future<TribunalArchivePage> getArchive({
+    DateTime? from,
+    String? after,
+    int? size,
+  }) async {
+    final page = await _api.getArchive(
+      from: from?.millisecondsSinceEpoch,
+      after: after,
+      size: size,
+    );
 
-    return models.map(tribunalResolvedCaseModelToEntity).toList();
+    return TribunalArchivePage(
+      items: page.items.map(tribunalResolvedCaseModelToEntity).toList(),
+      hasMore: page.hasMore,
+      nextCursor: page.nextCursor,
+    );
   }
 
   @override

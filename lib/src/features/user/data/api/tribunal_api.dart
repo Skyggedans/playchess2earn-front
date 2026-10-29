@@ -20,8 +20,15 @@ abstract class TribunalApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// One page of the archive (EG-657).
+  ///
+  /// Every parameter is optional, and a request with none of them answers the
+  /// newest page — which is what a client that predates the window sent.
   @GET('/tribunal/archive')
-  Future<List<TribunalResolvedCaseModel>> getArchive({
+  Future<TribunalArchivePageModel> getArchive({
+    @Query('from') int? from,
+    @Query('after') String? after,
+    @Query('size') int? size,
     @CancelRequest() CancelToken? cancelToken,
   });
 

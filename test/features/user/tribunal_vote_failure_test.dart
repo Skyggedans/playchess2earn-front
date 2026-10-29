@@ -69,7 +69,7 @@ Future<_VotingRepository> _openVoteBox(
         // Empty on purpose: a resolved case renders its own "Guilty" badge,
         // and the only "Guilty" this test may reach is the choice chip.
         verdictArchiveProvider.overrideWith(
-          (ref) async => const <TribunalResolvedCase>[],
+          () => _StubArchive(const <TribunalResolvedCase>[]),
         ),
         moderatorStatusProvider.overrideWith(
           (ref) async => demoModeratorStatus,
@@ -144,4 +144,15 @@ void main() {
       findsNothing,
     );
   });
+}
+
+/// The archive as a page of its own, so the paged notifier can be overridden
+/// with a fixed answer (EG-657).
+class _StubArchive extends VerdictArchive {
+  _StubArchive(this._cases);
+
+  final List<TribunalResolvedCase> _cases;
+
+  @override
+  Future<List<TribunalResolvedCase>> build() async => _cases;
 }

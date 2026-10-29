@@ -61,6 +61,20 @@ abstract class TribunalPanelist with _$TribunalPanelist {
   }) = _TribunalPanelist;
 }
 
+/// One page of the public verdict archive (EG-657).
+///
+/// [nextCursor] is the server's own token naming the last case of this page:
+/// hand it back to get the next one. Null when there is nothing more to ask
+/// for, which is also what [hasMore] says.
+@Freezed(toJson: false, fromJson: false)
+abstract class TribunalArchivePage with _$TribunalArchivePage {
+  const factory TribunalArchivePage({
+    required List<TribunalResolvedCase> items,
+    required bool hasMore,
+    String? nextCursor,
+  }) = _TribunalArchivePage;
+}
+
 /// A resolved case in the public archive: accused revealed, full panel.
 @Freezed(fromJson: false, toJson: false)
 abstract class TribunalResolvedCase with _$TribunalResolvedCase {

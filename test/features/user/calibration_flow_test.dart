@@ -132,7 +132,7 @@ Future<_RecordingTribunalRepository> _pumpRail(
         // Empty on purpose: the archive behind the sheet also renders
         // "Guilty", and a finder that matched both would be testing the wrong
         // widget.
-        verdictArchiveProvider.overrideWith((ref) async => const []),
+        verdictArchiveProvider.overrideWith(() => _StubArchive(const [])),
         moderatorStatusProvider.overrideWith((ref) async => status),
         tribunalRepositoryProvider.overrideWith((ref) => repository),
       ],
@@ -410,4 +410,15 @@ void main() {
 
     expect(repository.retires, 1);
   });
+}
+
+/// The archive as a page of its own, so the paged notifier can be overridden
+/// with a fixed answer (EG-657).
+class _StubArchive extends VerdictArchive {
+  _StubArchive(this._cases);
+
+  final List<TribunalResolvedCase> _cases;
+
+  @override
+  Future<List<TribunalResolvedCase>> build() async => _cases;
 }

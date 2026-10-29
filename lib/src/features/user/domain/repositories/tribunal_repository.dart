@@ -5,7 +5,15 @@ import 'package:playchess2earn/src/features/user/domain/errors/appeal_exception.
 abstract interface class TribunalRepository {
   Future<List<TribunalCase>> getOpenCases();
 
-  Future<List<TribunalResolvedCase>> getArchive();
+  /// One page of the public verdict archive, newest first.
+  ///
+  /// [from] windows it; [after] is a cursor a previous page issued. Both
+  /// optional, because a request with neither is the first page.
+  Future<TribunalArchivePage> getArchive({
+    DateTime? from,
+    String? after,
+    int? size,
+  });
 
   Future<TribunalResolvedCase> getArchivedCase({required int caseId});
 

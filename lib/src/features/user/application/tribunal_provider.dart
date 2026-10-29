@@ -115,10 +115,55 @@ Future<FairPlayDossier> caseDossier(Ref ref, int caseId) =>
 Future<List<TribunalCase>> openCases(Ref ref) =>
     ref.read(getOpenCasesUseCaseProvider).call();
 
-/// The public verdict archive (resolved cases with full panels).
+/// How far back the archive looks — the window its own caption promises.
+const archiveWindow = Duration(days: 30);
+
+/// The public verdict archive (resolved cases with full panels), a page at a
+/// time (EG-657).
+///
+/// The panel has always been captioned "Last 30 days" and the read had no
+/// window and no page at all: it selected the whole table and the client drew
+/// every row of it. Now it asks for that window and appends a page at a time,
+/// by the cursor the server issues — not a page number, because a case
+/// resolved between two reads would shift an offset window under the reader.
 @riverpod
-Future<List<TribunalResolvedCase>> verdictArchive(Ref ref) =>
-    ref.read(getVerdictArchiveUseCaseProvider).call();
+class VerdictArchive extends _$VerdictArchive {
+  String? _nextCursor;
+  var _hasMore = false;
+
+  /// Whether there is another page to ask for.
+  bool get hasMore => _hasMore;
+
+  @override
+  Future<List<TribunalResolvedCase>> build() async {
+    final page = await ref
+        .watch(getVerdictArchiveUseCaseProvider)
+        .call(from: DateTime.now().subtract(archiveWindow));
+
+    _nextCursor = page.nextCursor;
+    _hasMore = page.hasMore;
+
+    return page.items;
+  }
+
+  /// Appends the next page, or does nothing when there is none.
+  Future<void> loadMore() async {
+    final cursor = _nextCursor;
+
+    if (cursor == null) return;
+
+    final current = state.value ?? const <TribunalResolvedCase>[];
+
+    final page = await ref
+        .read(getVerdictArchiveUseCaseProvider)
+        .call(from: DateTime.now().subtract(archiveWindow), after: cursor);
+
+    _nextCursor = page.nextCursor;
+    _hasMore = page.hasMore;
+
+    state = AsyncData([...current, ...page.items]);
+  }
+}
 
 /// One resolved case — the lockout screen reads the case its lock points at.
 @riverpod

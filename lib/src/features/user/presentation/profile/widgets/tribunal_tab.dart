@@ -21,7 +21,11 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/pa
 /// rail. Cases and the archive are platform-wide (not per-profile); moderator
 /// status is for the signed-in viewer.
 class TribunalTab extends StatelessWidget {
-  const TribunalTab({super.key});
+  const TribunalTab({super.key, this.initialCaseId});
+
+  /// The archived case to open, from `?case=` — the panel otherwise expands
+  /// the newest, so a link to a particular verdict could not reach it.
+  final int? initialCaseId;
 
   @override
   Widget build(BuildContext context) {
@@ -31,12 +35,12 @@ class TribunalTab extends StatelessWidget {
 
         final main = Column(
           crossAxisAlignment: .stretch,
-          children: const [
-            _HowItWorksCard(),
-            SizedBox(height: 18),
-            _OpenCasesCard(),
-            SizedBox(height: 18),
-            _VerdictArchiveCard(),
+          children: [
+            const _HowItWorksCard(),
+            const SizedBox(height: 18),
+            const _OpenCasesCard(),
+            const SizedBox(height: 18),
+            _VerdictArchiveCard(initialCaseId: initialCaseId),
           ],
         );
 
@@ -562,7 +566,9 @@ class _VoteBox extends StatelessWidget {
 // ---- verdict archive --------------------------------------------------------
 
 class _VerdictArchiveCard extends ConsumerWidget {
-  const _VerdictArchiveCard();
+  const _VerdictArchiveCard({required this.initialCaseId});
+
+  final int? initialCaseId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -592,21 +598,29 @@ class _VerdictArchiveCard extends ConsumerWidget {
                 t.last30Days,
                 style: AppText.statusLabel.copyWith(fontSize: 12.5),
               ),
-              child: _Archive(cases: cases),
+              child: _Archive(cases: cases, initialCaseId: initialCaseId),
             );
           },
         );
   }
 }
 
-class _Archive extends HookWidget {
-  const _Archive({required this.cases});
+class _Archive extends HookConsumerWidget {
+  const _Archive({required this.cases, required this.initialCaseId});
 
   final List<TribunalResolvedCase> cases;
+  final int? initialCaseId;
 
   @override
-  Widget build(BuildContext context) {
-    final expanded = useState<int?>(cases.first.id);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.profile.tribunal;
+
+    // The case that was asked for, when the archive holds it; otherwise the
+    // newest, which is what a reader arriving with no link expects.
+    final expanded = useState<int?>(initialCaseId ?? cases.first.id);
+
+    final isLoading = useState(false);
+    final hasMore = ref.watch(verdictArchiveProvider.notifier).hasMore;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -617,6 +631,26 @@ class _Archive extends HookWidget {
             isExpanded: expanded.value == c.id,
             onToggle: () =>
                 expanded.value = expanded.value == c.id ? null : c.id,
+          ),
+        if (hasMore)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+            child: GhostButton(
+              expand: true,
+              onPressed: isLoading.value
+                  ? null
+                  : () async {
+                      isLoading.value = true;
+
+                      await ref
+                          .read(verdictArchiveProvider.notifier)
+                          .loadMore();
+
+                      if (context.mounted) isLoading.value = false;
+                    },
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              child: Text(t.archiveLoadMore, style: AppText.captionStrong),
+            ),
           ),
       ],
     );

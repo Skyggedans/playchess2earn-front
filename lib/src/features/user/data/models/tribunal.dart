@@ -70,8 +70,25 @@ abstract class TribunalPanelistModel with _$TribunalPanelistModel {
       _$TribunalPanelistModelFromJson(json);
 }
 
+/// Wire model for one page of the archive — mirrors `TribunalArchivePageDto`.
+///
+/// `toJson: false`: nothing ever sends a page back, and the case model it
+/// holds is read-only for the same reason.
+@Freezed(copyWith: false, equal: false, toJson: false)
+abstract class TribunalArchivePageModel with _$TribunalArchivePageModel {
+  const factory TribunalArchivePageModel({
+    @Default(<TribunalResolvedCaseModel>[])
+    List<TribunalResolvedCaseModel> items,
+    @Default(false) bool hasMore,
+    String? nextCursor,
+  }) = _TribunalArchivePageModel;
+
+  factory TribunalArchivePageModel.fromJson(Map<String, dynamic> json) =>
+      _$TribunalArchivePageModelFromJson(json);
+}
+
 /// Wire model for a resolved case in the archive — `resolvedAt` is epoch ms.
-@Freezed(copyWith: false, equal: false)
+@Freezed(copyWith: false, equal: false, toJson: false)
 abstract class TribunalResolvedCaseModel with _$TribunalResolvedCaseModel {
   const factory TribunalResolvedCaseModel({
     required int id,
