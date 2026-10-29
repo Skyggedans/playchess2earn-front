@@ -56,18 +56,13 @@ class OnboardingRemoteDataSource {
   Future<ChessComVerifyModel> verifyChessCom() =>
       _api.verifyChessCom(cancelToken: _cancelToken);
 
-  Future<OnboardingStateModel> complete({
-    String? selfAssessedLevel,
-    required bool recordCamera,
-    required bool recordScreen,
-  }) => _api.complete(
-    request: OnboardingCompleteRequest(
-      selfAssessedLevel: selfAssessedLevel,
-      recordCamera: recordCamera,
-      recordScreen: recordScreen,
-    ),
-    cancelToken: _cancelToken,
-  );
+  Future<OnboardingStateModel> complete({String? selfAssessedLevel}) =>
+      _api.complete(
+        request: OnboardingCompleteRequest(
+          selfAssessedLevel: selfAssessedLevel,
+        ),
+        cancelToken: _cancelToken,
+      );
 
   String _lichessRedirectUri() {
     if (kIsWeb) {

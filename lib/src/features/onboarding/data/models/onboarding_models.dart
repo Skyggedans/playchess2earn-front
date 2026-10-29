@@ -121,9 +121,6 @@ abstract class ChessComStartRequest with _$ChessComStartRequest {
 
 @Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
 abstract class OnboardingCompleteRequest with _$OnboardingCompleteRequest {
-  const factory OnboardingCompleteRequest({
-    String? selfAssessedLevel,
-    required bool recordCamera,
-    required bool recordScreen,
-  }) = _OnboardingCompleteRequest;
+  const factory OnboardingCompleteRequest({String? selfAssessedLevel}) =
+      _OnboardingCompleteRequest;
 }

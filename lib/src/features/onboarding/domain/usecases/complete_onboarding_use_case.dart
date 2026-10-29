@@ -7,13 +7,6 @@ class CompleteOnboardingUseCase {
 
   final OnboardingRepository _repository;
 
-  Future<OnboardingState> call({
-    StrengthLevel? level,
-    required bool recordCamera,
-    required bool recordScreen,
-  }) => _repository.complete(
-    level: level,
-    recordCamera: recordCamera,
-    recordScreen: recordScreen,
-  );
+  Future<OnboardingState> call({StrengthLevel? level}) =>
+      _repository.complete(level: level);
 }

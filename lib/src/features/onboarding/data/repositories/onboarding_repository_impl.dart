@@ -28,15 +28,8 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
       chessComVerifyModelToEntity(await _remoteDataSource.verifyChessCom());
 
   @override
-  Future<OnboardingState> complete({
-    StrengthLevel? level,
-    required bool recordCamera,
-    required bool recordScreen,
-  }) async => onboardingStateModelToEntity(
-    await _remoteDataSource.complete(
-      selfAssessedLevel: level?.wire,
-      recordCamera: recordCamera,
-      recordScreen: recordScreen,
-    ),
-  );
+  Future<OnboardingState> complete({StrengthLevel? level}) async =>
+      onboardingStateModelToEntity(
+        await _remoteDataSource.complete(selfAssessedLevel: level?.wire),
+      );
 }

@@ -2,23 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_step_header.dart';
-import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_toggle.dart';
 
-/// Step 3 — fair-play explainer plus the two recording defaults (camera/screen),
-/// which are the only persisted values on this step (mockup `StepFairPlay`).
+/// Step 3 — the fair-play explainer (mockup `StepFairPlay`): what Off and Full
+/// record, how cheaters get caught, and the money-back guarantee. Nothing here
+/// arms a device: a Full game asks for its camera, microphone and screen when
+/// the player sits down at it.
 class StepFairPlay extends StatelessWidget {
-  const StepFairPlay({
-    super.key,
-    required this.recordCamera,
-    required this.recordScreen,
-    required this.onCameraChanged,
-    required this.onScreenChanged,
-  });
-
-  final bool recordCamera;
-  final bool recordScreen;
-  final ValueChanged<bool> onCameraChanged;
-  final ValueChanged<bool> onScreenChanged;
+  const StepFairPlay({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -31,25 +21,6 @@ class StepFairPlay extends StatelessWidget {
           icon: Icons.videocam_outlined,
           title: t.recordingTitle,
           desc: t.recordingDesc,
-          extra: Padding(
-            padding: const EdgeInsets.only(top: 13),
-            child: Wrap(
-              spacing: 22,
-              runSpacing: 10,
-              children: [
-                OnbToggle(
-                  isOn: recordCamera,
-                  onChanged: onCameraChanged,
-                  label: t.camera,
-                ),
-                OnbToggle(
-                  isOn: recordScreen,
-                  onChanged: onScreenChanged,
-                  label: t.screen,
-                ),
-              ],
-            ),
-          ),
         ),
         const SizedBox(height: 12),
         _FpRow(icon: Icons.search, title: t.catchTitle, desc: t.catchDesc),
@@ -65,17 +36,11 @@ class StepFairPlay extends StatelessWidget {
 }
 
 class _FpRow extends StatelessWidget {
-  const _FpRow({
-    required this.icon,
-    required this.title,
-    required this.desc,
-    this.extra,
-  });
+  const _FpRow({required this.icon, required this.title, required this.desc});
 
   final IconData icon;
   final String title;
   final String desc;
-  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +72,6 @@ class _FpRow extends StatelessWidget {
                 Text(title, style: AppText.bodyStrong.copyWith(fontSize: 15)),
                 const SizedBox(height: 5),
                 Text(desc, style: AppText.caption.copyWith(height: 1.55)),
-                ?extra,
               ],
             ),
           ),

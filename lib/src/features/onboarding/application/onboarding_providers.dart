@@ -83,22 +83,12 @@ class OnboardingController extends _$OnboardingController {
     () => ref.read(verifyChessComLinkUseCaseProvider).call(),
   );
 
-  /// Finish onboarding (seed + recording defaults + mark done), then refresh the
-  /// signed-in user so the router's onboarding gate re-evaluates and releases the
-  /// wizard before the caller navigates on.
-  Future<AsyncValue<void>> complete({
-    StrengthLevel? level,
-    required bool recordCamera,
-    required bool recordScreen,
-  }) async {
+  /// Finish onboarding (seed + mark done), then refresh the signed-in user so
+  /// the router's onboarding gate re-evaluates and releases the wizard before
+  /// the caller navigates on.
+  Future<AsyncValue<void>> complete({StrengthLevel? level}) async {
     final result = await AsyncValue.guard(
-      () => ref
-          .read(completeOnboardingUseCaseProvider)
-          .call(
-            level: level,
-            recordCamera: recordCamera,
-            recordScreen: recordScreen,
-          ),
+      () => ref.read(completeOnboardingUseCaseProvider).call(level: level),
     );
 
     if (result.hasValue) {

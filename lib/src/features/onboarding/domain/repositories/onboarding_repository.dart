@@ -12,9 +12,5 @@ abstract interface class OnboardingRepository {
 
   Future<ChessComVerifyResult> verifyChessComLink();
 
-  Future<OnboardingState> complete({
-    StrengthLevel? level,
-    required bool recordCamera,
-    required bool recordScreen,
-  });
+  Future<OnboardingState> complete({StrengthLevel? level});
 }
