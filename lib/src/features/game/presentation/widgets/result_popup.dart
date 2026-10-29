@@ -414,7 +414,7 @@ class _ResultActions extends ConsumerWidget {
                 final terms = gameState.lobbyGame;
 
                 if (terms != null) {
-                  ref.read(newGameDraftProvider.notifier).update(terms);
+                  ref.read(newGameDraftProvider.notifier).replace(terms);
                 }
 
                 const PlayRoute().go(context);

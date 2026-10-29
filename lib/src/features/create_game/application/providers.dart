@@ -1,4 +1,5 @@
 import 'package:money2/money2.dart';
+import 'package:playchess2earn/src/features/create_game/domain/fair_play_default.dart';
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_challenge_game_use_case.dart';
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_public_game_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
@@ -83,8 +84,17 @@ class NewGameDraft extends _$NewGameDraft {
   @override
   Game build() => _seed();
 
+  /// Stores [game], with Full turned on as a stake is set and off as it is
+  /// taken back to zero (see [withFairPlayDefault]).
   void update(Game game) {
-    state = game;
+    state = withFairPlayDefault(state, game);
+  }
+
+  /// Takes another game's [terms] whole, to look for one like it. Nothing is
+  /// defaulted: no stake is being edited, so the game's own recording choice
+  /// stands even when the stake differs from the draft it replaces.
+  void replace(Game terms) {
+    state = terms;
   }
 
   void reset() {
@@ -97,13 +107,17 @@ class NewGameDraft extends _$NewGameDraft {
   /// money that is an offer we cannot honour, so the draft starts free instead.
   /// Seeded HERE rather than clamped in the form because this is the only place
   /// a draft is created — and everything downstream already degrades correctly
-  /// at a zero stake: the insufficient-funds notice cannot fire, recording goes
-  /// back to optional, and the payout maths hides itself.
+  /// at a zero stake: the insufficient-funds notice cannot fire and the payout
+  /// maths hides itself.
+  ///
+  /// Fair play opens on Full when the draft is staked and on Off when it is
+  /// free, the same default [update] applies as the stake crosses zero.
   Game _seed() {
     final draft = Game.smartDefaults();
+    final bet = ref.read(isRealMoneyAllowedProvider)
+        ? draft.bet
+        : Money.fromNum(0, isoCode: 'USDT');
 
-    return ref.read(isRealMoneyAllowedProvider)
-        ? draft
-        : draft.copyWith(bet: Money.fromNum(0, isoCode: 'USDT'));
+    return draft.copyWith(bet: bet, recordable: !bet.isZero);
   }
 }

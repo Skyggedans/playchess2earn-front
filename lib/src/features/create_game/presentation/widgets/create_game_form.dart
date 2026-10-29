@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/create_game/presentation/sections/se
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 
@@ -46,6 +47,7 @@ class CreateGameForm extends ConsumerWidget {
     // design (the balance already arrives the same way), which keeps them
     // testable without a ProviderScope.
     final isFreePlayOnly = !ref.watch(isRealMoneyAllowedProvider);
+    final isScreenCapable = ref.watch(isScreenCaptureSupportedProvider);
     // Same trade the geo flag makes: read once, passed down as plain values, so
     // the sections stay testable without a ProviderScope.
     final responsible = ref.watch(responsibleProvider).value;
@@ -116,6 +118,7 @@ class CreateGameForm extends ConsumerWidget {
                     FairPlaySection(
                       game: game,
                       onGameUpdated: draft.update,
+                      isScreenCapable: isScreenCapable,
                       onHowItWorks: _onHowItWorks,
                     ),
                     OpponentRatingSection(

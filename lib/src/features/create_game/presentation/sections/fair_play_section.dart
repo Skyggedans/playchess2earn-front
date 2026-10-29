@@ -5,26 +5,31 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/widgets/field_label.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 
-/// Fair-play capture toggle (off / full recording). Maps the draft's
+/// Fair-play capture choice (Off / Full recording). Maps the draft's
 /// `recordable` flag to the two options and back through [onGameUpdated].
 ///
-/// Once there is a stake the choice disappears: a staked game must be recorded,
-/// and the server rejects one that is not. Showing an option that cannot be
-/// taken would only produce an error at the end of the form.
+/// Both options are offered at every stake: the creator decides whether a game
+/// is played on the record. Which one a draft starts on is the draft's call
+/// (Full once staked, Off while free); this section draws `recordable` exactly
+/// as it is, so the option shown as chosen is the one the game is created with.
 ///
-/// The mockup's third capture glyph — screen — is deliberately absent: nothing
-/// in this client captures a screen (there is no `getDisplayMedia` anywhere in
-/// the app), so drawing it would promise a recording the platform cannot make.
+/// Full names what it captures in glyphs — camera, screen and microphone, or
+/// camera and microphone alone where this device cannot share a screen, and
+/// the info mark then says why.
 class FairPlaySection extends StatelessWidget {
   const FairPlaySection({
     super.key,
     required this._game,
     required this._onGameUpdated,
+    required this._isScreenCapable,
     this._onHowItWorks,
   });
 
   final Game _game;
   final void Function(Game) _onGameUpdated;
+
+  /// Whether this browser can share a whole screen, which Full then records.
+  final bool _isScreenCapable;
 
   /// Where "How it works" scrolls to. Null leaves the note unlinked.
   final VoidCallback? _onHowItWorks;
@@ -32,8 +37,7 @@ class FairPlaySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.t.home.cg;
-    final isStaked = !_game.bet.isZero;
-    final recordable = _game.recordable || isStaked;
+    final isRecordable = _game.recordable;
 
     return Column(
       crossAxisAlignment: .start,
@@ -43,9 +47,11 @@ class FairPlaySection extends StatelessWidget {
             Icon(Icons.shield_outlined, size: 14, color: Palette.yellow),
             const SizedBox(width: 7),
             FieldLabel(
-              context.t.home.cg.fairPlay,
+              l10n.fairPlay,
               padded: false,
-              info: context.t.home.cg.fairPlayInfo,
+              info: _isScreenCapable
+                  ? l10n.fairPlayInfo
+                  : l10n.fairPlayInfoNoScreen,
             ),
           ],
         ),
@@ -54,44 +60,38 @@ class FairPlaySection extends StatelessWidget {
           child: Row(
             crossAxisAlignment: .stretch,
             children: [
-              if (!isStaked) ...[
-                Expanded(
-                  flex: 10,
-                  child: _FpOption(
-                    name: l10n.fpOff,
-                    sub: Text(
-                      l10n.fpOffSub,
-                      maxLines: 2,
-                      overflow: .ellipsis,
-                      style: AppText.captionFaint,
-                    ),
-                    selected: !recordable,
-                    onTap: () =>
-                        _onGameUpdated(_game.copyWith(recordable: false)),
+              Expanded(
+                flex: 10,
+                child: _FpOption(
+                  name: l10n.fpOff,
+                  sub: Text(
+                    l10n.fpOffSub,
+                    maxLines: 2,
+                    overflow: .ellipsis,
+                    style: AppText.captionFaint,
                   ),
+                  isSelected: !isRecordable,
+                  onTap: () =>
+                      _onGameUpdated(_game.copyWith(recordable: false)),
                 ),
-                const SizedBox(width: 8),
-              ],
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 flex: 17,
                 child: _FpOption(
-                  name: isStaked ? l10n.fpRequired : l10n.fpFull,
-                  // Glyphs rather than the words "Cam · mic", as the mockup has
-                  // them. Two, not three: the mockup's third cap is screen
-                  // capture, and this client has no screen-share path at all —
-                  // LiveKit records the camera and the microphone.
-                  sub: const _Caps(),
-                  recBadge: true,
-                  selected: recordable,
-                  onTap: isStaked
-                      ? null
-                      : () => _onGameUpdated(_game.copyWith(recordable: true)),
+                  name: l10n.fpFull,
+                  // Glyphs rather than the words "Cam · screen · mic", as the
+                  // mockup has them.
+                  sub: _Caps(isScreenCapable: _isScreenCapable),
+                  hasRecBadge: true,
+                  isSelected: isRecordable,
+                  onTap: () => _onGameUpdated(_game.copyWith(recordable: true)),
                 ),
               ),
             ],
           ),
         ),
-        if (recordable) ...[
+        if (isRecordable) ...[
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
@@ -133,19 +133,46 @@ class FairPlaySection extends StatelessWidget {
   }
 }
 
-/// `.fpo-caps` — what a recorded game actually captures.
+/// `.fpo-caps` — what a recorded game captures: camera, screen and
+/// microphone, in that order, or camera and microphone where no screen can be
+/// shared.
+///
+/// Full shares its row with Off at every stake now, so on the narrowest phone
+/// the glyphs are drawn smaller rather than run past the option's edge.
 class _Caps extends StatelessWidget {
-  const _Caps();
+  const _Caps({required this._isScreenCapable});
+
+  final bool _isScreenCapable;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
-      mainAxisSize: .min,
-      children: [
-        Icon(Icons.videocam_outlined, size: 13, color: Palette.inkFaint),
-        SizedBox(width: 6),
-        Icon(Icons.mic_none_rounded, size: 13, color: Palette.inkFaint),
-      ],
+    return Align(
+      alignment: .centerLeft,
+      child: FittedBox(
+        fit: .scaleDown,
+        child: Row(
+          mainAxisSize: .min,
+          spacing: 6,
+          children: [
+            const Icon(
+              Icons.videocam_outlined,
+              size: 13,
+              color: Palette.inkFaint,
+            ),
+            if (_isScreenCapable)
+              const Icon(
+                Icons.desktop_windows_outlined,
+                size: 13,
+                color: Palette.inkFaint,
+              ),
+            const Icon(
+              Icons.mic_none_rounded,
+              size: 13,
+              color: Palette.inkFaint,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -154,19 +181,16 @@ class _FpOption extends StatelessWidget {
   const _FpOption({
     required this._name,
     required this._sub,
-    required this._selected,
+    required this._isSelected,
     required this._onTap,
-    this._recBadge = false,
+    this._hasRecBadge = false,
   });
 
   final String _name;
   final Widget _sub;
-  final bool _selected;
-
-  /// Null when the option is a statement rather than a choice — a staked game
-  /// is recorded whether or not anybody taps this.
-  final VoidCallback? _onTap;
-  final bool _recBadge;
+  final bool _isSelected;
+  final VoidCallback _onTap;
+  final bool _hasRecBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -175,10 +199,10 @@ class _FpOption extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
         decoration: BoxDecoration(
-          color: _selected ? Palette.yellowFill08 : Palette.navy3,
+          color: _isSelected ? Palette.yellowFill08 : Palette.navy3,
           borderRadius: AppRadii.brMd,
           border: Border.all(
-            color: _selected ? Palette.yellow : Palette.line,
+            color: _isSelected ? Palette.yellow : Palette.line,
             width: 1.5,
           ),
         ),
@@ -187,7 +211,7 @@ class _FpOption extends StatelessWidget {
             Text(_name, style: AppText.captionStrong.copyWith(fontSize: 13.5)),
             const SizedBox(width: 8),
             Expanded(child: _sub),
-            if (_recBadge)
+            if (_hasRecBadge)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: const BoxDecoration(
