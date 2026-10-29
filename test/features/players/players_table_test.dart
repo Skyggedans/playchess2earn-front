@@ -1,6 +1,8 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/sortable_header_label.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
@@ -194,5 +196,65 @@ void main() {
 
     expect(find.text('TOTAL WON'), findsOneWidget);
     expect(find.text('nobody'), findsOneWidget);
+  });
+
+  /// Three coloured segments with no legend are a decoration, not a figure.
+  testWidgets('the form bar must name what its segments are', (tester) async {
+    await pumpTable(tester, rows: [player(wins: 700, draws: 184, losses: 400)]);
+
+    final tooltips = tester
+        .widgetList<Tooltip>(find.byType(Tooltip))
+        .map((tip) => tip.message)
+        .toList();
+
+    expect(tooltips, contains('700 W · 184 D · 400 L'));
+  });
+
+  /// A single letter in a coloured square says nothing about which game it
+  /// was, and the column header does not say either.
+  testWidgets('each streak chip must name its result', (tester) async {
+    await pumpTable(
+      tester,
+      rows: [
+        player(streak: const ['W', 'D', 'L']),
+      ],
+    );
+
+    final tooltips = tester
+        .widgetList<Tooltip>(find.byType(Tooltip))
+        .map((tip) => tip.message)
+        .toList();
+
+    expect(tooltips, containsAll(<String>['Won', 'Drew', 'Lost']));
+  });
+
+  /// The row already tracks hover and spent it only on the follow heart, so
+  /// the mockup's lifted background and gold left edge never appeared.
+  testWidgets('a hovered row must take a background and a gold edge', (
+    tester,
+  ) async {
+    await pumpTable(tester, rows: [player()]);
+
+    final row = find.byType(FollowHeartButton);
+    final pointer = TestPointer(1, PointerDeviceKind.mouse);
+
+    await tester.sendEventToBinding(pointer.hover(tester.getCenter(row)));
+    await tester.pumpAndSettle();
+
+    final decorations = tester
+        .widgetList<Container>(find.byType(Container))
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>();
+
+    final lifted = decorations
+        .where((box) => box.color == Palette.navy3)
+        .toList();
+
+    expect(lifted, isNotEmpty, reason: 'the hovered row lifts its background');
+    expect(
+      (lifted.first.border! as Border).left.color,
+      Palette.yellow,
+      reason: 'and carries the gold edge down its left side',
+    );
   });
 }
