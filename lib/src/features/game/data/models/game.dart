@@ -36,6 +36,7 @@ enum GameStateModelConclusionReason {
   ABORTED,
   NO_FIRST_MOVE,
   TIMEOUT_INSUFFICIENT_MATERIAL,
+  CAPTURE_LOST,
 }
 
 enum GameStateModelStatus {

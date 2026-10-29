@@ -9,9 +9,11 @@
 ///
 /// Pairs with `GameState.concludedBy`, which names *who* chose it: set for
 /// [resignation] and [agreement], null for every reason a rule produced on its
-/// own — except on a voided round ([noFirstMove], or [disconnect] before both
-/// sides had moved), which has no winner to tell the players apart: there it
-/// names the player whose absence voided it.
+/// own — except on a voided round ([noFirstMove], or [disconnect] or
+/// [captureLost] before both sides had moved), which has no winner to tell the
+/// players apart: there it names the player whose absence voided it. A
+/// [captureLost] round voided because both seats lapsed blames the platform,
+/// not a player, and names nobody.
 ///
 /// Null on games that ended before the server recorded this, and on rounds
 /// replayed from history — the ending text falls back to reading the status.
@@ -42,4 +44,10 @@ enum GameConclusionReason {
   /// moves (FIDE 6.9): a draw. Whose flag it was is the side to move on the
   /// board the round ended on — a move after the flag is never played.
   timeoutInsufficientMaterial,
+
+  /// A required capture (camera, microphone or screen) stayed down past its
+  /// 30-second lapse in a Full game (GR-PRES-17). A forfeit to the opponent,
+  /// or a void: before both sides moved it names the lapsed player in
+  /// `concludedBy`, and with both seats lapsed it names nobody.
+  captureLost,
 }

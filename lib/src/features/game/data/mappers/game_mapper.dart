@@ -166,6 +166,7 @@ GameConclusionReason gameStateModelConclusionReasonToEntity(
   .ABORTED => .aborted,
   .NO_FIRST_MOVE => .noFirstMove,
   .TIMEOUT_INSUFFICIENT_MATERIAL => .timeoutInsufficientMaterial,
+  .CAPTURE_LOST => .captureLost,
 };
 
 GameStatus gameStateModelStatusToGameStatus(GameStateModelStatus source) =>

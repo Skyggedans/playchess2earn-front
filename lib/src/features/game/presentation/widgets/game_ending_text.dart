@@ -38,6 +38,11 @@ String gameEndingLabel(BuildContext context, GameState gameState) {
       isMine
           ? l10n.youDisconnected
           : l10n.opponentDisconnected(nickname: other),
+    // Both seats down at once is presumed the platform's fault: a void that
+    // names nobody (GR-PRES-17).
+    .captureLost when whose == null => l10n.bothLostCapture,
+    .captureLost =>
+      isMine ? l10n.youLostCapture : l10n.opponentLostCapture(nickname: other),
     .agreement => l10n.drawByAgreement,
     .stalemate => l10n.drawByStalemate,
     .fiftyMove => l10n.drawByFiftyMove,

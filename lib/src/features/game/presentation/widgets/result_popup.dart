@@ -86,12 +86,17 @@ class ResultPopup extends ConsumerWidget {
     final l10n = context.t.game;
     final outcome = _Outcome.of(_gameState);
     final isForfeit = _gameState.status == .forfeited;
+    final reason = _gameState.conclusionReason;
+
+    // A capture that stayed down past its lapse is a forfeit of its own: the
+    // recording's 30 seconds decided it, not the connection's grace window.
+    final isCaptureLost = isForfeit && reason == .captureLost;
 
     // An arena pairing forfeited for a first move never made was not a lost
     // connection: it reads as the plain loss or win it is, and the ending line
-    // says why.
+    // says why. Nor was a lapsed capture, which has words of its own.
     final isLostConnection =
-        isForfeit && _gameState.conclusionReason != .noFirstMove;
+        isForfeit && reason != .noFirstMove && !isCaptureLost;
 
     final isSpectator = _gameState.isSpectator;
 
@@ -106,10 +111,12 @@ class ResultPopup extends ConsumerWidget {
     final headline = switch (outcome) {
       .aborted => l10n.gameAborted,
       .drawn => l10n.draw,
-      .won =>
-        isLostConnection ? l10n.result.abandonmentTitle : l10n.result.youWon,
-      .lost =>
-        isLostConnection ? l10n.result.forfeitTitle : l10n.result.youLost,
+      .won when isCaptureLost => l10n.result.captureWonTitle,
+      .won when isLostConnection => l10n.result.abandonmentTitle,
+      .won => l10n.result.youWon,
+      .lost when isCaptureLost => l10n.result.captureLostTitle,
+      .lost when isLostConnection => l10n.result.forfeitTitle,
+      .lost => l10n.result.youLost,
       .watched =>
         _gameState.winnerSide == null
             ? l10n.result.gameOver
@@ -120,20 +127,31 @@ class ResultPopup extends ConsumerWidget {
 
     final grace = _gameState.disconnectGrace;
 
+    final opponent =
+        (_gameState.ownSide == .white
+            ? _gameState.blackPlayerNickname
+            : _gameState.whitePlayerNickname) ??
+        '';
+
     // A forfeit says what happened in its own words: the generic ending line
     // ("Black disconnected") doesn't explain the grace window that decided it.
-    final forfeitNote = !isLostConnection || grace == null
-        ? null
-        : outcome == .lost
-        ? l10n.result.forfeitSubtitle(grace: formatCountdown(grace))
-        : l10n.result.opponentForfeitSubtitle(
-            opponent:
-                (_gameState.ownSide == .white
-                    ? _gameState.blackPlayerNickname
-                    : _gameState.whitePlayerNickname) ??
-                '',
-            grace: formatCountdown(grace),
-          );
+    // A lapsed capture had the recording's 30 seconds instead of that window,
+    // and only a player has an opponent to name: a spectator's ending line
+    // already names the player whose recording stopped.
+    final forfeitNote = switch ((outcome, grace)) {
+      (.lost, _) when isCaptureLost => l10n.result.captureLostSubtitle,
+      (.won, _) when isCaptureLost => l10n.result.opponentCaptureLostSubtitle(
+        opponent: opponent,
+      ),
+      (.lost, final Duration window) when isLostConnection =>
+        l10n.result.forfeitSubtitle(grace: formatCountdown(window)),
+      (_, final Duration window) when isLostConnection =>
+        l10n.result.opponentForfeitSubtitle(
+          opponent: opponent,
+          grace: formatCountdown(window),
+        ),
+      _ => null,
+    };
 
     // A page-level modal: blur + dim the whole page behind the card, which
     // scrolls/centres so it can't overflow on short viewports.
@@ -167,10 +185,14 @@ class ResultPopup extends ConsumerWidget {
                           Icon(
                             // A forfeit is not a flag somebody chose to raise —
                             // the mockup's bolt says "connection", which is what
-                            // actually happened here.
-                            isLostConnection && outcome == .lost
-                                ? Icons.bolt
-                                : outcome.icon,
+                            // actually happened here, and a lapsed capture is
+                            // the recording that went dark.
+                            switch (outcome) {
+                              .lost when isCaptureLost =>
+                                Icons.videocam_off_outlined,
+                              .lost when isLostConnection => Icons.bolt,
+                              _ => outcome.icon,
+                            },
                             size: 56,
                             color: outcome.color,
                           ),
