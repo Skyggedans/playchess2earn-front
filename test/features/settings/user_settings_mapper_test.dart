@@ -5,35 +5,59 @@ import 'package:playchess2earn/src/features/settings/data/models/user_settings_m
 ChannelPrefsModel _ch(bool push, bool email) =>
     ChannelPrefsModel(push: push, email: email);
 
-UserSettingsModel _model({
-  required ChannelPrefsModel friendsSocial,
-  bool recordCameraDefault = false,
-  bool recordScreenDefault = false,
-}) => UserSettingsModel(
-  premove: true,
-  autoQueen: false,
-  confirmResign: true,
-  moveSounds: true,
-  recordCameraDefault: recordCameraDefault,
-  recordScreenDefault: recordScreenDefault,
-  pieceSet: 'cburnett',
-  boardTheme: 'brown',
-  challengePolicy: .EVERYONE,
-  messagePolicy: .FRIENDS,
-  onlineVisibility: .FRIENDS,
-  showRatings: true,
-  notifications: NotificationPrefsModel(
-    yourMove: _ch(true, false),
-    friendChallenges: _ch(true, false),
-    friendsSocial: friendsSocial,
-    tournamentStarting: _ch(true, true),
-    pairings: _ch(true, false),
-    stakeSettled: _ch(true, true),
-    depositsWithdrawals: _ch(true, true),
-    tribunal: _ch(true, true),
-  ),
-  weeklyDigest: false,
-);
+UserSettingsModel _model({required ChannelPrefsModel friendsSocial}) =>
+    UserSettingsModel(
+      premove: true,
+      autoQueen: false,
+      confirmResign: true,
+      moveSounds: true,
+      pieceSet: 'cburnett',
+      boardTheme: 'brown',
+      challengePolicy: .EVERYONE,
+      messagePolicy: .FRIENDS,
+      onlineVisibility: .FRIENDS,
+      showRatings: true,
+      notifications: NotificationPrefsModel(
+        yourMove: _ch(true, false),
+        friendChallenges: _ch(true, false),
+        friendsSocial: friendsSocial,
+        tournamentStarting: _ch(true, true),
+        pairings: _ch(true, false),
+        stakeSettled: _ch(true, true),
+        depositsWithdrawals: _ch(true, true),
+        tribunal: _ch(true, true),
+      ),
+      weeklyDigest: false,
+    );
+
+/// `GET /settings` as the server answers once the two record-by-default fields
+/// have left its schema.
+Map<String, dynamic> _answer() => {
+  'premove': true,
+  'autoQueen': false,
+  'confirmResign': true,
+  'moveSounds': true,
+  'pieceSet': 'cburnett',
+  'boardTheme': 'brown',
+  'challengePolicy': 'EVERYONE',
+  'messagePolicy': 'FRIENDS',
+  'onlineVisibility': 'FRIENDS',
+  'showRatings': true,
+  'notifications': {
+    for (final category in [
+      'yourMove',
+      'friendChallenges',
+      'friendsSocial',
+      'tournamentStarting',
+      'pairings',
+      'stakeSettled',
+      'depositsWithdrawals',
+      'tribunal',
+    ])
+      category: {'push': true, 'email': false},
+  },
+  'weeklyDigest': false,
+};
 
 void main() {
   test('friendsSocial channels round-trip through the settings mapper', () {
@@ -53,33 +77,36 @@ void main() {
     expect(back.notifications.friendsSocial.email, isTrue);
   });
 
-  // The settings PUT is a full replace and the server defaults both recording
-  // flags to false, so a mapper that drops them on the way out revokes the
-  // consent taken during onboarding on the next unrelated toggle.
-  test('recording defaults survive the round-trip in both directions', () {
-    final entity = userSettingsModelToUserSettings(
-      _model(
-        friendsSocial: _ch(true, true),
-        recordCameraDefault: true,
-        recordScreenDefault: true,
-      ),
-    );
+  test(
+    'a settings answer without the record-by-default fields still reads',
+    () {
+      final entity = userSettingsModelToUserSettings(
+        UserSettingsModel.fromJson(_answer()),
+      );
 
-    expect(entity.recordCameraDefault, isTrue);
-    expect(entity.recordScreenDefault, isTrue);
+      expect(entity.premove, isTrue);
 
-    final back = userSettingsToUserSettingsModel(entity);
+      // The server still sends both until its own schema drops them; they are
+      // ignored, not a reason to fail the whole settings page.
+      final fromToday = UserSettingsModel.fromJson({
+        ..._answer(),
+        'recordCameraDefault': true,
+        'recordScreenDefault': true,
+      });
 
-    expect(back.recordCameraDefault, isTrue);
-    expect(back.recordScreenDefault, isTrue);
-  });
+      expect(fromToday.premove, isTrue);
+    },
+  );
 
-  test('recording defaults are not silently forced on', () {
+  test('a settings save sends neither record-by-default field', () {
     final entity = userSettingsModelToUserSettings(
       _model(friendsSocial: _ch(true, true)),
     );
 
-    expect(entity.recordCameraDefault, isFalse);
-    expect(entity.recordScreenDefault, isFalse);
+    final body = userSettingsToUserSettingsModel(entity).toJson();
+
+    expect(body, isNot(contains('recordCameraDefault')));
+    expect(body, isNot(contains('recordScreenDefault')));
+    expect(body['premove'], isTrue);
   });
 }

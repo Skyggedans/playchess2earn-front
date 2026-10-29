@@ -74,27 +74,17 @@ void main() {
     expect(explore, 1);
   });
 
-  testWidgets('StepFairPlay toggles report camera/screen changes', (
+  testWidgets('the fair-play step explains Off and Full and arms nothing', (
     tester,
   ) async {
-    bool? camera;
-    bool? screen;
+    await _pump(tester, const StepFairPlay());
 
-    await _pump(
-      tester,
-      StepFairPlay(
-        recordCamera: false,
-        recordScreen: false,
-        onCameraChanged: (value) => camera = value,
-        onScreenChanged: (value) => screen = value,
-      ),
+    expect(
+      find.text('Recording — Off or Full, the creator decides'),
+      findsOneWidget,
     );
-
-    await tester.tap(find.text('Camera — Off'));
-    await tester.tap(find.text('Screen — Off'));
-
-    expect(camera, isTrue);
-    expect(screen, isTrue);
+    expect(find.text('Camera — Off'), findsNothing);
+    expect(find.text('Screen — Off'), findsNothing);
   });
 
   testWidgets(

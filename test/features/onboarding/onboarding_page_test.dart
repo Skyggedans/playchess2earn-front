@@ -18,11 +18,7 @@ class _FakeOnboardingRepository implements OnboardingRepository {
   bool isCompleted = false;
 
   @override
-  Future<OnboardingState> complete({
-    StrengthLevel? level,
-    required bool recordCamera,
-    required bool recordScreen,
-  }) async {
+  Future<OnboardingState> complete({StrengthLevel? level}) async {
     // A real round trip, not an already-completed future: the controller must
     // still be usable when it lands. An auto-disposed one is gone by then, and
     // its post-call current-user refresh throws into the void.

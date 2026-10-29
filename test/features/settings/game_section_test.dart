@@ -22,22 +22,11 @@ class _RecordingSettingsRepository implements SettingsRepository {
   final UserSettings _stored;
   final List<UserSettings> saved = [];
 
-  /// Set before a save to make that one save throw instead of recording.
-  Object? failNext;
-
   @override
   Future<UserSettings> get() async => _stored;
 
   @override
   Future<UserSettings> update(UserSettings settings) async {
-    final failure = failNext;
-
-    if (failure != null) {
-      failNext = null;
-
-      throw failure;
-    }
-
     saved.add(settings);
 
     return settings;
@@ -57,15 +46,11 @@ const _notifications = NotificationPrefs(
   tribunal: _channel,
 );
 
-/// A player who consented to both recordings during onboarding — the state the
-/// full-replace PUT used to wipe.
-const _consented = UserSettings(
+const _stored = UserSettings(
   premove: false,
   autoQueen: false,
   confirmResign: true,
   moveSounds: true,
-  recordCameraDefault: true,
-  recordScreenDefault: true,
   pieceSet: .cburnett,
   boardTheme: .brown,
   challengePolicy: .everyone,
@@ -77,7 +62,7 @@ const _consented = UserSettings(
 );
 
 Future<_RecordingSettingsRepository> _pump(WidgetTester tester) async {
-  final repo = _RecordingSettingsRepository(_consented);
+  final repo = _RecordingSettingsRepository(_stored);
 
   await tester.binding.setSurfaceSize(const Size(900, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -104,9 +89,18 @@ Future<_RecordingSettingsRepository> _pump(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('flipping an unrelated toggle keeps the recording consent', (
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('Settings → Game offers no record-by-default toggles', (
     tester,
   ) async {
+    await _pump(tester);
+
+    expect(find.text('Record camera by default'), findsNothing);
+    expect(find.text('Record screen by default'), findsNothing);
+  });
+
+  testWidgets('flipping a toggle saves the whole settings', (tester) async {
     final repo = await _pump(tester);
 
     await tester.tap(find.byType(SettingsToggle).first);
@@ -114,30 +108,11 @@ void main() {
 
     expect(repo.saved, hasLength(1));
     expect(repo.saved.single.premove, isTrue);
-    expect(repo.saved.single.recordCameraDefault, isTrue);
-    expect(repo.saved.single.recordScreenDefault, isTrue);
-  });
-
-  testWidgets('the recording toggles are rendered and save their own field', (
-    tester,
-  ) async {
-    final repo = await _pump(tester);
-
-    expect(find.text('Record camera by default'), findsOneWidget);
-    expect(find.text('Record screen by default'), findsOneWidget);
-
-    // Section order: premove, autoQueen, confirmResign, moveSounds, then the
-    // two recording defaults.
-    await tester.tap(find.byType(SettingsToggle).at(4));
-    await tester.pumpAndSettle();
-
-    expect(repo.saved.single.recordCameraDefault, isFalse);
-    expect(repo.saved.single.recordScreenDefault, isTrue);
+    // The PUT replaces the whole row: every other field goes out as stored.
+    expect(repo.saved.single, _stored.copyWith(premove: true));
   });
 
   testWidgets('the game screen layout is chosen here too', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-
     await _pump(tester);
 
     expect(find.byType(GameLayoutSetting), findsOneWidget);
