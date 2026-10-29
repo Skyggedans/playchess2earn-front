@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -17,12 +18,14 @@ import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/dialogs/dispute_dialog.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
@@ -82,7 +85,10 @@ GameState _finished({
 );
 
 /// [available] is the balance the wallet answers with; null leaves it loading,
-/// the way it is while a settlement is being re-read.
+/// the way it is while a settlement is being re-read. [isRealMoneyAllowed] is
+/// the region a new-game draft is seeded for.
+///
+/// The card sits at `/` with `/play` beside it, where "Find a new game" leads.
 Future<void> _pump(
   WidgetTester tester,
   GameState gameState, {
@@ -90,6 +96,7 @@ Future<void> _pump(
   bool meIsOfferer = false,
   double? available = 115.5,
   bool isPaused = false,
+  bool isRealMoneyAllowed = true,
   VoidCallback? onBalanceRead,
 }) async {
   var balanceReads = 0;
@@ -97,6 +104,28 @@ Future<void> _pump(
   tester.view.physicalSize = const Size(900, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
+
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => Scaffold(
+          body: ResultPopup(
+            gameId: 'g1',
+            gameState: gameState,
+            meIsOfferer: meIsOfferer,
+            onDismiss: () {},
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/play',
+        builder: (_, _) => const Scaffold(body: Text('matchmaking')),
+      ),
+    ],
+  );
+
+  addTearDown(router.dispose);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -118,21 +147,15 @@ Future<void> _pump(
           );
         }),
         isMoneyPlayBlockedProvider.overrideWithValue(isPaused),
+        isRealMoneyAllowedProvider.overrideWithValue(isRealMoneyAllowed),
         if (pgn != null) gamesPgnProvider.overrideWith(() => pgn),
       ],
       child: TranslationProvider(
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: Scaffold(
-            body: ResultPopup(
-              gameId: 'g1',
-              gameState: gameState,
-              meIsOfferer: meIsOfferer,
-              onDismiss: () {},
-            ),
-          ),
+          routerConfig: router,
         ),
       ),
     ),
@@ -335,6 +358,44 @@ void main() {
       expect(find.text(_result.findNewGame), findsOneWidget);
       expect(find.text(_game.rematch), findsNothing);
     });
+
+    testWidgets(
+      "a new search after an abort keeps the game's own recording choice",
+      (tester) async {
+        // A free draft takes over a staked Off game's terms. Edited in as a
+        // stake set from zero they would turn Full; handed over whole, the
+        // search is Off as the game was.
+        final aborted = _finished(
+          status: .aborted,
+          winner: null,
+          reason: .aborted,
+          rake: '0',
+        );
+
+        await _pump(
+          tester,
+          aborted.copyWith(
+            lobbyGame: aborted.lobbyGame!.copyWith(recordable: false),
+          ),
+          isRealMoneyAllowed: false,
+        );
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(ResultPopup)),
+        );
+
+        expect(container.read(newGameDraftProvider).bet.isZero, isTrue);
+
+        await tester.tap(find.text(_result.findNewGame));
+        await tester.pumpAndSettle();
+
+        final draft = container.read(newGameDraftProvider);
+
+        expect(find.text('matchmaking'), findsOneWidget);
+        expect(draft.bet, _usdt('10'));
+        expect(draft.recordable, isFalse);
+      },
+    );
 
     testWidgets(
       'GR-ROUND-03: a played game offers the analysis and a rematch',
