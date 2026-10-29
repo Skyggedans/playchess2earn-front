@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
@@ -19,6 +20,8 @@ import 'package:playchess2earn/src/features/wallet/application/wallet_provider.d
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 
 import '../../support/fake_capture.dart';
+
+Money _usdt(num amount) => Money.fromNum(amount, isoCode: 'USDT');
 
 class _Harness {
   _Harness(this.container, this.devices, this.sent);
@@ -135,6 +138,30 @@ Future<void> _send(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 750));
 }
 
+/// Taps [option] in the fair-play section.
+Future<void> _choose(WidgetTester tester, String option) async {
+  final finder = find.descendant(
+    of: find.byType(FairPlaySection),
+    matching: find.text(option),
+  );
+
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pump();
+}
+
+/// Leaves [text] in the stake field, which reports the amount on every edit.
+Future<void> _typeStake(WidgetTester tester, String text) async {
+  final field = find.descendant(
+    of: find.byType(BalanceAndStakeSection),
+    matching: find.byType(TextField),
+  );
+
+  await tester.ensureVisible(field);
+  await tester.enterText(field, text);
+  await tester.pump();
+}
+
 void main() {
   final cg = t.home.cg;
   final capture = t.recording.capture;
@@ -160,6 +187,67 @@ void main() {
     expect(find.text(cg.fpFull), findsOneWidget);
     // The note is drawn under Full alone, so it says Full is the one chosen.
     expect(find.textContaining('kept 30 days'), findsOneWidget);
+  });
+
+  // A stake taken to zero and set again crosses zero twice. Fair play may
+  // follow the stake only until the challenger taps Off or Full; after that
+  // the choice is theirs, whatever the stake does.
+  testWidgets(
+    'an Off chosen at a stake survives the stake taken to zero and set again',
+    (tester) async {
+      final app = await _pump(tester);
+
+      await _choose(tester, cg.fpOff);
+      await _typeStake(tester, '0');
+      await _typeStake(tester, '5');
+
+      expect(find.textContaining(cg.fairPlayNote), findsNothing);
+
+      await _send(tester);
+
+      expect(app.devices.asked, isEmpty);
+      expect(app.sent.single.$1.bet, _usdt(5));
+      expect(app.sent.single.$1.recordable, isFalse);
+    },
+  );
+
+  testWidgets(
+    'a Full chosen on a free challenge survives a stake set and taken back to zero',
+    (tester) async {
+      final app = await _pump(tester);
+
+      await _typeStake(tester, '0');
+      await _choose(tester, cg.fpFull);
+      await _typeStake(tester, '5');
+      await _typeStake(tester, '0');
+
+      expect(find.textContaining(cg.fairPlayNote), findsOneWidget);
+
+      await _send(tester);
+
+      expect(app.devices.asked, hasLength(3));
+      expect(app.sent.single.$1.bet.isZero, isTrue);
+      expect(app.sent.single.$1.recordable, isTrue);
+    },
+  );
+
+  testWidgets('an untapped challenge follows its stake', (tester) async {
+    // Nobody has chosen yet, so the stake leads: taken to zero the challenge
+    // is Off, set again it is Full.
+    final app = await _pump(tester);
+
+    await _typeStake(tester, '0');
+
+    expect(find.textContaining(cg.fairPlayNote), findsNothing);
+
+    await _typeStake(tester, '5');
+
+    expect(find.textContaining(cg.fairPlayNote), findsOneWidget);
+
+    await _send(tester);
+
+    expect(app.sent.single.$1.bet, _usdt(5));
+    expect(app.sent.single.$1.recordable, isTrue);
   });
 
   testWidgets(
