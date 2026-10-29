@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/features/settings/application/settings_provid
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
 import 'package:playchess2earn/src/features/settings/domain/repositories/settings_repository.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 /// Records the wizard's completion call. Every other operation belongs to the
 /// linking steps this test never reaches.
@@ -89,6 +90,10 @@ const _stored = UserSettings(
   weeklyDigest: false,
 );
 
+/// The player going through the wizard, signed in as onboarding always is:
+/// signed out, no settings are fetched to write the switch into.
+const _player = User(id: 1, email: 'me@test', nickname: 'winged004');
+
 typedef _Wizard = ({
   _FakeOnboardingRepository onboarding,
   _RecordingSettingsRepository settings,
@@ -124,7 +129,7 @@ Future<_Wizard> _pumpLastStep(WidgetTester tester) async {
       overrides: [
         onboardingRepositoryProvider.overrideWith((ref) => onboarding),
         settingsRepositoryProvider.overrideWithValue(settings),
-        currentUserProvider.overrideWith((ref) async => null),
+        currentUserProvider.overrideWith((ref) async => _player),
       ],
       child: TranslationProvider(
         child: MaterialApp.router(

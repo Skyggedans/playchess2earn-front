@@ -11,17 +11,23 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 /// Answers `get` with [answer], which a test leaves unfinished to hold the
-/// settings loading and swaps when the stored row changes, and records every
-/// save.
+/// settings loading and swaps when the stored row changes, counts every fetch
+/// and records every save.
 class _SettingsRepository implements SettingsRepository {
   _SettingsRepository(this.answer);
 
   Future<UserSettings> answer;
 
+  int fetchCount = 0;
+
   final List<UserSettings> saved = [];
 
   @override
-  Future<UserSettings> get() => answer;
+  Future<UserSettings> get() {
+    fetchCount++;
+
+    return answer;
+  }
 
   @override
   Future<UserSettings> update(UserSettings settings) async {
@@ -221,6 +227,39 @@ void main() {
     // The PUT replaces the whole row, so it carries the next player's own
     // choices with only the switch turned on.
     expect(settings.saved.single, _hidden.copyWith(isShownToSpectators: true));
+  });
+
+  test('signing out fetches no settings, with no token left to send, a read of '
+      'them while signed out fails rather than waiting for whoever signs in '
+      "next, and the next sign-in fetches that player's own once", () async {
+    final settings = _SettingsRepository(Future.value(_seen));
+    final container = _container(user: _user, settings: settings);
+
+    // A Settings section still mounted when the player signs out.
+    final subscription = container.listen(userSettingsProvider, (_, _) {});
+
+    addTearDown(subscription.close);
+
+    // Once, for the session the cold start resolves to, not first for nobody.
+    expect(await _defaultOf(container), isTrue);
+    expect(settings.fetchCount, 1);
+
+    _switchTo(container, null);
+
+    expect(await _defaultOf(container), isFalse);
+    expect(settings.fetchCount, 1);
+
+    await expectLater(
+      container.read(userSettingsProvider.future),
+      throwsStateError,
+    );
+
+    settings.answer = Future.value(_hidden);
+    _switchTo(container, _nextUser);
+
+    expect(await _defaultOf(container), isFalse);
+    expect(settings.fetchCount, 2);
+    expect(subscription.read().value, _hidden);
   });
 
   test('the onboarding save starts from the row the server holds now, not from '

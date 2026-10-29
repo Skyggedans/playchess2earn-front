@@ -8,6 +8,8 @@ import 'package:playchess2earn/src/features/settings/application/settings_provid
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
 import 'package:playchess2earn/src/features/settings/domain/repositories/settings_repository.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/saved_toast.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 /// Fails every save. A one-shot failure is not enough here: Riverpod retries a
 /// provider that threw, so the second read would succeed and the error branch
@@ -58,9 +60,15 @@ const _settings = UserSettings(
   weeklyDigest: false,
 );
 
+/// Settings are a signed-in player's: signed out, none are fetched.
+const _player = User(id: 1, email: 'me@test', nickname: 'winged004');
+
 ProviderContainer _container(SettingsRepository repository) {
   final container = ProviderContainer(
-    overrides: [settingsRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      currentUserProvider.overrideWith((ref) async => _player),
+      settingsRepositoryProvider.overrideWithValue(repository),
+    ],
   );
 
   addTearDown(container.dispose);

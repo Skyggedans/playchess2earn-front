@@ -10,6 +10,8 @@ import 'package:playchess2earn/src/features/settings/domain/repositories/setting
 import 'package:playchess2earn/src/features/settings/presentation/widgets/game_layout_setting.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/game_section.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stubs only the repository boundary. `UpdateUserSettingsUseCase` and the real
@@ -62,6 +64,9 @@ const _stored = UserSettings(
   weeklyDigest: false,
 );
 
+/// Settings are a signed-in player's: signed out, none are fetched.
+const _player = User(id: 1, email: 'me@test', nickname: 'winged004');
+
 Future<_RecordingSettingsRepository> _pump(WidgetTester tester) async {
   final repo = _RecordingSettingsRepository(_stored);
 
@@ -70,7 +75,10 @@ Future<_RecordingSettingsRepository> _pump(WidgetTester tester) async {
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [settingsRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        currentUserProvider.overrideWith((ref) async => _player),
+        settingsRepositoryProvider.overrideWithValue(repo),
+      ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
