@@ -4,9 +4,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
+import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/messages/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
@@ -278,79 +281,172 @@ class _FriendsListCard extends HookConsumerWidget {
   }
 }
 
-class _FriendRow extends ConsumerWidget {
+class _FriendRow extends StatelessWidget {
   const _FriendRow({required this.friend, required this.isOwn});
 
   final Friend friend;
   final bool isOwn;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
-      child: Row(
-        children: [
-          _PresenceAvatar(
-            name: friend.nickname,
-            imageUrl: friend.avatarUrl,
-            presence: friend.presence,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Four controls do not fit one line on a phone, so the actions move
+          // under the identity — the way PfCard already stacks its own header
+          // action below `smallPhone`.
+          final isStacked = constraints.isNarrowerThan(Breakpoints.smallPhone);
+
+          if (isStacked) {
+            return Column(
               crossAxisAlignment: .start,
-              mainAxisSize: .min,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: ProfileLink(
-                        nickname: friend.nickname,
-                        child: Text(
-                          friend.nickname,
-                          overflow: .ellipsis,
-                          style: AppText.bodyStrong.copyWith(fontSize: 14.5),
-                        ),
+                _FriendIdentity(friend: friend),
+                const SizedBox(height: 10),
+                _FriendActions(friend: friend, isOwn: isOwn, isCompact: true),
+              ],
+            );
+          }
+
+          return Row(
+            children: [
+              Expanded(child: _FriendIdentity(friend: friend)),
+              const SizedBox(width: 10),
+              _FriendActions(friend: friend, isOwn: isOwn, isCompact: false),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Avatar, nickname (a link to the profile), the mutual tag and the rating /
+/// presence line.
+class _FriendIdentity extends StatelessWidget {
+  const _FriendIdentity({required this.friend});
+
+  final Friend friend;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _PresenceAvatar(
+          name: friend.nickname,
+          imageUrl: friend.avatarUrl,
+          presence: friend.presence,
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: ProfileLink(
+                      nickname: friend.nickname,
+                      child: Text(
+                        friend.nickname,
+                        overflow: .ellipsis,
+                        style: AppText.bodyStrong.copyWith(fontSize: 14.5),
                       ),
                     ),
-                    if (friend.isMutual) ...[
-                      const SizedBox(width: 8),
-                      const _MutualTag(),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  context.t.user.profile.friends.subtitle(
-                    rating: friend.rating,
-                    presence: _presenceLabel(context, friend.presence),
                   ),
-                  style: AppText.caption.copyWith(fontSize: 12.5),
+                  if (friend.isMutual) ...[
+                    const SizedBox(width: 8),
+                    const _MutualTag(),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                context.t.user.profile.friends.subtitle(
+                  rating: friend.rating,
+                  presence: _presenceLabel(context, friend.presence),
+                ),
+                style: AppText.caption.copyWith(fontSize: 12.5),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// What the row offers: challenge them, write to them, open their profile, and
+/// — on one's own list — drop them.
+///
+/// Challenge and the message button are the header's own controls
+/// (`showChallengeDialog`, `MessageButton`), which is why neither the dialog
+/// nor the open-thread call is re-implemented here. A `Wrap` rather than a
+/// `Row` so the cluster folds instead of overflowing at an awkward width.
+class _FriendActions extends ConsumerWidget {
+  const _FriendActions({
+    required this.friend,
+    required this.isOwn,
+    required this.isCompact,
+  });
+
+  final Friend friend;
+  final bool isOwn;
+  final bool isCompact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: .center,
+      children: [
+        GoldButton(
+          key: E2eKeys.friendRowChallenge(friend.nickname),
+          onPressed: () =>
+              showChallengeDialog(context, nickname: friend.nickname),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              const Icon(Icons.grid_view_rounded, size: 14),
+              if (!isCompact) ...[
+                const SizedBox(width: 7),
+                Text(
+                  context.t.user.profile.actions.challenge,
+                  style: AppText.captionStrong.copyWith(
+                    fontSize: 12.5,
+                    color: Palette.onPrimary,
+                  ),
                 ),
               ],
-            ),
+            ],
           ),
-          const SizedBox(width: 10),
-          GhostButton(
-            onPressed: () => openUserProfile(context, friend.nickname),
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-            child: Text(
-              context.t.user.profile.actions.view,
-              style: AppText.captionStrong.copyWith(fontSize: 12.5),
-            ),
+        ),
+        MessageButton(
+          key: E2eKeys.friendRowMessage(friend.nickname),
+          userId: friend.id,
+          isCompact: true,
+        ),
+        GhostButton(
+          onPressed: () => openUserProfile(context, friend.nickname),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+          child: Text(
+            context.t.user.profile.actions.view,
+            style: AppText.captionStrong.copyWith(fontSize: 12.5),
           ),
-          if (isOwn) ...[
-            const SizedBox(width: 8),
-            _RemoveButton(
-              onConfirm: () =>
-                  ref.read(friendActionsProvider.notifier).remove(friend.id),
-            ),
-          ],
-        ],
-      ),
+        ),
+        if (isOwn)
+          _RemoveButton(
+            onConfirm: () =>
+                ref.read(friendActionsProvider.notifier).remove(friend.id),
+          ),
+      ],
     );
   }
 }

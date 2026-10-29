@@ -15,9 +15,18 @@ import 'package:playchess2earn/src/features/messages/domain/repositories/message
 /// in flight, and the refusal when the recipient's privacy setting does not
 /// admit the viewer.
 class MessageButton extends HookConsumerWidget {
-  const MessageButton({super.key, required this.userId});
+  const MessageButton({
+    super.key,
+    required this.userId,
+    this.isCompact = false,
+  });
 
   final int? userId;
+
+  /// Icon only, for a list row — the mockup's friend row ends in a bare mail
+  /// glyph, where a profile header has the room for a label. The label it
+  /// drops becomes the tooltip, so the icon is never unexplained.
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,17 +64,23 @@ class MessageButton extends HookConsumerWidget {
       }
     }
 
-    return GhostButton(
+    final button = GhostButton(
       onPressed: isOpening.value || id == null ? null : open,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+      padding: isCompact
+          ? const EdgeInsets.symmetric(horizontal: 11, vertical: 8)
+          : const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
       child: Row(
         mainAxisSize: .min,
         children: [
           const Icon(Icons.mail_outline_rounded, size: 16),
-          const SizedBox(width: 8),
-          Text(t.message, style: AppText.bodyStrong),
+          if (!isCompact) ...[
+            const SizedBox(width: 8),
+            Text(t.message, style: AppText.bodyStrong),
+          ],
         ],
       ),
     );
+
+    return isCompact ? Tooltip(message: t.message, child: button) : button;
   }
 }
