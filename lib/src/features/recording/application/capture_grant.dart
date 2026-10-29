@@ -23,8 +23,9 @@ final class CaptureSeated<T> extends CaptureSeating<T> {
   final T result;
 }
 
-/// The browser did not hand over everything a Full table captures, so the
-/// server was never asked.
+/// No grant was given — the browser did not hand over everything a Full table
+/// captures, or a grant already belongs to another seat — so the server was
+/// never asked.
 final class CaptureSeatRefused<T> extends CaptureSeating<T> {
   const CaptureSeatRefused(this.refusal);
 
@@ -35,15 +36,19 @@ final class CaptureSeatRefused<T> extends CaptureSeating<T> {
 /// there.
 const _recheckEvery = Duration(seconds: 60);
 
+/// The refusal of a second Full table while a grant belongs to one.
+const _tableHeld = CaptureRefusal(isTableHeld: true);
+
 /// The capture a click obtained for a Full table, held for the whole app until
 /// the table's game room publishes it.
 ///
 /// The screen cannot be asked for again without a fresh click, so the tracks
 /// are kept rather than released and re-opened. A grant belongs to one seat —
-/// see [CaptureSeat] — and while it does, a request for another Full table is
-/// refused on the client, saving a prompt the server would refuse anyway. The
-/// client only knows the grants it holds: after [handOver] or a reload nothing
-/// is held, and the server's own refusal is the rule.
+/// see [CaptureSeat] — from the click that seats it, and while it does, a
+/// request for another Full table is refused on the client, saving a prompt
+/// the server would refuse anyway. The client only knows the grants it holds:
+/// after [handOver] or a reload nothing is held, and the server's own refusal
+/// is the rule.
 ///
 /// A held grant does not outlive its seat. A seat the server refused, a
 /// sign-out, and a waiting table that went away without this client's own
@@ -55,6 +60,12 @@ const _recheckEvery = Duration(seconds: 60);
 class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   /// The request still in the browser's prompts, shared by every press.
   Future<CaptureGrantOutcome>? _asking;
+
+  /// Whether a seat is between its click and the server's answer. Its grant is
+  /// still pending, but it already belongs to that seat: handed to a second
+  /// table, it would be let go on that table's refusal, or taken from the
+  /// first on its success.
+  bool _isSeating = false;
 
   /// The grant whose tracks this notifier owns. The same tracks as [state],
   /// readable where [state] is not: a dispose callback may not touch `ref`.
@@ -90,10 +101,16 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   /// Returns the request still in the browser's prompts when there is one, so
   /// a second press never opens a second picker. Reuses a pending grant unless
   /// its screen is lost, which is released and asked for anew. Refuses as
-  /// held while the grant belongs to any other seat — and re-checks a waiting
-  /// one in the background, so a table that went away elsewhere does not keep
-  /// refusing. Asks otherwise.
+  /// held while a seat's server call is out, or while the grant belongs to
+  /// any other seat — and re-checks a waiting one in the background, so a
+  /// table that went away elsewhere does not keep refusing. Asks otherwise.
   Future<CaptureGrantOutcome> request() {
+    if (_isSeating) return Future.value(const .refused(_tableHeld));
+
+    return _request();
+  }
+
+  Future<CaptureGrantOutcome> _request() {
     if (_asking case final asking?) return asking;
 
     final held = state;
@@ -101,9 +118,7 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
     if (held != null && held.seat is! PendingCaptureSeat) {
       unawaited(recheckWaiting());
 
-      return Future.value(
-        const CaptureGrantOutcome.refused(CaptureRefusal(isTableHeld: true)),
-      );
+      return Future.value(const .refused(_tableHeld));
     }
 
     if (held != null && !held.isScreenLost) {
@@ -120,11 +135,13 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   /// Seats the player through [call], asking for the capture first when the
   /// table [isRecordable].
   ///
-  /// Off: [call] gets null, and nothing is asked or held. Full: a refused
-  /// grant never makes the call; [call] gets whether a screen was granted, and
-  /// a seat it fails to take lets a pending grant go before the error is
-  /// rethrown — even when the page that asked is already gone. A seat taken
-  /// holds the grant for [seatOf] its result.
+  /// Off: [call] gets null, and nothing is asked or held. Full: one seat at a
+  /// time — a second one before the first has its answer is refused as held,
+  /// with no prompt and no call. A refused grant never makes the call; [call]
+  /// gets whether a screen was granted, and a seat it fails to take lets a
+  /// pending grant go before the error is rethrown — even when the page that
+  /// asked is already gone. A seat taken holds the grant for [seatOf] its
+  /// result.
   Future<CaptureSeating<T>> seat<T>({
     required bool isRecordable,
     required Future<T> Function(bool? screenCapable) call,
@@ -132,22 +149,30 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   }) async {
     if (!isRecordable) return CaptureSeated(await call(null));
 
-    switch (await request()) {
-      case CaptureRefused(:final refusal):
-        return CaptureSeatRefused(refusal);
-      case CaptureGranted(:final grant):
-        final T result;
+    if (_isSeating) return CaptureSeatRefused(_tableHeld);
 
-        try {
-          result = await call(grant.isScreenCapable);
-        } catch (_) {
-          await abandon();
-          rethrow;
-        }
+    _isSeating = true;
 
-        holdFor(seatOf(result));
+    try {
+      switch (await _request()) {
+        case CaptureRefused(:final refusal):
+          return CaptureSeatRefused(refusal);
+        case CaptureGranted(:final grant):
+          final T result;
 
-        return CaptureSeated(result);
+          try {
+            result = await call(grant.isScreenCapable);
+          } catch (_) {
+            await _releasePending();
+            rethrow;
+          }
+
+          holdFor(seatOf(result));
+
+          return CaptureSeated(result);
+      }
+    } finally {
+      _isSeating = false;
     }
   }
 
@@ -167,9 +192,10 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   }
 
   /// Lets the grant go when it is still pending — asked in a click whose seat
-  /// was never taken.
+  /// was never taken. A seat whose server call is still out keeps it: that
+  /// seat lets it go itself if the server refuses it.
   Future<void> abandon() async {
-    if (state?.seat is PendingCaptureSeat) await release();
+    if (!_isSeating) await _releasePending();
   }
 
   /// Gives the grant held for [gameId] to that game's room, once.
@@ -238,6 +264,10 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
     final isGone = status == null || status == .canceled;
 
     if (isGone && ref.mounted) await _releaseIfStill(held);
+  }
+
+  Future<void> _releasePending() async {
+    if (state?.seat is PendingCaptureSeat) await release();
   }
 
   Future<CaptureGrantOutcome> _ask() async {
