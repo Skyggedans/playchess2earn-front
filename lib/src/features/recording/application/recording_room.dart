@@ -45,6 +45,14 @@ class RecordingRoomState {
   final bool isConnecting;
   final RecordingRoomError? error;
 
+  /// Whether [room] is plainly gone: not joined, and neither being joined nor
+  /// reconnecting. A drop the SDK gave up on — the signalling link lost, its
+  /// reconnects run out — leaves it so while the game's own socket stays up,
+  /// and only another [RecordingRoom.connect] joins it again.
+  bool get isDisconnected =>
+      !isConnecting &&
+      room.connectionState == livekit.ConnectionState.disconnected;
+
   RecordingRoomState _copyWith({
     bool? isConnecting,
     RecordingRoomError? error,
@@ -288,7 +296,9 @@ class RecordingRoom extends _$RecordingRoom {
   /// still in flight: that publish brings the camera and the microphone
   /// itself, and a second ask would put each on the air twice. The click's
   /// user activation is spent all the same, so a caller must not take it for
-  /// a restore that worked — the screen comes back only with another press.
+  /// a restore that worked — the screen comes back only with another press. A
+  /// room left [RecordingRoomState.isDisconnected] is the caller's to join
+  /// again: nothing else would.
   ///
   /// Everything it reads is read before its first await, so the screen picker
   /// opens while the click's user activation still holds.

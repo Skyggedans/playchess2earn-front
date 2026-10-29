@@ -19,8 +19,11 @@ import 'package:playchess2earn/src/features/recording/integration/capture_adapte
 /// answers, so a second press while the picker is still open asks nothing: one
 /// picker, one publish. A source the browser still refuses is said in its own
 /// words, and so is a press the room could not take yet — still joining or
-/// reconnecting — which spent the click all the same. A restore that worked
-/// says nothing: the banner it sits in goes once the server sees the sources.
+/// reconnecting — which spent the click all the same. A press that finds the
+/// room dropped joins it again and stays busy until the join settles: its
+/// publish brings the camera and the microphone back, and the next press can
+/// bring the screen. A restore that worked says nothing: the banner it sits in
+/// goes once the server sees the sources.
 class RestoreCaptureButton extends HookConsumerWidget {
   const RestoreCaptureButton({super.key, required this._gameId});
 
@@ -43,16 +46,31 @@ class RestoreCaptureButton extends HookConsumerWidget {
 
         if (!context.mounted) return;
 
+        // Nothing else joins a room the SDK gave up on while the game's socket
+        // stayed up: the tiles connect only when the game becomes joinable.
+        final isDropped =
+            outcome is CaptureRestoreNotAsked &&
+            ref.read(recordingRoomProvider(_gameId)).isDisconnected;
+
+        final l10n = context.t.recording.capture;
+
         final message = switch (outcome) {
           CaptureRestored() => null,
           CaptureRestoreRefused(:final refusal) => captureRefusalText(
             context,
             refusal,
           ),
-          CaptureRestoreNotAsked() => context.t.recording.capture.notReady,
+          CaptureRestoreNotAsked() when isDropped => l10n.rejoining,
+          CaptureRestoreNotAsked() => l10n.notReady,
         };
 
         if (message != null) AppSnack.of(context).error(message);
+
+        if (isDropped) {
+          await ref
+              .read(recordingRoomProvider(_gameId).notifier)
+              .connect(isSpectator: false);
+        }
       } finally {
         if (context.mounted) isBusy.value = false;
       }

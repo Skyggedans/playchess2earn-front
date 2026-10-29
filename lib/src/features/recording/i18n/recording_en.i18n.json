@@ -4,6 +4,7 @@
     "fullTableHeld": "You already have a recorded game open. Finish or cancel it before taking another.",
     "howToAllow": "Allow them for this site in your browser's site settings, then try again.",
     "notReady": "Your recording is still connecting — press Share again in a moment.",
+    "rejoining": "Your recording had dropped, so it is reconnecting now — press Share again in a moment.",
     "requires": "This game requires {sources}.",
     "shareAgain": "Share again",
     "sourceCamera": "camera",
