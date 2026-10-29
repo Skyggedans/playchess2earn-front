@@ -20,6 +20,14 @@ abstract class GamePresenceModel with _$GamePresenceModel {
 
     /// Epoch ms at which the first offline player forfeits.
     @JsonKey(name: 'fd') int? forfeitDeadline,
+
+    /// Epoch ms at which white forfeits for a lapsed capture in a Full game
+    /// (GR-PRES-17); absent while none runs.
+    @JsonKey(name: 'wcd') int? whiteCaptureDeadline,
+
+    /// Epoch ms at which black forfeits for a lapsed capture in a Full game
+    /// (GR-PRES-17); absent while none runs.
+    @JsonKey(name: 'bcd') int? blackCaptureDeadline,
   }) = _GamePresenceModel;
 
   factory GamePresenceModel.fromJson(Map<String, dynamic> json) =>

@@ -8,18 +8,32 @@ import 'game_presence_mapper.auto_mappr.dart';
   MapType<GamePresenceModel, GamePresence>(
     fields: [
       Field('forfeitDeadline', custom: GamePresenceMapper.getForfeitDeadline),
+      Field(
+        'whiteCaptureDeadline',
+        custom: GamePresenceMapper.getWhiteCaptureDeadline,
+      ),
+      Field(
+        'blackCaptureDeadline',
+        custom: GamePresenceMapper.getBlackCaptureDeadline,
+      ),
     ],
   ),
 ])
 class GamePresenceMapper extends $GamePresenceMapper {
   /// The frame carries the deadline as epoch ms.
-  static DateTime? getForfeitDeadline(GamePresenceModel? source) {
-    final deadline = source?.forfeitDeadline;
+  static DateTime? getForfeitDeadline(GamePresenceModel? source) =>
+      _fromEpochMs(source?.forfeitDeadline);
 
-    return deadline == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch(deadline);
-  }
+  /// The frame carries white's capture deadline (`wcd`) as epoch ms.
+  static DateTime? getWhiteCaptureDeadline(GamePresenceModel? source) =>
+      _fromEpochMs(source?.whiteCaptureDeadline);
+
+  /// The frame carries black's capture deadline (`bcd`) as epoch ms.
+  static DateTime? getBlackCaptureDeadline(GamePresenceModel? source) =>
+      _fromEpochMs(source?.blackCaptureDeadline);
+
+  static DateTime? _fromEpochMs(int? epochMs) =>
+      epochMs == null ? null : DateTime.fromMillisecondsSinceEpoch(epochMs);
 }
 
 GamePresence gamePresenceModelToEntity(GamePresenceModel source) =>
