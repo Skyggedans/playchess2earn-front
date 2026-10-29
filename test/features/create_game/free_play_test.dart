@@ -25,8 +25,8 @@ void main() {
   });
 
   /// The one injection point. Everything downstream already degrades correctly
-  /// at a zero stake — the insufficient-funds notice cannot fire, recording
-  /// goes back to optional — so seeding the draft is the whole fix.
+  /// at a zero stake — the insufficient-funds notice cannot fire and the payout
+  /// maths hides itself — so seeding the draft is the whole fix.
   test('a free-play region opens the form at a zero stake', () {
     final draft = _container(
       isRealMoneyAllowed: false,
@@ -43,10 +43,11 @@ void main() {
     expect(container.read(newGameDraftProvider).bet.isZero, isTrue);
   });
 
-  test('a free draft is unstaked, which is what keeps recording optional', () {
+  test('a free draft is unstaked and an ordinary one is staked', () {
     final free = _container(
       isRealMoneyAllowed: false,
     ).read(newGameDraftProvider);
+
     final staked = _container(
       isRealMoneyAllowed: true,
     ).read(newGameDraftProvider);
@@ -61,6 +62,7 @@ void main() {
     final staked = _container(
       isRealMoneyAllowed: true,
     ).read(newGameDraftProvider);
+
     final free = _container(
       isRealMoneyAllowed: false,
     ).read(newGameDraftProvider);
