@@ -20,6 +20,7 @@ SponsorStatementRow _row(
   int day,
   SponsorStatementKind kind,
   double amount, {
+  int? id,
   int? campaignId,
   String? campaignName,
   String? tournamentId,
@@ -27,6 +28,9 @@ SponsorStatementRow _row(
   String payer = 'm.lindqvist',
   bool isMixed = false,
 }) => SponsorStatementRow(
+  // The day doubles as the ledger id, so the rows stay readable; a row that
+  // needs a twin of itself names its own.
+  id: id ?? day,
   at: DateTime(2026, 10, day, 12),
   kind: kind,
   amount: amount,
@@ -57,6 +61,18 @@ final _back = _row(
   3,
   .campaignReleased,
   250.5,
+  campaignId: 7,
+  campaignName: 'Spring push',
+);
+
+/// The same movement again, a different ledger row. Two releases of one amount
+/// moments apart are indistinguishable by content and are both real — which is
+/// what the old page-boundary heuristic could not tell from a repeat (EG-633).
+final _backAgain = _row(
+  3,
+  .campaignReleased,
+  250.5,
+  id: 31,
   campaignId: 7,
   campaignName: 'Spring push',
 );
@@ -224,23 +240,29 @@ void main() {
     expect(find.byKey(E2eKeys.brandStatementRow(0)), findsOneWidget);
   });
 
-  testWidgets('Load more appends the next page and drops repeated rows', (
+  testWidgets('Load more asks with the cursor it was given and appends', (
     tester,
   ) async {
     final repository = _repository([
-      SponsorStatementPage(items: [_hold, _boost], hasMore: true),
-      // While money moves, offset paging can serve the last row again.
-      SponsorStatementPage(items: [_boost, _back], page: 1),
+      SponsorStatementPage(
+        items: [_hold, _boost],
+        hasMore: true,
+        nextCursor: '1',
+      ),
+      SponsorStatementPage(items: [_back]),
     ]);
 
     await _pump(tester, repository);
 
+    expect(repository.statementCalls.single.after, isNull);
     expect(find.byKey(E2eKeys.brandStatementRow(2)), findsNothing);
 
     await tester.tap(find.byKey(E2eKeys.brandStatementMore));
     await tester.pumpAndSettle();
 
-    expect(repository.statementCalls.last.page, 1);
+    // The cursor the first page carried, handed straight back — the rows
+    // simply append, with nothing to de-duplicate.
+    expect(repository.statementCalls.last.after, '1');
     expect(find.byKey(E2eKeys.brandStatementRow(2)), findsOneWidget);
     expect(find.byKey(E2eKeys.brandStatementRow(3)), findsNothing);
     expect(find.text('Prize boost held'), findsOneWidget);
@@ -254,7 +276,11 @@ void main() {
     // button looked like it had done nothing — and on a ledger that is the one
     // reading the viewer must not be left to guess at.
     final repository = _repository([
-      SponsorStatementPage(items: [_hold, _boost], hasMore: true),
+      SponsorStatementPage(
+        items: [_hold, _boost],
+        hasMore: true,
+        nextCursor: '1',
+      ),
     ])..failStatementMoreWith = Exception('502');
 
     await _pump(tester, repository);
@@ -306,29 +332,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('identical rows within one page are all kept, only a repeat of '
-      'the previous page\'s tail is dropped', (tester) async {
+  testWidgets('a movement repeated across the page boundary is kept, because '
+      'it is a second movement and not a repeat', (tester) async {
+    // The old heuristic dropped the longest tail of what was held that the
+    // next page opened with again. Here that tail is a genuine release, and
+    // dropping it took real money off a brand's statement (EG-633).
     final repository = _repository([
-      SponsorStatementPage(items: [_hold, _back, _back], hasMore: true),
-      SponsorStatementPage(items: [_back, _boost], page: 1),
+      SponsorStatementPage(
+        items: [_hold, _back],
+        hasMore: true,
+        nextCursor: '1',
+      ),
+      SponsorStatementPage(items: [_backAgain, _boost]),
     ]);
 
     await _pump(tester, repository);
 
-    expect(find.byKey(E2eKeys.brandStatementRow(2)), findsOneWidget);
+    expect(find.byKey(E2eKeys.brandStatementRow(1)), findsOneWidget);
 
     await tester.tap(find.byKey(E2eKeys.brandStatementMore));
     await tester.pumpAndSettle();
 
     expect(find.byKey(E2eKeys.brandStatementRow(3)), findsOneWidget);
-    expect(find.byKey(E2eKeys.brandStatementRow(4)), findsNothing);
+    expect(find.text('Released from campaign hold'), findsNWidgets(2));
   });
 
   test('leaving while Load more is in flight throws nothing and the new '
       'filter keeps its own rows', () async {
     final repository = _repository([
-      SponsorStatementPage(items: [_hold, _boost], hasMore: true),
-      SponsorStatementPage(items: [_back], page: 1),
+      SponsorStatementPage(
+        items: [_hold, _boost],
+        hasMore: true,
+        nextCursor: '1',
+      ),
+      SponsorStatementPage(items: [_back]),
     ])..holdStatementMore = Completer<void>();
     final container = ProviderContainer(
       overrides: [sponsorRepositoryProvider.overrideWith((ref) => repository)],
@@ -421,7 +458,7 @@ void main() {
     await tester.tap(find.text('Spring push').last);
     await tester.pumpAndSettle();
 
-    expect(repository.statementCalls.last, (campaignId: 7, page: 0));
+    expect(repository.statementCalls.last, (campaignId: 7, after: null));
   });
 
   testWidgets('Download CSV saves the server text under the brand filename', (
@@ -461,5 +498,45 @@ void main() {
 
     expect(repository.csvCalls, [7]);
     expect(saver.files.single.filename, 'nordwing-statement-7.csv');
+  });
+
+  testWidgets('a download the server cut short is still saved, and says that '
+      'it is not the whole statement', (tester) async {
+    // The file arrives either way; what the viewer cannot see from a download
+    // is that the oldest movements are missing from it (EG-633).
+    final saver = _Saved();
+    final repository =
+        _repository([
+            SponsorStatementPage(items: [_hold]),
+          ])
+          ..nextStatementCsv = 'at,kind\r\n'
+          ..isStatementCsvTruncated = true;
+
+    await _pump(tester, repository, saver: saver);
+    await tester.tap(find.byKey(E2eKeys.brandStatementCsv));
+    await tester.pumpAndSettle();
+
+    expect(saver.files.single.text, 'at,kind\r\n');
+    expect(
+      find.text(t.sponsor.brand.statement.downloadTruncated),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a whole download says nothing about a ceiling', (tester) async {
+    final saver = _Saved();
+    final repository = _repository([
+      SponsorStatementPage(items: [_hold]),
+    ])..nextStatementCsv = 'at,kind\r\n';
+
+    await _pump(tester, repository, saver: saver);
+    await tester.tap(find.byKey(E2eKeys.brandStatementCsv));
+    await tester.pumpAndSettle();
+
+    expect(saver.files, hasLength(1));
+    expect(
+      find.text(t.sponsor.brand.statement.downloadTruncated),
+      findsNothing,
+    );
   });
 }

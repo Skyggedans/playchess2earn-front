@@ -716,6 +716,8 @@ abstract class SponsorPendingBrand with _$SponsorPendingBrand {
 @Freezed(toJson: false, fromJson: false)
 abstract class SponsorStatementRow with _$SponsorStatementRow {
   const factory SponsorStatementRow({
+    /// The ledger row's own id — what makes two identical movements two rows.
+    required int id,
     required DateTime at,
     required SponsorStatementKind kind,
 
@@ -735,11 +737,29 @@ abstract class SponsorStatementRow with _$SponsorStatementRow {
 }
 
 /// One page of the statement, newest first.
+///
+/// [nextCursor] is the opaque token the server issues for the page after this
+/// one, and null when there is none. It is never built here: a row's [at] is
+/// milliseconds and the ledger keeps microseconds, so a cursor made from a row
+/// would land just before it and show it twice (EG-633).
 @Freezed(toJson: false, fromJson: false)
 abstract class SponsorStatementPage with _$SponsorStatementPage {
   const factory SponsorStatementPage({
     @Default(<SponsorStatementRow>[]) List<SponsorStatementRow> items,
-    @Default(0) int page,
     @Default(false) bool hasMore,
+    String? nextCursor,
   }) = _SponsorStatementPage;
+}
+
+/// A statement download: the file, and whether the server stopped short.
+///
+/// [isTruncated] comes off the response's own header rather than out of the
+/// text, so the notice the viewer gets does not depend on parsing a file that
+/// is for a spreadsheet to read.
+@Freezed(toJson: false, fromJson: false)
+abstract class BrandStatementCsv with _$BrandStatementCsv {
+  const factory BrandStatementCsv({
+    @Default('') String text,
+    @Default(false) bool isTruncated,
+  }) = _BrandStatementCsv;
 }

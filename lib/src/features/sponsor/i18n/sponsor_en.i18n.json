@@ -278,6 +278,7 @@
       "loadMoreFailed": "Couldn't load the next page. Try again.",
       "downloadCsv": "Download CSV",
       "downloadFailed": "Couldn't download the statement",
+      "downloadTruncated": "The file holds the newest movements only — older ones were left out. Filter by campaign to reach them.",
       "empty": "No money has moved yet.",
       "loadFailed": "Couldn't load the statement",
       "retry": "Retry"

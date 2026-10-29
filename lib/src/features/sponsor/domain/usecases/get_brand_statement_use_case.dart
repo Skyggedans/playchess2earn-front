@@ -6,9 +6,10 @@ class GetBrandStatementUseCase {
 
   final SponsorRepository _repository;
 
+  /// [after] is the previous page's `nextCursor`; null asks for the first.
   Future<SponsorStatementPage> call(
     String slug, {
     int? campaignId,
-    int page = 0,
-  }) => _repository.statement(slug, campaignId: campaignId, page: page);
+    String? after,
+  }) => _repository.statement(slug, campaignId: campaignId, after: after);
 }

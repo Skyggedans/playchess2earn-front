@@ -1037,6 +1037,7 @@ abstract class QuizRejectRequest with _$QuizRejectRequest {
 @Freezed(copyWith: false, equal: false, toJson: false)
 abstract class SponsorStatementRowModel with _$SponsorStatementRowModel {
   const factory SponsorStatementRowModel({
+    @Default(0) int id,
     required int at,
     @JsonKey(unknownEnumValue: SponsorModelStatementKind.UNKNOWN)
     @Default(SponsorModelStatementKind.UNKNOWN)
@@ -1059,8 +1060,8 @@ abstract class SponsorStatementRowModel with _$SponsorStatementRowModel {
 abstract class SponsorStatementPageModel with _$SponsorStatementPageModel {
   const factory SponsorStatementPageModel({
     @Default(<SponsorStatementRowModel>[]) List<SponsorStatementRowModel> items,
-    @Default(0) int page,
     @Default(false) bool hasMore,
+    String? nextCursor,
   }) = _SponsorStatementPageModel;
 
   factory SponsorStatementPageModel.fromJson(Map<String, dynamic> json) =>

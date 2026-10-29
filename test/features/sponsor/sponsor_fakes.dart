@@ -587,8 +587,11 @@ class FakeSponsorRepository implements SponsorRepository {
   List<SponsorStatementPage> nextStatementPages = const [];
   String nextStatementCsv = '';
 
-  /// One entry per read: the campaign filter and the page asked for.
-  final List<({int? campaignId, int page})> statementCalls = [];
+  /// Whether the download says the server stopped at its ceiling.
+  bool isStatementCsvTruncated = false;
+
+  /// One entry per read: the campaign filter and the cursor asked for.
+  final List<({int? campaignId, String? after})> statementCalls = [];
   final List<int?> csvCalls = [];
 
   /// Holds a statement read past page 0, or the CSV read, open until completed,
@@ -600,31 +603,38 @@ class FakeSponsorRepository implements SponsorRepository {
   Future<SponsorStatementPage> statement(
     String slug, {
     int? campaignId,
-    int page = 0,
+    String? after,
   }) async {
-    statementCalls.add((campaignId: campaignId, page: page));
+    statementCalls.add((campaignId: campaignId, after: after));
 
     _maybeFail();
 
-    if (page > 0) {
+    // The cursor this fake issues is the index of the page it hands back, so
+    // a test reads the pages in order without having to mint ledger tokens.
+    final index = after == null ? 0 : (int.tryParse(after) ?? 0);
+
+    if (index > 0) {
       await holdStatementMore?.future;
 
       if (failStatementMoreWith case final failure?) throw failure;
     }
 
-    return page < nextStatementPages.length
-        ? nextStatementPages[page]
-        : SponsorStatementPage(page: page);
+    return index < nextStatementPages.length
+        ? nextStatementPages[index]
+        : const SponsorStatementPage();
   }
 
   @override
-  Future<String> statementCsv(String slug, {int? campaignId}) async {
+  Future<BrandStatementCsv> statementCsv(String slug, {int? campaignId}) async {
     csvCalls.add(campaignId);
 
     _maybeFail();
     await holdCsv?.future;
 
-    return nextStatementCsv;
+    return BrandStatementCsv(
+      text: nextStatementCsv,
+      isTruncated: isStatementCsvTruncated,
+    );
   }
 
   // ---- quiz and consent ------------------------------------------------

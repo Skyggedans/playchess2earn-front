@@ -75,7 +75,18 @@ class BrandStatementBlock extends HookConsumerWidget {
                         isDownloading.value = true;
 
                         try {
-                          await ref.read(provider.notifier).downloadCsv();
+                          final isTruncated = await ref
+                              .read(provider.notifier)
+                              .downloadCsv();
+
+                          // The file is already saved either way; this says
+                          // that it is the newest movements and not all of
+                          // them, which is not visible from the download.
+                          if (isTruncated && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(t.downloadTruncated)),
+                            );
+                          }
                         } on Object {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(

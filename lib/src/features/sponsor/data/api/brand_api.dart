@@ -89,11 +89,15 @@ abstract class BrandApi {
 
   /// One page of the money statement, newest first. A null [campaignId] is
   /// left out of the query and means every campaign.
+  ///
+  /// [after] is the `nextCursor` the previous page carried, and is left out
+  /// for the first one — the ledger is written while it is read, and a page
+  /// number counted from the top of it would serve a row twice (EG-633).
   @GET('/brands/{slug}/statement')
   Future<SponsorStatementPageModel> statement({
     @Path() required String slug,
     @Query('campaignId') int? campaignId,
-    @Query('page') int page = 0,
+    @Query('after') String? after,
     @Query('size') int size = 50,
     @CancelRequest() CancelToken? cancelToken,
   });
@@ -104,9 +108,12 @@ abstract class BrandApi {
   /// and `Accept` is a parameter with a default for the same reason as the PGN
   /// export: `createDio` sets `Accept: application/json` on every request, and
   /// an endpoint that produces `text/csv` would answer 406.
+  /// The whole response and not just its body: whether the server stopped at
+  /// its ceiling is a header, so that the viewer can be told without the app
+  /// having to read the spreadsheet it just handed them (EG-633).
   @GET('/brands/{slug}/statement.csv')
   @DioResponseType(.plain)
-  Future<String> statementCsv({
+  Future<HttpResponse<String>> statementCsv({
     @Path() required String slug,
     @Query('campaignId') int? campaignId,
     @Header('Accept') String accept = 'text/csv',

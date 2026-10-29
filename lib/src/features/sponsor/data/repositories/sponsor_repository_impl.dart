@@ -439,12 +439,23 @@ class SponsorRepositoryImpl implements SponsorRepository {
   Future<SponsorStatementPage> statement(
     String slug, {
     int? campaignId,
-    int page = 0,
+    String? after,
   }) async => sponsorStatementPageModelToEntity(
-    await _brandApi.statement(slug: slug, campaignId: campaignId, page: page),
+    await _brandApi.statement(slug: slug, campaignId: campaignId, after: after),
   );
 
   @override
-  Future<String> statementCsv(String slug, {int? campaignId}) =>
-      _brandApi.statementCsv(slug: slug, campaignId: campaignId);
+  Future<BrandStatementCsv> statementCsv(String slug, {int? campaignId}) async {
+    final response = await _brandApi.statementCsv(
+      slug: slug,
+      campaignId: campaignId,
+    );
+
+    return BrandStatementCsv(
+      text: response.data,
+      // Dio lower-cases header names; the value is the server's own `true`.
+      isTruncated:
+          response.response.headers.value('x-statement-truncated') == 'true',
+    );
+  }
 }

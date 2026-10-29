@@ -29,11 +29,12 @@ void main() {
   });
 
   test(
-    'a page is read with its campaign and page, and rows are mapped',
+    'a page is read with its campaign and cursor, and rows are mapped',
     () async {
       wire.answer = jsonEncode({
         'items': [
           {
+            'id': 901,
             'at': 1791795600000,
             'kind': 'BOOST_PAID',
             'amount': -300.5,
@@ -43,6 +44,7 @@ void main() {
             'mixed': true,
           },
           {
+            'id': 900,
             'at': 1791795500000,
             'kind': 'SOMETHING_NEW',
             'amount': 12,
@@ -50,20 +52,26 @@ void main() {
             'mixed': false,
           },
         ],
-        'page': 1,
         'size': 50,
         'hasMore': true,
+        'nextCursor': '1791795500000000:900',
       });
 
       final page = await repository.statement(
         'nordwing',
         campaignId: 7,
-        page: 1,
+        after: '1791795700000000:902',
       );
 
       expect(wire.calls.single, 'GET /brands/nordwing/statement');
-      expect(wire.queries.single, {'campaignId': 7, 'page': 1, 'size': 50});
+      expect(wire.queries.single, {
+        'campaignId': 7,
+        'after': '1791795700000000:902',
+        'size': 50,
+      });
       expect(page.hasMore, isTrue);
+      expect(page.nextCursor, '1791795500000000:900');
+      expect(page.items.first.id, 901);
       expect(page.items.first.kind.name, 'boostPaid');
       expect(page.items.first.amount, -300.5);
       expect(page.items.first.isMixed, isTrue);
@@ -78,26 +86,42 @@ void main() {
     },
   );
 
-  test('no campaign filter leaves campaignId out of the query', () async {
-    wire.answer = jsonEncode({'items': <Object>[], 'page': 0, 'size': 50});
+  test(
+    'no campaign filter and no cursor leave both out of the query',
+    () async {
+      wire.answer = jsonEncode({'items': <Object>[], 'size': 50});
 
-    final page = await repository.statement('nordwing');
+      final page = await repository.statement('nordwing');
 
-    expect(wire.queries.single.containsKey('campaignId'), isFalse);
-    expect(page.items, isEmpty);
-    expect(page.hasMore, isFalse);
-  });
+      expect(wire.queries.single.containsKey('campaignId'), isFalse);
+      expect(wire.queries.single.containsKey('after'), isFalse);
+      expect(page.items, isEmpty);
+      expect(page.hasMore, isFalse);
+      expect(page.nextCursor, isNull);
+    },
+  );
 
-  test('the CSV comes back as the text the server sent', () async {
+  test('the CSV comes back as the text the server sent, whole', () async {
     wire.answer = 'at,kind\r\n2026-10-16T12:00:00Z,"MISSION_PAID"\r\n';
     wire.contentType = 'text/csv; charset=UTF-8';
 
-    final text = await repository.statementCsv('nordwing', campaignId: 7);
+    final csv = await repository.statementCsv('nordwing', campaignId: 7);
 
-    expect(text, wire.answer);
+    expect(csv.text, wire.answer);
+    expect(csv.isTruncated, isFalse);
     expect(wire.calls.single, 'GET /brands/nordwing/statement.csv');
     expect(wire.queries.single, {'campaignId': 7});
     expect(wire.accepts.single, 'text/csv');
+  });
+
+  test('a download the server cut short says so, off its own header', () async {
+    wire.answer = 'at,kind\r\n';
+    wire.contentType = 'text/csv; charset=UTF-8';
+    wire.truncated = 'true';
+
+    final csv = await repository.statementCsv('nordwing');
+
+    expect(csv.isTruncated, isTrue);
   });
 
   test('the file is named after the brand, and the campaign when chosen', () {
@@ -113,6 +137,7 @@ class _Wire implements HttpClientAdapter {
 
   String answer = '{}';
   String contentType = Headers.jsonContentType;
+  String? truncated;
 
   @override
   Future<ResponseBody> fetch(
@@ -129,6 +154,7 @@ class _Wire implements HttpClientAdapter {
       200,
       headers: {
         Headers.contentTypeHeader: [contentType],
+        if (truncated != null) 'x-statement-truncated': [truncated!],
       },
     );
   }

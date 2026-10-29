@@ -1,3 +1,4 @@
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/repositories/sponsor_repository.dart';
 
 class GetBrandStatementCsvUseCase {
@@ -5,6 +6,6 @@ class GetBrandStatementCsvUseCase {
 
   final SponsorRepository _repository;
 
-  Future<String> call(String slug, {int? campaignId}) =>
+  Future<BrandStatementCsv> call(String slug, {int? campaignId}) =>
       _repository.statementCsv(slug, campaignId: campaignId);
 }
