@@ -42,6 +42,10 @@ class _Harness {
   bool get isEveryTrackStopped =>
       devices.opened.isNotEmpty &&
       devices.opened.values.every(devices.isStopped);
+
+  /// Whether the track the click was granted for [source] was handed back.
+  bool isStopped(CaptureSource source) =>
+      devices.isStopped(devices.opened[source]!);
 }
 
 Game _draft({required bool isRecordable}) => Game.defaults().copyWith(
@@ -232,6 +236,64 @@ void main() {
     expect(app.grant, isNull);
   });
 
+  testWidgets(
+    'a recorded search already under way holds the grant the click left pending and starts no other',
+    (tester) async {
+      // A reload let the search's own grant go while the server kept looking;
+      // Find an opponent on the form asked again, and the page finds the
+      // search still running.
+      final app = await _pump(
+        tester,
+        repository: _Repository(
+          current: Completer<MatchmakingState>()..complete(_searching),
+        ),
+      );
+
+      expect(app.repository.started, isEmpty);
+      expect(app.grant?.seat, const CaptureSeat.searching());
+
+      // A search keeps the screen alone, as one this page started does.
+      expect(app.isStopped(.camera), isTrue);
+      expect(app.isStopped(.microphone), isTrue);
+      expect(app.isStopped(.screen), isFalse);
+    },
+  );
+
+  testWidgets(
+    'an unrecorded search already under way lets the pending grant go',
+    (tester) async {
+      // An Off search was left running behind the page; the form was switched
+      // to Full and Find an opponent asked for the capture on the way back.
+      final app = await _pump(
+        tester,
+        repository: _Repository(
+          current: Completer<MatchmakingState>()..complete(_unrecorded),
+        ),
+      );
+
+      expect(app.repository.started, isEmpty);
+      expect(app.isEveryTrackStopped, isTrue);
+      expect(app.grant, isNull);
+    },
+  );
+
+  testWidgets(
+    'a recorded search found matched on arrival hands the pending grant to its game',
+    (tester) async {
+      final app = await _pump(
+        tester,
+        repository: _Repository(
+          current: Completer<MatchmakingState>()
+            ..complete(_searching.copyWith(phase: .matched, gameId: 'g7')),
+        ),
+      );
+
+      expect(app.repository.started, isEmpty);
+      expect(app.location, '/g7');
+      expect(app.grant?.seat, const CaptureSeat.seated('g7'));
+    },
+  );
+
   testWidgets('an Off search declares nothing and holds nothing', (
     tester,
   ) async {
@@ -261,6 +323,10 @@ final _searching = MatchmakingState(
     recordable: true,
   ),
   pool: const MatchmakingPoolStats(searching: 1),
+);
+
+final _unrecorded = _searching.copyWith(
+  criteria: _searching.criteria!.copyWith(recordable: false),
 );
 
 /// The form's draft, fixed for the test rather than seeded from the region.
