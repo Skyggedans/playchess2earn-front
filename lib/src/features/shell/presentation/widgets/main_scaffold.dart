@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/messages/integration/providers.dart';
 import 'package:playchess2earn/src/features/notifications/integration/providers.dart';
 import 'package:playchess2earn/src/features/notifications/integration/widgets.dart';
+import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/integration/controllers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -211,8 +212,16 @@ class MainScaffold extends ConsumerWidget {
         // that is the only surface that reaches somebody who is simply playing
         // — the bell waits to be opened and the history card has to be gone
         // looking for. It renders nothing at all when there is no unread
-        // refund, which is almost always.
-        child: Stack(children: [child, const FairPlayRefundToast()]),
+        // refund, which is almost always. The capture notice draws nothing
+        // either: it is here so a Full table withdrawn because its screen
+        // share stopped is explained on whatever page the player is on.
+        child: Stack(
+          children: [
+            child,
+            const FairPlayRefundToast(),
+            const CaptureWithdrawnNotice(),
+          ],
+        ),
       ),
       bottomNavigationBar: hasTabBar
           ? MainTabBar(location: currentLocation)
