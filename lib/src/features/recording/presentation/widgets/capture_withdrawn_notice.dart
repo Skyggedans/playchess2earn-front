@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
+import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// Tells a player why their Full table went away without them: the screen
@@ -19,15 +21,17 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 /// refreshes the balance, since the cancel put the stake back and the header
 /// pill would otherwise keep the old figure.
 ///
-/// Known limit: only a mounted notice hears an announcement. One made while
-/// the shell is not on screen — a full-bleed page or a gate in front of it —
-/// is not said, and stays announced until the next one of the other kind.
-class CaptureWithdrawnNotice extends ConsumerWidget {
+/// An announcement made while no notice was mounted — the shell behind a
+/// full-bleed page or a gate — is said when one mounts. Left standing, it
+/// would make the next withdrawal of its kind the same value again, which
+/// notifies nobody: no sentence, no refreshed balance, and no way home for the
+/// search page.
+class CaptureWithdrawnNotice extends HookConsumerWidget {
   const CaptureWithdrawnNotice({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen(captureWithdrawnProvider, (_, withdrawal) {
+    void say(CaptureWithdrawal? withdrawal) {
       if (withdrawal == null) return;
 
       final t = context.t.recording.capture;
@@ -40,7 +44,19 @@ class CaptureWithdrawnNotice extends ConsumerWidget {
       if (withdrawal == .lobbyGame) ref.invalidate(walletBalanceProvider);
 
       ref.read(captureWithdrawnProvider.notifier).clear();
-    });
+    }
+
+    ref.listen(captureWithdrawnProvider, (_, withdrawal) => say(withdrawal));
+
+    // After the first frame rather than in it: neither the messenger nor a
+    // provider may change while the tree is building.
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) say(ref.read(captureWithdrawnProvider));
+      });
+
+      return null;
+    }, const []);
 
     return const SizedBox.shrink();
   }
