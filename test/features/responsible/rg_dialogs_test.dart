@@ -222,7 +222,9 @@ void main() {
         ),
       );
 
-      expect(find.textContaining(r'$5.50'), findsOneWidget);
+      // `$5.5`, not `$5.50`: every figure on the responsible-play surfaces
+      // goes through `rgAmount`, which prints only the decimals it needs.
+      expect(find.textContaining(r'$5.5'), findsOneWidget);
       expect(find.textContaining('2 unfinished games'), findsOneWidget);
     });
 

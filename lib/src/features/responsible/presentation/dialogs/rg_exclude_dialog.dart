@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -7,6 +8,37 @@ import 'package:playchess2earn/src/features/responsible/presentation/dialogs/rg_
 import 'package:playchess2earn/src/features/responsible/presentation/responsible_format.dart';
 import 'package:playchess2earn/src/features/responsible/presentation/widgets/rg_exclusion_card.dart';
 import 'package:playchess2earn/src/features/settings/integration/widgets.dart';
+import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
+
+/// The figures the balance bullet names, or nothing when the balance is not
+/// known.
+///
+/// Each line is only drawn when there is something behind it: no frozen-stake
+/// sentence when nothing is held, no outbound sentence when nothing is going
+/// out. One game rather than "{count} games" gets its own string, as the rest
+/// of the app does.
+List<TextSpan> _moneySpans(BuildContext context, WalletBalance? balance) {
+  if (balance == null) return const [];
+
+  final t = context.t.responsible.exclusion;
+
+  return [
+    TextSpan(text: t.point2Available(amount: rgAmount(balance.availableUsd))),
+    if (balance.escrowUsd > 0)
+      TextSpan(
+        text: balance.escrowStakeCount == 1
+            ? t.point2EscrowOne(amount: rgAmount(balance.escrowUsd))
+            : t.point2Escrow(
+                amount: rgAmount(balance.escrowUsd),
+                count: balance.escrowStakeCount,
+              ),
+      ),
+    if (balance.pendingWithdrawalUsd > 0)
+      TextSpan(
+        text: t.point2Outbound(amount: rgAmount(balance.pendingWithdrawalUsd)),
+      ),
+  ];
+}
 
 /// What a self-exclusion asks for before it happens (mockup `RgExcludeDialog`).
 ///
@@ -16,14 +48,22 @@ import 'package:playchess2earn/src/features/settings/integration/widgets.dart';
 ///
 /// Pops [RgExcludeResult] so the caller can tell "confirmed" from "they took
 /// the timeout instead".
-class RgExcludeDialog extends HookWidget {
+///
+/// It names the money it is talking about. What it cannot name is the payout:
+/// `payoutAmountUsd` only exists on a break that has already been created, and
+/// even then `pending` means the answer has not come back — so this promises
+/// no sum, timing or destination it cannot stand behind, and says instead what
+/// the balance is today. A balance it could not read leaves the dialog usable
+/// and silent about money: the figures improve the copy, they are not a
+/// precondition for stopping.
+class RgExcludeDialog extends HookConsumerWidget {
   const RgExcludeDialog({super.key, required this.months});
 
   /// Null = permanent.
   final int? months;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.responsible.exclusion;
     final isAcknowledged = useState(false);
     final typed = useTextEditingController();
@@ -67,6 +107,7 @@ class RgExcludeDialog extends HookWidget {
               children: [
                 TextSpan(text: t.point2Strong, style: AppText.captionStrong),
                 TextSpan(text: t.point2),
+                ..._moneySpans(context, ref.watch(walletBalanceProvider).value),
               ],
             ),
             style: _body,
