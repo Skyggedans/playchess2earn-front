@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/matchmaking/application/providers.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/entities/matchmaking.dart';
@@ -13,6 +16,8 @@ import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/esc
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/match_found_card.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/matchmaking_stage.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/searching_card.dart';
+import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
@@ -26,6 +31,12 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 /// which is what the "Find an opponent" button on the home form relies on. A
 /// reload is therefore safe: the server is asked first, and only a genuinely
 /// idle player begins a new search.
+///
+/// A recorded search runs on the capture the Find an opponent click was
+/// granted: it declares the screen that grant carries, holds the grant while
+/// it looks, and hands it to the game it finds. A recorded draft that arrives
+/// with no grant to run on goes back to the form, which asks; a search whose
+/// screen share stops is left for the player and sends them home.
 class MatchmakingPage extends HookConsumerWidget {
   const MatchmakingPage({super.key});
 
@@ -34,8 +45,13 @@ class MatchmakingPage extends HookConsumerWidget {
     final state = ref.watch(matchmakingControllerProvider);
     final isBusy = useState(false);
 
-    _useAutoStart(ref, state, isBusy);
+    _useAutoStart(context, ref, state, isBusy);
     _useMatchedRedirect(context, ref, state);
+
+    // The capture left the search already; the shell says why.
+    ref.listen(captureWithdrawnProvider, (_, withdrawal) {
+      if (withdrawal == .search) const HomeRoute().go(context);
+    });
 
     Future<bool> run(Future<void> Function() action) async {
       if (isBusy.value) return false;
@@ -67,18 +83,27 @@ class MatchmakingPage extends HookConsumerWidget {
     }
 
     Future<void> leave() async {
+      // Read before the cancel: the page can be gone by the time it answers.
+      final grants = ref.read(captureGrantProvider.notifier);
+
       final hasLeft = await run(
         () => ref.read(matchmakingControllerProvider.notifier).cancel(),
       );
 
       // Only on success. Going home from a failed cancel is how a seek the
       // server still holds becomes one nobody can see, let alone withdraw.
-      if (hasLeft && context.mounted) const HomeRoute().go(context);
+      if (!hasLeft) return;
+
+      // Nothing is looking for a game any more, so a recorded search's
+      // capture has no seat left to wait for.
+      unawaited(grants.releaseSearch());
+
+      if (context.mounted) const HomeRoute().go(context);
     }
 
     return MatchmakingStage(
       child: switch (state) {
-        AsyncError() => _Failed(onLeave: leave),
+        AsyncError(:final error) => _Failed(error: error, onLeave: leave),
         AsyncData(value: final data) => _Card(
           state: data,
           isBusy: isBusy.value,
@@ -106,12 +131,33 @@ class MatchmakingPage extends HookConsumerWidget {
   /// Starts a search when the player arrives idle — the create-game form hands
   /// off by navigating here, and re-posting the draft on every rebuild would
   /// queue them repeatedly.
+  ///
+  /// A recorded draft searches on the grant the Find an opponent click left
+  /// pending, and declares the screen it carries. The search started holds the
+  /// grant for itself; one the server refused lets it go. Both land on the
+  /// app's own grant notifier, captured before the request, so they happen even
+  /// when the page is gone by the time the server answers. A page left before
+  /// any search started lets a pending grant go with it.
   void _useAutoStart(
+    BuildContext context,
     WidgetRef ref,
     AsyncValue<MatchmakingState> state,
     ValueNotifier<bool> isBusy,
   ) {
     final hasStarted = useRef(false);
+
+    // Keyed on nothing, so the cleanup runs only when the page goes: the
+    // auto-start's own effect is cleaned up on every state change, the
+    // server's first answer included, and would let the grant go before the
+    // search it was asked for. Let go in a microtask, since no provider may
+    // change while the tree is being torn down.
+    useEffect(() {
+      final grants = ref.read(captureGrantProvider.notifier);
+
+      return () {
+        if (!hasStarted.value) unawaited(Future.microtask(grants.abandon));
+      };
+    }, const []);
 
     useEffect(() {
       if (hasStarted.value || state is! AsyncData<MatchmakingState>) {
@@ -125,29 +171,68 @@ class MatchmakingPage extends HookConsumerWidget {
       }
 
       hasStarted.value = true;
-      isBusy.value = true;
 
       final draft = ref.read(newGameDraftProvider);
+      final grants = ref.read(captureGrantProvider.notifier);
+      final grant = draft.recordable ? ref.read(captureGrantProvider) : null;
+
+      // The screen can only be asked for in a click, and this page has none.
+      if (draft.recordable && grant?.seat is! PendingCaptureSeat) {
+        _sendBackToForm(context);
+
+        return null;
+      }
+
+      isBusy.value = true;
+
+      Future<void> search() async {
+        final isSearching = await ref
+            .read(matchmakingControllerProvider.notifier)
+            .start(draft, screenCapable: grant?.isScreenCapable);
+
+        if (grant == null) return;
+
+        if (isSearching) {
+          grants.holdFor(const .searching());
+        } else {
+          await grants.abandon();
+        }
+      }
 
       // The request outlives this effect whenever the page is left — or torn
       // down — before it answers, and a hook's state is disposed with the
       // widget. Writing to it afterwards throws.
       var isDisposed = false;
 
-      ref
-          .read(matchmakingControllerProvider.notifier)
-          .start(draft)
-          .whenComplete(() {
-            if (!isDisposed) isBusy.value = false;
-          });
+      unawaited(
+        search().whenComplete(() {
+          if (!isDisposed) isBusy.value = false;
+        }),
+      );
 
       return () => isDisposed = true;
     }, [state]);
   }
 
+  /// Sends a recorded draft that arrived with no grant to run on — a reload,
+  /// a typed address, a table already holding the capture — back to the form,
+  /// whose Find an opponent asks for it in the click.
+  static void _sendBackToForm(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+
+      AppSnack.of(context).error(context.t.matchmaking.errors.captureNeeded);
+      const HomeRoute().go(context);
+    });
+  }
+
   /// Leaves for the game the moment both stakes are confirmed. The balance pill
   /// is stale by then — the stake has moved into escrow — so it is refetched on
   /// the way out.
+  ///
+  /// A recorded search's capture belongs to the game it found from here on, so
+  /// that game's room takes it. A search this page did not start — a reload
+  /// landed in it — holds nothing, and nothing is handed on.
   void _useMatchedRedirect(
     BuildContext context,
     WidgetRef ref,
@@ -162,6 +247,10 @@ class MatchmakingPage extends HookConsumerWidget {
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
+
+        if (ref.read(captureGrantProvider)?.seat is SearchingCaptureSeat) {
+          ref.read(captureGrantProvider.notifier).holdFor(.seated(gameId));
+        }
 
         ref.invalidate(walletBalanceProvider);
         GameRoute(gameId).go(context);
@@ -240,9 +329,12 @@ class _Connecting extends StatelessWidget {
   }
 }
 
+/// A search that never started. A server that refused it because the player
+/// already holds a recorded table says so in its own words.
 class _Failed extends StatelessWidget {
-  const _Failed({required this._onLeave});
+  const _Failed({required this._error, required this._onLeave});
 
+  final Object _error;
   final VoidCallback _onLeave;
 
   @override
@@ -257,7 +349,11 @@ class _Failed extends StatelessWidget {
           mainAxisSize: .min,
           spacing: 18,
           children: [
-            Text(l10n.failed, style: AppText.bodyDim, textAlign: .center),
+            Text(
+              fullTableHeldText(context, _error) ?? l10n.failed,
+              style: AppText.bodyDim,
+              textAlign: .center,
+            ),
             GhostButton(
               expand: true,
               onPressed: _onLeave,

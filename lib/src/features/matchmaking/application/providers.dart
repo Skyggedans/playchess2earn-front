@@ -103,15 +103,22 @@ class MatchmakingController extends _$MatchmakingController {
   ///
   /// [screenCapable] is the searcher's declaration for a recorded search; null
   /// for an unrecorded one.
-  Future<void> start(Game draft, {bool? screenCapable}) async {
+  ///
+  /// Completes with whether the search started, so a caller holding something
+  /// for it — a recorded search's capture — knows whether to keep it.
+  Future<bool> start(Game draft, {bool? screenCapable}) async {
     try {
       final next = await ref
           .read(startMatchmakingUseCaseProvider)
           .call(draft, screenCapable: screenCapable);
 
       _publish(AsyncData(next));
+
+      return true;
     } catch (error, stackTrace) {
       _publish(AsyncError(error, stackTrace));
+
+      return false;
     }
   }
 

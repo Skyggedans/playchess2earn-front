@@ -33,6 +33,7 @@
   "errors": {
     "signIn": "Sign in to play for stakes",
     "expired": "That match offer expired — searching again",
-    "failed": "Something went wrong. Try again."
+    "failed": "Something went wrong. Try again.",
+    "captureNeeded": "Start a recorded search from the form — it asks for your camera, microphone and screen first."
   }
 }
