@@ -53,6 +53,16 @@ abstract final class AppLayout {
   /// purpose — the tablet cap earns its keep by forcing the card layout, which
   /// it does at either number, and narrowing the desktop column here alone
   /// would put home out of step with every other page for no gain.
+  ///
+  /// **The 680 no longer binds, and is kept as a floor rather than deleted.**
+  /// A cap is not a rung and was not divided by the zoom (EG-632), but the
+  /// rung around it was: at or below a tablet the width is now at most 716.67
+  /// logical, and [homeSidePaddingFor]'s 20px each side already leaves 676.67
+  /// — three pixels under the cap, so the gutter always gets there first. The
+  /// job the cap was written for is done by the rung itself now, and the
+  /// column is 676.67 where it used to be 680. It stays because it is the
+  /// documented reason the tablet column is narrow, and because a rung that
+  /// moves back would need it again.
   static double homeMaxWidthFor(double width) =>
       width <= Breakpoints.tablet ? 680 : contentMaxWidth;
 

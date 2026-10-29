@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/performance.dart';
 
+import '../../support/bundled_fonts.dart';
 import '../../support/grid_cells.dart';
 import '../../support/pump_at.dart';
 
@@ -20,9 +21,17 @@ import '../../support/pump_at.dart';
 /// `.foot-top` and `.foot-bottom`. `.why-grid` and `.foot-cols` live in
 /// `home_columns_test`; this file is the rest of the ladder.
 ///
-/// Widths are **window** widths. The app lays out inside `GlobalUiScale`, so a
-/// rule written against 980 fires at a real 1176 — [windowFor] does that sum
-/// once rather than leaving a bare number to be misread.
+/// Widths are **window** widths.
+/// The real window at which a **logical** [rung] is reached.
+///
+/// The app lays out inside `GlobalUiScale`, so a logical rung is reached at
+/// `rung * factor` real pixels. Since the ladder became the mockups' own
+/// numbers over that same factor (EG-632), the answer for a `Breakpoints` rung
+/// is the mockup's number back again: `windowFor(Breakpoints.laptop)` is 980.
+///
+/// Pass a logical width — a `Breakpoints` rung, or a local constant already
+/// divided by the zoom. A number lifted straight from a CSS rule is *already*
+/// a real one: pass it as the window and do not convert it twice.
 double windowFor(double rung) => rung * GlobalUiScale.factor;
 
 const _viewer = User(id: 7, email: 'zoe@example.com', nickname: 'zoe');
@@ -108,6 +117,13 @@ final Finder _liveGrid = find.descendant(
 );
 
 void main() {
+  // The rungs are logical widths, and dividing the ladder by the zoom made
+  // every one of them ~17% narrower than the space this file used to pump.
+  // The placeholder face's digits run almost twice as wide as Lato's, so the
+  // scoreboard's rating row overflows here while the shipping one fits with
+  // room to spare — measure the type the app actually draws (EG-632).
+  setUpAll(loadBundledFonts);
+
   group('.live-grid', () {
     // `design/homepage.css:637,665` — 3 up, 2 at ≤1180, 1 at ≤860.
     testWidgets('is a single column at the tablet rung', (tester) async {
@@ -220,7 +236,9 @@ void main() {
     testWidgets('drops the badges below the copyright at the rung', (
       tester,
     ) async {
-      await _pumpFooter(tester, windowFor(680));
+      // `.foot-bottom`'s 680 is real pixels; `_stackBelow` holds it over the
+      // zoom, so the window at the rung is 680 itself.
+      await _pumpFooter(tester, 680);
 
       final line = tester.getRect(find.text(t.home.footer.copyright));
       final badges = tester.getRect(find.text(t.home.footer.responsibly));
@@ -229,7 +247,7 @@ void main() {
     });
 
     testWidgets('keeps them on the same line above it', (tester) async {
-      await _pumpFooter(tester, windowFor(680) + 1);
+      await _pumpFooter(tester, 681);
 
       final line = tester.getRect(find.text(t.home.footer.copyright));
       final badges = tester.getRect(find.text(t.home.footer.responsibly));

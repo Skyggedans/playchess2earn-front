@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/home/presentation/pages/home_page.dart';
@@ -32,10 +33,11 @@ Future<double> _columnWidthAt(WidgetTester tester, double width) async {
 void main() {
   group('the home content column', () {
     testWidgets('is held by the gutter on the 834 bench', (tester) async {
-      // 834 reaches the layout as 695, which is inside the phone rung — so the
-      // 14px gutter binds before the 680 cap does, and the tablet bench gets a
-      // narrower column than the mockup's 640 rather than a wider one.
-      expect(await _columnWidthAt(tester, 834), 695 - 2 * 14);
+      // 834 reaches the layout as 695. That is above the phone rung now, so
+      // the middle 20px gutter binds — and it binds before the 680 cap does,
+      // leaving the tablet bench a narrower column than the mockup's 640
+      // rather than a wider one.
+      expect(await _columnWidthAt(tester, 834), 695 - 2 * 20);
     });
 
     testWidgets('is held by the shared cap on a desktop', (tester) async {
@@ -48,17 +50,28 @@ void main() {
       expect(await _columnWidthAt(tester, 390), 325 - 2 * 14);
     });
 
-    testWidgets('reaches the tablet cap well before a tablet', (tester) async {
-      // 900 → 750 logical, which is already inside the ≤860 rung: the cap binds
-      // from a real window of about 816 upward, not from 860.
-      expect(await _columnWidthAt(tester, 900), 680);
+    testWidgets('is held by the gutter across the whole tablet band, the '
+        'cap never reaching it', (tester) async {
+      // The 680 cap cannot bind any more (`AppLayout.homeMaxWidthFor`): at or
+      // below the tablet rung the width is at most 716.67 logical, and the
+      // 20px gutter each side already leaves 676.67. Asserted at both ends of
+      // the band so a rung that moves back shows up here.
+      expect(
+        await _columnWidthAt(tester, 834),
+        closeTo(834 / 1.2 - 2 * 20, .01),
+      );
+      expect(
+        await _columnWidthAt(tester, Breakpoints.tablet * 1.2),
+        closeTo(Breakpoints.tablet - 2 * 20, .01),
+      );
     });
   });
 
   group('the stacked create-game rail', () {
     testWidgets('is capped and centred between the two rungs', (tester) async {
-      // The 861–980 band in logical pixels is a real window of 1034–1176.
-      await _columnWidthAt(tester, 1100);
+      // The band between the tablet and laptop rungs is a real window of
+      // 860–980; 920 sits in the middle of it.
+      await _columnWidthAt(tester, 920);
 
       final rail = tester.getSize(find.byType(CreateGameForm)).width;
 

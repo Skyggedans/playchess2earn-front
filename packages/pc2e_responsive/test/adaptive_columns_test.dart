@@ -75,13 +75,16 @@ void main() {
     );
 
     testWidgets('the narrowest matching rung wins', (tester) async {
-      expect(await pumpAndMeasure(tester, Breakpoints.tablet, grid(3)), 860);
+      expect(
+        await pumpAndMeasure(tester, Breakpoints.tablet, grid(3)),
+        Breakpoints.tablet,
+      );
     });
 
     testWidgets('a wider area falls through to the next rung', (tester) async {
       expect(
         await pumpAndMeasure(tester, Breakpoints.tablet + 1, grid(3)),
-        (861 - 16) / 2,
+        (Breakpoints.tablet + 1 - 16) / 2,
       );
     });
 
@@ -170,15 +173,24 @@ void main() {
       return tester.getSize(find.byKey(const ValueKey(0))).width;
     }
 
-    // The tablet bench: an 834 window whose home column is capped at 680. The
-    // mockup's `@media (max-width: 980)` asks for two cards; measuring the
-    // column reads 680, falls into the 720 rung and draws one.
+    // The bench, stated against the ladder rather than in numbers that have to
+    // be re-derived every time it moves (EG-632): a page one pixel into the
+    // two-column band, whose own column is still inside the one-column rung.
+    // Measuring the column draws one card where the page deserves two.
+    const pageWindow = Breakpoints.phone + 1;
+    const ownColumn = Breakpoints.phone;
+
     testWidgets('the area reads the column and gets the rung wrong', (
       tester,
     ) async {
       expect(
-        await pumpInColumn(tester, window: 834, area: 680, measure: .area),
-        680,
+        await pumpInColumn(
+          tester,
+          window: pageWindow,
+          area: ownColumn,
+          measure: .area,
+        ),
+        ownColumn,
       );
     });
 
@@ -186,8 +198,13 @@ void main() {
       tester,
     ) async {
       expect(
-        await pumpInColumn(tester, window: 834, area: 680, measure: .window),
-        (680 - 16) / 2,
+        await pumpInColumn(
+          tester,
+          window: pageWindow,
+          area: ownColumn,
+          measure: .window,
+        ),
+        (ownColumn - 16) / 2,
       );
     });
 

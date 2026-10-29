@@ -19,6 +19,7 @@ import 'package:playchess2earn/src/features/players/presentation/widgets/players
 import 'package:playchess2earn/src/features/players/presentation/widgets/quick_match_card.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
+import '../../support/bundled_fonts.dart';
 import '../../support/pump_at.dart';
 import 'players_fixtures.dart';
 
@@ -58,6 +59,12 @@ class _StubRepository implements PlayersRepository {
 }
 
 void main() {
+  // The narrowest bench is 325 logical once the ladder is divided by the zoom
+  // (EG-632), and the placeholder face's digits run almost twice as wide as
+  // Lato's — the row overflows by a pixel or five here while the shipping one
+  // fits. Measure the type the app actually draws.
+  setUpAll(loadBundledFonts);
+
   Future<void> pumpPage(WidgetTester tester, double window) => pumpAtWidth(
     tester,
     window,
@@ -88,15 +95,16 @@ void main() {
     },
   );
 
-  testWidgets('at 880 the rail stacks and the rows become cards', (
+  testWidgets('at the phone rung the rail stacks and the rows become cards', (
     tester,
   ) async {
-    await pumpPage(tester, 880);
+    await pumpPage(tester, 720);
 
     expect(tester.takeException(), isNull);
 
-    // 880 window is 733 logical, below the 860 the left rail needs, so it moves
-    // behind the Filters button.
+    // A 720 window is the phone rung — 600 logical. The rail wants the tablet
+    // rung and is gone well before this; the table's own column has dropped
+    // under `_tableMinWidth` by here, so the rows are cards.
     expect(find.byType(PlayersFilterRail), findsNothing);
     expect(find.text('Filters'), findsOneWidget);
     expect(find.byType(PlayerCard), findsNWidgets(2));
@@ -128,9 +136,10 @@ void main() {
   testWidgets('the narrowest phone drops the money and the heart together', (
     tester,
   ) async {
-    // The design's own last resort (`players.css` at 560 window px): the row
-    // gives up the money cell and the follow icon rather than overflowing.
-    await pumpPage(tester, 460);
+    // The design's own last resort: the row gives up the money cell and the
+    // follow icon rather than overflowing. `PlayerCard` keeps the money only
+    // at or above the tiny-phone rung, which a 390 phone is under.
+    await pumpPage(tester, 390);
 
     expect(find.byType(PlayerCard), findsNWidgets(2));
     expect(find.byType(EarnedCell), findsNothing);

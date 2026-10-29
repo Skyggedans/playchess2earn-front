@@ -53,7 +53,7 @@ void main() {
   });
 
   testWidgets('Auto keeps a tablet stacked in the bar', (tester) async {
-    await _pump(tester, width: 1000, layout: .auto);
+    await _pump(tester, width: tabletWidth, layout: .auto);
 
     expect(find.byType(BoardPlayerStrip), findsNothing);
     _expectEachSeatOnce();
@@ -76,7 +76,7 @@ void main() {
   });
 
   testWidgets('a tablet can seat the players around the board', (tester) async {
-    await _pump(tester, width: 1000, height: 800, layout: .split);
+    await _pump(tester, width: tabletWidth, height: 800, layout: .split);
 
     expect(find.byType(BoardPlayerStrip), findsNWidgets(2));
     _expectEachSeatOnce();
@@ -89,7 +89,7 @@ void main() {
   ) async {
     // The board is fitted to the window's height; seats around it that it
     // did not leave room for would put the user's own clock under the fold.
-    await _pump(tester, width: 1000, height: 800, layout: .split);
+    await _pump(tester, width: tabletWidth, height: 800, layout: .split);
     // The board is fitted on the frame after it was first measured.
     await tester.pump(const Duration(milliseconds: 16));
 
@@ -104,7 +104,7 @@ void main() {
   ) async {
     await _pump(
       tester,
-      width: 1000,
+      width: tabletWidth,
       height: 800,
       layout: .split,
       isCrazyhouse: true,

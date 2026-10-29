@@ -64,7 +64,12 @@ void main() {
     // A 1024px tablet got exactly what a 600px phone got.
     final room = await roomOutsideFakeClock(tester);
 
-    await pumpGamePage(tester, width: 1000, state: harnessGame(), room: room);
+    await pumpGamePage(
+      tester,
+      width: tabletWidth,
+      state: harnessGame(),
+      room: room,
+    );
 
     expect(
       tester.getSize(find.byType(RecordingMiniTile).first),
@@ -80,7 +85,7 @@ void main() {
   testWidgets('a white player on a tablet sits on the right', (tester) async {
     await pumpGamePage(
       tester,
-      width: 1000,
+      width: tabletWidth,
       state: harnessGame(isRecordable: false),
     );
 
@@ -97,7 +102,7 @@ void main() {
     // opponent's half, across from the board's own orientation.
     await pumpGamePage(
       tester,
-      width: 1000,
+      width: tabletWidth,
       state: harnessGame(isRecordable: false, ownSide: .black),
     );
 
@@ -110,7 +115,7 @@ void main() {
   testWidgets('flipping the board swaps the seats in the bar', (tester) async {
     await pumpGamePage(
       tester,
-      width: 1000,
+      width: tabletWidth,
       state: harnessGame(isRecordable: false),
     );
 
@@ -130,7 +135,7 @@ void main() {
   ) async {
     await pumpGamePage(
       tester,
-      width: 1000,
+      width: tabletWidth,
       state: harnessGame(isRecordable: false, isSpectator: true, ownSide: null),
     );
 

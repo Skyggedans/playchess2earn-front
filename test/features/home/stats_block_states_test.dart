@@ -118,8 +118,9 @@ void main() {
     });
 
     testWidgets('drops it under the title below 680', (tester) async {
-      // 700 reaches the layout as 583 through the app's global scale.
-      await _pump(tester, answer: () async => _performance(), width: 700);
+      // `_headColumnBelow` is the mockup's 680 over the zoom, so a window of
+      // 680 lands exactly on it.
+      await _pump(tester, answer: () async => _performance(), width: 680);
 
       final heading = tester.getRect(find.text(stats.heading));
       final picker = tester.getRect(find.text(stats.periodWeek));

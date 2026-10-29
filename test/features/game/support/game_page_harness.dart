@@ -143,6 +143,20 @@ GameState harnessGame({
 ///
 /// A recordable game mounts camera tiles, and those reach for the LiveKit room:
 /// pass [room] (see [roomOutsideFakeClock]) for any recordable [state].
+/// A tablet, as a width for [pumpGamePage].
+///
+/// This harness pumps a **logical** width: it sets the view directly, and the
+/// app's `GlobalUiScale` is not in the tree, so the number is the space the
+/// page lays out in rather than a window — the real device it stands for is
+/// 1.2x it, about an 1080.
+///
+/// It sits inside the band between `Breakpoints.phone` and `Breakpoints.wide`,
+/// where the page gives the board one side column instead of three. The 1000
+/// these suites used fell out of that band when the ladder was divided by the
+/// zoom (EG-632): a logical 1000 is a desktop now, and every "a tablet" test
+/// was quietly asserting the desktop layout.
+const double tabletWidth = 900;
+
 Future<void> pumpGamePage(
   WidgetTester tester, {
   required double width,

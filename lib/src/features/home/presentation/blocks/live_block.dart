@@ -20,7 +20,11 @@ import 'package:playchess2earn/src/features/running_games/integration/widgets.da
 /// than snapped to `Breakpoints.phone`: 720 would drop "Open Watch →" onto its
 /// own line on an iPad, where the mockup keeps the header one row — the same
 /// call `.why-grid` and `.foot-bottom` make.
-const _wrapBelow = 680.0;
+///
+/// Over [uiZoom], like every rung: 680 is the mockup's own real pixels and
+/// what it is compared against is a logical width. Dividing is what makes
+/// it fire at a real 680 — writing the bare 680 fired at a real 816.
+const _wrapBelow = 680 / uiZoom;
 
 /// The glyph on a mode chip, tinted like the label beside it. The leading
 /// "all" chip takes the mockup's four-square grid.

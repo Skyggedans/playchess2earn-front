@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 
 import '../../support/pump_at.dart';
@@ -46,15 +47,18 @@ void main() {
   testWidgets('the phone rung is inclusive, the way the ladder reads', (
     tester,
   ) async {
-    await _pumpAt(tester, 720);
+    await _pumpAt(tester, Breakpoints.phone);
 
-    expect(tester.getSize(find.byType(SizedBox)).width, 720 - 32);
+    expect(tester.getSize(find.byType(SizedBox)).width, Breakpoints.phone - 32);
   });
 
   testWidgets('a hair above the rung the gutter widens', (tester) async {
-    await _pumpAt(tester, 721);
+    await _pumpAt(tester, Breakpoints.phone + 1);
 
-    expect(tester.getSize(find.byType(SizedBox)).width, 721 - 44);
+    expect(
+      tester.getSize(find.byType(SizedBox)).width,
+      Breakpoints.phone + 1 - 44,
+    );
   });
 
   testWidgets('a page may name its own gutter when it runs a width ladder', (

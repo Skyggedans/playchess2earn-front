@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
@@ -10,8 +11,16 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import '../../support/grid_cells.dart';
 import '../../support/pump_at.dart';
 
-/// The real window at which a logical [rung] is reached: the app lays out
-/// inside `GlobalUiScale`, so a rule written against 980 fires at 1176.
+/// The real window at which a **logical** [rung] is reached.
+///
+/// The app lays out inside `GlobalUiScale`, so a logical rung is reached at
+/// `rung * factor` real pixels. Since the ladder became the mockups' own
+/// numbers over that same factor (EG-632), the answer for a `Breakpoints` rung
+/// is the mockup's number back again: `windowFor(Breakpoints.laptop)` is 980.
+///
+/// Pass a logical width — a `Breakpoints` rung, or a local constant already
+/// divided by the zoom. A number lifted straight from a CSS rule is *already*
+/// a real one: pass it as the window and do not convert it twice.
 double windowFor(double rung) => rung * GlobalUiScale.factor;
 
 Future<void> _pumpHome(WidgetTester tester, double width) => pumpAtWidth(
@@ -44,21 +53,21 @@ void main() {
     testWidgets('is two columns one pixel past the single-column rung', (
       tester,
     ) async {
-      // The rung is 680 logical, which the global scale puts at a real 816.
-      await _pumpHome(tester, windowFor(680) + 1);
+      // `.why-grid`'s 680 is a real-pixel CSS number, and `_singleColumnBelow`
+      // holds it over the zoom — so the window that just clears it is 681.
+      await _pumpHome(tester, 681);
 
       expect(topRowCount(tester, WhyPlayBlock), 2);
     });
 
     testWidgets('is one column at the rung itself', (tester) async {
-      await _pumpHome(tester, windowFor(680));
+      await _pumpHome(tester, 680);
 
       expect(topRowCount(tester, WhyPlayBlock), 1);
     });
 
     testWidgets('is four columns once past the laptop rung', (tester) async {
-      // 980 logical — a real window of 1176.
-      await _pumpHome(tester, windowFor(980) + 1);
+      await _pumpHome(tester, windowFor(Breakpoints.laptop) + 1);
 
       expect(topRowCount(tester, WhyPlayBlock), 4);
     });
@@ -73,13 +82,13 @@ void main() {
   group('.foot-cols', () {
     // `design/homepage.css:719` — two columns at ≤460, four above.
     testWidgets('pairs up on a small phone', (tester) async {
-      await _pumpHome(tester, windowFor(460));
+      await _pumpHome(tester, windowFor(Breakpoints.tinyPhone));
 
       expect(topRowCount(tester, FooterBlock), 2);
     });
 
     testWidgets('is four columns one pixel above the rung', (tester) async {
-      await _pumpHome(tester, windowFor(460) + 1);
+      await _pumpHome(tester, windowFor(Breakpoints.tinyPhone) + 1);
 
       expect(topRowCount(tester, FooterBlock), 4);
     });
@@ -87,7 +96,7 @@ void main() {
 
   group('the hero and the create-game rail', () {
     // `design/homepage.css:644-648` — the grid stacks and the hero centres only
-    // at ≤980 logical, which the global scale puts at a real 1176.
+    // at or below the laptop rung, which is a real window of 980.
     testWidgets('stack on the tablet bench', (tester) async {
       await _pumpHome(tester, 834);
 
@@ -98,7 +107,7 @@ void main() {
     });
 
     testWidgets('sit side by side just past the laptop rung', (tester) async {
-      await _pumpHome(tester, windowFor(980) + 1);
+      await _pumpHome(tester, windowFor(Breakpoints.laptop) + 1);
 
       final rail = tester.getTopLeft(find.byType(CreateGameForm));
       final lobby = tester.getTopLeft(find.byType(LobbyBoard));

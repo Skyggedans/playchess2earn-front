@@ -5,4 +5,5 @@ library;
 export 'adaptive.dart';
 export 'breakpoints.dart';
 export 'fluid.dart';
+export 'ui_zoom.dart';
 export 'window_size_class.dart';

@@ -44,7 +44,11 @@ typedef _FooterCol = ({String title, List<_FooterLink> links});
 /// of them gets one, it gets a [HomeFooterDestination] and this comment gets
 /// shorter.
 /// `.foot-bottom` goes to a column at 680; see [_Bottom].
-const _stackBelow = 680.0;
+///
+/// Over [uiZoom], like every rung: 680 is the mockup's own real pixels and
+/// what it is compared against is a logical width. Dividing is what makes
+/// it fire at a real 680 — writing the bare 680 fired at a real 816.
+const _stackBelow = 680 / uiZoom;
 
 class FooterBlock extends StatelessWidget {
   const FooterBlock({super.key, this._onFollow});

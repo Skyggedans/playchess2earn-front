@@ -65,7 +65,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final width in [390.0, 1000.0]) {
+  for (final width in [390.0, tabletWidth]) {
     testWidgets('a player at $width can offer a rematch after the game', (
       tester,
     ) async {

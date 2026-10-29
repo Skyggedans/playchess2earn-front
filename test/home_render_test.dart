@@ -47,7 +47,10 @@ void main() {
   testWidgets('a tablet keeps the form above the lobby', (tester) async {
     // The mockup stacks form + lobby all the way up to a laptop: an iPad in
     // portrait gets the single column, not a squeezed side-by-side.
-    await _pumpAt(tester, const Size(834, 1100));
+    //
+    // This harness sets the view directly, so the size is the logical space —
+    // an 834 iPad reaches the layout as 695 of it.
+    await _pumpAt(tester, const Size(834 / 1.2, 1100));
 
     final form = tester.getTopLeft(find.byType(CreateGameForm));
     final lobby = tester.getTopLeft(find.byType(LobbyBoard));

@@ -17,7 +17,7 @@ const _afterE4E5 =
 
 Future<void> _pumpTablet(WidgetTester tester) => pumpGamePage(
   tester,
-  width: 1000,
+  width: tabletWidth,
   state: harnessGame(
     isRecordable: false,
     history: _moves,

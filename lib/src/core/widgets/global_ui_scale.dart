@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 
 /// A baked-in UI zoom. The design is dense at native size, so scale the whole
 /// view uniformly — text, icons, fixed pixel sizes and the board alike, exactly
@@ -18,7 +19,12 @@ class GlobalUiScale extends StatelessWidget {
 
   /// 1.0 = native. The user reads the native layout as a touch small; ~1.2
   /// lands around a comfortable 120% browser-zoom.
-  static const double factor = 1.2;
+  ///
+  /// The number itself lives in `pc2e_responsive`, beside the width ladder
+  /// that is written as the mockups' real pixels over it: a second copy here
+  /// could be changed on its own, and every breakpoint would quietly start
+  /// firing at the wrong width (EG-632).
+  static const double factor = uiZoom;
 
   /// The logical width the layout sees when the window is [windowWidth] wide.
   static double logicalWidth(double windowWidth) => windowWidth / factor;

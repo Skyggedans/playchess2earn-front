@@ -60,7 +60,7 @@ void main() {
 
     await pumpGamePage(tester, width: 390, state: harnessGame(), room: room);
     await _tapHide(tester);
-    await resizeTo(tester, 1000);
+    await resizeTo(tester, tabletWidth);
 
     expect(_tiles(tester), hasLength(2));
     expect(_tiles(tester).every((tile) => tile.hidden), isTrue);

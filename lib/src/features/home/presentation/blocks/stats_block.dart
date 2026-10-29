@@ -166,7 +166,11 @@ class _Empty extends StatelessWidget {
 /// `Breakpoints.phone`: 720 would stack the picker on an iPad, where the
 /// mockup keeps the heading one row — the same call `.live-head`,
 /// `.why-grid` and `.foot-bottom` make.
-const _headColumnBelow = 680.0;
+///
+/// Over [uiZoom], like every rung: 680 is the mockup's own real pixels and
+/// what it is compared against is a logical width. Dividing is what makes
+/// it fire at a real 680 — writing the bare 680 fired at a real 816.
+const _headColumnBelow = 680 / uiZoom;
 
 class _Head extends StatelessWidget {
   const _Head({required this._period, required this._onPeriod});

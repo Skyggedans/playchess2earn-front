@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
@@ -229,10 +230,11 @@ void main() {
     // The strip names only the step you are on, but the ◆ is not a label: an
     // organizer on the first step can still see which rung is not a gate.
     //
-    // Just under the dialog's 720 breakpoint rather than at a phone's 390:
-    // the strip is the same either way, and the format step's time-control
-    // row — not the rail's — still overflows a true phone width.
-    await open(tester, width: 700);
+    // At the dialog's phone rung rather than at a phone's 390: the strip is
+    // the same either way, and the format step's time-control row — not the
+    // rail's — still overflows a true phone width. This harness sets the view
+    // itself, so the width is a logical one and the rung is already that.
+    await open(tester, width: Breakpoints.phone);
 
     final steps = t.tournaments.wizard.steps;
 

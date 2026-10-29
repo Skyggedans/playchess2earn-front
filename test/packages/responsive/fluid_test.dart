@@ -55,7 +55,7 @@ void main() {
     testWidgets('takes the narrower ramp at the rung itself', (tester) async {
       final style = await _styleAt(
         tester,
-        720,
+        Breakpoints.phone,
         (context) => const TextStyle().ramped(
           context,
           const FontRamp(min: 30, vw: 3.4, max: 42),
@@ -64,15 +64,16 @@ void main() {
         ),
       );
 
-      // 720 * 7.5% = 54, clamped to the narrow ramp's 33 — the wide ramp would
-      // have given 30 here, so the swap is what the number proves.
+      // The rung is a logical width: 600 * 7.5% = 45, clamped to the narrow
+      // ramp's 33 — the wide ramp would have given its floor of 30 here, so
+      // the swap is what the number proves.
       expect(style.fontSize, 33);
     });
 
     testWidgets('takes the wide ramp one pixel above the rung', (tester) async {
       final style = await _styleAt(
         tester,
-        721,
+        Breakpoints.phone + 1,
         (context) => const TextStyle().ramped(
           context,
           const FontRamp(min: 30, vw: 3.4, max: 42),
@@ -102,7 +103,7 @@ void main() {
     testWidgets('steps down at the rung, inclusive', (tester) async {
       final style = await _styleAt(
         tester,
-        720,
+        Breakpoints.phone,
         (context) => const TextStyle(
           fontSize: 24,
         ).sizedAt(context, at: Breakpoints.phone, narrow: 21),
@@ -114,7 +115,7 @@ void main() {
     testWidgets('keeps the token one pixel above the rung', (tester) async {
       final style = await _styleAt(
         tester,
-        721,
+        Breakpoints.phone + 1,
         (context) => const TextStyle(
           fontSize: 24,
         ).sizedAt(context, at: Breakpoints.phone, narrow: 21),

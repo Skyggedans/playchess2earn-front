@@ -385,13 +385,13 @@ void main() {
   testWidgets('the headline changes frame at the phone rung of the window', (
     tester,
   ) async {
-    // `Breakpoints.phone` is 720 logical; under `GlobalUiScale` that is 864
-    // real px, and the rung is inclusive on the phone side.
-    await _pump(tester, _hub(), width: 864);
+    // The phone rung is the mockup's 720 over the zoom, so the window that
+    // reaches it is 720 itself, and the rung is inclusive on the phone side.
+    await _pump(tester, _hub(), width: 720);
 
     expect(_headlineSize(tester), 36);
 
-    await _pump(tester, _hub(), width: 865);
+    await _pump(tester, _hub(), width: 721);
 
     expect(_headlineSize(tester), 54);
   });

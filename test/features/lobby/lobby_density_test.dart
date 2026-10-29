@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
@@ -88,15 +89,24 @@ void main() {
     });
 
     test('a tablet gets cards however much room the board has', () {
-      // The bench this fixes: at an 834 window the mockup rebuilds the row
-      // itself, so the page tier decides — not the 636px the board happens to
-      // get. Reading the area alone drew a seven-column table here.
-      expect(LobbyDensity.of(area: 636, window: 834), LobbyDensity.cards);
-      expect(LobbyDensity.of(area: 820, window: 860), LobbyDensity.cards);
+      // The bench this fixes: on an iPad the mockup rebuilds the row itself,
+      // so the page tier decides — not the room the board happens to get.
+      // Reading the area alone drew a seven-column table here.
+      //
+      // Both arguments are logical widths, the way the caller reads them off
+      // `MediaQuery` and a `LayoutBuilder`: an 834 iPad arrives as 695.
+      expect(LobbyDensity.of(area: 636, window: 834 / 1.2), LobbyDensity.cards);
+      expect(
+        LobbyDensity.of(area: 820, window: Breakpoints.tablet),
+        LobbyDensity.cards,
+      );
     });
 
     test('one pixel above the tablet rung the area decides again', () {
-      expect(LobbyDensity.of(area: 820, window: 861), LobbyDensity.full);
+      expect(
+        LobbyDensity.of(area: 820, window: Breakpoints.tablet + 1),
+        LobbyDensity.full,
+      );
     });
   });
 

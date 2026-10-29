@@ -157,10 +157,10 @@ void main() {
   testWidgets('a laptop keeps the rail rather than squeezing three columns', (
     tester,
   ) async {
-    // 1025 used to reach the desktop grid: two 300px rails and the wide info
-    // bar overflowed it by 133px, and the board came out narrower than the
-    // tablet tier's.
-    await _pumpAt(tester, 1025);
+    // One past the desktop rung used to reach the three-column grid: two
+    // 300px rails and the wide info bar overflowed it by 133px, and the board
+    // came out narrower than the tablet tier's. The grid waits for `wide`.
+    await _pumpAt(tester, Breakpoints.desktop + 1);
 
     expect(find.byType(VideoBlock), findsNothing);
     expect(tester.takeException(), isNull);

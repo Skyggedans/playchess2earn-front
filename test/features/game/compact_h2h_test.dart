@@ -95,7 +95,7 @@ void main() {
   ) async {
     await pumpGamePage(
       tester,
-      width: 1000,
+      width: tabletWidth,
       state: harnessGame(isRecordable: false, fen: _whiteAhead),
     );
 
@@ -113,7 +113,7 @@ void main() {
   testWidgets('crazyhouse shows no lead', (tester) async {
     await pumpGamePage(
       tester,
-      width: 1000,
+      width: tabletWidth,
       state: harnessGame(
         isRecordable: false,
         variant: .crazyHouse,

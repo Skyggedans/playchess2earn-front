@@ -10,7 +10,11 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 /// which is right for type, but not for a column count: between 681 and 720 the
 /// snap draws one card where the mockup draws two. A documented local constant,
 /// exactly as `user_account_button.dart` keeps one for `.av-name`.
-const _singleColumnBelow = 680.0;
+///
+/// Over [uiZoom], like every rung: 680 is the mockup's own real pixels and
+/// what it is compared against is a logical width. Dividing is what makes
+/// it fire at a real 680 — writing the bare 680 fired at a real 816.
+const _singleColumnBelow = 680 / uiZoom;
 
 class WhyPlayBlock extends StatelessWidget {
   const WhyPlayBlock({super.key});
