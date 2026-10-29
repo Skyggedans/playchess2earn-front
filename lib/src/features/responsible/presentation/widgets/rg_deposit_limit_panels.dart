@@ -111,12 +111,17 @@ class RgDepositReachedPanel extends StatelessWidget {
     required this.capUsd,
     required this.usedUsd,
     required this.resetsAt,
+    required this.setAt,
     required this.onReviewLimits,
   });
 
   final double capUsd;
   final double usedUsd;
   final DateTime resetsAt;
+
+  /// When the player set this limit, or null from a server that did not say.
+  final DateTime? setAt;
+
   final VoidCallback onReviewLimits;
 
   @override

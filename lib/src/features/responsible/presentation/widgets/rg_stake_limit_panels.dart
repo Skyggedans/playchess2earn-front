@@ -13,10 +13,15 @@ class RgStakeCapNotice extends StatelessWidget {
     required this.capUsd,
     required this.onUseCap,
     required this.onReviewLimits,
+    this.setAt,
     this.isPlatform = false,
   });
 
   final double capUsd;
+
+  /// When the player set their own cap, or null from a server that did not say
+  /// — and never drawn for the platform's cap, which is not theirs to set.
+  final DateTime? setAt;
   final VoidCallback onUseCap;
   final VoidCallback onReviewLimits;
 
