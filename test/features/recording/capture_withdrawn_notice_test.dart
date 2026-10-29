@@ -124,6 +124,7 @@ void main() {
 
     expect(builds, 2);
   });
+
   testWidgets('a withdrawal announced while no notice was mounted is said, '
       'and the balance refreshed, once one mounts', (tester) async {
     var builds = 0;
