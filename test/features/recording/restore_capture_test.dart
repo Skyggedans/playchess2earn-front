@@ -150,6 +150,32 @@ void main() {
   });
 
   test(
+    'a muted microphone whose device will not come back is named, and the rest still published',
+    () async {
+      final devices = FakeCaptureDevices();
+      final microphone = FakeLocalPublication(
+        .microphone,
+        isMuted: true,
+        isUnmuteFailing: true,
+      );
+
+      final participant = FakeLocalParticipant(publications: [microphone]);
+
+      final refusal = await _restore(participant, devices);
+
+      // Unmuted, not opened again: the publication is there, its device is
+      // what failed.
+      expect(microphone.unmuteCount, 1);
+      expect(devices.asked, [CaptureSource.screen, CaptureSource.camera]);
+      expect(participant.calls, [
+        'publishVideoTrack:screenShareVideo',
+        'publishVideoTrack:camera',
+      ]);
+      expect(refusal, const CaptureRefusal(missing: {.microphone}));
+    },
+  );
+
+  test(
     'a tab or a window is refused in its own words and nothing published',
     () async {
       final devices = FakeCaptureDevices(screen: .tabOrWindow);

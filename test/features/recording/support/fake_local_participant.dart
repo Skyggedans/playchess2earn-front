@@ -11,7 +11,12 @@ import 'package:livekit_client/livekit_client.dart';
 /// type argument it is any local track's.
 class FakeLocalPublication<T extends LocalTrack> extends Fake
     implements LocalTrackPublication<T> {
-  FakeLocalPublication(this.source, {this.track, this._isMuted = false});
+  FakeLocalPublication(
+    this.source, {
+    this.track,
+    this._isMuted = false,
+    this._isUnmuteFailing = false,
+  });
 
   @override
   final TrackSource source;
@@ -19,10 +24,15 @@ class FakeLocalPublication<T extends LocalTrack> extends Fake
   @override
   final T? track;
 
-  /// How often [unmute] was called.
+  /// How often [unmute] was called, the ones that threw included.
   int unmuteCount = 0;
 
   bool _isMuted;
+
+  /// The device behind it will not come back, every time it is tried: with
+  /// livekit's default `stopOnMute`, an unmute restarts the track, and the
+  /// browser refuses a revoked permission or an unplugged device.
+  final bool _isUnmuteFailing;
 
   /// The participant whose log an unmute lands in, once one holds this.
   FakeLocalParticipant? _owner;
@@ -33,9 +43,14 @@ class FakeLocalPublication<T extends LocalTrack> extends Fake
   @override
   bool get muted => _isMuted;
 
+  /// Unmutes it, or throws and leaves it muted when [_isUnmuteFailing]; a
+  /// failed unmute is not in the owner's log.
   @override
   Future<void> unmute({bool stopOnMute = true}) async {
     unmuteCount++;
+
+    if (_isUnmuteFailing) throw Exception('device gone');
+
     _isMuted = false;
     _owner?.calls.add('unmute:${source.name}');
   }
