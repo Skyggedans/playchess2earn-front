@@ -87,7 +87,7 @@ class LobbyTable extends StatelessWidget {
 
   /// The row that just rose, still flashing. Null the rest of the time.
   final String? _flashedId;
-  final ValueChanged<String> _onJoin;
+  final ValueChanged<LobbyRow> _onJoin;
   final ValueChanged<String> _onBoost;
 
   /// The game whose boost panel is open, if any — a player may hold several
@@ -228,7 +228,7 @@ class _TableRow extends StatelessWidget {
   final LobbyRow _game;
   final DateTime _now;
   final bool _hasRisen;
-  final ValueChanged<String> _onJoin;
+  final ValueChanged<LobbyRow> _onJoin;
   final ValueChanged<String> _onBoost;
 
   /// The game whose boost panel is open, if any — a player may hold several
@@ -334,7 +334,7 @@ class _TableRow extends StatelessWidget {
                     )
                   : JoinButton(
                       key: E2eKeys.lobbyJoin(_game.name),
-                      onTap: () => _onJoin(_game.id),
+                      onTap: () => _onJoin(_game),
                     ),
             ),
           ),

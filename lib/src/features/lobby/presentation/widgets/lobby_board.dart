@@ -30,6 +30,8 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cel
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_game_card.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
+import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// One chip in the row above the board — a single question, asked of the server.
@@ -186,7 +188,17 @@ class LobbyBoard extends HookConsumerWidget {
       context.go('/$id');
     });
 
-    Future<void> join(String id) async {
+    // Join's busy flag. A Rec row asks for its capture in the press, and the
+    // browser's picker stays open for as long as the player takes.
+    final isJoining = useRef(false);
+
+    /// Takes the seat at [row]. A Rec row asks for the screen, the camera and
+    /// the microphone in the press itself, before the accept — the screen
+    /// picker needs the click's user activation — and declares what the
+    /// browser can share. A source the browser refused makes no call and
+    /// leaves the row where it was; a player who already holds a recorded
+    /// table is told so in its own words.
+    Future<void> join(LobbyRow row) async {
       // A guest browses the lobby freely, but taking a game seats them at a
       // board under an account: sign-in first, which returns them here.
       if (ref.read(currentUserProvider).value == null) {
@@ -195,16 +207,45 @@ class LobbyBoard extends HookConsumerWidget {
         return;
       }
 
-      try {
-        await ref.read(lobbyControllerProvider.notifier).acceptGame(id);
+      if (isJoining.value) return;
 
-        if (context.mounted) {
-          context.go('/$id');
+      // Busy from the press, before the grant is asked for: a second press
+      // while the picker is open must neither ask again nor be refused as a
+      // second table.
+      isJoining.value = true;
+
+      try {
+        // Nothing is awaited before this: the screen is asked for first, in
+        // the click's user activation.
+        final seating = await ref
+            .read(captureGrantProvider.notifier)
+            .seat(
+              isRecordable: row.rec,
+              // Read inside the call, once the grant is in: the browser's
+              // prompts can outlast this board and its controller.
+              call: (screenCapable) => ref
+                  .read(lobbyControllerProvider.notifier)
+                  .acceptGame(row.id, screenCapable: screenCapable),
+              seatOf: (_) => .seated(row.id),
+            );
+
+        if (!context.mounted) return;
+
+        switch (seating) {
+          case CaptureSeatRefused(:final refusal):
+            AppSnack.of(context).error(captureRefusalText(context, refusal));
+          case CaptureSeated():
+            context.go('/${row.id}');
         }
-      } catch (_) {
+      } catch (error) {
         if (context.mounted) {
-          AppSnack.of(context).error(context.t.lobby.board.joinError);
+          AppSnack.of(context).error(
+            fullTableHeldText(context, error) ??
+                context.t.lobby.board.joinError,
+          );
         }
+      } finally {
+        if (context.mounted) isJoining.value = false;
       }
     }
 
@@ -1027,7 +1068,7 @@ class _LobbyCardList extends StatelessWidget {
   final List<LobbyRow> _rows;
   final DateTime _now;
   final String? _flashedId;
-  final ValueChanged<String> _onJoin;
+  final ValueChanged<LobbyRow> _onJoin;
   final ValueChanged<String> _onBoost;
 
   /// The game whose boost panel is open, if any.
