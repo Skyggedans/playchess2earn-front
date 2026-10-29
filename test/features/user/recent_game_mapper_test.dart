@@ -28,6 +28,8 @@ void main() {
     int roundNumber = 1,
     int roundCount = 1,
     bool isAnnulled = false,
+    String? tournamentName,
+    bool isBookmarked = false,
   }) => ProfileGame(
     id: 'g',
     variant: variant,
@@ -51,6 +53,8 @@ void main() {
     roundNumber: roundNumber,
     roundCount: roundCount,
     isAnnulled: isAnnulled,
+    tournamentName: tournamentName,
+    isBookmarked: isBookmarked,
   );
 
   test(
@@ -205,6 +209,29 @@ void main() {
 
     test('the row keeps the moment the round ended, for ordering', () {
       expect(recentGameFromProfile(game()).playedAt, DateTime(2026, 6, 1));
+    });
+
+    /// Both of these were hardcoded empty for want of a column, which is why
+    /// the Bookmarks filter counted a structural zero and the slot drawn for a
+    /// tournament's name was a branch never entered (EG-655).
+    test('a tournament round carries the tournament name off the wire', () {
+      final row = recentGameFromProfile(
+        game(isTournament: true, tournamentName: 'Nordwing Open'),
+      );
+
+      expect(row.tournament, 'Nordwing Open');
+    });
+
+    test('an ordinary game carries none', () {
+      expect(recentGameFromProfile(game()).tournament, isNull);
+    });
+
+    test('a bookmarked game comes through bookmarked', () {
+      expect(
+        recentGameFromProfile(game(isBookmarked: true)).isBookmarked,
+        isTrue,
+      );
+      expect(recentGameFromProfile(game()).isBookmarked, isFalse);
     });
   });
 }

@@ -53,6 +53,13 @@ abstract class ProfileGameModel with _$ProfileGameModel {
     /// Whether it was played inside a tournament.
     @Default(false) bool isTournament,
 
+    /// The tournament's name. Absent from a server that predates it, which
+    /// reads as "no name to draw" rather than throwing.
+    String? tournamentName,
+
+    /// Whether the reader marked this game. Defaulted for the same reason.
+    @Default(false) bool isBookmarked,
+
     /// Set only when a Tribunal confirmed the opponent cheated in THIS game and
     /// the stake plus the platform's fee were paid back. Null for essentially
     /// every game ever played.

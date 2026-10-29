@@ -34,4 +34,20 @@ abstract class ProfileGamesApi {
     @Header('Accept') String accept = 'application/x-chess-pgn',
     @CancelRequest() CancelToken? cancelToken,
   });
+
+  /// Marks a game in the caller's own history (EG-655).
+  ///
+  /// PUT, and idempotent on the server: marking one that is already marked is
+  /// the same request, which is what a double tap sends.
+  @PUT('/game/{gameId}/bookmark')
+  Future<void> bookmark({
+    @Path() required String gameId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  @DELETE('/game/{gameId}/bookmark')
+  Future<void> unbookmark({
+    @Path() required String gameId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
 }

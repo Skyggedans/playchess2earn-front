@@ -10,4 +10,10 @@ abstract class ProfileGamesRepository {
   /// rather than refused, so this can come back with fewer games than were
   /// asked for — or, when none of them survive, empty.
   Future<String> exportPgn(List<String> gameIds);
+
+  /// Marks [gameId] in the caller's own history, or leaves the mark it has.
+  Future<void> bookmark(String gameId);
+
+  /// Unmarks it. Unmarking one that is not marked is not an error.
+  Future<void> unbookmark(String gameId);
 }

@@ -48,6 +48,13 @@ abstract class ProfileGame with _$ProfileGame {
     /// Whether it was played inside a tournament.
     @Default(false) bool isTournament,
 
+    /// The tournament's name, for the row that draws it under a trophy. Null
+    /// for an ordinary game, and for a tournament whose row has since gone.
+    String? tournamentName,
+
+    /// Whether the player whose history this is marked the game (EG-655).
+    @Default(false) bool isBookmarked,
+
     /// What a Tribunal put back after confirming the opponent cheated in this
     /// game: the stake plus the service fee the platform took on it.
     ///

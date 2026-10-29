@@ -167,6 +167,10 @@ abstract final class E2eKeys {
   static ValueKey<String> friendRowChallenge(String nickname) =>
       ValueKey<String>('e2e-friend-row-challenge:$nickname');
 
+  /// The bookmark star on one row of a profile's game history, one per row.
+  static ValueKey<String> gameBookmark(String gameId) =>
+      ValueKey<String>('e2e-game-bookmark:$gameId');
+
   /// The message button on one friend's row — same row, same rule.
   static ValueKey<String> friendRowMessage(String nickname) =>
       ValueKey<String>('e2e-friend-row-message:$nickname');

@@ -19,4 +19,10 @@ class ProfileGamesRepositoryImpl implements ProfileGamesRepository {
   @override
   Future<String> exportPgn(List<String> gameIds) =>
       _api.exportPgn(request: GamePgnRequestModel(gameIds: gameIds));
+
+  @override
+  Future<void> bookmark(String gameId) => _api.bookmark(gameId: gameId);
+
+  @override
+  Future<void> unbookmark(String gameId) => _api.unbookmark(gameId: gameId);
 }
