@@ -86,6 +86,10 @@ Future<_Harness> _pump(
         path: '/signin',
         builder: (_, _) => const Scaffold(body: Text('sign-in')),
       ),
+      GoRoute(
+        path: '/profile',
+        builder: (_, _) => const Scaffold(body: Text('a profile')),
+      ),
     ],
   );
 
@@ -299,6 +303,37 @@ void main() {
     expect(find.text(_requires(capture.sourceMicrophone)), findsOneWidget);
     expect(app.grant, isNull);
   });
+
+  // The picker stays open for as long as the player takes, and the form may be
+  // gone by the time it answers. Nobody is left to take the search, so what
+  // the browser handed over is let go rather than left shared with no seat
+  // behind it — and left pending for the next Full press to reuse.
+  testWidgets(
+    'Find an opponent lets the capture go when the form is gone before the browser answers',
+    (tester) async {
+      final gate = Completer<void>();
+      final app = await _pump(
+        tester,
+        devices: FakeCaptureDevices(screenGate: gate),
+      );
+
+      await tester.tap(find.byType(GhostButton));
+      await tester.pump();
+
+      app.router.go('/profile');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StartGameSection), findsNothing);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(app.location, '/profile');
+      expect(app.grant, isNull);
+      expect(app.devices.opened.values, hasLength(3));
+      expect(app.devices.opened.values.every(app.devices.isStopped), isTrue);
+    },
+  );
 
   // Find an opponent's picker and Start's share one request in flight: a
   // Start pressed under it would take Find's grant for a lobby game, and Find
