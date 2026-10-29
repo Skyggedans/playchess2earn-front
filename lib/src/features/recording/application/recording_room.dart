@@ -232,10 +232,16 @@ enum _SourceOutcome {
 /// A held camera and microphone are published as granted. A grant held for a
 /// waiting seat carries only the screen — the seat stopped the other two so no
 /// camera light burned while it waited — and they are opened here instead;
-/// the browser remembers the click's answer, so nothing is asked again. Each
-/// source is brought on its own, so one failure does not keep the rest off
-/// the air. A refused device reads as its permission; a held track the room
-/// did not take reads as the stream unavailable.
+/// the browser usually remembers the click's answer. Each source is brought
+/// on its own, so one failure does not keep the rest off the air. A refused
+/// device reads as its permission; a held track the room did not take reads
+/// as the stream unavailable.
+///
+/// Every held track is published before any device is opened, the screen
+/// first. The browser may ask for the camera again — a one-time grant, one
+/// that lapsed while the seat waited — and a held track waiting behind that
+/// prompt is owned by nobody: the grant has let it go, the room has not taken
+/// it, and the screen cannot be asked for again without a click.
 @visibleForTesting
 Future<RecordingRoomError?> publishPlayerMedia(
   LocalParticipant participant,
@@ -245,17 +251,25 @@ Future<RecordingRoomError?> publishPlayerMedia(
   final microphone = held?.microphone;
   final screen = held?.screen;
 
-  final cameraOutcome = camera == null
-      ? await _open(() => participant.setCameraEnabled(true))
-      : await _publish(camera, participant.publishVideoTrack);
-
-  final microphoneOutcome = microphone == null
-      ? await _open(() => participant.setMicrophoneEnabled(true))
-      : await _publish(microphone, participant.publishAudioTrack);
-
   final screenOutcome = screen == null
       ? null
       : await _publish(screen, participant.publishVideoTrack);
+
+  final heldCameraOutcome = camera == null
+      ? null
+      : await _publish(camera, participant.publishVideoTrack);
+
+  final heldMicrophoneOutcome = microphone == null
+      ? null
+      : await _publish(microphone, participant.publishAudioTrack);
+
+  final cameraOutcome =
+      heldCameraOutcome ??
+      await _open(() => participant.setCameraEnabled(true));
+
+  final microphoneOutcome =
+      heldMicrophoneOutcome ??
+      await _open(() => participant.setMicrophoneEnabled(true));
 
   final outcomes = [cameraOutcome, microphoneOutcome, ?screenOutcome];
 
