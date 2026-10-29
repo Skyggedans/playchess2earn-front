@@ -44,6 +44,16 @@
 # on appeal. The seed's E2E_FAIRPLAY_* values reach the test as --dart-defines.
 #
 # A file whose header has the line
+#   // e2e-needs: profile [friends|notifications]
+# gets white and black made friends before Patrol starts (the back repo's
+# scripts/e2e-profile.sh), so a friend's row has something in it and both
+# inboxes hold a notification. With `notifications` the oldest of white's is
+# also dated three days back, which is the only way to have a row under
+# "Earlier" — the server stamps a notification when it writes it. No money and
+# no chain: nothing here is played or paid. The seed's E2E_PROFILE_* values
+# reach the test as --dart-defines.
+#
+# A file whose header has the line
 #   // e2e-needs: wallet [withdraw|kyc]
 # runs on a backend with a chain of its own (E2E_CHAIN=anvil: ETH on the
 # stand's Anvil, the no-KYC allowance enforced, KYC files on disk), and gets a
@@ -86,6 +96,7 @@ SCENARIO_WORD='^[a-z][a-z0-9-]*$'
 SPONSOR_MARKER='^// e2e-needs: sponsor'
 FAIRPLAY_MARKER='^// e2e-needs: fairplay'
 WALLET_MARKER='^// e2e-needs: wallet'
+PROFILE_MARKER='^// e2e-needs: profile'
 
 target=patrol_test/web/first_game_test.dart
 is_all=0
@@ -282,6 +293,21 @@ if grep -qE "$WALLET_MARKER" "$FRONT_DIR/$target"; then
     chain=anvil
 fi
 
+# A profile file's word says which state the two players are left in; none
+# means friends. Read here, before the stack boots, so a mistyped word dies at
+# once rather than seeding the wrong thing.
+profile_role=""
+
+if grep -qE "$PROFILE_MARKER" "$FRONT_DIR/$target"; then
+    profile_role="$(grep -m1 -E "$PROFILE_MARKER" "$FRONT_DIR/$target" | awk '{print $4}')"
+
+    case "$profile_role" in
+        "") profile_role=friends ;;
+        friends | notifications) ;;
+        *) die "$target: unknown profile role '$profile_role' (friends or notifications)" ;;
+    esac
+fi
+
 # A sponsor file's word is the seed's role. Read here, before the stack boots,
 # so that a mistyped word dies at once and a role that moves money gets it
 # enforced from the boot; none means visitor.
@@ -405,6 +431,21 @@ if [[ -n "$wallet_role" ]]; then
     done
 fi
 
+# The friendship, and the dated notification, a profile test reads. No chain
+# and no enforcement: nothing here is played or paid for.
+profile_defines=()
+
+if [[ -n "$profile_role" ]]; then
+    profile="$(env -u GITHUB_ENV HTTP_URL="http://localhost:$HTTP_PORT" scripts/e2e-profile.sh "$profile_role" 2> "$RUN/seed.log")" \
+        || { cat "$RUN/seed.log" >&2; die "seeding the profile failed"; }
+    eval "$profile"
+    log "profile seeded: white and black are friends (white as $profile_role)"
+
+    for name in $(compgen -v E2E_PROFILE_); do
+        profile_defines+=("--dart-define=$name=${!name}")
+    done
+fi
+
 if ((is_black)); then
     # Black posts its game at once and waits for white (fifteen minutes unless
     # ACCEPT_TIMEOUT_MS says otherwise).
@@ -450,6 +491,7 @@ patrol_args=(
     "${sponsor_defines[@]}"
     "${fairplay_defines[@]}"
     "${wallet_defines[@]}"
+    "${profile_defines[@]}"
     --web-port "$WEB_PORT" --web-workers 1 --web-locale en-US
     --web-server-timeout 600 --web-timeout 600000 --web-global-timeout 1200000
     --web-browser-timeout 180000 --web-viewport '{"width":1440,"height":900}'

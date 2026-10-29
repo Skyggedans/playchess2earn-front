@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/responsible/presentation/dialogs/rg_dialog_shell.dart';
 import 'package:playchess2earn/src/features/responsible/presentation/responsible_format.dart';
@@ -149,6 +150,7 @@ class RgExcludeDialog extends HookConsumerWidget {
             ),
             Expanded(
               child: _ConfirmButton(
+                key: E2eKeys.rgExcludeConfirm,
                 label: isPermanent
                     ? t.confirmPermanent
                     : t.confirm(label: label),
@@ -163,6 +165,7 @@ class RgExcludeDialog extends HookConsumerWidget {
         // The way out, offered at the moment it is most useful rather than
         // buried on the card behind this dialog.
         GestureDetector(
+          key: E2eKeys.rgExcludeTimeoutInstead,
           onTap: () =>
               Navigator.of(context).pop(RgExcludeResult.switchToTimeout),
           behavior: .opaque,
@@ -190,7 +193,11 @@ class RgExcludeDialog extends HookConsumerWidget {
 enum RgExcludeResult { cancelled, confirmed, switchToTimeout }
 
 class _ConfirmButton extends StatelessWidget {
-  const _ConfirmButton({required this.label, required this.onPressed});
+  const _ConfirmButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
 
   final String label;
   final VoidCallback? onPressed;

@@ -167,6 +167,26 @@ abstract final class E2eKeys {
   static ValueKey<String> friendRowChallenge(String nickname) =>
       ValueKey<String>('e2e-friend-row-challenge:$nickname');
 
+  /// One of the self-exclusion card's buttons, by the number of months it
+  /// offers; the permanent one is `rgExcludePermanent`.
+  static ValueKey<String> rgExcludeOpen(int months) =>
+      ValueKey<String>('e2e-rg-exclude-open:$months');
+
+  /// The self-exclusion card's "Permanently…" button.
+  static const rgExcludePermanent = ValueKey<String>(
+    'e2e-rg-exclude-permanent',
+  );
+
+  /// The dialog's confirm button. Present from the moment the dialog opens and
+  /// dead until both locks agree, so a test asks whether it is live rather
+  /// than whether it is there.
+  static const rgExcludeConfirm = ValueKey<String>('e2e-rg-exclude-confirm');
+
+  /// The dialog's way out: a 30-day timeout instead of an exclusion.
+  static const rgExcludeTimeoutInstead = ValueKey<String>(
+    'e2e-rg-exclude-timeout-instead',
+  );
+
   /// The bookmark star on one row of a profile's game history, one per row.
   static ValueKey<String> gameBookmark(String gameId) =>
       ValueKey<String>('e2e-game-bookmark:$gameId');

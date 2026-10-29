@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/responsible/domain/entities/responsible_state.dart';
 import 'package:playchess2earn/src/features/settings/integration/widgets.dart';
@@ -51,11 +52,13 @@ class RgExclusionCard extends StatelessWidget {
           children: [
             ...state.selfExclusionMonths.map(
               (months) => RgSoftRedButton(
+                key: E2eKeys.rgExcludeOpen(months),
                 label: exclusionLabel(context, months),
                 onPressed: () => onPick(months),
               ),
             ),
             RgSoftRedButton(
+              key: E2eKeys.rgExcludePermanent,
               // The ellipsis is the mockup's: a permanent exclusion opens a
               // dialog you can still walk back out of.
               label: '${t.permanently}…',
