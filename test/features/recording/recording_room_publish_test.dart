@@ -14,15 +14,17 @@ class _FakePublication<T extends LocalTrack>
 }
 
 /// The player's side of the room: records what was published and what was
-/// opened, in order. Anything else is a miswiring.
+/// opened, in one log, in order. Anything else is a miswiring.
 class _FakeParticipant implements LocalParticipant {
   _FakeParticipant({this._failing});
 
   /// A held track whose publish the SFU refuses.
   final LocalTrack? _failing;
 
-  final List<LocalTrack> published = [];
-  final List<TrackSource> opened = [];
+  /// What the room brought on, in order: a [LocalTrack] is a held track it
+  /// published, a [TrackSource] a device it opened. A publish the SFU refused
+  /// brought nothing on and is not in it.
+  final List<Object> calls = [];
 
   @override
   Future<LocalTrackPublication<LocalVideoTrack>> publishVideoTrack(
@@ -31,7 +33,7 @@ class _FakeParticipant implements LocalParticipant {
   }) async {
     if (identical(track, _failing)) throw Exception('publish refused');
 
-    published.add(track);
+    calls.add(track);
 
     return _FakePublication<LocalVideoTrack>();
   }
@@ -43,7 +45,7 @@ class _FakeParticipant implements LocalParticipant {
   }) async {
     if (identical(track, _failing)) throw Exception('publish refused');
 
-    published.add(track);
+    calls.add(track);
 
     return _FakePublication<LocalAudioTrack>();
   }
@@ -53,7 +55,7 @@ class _FakeParticipant implements LocalParticipant {
     bool enabled, {
     CameraCaptureOptions? cameraCaptureOptions,
   }) async {
-    if (enabled) opened.add(.camera);
+    if (enabled) calls.add(TrackSource.camera);
 
     return null;
   }
@@ -63,7 +65,7 @@ class _FakeParticipant implements LocalParticipant {
     bool enabled, {
     AudioCaptureOptions? audioCaptureOptions,
   }) async {
-    if (enabled) opened.add(.microphone);
+    if (enabled) calls.add(TrackSource.microphone);
 
     return null;
   }
@@ -78,7 +80,7 @@ bool _isStopped(LocalTrack track) => FakeCaptureDevices().isStopped(track);
 
 void main() {
   test(
-    'the tracks granted in the click are published, the screen included',
+    'the tracks granted in the click are published, the screen first',
     () async {
       final camera = fakeVideoTrack(.camera);
       final microphone = fakeAudioTrack();
@@ -91,8 +93,7 @@ void main() {
       );
 
       expect(error, isNull);
-      expect(participant.published, [camera, microphone, screen]);
-      expect(participant.opened, isEmpty);
+      expect(participant.calls, [screen, camera, microphone]);
     },
   );
 
@@ -107,8 +108,7 @@ void main() {
     );
 
     expect(error, isNull);
-    expect(participant.published, [camera, microphone]);
-    expect(participant.opened, isEmpty);
+    expect(participant.calls, [camera, microphone]);
   });
 
   test('without a held grant the devices are opened as before', () async {
@@ -117,8 +117,7 @@ void main() {
     final error = await publishPlayerMedia(participant, null);
 
     expect(error, isNull);
-    expect(participant.published, isEmpty);
-    expect(participant.opened, [TrackSource.camera, TrackSource.microphone]);
+    expect(participant.calls, [TrackSource.camera, TrackSource.microphone]);
   });
 
   test(
@@ -135,8 +134,7 @@ void main() {
       );
 
       expect(error, RecordingRoomError.streamUnavailable);
-      expect(participant.published, [microphone, screen]);
-      expect(participant.opened, isEmpty);
+      expect(participant.calls, [screen, microphone]);
 
       // Nobody owns a track the room did not take, so its device is let go
       // rather than left capturing.
@@ -157,8 +155,16 @@ void main() {
       );
 
       expect(error, isNull);
-      expect(participant.published, [screen]);
-      expect(participant.opened, [TrackSource.camera, TrackSource.microphone]);
+
+      // The screen goes on the air before a device is opened: the browser may
+      // ask for the camera again, and a held screen waiting behind that prompt
+      // is owned by nobody — the grant has let it go, the room has not taken
+      // it — and cannot be asked for again without a click.
+      expect(participant.calls, [
+        screen,
+        TrackSource.camera,
+        TrackSource.microphone,
+      ]);
     },
   );
 }
