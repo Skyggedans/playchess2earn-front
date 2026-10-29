@@ -44,6 +44,8 @@
     "confirmResign": "Confirm resign & draw offers",
     "confirmResignDesc": "Adds a second tap — protects your stake from missclicks.",
     "moveSounds": "Move sounds",
+    "showToSpectators": "Spectators can see me",
+    "showToSpectatorsDesc": "In recorded games, spectators watch your camera, microphone and screen live. Off: only your opponent and the recording see you. You can change it during a game.",
     "pieceSet": "Piece set",
     "boardTheme": "Board theme",
     "boardThemeDesc": "Used everywhere: games, puzzles, previews.",

@@ -1,4 +1,4 @@
-// ignore_for_file: constant_identifier_names
+// ignore_for_file: constant_identifier_names, invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -48,6 +48,8 @@ abstract class UserSettingsModel with _$UserSettingsModel {
     required bool autoQueen,
     required bool confirmResign,
     required bool moveSounds,
+    // Absent from an answer the server sent before it had the field: hidden.
+    @JsonKey(name: 'showToSpectators') @Default(false) bool isShownToSpectators,
     required String pieceSet,
     required String boardTheme,
     required SettingsModelAudiencePolicy challengePolicy,

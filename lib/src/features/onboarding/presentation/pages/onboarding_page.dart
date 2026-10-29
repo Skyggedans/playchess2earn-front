@@ -30,6 +30,7 @@ class OnboardingPage extends HookConsumerWidget {
     final step = useState(0);
     final pickedLevel = useState<StrengthLevel?>(null);
     final linkedAccount = useState<LinkedAccount?>(null);
+    final isShownToSpectators = useState(false);
     final isBusy = useState(false);
 
     // A verified link only unlocks Continue when it produced an importable
@@ -51,7 +52,10 @@ class OnboardingPage extends HookConsumerWidget {
       try {
         result = await ref
             .read(onboardingControllerProvider.notifier)
-            .complete(level: pickedLevel.value);
+            .complete(
+              level: pickedLevel.value,
+              isShownToSpectators: isShownToSpectators.value,
+            );
       } catch (error, stackTrace) {
         result = AsyncValue.error(error, stackTrace);
       }
@@ -79,7 +83,10 @@ class OnboardingPage extends HookConsumerWidget {
         onLinked: (value) => linkedAccount.value = value,
       ),
       1 => const StepMoney(),
-      2 => const StepFairPlay(),
+      2 => StepFairPlay(
+        isShownToSpectators: isShownToSpectators.value,
+        onSpectatorsChanged: (value) => isShownToSpectators.value = value,
+      ),
       _ => StepStart(
         isBusy: isBusy.value,
         // `finish` completes onboarding before it navigates, which is what makes

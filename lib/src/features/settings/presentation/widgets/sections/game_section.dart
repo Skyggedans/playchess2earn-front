@@ -12,8 +12,9 @@ import 'package:playchess2earn/src/features/settings/presentation/widgets/settin
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_status_cards.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
 
-/// Settings → Game preferences: premove, promotion, confirmations, sounds, plus
-/// the real chessground piece set and board theme (with a live preview board).
+/// Settings → Game preferences: premove, promotion, confirmations, sounds,
+/// whether spectators see the player in recorded games, plus the real
+/// chessground piece set and board theme (with a live preview board).
 class GameSection extends ConsumerWidget {
   const GameSection({super.key});
 
@@ -59,6 +60,15 @@ class GameSection extends ConsumerWidget {
                 control: SettingsToggle(
                   isOn: settings.moveSounds,
                   onChanged: (v) => save(settings.copyWith(moveSounds: v)),
+                ),
+              ),
+              SettingsRow(
+                label: t.showToSpectators,
+                description: t.showToSpectatorsDesc,
+                control: SettingsToggle(
+                  isOn: settings.isShownToSpectators,
+                  onChanged: (v) =>
+                      save(settings.copyWith(isShownToSpectators: v)),
                 ),
               ),
               const GameLayoutSetting(),

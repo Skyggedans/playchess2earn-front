@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/onboarding/domain/usecases/get_onboa
 import 'package:playchess2earn/src/features/onboarding/domain/usecases/link_lichess_use_case.dart';
 import 'package:playchess2earn/src/features/onboarding/domain/usecases/start_chesscom_link_use_case.dart';
 import 'package:playchess2earn/src/features/onboarding/domain/usecases/verify_chesscom_link_use_case.dart';
+import 'package:playchess2earn/src/features/settings/integration/settings_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -83,15 +84,31 @@ class OnboardingController extends _$OnboardingController {
     () => ref.read(verifyChessComLinkUseCaseProvider).call(),
   );
 
-  /// Finish onboarding (seed + mark done), then refresh the signed-in user so
+  /// Finish onboarding (seed + mark done), store the "Spectators can see me"
+  /// default when the player turned it on, then refresh the signed-in user so
   /// the router's onboarding gate re-evaluates and releases the wizard before
   /// the caller navigates on.
-  Future<AsyncValue<void>> complete({StrengthLevel? level}) async {
+  Future<AsyncValue<void>> complete({
+    StrengthLevel? level,
+    bool isShownToSpectators = false,
+  }) async {
     final result = await AsyncValue.guard(
       () => ref.read(completeOnboardingUseCaseProvider).call(level: level),
     );
 
     if (result.hasValue) {
+      // Off is already what the settings hold, so only an On writes anything.
+      if (isShownToSpectators) {
+        try {
+          await saveShownToSpectators(ref, isShown: true);
+        } catch (_) {
+          // The settings could not be read, so the player stays hidden from
+          // spectators — the private side — and Settings → Game still offers
+          // the switch. A finished onboarding must not read as a failure that
+          // asks for a second complete.
+        }
+      }
+
       refreshCurrentUser(ref);
 
       await ref.read(currentUserProvider.future);

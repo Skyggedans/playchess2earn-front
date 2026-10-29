@@ -35,6 +35,11 @@ abstract class UserSettings with _$UserSettings {
     required bool autoQueen,
     required bool confirmResign,
     required bool moveSounds,
+
+    /// "Spectators can see me": whether a new recorded game starts with this
+    /// player's camera, microphone and screen open to spectators. Off by
+    /// default; the opponent and the recording always see the player.
+    required bool isShownToSpectators,
     required ChessPieceSet pieceSet,
     required ChessBoardTheme boardTheme,
     required AudiencePolicy challengePolicy,

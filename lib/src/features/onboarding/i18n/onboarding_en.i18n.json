@@ -72,6 +72,8 @@
     "subtitle": "Real money only works if the game is honest. Here's how we keep it that way — and what's in it for you.",
     "recordingTitle": "Recording — Off or Full, the creator decides",
     "recordingDesc": "Off records nothing. Full records both players' camera, microphone and screen for the whole game — you allow them before you sit down, and the recording is kept 30 days in case a result is disputed. Hiding the video on your screen never stops it.",
+    "spectators": "Spectators can see me",
+    "spectatorsHint": "Off by default — only your opponent and the recording see you. Streamers turn it on.",
     "catchTitle": "How cheaters get caught",
     "catchDesc": "Every staked game is screened for engine-matching patterns. Anything suspicious goes to a human review — nobody is banned by an algorithm alone, and every decision can be appealed.",
     "guaranteeTitle": "Money-back guarantee",
