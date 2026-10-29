@@ -194,13 +194,29 @@ class _TableRow extends HookConsumerWidget {
         onTap: () => ref.read(selectedPlayerProvider.notifier).toggle(player),
         behavior: .opaque,
         child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: isCompact ? 7 : 12,
+          // 17 on the left, not 20: the gold hover edge below is always three
+          // pixels wide and merely changes colour, so the row never shifts
+          // under the pointer the way a border that appears would make it.
+          padding: EdgeInsets.only(
+            left: 17,
+            right: 20,
+            top: isCompact ? 7 : 12,
+            bottom: isCompact ? 7 : 12,
           ),
           decoration: BoxDecoration(
-            color: isSelected ? Palette.yellowFill08 : null,
-            border: const Border(bottom: BorderSide(color: Palette.line)),
+            color: isSelected
+                ? Palette.yellowFill08
+                : isHovered.value
+                ? Palette.navy3
+                : null,
+            border: Border(
+              bottom: const BorderSide(color: Palette.line),
+              // `.pl-row:hover::before` — the mockup's gold left edge.
+              left: BorderSide(
+                color: isHovered.value ? Palette.yellow : Colors.transparent,
+                width: 3,
+              ),
+            ),
           ),
           child: Row(
             children: [

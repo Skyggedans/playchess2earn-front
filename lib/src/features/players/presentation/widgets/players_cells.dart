@@ -323,17 +323,28 @@ class _StreakChip extends StatelessWidget {
       _ => Palette.blue,
     };
 
-    return Container(
-      width: 16,
-      height: 16,
-      alignment: .center,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        result.toUpperCase(),
-        style: AppText.label.copyWith(fontSize: 9.5, color: Palette.navy1),
+    final t = context.t.players.board;
+
+    final label = switch (result) {
+      'W' => t.streakWin,
+      'L' => t.streakLoss,
+      _ => t.streakDraw,
+    };
+
+    return Tooltip(
+      message: label,
+      child: Container(
+        width: 16,
+        height: 16,
+        alignment: .center,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          result.toUpperCase(),
+          style: AppText.label.copyWith(fontSize: 9.5, color: Palette.navy1),
+        ),
       ),
     );
   }
@@ -507,6 +518,16 @@ class _FormBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t.players.board;
+
+    return Tooltip(
+      message: t.formTooltip(wins: wins, draws: draws, losses: losses),
+      child: _bar(),
+    );
+  }
+
+  /// The bar itself — three segments whose flex is the record.
+  Widget _bar() {
     return ClipRRect(
       borderRadius: BorderRadius.circular(4),
       // width: infinity fills the available (bounded) width, so the flex
