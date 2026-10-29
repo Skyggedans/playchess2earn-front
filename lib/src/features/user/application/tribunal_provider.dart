@@ -252,6 +252,27 @@ class TribunalActions extends _$TribunalActions {
     refreshCurrentUser(ref);
   }
 
+  /// A case has been decided — the server's TRIBUNAL_VERDICT, arriving live.
+  ///
+  /// The decided case leaves the open list and joins the archive, so all three
+  /// of the tab's reads are stale at once. Told in so many words that a
+  /// verdict landed, the player would otherwise open yesterday's list over
+  /// yesterday's badge.
+  void onVerdictArrived() {
+    ref.invalidate(openCasesProvider);
+    ref.invalidate(openCaseCountProvider);
+    ref.invalidate(verdictArchiveProvider);
+  }
+
+  /// A fresh case needs reviewers — the server's TRIBUNAL_CASE_OPENED.
+  ///
+  /// One more row and one more on the badge. The archive is not touched by a
+  /// case that has only just opened, so it is not re-read.
+  void onCaseOpened() {
+    ref.invalidate(openCasesProvider);
+    ref.invalidate(openCaseCountProvider);
+  }
+
   void _invalidate() {
     ref.invalidate(openCasesProvider);
     ref.invalidate(openCaseCountProvider);

@@ -24,6 +24,7 @@ import 'package:playchess2earn/src/features/shared/infrastructure/session/provid
 import 'package:playchess2earn/src/features/user/integration/appeal_adapter.dart';
 import 'package:playchess2earn/src/features/user/integration/follows.dart';
 import 'package:playchess2earn/src/features/user/integration/friends.dart';
+import 'package:playchess2earn/src/features/user/integration/tribunal_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
@@ -408,6 +409,19 @@ class NotificationsController extends _$NotificationsController {
       (notification) => notification.type == .tribunalAppealDecided,
     )) {
       refreshDecidedAppeal(ref);
+    }
+
+    // The player has just been told a verdict landed; the Tribunal tab they
+    // open next would otherwise show the decided case still awaiting review,
+    // over a badge counting it.
+    if (arrivals.any((notification) => notification.type == .tribunalVerdict)) {
+      refreshAfterVerdict(ref);
+    }
+
+    if (arrivals.any(
+      (notification) => notification.type == .tribunalCaseOpened,
+    )) {
+      refreshAfterCaseOpened(ref);
     }
   }
 
