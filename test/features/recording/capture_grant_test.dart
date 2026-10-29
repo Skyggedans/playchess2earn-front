@@ -549,37 +549,97 @@ void main() {
   );
 
   test(
-    'a screen the browser ended while the camera was asked for is known lost the moment the grant is taken',
+    'a screen the browser ended while the camera was asked for is refused as missing, and nothing is held',
     () async {
       final app = await _app(
         devices: FakeCaptureDevices(isScreenEndedInPrompts: true),
       );
 
-      await app.granted();
+      final refusal = _refused(await app.notifier.request());
 
-      expect(app.grant?.isScreenLost, isTrue);
+      await pumpEventQueue();
+
+      expect(refusal.missing, {CaptureSource.screen});
+      expect(refusal.isTableHeld, isFalse);
+      expect(app.grant, isNull);
+      expect(app.devices.opened, hasLength(3));
+      expect(app.devices.opened.values.every(app.devices.isStopped), isTrue);
+
+      // Nothing is held, so the next press asks again rather than being
+      // refused as held.
+      _refused(await app.notifier.request());
+
+      expect(app.devices.asked, hasLength(6));
     },
   );
 
   test(
-    'a seat whose screen ended in the prompts is withdrawn as soon as the server takes it',
+    'a waiting table whose screen ended in the prompts is refused before the server is asked',
     () async {
       final app = await _app(
         devices: FakeCaptureDevices(isScreenEndedInPrompts: true),
       );
+      var calls = 0;
 
       final seating = await app.notifier.seat<String>(
         isRecordable: true,
-        call: (_) async => 'g1',
+        call: (_) async {
+          calls++;
+
+          return 'g1';
+        },
         seatOf: CaptureSeat.waiting,
       );
 
       await pumpEventQueue();
 
-      expect(seating, isA<CaptureSeated<String>>());
-      expect(app.lobby.cancelled, ['g1']);
-      expect(app.withdrawn, CaptureWithdrawal.lobbyGame);
+      expect(
+        seating,
+        isA<CaptureSeatRefused<String>>().having(
+          (s) => s.refusal.missing,
+          'missing',
+          {CaptureSource.screen},
+        ),
+      );
+      expect(calls, 0);
+      expect(app.lobby.cancelled, isEmpty);
+      expect(app.withdrawn, isNull);
       expect(app.grant, isNull);
+      expect(app.devices.opened.values.every(app.devices.isStopped), isTrue);
+    },
+  );
+
+  test(
+    'a Join whose screen ended in the prompts is refused, so no started game is sat at declared screen-capable without a screen',
+    () async {
+      final app = await _app(
+        devices: FakeCaptureDevices(isScreenEndedInPrompts: true),
+      );
+      final declared = <bool?>[];
+
+      final seating = await app.notifier.seat<String>(
+        isRecordable: true,
+        call: (screenCapable) async {
+          declared.add(screenCapable);
+
+          return 'g1';
+        },
+        seatOf: CaptureSeat.seated,
+      );
+
+      await pumpEventQueue();
+
+      expect(
+        seating,
+        isA<CaptureSeatRefused<String>>().having(
+          (s) => s.refusal.missing,
+          'missing',
+          {CaptureSource.screen},
+        ),
+      );
+      expect(declared, isEmpty);
+      expect(app.grant, isNull);
+      expect(app.notifier.handOver('g1'), isNull);
       expect(app.devices.opened.values.every(app.devices.isStopped), isTrue);
     },
   );
