@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart' hide Notification;
@@ -200,6 +202,36 @@ void main() {
       expect(app.lobby.accepted, [('c1', true)]);
       expect(app.location, '/c1');
       expect(app.grant?.seat, const CaptureSeat.seated('c1'));
+    },
+  );
+
+  testWidgets(
+    'a second Accept while the picker is open asks once and accepts once',
+    (tester) async {
+      final gate = Completer<void>();
+      final app = await _pump(
+        tester,
+        devices: FakeCaptureDevices(screenGate: gate),
+      );
+
+      await tester.tap(_accept);
+      await tester.pump();
+
+      await tester.tap(_accept);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      // The player's own double press is not a second table.
+      expect(find.text(capture.fullTableHeld), findsNothing);
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      expect(app.devices.asked, hasLength(3));
+      expect(app.lobby.accepted, [('c1', true)]);
+      expect(app.location, '/c1');
+      expect(find.text(capture.fullTableHeld), findsNothing);
     },
   );
 
