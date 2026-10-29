@@ -286,10 +286,12 @@ void _useLinkedRound(
   });
 }
 
-/// The info bar plus the connection notices that sit under it: this player's
-/// own "back online" note, and the opponent-offline strip. One child so each
-/// notice can supply its own spacing — sitting in the tier's `Column` they
-/// would leave a gap while hidden.
+/// The info bar plus the notices that sit under it: this player's own "back
+/// online" note, the opponent-offline strip, and in a Full game the two sides
+/// of a capture lapse — this player's red "Restore your screen sharing" with
+/// Share again, and the opponent's "Your opponent's recording stopped". One
+/// child so each notice can supply its own spacing — sitting in the tier's
+/// `Column` they would leave a gap while hidden.
 class _InfoBarSection extends StatelessWidget {
   const _InfoBarSection({required this._gameId});
 
@@ -305,6 +307,8 @@ class _InfoBarSection extends StatelessWidget {
         ConnectionRestoredBanner(gameId: _gameId),
         OpponentBackBanner(gameId: _gameId),
         OpponentOfflineBanner(gameId: _gameId),
+        CaptureLapseBanner(gameId: _gameId),
+        OpponentCaptureBanner(gameId: _gameId),
       ],
     );
   }

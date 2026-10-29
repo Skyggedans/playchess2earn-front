@@ -1,3 +1,4 @@
+export 'capture_lapse_banner.dart';
 export 'connection_lost_overlay.dart';
 export 'connection_restored_banner.dart';
 export 'draw_offer_overlay.dart';

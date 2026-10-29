@@ -210,6 +210,17 @@
       "noDeadline": " They forfeit if their flag falls first.",
       "claimAvailableIn": "Claim available in {time}",
       "claimWin": "Claim win"
+    },
+    "captureLapse": {
+      "title": "Restore your screen sharing",
+      "countdown": "The game is lost in {time} unless your camera, microphone and screen are shared again.",
+      "countdownNoScreen": "The game is lost in {time} unless your camera and microphone are shared again.",
+      "notShared": "Your camera, microphone and screen must stay shared for the whole game. Share again now, or a 30-second countdown starts.",
+      "notSharedNoScreen": "Your camera and microphone must stay shared for the whole game. Share again now, or a 30-second countdown starts.",
+      "settling": "Time is up — settling the game…",
+      "opponentTitle": "Your opponent's recording stopped",
+      "opponentCountdown": "If it isn't back within {time}, you win by forfeit.",
+      "opponentSettling": "Their time is up — settling the game…"
     }
   },
   "sideForfeited(context = SideContext)": {

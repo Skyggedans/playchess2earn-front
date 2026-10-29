@@ -16,8 +16,11 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
+import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+
+import 'support/game_page_harness.dart';
 
 const _gameId = 'g1';
 
@@ -80,10 +83,17 @@ Future<void> _pumpAt(
 
   addTearDown(tester.view.reset);
 
+  // A player's recorded game reads what they are not sharing from its room,
+  // even with no seats to draw tiles for.
+  final room = await roomOutsideFakeClock(tester);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         currentUserProvider.overrideWith((ref) async => null),
+        recordingRoomProvider(
+          _gameId,
+        ).overrideWith(() => FakeRecordingRoom(room)),
         gameStateFeedProvider(_gameId).overrideWith(
           () => _StubGameStateFeed(
             _liveGame(
