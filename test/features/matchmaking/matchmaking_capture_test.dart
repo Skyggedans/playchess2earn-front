@@ -54,11 +54,13 @@ Game _draft({required bool isRecordable}) => Game.defaults().copyWith(
 );
 
 /// Opens the search page the way the form hands off to it: the draft in the
-/// form's keeping and, for a Full draft, the grant asked for in the click.
+/// form's keeping and, for a Full draft, the grant asked for in the click —
+/// already held for [heldFor] when a seat took it before the page opened.
 Future<_Harness> _pump(
   WidgetTester tester, {
   bool isRecordable = true,
   bool isGrantAsked = true,
+  CaptureSeat? heldFor,
   _Repository? repository,
 }) async {
   tester.view.physicalSize = const Size(900, 1400);
@@ -86,7 +88,11 @@ Future<_Harness> _pump(
   container.listen(captureGrantProvider, (_, _) {});
 
   if (isGrantAsked) {
-    await container.read(captureGrantProvider.notifier).request();
+    final grants = container.read(captureGrantProvider.notifier);
+
+    await grants.request();
+
+    if (heldFor != null) grants.holdFor(heldFor);
   }
 
   final router = GoRouter(
@@ -204,6 +210,43 @@ void main() {
     expect(app.isEveryTrackStopped, isTrue);
     expect(app.grant, isNull);
   });
+
+  testWidgets(
+    'a search that ended without this page leaving it lets the grant go',
+    (tester) async {
+      final app = await _pump(tester);
+
+      // Canceled from another tab or device, or dropped by the server: the
+      // push says the player is no longer searching.
+      app.repository.push(MatchmakingState.idle);
+      await _settle(tester);
+
+      expect(app.repository.cancels, 0);
+      expect(app.isEveryTrackStopped, isTrue);
+      expect(app.grant, isNull);
+
+      // The next Full table is asked for, not refused as one already held.
+      final next = await app.container
+          .read(captureGrantProvider.notifier)
+          .request();
+
+      expect(next, isA<CaptureGranted>());
+    },
+  );
+
+  testWidgets(
+    'a grant held for a search the server no longer has is let go when the page finds none',
+    (tester) async {
+      // The search ran on behind the page and ended elsewhere while nothing
+      // listened; the browser's back button returns to the page.
+      final app = await _pump(tester, heldFor: const .searching());
+
+      expect(app.repository.started, isEmpty);
+      expect(app.location, '/');
+      expect(app.isEveryTrackStopped, isTrue);
+      expect(app.grant, isNull);
+    },
+  );
 
   testWidgets('a search whose screen share stopped goes home', (tester) async {
     final app = await _pump(tester);
