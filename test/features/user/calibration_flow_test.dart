@@ -412,13 +412,14 @@ void main() {
   });
 }
 
-/// The archive as a page of its own, so the paged notifier can be overridden
-/// with a fixed answer (EG-657).
+/// One fixed page, so the paged notifier can be overridden with a known
+/// answer and nothing asks for a second one (EG-657).
 class _StubArchive extends VerdictArchive {
   _StubArchive(this._cases);
 
   final List<TribunalResolvedCase> _cases;
 
   @override
-  Future<List<TribunalResolvedCase>> build() async => _cases;
+  Future<TribunalArchivePage> build() async =>
+      TribunalArchivePage(items: _cases, hasMore: false);
 }

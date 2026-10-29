@@ -36,7 +36,12 @@ import 'package:playchess2earn/src/features/wallet/integration/widgets.dart';
 /// `/@me` rendered somebody who does not exist — name, country, join date,
 /// 4,101 games and all.
 class ProfilePage extends ConsumerWidget {
-  const ProfilePage({super.key, required this.nickname, this.tab = 'overview'});
+  const ProfilePage({
+    super.key,
+    required this.nickname,
+    this.tab = 'overview',
+    this.initialCaseId,
+  });
 
   /// The visited user's nickname, or null for `/@me` (own profile).
   final String? nickname;
@@ -44,6 +49,11 @@ class ProfilePage extends ConsumerWidget {
   /// The selected tab key from the URL (`/@<nickname>/<tab>`); 'overview' when
   /// the path has no tab segment.
   final String tab;
+
+  /// `?case=<id>` — the archived Tribunal case a link points at. The panel
+  /// otherwise opens the newest, so a link to a particular verdict could not
+  /// reach it.
+  final int? initialCaseId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,6 +77,7 @@ class ProfilePage extends ConsumerWidget {
                     isOwn: true,
                     nickname: null,
                     tab: tab,
+                    initialCaseId: initialCaseId,
                   ),
             loading: () => const _ProfileStatus(child: _Spinner()),
             error: (_, _) => _ProfileStatus(child: _CantLoad()),
@@ -88,6 +99,7 @@ class ProfilePage extends ConsumerWidget {
               isOwn: isOwn,
               nickname: name,
               tab: tab,
+              initialCaseId: initialCaseId,
             );
           },
           loading: () => const _ProfileStatus(child: _Spinner()),
@@ -155,6 +167,7 @@ class _ProfileScaffold extends ConsumerWidget {
     required this.isOwn,
     required this.nickname,
     required this.tab,
+    required this.initialCaseId,
   });
 
   /// The real user this page is about. Never null: both branches of
@@ -164,6 +177,9 @@ class _ProfileScaffold extends ConsumerWidget {
   final bool isOwn;
   final String? nickname;
   final String tab;
+
+  /// `?case=<id>` — the archived Tribunal case a link points at.
+  final int? initialCaseId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -250,6 +266,7 @@ class _ProfileScaffold extends ConsumerWidget {
                 userId: id,
                 isOwn: isOwn,
                 onSelectTab: goToTab,
+                initialCaseId: initialCaseId,
               ),
             ],
           ),
@@ -319,6 +336,7 @@ class _TabBody extends StatelessWidget {
     required this.userId,
     required this.isOwn,
     required this.onSelectTab,
+    required this.initialCaseId,
   });
 
   final String tab;
@@ -327,6 +345,9 @@ class _TabBody extends StatelessWidget {
   final int userId;
   final bool isOwn;
   final ValueChanged<String> onSelectTab;
+
+  /// `?case=<id>` — the archived Tribunal case to open, when a link named one.
+  final int? initialCaseId;
 
   @override
   Widget build(BuildContext context) {
@@ -372,7 +393,7 @@ class _TabBody extends StatelessWidget {
     }
 
     if (tab == 'tribunal') {
-      return const TribunalTab();
+      return TribunalTab(initialCaseId: initialCaseId);
     }
 
     if (tab == 'balance' && isOwn) {

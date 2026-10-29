@@ -550,7 +550,14 @@ class MyProfileTabRoute extends GoRouteData with $MyProfileTabRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return ProfilePage(nickname: null, tab: tab);
+    return ProfilePage(
+      nickname: null,
+      tab: tab,
+      // `?case=<id>` opens one archived verdict. A query parameter rather than
+      // a path segment, because the tab is the page and the case is a position
+      // inside it.
+      initialCaseId: int.tryParse(state.uri.queryParameters['case'] ?? ''),
+    );
   }
 }
 

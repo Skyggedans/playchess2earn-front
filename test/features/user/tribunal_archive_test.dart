@@ -64,6 +64,12 @@ Future<void> _pump(
   _PagingRepository repository, {
   int? initialCaseId,
 }) async {
+  // Tall, because the archive card sits well below the fold of the default
+  // test viewport and a tap on an off-screen coordinate hits nothing at all.
+  tester.view.physicalSize = const Size(420, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -162,6 +168,7 @@ void main() {
     expect(find.text('#101'), findsOneWidget);
     expect(find.text('#102'), findsNothing);
 
+    await tester.ensureVisible(find.text(t.archiveLoadMore));
     await tester.tap(find.text(t.archiveLoadMore));
     await tester.pumpAndSettle();
 

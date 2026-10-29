@@ -5,6 +5,7 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
@@ -586,7 +587,9 @@ class _VerdictArchiveCard extends ConsumerWidget {
               onRetry: () => ref.invalidate(verdictArchiveProvider),
             ),
           ),
-          data: (cases) {
+          data: (page) {
+            final cases = page.items;
+
             if (cases.isEmpty) {
               return PfCard(title: t.archiveTitle, child: PfMuted(t.noArchive));
             }
@@ -598,7 +601,11 @@ class _VerdictArchiveCard extends ConsumerWidget {
                 t.last30Days,
                 style: AppText.statusLabel.copyWith(fontSize: 12.5),
               ),
-              child: _Archive(cases: cases, initialCaseId: initialCaseId),
+              child: _Archive(
+                cases: cases,
+                hasMore: page.hasMore,
+                initialCaseId: initialCaseId,
+              ),
             );
           },
         );
@@ -606,9 +613,14 @@ class _VerdictArchiveCard extends ConsumerWidget {
 }
 
 class _Archive extends HookConsumerWidget {
-  const _Archive({required this.cases, required this.initialCaseId});
+  const _Archive({
+    required this.cases,
+    required this.hasMore,
+    required this.initialCaseId,
+  });
 
   final List<TribunalResolvedCase> cases;
+  final bool hasMore;
   final int? initialCaseId;
 
   @override
@@ -620,7 +632,6 @@ class _Archive extends HookConsumerWidget {
     final expanded = useState<int?>(initialCaseId ?? cases.first.id);
 
     final isLoading = useState(false);
-    final hasMore = ref.watch(verdictArchiveProvider.notifier).hasMore;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -693,19 +704,40 @@ class _ResolvedCaseTile extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Wrap(
-                      crossAxisAlignment: .center,
-                      spacing: 8,
-                      runSpacing: 4,
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      mainAxisSize: .min,
                       children: [
-                        Text(
-                          c.title,
-                          style: AppText.bodyStrong.copyWith(fontSize: 14),
+                        Wrap(
+                          crossAxisAlignment: .center,
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            Text(
+                              c.title,
+                              style: AppText.bodyStrong.copyWith(fontSize: 14),
+                            ),
+                            // The verdict stays on the public record, and so
+                            // does the appeal that undid it — or it reads as
+                            // one that stood.
+                            if (c.overturnedAt != null) const _OverturnedChip(),
+                          ],
                         ),
-                        // The verdict stays on the public record, and so does
-                        // the appeal that undid it — or it reads as one that
-                        // stood.
-                        if (c.overturnedAt != null) const _OverturnedChip(),
+                        const SizedBox(height: 2),
+                        // Who and when: both have always been on the wire and
+                        // drawn nowhere, so a row of the public record did not
+                        // say what it was a record of.
+                        Text(
+                          t.archiveDecided(
+                            accused: c.accused,
+                            // The pattern stays at the call site, as every date in the
+                            // app does; the locale is the one shared decision.
+                            date: appDate('MMM d, y').format(c.resolvedAt),
+                          ),
+                          style: AppText.caption.copyWith(fontSize: 12),
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                        ),
                       ],
                     ),
                   ),
@@ -751,6 +783,24 @@ class _ResolvedCaseTile extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // What the panel actually read. Sent all along and shown
+                  // nowhere, so an expanded verdict gave the penalty and not
+                  // the case for it.
+                  if (c.evidence != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      t.archiveEvidence,
+                      style: AppText.statusLabel.copyWith(fontSize: 11.5),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      c.evidence!,
+                      style: AppText.caption.copyWith(
+                        fontSize: 12.5,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 10),
                   for (final p in c.panel)
                     PanelistRow(
