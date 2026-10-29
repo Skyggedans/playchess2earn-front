@@ -17,6 +17,7 @@ import 'package:playchess2earn/src/features/recording/application/player_media.d
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
 import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
+import 'package:playchess2earn/src/features/recording/domain/repositories/capture_devices_repository.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/restore_capture_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -255,6 +256,7 @@ class RecordingRoom extends _$RecordingRoom {
     final refusal = await restorePlayerCapture(
       participant,
       ref.read(restoreCaptureUseCaseProvider),
+      ref.read(captureDevicesRepositoryProvider),
       isScreenCapable: ref.read(isScreenCaptureSupportedProvider),
     );
 
@@ -332,16 +334,19 @@ Future<RecordingRoomError?> publishPlayerMedia(
 /// Brings back what a Full game requires of [participant] and is not live:
 /// asks [restore] for every source missing from the room — the screen picker
 /// opening before anything here is awaited, inside the click — unmutes every
-/// source that is only muted, then publishes what the browser handed back.
+/// source that is only muted, then publishes what the browser handed back and
+/// has not ended since, as [devices] tells.
 ///
-/// Each source on its own: one refused, one that will not unmute and one the
-/// room does not take (stopped, as [publishPlayerMedia] stops a held track it
-/// could not publish) are each named, and the rest still go on the air. Null
-/// when every source is back.
+/// Each source on its own: one refused, one that will not unmute, one the
+/// browser ended before its publish and one the room does not take (the last
+/// two stopped, as [publishPlayerMedia] stops a held track it could not
+/// publish) are each named, and the rest still go on the air. Null when every
+/// source is back.
 @visibleForTesting
 Future<CaptureRefusal?> restorePlayerCapture(
   LocalParticipant participant,
-  RestoreCaptureUseCase restore, {
+  RestoreCaptureUseCase restore,
+  CaptureDevicesRepository devices, {
   required bool isScreenCapable,
 }) async {
   final gaps = captureGapsOf(participant, isScreenCapable: isScreenCapable);
@@ -357,15 +362,24 @@ Future<CaptureRefusal?> restorePlayerCapture(
 
   final (:screen, :camera, :microphone, :refusal) = await restoring;
 
+  // Each track is checked for an end just before its own publish, not when the
+  // restore handed it over: the unmutes above, and every publish before it,
+  // leave the browser time to end it too.
   final unpublished = {
     if (screen != null &&
-        await _publish(screen, participant.publishVideoTrack) == .unpublished)
+        await _publishLive(screen, participant.publishVideoTrack, devices) ==
+            .unpublished)
       CaptureSource.screen,
     if (camera != null &&
-        await _publish(camera, participant.publishVideoTrack) == .unpublished)
+        await _publishLive(camera, participant.publishVideoTrack, devices) ==
+            .unpublished)
       CaptureSource.camera,
     if (microphone != null &&
-        await _publish(microphone, participant.publishAudioTrack) ==
+        await _publishLive(
+              microphone,
+              participant.publishAudioTrack,
+              devices,
+            ) ==
             .unpublished)
       CaptureSource.microphone,
   };
@@ -413,13 +427,39 @@ Future<_SourceOutcome> _publish<T extends LocalTrack>(
 
     return .live;
   } catch (_) {
-    try {
-      await track.stop();
-    } catch (_) {
-      // Stopping is cleanup only; the failure that matters is reported.
-    }
+    await _stop(track);
 
     return .unpublished;
+  }
+}
+
+/// Publishes [track], handed back by a restore, unless [devices] says the
+/// browser has ended it since — the player stopping the share from the
+/// browser's own bar while the camera was asked for, say. That track's one
+/// `ended` has fired, and LiveKit listens for it only once the track is
+/// published: on the air it would read as live for the rest of the game, and
+/// neither Share again nor the server would see it gone. An ended track is
+/// stopped and reads as unpublished.
+///
+/// Nothing is awaited between the check and the start of the publish.
+Future<_SourceOutcome> _publishLive<T extends LocalTrack>(
+  T track,
+  Future<Object?> Function(T track) publish,
+  CaptureDevicesRepository devices,
+) async {
+  if (!devices.hasEnded(track)) return _publish(track, publish);
+
+  await _stop(track);
+
+  return .unpublished;
+}
+
+/// Hands [track]'s device back to the browser.
+Future<void> _stop(LocalTrack track) async {
+  try {
+    await track.stop();
+  } catch (_) {
+    // Stopping is cleanup only; the failure that matters is reported.
   }
 }
 

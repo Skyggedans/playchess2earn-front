@@ -114,6 +114,7 @@ Future<CaptureRefusal?> _restore(
 }) => restorePlayerCapture(
   participant,
   RestoreCaptureUseCase(repository: devices),
+  devices,
   isScreenCapable: isScreenCapable,
 );
 

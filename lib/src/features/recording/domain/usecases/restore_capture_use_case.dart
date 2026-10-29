@@ -3,7 +3,12 @@ import 'package:playchess2earn/src/features/recording/domain/entities/capture_gr
 import 'package:playchess2earn/src/features/recording/domain/repositories/capture_devices_repository.dart';
 
 /// What asking again for a lapsed capture came to: each track the browser
-/// handed back, live and owned by the caller, and why the rest did not come.
+/// handed back, owned by the caller, and why the rest did not come.
+///
+/// A track handed back may have ended already: the browser can end the screen
+/// while the camera or the microphone is still being asked for, and that one
+/// `ended` has then fired with nothing listening. The caller asks
+/// [CaptureDevicesRepository.hasEnded] just before it publishes each one.
 ///
 /// [refusal] is null when every source asked for came back.
 typedef CaptureRestore = ({
