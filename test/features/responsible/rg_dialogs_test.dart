@@ -1,24 +1,47 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/responsible/presentation/dialogs/rg_exclude_dialog.dart';
 import 'package:playchess2earn/src/features/responsible/presentation/dialogs/rg_timeout_dialog.dart';
+import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 
 /// Pumps [child] as a page, so the dialogs can be driven exactly as they are.
-Future<void> _pump(WidgetTester tester, Widget child) async {
+///
+/// [balance] null means the balance is not known — a read still in flight or
+/// one that failed. It is a future that never completes rather than an error,
+/// because Riverpod 3 retries a rejected provider and a one-shot failure
+/// settles into data.
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  WalletBalance? balance,
+}) async {
   tester.view.physicalSize = const Size(900, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    TranslationProvider(
-      child: MaterialApp(
-        theme: darkTheme,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: AppLocaleUtils.supportedLocales,
-        home: Scaffold(body: child),
+    ProviderScope(
+      overrides: [
+        walletBalanceProvider.overrideWith(
+          (ref) => balance == null
+              ? Completer<WalletBalance>().future
+              : Future.value(balance),
+        ),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: Scaffold(body: child),
+        ),
       ),
     ),
   );
@@ -165,6 +188,75 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(result, RgExcludeResult.switchToTimeout);
+    });
+
+    /// The dialog promised "your balance is returned, not trapped" and named
+    /// no figure at all, on the one action the app cannot undo — while the
+    /// panel shown after the exclusion already named one.
+    testWidgets('must name the spendable balance', (tester) async {
+      await _pump(
+        tester,
+        const RgExcludeDialog(months: 6),
+        balance: const WalletBalance(
+          availableUsd: 10,
+          pendingUsd: 0,
+          currency: 'USD',
+        ),
+      );
+
+      expect(find.textContaining(r'$10'), findsOneWidget);
+    });
+
+    testWidgets('must name the frozen stake and the games holding it', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const RgExcludeDialog(months: 6),
+        balance: const WalletBalance(
+          availableUsd: 10,
+          pendingUsd: 5.5,
+          currency: 'USD',
+          escrowUsd: 5.5,
+          escrowStakeCount: 2,
+        ),
+      );
+
+      expect(find.textContaining(r'$5.50'), findsOneWidget);
+      expect(find.textContaining('2 unfinished games'), findsOneWidget);
+    });
+
+    testWidgets('says nothing about a stake when nothing is held', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const RgExcludeDialog(months: 6),
+        balance: const WalletBalance(
+          availableUsd: 10,
+          pendingUsd: 0,
+          currency: 'USD',
+        ),
+      );
+
+      expect(find.textContaining('unfinished game'), findsNothing);
+    });
+
+    /// A balance the client could not read must not take the dialog with it:
+    /// the figures are an improvement on the copy, not a precondition for
+    /// stopping.
+    testWidgets('a balance it could not read leaves the dialog usable', (
+      tester,
+    ) async {
+      await _pump(tester, const RgExcludeDialog(months: 6));
+
+      expect(find.textContaining(r'$'), findsNothing);
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.enterText(find.byType(TextField), 'EXCLUDE');
+      await tester.pumpAndSettle();
+
+      expect(_isConfirmLive(tester, 'Self-exclude for 6 months'), isTrue);
     });
   });
 }
