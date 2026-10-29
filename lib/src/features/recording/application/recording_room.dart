@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/recording/application/capture_grant.
 import 'package:playchess2earn/src/features/recording/application/peer_voice.dart';
 import 'package:playchess2earn/src/features/recording/application/player_media.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
+import 'package:playchess2earn/src/features/recording/application/spectator_access.dart';
 import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
 import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/domain/repositories/capture_devices_repository.dart';
@@ -74,6 +75,9 @@ class RecordingRoomState {
 /// Published tracks belong to LiveKit and are stopped when they are
 /// unpublished — when the room disconnects, when a round's room is deleted,
 /// or when the page leaves — the capture granted in the click included.
+///
+/// Who may subscribe to a player's tracks is set here, by the publisher; the
+/// recorder is exempt (EG-639 Task 1).
 @riverpod
 class RecordingRoom extends _$RecordingRoom {
   /// A connect in flight: the token round-trip runs before the room reports
@@ -86,6 +90,10 @@ class RecordingRoom extends _$RecordingRoom {
   /// `joinFailure`), and `connect()` already reports the exception those
   /// describe; counting them too would be three rows for one attempt.
   bool _isJoined = false;
+
+  /// Whether this room was joined for a player, who publishes and so decides
+  /// who may subscribe; false before the first connect, and for a spectator.
+  bool _isPublisher = false;
 
   /// Checks a player's screen every two seconds once their media is
   /// published (see [dropScreenIfNotWhole]); null before that, and for a
@@ -104,6 +112,7 @@ class RecordingRoom extends _$RecordingRoom {
     final room = createRoom();
 
     _isJoined = false;
+    _isPublisher = false;
 
     // A drop arrives long after build(), maybe as the page is leaving, so the
     // handler holds the sink rather than a ref it might find unmounted.
@@ -117,9 +126,35 @@ class RecordingRoom extends _$RecordingRoom {
       mutedNicknames: ref.read(mutedPlayersProvider(gameId)),
     );
 
+    // Who may subscribe to this player's tracks follows their choice for this
+    // game, sent again when it flips, when someone joins — the opponent is let
+    // in by name — and when the room comes back. A spectator's room limits
+    // nobody, and a room not joined has no link to send it on: its connect
+    // sets it before the first publish.
+    void applySpectatorAccessAgain() {
+      final participant = room.localParticipant;
+
+      if (!ref.mounted ||
+          !_isPublisher ||
+          participant == null ||
+          room.connectionState != livekit.ConnectionState.connected) {
+        return;
+      }
+
+      applySpectatorAccess(
+        participant,
+        isVisible: ref.read(spectatorAccessProvider(gameId)),
+        remoteIdentities: room.remoteParticipants.keys,
+      );
+    }
+
     ref
       ..listen(videoHiddenProvider(gameId), (_, _) => gateAudio())
-      ..listen(mutedPlayersProvider(gameId), (_, _) => gateAudio());
+      ..listen(mutedPlayersProvider(gameId), (_, _) => gateAudio())
+      ..listen(
+        spectatorAccessProvider(gameId),
+        (_, _) => applySpectatorAccessAgain(),
+      );
 
     // One subscription for both events: the emitter delivers each one in
     // order, so "joined" is always known before the disconnect it explains.
@@ -136,6 +171,8 @@ class RecordingRoom extends _$RecordingRoom {
           case TrackSubscribedEvent():
             gateAudio();
         }
+
+        if (needsSpectatorAccessAgain(event)) applySpectatorAccessAgain();
       });
 
     ref.onDispose(() {
@@ -179,6 +216,7 @@ class RecordingRoom extends _$RecordingRoom {
     }
 
     _isConnecting = true;
+    _isPublisher = !isSpectator;
     state = state._copyWith(isConnecting: true, clearError: true);
 
     try {
@@ -231,10 +269,13 @@ class RecordingRoom extends _$RecordingRoom {
   }
 
   /// Publishes the capture the click that seated this player granted, which
-  /// the grant hands over once, or opens the devices when nothing is held.
+  /// the grant hands over once, or opens the devices when nothing is held,
+  /// letting spectators see it only as the player chose for this game.
   ///
   /// A room the page left while it was joining takes nothing: the grant stays
-  /// held for the room that comes next.
+  /// held for the room that comes next. A choice that lands after the publish
+  /// reaches the room through [build]'s listener, so the first frame errs on
+  /// hidden.
   Future<RecordingRoomError?> _publishMedia(Room room) async {
     final localParticipant = room.localParticipant;
 
@@ -245,6 +286,8 @@ class RecordingRoom extends _$RecordingRoom {
     return publishPlayerMedia(
       localParticipant,
       ref.read(captureGrantProvider.notifier).handOver(gameId),
+      isVisibleToSpectators: ref.read(spectatorAccessProvider(gameId)),
+      remoteIdentities: room.remoteParticipants.keys,
     );
   }
 
@@ -350,11 +393,24 @@ enum _SourceOutcome {
 /// that lapsed while the seat waited — and a held track waiting behind that
 /// prompt is owned by nobody: the grant has let it go, the room has not taken
 /// it, and the screen cannot be asked for again without a click.
+///
+/// Before any of it, who may subscribe is set (see [applySpectatorAccess]):
+/// only the players among [remoteIdentities] — the opponent — unless
+/// [isVisibleToSpectators]. Set after it, a track would reach every spectator
+/// already in the room for as long as the permissions took to follow.
 @visibleForTesting
 Future<RecordingRoomError?> publishPlayerMedia(
   LocalParticipant participant,
-  CaptureGrant? held,
-) async {
+  CaptureGrant? held, {
+  bool isVisibleToSpectators = false,
+  Iterable<String> remoteIdentities = const [],
+}) async {
+  applySpectatorAccess(
+    participant,
+    isVisible: isVisibleToSpectators,
+    remoteIdentities: remoteIdentities,
+  );
+
   final camera = held?.camera;
   final microphone = held?.microphone;
   final screen = held?.screen;
@@ -389,6 +445,44 @@ Future<RecordingRoomError?> publishPlayerMedia(
     _ => null,
   };
 }
+
+/// The identity the server gives a player in a game's room
+/// (`LiveKitService.createToken`): `player-<userId>`. A spectator's is
+/// `spectator-<random>`, and the recorder's is neither.
+const _playerIdentityPrefix = 'player-';
+
+/// Lets everyone subscribe to [participant]'s tracks when [isVisible], and
+/// otherwise only the players among [remoteIdentities] — in a game's room,
+/// the opponent. A spectator is never named. The recorder needs no name: the
+/// SFU exempts it (EG-639 Task 1), so the recording never depends on this.
+///
+/// Each name is let in to every track, so a track published later — a screen
+/// Share again brings back — reaches the opponent too. A name not in the list
+/// is let in to nothing, so the list is sent again whenever someone joins.
+@visibleForTesting
+void applySpectatorAccess(
+  LocalParticipant participant, {
+  required bool isVisible,
+  required Iterable<String> remoteIdentities,
+}) {
+  participant.setTrackSubscriptionPermissions(
+    allParticipantsAllowed: isVisible,
+    trackPermissions: isVisible
+        ? const []
+        : remoteIdentities
+              .where((identity) => identity.startsWith(_playerIdentityPrefix))
+              .map(
+                (identity) => ParticipantTrackPermission(identity, true, null),
+              )
+              .toList(),
+  );
+}
+
+/// Whether [event] means the permissions must be sent again: someone joined,
+/// or the room came back.
+@visibleForTesting
+bool needsSpectatorAccessAgain(RoomEvent event) =>
+    event is ParticipantConnectedEvent || event is RoomReconnectedEvent;
 
 /// Brings back what a Full game requires of [participant] and is not live:
 /// asks [restore] for every source missing from the room — the screen picker
