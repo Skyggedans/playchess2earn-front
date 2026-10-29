@@ -161,6 +161,16 @@ abstract final class E2eKeys {
   /// The header menu's "Tournaments" link (desktop width).
   static const navTournaments = ValueKey<String>('e2e-nav-tournaments');
 
+  /// The Challenge button on one friend's row of a profile's Friends tab, one
+  /// per row and never on a sibling, so it names the row and nothing else. On
+  /// a narrow row it is the same control with its label dropped.
+  static ValueKey<String> friendRowChallenge(String nickname) =>
+      ValueKey<String>('e2e-friend-row-challenge:$nickname');
+
+  /// The message button on one friend's row — same row, same rule.
+  static ValueKey<String> friendRowMessage(String nickname) =>
+      ValueKey<String>('e2e-friend-row-message:$nickname');
+
   /// The band over a brand's group in the tournaments schedule, which leads
   /// to the brand's page. Absent for a brand the organizer only credited.
   static ValueKey<String> lobbyBrandBand(String slug) =>
