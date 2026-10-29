@@ -54,6 +54,10 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
   final Map<LocalTrack, List<void Function()>> _endedListeners = {};
   final Set<LocalTrack> _ended = {};
 
+  /// The screens that show a tab or a window: picked as one, or switched to
+  /// one since.
+  final Set<LocalTrack> _notWholeScreen = {};
+
   /// Whether [track] was stopped — the device handed back to the browser.
   bool isStopped(LocalTrack track) {
     final mediaStreamTrack = track.mediaStreamTrack;
@@ -72,6 +76,13 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
     [...?_endedListeners[screen]].forEach((onEnded) => onEnded());
   }
 
+  /// The player moves the live [track] to a tab or a window, as Chrome's
+  /// "Share this tab instead" does: the share goes on, and never ends.
+  void switchToTabOrWindow(LocalVideoTrack track) => _notWholeScreen.add(track);
+
+  bool isStillWholeScreen(LocalVideoTrack track) =>
+      !_notWholeScreen.contains(track);
+
   @override
   bool hasEnded(LocalTrack track) => _ended.contains(track);
 
@@ -88,6 +99,8 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
     final track = fakeVideoTrack(.screenShareVideo);
 
     opened[CaptureSource.screen] = track;
+
+    if (_screen == .tabOrWindow) _notWholeScreen.add(track);
 
     return (
       isGranted: true,
