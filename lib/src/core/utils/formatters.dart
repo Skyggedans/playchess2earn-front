@@ -152,3 +152,13 @@ DateFormat appDate(String pattern) => DateFormat(pattern, appDateLocale);
 /// business carrying. Pinned rather than merely left bare, because bare means
 /// `Intl.defaultLocale`, which is exactly the thing that is nobody's choice.
 String machineStampDate(DateTime at) => DateFormat('yyyyMMdd', 'en').format(at);
+
+/// One rung of [relativeTimeBucket]'s ladder.
+enum RelativeTimeUnit { justNow, minutes, hours, yesterday, days, onDate }
+
+/// A rung and its count — `(.minutes, 5)` is five minutes ago, and
+/// `(.onDate, 0)` carries no count because at that distance there is none.
+typedef RelativeTime = (RelativeTimeUnit unit, int value);
+
+/// How long ago [at] was, in the coarsest terms that are still useful.
+RelativeTime relativeTimeBucket(DateTime at, {DateTime? now}) => (.justNow, 0);

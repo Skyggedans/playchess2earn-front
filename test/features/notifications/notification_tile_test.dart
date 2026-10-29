@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
@@ -136,16 +137,24 @@ Notification _notification({
   String? message,
   bool read = false,
   NotificationPriority priority = .fyi,
+  DateTime? createdAt,
 }) => Notification(
   id: 7,
   type: type,
-  createdAt: DateTime(2026, 8, 20, 14, 30),
+  createdAt: createdAt ?? DateTime(2026, 8, 20, 14, 30),
   fromUser: fromUser,
   message: message,
   link: link,
   read: read,
   priority: priority,
 );
+
+/// A stamp [ago] before the real clock.
+///
+/// Relative rather than fixed because the tile reads the wall clock — and
+/// subtracting whole days keeps the calendar distance exact whatever hour the
+/// suite runs at.
+DateTime _ago(Duration ago) => DateTime.now().subtract(ago);
 
 void main() {
   testWidgets('every type carries its own badge glyph', (tester) async {
@@ -346,5 +355,63 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(visited, ['/@me/tribunal']);
+  });
+
+  /// The rail printed a time of day unconditionally, so a row three days old
+  /// under the "Earlier" heading said "14:05" — an hour of a day the reader
+  /// was never told.
+  testWidgets('a row from minutes ago must say how many minutes', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _notification(createdAt: _ago(const Duration(minutes: 5))),
+    );
+
+    expect(find.text('5 min'), findsOneWidget);
+  });
+
+  testWidgets('a row from a day back must say Yesterday', (tester) async {
+    await _pump(
+      tester,
+      _notification(createdAt: _ago(const Duration(days: 1))),
+    );
+
+    expect(find.text('Yesterday'), findsOneWidget);
+  });
+
+  testWidgets('a row from three days back must say three days', (tester) async {
+    await _pump(
+      tester,
+      _notification(createdAt: _ago(const Duration(days: 3))),
+    );
+
+    expect(find.text('3 days'), findsOneWidget);
+  });
+
+  testWidgets('past a week the row must name the date', (tester) async {
+    final stamp = _ago(const Duration(days: 9));
+
+    await _pump(tester, _notification(createdAt: stamp));
+
+    expect(find.text(DateFormat.MMMd('en').format(stamp)), findsOneWidget);
+  });
+
+  /// The tile prints the stamp twice — once in the rail, once in the invite
+  /// footer, which used to print a bare weekday. A tile with a footer and one
+  /// without it must not say different things about the same moment.
+  testWidgets('an invite footer must say the same thing as the rail', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _notification(
+        type: .inviteToGame,
+        fromUser: _sender,
+        createdAt: _ago(const Duration(days: 3)),
+      ),
+    );
+
+    expect(find.text('3 days'), findsNWidgets(2));
   });
 }
