@@ -339,6 +339,7 @@ class _TabBody extends StatelessWidget {
         onGoToGames: () => onSelectTab('games'),
         onGoToFriends: () => onSelectTab('friends'),
         onGoToReferrals: () => onSelectTab('referrals'),
+        onGoToTrophies: () => onSelectTab('trophies'),
       );
     }
 

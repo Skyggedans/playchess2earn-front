@@ -14,9 +14,19 @@ import 'package:playchess2earn/src/features/user/presentation/profile/widgets/me
 /// the copy that explains it says four
 /// (`user.profile.trophies.explainer`).
 class TrophyCabinet extends StatelessWidget {
-  const TrophyCabinet({super.key, required this.trophies});
+  const TrophyCabinet({
+    super.key,
+    required this.trophies,
+    this.medalSize = 44,
+    this.slotWidth = 72,
+  });
 
   final List<Trophy> trophies;
+
+  /// Smaller on the 320-px Overview rail than in the tab's hero, where four
+  /// slots at the tab's width would be 6 px wider than the card they sit in.
+  final double medalSize;
+  final double slotWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -35,21 +45,36 @@ class TrophyCabinet extends StatelessWidget {
       return EmptyState.line(t.showcaseEmpty, padding: EdgeInsets.zero);
     }
 
-    return Row(
-      mainAxisAlignment: .center,
-      mainAxisSize: .min,
+    // A Wrap rather than a Row: four fixed slots are exactly as wide as the
+    // narrowest card that draws them, and a row with no slack overflows the
+    // moment anything around it changes.
+    return Wrap(
+      alignment: .center,
+      runSpacing: 10,
       children: earned
           .take(4)
-          .map((trophy) => _CabinetSlot(trophy: trophy))
+          .map(
+            (trophy) => _CabinetSlot(
+              trophy: trophy,
+              medalSize: medalSize,
+              width: slotWidth,
+            ),
+          )
           .toList(),
     );
   }
 }
 
 class _CabinetSlot extends StatelessWidget {
-  const _CabinetSlot({required this.trophy});
+  const _CabinetSlot({
+    required this.trophy,
+    required this.medalSize,
+    required this.width,
+  });
 
   final Trophy trophy;
+  final double medalSize;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +85,7 @@ class _CabinetSlot extends StatelessWidget {
     return Tooltip(
       message: name,
       child: SizedBox(
-        width: 72,
+        width: width,
         child: Column(
           mainAxisSize: .min,
           children: [
@@ -70,7 +95,7 @@ class _CabinetSlot extends StatelessWidget {
               tier: state.tier,
               rarity: trophy.rarity,
               isDone: state.isDone,
-              size: 44,
+              size: medalSize,
             ),
             const SizedBox(height: 6),
             Text(

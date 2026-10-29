@@ -9,23 +9,30 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
+import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_activity_provider.dart';
 import 'package:playchess2earn/src/features/user/application/referral_provider.dart';
+import 'package:playchess2earn/src/features/user/application/trophies_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_activity.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/trophy.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/identity_links.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/referral_format.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/trophy_state.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/trophy_cabinet.dart';
 
 /// The "About me" rail card: real name, member metadata, bio and identity
 /// links. Name/bio/links come from the real [aboutUser]; the country/member
@@ -867,7 +874,15 @@ class _RefStat extends StatelessWidget {
   }
 }
 
-/// The Overview rail's trophy showcase — not yet built.
+/// The Overview rail's trophy showcase: the level ring and the four best
+/// medals, with a link into the Trophies tab.
+///
+/// The cabinet itself is [TrophyCabinet], the same widget the Trophies tab's
+/// hero draws — the mockup wants it in two places, not two versions of it.
+/// The total-XP figure the mockup prints beside the ring is deliberately left
+/// on the tab: it needs a grouped number, and every grouped number in the app
+/// is still formatted without a locale (EG-644). One ticket fixes those; this
+/// card does not add another.
 class TrophiesShowcaseCard extends ConsumerWidget {
   const TrophiesShowcaseCard({
     super.key,
@@ -880,11 +895,74 @@ class TrophiesShowcaseCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return const SizedBox.shrink();
+    final t = context.t.user.profile;
+    final async = ref.watch(trophiesProvider(userId));
+
+    return PfCard(
+      title: t.tabs.trophies,
+      action: PfCardLink(label: t.actions.seeAll, onTap: onSeeAll),
+      child: async.when(
+        // Blank rather than the cabinet's empty line: "earn a trophy to fill
+        // your cabinet" is a claim, and while the read is in flight nobody
+        // knows whether it is true.
+        loading: () => const SizedBox(height: 86),
+        error: (_, _) =>
+            EmptyState.line(t.trophies.cantLoad, padding: EdgeInsets.zero),
+        data: (trophies) => _Showcase(trophies: trophies),
+      ),
+    );
   }
 }
 
-/// The Overview rail's sponsor card — not yet built.
+class _Showcase extends StatelessWidget {
+  const _Showcase({required this.trophies});
+
+  final List<Trophy> trophies;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.profile.trophies;
+    final level = playerLevel(totalEarnedXp(trophies));
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Row(
+          children: [
+            Ring(
+              pct: level.progress,
+              size: 46,
+              stroke: 6,
+              color: Palette.yellow,
+              label: t.levelLabel(level: level.level),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                t.levels[level.nameKey]!,
+                style: AppText.actionStrong,
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        TrophyCabinet(trophies: trophies, medalSize: 40, slotWidth: 66),
+      ],
+    );
+  }
+}
+
+/// The Overview rail's sponsor card: the brand this player acts for, or an
+/// invitation to start funding prize pools.
+///
+/// Own profile only. Nothing on the wire says which brands somebody *else*
+/// acts for, and the mockup draws no card at all for a profile with no active
+/// sponsorship — so a visitor is shown nothing rather than a guess. The
+/// brand's figures and its event list are on the brand's own page, which the
+/// "Page →" link reaches; re-aggregating them here would cost a second request
+/// on every profile view for numbers that page already presents.
 class SponsorCard extends ConsumerWidget {
   const SponsorCard({super.key, required this.isOwn});
 
@@ -892,6 +970,134 @@ class SponsorCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return const SizedBox.shrink();
+    if (!isOwn) return const SizedBox.shrink();
+
+    final async = ref.watch(myBrandsProvider);
+
+    // Nothing while the read is in flight or has failed — unlike a brand's own
+    // launch page (EG-600), this card is not about brands until it knows there
+    // is one, and "become a sponsor" over a failed read would assert that the
+    // player has none.
+    final brands = async.value;
+
+    if (brands == null) return const SizedBox.shrink();
+
+    final mine = brands
+        .where((brand) => brand.status != SponsorStatus.closed)
+        .toList();
+
+    return mine.isEmpty ? const _BecomeSponsor() : _BrandRow(brand: mine.first);
+  }
+}
+
+class _BecomeSponsor extends StatelessWidget {
+  const _BecomeSponsor();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.profile.overview;
+
+    return PfCard(
+      title: t.becomeSponsorTitle,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Text(
+            t.becomeSponsorBlurb,
+            style: AppText.caption.copyWith(height: 1.5),
+          ),
+          const SizedBox(height: 12),
+          GoldButton(
+            onPressed: () => context.go('/sponsors'),
+            padding: const EdgeInsets.symmetric(vertical: 11),
+            child: Text(
+              t.becomeSponsorCta,
+              style: AppText.captionStrong.copyWith(color: Palette.onPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BrandRow extends StatelessWidget {
+  const _BrandRow({required this.brand});
+
+  final BrandSummary brand;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.profile.overview;
+
+    return PfCard(
+      titleWidget: Row(
+        children: [
+          Flexible(
+            child: Text(
+              t.sponsorTitle,
+              style: AppText.actionStrong,
+              maxLines: 1,
+              overflow: .ellipsis,
+            ),
+          ),
+          if (brand.status == SponsorStatus.verified) ...[
+            const SizedBox(width: 8),
+            _VerifiedChip(label: t.sponsorVerified),
+          ],
+        ],
+      ),
+      action: PfCardLink(
+        label: t.sponsorPage,
+        onTap: () => context.go('/sponsor/${brand.slug}'),
+      ),
+      child: Row(
+        children: [
+          BrandLogo(
+            name: brand.name,
+            logoUrl: brand.logoUrl,
+            accent: brand.accent,
+            size: 40,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              brand.name,
+              style: AppText.bodyStrong,
+              maxLines: 1,
+              overflow: .ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VerifiedChip extends StatelessWidget {
+  const _VerifiedChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: Palette.greenFill16,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          const Icon(Icons.check, size: 10, color: Palette.green),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: AppText.label.copyWith(fontSize: 10, color: Palette.green),
+          ),
+        ],
+      ),
+    );
   }
 }

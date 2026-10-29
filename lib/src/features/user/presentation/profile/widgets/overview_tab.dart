@@ -18,6 +18,7 @@ class OverviewTab extends StatelessWidget {
     required this.onGoToGames,
     required this.onGoToFriends,
     required this.onGoToReferrals,
+    required this.onGoToTrophies,
   });
 
   final ProfileUser user;
@@ -27,6 +28,7 @@ class OverviewTab extends StatelessWidget {
   final VoidCallback onGoToGames;
   final VoidCallback onGoToFriends;
   final VoidCallback onGoToReferrals;
+  final VoidCallback onGoToTrophies;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +43,10 @@ class OverviewTab extends StatelessWidget {
         ReferralCard(onOpen: onGoToReferrals),
       ],
       AboutCard(user: user, aboutUser: aboutUser, isOwn: isOwn),
+      // The mockup's order: the brand and the trophy case sit between About
+      // and the friends preview (design/profile-overview.jsx:252-260).
+      SponsorCard(isOwn: isOwn),
+      TrophiesShowcaseCard(userId: userId, onSeeAll: onGoToTrophies),
       FriendsPreviewCard(userId: userId, isOwn: isOwn, onSeeAll: onGoToFriends),
       ActivityCard(userId: userId),
     ];
