@@ -30,19 +30,20 @@ String presenceLabel(
 
   if (at == null) return '';
 
-  final elapsed = (now ?? DateTime.now()).difference(at);
+  // The ladder itself is shared with the notification feed
+  // (`relativeTimeBucket`), so the two cannot round the same moment two
+  // different ways; only the words below are this line's own. A stamp in the
+  // future reads as "just now" rather than as the future, which the shared
+  // rung already decides.
+  final (unit, value) = relativeTimeBucket(at, now: now);
 
-  // A clock that disagrees with the server's, or a stamp written between the
-  // response and this frame, reads as "just now" rather than as the future.
-  if (elapsed.inMinutes < 1) return t.lastSeenJustNow;
-
-  if (elapsed.inMinutes < 60) {
-    return t.lastSeenMinutes(minutes: elapsed.inMinutes);
-  }
-
-  if (elapsed.inHours < 24) return t.lastSeenHours(hours: elapsed.inHours);
-
-  if (elapsed.inDays < 7) return t.lastSeenDays(days: elapsed.inDays);
-
-  return t.lastSeenOn(date: DateFormat.yMMMd(appDateLocale).format(at));
+  return switch (unit) {
+    .justNow => t.lastSeenJustNow,
+    .minutes => t.lastSeenMinutes(minutes: value),
+    .hours => t.lastSeenHours(hours: value),
+    // No "yesterday" in this vocabulary: a profile says how long, and a day
+    // back is a day.
+    .yesterday || .days => t.lastSeenDays(days: value),
+    .onDate => t.lastSeenOn(date: DateFormat.yMMMd(appDateLocale).format(at)),
+  };
 }

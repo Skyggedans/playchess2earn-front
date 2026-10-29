@@ -161,4 +161,42 @@ enum RelativeTimeUnit { justNow, minutes, hours, yesterday, days, onDate }
 typedef RelativeTime = (RelativeTimeUnit unit, int value);
 
 /// How long ago [at] was, in the coarsest terms that are still useful.
-RelativeTime relativeTimeBucket(DateTime at, {DateTime? now}) => (.justNow, 0);
+///
+/// Arithmetic only, with no words in it: the notification feed and a profile's
+/// presence line share this ladder and each says it in its own vocabulary, so
+/// the two cannot round the same moment two different ways.
+///
+/// The rungs get coarser as they get older on purpose. "3 min ago" is useful;
+/// "4 days, 2 hours ago" is a surveillance readout, and the honest resolution
+/// at that distance is a date.
+///
+/// Below a day the elapsed duration decides, so something from 23:30 read at
+/// half past midnight is an hour ago rather than yesterday — which is what the
+/// reader means by it. Past a day the **calendar** decides, so 39 hours back
+/// is two days ago even though the duration divides to one. [now] is injectable
+/// for the tests; a stamp in the future (a device clock ahead of the server's,
+/// or one written between the response and this frame) reads as just now rather
+/// than as a negative.
+RelativeTime relativeTimeBucket(DateTime at, {DateTime? now}) {
+  final asOf = (now ?? DateTime.now()).toLocal();
+  final local = at.toLocal();
+  final elapsed = asOf.difference(local);
+
+  if (elapsed.inMinutes < 1) return (.justNow, 0);
+
+  if (elapsed.inMinutes < 60) return (.minutes, elapsed.inMinutes);
+
+  if (elapsed.inHours < 24) return (.hours, elapsed.inHours);
+
+  final days = DateTime(
+    asOf.year,
+    asOf.month,
+    asOf.day,
+  ).difference(DateTime(local.year, local.month, local.day)).inDays;
+
+  if (days <= 1) return (.yesterday, 1);
+
+  if (days < 7) return (.days, days);
+
+  return (.onDate, 0);
+}

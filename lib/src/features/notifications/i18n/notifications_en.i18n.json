@@ -17,6 +17,13 @@
     "earlier": "Earlier",
     "today": "Today"
   },
+  "time": {
+    "days": "{days} days",
+    "hours": "{hours} h",
+    "minutes": "{minutes} min",
+    "now": "now",
+    "yesterday": "Yesterday"
+  },
   "priority": {
     "actNow": "Act now",
     "fyi": "FYI",

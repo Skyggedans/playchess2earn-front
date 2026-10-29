@@ -192,6 +192,27 @@ abstract class NotificationTile extends ConsumerWidget {
   }
 }
 
+/// How long ago the row arrived, in the feed's own words.
+///
+/// The rail used to print a time of day whatever the row's age, so a row three
+/// days old under the "Earlier" heading read as "14:05" — an hour of a day the
+/// reader was never told. The ladder itself is shared with a profile's presence
+/// line (`relativeTimeBucket`); only the vocabulary is the feed's.
+String _timeLabel(BuildContext context, DateTime at) {
+  final t = context.t.notifications.time;
+  final (unit, value) = relativeTimeBucket(at);
+
+  return switch (unit) {
+    .justNow => t.now,
+    .minutes => t.minutes(minutes: value),
+    .hours => t.hours(hours: value),
+    .yesterday => t.yesterday,
+    .days => t.days(days: value),
+    // Past a week the day is the honest resolution, and the rail is narrow.
+    .onDate => DateFormat.MMMd(appDateLocale).format(at),
+  };
+}
+
 /// The right-hand rail: dismiss, time, and the unread marker.
 class _TileRail extends ConsumerWidget {
   const _TileRail({required this.notification});
@@ -206,7 +227,7 @@ class _TileRail extends ConsumerWidget {
       children: [
         _CloseButton(notification),
         Text(
-          DateFormat.Hm(appDateLocale).format(notification.createdAt),
+          _timeLabel(context, notification.createdAt),
           style: AppText.statusLabel,
         ),
         if (!notification.read) const UnreadDot(),
@@ -575,9 +596,17 @@ class _NotificationFooter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
-        Text(
-          DateFormat.E(appDateLocale).format(_notification.createdAt),
-          style: AppText.caption,
+        // Flexible, not a bare Text: the stamp is the least important thing in
+        // this row, and the two actions beside it are the point. A fixed cell
+        // here overflowed the row the moment the stamp stopped being a
+        // three-letter weekday.
+        Flexible(
+          child: Text(
+            _timeLabel(context, _notification.createdAt),
+            style: AppText.caption,
+            maxLines: 1,
+            overflow: .ellipsis,
+          ),
         ),
         const Spacer(),
         _FooterAction(
