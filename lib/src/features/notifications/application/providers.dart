@@ -132,7 +132,10 @@ class NotificationsController extends _$NotificationsController {
   ///
   /// The tile leaves the bell at once, as for [accept]. A failed accept puts
   /// it back and is rethrown, so the seat it was asked for lets its capture
-  /// go and the bell can say why.
+  /// go and the bell can say why. Unlike [accept], it is made even while the
+  /// bell has no list: the seat holds its capture for the game once this
+  /// returns, so returning without the accept would hold it for a game the
+  /// player was never seated at.
   Future<void> acceptRecordedChallenge(
     Notification notification, {
     bool? screenCapable,
@@ -264,7 +267,10 @@ class NotificationsController extends _$NotificationsController {
   /// a failed request only restores the affected item(s), never wipes the bell.
   ///
   /// A failure is swallowed once rolled back, unless [isFailureRethrown]: a
-  /// caller whose own state hangs on the outcome must hear of it.
+  /// caller whose own state hangs on the outcome must hear of it. Such a
+  /// caller's [action] runs even before the list has come in, when there is
+  /// nothing to update or roll back, since returning without it would read to
+  /// that caller as success.
   Future<void> _optimistic(
     IList<Notification> Function(IList<Notification> list) update,
     Future<void> Function() action, {
@@ -273,7 +279,14 @@ class NotificationsController extends _$NotificationsController {
   }) async {
     final previous = state.value;
 
-    if (previous == null) return;
+    if (previous == null) {
+      if (!isFailureRethrown) return;
+
+      await action();
+      onSuccess?.call();
+
+      return;
+    }
 
     state = AsyncData(update(previous));
 
