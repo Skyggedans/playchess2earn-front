@@ -10,8 +10,11 @@ import 'package:playchess2earn/src/features/create_game/application/providers.da
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_public_game_use_case.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+
+import '../../support/fake_capture.dart';
 
 /// Posting a game used to navigate to the board and confirm afterwards, so the
 /// toast naming the lobby place was read over a board — about a list the player
@@ -60,6 +63,11 @@ Future<void> _pump(WidgetTester tester) async {
         // Signed in: a guest's Start goes to sign-in instead of posting.
         currentUserProvider.overrideWith(
           (ref) async => const User(id: 7, nickname: 'winged004'),
+        ),
+        // The draft is a staked Full one, so Start asks for the screen, the
+        // camera and the microphone first; here the browser grants them all.
+        captureDevicesRepositoryProvider.overrideWithValue(
+          FakeCaptureDevices(),
         ),
         createPublicGameUseCaseProvider.overrideWith(
           (ref) => CreatePublicGameUseCase(
