@@ -104,6 +104,9 @@ class CreateGameForm extends ConsumerWidget {
                       onAddFunds: _onAddFunds,
                       isFreePlayOnly: isFreePlayOnly,
                       stakeCapUsd: responsible?.stakeCapUsd,
+                      stakeCapSetAt: responsible
+                          ?.limitFor(.stakePerGame)
+                          ?.setAt,
                       isStakeCapPlatform:
                           responsible?.isStakeCapPlatform ?? false,
                       onReviewLimits: reviewLimits,

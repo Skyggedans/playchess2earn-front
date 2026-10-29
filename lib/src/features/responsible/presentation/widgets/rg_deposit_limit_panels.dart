@@ -168,7 +168,11 @@ class RgDepositReachedPanel extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            t.reachedNote,
+            // The footnote already says "you set this limit yourself"; the date
+            // is the half of that sentence the panel used to leave out.
+            setAt == null
+                ? t.reachedNote
+                : '${t.reachedNote} ${t.setOn(date: rgDate(setAt!))}',
             style: AppText.caption.copyWith(
               color: Palette.inkFaint,
               height: 1.45,

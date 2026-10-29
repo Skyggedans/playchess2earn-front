@@ -20,6 +20,7 @@ class BalanceAndStakeSection extends HookWidget {
     required this._onAddFunds,
     this._isFreePlayOnly = false,
     this._stakeCapUsd,
+    this._stakeCapSetAt,
     this._isStakeCapPlatform = false,
     this._onReviewLimits,
   });
@@ -38,6 +39,11 @@ class BalanceAndStakeSection extends HookWidget {
   /// player's own limit and any their reputation band imposes. Presets above it
   /// are drawn locked rather than hidden: the point of a cap is seeing it hold.
   final double? _stakeCapUsd;
+
+  /// When the player set their own stake cap. Carried separately from
+  /// [_stakeCapUsd], which is a derived figure that collapses the player's cap
+  /// and the platform's into one number and so cannot carry a date.
+  final DateTime? _stakeCapSetAt;
 
   /// Whether that cap is the platform's rather than the player's own. The two
   /// need different copy — one they can go and change, one they cannot.
@@ -77,6 +83,7 @@ class BalanceAndStakeSection extends HookWidget {
           const SizedBox(height: 10),
           RgStakeCapNotice(
             capUsd: cap,
+            setAt: _stakeCapSetAt,
             isPlatform: _isStakeCapPlatform,
             onUseCap: () => setAmount(cap.round()),
             onReviewLimits: _onReviewLimits ?? () {},

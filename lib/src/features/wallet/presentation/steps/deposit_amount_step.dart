@@ -210,6 +210,7 @@ class DepositAmountStep extends HookConsumerWidget {
             capUsd: limit.capUsd,
             usedUsd: limit.usedUsd,
             resetsAt: limit.resetsAt,
+            setAt: limit.setAt,
             onReviewLimits: reviewLimits,
           ),
         ],

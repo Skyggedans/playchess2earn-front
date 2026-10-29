@@ -49,6 +49,18 @@ class RgStakeCapNotice extends StatelessWidget {
                 : t.capNotice(cap: rgAmount(capUsd)),
             style: AppText.caption.copyWith(color: Palette.ink, height: 1.45),
           ),
+          // Only for a cap of the player's own: the platform's is set by the
+          // account's reputation band, and the line above it says so.
+          if (!isPlatform && setAt != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              t.setOn(date: rgDate(setAt!)),
+              style: AppText.caption.copyWith(
+                color: Palette.inkFaint,
+                height: 1.45,
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           // Wrapped, not a Row: the stake field sits in a narrow column on a
           // phone, and two buttons plus a link do not fit side by side there.
