@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money2/money2.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
@@ -266,6 +269,41 @@ void main() {
       expect(app.sent.single.$1.recordable, isTrue);
       expect(app.sent.single.$2, isTrue);
       expect(app.grant?.seat, const CaptureSeat.waiting('c1'));
+      expect(find.text(cg.challengeSent(nickname: 'opponent')), findsOneWidget);
+    },
+  );
+
+  // A second seat does not share a request still in the browser's prompts: it
+  // is refused as a table already held. Send must turn busy in its press, or
+  // an impatient double press tells the challenger they hold a recorded game.
+  testWidgets(
+    'a second press on Send while the picker is open asks once and sends once',
+    (tester) async {
+      final gate = Completer<void>();
+      final app = await _pump(
+        tester,
+        devices: FakeCaptureDevices(screenGate: gate),
+      );
+
+      final send = find.byType(GoldButton);
+
+      await tester.ensureVisible(send);
+      await tester.tap(send);
+      await tester.pump();
+
+      expect(find.text(cg.challengeSending), findsOneWidget);
+
+      await tester.tap(send, warnIfMissed: false);
+      await tester.pump();
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      expect(app.devices.asked, hasLength(3));
+      expect(app.sent, hasLength(1));
+      // The second press is not a second table: it is not refused as one.
+      expect(find.text(capture.fullTableHeld), findsNothing);
       expect(find.text(cg.challengeSent(nickname: 'opponent')), findsOneWidget);
     },
   );
