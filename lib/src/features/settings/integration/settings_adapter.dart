@@ -4,10 +4,11 @@ import 'package:playchess2earn/src/features/settings/application/settings_provid
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 /// Stores the "Spectators can see me" default through the settings autosave:
-/// awaits [userSettingsProvider]'s future and saves a copyWith of it, because
-/// the PUT replaces the whole row.
+/// refetches [userSettingsProvider] and saves a copyWith of the row the server
+/// holds now, because the PUT replaces the whole row and one read earlier may
+/// be stale.
 Future<void> saveShownToSpectators(Ref ref, {required bool isShown}) async {
-  final settings = await ref.read(userSettingsProvider.future);
+  final settings = await ref.refresh(userSettingsProvider.future);
 
   await ref
       .read(userSettingsProvider.notifier)

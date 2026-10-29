@@ -1,3 +1,4 @@
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/features/settings/data/api/settings_api.dart';
 import 'package:playchess2earn/src/features/settings/data/repositories/settings_repository_impl.dart';
@@ -5,6 +6,7 @@ import 'package:playchess2earn/src/features/settings/domain/entities/user_settin
 import 'package:playchess2earn/src/features/settings/domain/repositories/settings_repository.dart';
 import 'package:playchess2earn/src/features/settings/domain/usecases/get_user_settings_use_case.dart';
 import 'package:playchess2earn/src/features/settings/domain/usecases/update_user_settings_use_case.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -59,11 +61,19 @@ class SettingsSaveFailedTick extends _$SettingsSaveFailedTick {
 ///
 /// keepAlive: saves are fired from `ref.read(...notifier)`; an autoDispose
 /// notifier would be torn down before the awaited PUT completes.
+///
+/// Rebuilt whenever the signed-in user changes, because being kept alive it
+/// would otherwise hand one account's settings to the next: the web app does
+/// not reload on a sign-out. Keyed on the id alone, so refreshing the same
+/// user's profile does not refetch.
 @Riverpod(keepAlive: true)
 class UserSettingsNotifier extends _$UserSettingsNotifier {
   @override
-  Future<UserSettings> build() =>
-      ref.read(getUserSettingsUseCaseProvider).call();
+  Future<UserSettings> build() {
+    ref.watch(currentUserProvider.select((user) => user.value?.id));
+
+    return ref.read(getUserSettingsUseCaseProvider).call();
+  }
 
   Future<void> save(UserSettings settings) async {
     state = AsyncData(settings);

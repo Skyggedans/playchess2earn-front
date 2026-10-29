@@ -97,7 +97,8 @@ class OnboardingController extends _$OnboardingController {
     );
 
     if (result.hasValue) {
-      // Off is already what the settings hold, so only an On writes anything.
+      // The gate keeps a player out of Settings until the wizard is done, so
+      // their row still holds the server's Off: only an On writes anything.
       if (isShownToSpectators) {
         try {
           await saveShownToSpectators(ref, isShown: true);
