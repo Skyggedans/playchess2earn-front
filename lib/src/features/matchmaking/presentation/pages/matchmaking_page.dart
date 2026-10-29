@@ -34,9 +34,10 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 ///
 /// A recorded search runs on the capture the Find an opponent click was
 /// granted: it declares the screen that grant carries, holds the grant while
-/// it looks, and hands it to the game it finds. A recorded draft that arrives
-/// with no grant to run on goes back to the form, which asks; a search whose
-/// screen share stops is left for the player and sends them home.
+/// it looks, and hands it to the game it finds; a search that ends without
+/// finding one, wherever it was ended, lets it go. A recorded draft that
+/// arrives with no grant to run on goes back to the form, which asks; a search
+/// whose screen share stops is left for the player and sends them home.
 class MatchmakingPage extends HookConsumerWidget {
   const MatchmakingPage({super.key});
 
@@ -47,6 +48,7 @@ class MatchmakingPage extends HookConsumerWidget {
 
     _useAutoStart(context, ref, state, isBusy);
     _useMatchedRedirect(context, ref, state);
+    _useEndedSearchRelease(ref, state);
 
     // The capture left the search already; the shell says why.
     ref.listen(captureWithdrawnProvider, (_, withdrawal) {
@@ -291,6 +293,41 @@ class MatchmakingPage extends HookConsumerWidget {
 
       return null;
     }, [gameId, state.value?.phase]);
+  }
+
+  /// Lets a grant held for a search go once the server says the player is not
+  /// searching: the search ended without this page's own Leave — canceled from
+  /// another tab or device, dropped by the server — or ended behind the page
+  /// before it was opened again. Nothing else would let it go: the matched
+  /// redirect only hands a grant on, and a grant held for a seat refuses every
+  /// later Full table, so the screen would stay shared, and each Full press be
+  /// refused, for the rest of the session.
+  ///
+  /// Only a grant already held for a search when the idle answer arrives: the
+  /// one a search this page is about to start is still pending then. After the
+  /// frame, since this runs while the page builds and no provider may change
+  /// then.
+  void _useEndedSearchRelease(
+    WidgetRef ref,
+    AsyncValue<MatchmakingState> state,
+  ) {
+    final isIdle =
+        state is AsyncData<MatchmakingState> && state.value.phase == .idle;
+
+    useEffect(() {
+      if (!isIdle ||
+          ref.read(captureGrantProvider)?.seat is! SearchingCaptureSeat) {
+        return null;
+      }
+
+      final grants = ref.read(captureGrantProvider.notifier);
+
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(grants.releaseSearch()),
+      );
+
+      return null;
+    }, [isIdle]);
   }
 }
 
