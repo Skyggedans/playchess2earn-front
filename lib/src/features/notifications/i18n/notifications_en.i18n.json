@@ -29,6 +29,7 @@
     "money": "Money"
   },
   "notificationTile": {
+    "acceptError": "Couldn't accept — the challenge may have been withdrawn.",
     "accepted": "joined this game",
     "friendAccepted": "accepted your friend request",
     "friendDeclined": "declined your friend request",

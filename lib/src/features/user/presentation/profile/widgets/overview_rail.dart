@@ -15,6 +15,8 @@ import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
+import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
@@ -531,8 +533,13 @@ class ChallengesCard extends HookConsumerWidget {
             ],
           ),
           ...visible.indexed.map(
-            (entry) =>
-                _ChallengeItem(challenge: entry.$2, hasDivider: entry.$1 > 0),
+            // Keyed by the challenge, so an Accept still busy stays with its
+            // own challenge when the list changes around it.
+            (entry) => _ChallengeItem(
+              key: ValueKey(entry.$2.id),
+              challenge: entry.$2,
+              hasDivider: entry.$1 > 0,
+            ),
           ),
         ],
       ),
@@ -540,8 +547,12 @@ class ChallengesCard extends HookConsumerWidget {
   }
 }
 
-class _ChallengeItem extends ConsumerWidget {
-  const _ChallengeItem({required this.challenge, required this.hasDivider});
+class _ChallengeItem extends HookConsumerWidget {
+  const _ChallengeItem({
+    super.key,
+    required this.challenge,
+    required this.hasDivider,
+  });
 
   final Game challenge;
   final bool hasDivider;
@@ -550,25 +561,65 @@ class _ChallengeItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final challenger = challenge.creator;
 
-    void showUnavailable() {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.t.user.profile.overview.challengeUnavailable),
-        ),
-      );
+    // Accept's busy flag. A recorded challenge asks for its capture in the
+    // press, and the browser's picker stays open for as long as the player
+    // takes.
+    final isAccepting = useRef(false);
+
+    void say(String message) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
 
-    Future<void> accept() async {
-      try {
-        final game = await ref
-            .read(incomingChallengesControllerProvider.notifier)
-            .accept(challenge);
+    void showUnavailable() =>
+        say(context.t.user.profile.overview.challengeUnavailable);
 
-        if (context.mounted) {
-          context.go('/${game.id}');
+    /// Accepts the challenge. A recorded one asks for the screen, the camera
+    /// and the microphone in the press itself, before the accept — the screen
+    /// picker needs the click's user activation — and declares what the
+    /// browser can share. A source the browser refused accepts nothing and
+    /// leaves the challenge on the card.
+    Future<void> accept() async {
+      if (isAccepting.value) return;
+
+      // Busy from the press, before the grant is asked for: a second press
+      // while the picker is open must neither ask again nor be refused as a
+      // second table.
+      isAccepting.value = true;
+
+      try {
+        // Nothing is awaited before this: the screen is asked for first, in
+        // the click's user activation.
+        final seating = await ref
+            .read(captureGrantProvider.notifier)
+            .seat(
+              isRecordable: challenge.recordable,
+              // Read inside the call, once the grant is in: the browser's
+              // prompts can outlast this card and its controller.
+              call: (screenCapable) => ref
+                  .read(incomingChallengesControllerProvider.notifier)
+                  .accept(challenge, screenCapable: screenCapable),
+              seatOf: (game) => .seated(game.id),
+            );
+
+        if (!context.mounted) return;
+
+        switch (seating) {
+          case CaptureSeatRefused(:final refusal):
+            say(captureRefusalText(context, refusal));
+          case CaptureSeated(result: final game):
+            context.go('/${game.id}');
         }
-      } catch (_) {
-        if (context.mounted) showUnavailable();
+      } catch (error) {
+        if (context.mounted) {
+          say(
+            fullTableHeldText(context, error) ??
+                context.t.user.profile.overview.challengeUnavailable,
+          );
+        }
+      } finally {
+        if (context.mounted) isAccepting.value = false;
       }
     }
 

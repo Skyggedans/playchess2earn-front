@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Notification;
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -6,12 +7,15 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/core/widgets/unread_dot.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_visuals.dart';
+import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// One row of the notification centre, shared by the header dropdown and the
@@ -583,7 +587,7 @@ class _InfoNotificationTile extends NotificationTile {
   }
 }
 
-class _NotificationFooter extends ConsumerWidget {
+class _NotificationFooter extends HookConsumerWidget {
   const _NotificationFooter({
     required this._notification,
     required this._onNavigated,
@@ -594,6 +598,37 @@ class _NotificationFooter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Accept's busy flag. A recorded invite asks for its capture in the
+    // press, and the browser's picker stays open for as long as the player
+    // takes.
+    final isAccepting = useRef(false);
+
+    /// Accepts the invite. A recorded challenge asks for the screen, the
+    /// camera and the microphone in the press itself, before the accept — the
+    /// screen picker needs the click's user activation — and accepts through
+    /// the lobby with what the browser can share declared. A source the
+    /// browser refused accepts nothing and leaves the invite in the bell.
+    Future<void> accept() async {
+      if (isAccepting.value) return;
+
+      // Busy from the press, before the grant is asked for: a second press
+      // while the picker is open must neither ask again nor be refused as a
+      // second table.
+      isAccepting.value = true;
+
+      try {
+        final game = _notification.lobbyGame;
+
+        if (game != null && game.recordable) {
+          await _acceptRecorded(context, ref, gameId: game.id);
+        } else {
+          await _acceptUnrecorded(context, ref, gameId: game?.id);
+        }
+      } finally {
+        if (context.mounted) isAccepting.value = false;
+      }
+    }
+
     return Row(
       children: [
         // Flexible, not a bare Text: the stamp is the least important thing in
@@ -613,18 +648,7 @@ class _NotificationFooter extends ConsumerWidget {
           icon: Icons.check,
           label: context.t.common.accept,
           color: Palette.green,
-          onPressed: () async {
-            await ref
-                .read(notificationsControllerProvider.notifier)
-                .accept(_notification);
-
-            final gameId = _notification.lobbyGame?.id;
-
-            if (!context.mounted || gameId == null) return;
-
-            context.go('/$gameId');
-            _onNavigated?.call();
-          },
+          onPressed: accept,
         ),
         _FooterAction(
           icon: Icons.close,
@@ -636,6 +660,77 @@ class _NotificationFooter extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Seats the player at the recorded game [gameId] through the capture
+  /// grant, asked for before anything is awaited.
+  ///
+  /// The tile leaves the bell the moment the accept goes out, so after the
+  /// first await its context is gone: the board is opened and the toast said
+  /// through what outlives it, taken here — the router, the app's messenger,
+  /// and the root navigator's context for the sentences.
+  Future<void> _acceptRecorded(
+    BuildContext context,
+    WidgetRef ref, {
+    required String gameId,
+  }) async {
+    final router = GoRouter.of(context);
+    final snack = AppSnack.of(context);
+    final host = Navigator.of(context, rootNavigator: true).context;
+    final onNavigated = _onNavigated;
+
+    try {
+      // Nothing is awaited before this: the screen is asked for first, in the
+      // click's user activation.
+      final seating = await ref
+          .read(captureGrantProvider.notifier)
+          .seat(
+            isRecordable: true,
+            // Read inside the call, once the grant is in: the browser's
+            // prompts can outlast the bell and its controller.
+            call: (screenCapable) => ref
+                .read(notificationsControllerProvider.notifier)
+                .acceptRecordedChallenge(
+                  _notification,
+                  screenCapable: screenCapable,
+                ),
+            seatOf: (_) => .seated(gameId),
+          );
+
+      if (!host.mounted) return;
+
+      switch (seating) {
+        case CaptureSeatRefused(:final refusal):
+          snack.error(captureRefusalText(host, refusal));
+        case CaptureSeated():
+          router.go('/$gameId');
+          onNavigated?.call();
+      }
+    } catch (error) {
+      if (host.mounted) {
+        snack.error(
+          fullTableHeldText(host, error) ??
+              host.t.notifications.notificationTile.acceptError,
+        );
+      }
+    }
+  }
+
+  /// Accepts an invite with nothing to record — or a friend request — through
+  /// the bell's own accept, as it always has.
+  Future<void> _acceptUnrecorded(
+    BuildContext context,
+    WidgetRef ref, {
+    required String? gameId,
+  }) async {
+    await ref
+        .read(notificationsControllerProvider.notifier)
+        .accept(_notification);
+
+    if (!context.mounted || gameId == null) return;
+
+    context.go('/$gameId');
+    _onNavigated?.call();
   }
 }
 

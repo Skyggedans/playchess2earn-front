@@ -3,6 +3,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:logging/logging.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
+import 'package:playchess2earn/src/features/lobby/integration/lobby_adapter.dart';
 import 'package:playchess2earn/src/features/messages/integration/messages_adapter.dart';
 import 'package:playchess2earn/src/features/notifications/data/api/notifications_api.dart';
 import 'package:playchess2earn/src/features/notifications/data/datasources/notifications_realtime_datasource.dart';
@@ -124,6 +125,28 @@ class NotificationsController extends _$NotificationsController {
     },
   );
 
+  /// Accepts the recorded challenge [notification] invites to, through the
+  /// lobby rather than the bell's own accept: the lobby's accept takes the
+  /// seat's [screenCapable] declaration, which the bell's does not, and
+  /// deletes the invite itself.
+  ///
+  /// The tile leaves the bell at once, as for [accept]. A failed accept puts
+  /// it back and is rethrown, so the seat it was asked for lets its capture
+  /// go and the bell can say why.
+  Future<void> acceptRecordedChallenge(
+    Notification notification, {
+    bool? screenCapable,
+  }) => _optimistic(
+    (list) => _without(list, notification),
+    () => acceptLobbyGame(
+      ref,
+      notification.lobbyGame!.id,
+      screenCapable: screenCapable,
+    ),
+    onSuccess: () => _refreshChallengesFor(notification),
+    isFailureRethrown: true,
+  );
+
   Future<void> decline(Notification notification) => _optimistic(
     (list) => _without(list, notification),
     () => ref
@@ -239,10 +262,14 @@ class NotificationsController extends _$NotificationsController {
   /// the list back if it fails. Removing or clearing a card must never replace
   /// the whole feed with a spinner or an error state — we stay in AsyncData, so
   /// a failed request only restores the affected item(s), never wipes the bell.
+  ///
+  /// A failure is swallowed once rolled back, unless [isFailureRethrown]: a
+  /// caller whose own state hangs on the outcome must hear of it.
   Future<void> _optimistic(
     IList<Notification> Function(IList<Notification> list) update,
     Future<void> Function() action, {
     void Function()? onSuccess,
+    bool isFailureRethrown = false,
   }) async {
     final previous = state.value;
 
@@ -258,6 +285,8 @@ class NotificationsController extends _$NotificationsController {
       // Roll back against the CURRENT list, not the captured snapshot, so a
       // notification that arrived over STOMP during the request survives.
       state = AsyncData(_mergeById(state.value ?? previous, previous));
+
+      if (isFailureRethrown) rethrow;
     }
   }
 

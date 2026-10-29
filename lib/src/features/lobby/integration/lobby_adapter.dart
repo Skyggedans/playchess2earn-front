@@ -31,10 +31,23 @@ Future<Game> createLobbyGame(Ref ref, Game game, {bool? screenCapable}) async {
 ///
 /// [screenCapable] is the joiner's declaration for a recorded game, sent as
 /// the accept's query parameter; null, for an unrecorded game, sends nothing.
+///
+/// The repository is held for the length of the call, as [cancelLobbyGame]
+/// holds it. The bell accepts from wherever the player is in the app, often
+/// with no lobby page keeping the repository up, and a repository nothing
+/// listens to is disposed at the next frame — its cancel token taking the
+/// accept with it.
 Future<Game> acceptLobbyGame(Ref ref, String id, {bool? screenCapable}) async {
-  final accepted = await ref
-      .read(acceptLobbyGameUseCaseProvider)
-      .call(id: id, screenCapable: screenCapable);
+  final repository = ref.listen(lobbyRepositoryProvider, (_, _) {});
+  final Game accepted;
+
+  try {
+    accepted = await ref
+        .read(acceptLobbyGameUseCaseProvider)
+        .call(id: id, screenCapable: screenCapable);
+  } finally {
+    repository.close();
+  }
 
   // Same reason as [createLobbyGame]: the accepted game leaves the waiting
   // list, and the your-position strip and the top rows are refetched rather
