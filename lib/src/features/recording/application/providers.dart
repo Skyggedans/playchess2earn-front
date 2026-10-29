@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/recording/domain/repositories/captur
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/get_recording_room_token_use_case.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/request_capture_grant_use_case.dart';
+import 'package:playchess2earn/src/features/recording/domain/usecases/restore_capture_use_case.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -46,6 +47,13 @@ CaptureDevicesRepository captureDevicesRepository(Ref ref) {
 @riverpod
 RequestCaptureGrantUseCase requestCaptureGrantUseCase(Ref ref) {
   return RequestCaptureGrantUseCase(
+    repository: ref.watch(captureDevicesRepositoryProvider),
+  );
+}
+
+@riverpod
+RestoreCaptureUseCase restoreCaptureUseCase(Ref ref) {
+  return RestoreCaptureUseCase(
     repository: ref.watch(captureDevicesRepositoryProvider),
   );
 }

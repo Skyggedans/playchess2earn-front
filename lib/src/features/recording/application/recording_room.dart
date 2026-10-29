@@ -13,9 +13,11 @@ import 'package:playchess2earn/src/core/diagnostics/expected_errors.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/application/peer_voice.dart';
+import 'package:playchess2earn/src/features/recording/application/player_media.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
 import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
+import 'package:playchess2earn/src/features/recording/domain/usecases/restore_capture_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'recording_room.g.dart';
@@ -227,6 +229,32 @@ class RecordingRoom extends _$RecordingRoom {
       ref.read(captureGrantProvider.notifier).handOver(gameId),
     );
   }
+
+  /// Re-asks, inside the click that calls it, for every required source this
+  /// player is not publishing live, and publishes what comes back. Null when
+  /// nothing is refused; null and nothing asked when the room is not joined,
+  /// or while its first publish is still in flight — that publish brings the
+  /// camera and the microphone itself, and a second ask would put each on the
+  /// air twice.
+  ///
+  /// Everything it reads is read before its first await, so the screen picker
+  /// opens while the click's user activation still holds.
+  Future<CaptureRefusal?> restoreCapture() async {
+    final room = state.room;
+    final participant = room.localParticipant;
+
+    if (_isConnecting ||
+        participant == null ||
+        room.connectionState != livekit.ConnectionState.connected) {
+      return null;
+    }
+
+    return restorePlayerCapture(
+      participant,
+      ref.read(restoreCaptureUseCaseProvider),
+      isScreenCapable: ref.read(isScreenCaptureSupportedProvider),
+    );
+  }
 }
 
 /// What bringing one of a player's sources into the room came to.
@@ -294,6 +322,69 @@ Future<RecordingRoomError?> publishPlayerMedia(
     _ when outcomes.contains(_SourceOutcome.unpublished) => .streamUnavailable,
     _ => null,
   };
+}
+
+/// Brings back what a Full game requires of [participant] and is not live:
+/// asks [restore] for every source missing from the room — the screen picker
+/// opening before anything here is awaited, inside the click — unmutes every
+/// source that is only muted, then publishes what the browser handed back.
+///
+/// Each source on its own: one refused, one that will not unmute and one the
+/// room does not take (stopped, as [publishPlayerMedia] stops a held track it
+/// could not publish) are each named, and the rest still go on the air. Null
+/// when every source is back.
+@visibleForTesting
+Future<CaptureRefusal?> restorePlayerCapture(
+  LocalParticipant participant,
+  RestoreCaptureUseCase restore, {
+  required bool isScreenCapable,
+}) async {
+  final gaps = captureGapsOf(participant, isScreenCapable: isScreenCapable);
+
+  // Asked before the first await below: the picker needs the click.
+  final restoring = restore(gaps.unpublished);
+  final stillMuted = <CaptureSource>{};
+
+  // One at a time: unmuting may restart a device, and with it ask again.
+  for (final source in gaps.muted) {
+    if (!await _unmute(participant, source)) stillMuted.add(source);
+  }
+
+  final (:screen, :camera, :microphone, :refusal) = await restoring;
+
+  final unpublished = {
+    if (screen != null &&
+        await _publish(screen, participant.publishVideoTrack) == .unpublished)
+      CaptureSource.screen,
+    if (camera != null &&
+        await _publish(camera, participant.publishVideoTrack) == .unpublished)
+      CaptureSource.camera,
+    if (microphone != null &&
+        await _publish(microphone, participant.publishAudioTrack) ==
+            .unpublished)
+      CaptureSource.microphone,
+  };
+
+  final missing = {...?refusal?.missing, ...stillMuted, ...unpublished};
+  final isWrongSurface = refusal?.isWrongSurface ?? false;
+
+  return missing.isEmpty && !isWrongSurface
+      ? null
+      : CaptureRefusal(missing: missing, isWrongSurface: isWrongSurface);
+}
+
+/// Unmutes the publication of [source]; false when its device would not come
+/// back.
+Future<bool> _unmute(LocalParticipant participant, CaptureSource source) async {
+  try {
+    await participant
+        .getTrackPublicationBySource(trackSourceOf(source))
+        ?.unmute();
+
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 
 Future<_SourceOutcome> _open(Future<Object?> Function() open) async {

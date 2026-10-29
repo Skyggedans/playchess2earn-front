@@ -106,7 +106,12 @@ void main() {
     () async {
       final screenGate = Completer<void>();
       final devices = FakeCaptureDevices(screenGate: screenGate);
-      final participant = FakeLocalParticipant();
+
+      // A muted microphone too: its unmute is awaited, and must not come
+      // before the picker.
+      final participant = FakeLocalParticipant(
+        publications: [FakeLocalPublication(.microphone, isMuted: true)],
+      );
 
       final restoring = _restore(participant, devices);
 
@@ -117,10 +122,11 @@ void main() {
       screenGate.complete();
 
       expect(await restoring, isNull);
-      expect(devices.asked, [
-        CaptureSource.screen,
-        CaptureSource.camera,
-        CaptureSource.microphone,
+      expect(devices.asked, [CaptureSource.screen, CaptureSource.camera]);
+      expect(participant.calls, [
+        'unmute:microphone',
+        'publishVideoTrack:screenShareVideo',
+        'publishVideoTrack:camera',
       ]);
     },
   );
