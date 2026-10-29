@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/recording/application/providers.dart
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/get_recording_room_token_use_case.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _gameId = 'g1';
 
@@ -85,6 +86,9 @@ Future<void> _emit(WidgetTester tester, Room room, RoomEvent event) async {
 }
 
 void main() {
+  // The room reads this device's stored spectator choice for the game.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('a token fetch that blows up is reported as a connect failure', (
     tester,
   ) async {

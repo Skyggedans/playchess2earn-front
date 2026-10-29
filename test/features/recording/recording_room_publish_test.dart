@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,8 +13,10 @@ import 'package:playchess2earn/src/features/recording/application/recording_room
 import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/get_recording_room_token_use_case.dart';
+import 'package:playchess2earn/src/features/settings/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_capture.dart';
 
@@ -30,7 +33,9 @@ class _FakePublication<T extends LocalTrack>
 }
 
 /// The player's side of the room: records what was published and what was
-/// opened, in one log, in order. Anything else is a miswiring.
+/// opened, in one log, in order, and takes who may subscribe without logging
+/// it (spectator_permissions_test.dart pins that). Anything else is a
+/// miswiring.
 class _FakeParticipant implements LocalParticipant {
   _FakeParticipant({this._failing});
 
@@ -87,6 +92,12 @@ class _FakeParticipant implements LocalParticipant {
   }
 
   @override
+  void setTrackSubscriptionPermissions({
+    required bool allParticipantsAllowed,
+    List<ParticipantTrackPermission> trackPermissions = const [],
+  }) {}
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnsupportedError('${invocation.memberName} is out of scope here');
 }
@@ -116,6 +127,11 @@ class _FakeRoom implements Room {
 
   @override
   LocalParticipant? get localParticipant => _participant;
+
+  /// Nobody else is in it.
+  @override
+  UnmodifiableMapView<String, RemoteParticipant> get remoteParticipants =>
+      UnmodifiableMapView({});
 
   @override
   Future<void> connect(
@@ -169,6 +185,7 @@ Future<ProviderContainer> _app(FakeCaptureDevices devices, Room room) async {
     overrides: [
       captureDevicesRepositoryProvider.overrideWithValue(devices),
       currentUserProvider.overrideWith((ref) async => _me),
+      isShownToSpectatorsByDefaultProvider.overrideWithValue(false),
       liveKitUrlProvider.overrideWithValue('wss://livekit.test'),
       getRecordingRoomTokenUseCaseProvider.overrideWithValue(
         GetRecordingRoomTokenUseCase(recordingRepository: _Tokens()),
@@ -220,6 +237,8 @@ Future<CaptureGrant> _hold(
 bool _isStopped(LocalTrack track) => FakeCaptureDevices().isStopped(track);
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   test(
     'the tracks granted in the click are published, the screen first',
     () async {

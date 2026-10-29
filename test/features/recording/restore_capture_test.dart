@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -13,8 +14,10 @@ import 'package:playchess2earn/src/features/recording/domain/entities/capture_gr
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/get_recording_room_token_use_case.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/restore_capture_use_case.dart';
+import 'package:playchess2earn/src/features/settings/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_capture.dart';
 import 'support/fake_local_participant.dart';
@@ -47,7 +50,7 @@ class _HeldRoom extends RecordingRoom {
 }
 
 /// A LiveKit room that joins nothing: connected from its join on, with
-/// [localParticipant] as the player's side of it.
+/// [localParticipant] as the player's side of it and nobody else in it.
 class _JoinableRoom extends Fake implements Room {
   _JoinableRoom(this.localParticipant);
 
@@ -61,6 +64,10 @@ class _JoinableRoom extends Fake implements Room {
   @override
   livekit.ConnectionState get connectionState =>
       _isJoined ? .connected : .disconnected;
+
+  @override
+  UnmodifiableMapView<String, RemoteParticipant> get remoteParticipants =>
+      UnmodifiableMapView({});
 
   @override
   Future<void> connect(
@@ -128,6 +135,7 @@ RecordingRoom _roomNotifier(
     overrides: [
       captureDevicesRepositoryProvider.overrideWithValue(devices),
       currentUserProvider.overrideWith((ref) async => _me),
+      isShownToSpectatorsByDefaultProvider.overrideWithValue(false),
       liveKitUrlProvider.overrideWithValue('wss://livekit.test'),
       getRecordingRoomTokenUseCaseProvider.overrideWithValue(
         GetRecordingRoomTokenUseCase(recordingRepository: _Tokens()),
@@ -145,6 +153,8 @@ RecordingRoom _roomNotifier(
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   test('a lost screen is asked for again and published', () async {
     final devices = FakeCaptureDevices();
     final participant = FakeLocalParticipant(
@@ -444,14 +454,20 @@ void main() {
         // that publish stands between this press and a second camera and
         // microphone on the air.
         expect(liveKit.connectionState, livekit.ConnectionState.connected);
-        expect(participant.calls, ['setCameraEnabled:true']);
+        expect(participant.calls, [
+          'setTrackSubscriptionPermissions',
+          'setCameraEnabled:true',
+        ]);
 
         expect(
           await room.restoreCapture(),
           const CaptureRestoreOutcome.notAsked(),
         );
         expect(devices.asked, isEmpty);
-        expect(participant.calls, ['setCameraEnabled:true']);
+        expect(participant.calls, [
+          'setTrackSubscriptionPermissions',
+          'setCameraEnabled:true',
+        ]);
 
         cameraPrompt.complete();
         await joining;
@@ -464,6 +480,7 @@ void main() {
         );
         expect(devices.asked, [CaptureSource.screen]);
         expect(participant.calls, [
+          'setTrackSubscriptionPermissions',
           'setCameraEnabled:true',
           'setMicrophoneEnabled:true',
           'publishVideoTrack:screenShareVideo',

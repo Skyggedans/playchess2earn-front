@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
@@ -11,8 +13,10 @@ import 'package:playchess2earn/src/features/recording/application/providers.dart
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/get_recording_room_token_use_case.dart';
+import 'package:playchess2earn/src/features/settings/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_capture.dart';
 import 'support/fake_local_participant.dart';
@@ -22,7 +26,7 @@ const _gameId = 'g1';
 const _me = User(id: 7, nickname: 'player');
 
 /// A LiveKit room that joins nothing: connected from its join on, with
-/// [localParticipant] as the player's side of it.
+/// [localParticipant] as the player's side of it and nobody else in it.
 class _JoinableRoom extends Fake implements Room {
   _JoinableRoom(this.localParticipant);
 
@@ -36,6 +40,10 @@ class _JoinableRoom extends Fake implements Room {
   @override
   livekit.ConnectionState get connectionState =>
       _isJoined ? .connected : .disconnected;
+
+  @override
+  UnmodifiableMapView<String, RemoteParticipant> get remoteParticipants =>
+      UnmodifiableMapView({});
 
   @override
   Future<void> connect(
@@ -97,6 +105,7 @@ ProviderContainer _playerGame(
       captureDevicesRepositoryProvider.overrideWithValue(devices),
       clientErrorSinkProvider.overrideWithValue(sink),
       currentUserProvider.overrideWith((ref) async => _me),
+      isShownToSpectatorsByDefaultProvider.overrideWithValue(false),
       liveKitUrlProvider.overrideWithValue('wss://livekit.test'),
       getRecordingRoomTokenUseCaseProvider.overrideWithValue(
         GetRecordingRoomTokenUseCase(recordingRepository: _Tokens()),
@@ -123,6 +132,8 @@ FakeLocalParticipant _sharing(LocalVideoTrack screen) => FakeLocalParticipant(
 );
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   test('a screen switched to a tab or a window is unpublished', () async {
     final devices = FakeCaptureDevices();
     final screen = fakeVideoTrack(.screenShareVideo);
@@ -171,7 +182,11 @@ void main() {
           .read(recordingRoomProvider(_gameId).notifier)
           .connect(isSpectator: false);
 
-      const published = ['setCameraEnabled:true', 'setMicrophoneEnabled:true'];
+      const published = [
+        'setTrackSubscriptionPermissions',
+        'setCameraEnabled:true',
+        'setMicrophoneEnabled:true',
+      ];
 
       expect(participant.calls, published);
 
