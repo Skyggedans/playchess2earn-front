@@ -71,6 +71,12 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   /// readable where [state] is not: a dispose callback may not touch `ref`.
   CaptureGrant? _owned;
 
+  /// Counts the grants taken, so work that outlives an await — a withdrawal,
+  /// a leave, a re-check — can tell whether the grant it began for is still
+  /// the one held. A number rather than a track: a source a grant does not
+  /// carry is null in every grant, and two nulls are always the same.
+  int _generation = 0;
+
   void Function()? _stopWatchingScreen;
   Timer? _recheck;
 
@@ -188,7 +194,7 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
     state = next;
     _recheckWhileWaiting(seat);
 
-    if (next.isScreenLost) unawaited(_settleLostScreen(next));
+    if (next.isScreenLost) unawaited(_settleLostScreen(seat));
   }
 
   /// Lets the grant go when it is still pending — asked in a click whose seat
@@ -253,6 +259,7 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
 
     if (held == null || seat is! WaitingCaptureSeat) return;
 
+    final generation = _generation;
     final LobbyStatus? status;
 
     try {
@@ -263,7 +270,7 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
 
     final isGone = status == null || status == .canceled;
 
-    if (isGone && ref.mounted) await _releaseIfStill(held);
+    if (isGone && ref.mounted) await _releaseIfStill(generation);
   }
 
   Future<void> _releasePending() async {
@@ -291,6 +298,7 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
       return;
     }
 
+    _generation++;
     _owned = grant;
     state = grant;
 
@@ -315,24 +323,23 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
 
     if (held == null) return;
 
-    final lost = held.copyWith(isScreenLost: true);
-
-    state = lost;
-    unawaited(_settleLostScreen(lost));
+    state = held.copyWith(isScreenLost: true);
+    unawaited(_settleLostScreen(held.seat));
   }
 
   /// A pending grant is settled once its seat is known; at a seated game the
   /// server's lapse rule takes over.
-  Future<void> _settleLostScreen(CaptureGrant held) => switch (held.seat) {
-    WaitingCaptureSeat(:final gameId) => _withdraw(held, gameId),
-    SearchingCaptureSeat() => _leaveSearch(held),
+  Future<void> _settleLostScreen(CaptureSeat seat) => switch (seat) {
+    WaitingCaptureSeat(:final gameId) => _withdraw(gameId),
+    SearchingCaptureSeat() => _leaveSearch(),
     PendingCaptureSeat() || SeatedCaptureSeat() => Future.value(),
   };
 
   /// Withdraws the waiting table through the lobby's own cancel, which refunds
   /// the stake. A cancel the server refuses — the game has started — withdrew
   /// nothing and says nothing.
-  Future<void> _withdraw(CaptureGrant held, String gameId) async {
+  Future<void> _withdraw(String gameId) async {
+    final generation = _generation;
     final isWithdrawn = await _succeeds(() => cancelLobbyGame(ref, gameId));
 
     if (!ref.mounted) return;
@@ -341,24 +348,26 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
       ref.read(captureWithdrawnProvider.notifier).announce(.lobbyGame);
     }
 
-    await _releaseIfStill(held);
+    await _releaseIfStill(generation);
   }
 
   /// Leaves the search. One the server would not let go of left nothing, so
   /// it says nothing either.
-  Future<void> _leaveSearch(CaptureGrant held) async {
+  Future<void> _leaveSearch() async {
+    final generation = _generation;
     final hasLeft = await _succeeds(() => leaveMatchmaking(ref));
 
     if (!ref.mounted) return;
 
     if (hasLeft) ref.read(captureWithdrawnProvider.notifier).announce(.search);
 
-    await _releaseIfStill(held);
+    await _releaseIfStill(generation);
   }
 
-  /// Releases [held] unless its tracks were handed over or replaced meanwhile.
-  Future<void> _releaseIfStill(CaptureGrant held) async {
-    if (identical(_owned?.camera, held.camera)) await release();
+  /// Releases the grant taken as [generation] unless it was handed over or
+  /// replaced meanwhile.
+  Future<void> _releaseIfStill(int generation) async {
+    if (generation == _generation) await release();
   }
 
   void _recheckWhileWaiting(CaptureSeat seat) {

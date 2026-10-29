@@ -584,6 +584,29 @@ void main() {
     },
   );
 
+  test(
+    'a withdrawal that answers after its grant was replaced leaves the new grant alone',
+    () async {
+      final cancelGate = Completer<void>();
+      final app = await _app(lobby: _Lobby(cancelGate: cancelGate));
+
+      await app.granted();
+      app.notifier.holdFor(const .waiting('g1'));
+      app.devices.endScreen();
+      await pumpEventQueue();
+      await app.notifier.releaseFor('g1');
+
+      final replacement = await app.granted();
+
+      cancelGate.complete();
+      await pumpEventQueue();
+
+      expect(app.withdrawn, CaptureWithdrawal.lobbyGame);
+      expect(app.grant, replacement);
+      expect(_tracksOf(replacement).where(app.devices.isStopped), isEmpty);
+    },
+  );
+
   test('a withdrawal the server refuses announces nothing', () async {
     final app = await _app(lobby: _Lobby(isCancelRefused: true));
 
