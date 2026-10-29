@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -13,6 +14,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// Opens the challenge dialog aimed at [nickname]. Resolves when it closes.
@@ -36,6 +38,10 @@ Future<void> showChallengeDialog(
 /// challenge asks for the screen, the camera and the microphone in the press,
 /// before anything is sent, and the grant is held for the challenge while it
 /// waits for an answer.
+///
+/// A guest opens it too, from the players board and from a public profile, and
+/// has no account to challenge from: Send takes them to sign-in, which brings
+/// them back to the page underneath, before the browser is asked for anything.
 class ChallengeDialog extends HookConsumerWidget {
   const ChallengeDialog({super.key, required this.nickname});
 
@@ -50,6 +56,7 @@ class ChallengeDialog extends HookConsumerWidget {
     final isFairPlayChosen = useRef(false);
 
     final isSending = useState(false);
+    final isSignedIn = ref.watch(currentUserProvider).value != null;
     final balance =
         ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
 
@@ -87,8 +94,28 @@ class ChallengeDialog extends HookConsumerWidget {
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
 
+    // Like the deposit modal, sign-in opens on the shell navigator, so the
+    // dialog closes first. It returns the guest to the page under the dialog.
+    void signIn() {
+      final from = GoRouter.of(
+        context,
+      ).routerDelegate.currentConfiguration.uri.toString();
+
+      Navigator.of(context).pop();
+
+      SignInRoute(from: from).go(context);
+    }
+
     Future<void> submit() async {
       if (isSending.value) return;
+
+      // Before the grant: a guest is never asked for a screen, a camera or a
+      // microphone for a challenge they cannot send.
+      if (!isSignedIn) {
+        signIn();
+
+        return;
+      }
 
       // Busy from the press, before the grant is asked for: a second press
       // while the picker is open must neither ask again nor be refused as a
