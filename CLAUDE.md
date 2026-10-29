@@ -68,7 +68,7 @@ Flutter **3.44.2** / Dart 3.12, trunk-based on `master`, remote `playchess2earn-
 
 ## Cross-repo
 
-- `docs/game-rules.md` exists in both repos with the same 96 `GR-<AREA>-<nn>` ids; **the backend owns the wording and allocates a new id in its copy first.** A new or changed rule = the row in both copies, `@GameRule("GR-…")` on the back test, and the `GR-…: ` name prefix + `@Tags(['game-rules'])` + `library;` on the front file — one commit, one id, one test per repo.
+- `docs/game-rules.md` exists in both repos with the same 98 `GR-<AREA>-<nn>` ids; **the backend owns the wording and allocates a new id in its copy first.** A new or changed rule = the row in both copies, `@GameRule("GR-…")` on the back test, and the `GR-…: ` name prefix + `@Tags(['game-rules'])` + `library;` on the front file — one commit, one id, one test per repo.
 - **STOMP destinations are a server allow-list.** Subscribing to a topic the back has not allow-listed returns an ERROR frame that closes the whole socket, and the client then reconnect-loops. The back change (the matcher plus its row in `WebSocketMessageAuthorizationTest`) ships *and is deployed* before the front subscribes.
 - Deploy order is decided per ticket and written in it — sometimes the client ships first, when a new server state the old client cannot read is coming. Read the ticket; do not assume back-first.
 
