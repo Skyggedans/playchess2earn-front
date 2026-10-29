@@ -61,6 +61,14 @@ abstract class CaptureGrant with _$CaptureGrant {
 
   /// What the seat declares to the server as `screenCapable`.
   bool get isScreenCapable => screen != null;
+
+  /// Whether this grant belongs to the game [gameId] — its own table waiting
+  /// for an opponent, or a seat at it.
+  bool isHeldFor(String gameId) => switch (seat) {
+    WaitingCaptureSeat(gameId: final id) ||
+    SeatedCaptureSeat(gameId: final id) => id == gameId,
+    PendingCaptureSeat() || SearchingCaptureSeat() => false,
+  };
 }
 
 /// Why a grant was not given, every reason at once.

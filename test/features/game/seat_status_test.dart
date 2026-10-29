@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:livekit_client/livekit_client.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
@@ -15,10 +16,12 @@ import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/info_bar_block.dart';
 import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
+import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 import '../../support/fake_capture.dart';
+import 'support/game_page_harness.dart';
 
 const _gameId = 'g1';
 
@@ -67,7 +70,8 @@ GameState _waitingGame({
 );
 
 /// Pumps [child] over a waiting table; [isHeld] first asks for a grant and
-/// holds it for this table, as the click that created it does.
+/// holds it for this table, as the click that created it does. A child that
+/// draws a recorded table's camera tiles needs a [room] behind them.
 Future<void> _pump(
   WidgetTester tester, {
   GameSide ownSide = GameSide.white,
@@ -75,6 +79,7 @@ Future<void> _pump(
   bool isHeld = true,
   double width = 1440,
   Widget child = const InfoBarBlock(gameId: _gameId),
+  Room? room,
 }) async {
   tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
@@ -98,6 +103,10 @@ Future<void> _pump(
         captureDevicesRepositoryProvider.overrideWithValue(
           FakeCaptureDevices(),
         ),
+        if (room != null)
+          recordingRoomProvider(
+            _gameId,
+          ).overrideWith(() => FakeRecordingRoom(room)),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -181,10 +190,14 @@ void main() {
   ) async {
     const phoneWidth = 390.0;
 
+    // A recorded table's strip draws its camera tile beside the seat.
+    final room = await roomOutsideFakeClock(tester);
+
     await _pump(
       tester,
       width: phoneWidth,
       child: const BoardPlayerStrip(gameId: _gameId, side: GameSide.white),
+      room: room,
     );
 
     // The tag itself must not be what breaks the row: it scales down inside a

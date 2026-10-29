@@ -31,6 +31,7 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_st
 import 'package:playchess2earn/src/features/game/presentation/widgets/seat_metrics.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/seat_order.dart';
 import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -1437,14 +1438,19 @@ class _WinnerTag extends StatelessWidget {
   }
 }
 
-/// Whether the player at this seat is actually ready to be recorded.
+/// Whether the player at this seat holds the capture a Full table records.
 ///
 /// Was a constant green ✓ READY pinned to White, so a creator who took Black
 /// got it drawn on the empty seat opposite them — and it said "ready" whatever
 /// the camera was doing, which before the game starts is the one thing worth
 /// knowing. Only the viewer's own seat can answer: the opponent has not joined
 /// the room yet, so nothing here knows anything about their devices.
-class _SeatStatusTag extends HookConsumerWidget {
+///
+/// It reads the grant the click that created the table holds for it; nothing
+/// is opened to find out. An Off seat records nothing and carries no tag.
+/// Drawn only while the table waits: once the game starts its room takes the
+/// grant, which is then forgotten here, and must not read as not shared.
+class _SeatStatusTag extends ConsumerWidget {
   const _SeatStatusTag({
     required this._gameId,
     required this._gameState,
@@ -1457,22 +1463,24 @@ class _SeatStatusTag extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (_gameState.isSpectator || _side != _gameState.ownSide) {
+    final isRecordable = _gameState.lobbyGame?.recordable == true;
+
+    if (_gameState.isSpectator ||
+        _side != _gameState.ownSide ||
+        !isRecordable) {
       return const SizedBox.shrink();
     }
 
     final l10n = context.t.game.infoBar;
-    final readiness = useMediaReadiness(ref, _gameId);
-
-    final (label, color, icon) = switch (readiness) {
-      MediaReadiness(isDenied: true) => (
-        l10n.noCamera,
-        Palette.red,
-        Icons.error_outline,
+    final isHeld = ref.watch(
+      captureGrantProvider.select(
+        (grant) => grant?.isHeldFor(_gameId) ?? false,
       ),
-      MediaReadiness(isReady: true) => (l10n.ready, Palette.green, Icons.check),
-      _ => (l10n.checkingCamera, Palette.caution, Icons.more_horiz),
-    };
+    );
+
+    final (label, color, icon) = isHeld
+        ? (l10n.ready, Palette.green, Icons.check)
+        : (l10n.notShared, Palette.red, Icons.error_outline);
 
     return Row(
       mainAxisSize: .min,

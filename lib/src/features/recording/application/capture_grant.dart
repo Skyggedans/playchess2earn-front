@@ -248,7 +248,7 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   CaptureGrant? handOver(String gameId) {
     final held = state;
 
-    if (held == null || !_isHeldFor(held.seat, gameId)) return null;
+    if (held == null || !held.isHeldFor(gameId)) return null;
 
     _forget();
 
@@ -263,7 +263,7 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   Future<void> releaseFor(String gameId) async {
     final held = state;
 
-    if (held != null && _isHeldFor(held.seat, gameId)) await release();
+    if (held != null && held.isHeldFor(gameId)) await release();
   }
 
   /// Lets the grant go when it is held for a search.
@@ -451,12 +451,6 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
 
     if (ref.mounted) state = null;
   }
-
-  static bool _isHeldFor(CaptureSeat seat, String gameId) => switch (seat) {
-    WaitingCaptureSeat(gameId: final id) ||
-    SeatedCaptureSeat(gameId: final id) => id == gameId,
-    PendingCaptureSeat() || SearchingCaptureSeat() => false,
-  };
 
   static Future<bool> _succeeds(Future<void> Function() action) async {
     try {

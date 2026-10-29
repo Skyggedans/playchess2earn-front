@@ -53,6 +53,7 @@ import 'package:playchess2earn/src/features/game/domain/usecases/watch_game_pres
 import 'package:playchess2earn/src/features/game/domain/usecases/watch_game_state_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/watch_spectators_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/integration/lobby_adapter.dart';
+import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
@@ -117,11 +118,28 @@ GameCommandsUseCase gameCommandsUseCase(Ref ref, String gameId) {
 
 /// Binds the use case's cancellation port to the lobby's integration adapter
 /// (a waiting game is a lobby entry — cancelling it removes it from the lobby's
-/// waiting list).
+/// waiting list), then lets go of the capture held for the table: a Full
+/// table's screen stays shared for as long as it waits, and nothing waits any
+/// more. A cancel the server refuses — the game has started — keeps it for
+/// the game's room.
+///
+/// Holds itself up for the length of the cancel. The game controller reads
+/// this rather than watching it, so nothing else keeps it up past the
+/// request's first frame, and both the lobby's refresh and the release run on
+/// this ref once the server has answered.
 @riverpod
 CancelWaitingGameUseCase cancelWaitingGameUseCase(Ref ref) {
   return CancelWaitingGameUseCase(
-    cancelGame: (gameId) => cancelLobbyGame(ref, gameId),
+    cancelGame: (gameId) async {
+      final keepAlive = ref.keepAlive();
+
+      try {
+        await cancelLobbyGame(ref, gameId);
+        await releaseCaptureFor(ref, gameId);
+      } finally {
+        keepAlive.close();
+      }
+    },
   );
 }
 
