@@ -31,13 +31,69 @@ class _Session extends Notifier<User?> {
 
 final _sessionProvider = NotifierProvider<_Session, User?>(_Session.new);
 
+/// Requests held until their gate opens, and dropped when the repository they
+/// went out on is disposed first — as a real repository's cancel token drops
+/// the request in flight.
+class _Requests {
+  _Requests([this._gate]);
+
+  final Completer<void>? _gate;
+  final Set<Completer<void>> _open = {};
+
+  /// How many requests a dispose dropped.
+  int dropped = 0;
+
+  Future<void> send() async {
+    final gate = _gate;
+
+    if (gate == null) return;
+
+    final request = Completer<void>();
+
+    _open.add(request);
+    unawaited(gate.future.then((_) => _answer(request)));
+
+    try {
+      await request.future;
+    } finally {
+      _open.remove(request);
+    }
+  }
+
+  void dropAll() {
+    for (final request in [..._open]) {
+      if (request.isCompleted) continue;
+
+      dropped++;
+      request.completeError(
+        DioException.requestCancelled(
+          requestOptions: RequestOptions(),
+          reason: 'the repository was disposed',
+        ),
+      );
+    }
+  }
+
+  static void _answer(Completer<void> request) {
+    if (!request.isCompleted) request.complete();
+  }
+}
+
 /// The lobby as far as a held grant asks it: what became of a game, and the
 /// cancel that withdraws one. Anything else is a miswiring.
 class _Lobby implements LobbyRepository {
-  _Lobby({this.isCancelRefused = false});
+  _Lobby({
+    this.isCancelRefused = false,
+    Completer<void>? cancelGate,
+    Completer<void>? statusGate,
+  }) : _cancels = _Requests(cancelGate),
+       _statusReads = _Requests(statusGate);
 
   /// The server refuses every cancel, as it does once the game has started.
   final bool isCancelRefused;
+
+  final _Requests _cancels;
+  final _Requests _statusReads;
 
   final List<String> cancelled = [];
 
@@ -45,15 +101,33 @@ class _Lobby implements LobbyRepository {
   /// null is a 404 — the server no longer knows it.
   final Map<String, LobbyStatus?> statuses = {};
 
+  /// How many times the server was asked what became of a game.
+  int statusReads = 0;
+
+  /// How many requests disposing the repository dropped mid-flight.
+  int get dropped => _cancels.dropped + _statusReads.dropped;
+
+  /// Nothing listens to the repository any more, and riverpod lets it go.
+  void dispose() {
+    _cancels.dropAll();
+    _statusReads.dropAll();
+  }
+
   @override
   Future<void> cancelGame(String id) async {
     cancelled.add(id);
+
+    await _cancels.send();
 
     if (isCancelRefused) throw Exception('the game has already started');
   }
 
   @override
   Future<Game> getGameById(String id) async {
+    statusReads++;
+
+    await _statusReads.send();
+
     if (!statuses.containsKey(id)) return _game(id, .waiting);
 
     final status = statuses[id];
@@ -70,11 +144,24 @@ class _Lobby implements LobbyRepository {
 
 /// The search as far as a held grant leaves it.
 class _Matchmaking implements MatchmakingRepository {
+  _Matchmaking({Completer<void>? cancelGate})
+    : _cancels = _Requests(cancelGate);
+
+  final _Requests _cancels;
+
   int cancels = 0;
+
+  /// How many requests disposing the repository dropped mid-flight.
+  int get dropped => _cancels.dropped;
+
+  /// Nothing listens to the repository any more, and riverpod lets it go.
+  void dispose() => _cancels.dropAll();
 
   @override
   Future<MatchmakingState> cancelSearch() async {
     cancels++;
+
+    await _cancels.send();
 
     return MatchmakingState.idle;
   }
@@ -99,13 +186,29 @@ DioException _notFound(String id) {
 
 /// One app: the capture devices, the lobby and the search behind a container
 /// with a signed-in player.
+///
+/// The lobby and the search repositories are built and disposed as riverpod
+/// builds and disposes them, so a request whose repository nothing holds up is
+/// dropped at the next frame, as the real ones' cancel tokens drop it.
 class _App {
-  _App({required this.devices, required this.lobby}) {
+  _App({
+    required this.devices,
+    required this.lobby,
+    required this.matchmaking,
+  }) {
     container = ProviderContainer(
       overrides: [
         captureDevicesRepositoryProvider.overrideWithValue(devices),
-        lobbyRepositoryProvider.overrideWithValue(lobby),
-        matchmakingRepositoryProvider.overrideWithValue(matchmaking),
+        lobbyRepositoryProvider.overrideWith((ref) {
+          ref.onDispose(lobby.dispose);
+
+          return lobby;
+        }),
+        matchmakingRepositoryProvider.overrideWith((ref) {
+          ref.onDispose(matchmaking.dispose);
+
+          return matchmaking;
+        }),
         currentUserProvider.overrideWith(
           (ref) async => ref.watch(_sessionProvider),
         ),
@@ -122,7 +225,7 @@ class _App {
 
   final FakeCaptureDevices devices;
   final _Lobby lobby;
-  final _Matchmaking matchmaking = _Matchmaking();
+  final _Matchmaking matchmaking;
 
   late final ProviderContainer container;
 
@@ -145,10 +248,15 @@ class _App {
   void signOut() => container.read(_sessionProvider.notifier).signOut();
 }
 
-Future<_App> _app({FakeCaptureDevices? devices, _Lobby? lobby}) async {
+Future<_App> _app({
+  FakeCaptureDevices? devices,
+  _Lobby? lobby,
+  _Matchmaking? matchmaking,
+}) async {
   final app = _App(
     devices: devices ?? FakeCaptureDevices(),
     lobby: lobby ?? _Lobby(),
+    matchmaking: matchmaking ?? _Matchmaking(),
   );
 
   await app.start();
@@ -555,4 +663,112 @@ void main() {
     expect(_tracksOf(grant).every(app.devices.isStopped), isTrue);
     expect(app.grant, isNull);
   });
+
+  test(
+    'the cancel that withdraws a table is not dropped when nothing else keeps the lobby up',
+    () async {
+      final cancelGate = Completer<void>();
+      final app = await _app(lobby: _Lobby(cancelGate: cancelGate));
+
+      await app.granted();
+      app.notifier.holdFor(const .waiting('g1'));
+      app.devices.endScreen();
+
+      // The frames in which a repository nothing listens to is disposed.
+      await pumpEventQueue();
+
+      expect(app.lobby.cancelled, ['g1']);
+
+      cancelGate.complete();
+      await pumpEventQueue();
+
+      expect(app.lobby.dropped, 0);
+      expect(app.withdrawn, CaptureWithdrawal.lobbyGame);
+      expect(app.grant, isNull);
+    },
+  );
+
+  test(
+    'leaving a search is not dropped when nothing else keeps matchmaking up',
+    () async {
+      final cancelGate = Completer<void>();
+      final app = await _app(matchmaking: _Matchmaking(cancelGate: cancelGate));
+
+      await app.granted();
+      app.notifier.holdFor(const .searching());
+      app.devices.endScreen();
+      await pumpEventQueue();
+
+      expect(app.matchmaking.cancels, 1);
+
+      cancelGate.complete();
+      await pumpEventQueue();
+
+      expect(app.matchmaking.dropped, 0);
+      expect(app.withdrawn, CaptureWithdrawal.search);
+      expect(app.grant, isNull);
+    },
+  );
+
+  test(
+    'a re-check is not dropped when nothing else keeps the lobby up',
+    () async {
+      final statusGate = Completer<void>();
+      final app = await _app(lobby: _Lobby(statusGate: statusGate));
+
+      app.lobby.statuses['g1'] = .canceled;
+
+      final grant = await app.granted();
+
+      app.notifier.holdFor(const .waiting('g1'));
+
+      final recheck = app.notifier.recheckWaiting();
+
+      await pumpEventQueue();
+      statusGate.complete();
+      await recheck;
+      await pumpEventQueue();
+
+      expect(app.lobby.dropped, 0);
+      expect(app.grant, isNull);
+      expect(_tracksOf(grant).every(app.devices.isStopped), isTrue);
+    },
+  );
+
+  testWidgets(
+    'a waiting table is asked about every minute, and one cancelled elsewhere is let go within the minute',
+    (tester) async {
+      final app = _App(
+        devices: FakeCaptureDevices(),
+        lobby: _Lobby(),
+        matchmaking: _Matchmaking(),
+      );
+
+      // Not through _app(): its pumpEventQueue waits on a clock that a widget
+      // test only moves through pump.
+      await app.container.read(currentUserProvider.future);
+
+      final grant = _granted(await app.notifier.request());
+
+      app.notifier.holdFor(const .waiting('g1'));
+      await tester.pump(const Duration(seconds: 60));
+      await tester.pump();
+
+      expect(app.lobby.statusReads, 1);
+      expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
+
+      app.lobby.statuses['g1'] = .canceled;
+      await tester.pump(const Duration(seconds: 59));
+
+      expect(app.lobby.statusReads, 1);
+      expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+
+      expect(app.lobby.statusReads, 2);
+      expect(app.grant, isNull);
+      expect(_tracksOf(grant).every(app.devices.isStopped), isTrue);
+    },
+  );
 }
