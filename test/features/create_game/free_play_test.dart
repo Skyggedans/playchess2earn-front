@@ -43,10 +43,6 @@ void main() {
     expect(container.read(newGameDraftProvider).bet.isZero, isTrue);
   });
 
-  /// A free game must not force a camera on. `fair_play_section` decides that
-  /// with `isStaked = !game.bet.isZero`, so a free draft is what makes the
-  /// choice available — the default value of `recordable` is unchanged and
-  /// still the user's to flip.
   test('a free draft is unstaked, which is what keeps recording optional', () {
     final free = _container(
       isRealMoneyAllowed: false,
@@ -57,5 +53,19 @@ void main() {
 
     expect(free.bet.isZero, isTrue);
     expect(staked.bet.isZero, isFalse);
+  });
+
+  /// A free game must not turn a camera on unasked, and a staked one opens on
+  /// the record. Either stays the creator's to flip.
+  test('a fresh draft is Full when staked and Off when free', () {
+    final staked = _container(
+      isRealMoneyAllowed: true,
+    ).read(newGameDraftProvider);
+    final free = _container(
+      isRealMoneyAllowed: false,
+    ).read(newGameDraftProvider);
+
+    expect(staked.recordable, isTrue);
+    expect(free.recordable, isFalse);
   });
 }

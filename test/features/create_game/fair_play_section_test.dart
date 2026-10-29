@@ -4,10 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 
+/// The creator decides whether a game is played on the record, at any stake:
+/// Off and Full are both offered, and what is drawn as chosen is what the
+/// draft will send.
 void main() {
+  final cg = t.home.cg;
+
   Game game({required String bet, bool recordable = false}) =>
       Game.defaults().copyWith(
         bet: Money.fromNum(num.parse(bet), isoCode: 'USDT'),
@@ -31,6 +37,7 @@ void main() {
               child: FairPlaySection(
                 game: draft,
                 onGameUpdated: onUpdated ?? (_) {},
+                isScreenCapable: true,
               ),
             ),
           ),
@@ -39,53 +46,78 @@ void main() {
     );
   }
 
-  testWidgets('a casual game may still refuse to be recorded', (tester) async {
+  /// The border an option is drawn with: the house gold when it is the one
+  /// chosen, the plain line otherwise.
+  Color borderOf(WidgetTester tester, String name) {
+    final option = tester.widget<Container>(
+      find
+          .ancestor(of: find.text(name), matching: find.byType(Container))
+          .first,
+    );
+
+    final decoration = option.decoration! as BoxDecoration;
+
+    return (decoration.border! as Border).top.color;
+  }
+
+  testWidgets('a casual game offers Off and Full', (tester) async {
     await pump(tester, game(bet: '0'));
 
     expect(find.text('Off'), findsOneWidget);
     expect(find.text('Full'), findsOneWidget);
   });
 
-  testWidgets('a staked game is not offered the choice', (tester) async {
-    // The server rejects a staked game that is not recorded, so an option that
-    // cannot be taken would only produce an error at the end of the form.
-    await pump(tester, game(bet: '10'));
+  testWidgets('a staked game offers Off and Full', (tester) async {
+    await pump(tester, game(bet: '10', recordable: true));
 
-    expect(find.text('Off'), findsNothing);
-    expect(find.text('Required'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('Full'), findsOneWidget);
+    expect(find.text('Required'), findsNothing);
   });
 
-  testWidgets('a staked game reads as recorded even from an unrecorded draft', (
-    tester,
-  ) async {
-    // The stake can be raised after the toggle was turned off; the panel must
-    // then show what will actually happen, not the stale choice.
-    await pump(tester, game(bet: '10'));
-
-    // The capture glyphs, which is how the option says what it does now.
-    expect(find.byIcon(Icons.videocam_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
-  });
-
-  testWidgets('tapping the locked option changes nothing', (tester) async {
+  testWidgets('choosing Off at a stake reports the change', (tester) async {
     Game? updated;
 
-    await pump(tester, game(bet: '10'), onUpdated: (next) => updated = next);
-    await tester.tap(find.text('Required'));
+    await pump(
+      tester,
+      game(bet: '10', recordable: true),
+      onUpdated: (next) => updated = next,
+    );
+
+    await tester.tap(find.text('Off'));
     await tester.pump();
 
-    expect(updated, isNull);
+    expect(updated?.recordable, isFalse);
   });
 
-  testWidgets('choosing to record a casual game reports the change', (
+  testWidgets('Off at a stake is drawn as chosen and hides the note', (
+    tester,
+  ) async {
+    // The draft sends `recordable: false`; drawing Full as chosen, with the
+    // note under it, would promise a recording the game will not have.
+    await pump(tester, game(bet: '10'));
+
+    expect(borderOf(tester, 'Off'), Palette.yellow);
+    expect(borderOf(tester, 'Full'), isNot(Palette.yellow));
+    expect(find.textContaining(cg.fairPlayNote), findsNothing);
+  });
+
+  testWidgets('choosing Full on a free game reports the change', (
     tester,
   ) async {
     Game? updated;
 
     await pump(tester, game(bet: '0'), onUpdated: (next) => updated = next);
+
     await tester.tap(find.text('Full'));
     await tester.pump();
 
     expect(updated?.recordable, isTrue);
+  });
+
+  testWidgets('the note says recordings are kept 30 days', (tester) async {
+    await pump(tester, game(bet: '10', recordable: true));
+
+    expect(find.textContaining('kept 30 days'), findsOneWidget);
   });
 }

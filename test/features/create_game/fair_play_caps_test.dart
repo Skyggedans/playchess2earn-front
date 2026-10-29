@@ -11,6 +11,7 @@ import '../../support/pump_at.dart';
 Future<void> _pump(
   WidgetTester tester, {
   bool isRecordable = true,
+  bool isScreenCapable = true,
   double stake = 0,
   VoidCallback? onHowItWorks,
 }) => pumpAtWidth(
@@ -23,6 +24,7 @@ Future<void> _pump(
         bet: Money.fromNum(stake, isoCode: 'USDT'),
       ),
       onGameUpdated: (_) {},
+      isScreenCapable: isScreenCapable,
       onHowItWorks: onHowItWorks,
     ),
   ),
@@ -32,31 +34,77 @@ Future<void> _pump(
 void main() {
   final cg = t.home.cg;
 
-  testWidgets('a recorded game says what it captures, in glyphs', (
+  testWidgets('Full shows camera, screen and microphone in that order', (
     tester,
   ) async {
     await _pump(tester);
+
+    final camera = find.byIcon(Icons.videocam_outlined);
+    final screen = find.byIcon(Icons.desktop_windows_outlined);
+    final microphone = find.byIcon(Icons.mic_none_rounded);
+
+    expect(camera, findsOneWidget);
+    expect(screen, findsOneWidget);
+    expect(microphone, findsOneWidget);
+    expect(tester.getCenter(camera).dx, lessThan(tester.getCenter(screen).dx));
+    expect(
+      tester.getCenter(screen).dx,
+      lessThan(tester.getCenter(microphone).dx),
+    );
+  });
+
+  testWidgets("Full's glyphs stay inside the option on a phone", (
+    tester,
+  ) async {
+    // Full shares its row with Off at every stake. 261 is the form's width on
+    // a 390 phone, and the placeholder test face runs about twice as wide as
+    // the product's, so the glyphs get less room here than they ever do in
+    // the app: they must shrink into it, never run under the REC badge.
+    await pumpAtArea(
+      tester,
+      261,
+      FairPlaySection(
+        game: Game.defaults().copyWith(
+          recordable: true,
+          bet: Money.fromNum(10, isoCode: 'USDT'),
+        ),
+        onGameUpdated: (_) {},
+        isScreenCapable: true,
+      ),
+      scope: (shell) => ProviderScope(child: shell),
+    );
+
+    final badge = tester.getRect(find.text(cg.rec.toUpperCase()));
+
+    for (final icon in [
+      Icons.videocam_outlined,
+      Icons.desktop_windows_outlined,
+      Icons.mic_none_rounded,
+    ]) {
+      final glyph = tester.getRect(find.byIcon(icon));
+
+      expect(glyph.width, greaterThan(0));
+      expect(glyph.right, lessThanOrEqualTo(badge.left));
+    }
+  });
+
+  testWidgets('a device that cannot share a screen shows two glyphs and says '
+      'why', (tester) async {
+    // A phone's browser has no screen to hand over, so Full there records the
+    // camera and the microphone, and the info mark says so.
+    await _pump(tester, isScreenCapable: false);
 
     expect(find.byIcon(Icons.videocam_outlined), findsOneWidget);
     expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
-  });
-
-  testWidgets('it does not promise a capture the app cannot make', (
-    tester,
-  ) async {
-    // The mockup draws a third glyph for screen capture. Nothing in this client
-    // captures a screen, so drawing it would be a promise, not a label.
-    await _pump(tester);
-
     expect(find.byIcon(Icons.desktop_windows_outlined), findsNothing);
-    expect(find.byIcon(Icons.screen_share_outlined), findsNothing);
+    expect(find.byTooltip(cg.fairPlayInfoNoScreen), findsOneWidget);
   });
 
   testWidgets('the glyphs belong to the recorded option, not the other', (
     tester,
   ) async {
-    // Both options are on screen when nothing is staked; only one of them
-    // records, and only it carries the caps.
+    // Both options are always on screen; only one of them records, and only
+    // it carries the caps.
     await _pump(tester, isRecordable: false);
 
     expect(find.text(cg.fpOffSub), findsOneWidget);
