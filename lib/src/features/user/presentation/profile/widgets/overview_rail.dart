@@ -59,8 +59,14 @@ class AboutCard extends StatelessWidget {
 
     return PfCard(
       title: context.t.user.profile.overview.aboutMe,
+      // There is no /profile/edit route and there need not be: the editor is
+      // the Profile section of Settings, and a bare /settings resolves to it
+      // (`SettingsSection.fromSlug`). The header's own button goes the same way.
       action: isOwn
-          ? PfCardLink(label: context.t.user.profile.actions.edit, onTap: () {})
+          ? PfCardLink(
+              label: context.t.user.profile.actions.edit,
+              onTap: () => context.go('/settings'),
+            )
           : null,
       child: Column(
         crossAxisAlignment: .start,
