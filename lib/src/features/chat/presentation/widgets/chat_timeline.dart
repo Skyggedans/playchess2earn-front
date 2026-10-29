@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
@@ -316,7 +317,7 @@ class _MessageRow extends HookWidget {
                 ),
               if (time != null)
                 Text(
-                  DateFormat.Hm().format(time.toLocal()),
+                  DateFormat.Hm(appDateLocale).format(time.toLocal()),
                   style: AppText.caption.copyWith(
                     fontSize: 10.5,
                     color: Palette.inkFaint,

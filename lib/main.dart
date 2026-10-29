@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:logging/logging.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/bootstrap.dart';
@@ -22,6 +23,14 @@ void main() {
   runGuardedForClientErrors(() async {
     WidgetsFlutterBinding.ensureInitialized();
     Logger.root.level = Level.ALL;
+
+    // Every date is formatted in the app's own locale rather than in intl's
+    // ambient default (EG-634), and intl refuses a locale whose symbols it has
+    // not loaded — it throws rather than falling back. The Material
+    // localisation delegate loads them for the widget tree, but a date built
+    // outside one, or before the first frame, would not be covered: the PGN
+    // export's filename is built in a provider. Once here, for all of them.
+    await initializeDateFormatting();
 
     // Before anything is built or asked for: a build that cannot reach a
     // backend says so instead of booting an app whose every screen would wait

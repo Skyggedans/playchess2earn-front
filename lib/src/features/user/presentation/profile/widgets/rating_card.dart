@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -263,7 +262,7 @@ class _RatingView extends HookConsumerWidget {
     );
   }
 
-  String _format(DateTime d) => DateFormat('MMM d').format(d);
+  String _format(DateTime d) => appDate('MMM d').format(d);
 }
 
 /// Aggregates a user's per-(variant, speed) categories into the mode tabs the

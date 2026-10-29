@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -1161,7 +1162,7 @@ class _RejectedCard extends ConsumerWidget {
               badge: const _CrossBadge(),
               text: switch (lock.lockedUntil) {
                 final until? => t.lockUntil(
-                  date: DateFormat.yMMMd().format(until),
+                  date: DateFormat.yMMMd(appDateLocale).format(until),
                 ),
                 null => t.lockPermanent,
               },
@@ -1361,4 +1362,5 @@ class _Blocked extends StatelessWidget {
   }
 }
 
-String _dateTime(DateTime value) => DateFormat.yMMMd().add_Hm().format(value);
+String _dateTime(DateTime value) =>
+    DateFormat.yMMMd(appDateLocale).add_Hm().format(value);

@@ -8,6 +8,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -136,7 +137,9 @@ class _TermRow extends StatelessWidget {
               Text(
                 isPermanent
                     ? t.lockedPermanently
-                    : t.lockedUntil(date: DateFormat.yMMMd().format(until)),
+                    : t.lockedUntil(
+                        date: DateFormat.yMMMd(appDateLocale).format(until),
+                      ),
                 style: AppText.captionStrong.copyWith(color: color),
               ),
             ],
@@ -219,7 +222,9 @@ class _VerdictCard extends HookWidget {
               _ConfirmedBadge(agree: resolved.agree, total: resolved.total),
               Text(
                 t.decided(
-                  date: DateFormat.yMMMd().add_Hm().format(resolved.resolvedAt),
+                  date: DateFormat.yMMMd(
+                    appDateLocale,
+                  ).add_Hm().format(resolved.resolvedAt),
                 ),
                 style: AppText.captionMedium.copyWith(fontSize: 12.5),
               ),

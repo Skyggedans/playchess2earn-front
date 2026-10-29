@@ -206,7 +206,7 @@ class _TileRail extends ConsumerWidget {
       children: [
         _CloseButton(notification),
         Text(
-          DateFormat.Hm().format(notification.createdAt),
+          DateFormat.Hm(appDateLocale).format(notification.createdAt),
           style: AppText.statusLabel,
         ),
         if (!notification.read) const UnreadDot(),
@@ -576,7 +576,7 @@ class _NotificationFooter extends ConsumerWidget {
     return Row(
       children: [
         Text(
-          DateFormat.E().format(_notification.createdAt),
+          DateFormat.E(appDateLocale).format(_notification.createdAt),
           style: AppText.caption,
         ),
         const Spacer(),

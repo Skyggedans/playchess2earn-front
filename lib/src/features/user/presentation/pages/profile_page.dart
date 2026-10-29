@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
@@ -105,7 +105,7 @@ String _memberSince(int? epochMs) {
 
   final d = DateTime.fromMillisecondsSinceEpoch(epochMs);
 
-  return DateFormat('MMM d, yyyy').format(d);
+  return appDate('MMM d, yyyy').format(d);
 }
 
 /// A centered status (loading / error) shown in place of the profile body.

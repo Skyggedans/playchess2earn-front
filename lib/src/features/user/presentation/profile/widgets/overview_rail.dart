@@ -337,7 +337,7 @@ class _ActivityRow extends StatelessWidget {
           SizedBox(
             width: 44,
             child: Text(
-              DateFormat.MMMd().format(activity.at),
+              DateFormat.MMMd(appDateLocale).format(activity.at),
               style: AppText.captionMedium.copyWith(fontSize: 12),
             ),
           ),

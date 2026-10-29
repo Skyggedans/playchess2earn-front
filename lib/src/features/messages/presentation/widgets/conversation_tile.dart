@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/messages/domain/entities/conversation.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -79,7 +80,7 @@ class _TileBody extends StatelessWidget {
                   ),
                   if (at != null)
                     Text(
-                      DateFormat.MMMd().format(at),
+                      DateFormat.MMMd(appDateLocale).format(at),
                       style: AppText.caption.copyWith(color: Palette.inkFaint),
                     ),
                 ],

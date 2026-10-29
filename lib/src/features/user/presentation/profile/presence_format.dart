@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_presence.dart';
 
 /// The meta-line segment for an account's presence, or an empty string.
@@ -43,5 +44,5 @@ String presenceLabel(
 
   if (elapsed.inDays < 7) return t.lastSeenDays(days: elapsed.inDays);
 
-  return t.lastSeenOn(date: DateFormat.yMMMd().format(at));
+  return t.lastSeenOn(date: DateFormat.yMMMd(appDateLocale).format(at));
 }

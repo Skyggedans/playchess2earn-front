@@ -1,8 +1,8 @@
-import 'package:intl/intl.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 
 /// Dates in the invite list and accrual log — short, month-and-day, matching
 /// the mockup's `Jun 8`.
-String formatInviteDate(DateTime at) => DateFormat('MMM d').format(at);
+String formatInviteDate(DateTime at) => appDate('MMM d').format(at);
 
 /// Money as the Referrals tab shows it: whole amounts lose their `.00`, because
 /// a reward reads as "5", not "5.00", everywhere but the rewards card.

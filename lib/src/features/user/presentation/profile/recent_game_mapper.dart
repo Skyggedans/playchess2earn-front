@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
@@ -87,4 +87,4 @@ GameResult _result(ProfileGame game) {
   return game.winnerSide == game.side ? .win : .loss;
 }
 
-String _formatDate(DateTime d) => DateFormat('MMM d, HH:mm').format(d);
+String _formatDate(DateTime d) => appDate('MMM d, HH:mm').format(d);

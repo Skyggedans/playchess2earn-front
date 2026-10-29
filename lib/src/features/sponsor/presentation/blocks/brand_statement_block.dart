@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/sponsor/application/brand_statement_controller.dart';
@@ -212,10 +212,7 @@ class _StatementRow extends StatelessWidget {
     // The pattern is deliberate — a ledger date is read, sorted and pasted into
     // a spreadsheet — but the locale was simply left out, so the digits came
     // out in whatever locale happened to be the default.
-    final date = DateFormat(
-      'yyyy-MM-dd',
-      LocaleSettings.currentLocale.languageCode,
-    ).format(row.at.toLocal());
+    final date = appDate('yyyy-MM-dd').format(row.at.toLocal());
 
     final what = statementKindLabel(context, row.kind);
     final name = row.tournamentName ?? row.campaignName ?? '';

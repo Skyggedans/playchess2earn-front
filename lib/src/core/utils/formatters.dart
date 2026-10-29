@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:money2/money2.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 
 /// What a figure reads as when the page does not know the number.
 ///
@@ -116,3 +117,38 @@ String formatCompactCount(int value) {
       ? '${thousands.round()}k'
       : '${thousands.toStringAsFixed(1)}k';
 }
+
+/// The locale every date in the app is written in.
+///
+/// `DateFormat` with no locale falls back to `Intl.defaultLocale` — whatever
+/// was set last, and nobody's choice in particular. Reading it off the app's
+/// own `LocaleSettings` instead means a date follows the language the rest of
+/// the page is in (EG-634).
+///
+/// **A second locale needs its data loaded first.** `intl` ships the symbols
+/// for one locale compiled in and reads the rest from a lazily-initialised
+/// table, so whoever adds `AppLocale` number two calls
+/// `initializeDateFormatting(<tag>)` from `package:intl/date_symbol_data_local.dart`
+/// before anything is drawn in it — a `DateFormat` built for a locale that
+/// has not been initialised throws rather than falling back, and it throws at
+/// the first date on the screen.
+String get appDateLocale => LocaleSettings.currentLocale.languageCode;
+
+/// A [DateFormat] for [pattern], in the viewer's locale.
+///
+/// The pattern stays at the call site on purpose: several of them are
+/// deliberate in a way a shared name would hide — a ledger date is sorted and
+/// pasted into a spreadsheet, a chart axis is one letter wide — and reading
+/// the pattern beside the thing it draws is how that stays visible. What is
+/// shared is only the answer to "in which locale", which is the part that was
+/// being left out.
+DateFormat appDate(String pattern) => DateFormat(pattern, appDateLocale);
+
+/// The date inside a generated filename: `20261029`.
+///
+/// Deliberately **not** in the viewer's locale. This goes into a filename, and
+/// a locale whose digits are not ASCII — `ar` renders them Eastern Arabic —
+/// would put characters in it that a filesystem or a download header has no
+/// business carrying. Pinned rather than merely left bare, because bare means
+/// `Intl.defaultLocale`, which is exactly the thing that is nobody's choice.
+String machineStampDate(DateTime at) => DateFormat('yyyyMMdd', 'en').format(at);

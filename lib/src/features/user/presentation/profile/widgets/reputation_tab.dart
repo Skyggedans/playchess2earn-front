@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
@@ -252,7 +252,7 @@ class _TrendChart extends StatelessWidget {
       ),
     ];
 
-    final dates = trend.map((p) => DateFormat('MMM').format(p.at)).toList();
+    final dates = trend.map((p) => appDate('MMM').format(p.at)).toList();
 
     return RatingChart(
       series: series,
@@ -340,7 +340,7 @@ class _EventRow extends StatelessWidget {
           SizedBox(
             width: 92,
             child: Text(
-              DateFormat('MMM d, yyyy').format(event.createdAt),
+              appDate('MMM d, yyyy').format(event.createdAt),
               style: AppText.caption.copyWith(fontSize: 12.5),
             ),
           ),

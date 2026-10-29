@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../support/bundled_fonts.dart';
 
@@ -13,6 +14,9 @@ import '../support/bundled_fonts.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  // Only the nearest config runs, so the root one's date setup is repeated
+  // here rather than inherited (EG-634).
+  await initializeDateFormatting();
   await loadBundledFonts();
 
   return testMain();

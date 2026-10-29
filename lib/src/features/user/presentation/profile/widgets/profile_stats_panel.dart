@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -518,7 +517,7 @@ class _NamedGames extends StatelessWidget {
 String _figure(int? value) => value == null ? unknownStat : '$value';
 
 String _date(DateTime? at) =>
-    at == null ? unknownStat : DateFormat('MMM d, y').format(at.toLocal());
+    at == null ? unknownStat : appDate('MMM d, y').format(at.toLocal());
 
 String _span(Duration? span) =>
     span == null ? unknownStat : formatPlayedTime(span.inMilliseconds);

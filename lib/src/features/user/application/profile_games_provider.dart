@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:intl/intl.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/user/data/api/profile_games_api.dart';
@@ -34,7 +34,7 @@ String pgnFilename(String name) {
       .where((part) => part.isNotEmpty)
       .join('_');
 
-  final stamp = DateFormat('yyyyMMdd').format(DateTime.now());
+  final stamp = machineStampDate(DateTime.now());
 
   return 'playchess2earn-${safe.isEmpty ? 'games' : safe}-$stamp.pgn';
 }

@@ -61,46 +61,20 @@ String formatTimeControl(int baseMs, int incrementMs) {
 }
 
 /// `March 2024` — month and year, which is all "sponsor since" ever means.
-String formatMonthYear(DateTime at) {
-  const months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-
-  final local = at.toLocal();
-
-  return '${months[local.month - 1]} ${local.year}';
-}
+///
+/// The month names used to be a const list of English strings, which is the
+/// same bug as a `DateFormat` with no locale except that no second locale
+/// could ever have reached it (EG-634).
+String formatMonthYear(DateTime at) => appDate('MMMM y').format(at.toLocal());
 
 /// `May 31` for this year, `May 31, 2025` for any other.
+///
+/// The year is dropped rather than shortened: a brand's own events are mostly
+/// this year's, and a date that carries one reads as the exception it is. The
+/// month names were a const English list until EG-634.
 String formatEventDate(DateTime at, DateTime now) {
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
   final local = at.toLocal();
-  final label = '${months[local.month - 1]} ${local.day}';
+  final isThisYear = local.year == now.toLocal().year;
 
-  return local.year == now.toLocal().year ? label : '$label, ${local.year}';
+  return appDate(isThisYear ? 'MMM d' : 'MMM d, y').format(local);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/user/integration/performance.dart';
 
 /// The words a period wears, and how its chart is labelled.
@@ -36,8 +37,8 @@ extension PerformancePeriodText on PerformancePeriod {
 
   /// The label under one chart column, read in the viewer's zone.
   String bucketLabel(DateTime startAt, int index) => switch (this) {
-    .day => DateFormat.j().format(startAt),
-    .week => DateFormat.E().format(startAt),
+    .day => DateFormat.j(appDateLocale).format(startAt),
+    .week => DateFormat.E(appDateLocale).format(startAt),
     .month => 'W${index + 1}',
   };
 }

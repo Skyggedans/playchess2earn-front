@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
@@ -173,7 +174,9 @@ class _BrandRow extends HookConsumerWidget {
                       if (submittedAt != null)
                         Text(
                           t.brands.submitted(
-                            date: DateFormat.yMMMd().format(submittedAt),
+                            date: DateFormat.yMMMd(
+                              appDateLocale,
+                            ).format(submittedAt),
                           ),
                           style: AppText.captionFaint,
                         ),
