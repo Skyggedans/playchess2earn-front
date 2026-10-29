@@ -80,6 +80,7 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
   /// "Share this tab instead" does: the share goes on, and never ends.
   void switchToTabOrWindow(LocalVideoTrack track) => _notWholeScreen.add(track);
 
+  @override
   bool isStillWholeScreen(LocalVideoTrack track) =>
       !_notWholeScreen.contains(track);
 

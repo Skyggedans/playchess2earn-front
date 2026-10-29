@@ -79,6 +79,11 @@ class RecordingRoom extends _$RecordingRoom {
   /// describe; counting them too would be three rows for one attempt.
   bool _isJoined = false;
 
+  /// Checks a player's screen every two seconds once their media is
+  /// published (see [dropScreenIfNotWhole]); null before that, and for a
+  /// spectator.
+  Timer? _screenWatch;
+
   @override
   RecordingRoomState build(String gameId) {
     // Hold the token use case (and its repository + Dio) alive for the
@@ -126,6 +131,8 @@ class RecordingRoom extends _$RecordingRoom {
       });
 
     ref.onDispose(() {
+      _screenWatch?.cancel();
+      _screenWatch = null;
       unawaited(listener.dispose());
       unawaited(_disposeRoom(room));
     });
@@ -178,6 +185,8 @@ class RecordingRoom extends _$RecordingRoom {
       // The page left while the room was joining: nobody reads its state.
       if (!ref.mounted) return;
 
+      if (!isSpectator) _watchScreen(room);
+
       state = state._copyWith(
         isConnecting: false,
         error: error,
@@ -229,6 +238,28 @@ class RecordingRoom extends _$RecordingRoom {
       localParticipant,
       ref.read(captureGrantProvider.notifier).handOver(gameId),
     );
+  }
+
+  /// Checks every two seconds, from now until the room goes or is joined
+  /// again, that this player's screen in [room] still shows the whole screen.
+  ///
+  /// Whatever screen is published at the time is checked — the one granted in
+  /// the seating click, or one Share again brought back. A check that fails
+  /// is left for the next: the screen stays published until one succeeds.
+  void _watchScreen(Room room) {
+    final participant = room.localParticipant;
+    final devices = ref.read(captureDevicesRepositoryProvider);
+
+    _screenWatch?.cancel();
+    _screenWatch = participant == null
+        ? null
+        : Timer.periodic(const Duration(seconds: 2), (_) async {
+            try {
+              await dropScreenIfNotWhole(participant, devices);
+            } catch (_) {
+              // Retried two seconds on, while the screen is still published.
+            }
+          });
   }
 
   /// Re-asks, inside the click that calls it, for every required source this
@@ -404,6 +435,33 @@ Future<bool> _unmute(LocalParticipant participant, CaptureSource source) async {
   } catch (_) {
     return false;
   }
+}
+
+/// Unpublishes this player's screen when it no longer shows the whole screen,
+/// so the server's poll sees it missing (spec: a switch to a tab or a window
+/// is a lapse). True when it dropped one.
+///
+/// The switch ends nothing — the share goes on, from a tab — so neither the
+/// SDK nor the server would ever see it gone. The room stops a track it
+/// unpublishes (livekit's `stopLocalTrackOnUnpublish`, on by default), so the
+/// tab is handed back too, and Share again asks for the whole screen anew.
+@visibleForTesting
+Future<bool> dropScreenIfNotWhole(
+  LocalParticipant participant,
+  CaptureDevicesRepository devices,
+) async {
+  final screen = participant.getTrackPublicationBySource(.screenShareVideo);
+  final track = screen?.track;
+
+  if (screen == null ||
+      track is! LocalVideoTrack ||
+      devices.isStillWholeScreen(track)) {
+    return false;
+  }
+
+  await participant.removePublishedTrack(screen.sid);
+
+  return true;
 }
 
 Future<_SourceOutcome> _open(Future<Object?> Function() open) async {

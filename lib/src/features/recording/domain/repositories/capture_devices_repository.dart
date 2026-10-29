@@ -31,6 +31,10 @@ abstract interface class CaptureDevicesRepository {
 
   Future<MicrophoneCapture> openMicrophone();
 
+  /// Whether [track] still captures an entire screen. Chrome's "Share this tab
+  /// instead" moves a live share to a tab without ending it.
+  bool isStillWholeScreen(LocalVideoTrack track);
+
   /// Calls [onEnded] when the browser ends [track]; returns the call that
   /// stops listening. A track the browser ended before this was called is
   /// never reported here — ask [hasEnded].

@@ -50,6 +50,11 @@ class CaptureDevicesRepositoryImpl implements CaptureDevicesRepository {
     }
   }
 
+  /// Read off the track's settings on every call, as the grant reads them:
+  /// the surface changes under a live share.
+  @override
+  bool isStillWholeScreen(LocalVideoTrack track) => isWholeScreen(track);
+
   @override
   void Function() whenEnded(LocalTrack track, void Function() onEnded) =>
       whenTrackEnded(track, onEnded);
