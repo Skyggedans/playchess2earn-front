@@ -26,7 +26,12 @@ void main() {
       tester,
       PlayerMediaOverlayView(
         nickname: 'qwerty56',
-        media: (isCameraOn: false, isMicOn: true, isSpeaking: false),
+        media: (
+          isCameraOn: false,
+          isMicOn: true,
+          isSpeaking: false,
+          isScreenOn: false,
+        ),
         onClose: () {},
       ),
     );
@@ -34,6 +39,69 @@ void main() {
     expect(find.text(_t.title(nickname: 'qwerty56')), findsOneWidget);
     expect(find.text(_t.cameraOff), findsOneWidget);
     expect(find.text(_t.micOn), findsOneWidget);
+  });
+
+  testWidgets('a shared screen is shown large with the camera beside it', (
+    tester,
+  ) async {
+    // Each feed fills the box it is given: an unsized SizedBox measures 0 in
+    // a loose one, so the sizes below are the boxes the overlay lays out.
+    await _pump(
+      tester,
+      PlayerMediaOverlayView(
+        nickname: 'qwerty56',
+        media: (
+          isCameraOn: true,
+          isMicOn: true,
+          isSpeaking: false,
+          isScreenOn: true,
+        ),
+        screen: const SizedBox.expand(key: Key('screen')),
+        video: const SizedBox.expand(key: Key('camera')),
+        onClose: () {},
+      ),
+    );
+
+    final screen = find.byKey(const Key('screen'));
+    final camera = find.byKey(const Key('camera'));
+
+    expect(
+      tester.getSize(screen).width,
+      greaterThan(tester.getSize(camera).width * 3),
+    );
+    expect(
+      tester.getRect(camera).top,
+      greaterThanOrEqualTo(tester.getRect(screen).bottom),
+    );
+    expect(find.text(_t.cameraLabel), findsOneWidget);
+    expect(find.text(_t.screenOn), findsOneWidget);
+    expect(_t.title(nickname: 'qwerty56'), "qwerty56's share");
+    expect(find.text(_t.title(nickname: 'qwerty56')), findsOneWidget);
+  });
+
+  testWidgets('without a screen the camera is the picture', (tester) async {
+    // A phone player, or one whose screen is not shared yet.
+    await _pump(
+      tester,
+      PlayerMediaOverlayView(
+        nickname: 'qwerty56',
+        media: (
+          isCameraOn: true,
+          isMicOn: true,
+          isSpeaking: false,
+          isScreenOn: false,
+        ),
+        video: const SizedBox.expand(key: Key('camera')),
+        onClose: () {},
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byKey(const Key('camera'))).width,
+      greaterThan(300),
+    );
+    expect(find.text(_t.screenOn), findsNothing);
+    expect(find.text(_t.cameraOn), findsOneWidget);
   });
 
   testWidgets('a player looking at the opponent can mute them from here', (
@@ -45,7 +113,12 @@ void main() {
       tester,
       PlayerMediaOverlayView(
         nickname: 'qwerty56',
-        media: (isCameraOn: true, isMicOn: true, isSpeaking: false),
+        media: (
+          isCameraOn: true,
+          isMicOn: true,
+          isSpeaking: false,
+          isScreenOn: false,
+        ),
         isMuted: false,
         onToggleMute: () => toggles++,
         onClose: () {},
@@ -64,7 +137,12 @@ void main() {
       tester,
       PlayerMediaOverlayView(
         nickname: 'qwerty56',
-        media: (isCameraOn: true, isMicOn: true, isSpeaking: false),
+        media: (
+          isCameraOn: true,
+          isMicOn: true,
+          isSpeaking: false,
+          isScreenOn: false,
+        ),
         isMuted: true,
         onToggleMute: () {},
         onClose: () {},
@@ -80,7 +158,12 @@ void main() {
       tester,
       PlayerMediaOverlayView(
         nickname: 'you',
-        media: (isCameraOn: true, isMicOn: true, isSpeaking: false),
+        media: (
+          isCameraOn: true,
+          isMicOn: true,
+          isSpeaking: false,
+          isScreenOn: false,
+        ),
         onClose: () {},
       ),
     );

@@ -12,7 +12,12 @@ void main() {
     expect(
       opponentMediaNoteOf(
         state: .cameraOff,
-        media: (isCameraOn: false, isMicOn: false, isSpeaking: false),
+        media: (
+          isCameraOn: false,
+          isMicOn: false,
+          isSpeaking: false,
+          isScreenOn: false,
+        ),
       ),
       OpponentMediaNote.hidCameraAndMic,
     );
@@ -22,7 +27,12 @@ void main() {
     expect(
       opponentMediaNoteOf(
         state: .cameraOff,
-        media: (isCameraOn: false, isMicOn: true, isSpeaking: false),
+        media: (
+          isCameraOn: false,
+          isMicOn: true,
+          isSpeaking: false,
+          isScreenOn: false,
+        ),
       ),
       OpponentMediaNote.cameraOff,
     );

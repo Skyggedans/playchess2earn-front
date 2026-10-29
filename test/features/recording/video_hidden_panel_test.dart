@@ -20,6 +20,7 @@ Widget _panel(int round) => RecordingVideoView(
   recordable: true,
   whiteNickname: 'you',
   blackNickname: 'qwerty56',
+  ownNickname: 'you',
   isSpectator: false,
   connect: false,
   isRecording: true,

@@ -6,12 +6,14 @@ const PlayerMedia _cameraOn = (
   isCameraOn: true,
   isMicOn: true,
   isSpeaking: false,
+  isScreenOn: false,
 );
 
 const PlayerMedia _cameraOff = (
   isCameraOn: false,
   isMicOn: false,
   isSpeaking: false,
+  isScreenOn: false,
 );
 
 void main() {
