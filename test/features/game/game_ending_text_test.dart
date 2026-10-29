@@ -264,6 +264,71 @@ void main() {
       );
     });
 
+    testWidgets('a lapsed capture says whose it was', (tester) async {
+      // Black won, so white's recording is the one that stopped.
+      expect(
+        await _label(
+          tester,
+          _state(status: .forfeited, reason: .captureLost, winner: .black),
+        ),
+        _ending.youLostCapture,
+      );
+      expect(
+        await _label(
+          tester,
+          _state(
+            status: .forfeited,
+            reason: .captureLost,
+            winner: .black,
+            ownSide: .black,
+          ),
+        ),
+        _ending.opponentLostCapture(nickname: 'you'),
+      );
+      // A spectator hears the player whose recording stopped named.
+      expect(
+        await _label(
+          tester,
+          _state(
+            status: .forfeited,
+            reason: .captureLost,
+            winner: .black,
+            ownSide: null,
+          ),
+        ),
+        _ending.opponentLostCapture(nickname: 'you'),
+      );
+    });
+
+    testWidgets('a round voided by a lapsed capture names the player', (
+      tester,
+    ) async {
+      // Before both sides moved a lapse voids the round: no winner to read
+      // the player from, so the name the server sends is the one.
+      expect(
+        await _label(
+          tester,
+          _state(
+            status: .aborted,
+            reason: .captureLost,
+            concludedBy: 'qwerty56',
+          ),
+        ),
+        _ending.opponentLostCapture(nickname: 'qwerty56'),
+      );
+    });
+
+    testWidgets('both recordings stopped voids and blames nobody', (
+      tester,
+    ) async {
+      // Both seats down at once is presumed the platform's fault: the server
+      // names nobody, and neither does the line.
+      expect(
+        await _label(tester, _state(status: .aborted, reason: .captureLost)),
+        _ending.bothLostCapture,
+      );
+    });
+
     testWidgets(
       'GR-PRES-04: checkmate, timeout, disconnect and abort each say what they are',
       (tester) async {

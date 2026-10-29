@@ -687,6 +687,57 @@ void main() {
       },
     );
 
+    testWidgets(
+      'a game lost to a lapsed capture says so, not a lost connection',
+      (tester) async {
+        // The grace window decides a disconnect, not a lapse: a lapse is the
+        // recording's own 30 seconds, whatever the connection's window is.
+        await _pump(
+          tester,
+          _finished(
+            status: .forfeited,
+            winner: .black,
+            reason: .captureLost,
+          ).copyWith(disconnectGrace: const Duration(seconds: 60)),
+        );
+
+        expect(find.text(_result.captureLostTitle), findsOneWidget);
+        expect(find.text(_result.captureLostSubtitle), findsOneWidget);
+        expect(find.text(_result.forfeitTitle), findsNothing);
+        expect(find.text(_result.forfeitSubtitle(grace: '1:00')), findsNothing);
+        expect(find.byIcon(Icons.bolt), findsNothing);
+        expect(_iconColour(tester, Icons.videocam_off_outlined), Palette.red);
+        // Still a forfeit the loser may question.
+        expect(find.text(_game.dispute.link), findsOneWidget);
+      },
+    );
+
+    testWidgets("a win on the opponent's lapsed capture says why", (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _finished(
+          status: .forfeited,
+          winner: .white,
+          reason: .captureLost,
+        ).copyWith(disconnectGrace: const Duration(seconds: 60)),
+      );
+
+      expect(find.text(_result.captureWonTitle), findsOneWidget);
+      expect(
+        find.text(_result.opponentCaptureLostSubtitle(opponent: 'qwerty56')),
+        findsOneWidget,
+      );
+      expect(find.text(_result.abandonmentTitle), findsNothing);
+      expect(
+        find.text(
+          _result.opponentForfeitSubtitle(opponent: 'qwerty56', grace: '1:00'),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('an ordinary loss has nothing to dispute', (tester) async {
       await _pump(
         tester,

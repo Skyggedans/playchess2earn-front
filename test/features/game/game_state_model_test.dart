@@ -88,6 +88,19 @@ void main() {
     );
   });
 
+  test('a game lost to a lapsed capture reaches the state', () {
+    final state = stompGameStateModelToGameState(
+      StompGameStateModel.fromJson({
+        'id': 'g1',
+        's': 'FORFEIT',
+        'cr': 'CAPTURE_LOST',
+      }),
+    );
+
+    expect(state.status, GameStatus.forfeited);
+    expect(state.conclusionReason, GameConclusionReason.captureLost);
+  });
+
   test("a standing offer's id reaches the state", () {
     // The answer names it back; the server refuses one naming another offer.
     final state = stompGameStateModelToGameState(
