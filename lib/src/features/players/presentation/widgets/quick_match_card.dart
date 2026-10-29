@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
+import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// "Find an opponent now" — the catalog's way out of the list.
@@ -19,6 +20,11 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 /// path into matchmaking: an automatic pairing is not a board posting, and two
 /// places must not both write a lobby row. Signed-out visitors go to sign-in
 /// first, because matchmaking is authenticated all the way down.
+///
+/// A staked draft is a Full search, and the pre-game screen has no click to
+/// ask for the screen, the camera and the microphone in, so this button asks
+/// in its own, as the form's does. A source refused there is said in a toast
+/// and the player stays on the list.
 class QuickMatchCard extends ConsumerWidget {
   const QuickMatchCard({super.key});
 
@@ -28,7 +34,7 @@ class QuickMatchCard extends ConsumerWidget {
     final online = ref.watch(playersStatsProvider).value?.online;
     final isSignedIn = ref.watch(currentUserProvider).value != null;
 
-    void findOpponent() {
+    Future<void> findOpponent() async {
       if (!isSignedIn) {
         const SignInRoute(from: '/players').go(context);
 
@@ -37,7 +43,13 @@ class QuickMatchCard extends ConsumerWidget {
 
       ref.read(newGameDraftProvider.notifier).reset();
 
-      const PlayRoute().go(context);
+      // A staked draft is Full, and the search page cannot ask for its
+      // capture: nothing awaited before this, so the picker gets the click.
+      final isRecordable = ref.read(newGameDraftProvider).recordable;
+
+      if (isRecordable && !await askForSearchCapture(context, ref)) return;
+
+      if (context.mounted) const PlayRoute().go(context);
     }
 
     return Container(

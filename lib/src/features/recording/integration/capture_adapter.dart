@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
+import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 /// The server's code for a second recorded seat while one is already held.
 const _fullTableHeldCode = 'FULL_TABLE_HELD';
@@ -55,6 +58,35 @@ String? fullTableHeldText(BuildContext context, Object error) =>
     apiErrorCodeOf(error) == _fullTableHeldCode
     ? context.t.recording.capture.fullTableHeld
     : null;
+
+/// Public adapter: asks, in a click that leads to a recorded search, for the
+/// capture the search will run on. The search page has no click of its own to
+/// ask in, and sends a recorded draft that arrives with no grant back to the
+/// form. Must be the click's first await: the screen picker needs its user
+/// activation.
+///
+/// True when the search may go ahead on the grant now pending. A source the
+/// browser refused is said in a toast, and nothing goes ahead; a grant whose
+/// page is gone by the time the browser answers is let go, since nobody is
+/// left to take the search there.
+Future<bool> askForSearchCapture(BuildContext context, WidgetRef ref) async {
+  final grants = ref.read(captureGrantProvider.notifier);
+  final outcome = await grants.request();
+
+  if (!context.mounted) {
+    unawaited(grants.abandon());
+
+    return false;
+  }
+
+  if (outcome case CaptureRefused(:final refusal)) {
+    AppSnack.of(context).error(captureRefusalText(context, refusal));
+
+    return false;
+  }
+
+  return true;
+}
 
 /// Public adapter: lets go of the capture held for the game [gameId], waiting
 /// or seated — for a table its owner cancelled. A grant held for another game,
