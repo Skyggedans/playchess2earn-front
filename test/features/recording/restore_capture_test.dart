@@ -333,6 +333,53 @@ void main() {
     expect(refusal?.missing, {CaptureSource.camera});
   });
 
+  test(
+    'a screen the browser ends while the camera is asked for is stopped and named rather than published, and the camera still goes on the air',
+    () async {
+      final devices = FakeCaptureDevices(isScreenEndedInPrompts: true);
+      final participant = FakeLocalParticipant(
+        publications: _live([.microphone]),
+      );
+
+      final refusal = await _restore(participant, devices);
+
+      // Its one `ended` fired during the camera prompt, before the room could
+      // listen for it: on the air it would read as live for the rest of the
+      // game, and neither Share again nor the server would see it gone.
+      expect(devices.asked, [CaptureSource.screen, CaptureSource.camera]);
+      expect(participant.calls, ['publishVideoTrack:camera']);
+      expect(devices.isStopped(devices.opened[CaptureSource.screen]!), isTrue);
+      expect(refusal, const CaptureRefusal(missing: {.screen}));
+    },
+  );
+
+  test(
+    'a screen the browser ends while a muted camera is unmuted is stopped and named rather than published',
+    () async {
+      final unmuteGate = Completer<void>();
+      final devices = FakeCaptureDevices();
+      final participant = FakeLocalParticipant(
+        publications: [
+          ..._live([.microphone]),
+          FakeLocalPublication(.camera, isMuted: true, unmuteGate: unmuteGate),
+        ],
+      );
+
+      final restoring = _restore(participant, devices);
+
+      // The screen came back live, and the camera's unmute holds its publish
+      // back while the player stops the share from the browser's bar.
+      await pumpEventQueue();
+
+      devices.endScreen();
+      unmuteGate.complete();
+
+      expect(await restoring, const CaptureRefusal(missing: {.screen}));
+      expect(participant.calls, ['unmute:camera']);
+      expect(devices.isStopped(devices.opened[CaptureSource.screen]!), isTrue);
+    },
+  );
+
   group('what a Full game misses', () {
     test('a source the browser ended is unpublished, a muted one muted', () {
       final participant = FakeLocalParticipant(

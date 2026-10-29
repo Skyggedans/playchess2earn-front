@@ -18,6 +18,7 @@ class FakeLocalPublication<T extends LocalTrack> extends Fake
     this.track,
     this._isMuted = false,
     this._isUnmuteFailing = false,
+    this._unmuteGate,
   });
 
   @override
@@ -36,6 +37,10 @@ class FakeLocalPublication<T extends LocalTrack> extends Fake
   /// browser refuses a revoked permission or an unplugged device.
   final bool _isUnmuteFailing;
 
+  /// Holds [unmute]'s answer until the test completes it, the way a device
+  /// restarted by an unmute may ask the browser again and wait on the player.
+  final Completer<void>? _unmuteGate;
+
   /// The participant whose log an unmute lands in, once one holds this.
   FakeLocalParticipant? _owner;
 
@@ -50,6 +55,8 @@ class FakeLocalPublication<T extends LocalTrack> extends Fake
   @override
   Future<void> unmute({bool stopOnMute = true}) async {
     unmuteCount++;
+
+    await _unmuteGate?.future;
 
     if (_isUnmuteFailing) throw Exception('device gone');
 
