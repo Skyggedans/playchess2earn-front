@@ -47,39 +47,54 @@ void main() {
       await runRealApp($, () async {
         await signInAsWhite($);
 
+        // The shell first: signing in only submits the form, and its own
+        // redirect to the lobby would overwrite a route asked for before it
+        // lands — which is exactly what it did the first time this ran.
+        await $(E2eKeys.navTournaments).waitUntilExists();
+
         logStep('opening the responsible-play screen');
         await openPath($, '/settings/responsible-play');
-        await $(t.responsible.exclusion.title).waitUntilVisible();
+
+        // Exists, then scrolled to: the responsible-play page is longer than
+        // the window and the self-exclusion card is near its bottom, so a wait
+        // for a *visible* title times out on a page that is perfectly correct.
+        final open = $(E2eKeys.rgExcludeOpen(6));
+
+        await open.waitUntilExists();
+        await $.tester.ensureVisible(open.first);
 
         logStep('asking for a six-month exclusion');
-        await $(E2eKeys.rgExcludeOpen(6)).tap();
+        await open.tap();
 
         logStep('the dialog names what is spendable, rather than no figure');
-        await $(dollars(walletAvailable)).waitUntilVisible();
+        await $(dollars(walletAvailable)).waitUntilExists();
 
         logStep('and will not confirm on the word alone');
         await $(
           find.byType(TextField),
         ).enterText(t.responsible.exclusion.confirmWord);
+
+        final confirm = find.descendant(
+          of: find.byKey(E2eKeys.rgExcludeConfirm),
+          matching: find.byType(GestureDetector),
+        );
+
         expect(
-          $.tester
-              .widget<GestureDetector>(
-                find.descendant(
-                  of: find.byKey(E2eKeys.rgExcludeConfirm),
-                  matching: find.byType(GestureDetector),
-                ),
-              )
-              .onTap,
+          $.tester.widget<GestureDetector>(confirm.first).onTap,
           isNull,
           reason: 'the typed word is one lock of two',
         );
 
         logStep('taking the way out instead of the exclusion');
-        await $(E2eKeys.rgExcludeTimeoutInstead).tap();
+        final out = $(E2eKeys.rgExcludeTimeoutInstead);
+
+        await out.waitUntilExists();
+        await $.tester.ensureVisible(out.first);
+        await out.tap();
 
         // Back on the screen, with an active break rather than a closed
         // account: the timeout is the thing this dialog exists to offer.
-        await $(t.responsible.timeout.title).waitUntilVisible();
+        await $(t.responsible.timeout.title).waitUntilExists();
       });
     },
   );

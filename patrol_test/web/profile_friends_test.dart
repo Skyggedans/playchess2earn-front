@@ -41,6 +41,11 @@ void main() {
       await runRealApp($, () async {
         await signInAsWhite($);
 
+        // The shell first: signing in only submits the form, and its own
+        // redirect to the lobby would overwrite a route asked for before it
+        // lands — which is exactly what it did the first time this ran.
+        await $(E2eKeys.navTournaments).waitUntilExists();
+
         logStep('opening white\'s own Friends tab');
         await openPath($, '/@me/friends');
 

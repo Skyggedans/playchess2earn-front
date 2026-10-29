@@ -15,6 +15,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 
 import '../support/fairplay.dart' show openPath;
 import '../support/profile.dart';
@@ -41,6 +42,11 @@ void main() {
       await runRealApp($, () async {
         await signInAsWhite($);
 
+        // The shell first: signing in only submits the form, and its own
+        // redirect to the lobby would overwrite a route asked for before it
+        // lands — which is exactly what it did the first time this ran.
+        await $(E2eKeys.navTournaments).waitUntilExists();
+
         logStep('opening the notification centre');
         await openPath($, '/notifications');
 
@@ -51,9 +57,13 @@ void main() {
         ).waitUntilVisible();
 
         logStep('the aged row says how many days ago it arrived');
+        // `.first`, because a tile with an accept/decline footer prints the
+        // stamp twice on purpose — the rail and the footer must not say
+        // different things about the same moment (EG-648) — and a friend
+        // request is exactly such a tile.
         await $(
           t.notifications.time.days(days: int.parse(profileAgedDays)),
-        ).waitUntilVisible();
+        ).first.waitUntilVisible();
       });
     },
   );
