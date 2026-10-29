@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/messages/domain/repositories/message
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/friend_repository.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/friends_tab.dart';
@@ -25,22 +26,31 @@ const _viewer = User(id: 7, email: 'bob@test', nickname: 'bob');
 const _ownerId = 7;
 const _friendId = 55;
 
-const _alice = Friend(
+Friend _friendFixture({
+  String? title,
+  ChallengePolicy challengePolicy = .everyone,
+  bool isMutual = true,
+}) => Friend(
   id: _friendId,
   nickname: 'alice',
   rating: 1600,
   avatarUrl: null,
   presence: .online,
-  isMutual: true,
+  isMutual: isMutual,
+  title: title,
+  challengePolicy: challengePolicy,
 );
 
 /// Only the reads, stubbed at the repository boundary so the real use cases
 /// and the real providers still run.
 class _FakeFriendRepository implements FriendRepository {
+  _FakeFriendRepository({Friend? friend})
+    : _friend = friend ?? _friendFixture();
+
+  final Friend _friend;
+
   @override
-  Future<List<Friend>> getFriends({required int userId}) async => const [
-    _alice,
-  ];
+  Future<List<Friend>> getFriends({required int userId}) async => [_friend];
 
   @override
   Future<List<FriendRequest>> getRequests() async => const [];
@@ -79,6 +89,7 @@ Future<void> _pump(
   WidgetTester tester, {
   bool isOwn = true,
   double width = 1100,
+  Friend? friend,
   _FakeMessagesRepository? messages,
   List<String>? visited,
 }) async {
@@ -118,7 +129,9 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         currentUserProvider.overrideWith((ref) => Future.value(_viewer)),
-        friendRepositoryProvider.overrideWith((ref) => _FakeFriendRepository()),
+        friendRepositoryProvider.overrideWith(
+          (ref) => _FakeFriendRepository(friend: friend),
+        ),
         messagesRepositoryProvider.overrideWith(
           (ref) => messages ?? _FakeMessagesRepository(),
         ),
@@ -208,5 +221,54 @@ void main() {
     expect(challenge, findsOneWidget);
     expect(message, findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  /// The title was stored on the user all along and simply never sent, so the
+  /// row the mockup draws with a gold pill beside the nickname had none.
+  testWidgets('a friend\'s title must be shown beside their nickname', (
+    tester,
+  ) async {
+    await _pump(tester, friend: _friendFixture(title: 'GM'));
+
+    expect(find.text('GM'), findsOneWidget);
+  });
+
+  testWidgets('a friend who takes no challenges must not be offered one', (
+    tester,
+  ) async {
+    await _pump(tester, friend: _friendFixture(challengePolicy: .nobody));
+
+    expect(challenge, findsNothing);
+    expect(message, findsOneWidget);
+  });
+
+  testWidgets('a friend who takes them from friends is offered one here', (
+    tester,
+  ) async {
+    await _pump(tester, friend: _friendFixture(challengePolicy: .friends));
+
+    expect(challenge, findsOneWidget);
+  });
+
+  /// Somebody else's friends list: these are their friends, not the viewer's,
+  /// and only `isMutual` says otherwise.
+  testWidgets('on a visitor\'s view a friend-only policy needs mutuality', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      isOwn: false,
+      friend: _friendFixture(challengePolicy: .friends, isMutual: false),
+    );
+
+    expect(challenge, findsNothing);
+
+    await _pump(
+      tester,
+      isOwn: false,
+      friend: _friendFixture(challengePolicy: .friends),
+    );
+
+    expect(challenge, findsOneWidget);
   });
 }

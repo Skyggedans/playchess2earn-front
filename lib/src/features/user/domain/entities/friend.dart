@@ -1,3 +1,5 @@
+import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
+
 /// A friend's coarse presence. ONLINE is not produced by the backend yet
 /// (no global presence registry); today only PLAYING and OFFLINE appear.
 enum FriendPresence { online, playing, offline }
@@ -15,6 +17,8 @@ class Friend {
     required this.avatarUrl,
     required this.presence,
     required this.isMutual,
+    this.title,
+    this.challengePolicy = ChallengePolicy.everyone,
   });
 
   final int id;
@@ -23,6 +27,13 @@ class Friend {
   final String? avatarUrl;
   final FriendPresence presence;
   final bool isMutual;
+
+  /// FIDE-style playing title, when this friend has one.
+  final String? title;
+
+  /// Whether this friend takes challenges — the row gates its Challenge button
+  /// on it rather than offering one the server will refuse.
+  final ChallengePolicy challengePolicy;
 }
 
 /// One incoming friend request.
