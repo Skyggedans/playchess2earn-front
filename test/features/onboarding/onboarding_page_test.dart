@@ -10,6 +10,9 @@ import 'package:playchess2earn/src/features/onboarding/domain/entities/onboardin
 import 'package:playchess2earn/src/features/onboarding/domain/enums/strength_level.dart';
 import 'package:playchess2earn/src/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:playchess2earn/src/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
+import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
+import 'package:playchess2earn/src/features/settings/domain/repositories/settings_repository.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// Records the wizard's completion call. Every other operation belongs to the
@@ -44,13 +47,61 @@ class _FakeOnboardingRepository implements OnboardingRepository {
       throw UnimplementedError();
 }
 
+/// Records every settings write the wizard makes.
+class _RecordingSettingsRepository implements SettingsRepository {
+  final List<UserSettings> saved = [];
+
+  @override
+  Future<UserSettings> get() async => _stored;
+
+  @override
+  Future<UserSettings> update(UserSettings settings) async {
+    saved.add(settings);
+
+    return settings;
+  }
+}
+
+const _channel = ChannelPrefs(push: true, email: false);
+
+const _stored = UserSettings(
+  premove: false,
+  autoQueen: false,
+  confirmResign: true,
+  moveSounds: true,
+  isShownToSpectators: false,
+  pieceSet: .cburnett,
+  boardTheme: .brown,
+  challengePolicy: .everyone,
+  messagePolicy: .friends,
+  onlineVisibility: .friends,
+  showRatings: true,
+  notifications: NotificationPrefs(
+    yourMove: _channel,
+    friendChallenges: _channel,
+    friendsSocial: _channel,
+    tournamentStarting: _channel,
+    pairings: _channel,
+    stakeSettled: _channel,
+    depositsWithdrawals: _channel,
+    tribunal: _channel,
+  ),
+  weeklyDigest: false,
+);
+
+typedef _Wizard = ({
+  _FakeOnboardingRepository onboarding,
+  _RecordingSettingsRepository settings,
+});
+
 /// Pumps the wizard on `/onboarding`, with marker pages for the destinations it
 /// can send a finished player to, and lands on the final step.
-Future<_FakeOnboardingRepository> _pumpLastStep(WidgetTester tester) async {
+Future<_Wizard> _pumpLastStep(WidgetTester tester) async {
   await tester.binding.setSurfaceSize(const Size(1200, 1000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
-  final repository = _FakeOnboardingRepository();
+  final onboarding = _FakeOnboardingRepository();
+  final settings = _RecordingSettingsRepository();
 
   final router = GoRouter(
     initialLocation: '/onboarding',
@@ -71,7 +122,8 @@ Future<_FakeOnboardingRepository> _pumpLastStep(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        onboardingRepositoryProvider.overrideWith((ref) => repository),
+        onboardingRepositoryProvider.overrideWith((ref) => onboarding),
+        settingsRepositoryProvider.overrideWithValue(settings),
         currentUserProvider.overrideWith((ref) async => null),
       ],
       child: TranslationProvider(
@@ -91,32 +143,69 @@ Future<_FakeOnboardingRepository> _pumpLastStep(WidgetTester tester) async {
   await tester.tap(find.text('Skip setup'));
   await tester.pumpAndSettle();
 
-  return repository;
+  return (onboarding: onboarding, settings: settings);
 }
 
 void main() {
   testWidgets('"Make a deposit" finishes the wizard and lands in the wallet', (
     tester,
   ) async {
-    final repository = await _pumpLastStep(tester);
+    final wizard = await _pumpLastStep(tester);
 
     // The deposit card hands the player to the real wallet, not to a bare
     // `/add-funds` dialog with no page under it.
     await tester.tap(find.text('Make a deposit'));
     await tester.pumpAndSettle();
 
-    expect(repository.isCompleted, isTrue);
+    expect(wizard.onboarding.isCompleted, isTrue);
     expect(find.text('profile-tab:wallet'), findsOneWidget);
   });
 
   testWidgets('"I\'ll explore on my own" finishes the wizard and opens the '
       'lobby', (tester) async {
-    final repository = await _pumpLastStep(tester);
+    final wizard = await _pumpLastStep(tester);
 
     await tester.tap(find.textContaining('explore on my own'));
     await tester.pumpAndSettle();
 
-    expect(repository.isCompleted, isTrue);
+    expect(wizard.onboarding.isCompleted, isTrue);
     expect(find.text('lobby'), findsOneWidget);
+  });
+
+  testWidgets('finishing onboarding with spectators allowed stores it', (
+    tester,
+  ) async {
+    final wizard = await _pumpLastStep(tester);
+
+    // Back to the fair-play step, turn the switch on, and on to the end.
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Spectators can see me — Off'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('explore on my own'));
+    await tester.pumpAndSettle();
+
+    expect(wizard.onboarding.isCompleted, isTrue);
+    expect(wizard.settings.saved.single.isShownToSpectators, isTrue);
+    // The PUT replaces the whole row: the rest goes out as stored.
+    expect(
+      wizard.settings.saved.single,
+      _stored.copyWith(isShownToSpectators: true),
+    );
+    expect(find.text('lobby'), findsOneWidget);
+  });
+
+  testWidgets('finishing with the switch off writes no settings', (
+    tester,
+  ) async {
+    final wizard = await _pumpLastStep(tester);
+
+    await tester.tap(find.textContaining('explore on my own'));
+    await tester.pumpAndSettle();
+
+    expect(wizard.onboarding.isCompleted, isTrue);
+    expect(wizard.settings.saved, isEmpty);
   });
 }

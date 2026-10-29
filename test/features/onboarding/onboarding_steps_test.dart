@@ -77,7 +77,10 @@ void main() {
   testWidgets('the fair-play step explains Off and Full and arms nothing', (
     tester,
   ) async {
-    await _pump(tester, const StepFairPlay());
+    await _pump(
+      tester,
+      StepFairPlay(isShownToSpectators: false, onSpectatorsChanged: (_) {}),
+    );
 
     expect(
       find.text('Recording — Off or Full, the creator decides'),
@@ -85,6 +88,24 @@ void main() {
     );
     expect(find.text('Camera — Off'), findsNothing);
     expect(find.text('Screen — Off'), findsNothing);
+  });
+
+  testWidgets('the fair-play step reports the spectator switch', (
+    tester,
+  ) async {
+    bool? isShown;
+
+    await _pump(
+      tester,
+      StepFairPlay(
+        isShownToSpectators: false,
+        onSpectatorsChanged: (value) => isShown = value,
+      ),
+    );
+
+    await tester.tap(find.text('Spectators can see me — Off'));
+
+    expect(isShown, isTrue);
   });
 
   testWidgets(

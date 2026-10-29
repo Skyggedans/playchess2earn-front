@@ -47,6 +47,7 @@ const _settings = UserSettings(
   autoQueen: false,
   confirmResign: true,
   moveSounds: true,
+  isShownToSpectators: false,
   pieceSet: .cburnett,
   boardTheme: .brown,
   challengePolicy: .everyone,

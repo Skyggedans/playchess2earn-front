@@ -51,6 +51,7 @@ const _stored = UserSettings(
   autoQueen: false,
   confirmResign: true,
   moveSounds: true,
+  isShownToSpectators: false,
   pieceSet: .cburnett,
   boardTheme: .brown,
   challengePolicy: .everyone,
@@ -110,6 +111,21 @@ void main() {
     expect(repo.saved.single.premove, isTrue);
     // The PUT replaces the whole row: every other field goes out as stored.
     expect(repo.saved.single, _stored.copyWith(premove: true));
+  });
+
+  testWidgets('Spectators can see me is saved on its own', (tester) async {
+    final repo = await _pump(tester);
+
+    expect(find.text('Spectators can see me'), findsOneWidget);
+
+    // Section order: premove, autoQueen, confirmResign, moveSounds, then
+    // Spectators can see me where the two record-by-default toggles were.
+    await tester.tap(find.byType(SettingsToggle).at(4));
+    await tester.pumpAndSettle();
+
+    expect(repo.saved.single.isShownToSpectators, isTrue);
+    expect(repo.saved.single.premove, _stored.premove);
+    expect(repo.saved.single, _stored.copyWith(isShownToSpectators: true));
   });
 
   testWidgets('the game screen layout is chosen here too', (tester) async {

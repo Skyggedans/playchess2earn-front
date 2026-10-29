@@ -109,4 +109,23 @@ void main() {
     expect(body, isNot(contains('recordScreenDefault')));
     expect(body['premove'], isTrue);
   });
+
+  test('Spectators can see me travels both ways and is off when absent', () {
+    final entity = userSettingsModelToUserSettings(
+      UserSettingsModel.fromJson({..._answer(), 'showToSpectators': true}),
+    );
+
+    expect(entity.isShownToSpectators, isTrue);
+
+    final body = userSettingsToUserSettingsModel(entity).toJson();
+
+    expect(body['showToSpectators'], isTrue);
+
+    // An answer from before the field existed hides the player, never shows.
+    final absent = userSettingsModelToUserSettings(
+      UserSettingsModel.fromJson(_answer()),
+    );
+
+    expect(absent.isShownToSpectators, isFalse);
+  });
 }
