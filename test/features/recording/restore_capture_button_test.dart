@@ -18,9 +18,10 @@ final _t = AppLocale.en.buildSync().recording.capture;
 
 /// The game's room with its restore held open, the way the browser's screen
 /// picker stays up for as long as the player takes: every press is counted,
-/// and each one waits on [answer].
+/// and each one waits on [answer]. Its LiveKit room never joins, so it reads
+/// as dropped unless [isConnecting] says a join is under way.
 class _AskingRoom extends FakeRecordingRoom {
-  _AskingRoom(super.room);
+  _AskingRoom(super.room, {super.isConnecting});
 
   final Completer<CaptureRestoreOutcome> answer = Completer();
 
@@ -36,9 +37,12 @@ class _AskingRoom extends FakeRecordingRoom {
 
 /// Pumps Share again over a room whose restore waits on the test, and hands
 /// that room back.
-Future<_AskingRoom> _pump(WidgetTester tester) async {
+Future<_AskingRoom> _pump(
+  WidgetTester tester, {
+  bool isConnecting = false,
+}) async {
   final room = await roomOutsideFakeClock(tester);
-  final asking = _AskingRoom(room);
+  final asking = _AskingRoom(room, isConnecting: isConnecting);
 
   final container = ProviderContainer(
     overrides: [
@@ -147,13 +151,36 @@ void main() {
   testWidgets(
     'a press the room could not take yet says to press again, not that it worked',
     (tester) async {
-      final room = await _pump(tester);
+      // Still joining: its own publish brings the camera and the microphone,
+      // and the join already under way is the one the next press finds.
+      final room = await _pump(tester, isConnecting: true);
 
       await tester.tap(find.byKey(E2eKeys.gameRestoreCapture));
       await tester.pump();
       await _answer(tester, room, const .notAsked());
 
       expect(find.text(_t.notReady), findsOneWidget);
+      expect(room.connectRequests, 0);
+    },
+  );
+
+  testWidgets(
+    'a press over a room that dropped joins it again, so the next press can bring the screen back',
+    (tester) async {
+      // The SDK gave up on the room — the signalling link lost, its
+      // reconnects run out — while the game's own socket stayed up. Nothing
+      // else joins it again: the tiles connect only when the game becomes
+      // joinable. Without this every press would say the room is still
+      // connecting until the server's countdown lost the game.
+      final room = await _pump(tester);
+
+      await tester.tap(find.byKey(E2eKeys.gameRestoreCapture));
+      await tester.pump();
+      await _answer(tester, room, const .notAsked());
+
+      expect(room.connectRequests, 1);
+      expect(find.text(_t.rejoining), findsOneWidget);
+      expect(find.text(_t.notReady), findsNothing);
     },
   );
 }
