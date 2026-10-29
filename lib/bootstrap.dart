@@ -97,6 +97,7 @@ import 'package:playchess2earn/src/features/diagnostics/integration/providers.da
 import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/application/push_messaging_provider.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/integration/controllers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -251,6 +252,10 @@ class _EagerInitialization extends ConsumerWidget {
     ref.watch(pushMessagingProvider);
     ref.watch(runningGamesProvider);
     ref.watch(referralClaimProvider);
+    // Listened for the whole session, or riverpod pauses the grant's own
+    // listener on the signed-in user and a sign-out leaves the camera,
+    // microphone and screen of a held capture running.
+    ref.watch(captureGrantProvider);
     // Asked once at startup so a session that BEGINS inside a maintenance
     // window sees the wall immediately, rather than after four requests fail.
     ref.watch(maintenanceStatusProvider);

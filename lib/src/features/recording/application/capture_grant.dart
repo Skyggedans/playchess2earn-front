@@ -1,0 +1,381 @@
+import 'dart:async';
+
+import 'package:livekit_client/livekit_client.dart';
+import 'package:playchess2earn/src/features/lobby/integration/lobby_adapter.dart';
+import 'package:playchess2earn/src/features/matchmaking/integration/matchmaking_adapter.dart';
+import 'package:playchess2earn/src/features/recording/application/providers.dart';
+import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'capture_grant.g.dart';
+
+/// What seating a player at a table came to.
+sealed class CaptureSeating<T> {
+  const CaptureSeating();
+}
+
+/// The server took the seat; [result] is what its call returned.
+final class CaptureSeated<T> extends CaptureSeating<T> {
+  const CaptureSeated(this.result);
+
+  final T result;
+}
+
+/// The browser did not hand over everything a Full table captures, so the
+/// server was never asked.
+final class CaptureSeatRefused<T> extends CaptureSeating<T> {
+  const CaptureSeatRefused(this.refusal);
+
+  final CaptureRefusal refusal;
+}
+
+/// How often a grant held for a waiting table asks whether the table is still
+/// there.
+const _recheckEvery = Duration(seconds: 60);
+
+/// The capture a click obtained for a Full table, held for the whole app until
+/// the table's game room publishes it.
+///
+/// The screen cannot be asked for again without a fresh click, so the tracks
+/// are kept rather than released and re-opened. A grant belongs to one seat —
+/// see [CaptureSeat] — and while it does, a request for another Full table is
+/// refused on the client, saving a prompt the server would refuse anyway. The
+/// client only knows the grants it holds: after [handOver] or a reload nothing
+/// is held, and the server's own refusal is the rule.
+///
+/// A held grant does not outlive its seat. A seat the server refused, a
+/// sign-out, and a waiting table that went away without this client's own
+/// cancel each let it go. A screen share the browser ends while its owner
+/// waits withdraws the lobby game, or leaves the search, and says so through
+/// [CaptureWithdrawnNotifier]; at a seated game the server's lapse rule takes
+/// over.
+@Riverpod(keepAlive: true)
+class CaptureGrantNotifier extends _$CaptureGrantNotifier {
+  /// The request still in the browser's prompts, shared by every press.
+  Future<CaptureGrantOutcome>? _asking;
+
+  /// The grant whose tracks this notifier owns. The same tracks as [state],
+  /// readable where [state] is not: a dispose callback may not touch `ref`.
+  CaptureGrant? _owned;
+
+  void Function()? _stopWatchingScreen;
+  Timer? _recheck;
+
+  @override
+  CaptureGrant? build() {
+    ref
+      ..listen(currentUserProvider, (previous, next) {
+        // The first load is nobody leaving; only a known player changing is.
+        final wasKnown = previous?.hasValue ?? false;
+
+        if (!wasKnown || next.isLoading) return;
+
+        if (previous?.value?.id != next.value?.id) unawaited(release());
+      })
+      ..onDispose(() {
+        _recheck?.cancel();
+        _stopWatchingScreen?.call();
+
+        if (_owned case final owned?) unawaited(_stop(owned));
+      });
+
+    return null;
+  }
+
+  /// Asks the browser for a Full table's capture. Must be the first await of
+  /// the click: the screen picker needs the click's user activation.
+  ///
+  /// Returns the request still in the browser's prompts when there is one, so
+  /// a second press never opens a second picker. Reuses a pending grant unless
+  /// its screen is lost, which is released and asked for anew. Refuses as
+  /// held while the grant belongs to any other seat — and re-checks a waiting
+  /// one in the background, so a table that went away elsewhere does not keep
+  /// refusing. Asks otherwise.
+  Future<CaptureGrantOutcome> request() {
+    if (_asking case final asking?) return asking;
+
+    final held = state;
+
+    if (held != null && held.seat is! PendingCaptureSeat) {
+      unawaited(recheckWaiting());
+
+      return Future.value(
+        const CaptureGrantOutcome.refused(CaptureRefusal(isTableHeld: true)),
+      );
+    }
+
+    if (held != null && !held.isScreenLost) {
+      return Future.value(CaptureGrantOutcome.granted(held));
+    }
+
+    // Released without waiting for the tracks to stop: nothing may be awaited
+    // before the picker opens.
+    if (held != null) unawaited(release());
+
+    return _asking = _ask();
+  }
+
+  /// Seats the player through [call], asking for the capture first when the
+  /// table [isRecordable].
+  ///
+  /// Off: [call] gets null, and nothing is asked or held. Full: a refused
+  /// grant never makes the call; [call] gets whether a screen was granted, and
+  /// a seat it fails to take lets a pending grant go before the error is
+  /// rethrown — even when the page that asked is already gone. A seat taken
+  /// holds the grant for [seatOf] its result.
+  Future<CaptureSeating<T>> seat<T>({
+    required bool isRecordable,
+    required Future<T> Function(bool? screenCapable) call,
+    required CaptureSeat Function(T result) seatOf,
+  }) async {
+    if (!isRecordable) return CaptureSeated(await call(null));
+
+    switch (await request()) {
+      case CaptureRefused(:final refusal):
+        return CaptureSeatRefused(refusal);
+      case CaptureGranted(:final grant):
+        final T result;
+
+        try {
+          result = await call(grant.isScreenCapable);
+        } catch (_) {
+          await abandon();
+          rethrow;
+        }
+
+        holdFor(seatOf(result));
+
+        return CaptureSeated(result);
+    }
+  }
+
+  /// Holds the grant for [seat]. A grant whose screen is already lost acts on
+  /// it at once: a waiting table is withdrawn, a search is left.
+  void holdFor(CaptureSeat seat) {
+    final held = state;
+
+    if (held == null) return;
+
+    final next = held.copyWith(seat: seat);
+
+    state = next;
+    _recheckWhileWaiting(seat);
+
+    if (next.isScreenLost) unawaited(_settleLostScreen(next));
+  }
+
+  /// Lets the grant go when it is still pending — asked in a click whose seat
+  /// was never taken.
+  Future<void> abandon() async {
+    if (state?.seat is PendingCaptureSeat) await release();
+  }
+
+  /// Gives the grant held for [gameId] to that game's room, once.
+  ///
+  /// Forgotten here and not stopped: the room publishes the tracks, and from
+  /// then on LiveKit owns them. A screen already lost is stopped and left out.
+  /// Null when nothing is held for [gameId].
+  CaptureGrant? handOver(String gameId) {
+    final held = state;
+
+    if (held == null || !_isHeldFor(held.seat, gameId)) return null;
+
+    _forget();
+
+    if (!held.isScreenLost) return held;
+
+    unawaited(held.screen?.stop());
+
+    return held.copyWith(screen: null);
+  }
+
+  /// Lets the grant go when it is held for [gameId], waiting or seated.
+  Future<void> releaseFor(String gameId) async {
+    final held = state;
+
+    if (held != null && _isHeldFor(held.seat, gameId)) await release();
+  }
+
+  /// Lets the grant go when it is held for a search.
+  Future<void> releaseSearch() async {
+    if (state?.seat is SearchingCaptureSeat) await release();
+  }
+
+  /// Stops every held track and forgets the grant. Safe to call twice.
+  Future<void> release() async {
+    final owned = _owned;
+
+    if (owned == null) return;
+
+    _forget();
+    await _stop(owned);
+  }
+
+  /// Asks whether the table a waiting grant is held for is still there.
+  ///
+  /// Canceled or gone — a declined challenge, a server expiry, a cancel from
+  /// another device — lets the grant go and announces nothing: this client
+  /// did not withdraw it. Waiting, accepted, or no answer keeps it.
+  ///
+  /// Run every [_recheckEvery] while a waiting seat is held, and after every
+  /// refusal as held.
+  Future<void> recheckWaiting() async {
+    final held = state;
+    final seat = held?.seat;
+
+    if (held == null || seat is! WaitingCaptureSeat) return;
+
+    final LobbyStatus? status;
+
+    try {
+      status = await lobbyGameStatus(ref, seat.gameId);
+    } catch (_) {
+      return;
+    }
+
+    final isGone = status == null || status == .canceled;
+
+    if (isGone && ref.mounted) await _releaseIfStill(held);
+  }
+
+  Future<CaptureGrantOutcome> _ask() async {
+    try {
+      final outcome = await ref.read(requestCaptureGrantUseCaseProvider)(
+        isScreenCapable: ref.read(isScreenCaptureSupportedProvider),
+      );
+
+      if (outcome case CaptureGranted(:final grant)) _take(grant);
+
+      return outcome;
+    } finally {
+      _asking = null;
+    }
+  }
+
+  void _take(CaptureGrant grant) {
+    if (!ref.mounted) {
+      unawaited(_stop(grant));
+
+      return;
+    }
+
+    _owned = grant;
+    state = grant;
+
+    final screen = grant.screen;
+
+    _stopWatchingScreen = screen == null
+        ? null
+        : ref
+              .read(captureDevicesRepositoryProvider)
+              .whenEnded(screen, _onScreenEnded);
+  }
+
+  void _onScreenEnded() {
+    _stopWatchingScreen?.call();
+    _stopWatchingScreen = null;
+
+    final held = state;
+
+    if (held == null) return;
+
+    final lost = held.copyWith(isScreenLost: true);
+
+    state = lost;
+    unawaited(_settleLostScreen(lost));
+  }
+
+  /// A pending grant is settled once its seat is known; at a seated game the
+  /// server's lapse rule takes over.
+  Future<void> _settleLostScreen(CaptureGrant held) => switch (held.seat) {
+    WaitingCaptureSeat(:final gameId) => _withdraw(held, gameId),
+    SearchingCaptureSeat() => _leaveSearch(held),
+    PendingCaptureSeat() || SeatedCaptureSeat() => Future.value(),
+  };
+
+  /// Withdraws the waiting table through the lobby's own cancel, which refunds
+  /// the stake. A cancel the server refuses — the game has started — withdrew
+  /// nothing and says nothing.
+  Future<void> _withdraw(CaptureGrant held, String gameId) async {
+    final isWithdrawn = await _succeeds(() => cancelLobbyGame(ref, gameId));
+
+    if (!ref.mounted) return;
+
+    if (isWithdrawn) {
+      ref.read(captureWithdrawnProvider.notifier).announce(.lobbyGame);
+    }
+
+    await _releaseIfStill(held);
+  }
+
+  /// Leaves the search. One the server would not let go of left nothing, so
+  /// it says nothing either.
+  Future<void> _leaveSearch(CaptureGrant held) async {
+    final hasLeft = await _succeeds(() => leaveMatchmaking(ref));
+
+    if (!ref.mounted) return;
+
+    if (hasLeft) ref.read(captureWithdrawnProvider.notifier).announce(.search);
+
+    await _releaseIfStill(held);
+  }
+
+  /// Releases [held] unless its tracks were handed over or replaced meanwhile.
+  Future<void> _releaseIfStill(CaptureGrant held) async {
+    if (identical(_owned?.camera, held.camera)) await release();
+  }
+
+  void _recheckWhileWaiting(CaptureSeat seat) {
+    _recheck?.cancel();
+    _recheck = seat is WaitingCaptureSeat
+        ? Timer.periodic(_recheckEvery, (_) => unawaited(recheckWaiting()))
+        : null;
+  }
+
+  /// Stops listening and forgets the grant, leaving its tracks alone.
+  void _forget() {
+    _owned = null;
+    _stopWatchingScreen?.call();
+    _stopWatchingScreen = null;
+    _recheck?.cancel();
+    _recheck = null;
+
+    if (ref.mounted) state = null;
+  }
+
+  static bool _isHeldFor(CaptureSeat seat, String gameId) => switch (seat) {
+    WaitingCaptureSeat(gameId: final id) ||
+    SeatedCaptureSeat(gameId: final id) => id == gameId,
+    PendingCaptureSeat() || SearchingCaptureSeat() => false,
+  };
+
+  static Future<bool> _succeeds(Future<void> Function() action) async {
+    try {
+      await action();
+
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> _stop(CaptureGrant grant) async {
+    final tracks = <LocalTrack>[grant.camera, grant.microphone, ?grant.screen];
+
+    await Future.wait(tracks.map((track) => track.stop()));
+  }
+}
+
+/// Why the player's waiting table or search was just taken away — their
+/// screen share stopped — for the shell to say, once.
+@Riverpod(keepAlive: true)
+class CaptureWithdrawnNotifier extends _$CaptureWithdrawnNotifier {
+  @override
+  CaptureWithdrawal? build() => null;
+
+  void announce(CaptureWithdrawal withdrawal) => state = withdrawal;
+
+  void clear() => state = null;
+}

@@ -100,13 +100,11 @@ DioException _notFound(String id) {
 /// One app: the capture devices, the lobby and the search behind a container
 /// with a signed-in player.
 class _App {
-  _App({FakeCaptureDevices? devices, _Lobby? lobby})
-    : devices = devices ?? FakeCaptureDevices(),
-      lobby = lobby ?? _Lobby() {
+  _App({required this.devices, required this.lobby}) {
     container = ProviderContainer(
       overrides: [
-        captureDevicesRepositoryProvider.overrideWithValue(this.devices),
-        lobbyRepositoryProvider.overrideWithValue(this.lobby),
+        captureDevicesRepositoryProvider.overrideWithValue(devices),
+        lobbyRepositoryProvider.overrideWithValue(lobby),
         matchmakingRepositoryProvider.overrideWithValue(matchmaking),
         currentUserProvider.overrideWith(
           (ref) async => ref.watch(_sessionProvider),
@@ -115,6 +113,11 @@ class _App {
     );
 
     addTearDown(container.dispose);
+
+    // Listened for the whole test, as bootstrap's eager initialization keeps
+    // it in the app: riverpod pauses the listeners of a provider nobody
+    // listens to, and the grant's own listener is how a sign-out is heard.
+    container.listen(captureGrantProvider, (_, _) {});
   }
 
   final FakeCaptureDevices devices;
@@ -125,8 +128,6 @@ class _App {
 
   /// The signed-in player is known before anything is asked, as in the app.
   Future<void> start() async {
-    container.read(captureGrantProvider);
-
     await container.read(currentUserProvider.future);
     await pumpEventQueue();
   }
@@ -145,7 +146,10 @@ class _App {
 }
 
 Future<_App> _app({FakeCaptureDevices? devices, _Lobby? lobby}) async {
-  final app = _App(devices: devices, lobby: lobby);
+  final app = _App(
+    devices: devices ?? FakeCaptureDevices(),
+    lobby: lobby ?? _Lobby(),
+  );
 
   await app.start();
 

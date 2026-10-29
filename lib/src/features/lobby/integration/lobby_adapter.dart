@@ -1,5 +1,7 @@
+import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 /// Public adapter: create [game] through the lobby — the backend places it in
@@ -28,11 +30,48 @@ Future<Game> createLobbyGame(Ref ref, Game game) async {
 /// lobby used to carry a second, unreachable one — `LobbyController.cancelGame`
 /// had no caller anywhere — and a destructive action over money in escrow
 /// belongs where the game itself is, not beside a Boost button.
+///
+/// The repository is held for the length of the call. A held capture grant
+/// withdraws its table from wherever the player is in the app, often with no
+/// lobby page keeping the repository up, and a repository nothing listens to
+/// is disposed at the next frame — its cancel token taking the DELETE with it.
 Future<void> cancelLobbyGame(Ref ref, String id) async {
-  await ref.read(cancelLobbyGameUseCaseProvider).call(id: id);
+  final repository = ref.listen(lobbyRepositoryProvider, (_, _) {});
+
+  try {
+    await ref.read(cancelLobbyGameUseCaseProvider).call(id: id);
+  } finally {
+    repository.close();
+  }
 
   // Same reason as [createLobbyGame]: the your-position strip and the top rows
   // are refetched rather than merged, so without this the strip for a game
   // that no longer exists can outlive it — offering a Boost on nothing.
   ref.read(lobbyListRevisionProvider.notifier).bump();
+}
+
+/// Public adapter: what became of the lobby game [id] — still waiting,
+/// accepted, or canceled — or null when the server answers 404 and no longer
+/// knows it.
+///
+/// Holds a subscription on the use case for the length of the call. Asked from
+/// a keepAlive provider with nothing else reading the lobby, a bare `ref.read`
+/// would let the autoDispose chain go at the next frame and cancel the GET.
+///
+/// A game the server returned without a status is not gone, so it reads as
+/// still waiting.
+Future<LobbyStatus?> lobbyGameStatus(Ref ref, String id) async {
+  final useCase = ref.listen(getLobbyGameUseCaseProvider, (_, _) {});
+
+  try {
+    final game = await useCase.read().call(id: id);
+
+    return game.status ?? .waiting;
+  } catch (error) {
+    if (isNotFoundError(error)) return null;
+
+    rethrow;
+  } finally {
+    useCase.close();
+  }
 }

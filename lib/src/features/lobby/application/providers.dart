@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/lobby/domain/usecases/accept_lobby_g
 import 'package:playchess2earn/src/features/lobby/domain/usecases/cancel_lobby_game_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/create_lobby_game_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/get_incoming_challenges_use_case.dart';
+import 'package:playchess2earn/src/features/lobby/domain/usecases/get_lobby_game_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/get_lobby_games_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/merge_lobby_update_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/set_lobby_commission_use_case.dart';
@@ -132,6 +133,12 @@ CreateLobbyGameUseCase createLobbyGameUseCase(Ref ref) =>
 @riverpod
 GetIncomingChallengesUseCase getIncomingChallengesUseCase(Ref ref) =>
     GetIncomingChallengesUseCase(repository: ref.read(lobbyRepositoryProvider));
+
+/// Watched, not read: `getGameById` runs on the data source's cancel token, so
+/// a repository nothing listens to would be disposed mid-request and cancel it.
+@riverpod
+GetLobbyGameUseCase getLobbyGameUseCase(Ref ref) =>
+    GetLobbyGameUseCase(repository: ref.watch(lobbyRepositoryProvider));
 
 @riverpod
 GetLobbyGamesUseCase getLobbyGamesUseCase(Ref ref) =>
