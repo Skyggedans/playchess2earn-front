@@ -24,12 +24,19 @@ DateTime? _liveDeadline(DateTime? deadline, DateTime now) =>
     ? deadline
     : null;
 
-/// Whether [gameState] is a Full game under way that this viewer plays — the
-/// only board a capture lapse is shown on. An Off game captures nothing and
-/// has no room, and a spectator has nothing to restore.
+/// Whether [gameState] is a Full game under way, outside a tournament, that
+/// this viewer plays — the only board a capture lapse is shown on
+/// (GR-PRES-17). An Off game captures nothing and has no room, and a
+/// spectator has nothing to restore.
+///
+/// An arena game is recorded too, but its player held no seating grant, so
+/// its room publishes the camera and the microphone alone: the screen would
+/// read missing on every desktop, under a 30-second threat the server never
+/// carries out, since it runs no lapse there.
 bool _isPlayingFullGame(GameState gameState) =>
     !gameState.isSpectator &&
     gameState.lobbyGame?.recordable == true &&
+    gameState.lobbyGame?.type != .tournament &&
     (gameState.status?.isLive ?? false);
 
 /// The red "Restore your screen sharing" banner of a Full game (GR-PRES-17),
