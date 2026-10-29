@@ -1,4 +1,3 @@
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/features/settings/data/api/settings_api.dart';
 import 'package:playchess2earn/src/features/settings/data/repositories/settings_repository_impl.dart';
@@ -66,11 +65,23 @@ class SettingsSaveFailedTick extends _$SettingsSaveFailedTick {
 /// would otherwise hand one account's settings to the next: the web app does
 /// not reload on a sign-out. Keyed on the id alone, so refreshing the same
 /// user's profile does not refetch.
+///
+/// Fetched only for a signed-in player, once the session has resolved. A
+/// sign-out fails with a [StateError] instead, so a read made then never waits
+/// for whoever signs in next, and no `GET /settings` goes out without a token:
+/// its 401 would set off a token refresh that, landing after the next sign-in,
+/// wipes that player's tokens. An [Error], so Riverpod does not retry it.
 @Riverpod(keepAlive: true)
 class UserSettingsNotifier extends _$UserSettingsNotifier {
   @override
-  Future<UserSettings> build() {
-    ref.watch(currentUserProvider.select((user) => user.value?.id));
+  Future<UserSettings> build() async {
+    final userId = await ref.watch(
+      currentUserProvider.selectAsync((user) => user?.id),
+    );
+
+    if (userId == null) {
+      throw StateError('No player is signed in, so there are no settings.');
+    }
 
     return ref.read(getUserSettingsUseCaseProvider).call();
   }
