@@ -16,8 +16,9 @@ import 'package:playchess2earn/src/features/responsible/integration/widgets.dart
 
 /// "Create a game" form (Play for Money). A thin orchestrator: it watches
 /// [newGameDraftProvider] and hands the current [Game] plus the notifier's
-/// `update` to each sub-section. Submission lives in [StartGameSection], which
-/// creates the game and navigates to it.
+/// `update` to each sub-section, `chooseFairPlay` to the fair-play one.
+/// Submission lives in [StartGameSection], which creates the game and navigates
+/// to it.
 ///
 /// Collapsing hides the settings, never the action: the summary line and the
 /// start button stay, so a viewer who only wants the lobby can fold the form
@@ -117,7 +118,9 @@ class CreateGameForm extends ConsumerWidget {
                     TimeControlSection(game: game, onGameUpdated: draft.update),
                     FairPlaySection(
                       game: game,
-                      onGameUpdated: draft.update,
+                      // A tap here is the creator's choice, which the stake
+                      // must not move again.
+                      onGameUpdated: draft.chooseFairPlay,
                       isScreenCapable: isScreenCapable,
                       onHowItWorks: _onHowItWorks,
                     ),

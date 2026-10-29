@@ -12,9 +12,10 @@ Game _draft({required num bet, required bool recordable}) =>
       recordable: recordable,
     );
 
-/// Full is the default once a stake is set and Off while the game is free —
-/// but only as the stake crosses zero, so a choice the creator made at a stake
-/// is never undone by typing a new amount.
+/// Full is the default once a stake is set and Off while the game is free, but
+/// only as the stake crosses zero: a new amount on the same side of zero leaves
+/// fair play as it is. The draft stops applying the default once the creator
+/// has chosen, which `fair_play_choice_test.dart` pins.
 void main() {
   test('a stake set on a free draft turns Full on', () {
     final next = withFairPlayDefault(

@@ -81,19 +81,36 @@ class CreateGameFormExpanded extends _$CreateGameFormExpanded {
 /// alive so the draft survives navigation and rebuilds.
 @Riverpod(keepAlive: true)
 class NewGameDraft extends _$NewGameDraft {
+  /// Whether this draft's Off or Full is somebody's choice rather than the
+  /// default, which from then on no longer follows the stake.
+  bool _isFairPlayChosen = false;
+
   @override
   Game build() => _seed();
 
-  /// Stores [game], with Full turned on as a stake is set and off as it is
-  /// taken back to zero (see [withFairPlayDefault]).
+  /// Stores [game]. Until fair play has been chosen, Full is turned on as a
+  /// stake is set and off as it is taken back to zero (see
+  /// [withFairPlayDefault]); once it has, the choice stands.
   void update(Game game) {
-    state = withFairPlayDefault(state, game);
+    state = _isFairPlayChosen ? game : withFairPlayDefault(state, game);
+  }
+
+  /// Stores [game] with the creator's own Off or Full, which no stake edit
+  /// undoes from here on. It has to be that strong: the stake field writes zero
+  /// the moment it is erased, so an amount typed again from scratch crosses
+  /// zero twice, and following the stake would turn Off into Full without a
+  /// tap.
+  void chooseFairPlay(Game game) {
+    _isFairPlayChosen = true;
+    state = game;
   }
 
   /// Takes another game's [terms] whole, to look for one like it. Nothing is
-  /// defaulted: no stake is being edited, so the game's own recording choice
-  /// stands even when the stake differs from the draft it replaces.
+  /// defaulted: the game's own recording choice stands, even when the stake
+  /// differs from the draft it replaces and as the stake is edited later, just
+  /// as one tapped in the form does.
   void replace(Game terms) {
+    _isFairPlayChosen = true;
     state = terms;
   }
 
@@ -111,8 +128,11 @@ class NewGameDraft extends _$NewGameDraft {
   /// maths hides itself.
   ///
   /// Fair play opens on Full when the draft is staked and on Off when it is
-  /// free, the same default [update] applies as the stake crosses zero.
+  /// free, the same default [update] applies as the stake crosses zero, and it
+  /// is nobody's choice yet.
   Game _seed() {
+    _isFairPlayChosen = false;
+
     final draft = Game.smartDefaults();
     final bet = ref.read(isRealMoneyAllowedProvider)
         ? draft.bet
