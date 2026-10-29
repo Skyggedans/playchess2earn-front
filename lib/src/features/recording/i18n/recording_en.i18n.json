@@ -12,13 +12,15 @@
     "withdrawnSearch": "You stopped sharing your screen, so your search was stopped."
   },
   "overlay": {
+    "cameraLabel": "Camera",
     "cameraOff": "Camera off",
     "cameraOn": "Camera on",
     "close": "Close",
     "micOff": "Microphone off",
     "micOn": "Microphone on",
     "mute": "Mute {nickname}",
-    "title": "{nickname}'s camera",
+    "screenOn": "Screen shared",
+    "title": "{nickname}'s share",
     "unmute": "Unmute {nickname}"
   },
   "videoPanel": {

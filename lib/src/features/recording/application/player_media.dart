@@ -6,13 +6,15 @@ import 'package:playchess2earn/src/features/recording/domain/entities/player_med
 /// The facts a tile needs about [participant], or null while they are not in
 /// the room.
 ///
-/// The camera counts as on from the publisher's side — a camera publication
-/// that is not muted — not from whether this viewer's subscription has a track
-/// yet: a feed still subscribing is not a camera turned off.
+/// The camera and the screen count as on from the publisher's side — a
+/// publication that is not muted — not from whether this viewer's
+/// subscription has a track yet: a feed still subscribing is not a camera
+/// turned off.
 PlayerMedia? playerMediaOf(Participant? participant) {
   if (participant == null) return null;
 
   final camera = _cameraOf(participant);
+  final screen = _screenOf(participant);
 
   return (
     isCameraOn: camera != null && !camera.muted,
@@ -20,6 +22,7 @@ PlayerMedia? playerMediaOf(Participant? participant) {
       (publication) => !publication.muted,
     ),
     isSpeaking: participant.isSpeaking,
+    isScreenOn: screen != null && !screen.muted,
   );
 }
 
@@ -30,9 +33,21 @@ VideoTrack? cameraTrackOf(Participant? participant) {
   return track is VideoTrack && !track.muted ? track : null;
 }
 
+/// The screen-share track to render for [participant], once subscribed and
+/// unmuted.
+VideoTrack? screenTrackOf(Participant? participant) {
+  final track = participant == null ? null : _screenOf(participant)?.track;
+
+  return track is VideoTrack && !track.muted ? track : null;
+}
+
 TrackPublication? _cameraOf(Participant participant) => participant
     .videoTrackPublications
     .firstWhereOrNull((publication) => publication.source == .camera);
+
+TrackPublication? _screenOf(Participant participant) => participant
+    .videoTrackPublications
+    .firstWhereOrNull((publication) => publication.source == .screenShareVideo);
 
 /// What a Full game requires of a player and they are not publishing live: the
 /// sources missing from the room, and the ones in it but muted.

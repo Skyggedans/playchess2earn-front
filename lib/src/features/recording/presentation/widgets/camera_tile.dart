@@ -13,6 +13,7 @@ class CameraTile extends StatelessWidget {
     required this.isConnecting,
     this.participant,
     this.waiting = false,
+    this.onTap,
   });
 
   final bool isConnecting;
@@ -23,6 +24,10 @@ class CameraTile extends StatelessWidget {
   /// yet — renders the dashed "Waiting for opponent" placeholder instead of a
   /// feed.
   final bool waiting;
+
+  /// Opens the player's media; without it the tile is not tappable. A slot
+  /// still [waiting] never is.
+  final VoidCallback? onTap;
 
   VideoTrack? get _track =>
       participant?.videoTrackPublications
@@ -46,7 +51,7 @@ class CameraTile extends StatelessWidget {
     final track = _track;
     final hasVideo = track != null && !track.muted;
 
-    return AspectRatio(
+    final tile = AspectRatio(
       aspectRatio: 16 / 11,
       child: Container(
         clipBehavior: .antiAlias,
@@ -119,6 +124,13 @@ class CameraTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    if (onTap == null) return tile;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(onTap: onTap, behavior: .opaque, child: tile),
     );
   }
 }

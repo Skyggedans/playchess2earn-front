@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/recording/application/providers.dart
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/camera_tile.dart';
+import 'package:playchess2earn/src/features/recording/presentation/widgets/player_media_overlay.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/rec_mode_chip.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/show_hide_segment.dart';
 
@@ -23,6 +24,7 @@ class RecordingVideoView extends StatelessWidget {
     required this.recordable,
     required this.whiteNickname,
     required this.blackNickname,
+    required this.ownNickname,
     required this.isSpectator,
     required this.connect,
     required this.isRecording,
@@ -34,6 +36,7 @@ class RecordingVideoView extends StatelessWidget {
       recordable = true,
       whiteNickname = null,
       blackNickname = null,
+      ownNickname = null,
       isSpectator = true,
       connect = false,
       isRecording = false,
@@ -43,6 +46,11 @@ class RecordingVideoView extends StatelessWidget {
   final bool recordable;
   final String? whiteNickname;
   final String? blackNickname;
+
+  /// The viewer's own nickname, null for a spectator: their own tile opens
+  /// without a Mute.
+  final String? ownNickname;
+
   final bool isSpectator;
 
   /// Whether the client may join the LiveKit room.
@@ -69,6 +77,7 @@ class RecordingVideoView extends StatelessWidget {
       gameId: gameId,
       whiteNickname: whiteNickname,
       blackNickname: blackNickname,
+      ownNickname: ownNickname,
       isSpectator: isSpectator,
       connect: connect,
       isRecording: isRecording,
@@ -81,6 +90,7 @@ class _LiveVideo extends HookConsumerWidget {
     required this._gameId,
     required this._whiteNickname,
     required this._blackNickname,
+    required this._ownNickname,
     required this._isSpectator,
     required this._connect,
     required this._isRecording,
@@ -91,6 +101,7 @@ class _LiveVideo extends HookConsumerWidget {
   final String _gameId;
   final String? _whiteNickname;
   final String? _blackNickname;
+  final String? _ownNickname;
   final bool _isSpectator;
 
   @override
@@ -132,6 +143,17 @@ class _LiveVideo extends HookConsumerWidget {
       .streamUnavailable => l10n.streamUnavailable,
     };
 
+    // A tile opens its player's share, as the compact tiles do; a seat still
+    // waiting has nobody to show.
+    VoidCallback? opensMediaOf(String? nickname) => nickname == null
+        ? null
+        : () => showPlayerMediaOverlay(
+            context,
+            gameId: _gameId,
+            nickname: nickname,
+            canMute: !_isSpectator && nickname != _ownNickname,
+          );
+
     return _VideoPanelLayout(
       connectionError: connectionError,
       isConnecting: roomState.isConnecting,
@@ -146,12 +168,14 @@ class _LiveVideo extends HookConsumerWidget {
         nickname: _whiteNickname ?? '',
         isConnecting: roomState.isConnecting,
         waiting: _whiteNickname == null,
+        onTap: opensMediaOf(_whiteNickname),
       ),
       black: CameraTile(
         participant: recordingParticipantFor(room, _blackNickname),
         nickname: _blackNickname ?? '',
         isConnecting: roomState.isConnecting,
         waiting: _blackNickname == null,
+        onTap: opensMediaOf(_blackNickname),
       ),
     );
   }

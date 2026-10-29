@@ -19,24 +19,37 @@ class VideoBlock extends ConsumerWidget {
     final gameStateAsync = ref.watch(gameStateFeedProvider(_gameId));
 
     return gameStateAsync.maybeWhen(
-      data: (gameState) => RecordingVideoView(
-        key: ValueKey('$_gameId-${gameState.currentRoundNumber}'),
-        gameId: _gameId,
-        recordable: gameState.lobbyGame?.recordable == true,
+      data: (gameState) {
         // Before the game starts the per-side nicknames aren't populated yet —
         // only the lobby holds the seated player. Falling back to it keeps my
-        // own tile rendered normally and leaves only the empty opponent seat as
-        // the waiting placeholder.
-        whiteNickname:
+        // own tile rendered normally and leaves only the empty opponent seat
+        // as the waiting placeholder.
+        final whiteNickname =
             gameState.whitePlayerNickname ??
-            gameState.lobbyGame?.whitePlayer?.nickname,
-        blackNickname:
+            gameState.lobbyGame?.whitePlayer?.nickname;
+
+        final blackNickname =
             gameState.blackPlayerNickname ??
-            gameState.lobbyGame?.blackPlayer?.nickname,
-        isSpectator: gameState.isSpectator,
-        connect: canJoinRecordingRoom(gameState.status),
-        isRecording: isBeingRecorded(gameState),
-      ),
+            gameState.lobbyGame?.blackPlayer?.nickname;
+
+        return RecordingVideoView(
+          key: ValueKey('$_gameId-${gameState.currentRoundNumber}'),
+          gameId: _gameId,
+          recordable: gameState.lobbyGame?.recordable == true,
+          whiteNickname: whiteNickname,
+          blackNickname: blackNickname,
+          ownNickname: gameState.isSpectator
+              ? null
+              : switch (gameState.ownSide) {
+                  .white => whiteNickname,
+                  .black => blackNickname,
+                  null => null,
+                },
+          isSpectator: gameState.isSpectator,
+          connect: canJoinRecordingRoom(gameState.status),
+          isRecording: isBeingRecorded(gameState),
+        );
+      },
       orElse: () => const RecordingVideoView.loading(),
     );
   }
