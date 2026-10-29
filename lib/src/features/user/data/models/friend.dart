@@ -19,6 +19,12 @@ abstract class FriendModel with _$FriendModel {
     String? avatarUrl,
     required FriendModelPresence presence,
     required bool mutual,
+    String? title,
+
+    /// `EVERYONE`/`FRIENDS`/`NOBODY`. Absent from a server that predates it,
+    /// which `challengePolicyFromWire` reads as EVERYONE — the same answer the
+    /// backend gives a user with no settings row.
+    String? challengePolicy,
   }) = _FriendModel;
 
   factory FriendModel.fromJson(Map<String, dynamic> json) =>

@@ -1,11 +1,17 @@
 import 'package:auto_mappr_annotation/auto_mappr_annotation.dart';
 import 'package:playchess2earn/src/features/user/data/models/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 
 import 'friend_mapper.auto_mappr.dart';
 
 @AutoMappr([
-  MapType<FriendModel, Friend>(fields: [Field('isMutual', from: 'mutual')]),
+  MapType<FriendModel, Friend>(
+    fields: [
+      Field('isMutual', from: 'mutual'),
+      Field('challengePolicy', custom: FriendMapper.challengePolicy),
+    ],
+  ),
   MapType<FriendRequestModel, FriendRequest>(
     fields: [Field('createdAt', custom: FriendMapper.createdAt)],
   ),
@@ -13,6 +19,9 @@ import 'friend_mapper.auto_mappr.dart';
 class FriendMapper extends $FriendMapper {
   static DateTime createdAt(FriendRequestModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.createdAt);
+
+  static ChallengePolicy challengePolicy(FriendModel model) =>
+      challengePolicyFromWire(model.challengePolicy);
 }
 
 const _friendConverters = [

@@ -252,7 +252,11 @@ void main() {
 
   /// Somebody else's friends list: these are their friends, not the viewer's,
   /// and only `isMutual` says otherwise.
-  testWidgets('on a visitor\'s view a friend-only policy needs mutuality', (
+  ///
+  /// Two tests rather than two pumps: a second `pumpWidget` into one
+  /// `ProviderScope` keeps the first scope's overrides, so the second half
+  /// would silently re-assert the first.
+  testWidgets('a visitor is not offered a friend-only challenge', (
     tester,
   ) async {
     await _pump(
@@ -262,7 +266,11 @@ void main() {
     );
 
     expect(challenge, findsNothing);
+  });
 
+  testWidgets('a visitor who is also their friend is offered it', (
+    tester,
+  ) async {
     await _pump(
       tester,
       isOwn: false,

@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/messages/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 
@@ -359,6 +360,10 @@ class _FriendIdentity extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (friend.title != null) ...[
+                    const SizedBox(width: 7),
+                    TitleBadge(friend.title!),
+                  ],
                   if (friend.isMutual) ...[
                     const SizedBox(width: 8),
                     const _MutualTag(),
@@ -406,28 +411,35 @@ class _FriendActions extends ConsumerWidget {
       runSpacing: 8,
       crossAxisAlignment: .center,
       children: [
-        GoldButton(
-          key: E2eKeys.friendRowChallenge(friend.nickname),
-          onPressed: () =>
-              showChallengeDialog(context, nickname: friend.nickname),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              const Icon(Icons.grid_view_rounded, size: 14),
-              if (!isCompact) ...[
-                const SizedBox(width: 7),
-                Text(
-                  context.t.user.profile.actions.challenge,
-                  style: AppText.captionStrong.copyWith(
-                    fontSize: 12.5,
-                    color: Palette.onPrimary,
+        // Gated on the friend's own policy, not the profile owner's. On one's
+        // own list every row is a friend; on somebody else's, only `isMutual`
+        // says the viewer is one too.
+        if (canChallenge(
+          friend.challengePolicy,
+          isFriend: isOwn || friend.isMutual,
+        ))
+          GoldButton(
+            key: E2eKeys.friendRowChallenge(friend.nickname),
+            onPressed: () =>
+                showChallengeDialog(context, nickname: friend.nickname),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                const Icon(Icons.grid_view_rounded, size: 14),
+                if (!isCompact) ...[
+                  const SizedBox(width: 7),
+                  Text(
+                    context.t.user.profile.actions.challenge,
+                    style: AppText.captionStrong.copyWith(
+                      fontSize: 12.5,
+                      color: Palette.onPrimary,
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
         MessageButton(
           key: E2eKeys.friendRowMessage(friend.nickname),
           userId: friend.id,
