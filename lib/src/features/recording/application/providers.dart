@@ -2,10 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/features/recording/data/api/recording_api.dart';
 import 'package:playchess2earn/src/features/recording/data/datasources/recording_remote_datasource.dart';
+import 'package:playchess2earn/src/features/recording/data/repositories/capture_devices_repository_impl.dart';
 import 'package:playchess2earn/src/features/recording/data/repositories/recording_repository_impl.dart';
+import 'package:playchess2earn/src/features/recording/domain/repositories/capture_devices_repository.dart';
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/get_recording_room_token_use_case.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/probe_media_devices_use_case.dart';
+import 'package:playchess2earn/src/features/recording/domain/usecases/request_capture_grant_use_case.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -35,6 +38,29 @@ GetRecordingRoomTokenUseCase getRecordingRoomTokenUseCase(Ref ref) {
 @riverpod
 ProbeMediaDevicesUseCase probeMediaDevicesUseCase(Ref ref) {
   return const ProbeMediaDevicesUseCase();
+}
+
+/// The browser's camera, microphone and screen.
+///
+/// Kept alive because it is stateless and app-wide: the grant it feeds is held
+/// for the whole app, from the click that asked until a game's room takes it.
+@Riverpod(keepAlive: true)
+CaptureDevicesRepository captureDevicesRepository(Ref ref) {
+  return const CaptureDevicesRepositoryImpl();
+}
+
+@riverpod
+RequestCaptureGrantUseCase requestCaptureGrantUseCase(Ref ref) {
+  return RequestCaptureGrantUseCase(
+    repository: ref.watch(captureDevicesRepositoryProvider),
+  );
+}
+
+/// Whether this browser can share a whole screen — what a Full seat declares
+/// as `screenCapable`, and whether Full draws the screen glyph.
+@Riverpod(keepAlive: true)
+bool isScreenCaptureSupported(Ref ref) {
+  return ref.watch(captureDevicesRepositoryProvider).isScreenCaptureSupported;
 }
 
 /// The LiveKit signalling URL, as a provider so a test can point the room at

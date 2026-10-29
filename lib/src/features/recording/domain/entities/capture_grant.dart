@@ -1,0 +1,80 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:livekit_client/livekit_client.dart';
+
+part 'capture_grant.freezed.dart';
+
+/// One device a Full game captures.
+///
+/// Declared in the order a sentence names them in — camera, screen, microphone
+/// — so a refusal can list what is missing by walking the values.
+enum CaptureSource { camera, screen, microphone }
+
+/// What a screen share that stopped took out of the lobby.
+enum CaptureWithdrawal { lobbyGame, search }
+
+/// The seat a grant was asked for, as far as the client knows it.
+@Freezed(fromJson: false, toJson: false)
+sealed class CaptureSeat with _$CaptureSeat {
+  /// Asked in the click; the server has not answered yet.
+  const factory CaptureSeat.pending() = PendingCaptureSeat;
+
+  /// The player's own lobby game or challenge, waiting for an opponent.
+  const factory CaptureSeat.waiting(String gameId) = WaitingCaptureSeat;
+
+  /// A matchmaking search that is still looking.
+  const factory CaptureSeat.searching() = SearchingCaptureSeat;
+
+  /// A game the player sits at, about to start or being played.
+  const factory CaptureSeat.seated(String gameId) = SeatedCaptureSeat;
+}
+
+/// The camera, microphone and screen one click obtained for a Full game.
+///
+/// The tracks are live and owned by whoever holds the grant until the game's
+/// room publishes them: the screen cannot be asked for again without a fresh
+/// click, so they are kept rather than released and re-opened.
+@Freezed(fromJson: false, toJson: false)
+abstract class CaptureGrant with _$CaptureGrant {
+  const factory CaptureGrant({
+    required LocalVideoTrack camera,
+    required LocalAudioTrack microphone,
+
+    /// Null where this browser cannot share a whole screen; Full is then the
+    /// camera and the microphone (spec decision 4).
+    LocalVideoTrack? screen,
+    @Default(CaptureSeat.pending()) CaptureSeat seat,
+
+    /// The browser ended the screen share after it was granted.
+    @Default(false) bool isScreenLost,
+  }) = _CaptureGrant;
+
+  const CaptureGrant._();
+
+  /// What the seat declares to the server as `screenCapable`.
+  bool get isScreenCapable => screen != null;
+}
+
+/// Why a grant was not given, every reason at once.
+@Freezed(fromJson: false, toJson: false)
+abstract class CaptureRefusal with _$CaptureRefusal {
+  const factory CaptureRefusal({
+    /// Each source the browser did not hand over.
+    @Default(<CaptureSource>{}) Set<CaptureSource> missing,
+
+    /// A tab or a window was picked instead of the entire screen.
+    @Default(false) bool isWrongSurface,
+
+    /// A grant already belongs to another seat.
+    @Default(false) bool isTableHeld,
+  }) = _CaptureRefusal;
+}
+
+/// What asking for a Full game's capture came to.
+@Freezed(fromJson: false, toJson: false)
+sealed class CaptureGrantOutcome with _$CaptureGrantOutcome {
+  const factory CaptureGrantOutcome.granted(CaptureGrant grant) =
+      CaptureGranted;
+
+  const factory CaptureGrantOutcome.refused(CaptureRefusal refusal) =
+      CaptureRefused;
+}
