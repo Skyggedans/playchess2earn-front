@@ -38,8 +38,8 @@ typedef _FooterCol = ({String title, List<_FooterLink> links});
 /// cursor at all.
 ///
 /// Deliberately dead, and why: Over-the-board, How it works, Variants guide and
-/// FAQ have no page in this app (the landing's versions anchor into the landing,
-/// which redirects a signed-in visitor away); Careers, Blog and Press kit have
+/// FAQ have no page in this app (the landing's versions are anchors inside the
+/// landing, which no route can land on); Careers, Blog and Press kit have
 /// no site; Terms of service and Privacy policy have no document yet. When any
 /// of them gets one, it gets a [HomeFooterDestination] and this comment gets
 /// shorter.

@@ -39,7 +39,6 @@ class HomePage extends HookConsumerWidget {
     final railKey = useMemoized(GlobalKey.new);
     final lobbyKey = useMemoized(GlobalKey.new);
     final performanceKey = useMemoized(GlobalKey.new);
-    final missionKey = useMemoized(GlobalKey.new);
 
     void scrollTo(GlobalKey key) {
       final target = key.currentContext;
@@ -62,17 +61,9 @@ class HomePage extends HookConsumerWidget {
         case .fairPlay:
           scrollTo(performanceKey);
         case .aboutMission:
-          // The band lives inside the fold, so opening it comes first and the
-          // scroll waits for the frame that builds it.
-          if (!isMarketingExpanded) {
-            ref.read(marketingSectionsExpandedProvider.notifier).toggle();
-
-            WidgetsBinding.instance.addPostFrameCallback(
-              (_) => scrollTo(missionKey),
-            );
-          } else {
-            scrollTo(missionKey);
-          }
+          // The landing is the "about the project" page, and tells the story
+          // the mission band here only opens.
+          const WelcomeRoute().go(context);
         case .tournaments:
           const TournamentsRoute().go(context);
         case .watchLive:
@@ -153,7 +144,7 @@ class HomePage extends HookConsumerWidget {
                 ),
               ),
             ),
-            if (isMarketingExpanded) MissionBlock(key: missionKey),
+            if (isMarketingExpanded) const MissionBlock(),
             FooterBlock(onFollow: followFooter),
           ],
         ),

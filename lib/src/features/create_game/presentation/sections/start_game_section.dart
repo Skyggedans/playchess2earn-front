@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/create_game/presentation/extensions.
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// Bet summary and the primary action: when the stake exceeds the balance it
 /// shows the shortfall and an add-funds prompt, otherwise the start button
@@ -20,6 +21,11 @@ import 'package:playchess2earn/src/features/responsible/integration/refusal_adap
 /// the confirmation names the place the row took, and that is a sentence about
 /// the list underneath it. The lobby is also where the board comes to them when
 /// an opponent sits down, so nothing is lost by not walking there now.
+///
+/// A guest sees the lobby too, and has neither a balance nor an account to post
+/// under: both actions send them to sign-in, which returns them to the lobby,
+/// and the shortfall — a sentence about a wallet they do not have — is not
+/// shown to them.
 class StartGameSection extends HookConsumerWidget {
   const StartGameSection({
     super.key,
@@ -50,7 +56,8 @@ class StartGameSection extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final creating = useState(false);
     final amount = _game.betAmount;
-    final isInsufficient = amount > _balance;
+    final isSignedIn = ref.watch(currentUserProvider).value != null;
+    final isInsufficient = isSignedIn && amount > _balance;
 
     final cap = _stakeCapUsd;
     final isOverCap = cap != null && amount > cap;
@@ -67,8 +74,16 @@ class StartGameSection extends HookConsumerWidget {
 
     final isRefused = isOverCap || isPaused;
 
+    void signIn() => SignInRoute(from: const HomeRoute().location).go(context);
+
     Future<void> submit() async {
       if (creating.value || isRefused) {
+        return;
+      }
+
+      if (!isSignedIn) {
+        signIn();
+
         return;
       }
 
@@ -116,6 +131,12 @@ class StartGameSection extends HookConsumerWidget {
       // Quick pair enters the queue with this very stake, so every reason the
       // board posting is refused refuses the pairing too.
       if (isRefused) return;
+
+      if (!isSignedIn) {
+        signIn();
+
+        return;
+      }
 
       ref.read(newGameDraftProvider.notifier).update(_game);
 

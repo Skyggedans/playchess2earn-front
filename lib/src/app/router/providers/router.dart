@@ -89,17 +89,11 @@ String? resolveRedirect({
     }
   }
 
-  // The promo landing is the guests' front door. A signed-in visitor never sees
-  // it — bounce them to the home lobby; a guest who lands on the lobby is sent
-  // to the landing.
-  if (location == const WelcomeRoute().location) {
-    return isSignedIn ? const HomeRoute().location : null;
-  }
-
-  if (location == const HomeRoute().location) {
-    return isSignedIn ? null : const WelcomeRoute().location;
-  }
-
+  // The lobby (`/`) is the front door for everybody, guests included, and the
+  // landing (`/welcome`) is the "about the project" page anybody may read —
+  // neither redirects. They used to bounce a guest from the lobby to the
+  // landing and a member back, which left a guest no way into the lobby at
+  // all: even the logo points at `/`.
   if (!_requiresAuth(location)) return null;
 
   if (isSignedIn) return null;

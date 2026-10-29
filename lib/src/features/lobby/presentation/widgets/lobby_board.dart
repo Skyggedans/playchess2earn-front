@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
@@ -186,6 +187,14 @@ class LobbyBoard extends HookConsumerWidget {
     });
 
     Future<void> join(String id) async {
+      // A guest browses the lobby freely, but taking a game seats them at a
+      // board under an account: sign-in first, which returns them here.
+      if (ref.read(currentUserProvider).value == null) {
+        SignInRoute(from: const HomeRoute().location).go(context);
+
+        return;
+      }
+
       try {
         await ref.read(lobbyControllerProvider.notifier).acceptGame(id);
 

@@ -11,8 +11,8 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 class FooterBlock extends StatelessWidget {
   const FooterBlock({super.key, required this._onFollow});
 
-  /// Where a live footer entry goes. The page owns this because two of the
-  /// destinations are routes and four are anchors into the page itself.
+  /// Where a live footer entry goes. The page owns this because four of the
+  /// destinations are anchors into the page itself.
   final ValueChanged<String> _onFollow;
 
   @override
@@ -205,20 +205,27 @@ class _FooterColumns extends StatelessWidget {
 ///
 /// The mockup renders all of them as anchors, but every one of its hrefs is `#`
 /// with `preventDefault` — they are placeholders there too. So rather than
-/// imitate a link, only the entries with a real destination are live: two
-/// routes, and four anchors into this page. The rest stay plain text, because a
-/// pointer cursor over a word that does nothing is worse than no cursor at all.
+/// imitate a link, only the entries with a real destination are live: routes,
+/// four anchors into this page and the support address — the same set the
+/// lobby's footer leads to. The rest stay plain text, because a pointer cursor
+/// over a word that does nothing is worse than no cursor at all.
 ///
-/// Deliberately absent: "Lobby" and "Create a game" both land on `/`, which
-/// bounces a signed-out visitor straight back to this page; "Puzzles" is behind
-/// auth and would drop a browsing visitor on a sign-in wall.
+/// Still dead: Over-the-board and Variants guide have no page, Careers and Blog
+/// no site, and Terms of service and Privacy policy no document yet.
 const Set<String> footerDestinations = {
+  'Lobby',
+  'Create a game',
   'Tournaments',
   'Watch live',
   'How it works',
   'Fair play & anti-cheat',
-  'About & mission',
+  'Puzzles',
   'FAQ',
+  'About & mission',
+  'Contact',
+  'Responsible play',
+  'AML / KYC',
+  'Licensing',
 };
 
 class _FooterLink extends StatelessWidget {

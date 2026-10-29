@@ -24,9 +24,9 @@ void requireCredentials() {
   );
 }
 
-/// From the signed-out landing to the lobby, as white.
+/// From the signed-out lobby to the signed-in one, as white.
 Future<void> signInAsWhite(PatrolIntegrationTester $) async {
-  logStep('signed out at /welcome; opening the sign-in page');
+  logStep('signed out in the lobby; opening the sign-in page');
   await $(E2eKeys.signInEntry).tap();
 
   logStep('signing in as $whiteEmail');

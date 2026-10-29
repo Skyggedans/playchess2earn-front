@@ -1,25 +1,37 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/blocks.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// The public promo landing (`/welcome`) — the guests' front door. A signed-in
-/// visitor never reaches it: the router redirects them to the home lobby.
+/// The public promo landing (`/welcome`) — the "about the project" page, open
+/// to guests and members alike. The lobby (`/`) is the front door; this is
+/// where the menu's About and both footers lead.
 ///
 /// Rendered full-bleed (its own [PublicNav], no [MainScaffold] chrome); the hero
 /// and the demo stand pull real ongoing games from the public live-games feed.
-class LandingPage extends HookWidget {
+class LandingPage extends HookConsumerWidget {
   const LandingPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isSignedIn = ref.watch(currentUserProvider).value != null;
     final howKey = useMemoized(GlobalKey.new);
     final fairKey = useMemoized(GlobalKey.new);
     final faqKey = useMemoized(GlobalKey.new);
     final missionKey = useMemoized(GlobalKey.new);
 
-    void onStart() => const SignUpRoute().go(context);
+    // A member already has the account the sign-up form would make.
+    void onStart() => isSignedIn
+        ? const HomeRoute().go(context)
+        : const SignUpRoute().go(context);
 
     void onWatch() => const WatchRoute().go(context);
 
@@ -37,13 +49,18 @@ class LandingPage extends HookWidget {
 
     void onSeeFairPlay() => scrollTo(fairKey);
 
-    // The footer's live entries: two routes, and four sections of this page.
-    // Everything else in those columns has nowhere to go — see
-    // `footerDestinations`.
+    // The footer's live entries: routes, four sections of this page and the
+    // support address. Everything else in those columns has nowhere to go —
+    // see `footerDestinations`. The pages behind sign-in send a guest there
+    // first, through the router's own guard.
     void onFollowFooter(String label) {
       switch (label) {
+        case 'Lobby' || 'Create a game':
+          const HomeRoute().go(context);
         case 'Tournaments':
           const TournamentsRoute().go(context);
+        case 'Puzzles':
+          const PuzzlesRoute().go(context);
         case 'Watch live':
           onWatch();
         case 'How it works':
@@ -54,6 +71,22 @@ class LandingPage extends HookWidget {
           scrollTo(missionKey);
         case 'FAQ':
           scrollTo(faqKey);
+        case 'Contact':
+          unawaited(
+            launchUrl(
+              Uri(scheme: 'mailto', path: supportEmail),
+              mode: LaunchMode.externalApplication,
+            ),
+          );
+        // A section of the settings shell rather than a route of its own, as
+        // the lobby's footer has it.
+        case 'Responsible play':
+          context.go('/settings/responsible-play');
+        case 'AML / KYC':
+          const VerificationRoute().go(context);
+        // The lobby's footer reads the same entry as "where we may operate".
+        case 'Licensing':
+          const EligibleJurisdictionsRoute().go(context);
       }
     }
 

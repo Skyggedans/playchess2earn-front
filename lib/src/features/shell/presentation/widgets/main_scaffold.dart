@@ -336,6 +336,10 @@ class _MainDrawer extends ConsumerWidget {
                 isActive: currentLocation == '/watch',
                 onTap: () => go('/watch'),
               ),
+              _DrawerLink(
+                label: menu.about,
+                onTap: () => go(const WelcomeRoute().location),
+              ),
               const SizedBox(height: 10),
               const Divider(height: 1),
               const SizedBox(height: 10),

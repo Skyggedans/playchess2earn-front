@@ -47,8 +47,34 @@ class MainMenu extends ConsumerWidget {
             active: currentLocation == '/watch',
             onPressed: () => router.go('/watch'),
           ),
+          _AboutLink(label: menu.about, onPressed: () => router.go('/welcome')),
         ],
       ),
+    );
+  }
+}
+
+/// The way to the landing — the "about the project" page — from the bar.
+///
+/// A glyph rather than a sixth label: the bar's width is budgeted to the pixel
+/// (brand, five labels, balance, icons and a capped nickname), and a label
+/// pushed it about 10 px over at a real 1536, which the title pays for by
+/// shrinking. The drawer, which has the room, names it in words. Never shown as
+/// active: the landing is full-bleed, so this bar is not on screen there.
+class _AboutLink extends StatelessWidget {
+  const _AboutLink({required this._label, required this._onPressed});
+
+  final String _label;
+  final VoidCallback _onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: _label,
+      color: Palette.inkDim,
+      hoverColor: Palette.ink.withValues(alpha: 0.06),
+      icon: const Icon(Icons.info_outline_rounded, size: 20),
+      onPressed: _onPressed,
     );
   }
 }
