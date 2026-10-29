@@ -97,9 +97,11 @@ Future<Room> roomOutsideFakeClock(WidgetTester tester) async {
 }
 
 /// A game between [harnessWhite] and [harnessBlack], seen by the white player
-/// unless [ownSide] or [isSpectator] say otherwise.
+/// unless [ownSide] or [isSpectator] say otherwise — a public board unless
+/// [type] says it is an arena pairing or a challenge.
 GameState harnessGame({
   bool isRecordable = true,
+  GameType type = .public,
   GameStatus status = .inProgress,
   bool isSpectator = false,
   GameSide? ownSide = .white,
@@ -131,6 +133,7 @@ GameState harnessGame({
     id: harnessGameId,
     timeLimit: .limited,
     time: const Duration(minutes: 5),
+    type: type,
     recordable: isRecordable,
     variant: variant,
     bet: Money.fromNum(10, isoCode: 'USDT'),

@@ -375,4 +375,29 @@ void main() {
     expect(app.missingBuilds, 0);
     expect(app.rooms, isEmpty);
   });
+
+  testWidgets('a tournament game shows nothing and asks nothing of its room', (
+    tester,
+  ) async {
+    // An arena game is recorded, yet its player held no seating grant: the
+    // room publishes the camera and the microphone alone, so the screen
+    // always reads missing here — and the server runs no lapse outside the
+    // lobby's Full games, so a countdown threat would never be carried out.
+    final app = await _pump(
+      tester,
+      gameState: harnessGame(type: .tournament),
+      presence: GamePresence(
+        gameId: _gameId,
+        whiteCaptureDeadline: _in(20),
+        blackCaptureDeadline: _in(20),
+      ),
+      missing: {.screen},
+    );
+
+    expect(find.text(_l10n.title), findsNothing);
+    expect(find.text(_l10n.notShared), findsNothing);
+    expect(find.text(_l10n.opponentTitle), findsNothing);
+    expect(find.byKey(E2eKeys.gameRestoreCapture), findsNothing);
+    expect(app.missingBuilds, 0);
+  });
 }
