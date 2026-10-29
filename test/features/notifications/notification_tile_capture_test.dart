@@ -455,7 +455,7 @@ void main() {
   );
 
   testWidgets(
-    'an invite from yesterday is still accepted when a notification arrives today while the picker is open',
+    'an invite from yesterday keeps its busy Accept and is still accepted when a notification arrives today while the picker is open',
     (tester) async {
       final gate = Completer<void>();
       final lobby = _Lobby();
@@ -474,10 +474,18 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
 
+      await tester.tap(_acceptOn(7));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      // The player's own second press is not a second table.
+      expect(find.text(capture.fullTableHeld), findsNothing);
+
       gate.complete();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 750));
 
+      expect(app.devices.asked, hasLength(3));
       expect(lobby.accepted, [('g3', true)]);
       expect(find.text(_acceptError), findsNothing);
       expect(app.location, '/g3');
