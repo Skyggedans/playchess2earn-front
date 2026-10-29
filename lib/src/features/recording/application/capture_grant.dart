@@ -56,6 +56,12 @@ const _tableHeld = CaptureRefusal(isTableHeld: true);
 /// waits withdraws the lobby game, or leaves the search, and says so through
 /// [CaptureWithdrawnNotifier]; at a seated game the server's lapse rule takes
 /// over.
+///
+/// Known limit: a game that started is let go of only by its room's
+/// [handOver], a sign-out or a reload. Nothing here reads a game's end — the
+/// lobby reports a started game as accepted for good — so a board its player
+/// never opens keeps the camera, the microphone and the screen, and refuses
+/// the next Full table, until then.
 @Riverpod(keepAlive: true)
 class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   /// The request still in the browser's prompts, shared by every press.
