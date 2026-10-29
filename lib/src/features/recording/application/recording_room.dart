@@ -231,29 +231,34 @@ class RecordingRoom extends _$RecordingRoom {
   }
 
   /// Re-asks, inside the click that calls it, for every required source this
-  /// player is not publishing live, and publishes what comes back. Null when
-  /// nothing is refused; null and nothing asked when the room is not joined,
-  /// or while its first publish is still in flight — that publish brings the
-  /// camera and the microphone itself, and a second ask would put each on the
-  /// air twice.
+  /// player is not publishing live, and publishes what comes back: restored
+  /// when every source is live again, refused with what is still missing.
+  ///
+  /// Not asked when the room is not joined, or while its first publish is
+  /// still in flight: that publish brings the camera and the microphone
+  /// itself, and a second ask would put each on the air twice. The click's
+  /// user activation is spent all the same, so a caller must not take it for
+  /// a restore that worked — the screen comes back only with another press.
   ///
   /// Everything it reads is read before its first await, so the screen picker
   /// opens while the click's user activation still holds.
-  Future<CaptureRefusal?> restoreCapture() async {
+  Future<CaptureRestoreOutcome> restoreCapture() async {
     final room = state.room;
     final participant = room.localParticipant;
 
     if (_isConnecting ||
         participant == null ||
         room.connectionState != livekit.ConnectionState.connected) {
-      return null;
+      return const .notAsked();
     }
 
-    return restorePlayerCapture(
+    final refusal = await restorePlayerCapture(
       participant,
       ref.read(restoreCaptureUseCaseProvider),
       isScreenCapable: ref.read(isScreenCaptureSupportedProvider),
     );
+
+    return refusal == null ? const .restored() : .refused(refusal);
   }
 }
 

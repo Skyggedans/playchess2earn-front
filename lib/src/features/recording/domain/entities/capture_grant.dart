@@ -95,3 +95,19 @@ sealed class CaptureGrantOutcome with _$CaptureGrantOutcome {
   const factory CaptureGrantOutcome.refused(CaptureRefusal refusal) =
       CaptureRefused;
 }
+
+/// What a press of Share again came to.
+@Freezed(fromJson: false, toJson: false)
+sealed class CaptureRestoreOutcome with _$CaptureRestoreOutcome {
+  /// Every source a Full game requires of the player is live again.
+  const factory CaptureRestoreOutcome.restored() = CaptureRestored;
+
+  /// Asked, and [refusal] names what is still not live.
+  const factory CaptureRestoreOutcome.refused(CaptureRefusal refusal) =
+      CaptureRestoreRefused;
+
+  /// Nothing was asked and nothing published: the game's room is not joined,
+  /// or its first publish is still in flight. The press's user activation is
+  /// spent all the same, so the screen comes back only with another press.
+  const factory CaptureRestoreOutcome.notAsked() = CaptureRestoreNotAsked;
+}
