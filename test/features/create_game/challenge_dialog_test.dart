@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_challenge_game_use_case.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/dialogs/challenge_dialog.dart';
+import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
@@ -31,12 +33,13 @@ class _Harness {
   CaptureGrant? get grant => container.read(captureGrantProvider);
 }
 
-/// Opens the challenge dialog the way the profile does, over a page it closes
-/// back onto.
+/// Opens the challenge dialog the way the players board does, over a page it
+/// closes back onto.
 Future<_Harness> _pump(
   WidgetTester tester, {
   double availableUsd = 500,
   FakeCaptureDevices? devices,
+  bool isSignedIn = true,
 }) async {
   tester.view.physicalSize = const Size(1000, 1400);
   tester.view.devicePixelRatio = 1;
@@ -45,11 +48,38 @@ Future<_Harness> _pump(
   final capture = devices ?? FakeCaptureDevices();
   final sent = <(Game, bool?)>[];
 
+  final router = GoRouter(
+    initialLocation: '/players',
+    routes: [
+      GoRoute(
+        path: '/players',
+        builder: (_, _) => Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () =>
+                  showChallengeDialog(context, nickname: 'opponent'),
+              child: const Text('challenge'),
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/signin',
+        builder: (_, state) => Scaffold(
+          body: Text('sign-in from ${state.uri.queryParameters['from']}'),
+        ),
+      ),
+    ],
+  );
+
+  addTearDown(router.dispose);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         currentUserProvider.overrideWith(
-          (ref) async => const User(id: 7, nickname: 'challenger'),
+          (ref) async =>
+              isSignedIn ? const User(id: 7, nickname: 'challenger') : null,
         ),
         walletBalanceProvider.overrideWith(
           (ref) => WalletBalance(
@@ -70,23 +100,17 @@ Future<_Harness> _pump(
         ),
       ],
       child: TranslationProvider(
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () =>
-                    showChallengeDialog(context, nickname: 'opponent'),
-                child: const Text('challenge'),
-              ),
-            ),
-          ),
+          routerConfig: router,
         ),
       ),
     ),
   );
+
+  await tester.pumpAndSettle();
 
   final container = ProviderScope.containerOf(
     tester.element(find.text('challenge')),
@@ -195,4 +219,39 @@ void main() {
     expect(app.sent.single.$2, isNull);
     expect(app.grant, isNull);
   });
+
+  // A guest reaches this dialog from the players board and from a public
+  // profile. With no balance only a free challenge can be sent, and Full is
+  // still theirs to pick: the press must send them to sign-in before the
+  // browser is asked for anything, not prompt and then fail unsigned.
+  testWidgets(
+    'a guest sending a free Full challenge is sent to sign-in without a prompt',
+    (tester) async {
+      final app = await _pump(tester, isSignedIn: false, availableUsd: 0);
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(BalanceAndStakeSection),
+          matching: find.byType(TextField),
+        ),
+        '0',
+      );
+      await tester.pump();
+      await tester.ensureVisible(find.text(cg.fpFull));
+      await tester.tap(find.text(cg.fpFull));
+      await tester.pump();
+
+      expect(find.textContaining('kept 30 days'), findsOneWidget);
+
+      await tester.ensureVisible(find.text(cg.challengeSend));
+      await tester.tap(find.text(cg.challengeSend));
+      await tester.pumpAndSettle();
+
+      expect(find.text('sign-in from /players'), findsOneWidget);
+      expect(find.byType(ChallengeDialog), findsNothing);
+      expect(app.devices.asked, isEmpty);
+      expect(app.sent, isEmpty);
+      expect(app.grant, isNull);
+    },
+  );
 }
