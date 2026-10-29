@@ -32,12 +32,21 @@ sealed class CaptureSeat with _$CaptureSeat {
 ///
 /// The tracks are live and owned by whoever holds the grant until the game's
 /// room publishes them: the screen cannot be asked for again without a fresh
-/// click, so they are kept rather than released and re-opened.
+/// click, so it is kept rather than released and re-opened.
+///
+/// The camera and the microphone are kept only for a game that starts at
+/// once. A seat that waits — a lobby game, a challenge, a search — stops them
+/// and holds the screen alone, so no camera light burns for the hour a creator
+/// may wait; the game's room opens them again, and the browser remembers the
+/// permission the click gave.
 @Freezed(fromJson: false, toJson: false)
 abstract class CaptureGrant with _$CaptureGrant {
   const factory CaptureGrant({
-    required LocalVideoTrack camera,
-    required LocalAudioTrack microphone,
+    /// Null once a waiting seat has stopped it, for the room to open again.
+    LocalVideoTrack? camera,
+
+    /// Null once a waiting seat has stopped it, for the room to open again.
+    LocalAudioTrack? microphone,
 
     /// Null where this browser cannot share a whole screen; Full is then the
     /// camera and the microphone (spec decision 4).

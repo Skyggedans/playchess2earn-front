@@ -53,6 +53,8 @@ const _screenEnded = CaptureRefusal(missing: {.screen});
 /// after [handOver] or a reload nothing is held, and the server's own refusal
 /// is the rule.
 ///
+/// A seat that waits holds the screen alone; see [holdFor].
+///
 /// A held grant does not outlive its seat. A seat the server refused, a
 /// sign-out, and a waiting table that went away without this client's own
 /// cancel each let it go. A screen share the browser ends while its owner
@@ -63,7 +65,7 @@ const _screenEnded = CaptureRefusal(missing: {.screen});
 /// Known limit: a game that started is let go of only by its room's
 /// [handOver], a sign-out or a reload. Nothing here reads a game's end — the
 /// lobby reports a started game as accepted for good — so a board its player
-/// never opens keeps the camera, the microphone and the screen, and refuses
+/// never opens keeps what the grant holds, the screen at least, and refuses
 /// the next Full table, until then.
 @Riverpod(keepAlive: true)
 class CaptureGrantNotifier extends _$CaptureGrantNotifier {
@@ -198,15 +200,34 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
 
   /// Holds the grant for [seat]. A grant whose screen is already lost acts on
   /// it at once: a waiting table is withdrawn, a search is left.
+  ///
+  /// A seat that waits — a lobby game, a challenge, a search — keeps only the
+  /// screen: the camera and the microphone are stopped at once, so no camera
+  /// light burns while the creator waits, and the game's room opens them when
+  /// it starts. The click has already asked for them, and the browser
+  /// remembers that answer, so the room asks nothing again. A seat at a game
+  /// that starts at once keeps all three for its room.
   void holdFor(CaptureSeat seat) {
     final held = state;
 
     if (held == null) return;
 
-    final next = held.copyWith(seat: seat);
+    final isWaiting = switch (seat) {
+      WaitingCaptureSeat() || SearchingCaptureSeat() => true,
+      PendingCaptureSeat() || SeatedCaptureSeat() => false,
+    };
 
+    final next = isWaiting
+        ? held.copyWith(seat: seat, camera: null, microphone: null)
+        : held.copyWith(seat: seat);
+
+    _owned = next;
     state = next;
     _recheckWhileWaiting(seat);
+
+    if (isWaiting) {
+      unawaited(_stopTracks([?held.camera, ?held.microphone]));
+    }
 
     if (next.isScreenLost) unawaited(_settleLostScreen(seat));
   }
@@ -220,9 +241,10 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
 
   /// Gives the grant held for [gameId] to that game's room, once.
   ///
-  /// Forgotten here and not stopped: the room publishes the tracks, and from
-  /// then on LiveKit owns them. A screen already lost is stopped and left out.
-  /// Null when nothing is held for [gameId].
+  /// Forgotten here and not stopped: the room publishes the tracks the grant
+  /// still carries, opens the camera and the microphone a waiting seat
+  /// stopped, and from then on LiveKit owns them. A screen already lost is
+  /// stopped and left out. Null when nothing is held for [gameId].
   CaptureGrant? handOver(String gameId) {
     final held = state;
 
@@ -446,9 +468,10 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
     }
   }
 
-  static Future<void> _stop(CaptureGrant grant) async {
-    final tracks = <LocalTrack>[grant.camera, grant.microphone, ?grant.screen];
+  static Future<void> _stop(CaptureGrant grant) =>
+      _stopTracks([?grant.camera, ?grant.microphone, ?grant.screen]);
 
+  static Future<void> _stopTracks(List<LocalTrack> tracks) async {
     await Future.wait(tracks.map((track) => track.stop()));
   }
 }

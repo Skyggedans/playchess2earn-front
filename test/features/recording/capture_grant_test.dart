@@ -523,8 +523,8 @@ void main() {
 
       expect(app.lobby.cancelled, ['g1']);
       expect(app.withdrawn, CaptureWithdrawal.lobbyGame);
-      expect(app.devices.isStopped(grant.camera), isTrue);
-      expect(app.devices.isStopped(grant.microphone), isTrue);
+      expect(app.devices.isStopped(grant.camera!), isTrue);
+      expect(app.devices.isStopped(grant.microphone!), isTrue);
       expect(app.grant, isNull);
     },
   );

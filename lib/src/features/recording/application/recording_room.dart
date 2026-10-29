@@ -11,9 +11,11 @@ import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
 import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
 import 'package:playchess2earn/src/core/diagnostics/expected_errors.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
+import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/application/peer_voice.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
+import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'recording_room.g.dart';
@@ -57,6 +59,10 @@ class RecordingRoomState {
 /// video panel and the info-bar tiles) so there is exactly one connection
 /// regardless of how many widgets render the feeds. Kept alive while any of
 /// them watch it; torn down when the page leaves.
+///
+/// Published tracks belong to LiveKit and are stopped when they are
+/// unpublished — when the room disconnects, when a round's room is deleted,
+/// or when the page leaves — the capture granted in the click included.
 @riverpod
 class RecordingRoom extends _$RecordingRoom {
   /// A connect in flight: the token round-trip runs before the room reports
@@ -124,11 +130,13 @@ class RecordingRoom extends _$RecordingRoom {
     return RecordingRoomState(room: room);
   }
 
-  /// Connect and (for players) publish camera + mic. Idempotent — the first
-  /// caller wins while the room is joined or being joined, so any consumer can
-  /// drive it without coordinating. A room the server has since deleted (each
-  /// round of a rematch gets its own) reads as disconnected again, and the next
-  /// call joins the new one; a once-only latch here left round 2 dark.
+  /// Connect and, for players, publish the camera, the microphone and the
+  /// screen the seating click granted (see [publishPlayerMedia]). Idempotent —
+  /// the first caller wins while the room is joined or being joined, so any
+  /// consumer can drive it without coordinating. A room the server has since
+  /// deleted (each round of a rematch gets its own) reads as disconnected
+  /// again, and the next call joins the new one; a once-only latch here left
+  /// round 2 dark.
   Future<void> connect({required bool isSpectator}) async {
     final room = state.room;
 
@@ -188,34 +196,106 @@ class RecordingRoom extends _$RecordingRoom {
     }
   }
 
+  /// Publishes the capture the click that seated this player granted, which
+  /// the grant hands over once, or opens the devices when nothing is held.
+  ///
+  /// A room the page left while it was joining takes nothing: the grant stays
+  /// held for the room that comes next.
   Future<RecordingRoomError?> _publishMedia(Room room) async {
     final localParticipant = room.localParticipant;
 
-    if (localParticipant == null) {
+    if (localParticipant == null || !ref.mounted) {
       return null;
     }
 
-    var isCameraDenied = false;
-    var isMicrophoneDenied = false;
+    return publishPlayerMedia(
+      localParticipant,
+      ref.read(captureGrantProvider.notifier).handOver(gameId),
+    );
+  }
+}
 
+/// What bringing one of a player's sources into the room came to.
+enum _SourceOutcome {
+  live,
+
+  /// The device was opened now, and the browser refused it.
+  denied,
+
+  /// A track held from the click that the room did not take.
+  unpublished,
+}
+
+/// Publishes a player's media: the tracks granted in the click when [held]
+/// carries them, the devices opened now otherwise (a reload, a later round).
+///
+/// A held camera and microphone are published as granted. A grant held for a
+/// waiting seat carries only the screen — the seat stopped the other two so no
+/// camera light burned while it waited — and they are opened here instead;
+/// the browser remembers the click's answer, so nothing is asked again. Each
+/// source is brought on its own, so one failure does not keep the rest off
+/// the air. A refused device reads as its permission; a held track the room
+/// did not take reads as the stream unavailable.
+@visibleForTesting
+Future<RecordingRoomError?> publishPlayerMedia(
+  LocalParticipant participant,
+  CaptureGrant? held,
+) async {
+  final camera = held?.camera;
+  final microphone = held?.microphone;
+  final screen = held?.screen;
+
+  final cameraOutcome = camera == null
+      ? await _open(() => participant.setCameraEnabled(true))
+      : await _publish(camera, participant.publishVideoTrack);
+
+  final microphoneOutcome = microphone == null
+      ? await _open(() => participant.setMicrophoneEnabled(true))
+      : await _publish(microphone, participant.publishAudioTrack);
+
+  final screenOutcome = screen == null
+      ? null
+      : await _publish(screen, participant.publishVideoTrack);
+
+  final outcomes = [cameraOutcome, microphoneOutcome, ?screenOutcome];
+
+  return switch ((cameraOutcome, microphoneOutcome)) {
+    (.denied, .denied) => .bothPermissions,
+    (.denied, _) => .cameraPermission,
+    (_, .denied) => .microphonePermission,
+    _ when outcomes.contains(_SourceOutcome.unpublished) => .streamUnavailable,
+    _ => null,
+  };
+}
+
+Future<_SourceOutcome> _open(Future<Object?> Function() open) async {
+  try {
+    await open();
+
+    return .live;
+  } catch (_) {
+    return .denied;
+  }
+}
+
+/// Publishes [track], held from the click. One the room did not take is
+/// stopped: nothing else owns it any more, and its device would stay on.
+Future<_SourceOutcome> _publish<T extends LocalTrack>(
+  T track,
+  Future<Object?> Function(T track) publish,
+) async {
+  try {
+    await publish(track);
+
+    return .live;
+  } catch (_) {
     try {
-      await localParticipant.setCameraEnabled(true);
+      await track.stop();
     } catch (_) {
-      isCameraDenied = true;
+      // Stopping is cleanup only; the failure that matters is reported.
     }
 
-    try {
-      await localParticipant.setMicrophoneEnabled(true);
-    } catch (_) {
-      isMicrophoneDenied = true;
-    }
-
-    return switch ((isCameraDenied, isMicrophoneDenied)) {
-      (true, true) => .bothPermissions,
-      (true, false) => .cameraPermission,
-      (false, true) => .microphonePermission,
-      _ => null,
-    };
+    return .unpublished;
   }
 }
 
