@@ -39,6 +39,9 @@ const _recheckEvery = Duration(seconds: 60);
 /// The refusal of a second Full table while a grant belongs to one.
 const _tableHeld = CaptureRefusal(isTableHeld: true);
 
+/// The refusal of a grant whose screen the browser ended before it was taken.
+const _screenEnded = CaptureRefusal(missing: {.screen});
+
 /// The capture a click obtained for a Full table, held for the whole app until
 /// the table's game room publishes it.
 ///
@@ -289,7 +292,7 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
         isScreenCapable: ref.read(isScreenCaptureSupportedProvider),
       );
 
-      if (outcome case CaptureGranted(:final grant)) _take(grant);
+      if (outcome case CaptureGranted(:final grant)) return _take(grant);
 
       return outcome;
     } finally {
@@ -297,28 +300,40 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
     }
   }
 
-  void _take(CaptureGrant grant) {
+  /// Holds [grant] and listens for its screen's end.
+  ///
+  /// A screen the browser ended during the camera or the microphone prompt,
+  /// before anything listened, refuses the grant as the screen missing: its
+  /// `ended` has fired and will not fire again, and a seat declared
+  /// screen-capable on it would wait, or sit at a started game, with no screen.
+  /// Its tracks are stopped and no server call is made.
+  Future<CaptureGrantOutcome> _take(CaptureGrant grant) async {
     if (!ref.mounted) {
       unawaited(_stop(grant));
 
-      return;
+      return .granted(grant);
+    }
+
+    final screen = grant.screen;
+    final devices = ref.read(captureDevicesRepositoryProvider);
+
+    // Checked and then listened to with nothing awaited in between, so an end
+    // is either seen here or heard by the listener.
+    if (screen != null && devices.hasEnded(screen)) {
+      await _stop(grant);
+
+      return const .refused(_screenEnded);
     }
 
     _generation++;
     _owned = grant;
     state = grant;
 
-    final screen = grant.screen;
+    if (screen != null) {
+      _stopWatchingScreen = devices.whenEnded(screen, _onScreenEnded);
+    }
 
-    if (screen == null) return;
-
-    final devices = ref.read(captureDevicesRepositoryProvider);
-
-    _stopWatchingScreen = devices.whenEnded(screen, _onScreenEnded);
-
-    // Stopped during the camera or the microphone prompt, before anything
-    // listened: its `ended` has fired and will not fire again.
-    if (devices.hasEnded(screen)) _onScreenEnded();
+    return .granted(grant);
   }
 
   void _onScreenEnded() {
