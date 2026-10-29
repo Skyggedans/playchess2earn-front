@@ -891,6 +891,40 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a waiting table whose game started is kept and asked about no more',
+    (tester) async {
+      final app = _App(
+        devices: FakeCaptureDevices(),
+        lobby: _Lobby(),
+        matchmaking: _Matchmaking(),
+      );
+
+      // Not through _app(), as in the minute's re-check above.
+      await app.container.read(currentUserProvider.future);
+
+      app.lobby.statuses['g1'] = .accepted;
+
+      final grant = _granted(await app.notifier.request());
+
+      app.notifier.holdFor(const .waiting('g1'));
+      await tester.pump(const Duration(seconds: 60));
+      await tester.pump();
+
+      expect(app.lobby.statusReads, 1);
+      expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
+
+      // A started game reads as accepted for good: another minute asks
+      // nothing new.
+      await tester.pump(const Duration(seconds: 60));
+      await tester.pump();
+
+      expect(app.lobby.statusReads, 1);
+      expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
+      expect(_tracksOf(grant).where(app.devices.isStopped), isEmpty);
+    },
+  );
+
   test(
     'a seat asked for while another is with the server is refused as held, and the first keeps its grant',
     () async {
