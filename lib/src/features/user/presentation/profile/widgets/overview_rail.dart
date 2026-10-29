@@ -866,3 +866,32 @@ class _RefStat extends StatelessWidget {
     );
   }
 }
+
+/// The Overview rail's trophy showcase — not yet built.
+class TrophiesShowcaseCard extends ConsumerWidget {
+  const TrophiesShowcaseCard({
+    super.key,
+    required this.userId,
+    required this.onSeeAll,
+  });
+
+  final int userId;
+  final VoidCallback onSeeAll;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return const SizedBox.shrink();
+  }
+}
+
+/// The Overview rail's sponsor card — not yet built.
+class SponsorCard extends ConsumerWidget {
+  const SponsorCard({super.key, required this.isOwn});
+
+  final bool isOwn;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return const SizedBox.shrink();
+  }
+}
