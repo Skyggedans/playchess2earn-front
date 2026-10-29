@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/trophy.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/trophy_catalog.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/trophy_state.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/medal.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/trophy_cabinet.dart';
 
 /// Below this the hero's three columns stack.
 const double _heroStackBreakpoint = Breakpoints.tablet;
@@ -138,7 +139,7 @@ class _Hero extends StatelessWidget {
                 const SizedBox(height: 18),
                 const Divider(color: Palette.line, height: 1),
                 const SizedBox(height: 18),
-                _Cabinet(trophies: trophies),
+                TrophyCabinet(trophies: trophies),
                 const SizedBox(height: 18),
                 const Divider(color: Palette.line, height: 1),
                 const SizedBox(height: 18),
@@ -164,7 +165,7 @@ class _Hero extends StatelessWidget {
                       right: BorderSide(color: Palette.line),
                     ),
                   ),
-                  child: _Cabinet(trophies: trophies),
+                  child: TrophyCabinet(trophies: trophies),
                 ),
               ),
               _Tallies(trophies: trophies),
@@ -232,84 +233,6 @@ class _LevelBlock extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The top four unlocked trophies by XP earned — the mockup's cabinet.
-class _Cabinet extends StatelessWidget {
-  const _Cabinet({required this.trophies});
-
-  final List<Trophy> trophies;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.user.profile.trophies;
-
-    final earned =
-        trophies
-            .where((x) => x.lock == null && trophyStateOf(x).earnedXp > 0)
-            .toList()
-          ..sort(
-            (a, b) =>
-                trophyStateOf(b).earnedXp.compareTo(trophyStateOf(a).earnedXp),
-          );
-
-    if (earned.isEmpty) {
-      return EmptyState.line(t.showcaseEmpty, padding: EdgeInsets.zero);
-    }
-
-    return Row(
-      mainAxisAlignment: .center,
-      mainAxisSize: .min,
-      children: earned
-          .take(4)
-          .map((trophy) => _CabinetSlot(trophy: trophy))
-          .toList(),
-    );
-  }
-}
-
-class _CabinetSlot extends StatelessWidget {
-  const _CabinetSlot({required this.trophy});
-
-  final Trophy trophy;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.user.profile.trophies;
-    final state = trophyStateOf(trophy);
-    final name = t.names[trophy.key.name]!;
-
-    return Tooltip(
-      message: name,
-      child: SizedBox(
-        width: 72,
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            Medal(
-              emblem: emblemFor(trophy.key),
-              color: rarityColors[trophy.rarity]!,
-              tier: state.tier,
-              rarity: trophy.rarity,
-              isDone: state.isDone,
-              size: 44,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              name,
-              style: AppText.label.copyWith(
-                fontSize: 10.5,
-                color: Palette.inkDim,
-              ),
-              textAlign: .center,
-              maxLines: 1,
-              overflow: .ellipsis,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
