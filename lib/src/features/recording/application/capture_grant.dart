@@ -261,7 +261,8 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   /// did not withdraw it. Waiting, accepted, or no answer keeps it.
   ///
   /// Run every [_recheckEvery] while a waiting seat is held, and after every
-  /// refusal as held.
+  /// refusal as held. Accepted ends the minute's re-check: a started game
+  /// reads as accepted for good, so asking again would tell nothing new.
   Future<void> recheckWaiting() async {
     final held = state;
     final seat = held?.seat;
@@ -277,9 +278,15 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
       return;
     }
 
+    if (!ref.mounted) return;
+
     final isGone = status == null || status == .canceled;
 
-    if (isGone && ref.mounted) await _releaseIfStill(generation);
+    if (isGone) {
+      await _releaseIfStill(generation);
+    } else if (status == .accepted && _isStillHeld(generation, seat)) {
+      _stopRechecking();
+    }
   }
 
   Future<void> _releasePending() async {
@@ -391,6 +398,11 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
     if (generation == _generation) await release();
   }
 
+  /// Whether the grant taken as [generation] is still held, for [seat]: a
+  /// re-check that answers after the seat changed speaks of another table.
+  bool _isStillHeld(int generation, CaptureSeat seat) =>
+      generation == _generation && state?.seat == seat;
+
   void _recheckWhileWaiting(CaptureSeat seat) {
     _recheck?.cancel();
     _recheck = seat is WaitingCaptureSeat
@@ -398,13 +410,17 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
         : null;
   }
 
+  void _stopRechecking() {
+    _recheck?.cancel();
+    _recheck = null;
+  }
+
   /// Stops listening and forgets the grant, leaving its tracks alone.
   void _forget() {
     _owned = null;
     _stopWatchingScreen?.call();
     _stopWatchingScreen = null;
-    _recheck?.cancel();
-    _recheck = null;
+    _stopRechecking();
 
     if (ref.mounted) state = null;
   }
