@@ -26,15 +26,18 @@ import '../../support/fake_capture.dart';
 /// the camera and the microphone in the click — the screen picker needs the
 /// click's user activation — and a source refused makes no call at all.
 class _Harness {
-  _Harness(this.container, this.devices, this.created);
+  _Harness(this.container, this.router, this.devices, this.created);
 
   final ProviderContainer container;
+  final GoRouter router;
   final FakeCaptureDevices devices;
 
   /// Every game the server was asked to create, with the screen it declared.
   final List<(Game, bool?)> created;
 
   CaptureGrant? get grant => container.read(captureGrantProvider);
+
+  String get location => router.routerDelegate.currentConfiguration.uri.path;
 }
 
 Game _draft({required bool isRecordable}) => Game.defaults().copyWith(
@@ -128,7 +131,7 @@ Future<_Harness> _pump(
   // Listened for the whole test, as bootstrap keeps it in the app.
   container.listen(captureGrantProvider, (_, _) {});
 
-  return _Harness(container, capture, created);
+  return _Harness(container, router, capture, created);
 }
 
 /// Presses Start, then lets the grant, the create and the snack's slide-in
@@ -137,6 +140,21 @@ Future<void> _start(WidgetTester tester) async {
   await tester.tap(find.byType(GoldButton));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 750));
+}
+
+/// Whether the [button] takes a press. The kit draws a disabled one as a
+/// dimmed [GestureDetector] with no handler; `onPressed` itself is private.
+bool _isEnabled(WidgetTester tester, Type button) {
+  final gesture = tester.widget<GestureDetector>(
+    find
+        .descendant(
+          of: find.byType(button),
+          matching: find.byType(GestureDetector),
+        )
+        .first,
+  );
+
+  return gesture.onTap != null;
 }
 
 /// The sentence a refusal of [sources] is said in.
@@ -281,4 +299,65 @@ void main() {
     expect(find.text(_requires(capture.sourceMicrophone)), findsOneWidget);
     expect(app.grant, isNull);
   });
+
+  // Find an opponent's picker and Start's share one request in flight: a
+  // Start pressed under it would take Find's grant for a lobby game, and Find
+  // would then take the player to a search whose grant is no longer pending.
+  testWidgets(
+    'Start stays dark while Find an opponent is asking, and the search keeps its grant',
+    (tester) async {
+      final gate = Completer<void>();
+      final app = await _pump(
+        tester,
+        devices: FakeCaptureDevices(screenGate: gate),
+      );
+
+      await tester.tap(find.byType(GhostButton));
+      await tester.pump();
+
+      expect(_isEnabled(tester, GoldButton), isFalse);
+
+      await tester.tap(find.byType(GoldButton), warnIfMissed: false);
+      await tester.pump();
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(app.created, isEmpty);
+      expect(app.devices.asked, hasLength(3));
+      expect(app.location, '/play');
+      expect(app.grant?.seat, const CaptureSeat.pending());
+    },
+  );
+
+  // And the other way round: a Find pressed while Start's picker is open
+  // would be refused as a second table for the player's own click.
+  testWidgets(
+    'Find an opponent stays dark while Start is asking, and is not refused as a second table',
+    (tester) async {
+      final gate = Completer<void>();
+      final app = await _pump(
+        tester,
+        devices: FakeCaptureDevices(screenGate: gate),
+      );
+
+      await tester.tap(find.byType(GoldButton));
+      await tester.pump();
+
+      expect(_isEnabled(tester, GhostButton), isFalse);
+
+      await tester.tap(find.byType(GhostButton), warnIfMissed: false);
+      await tester.pump();
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      expect(app.created, hasLength(1));
+      expect(app.devices.asked, hasLength(3));
+      expect(app.location, '/');
+      expect(app.grant?.seat, const CaptureSeat.waiting('g7'));
+      expect(find.text(capture.fullTableHeld), findsNothing);
+    },
+  );
 }
