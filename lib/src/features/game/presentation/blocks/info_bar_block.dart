@@ -221,6 +221,7 @@ class _CompactBar extends ConsumerWidget {
       gameState: _gameState,
       phase: _phase,
       isHidden: isHidden,
+      isScreenCapable: ref.watch(isScreenCaptureSupportedProvider),
       hasPlayerRows: layout == .stacked,
       metrics: SeatMetrics.of(width),
       // The bar seats the players as the board does: the one across from the
@@ -246,6 +247,7 @@ class _CompactRows extends StatelessWidget {
     required this._gameState,
     required this._phase,
     required this._isHidden,
+    required this._isScreenCapable,
     required this._hasPlayerRows,
     required this._metrics,
     required this._seats,
@@ -257,6 +259,10 @@ class _CompactRows extends StatelessWidget {
   final GameState _gameState;
   final _Phase _phase;
   final bool _isHidden;
+
+  /// Whether this device shares a screen in a Full game, so the recording
+  /// chip draws that channel too.
+  final bool _isScreenCapable;
 
   /// Whether the players sit in the bar (stacked) rather than around the
   /// board (split).
@@ -288,6 +294,8 @@ class _CompactRows extends StatelessWidget {
     final game = _gameState.lobbyGame!;
     final isWaiting = _phase == .waiting;
     final hasPlayerRows = _hasPlayerRows;
+    final isTinyPhone =
+        MediaQuery.sizeOf(context).width <= Breakpoints.tinyPhone;
 
     return Column(
       mainAxisSize: .min,
@@ -301,9 +309,7 @@ class _CompactRows extends StatelessWidget {
             // the row carries the variant, the meta, the recording chip and
             // the two buttons, and at 320px nine-pixel gaps are what the chip
             // runs out of room by (EG-568).
-            spacing: MediaQuery.sizeOf(context).width <= Breakpoints.tinyPhone
-                ? 5
-                : 9,
+            spacing: isTinyPhone ? 5 : 9,
             children: [
               Container(
                 width: 26,
@@ -326,6 +332,7 @@ class _CompactRows extends StatelessWidget {
                 child: RecModeChip(
                   key: E2eKeys.gameRecChip,
                   isOn: game.recordable,
+                  isScreenCapable: _isScreenCapable,
                   isLive: isBeingRecorded(_gameState),
                 ),
               ),
@@ -338,7 +345,13 @@ class _CompactRows extends StatelessWidget {
                 children: [
                   _FlipButton(onTap: _onFlip),
                   if (game.recordable && !isWaiting)
-                    _HideButton(hidden: _isHidden, onTap: _onToggleHidden),
+                    // The screen glyph's room on the smallest phones comes
+                    // from Hide's word, which moves into its tooltip.
+                    _HideButton(
+                      isHidden: _isHidden,
+                      hasLabel: !isTinyPhone,
+                      onTap: _onToggleHidden,
+                    ),
                 ],
               ),
             ],
@@ -844,26 +857,38 @@ class _FlipButton extends StatelessWidget {
 
 /// `.mgh-eye` — toggles local feed visibility in the compact bar. Recording and
 /// publishing keep running; this only hides the tiles on the local screen.
+///
+/// Without [_hasLabel] it is the eye alone, whose glyph and colour still say
+/// which way it goes, and the word it dropped is its tooltip.
 class _HideButton extends StatelessWidget {
-  const _HideButton({required this.hidden, required this.onTap});
+  const _HideButton({
+    required this._isHidden,
+    required this._hasLabel,
+    required this._onTap,
+  });
 
-  final bool hidden;
-  final VoidCallback onTap;
+  final bool _isHidden;
+  final bool _hasLabel;
+  final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.t.recording.videoPanel;
-    final color = hidden ? Palette.yellow : Palette.inkDim;
+    final color = _isHidden ? Palette.yellow : Palette.inkDim;
+    final label = _isHidden ? l10n.show : l10n.hide;
 
-    return Material(
+    final button = Material(
       color: Colors.transparent,
       borderRadius: AppRadii.brSm,
       child: InkWell(
         key: E2eKeys.gameHideVideo,
-        onTap: onTap,
+        onTap: _onTap,
         borderRadius: AppRadii.brSm,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          padding: EdgeInsets.symmetric(
+            horizontal: _hasLabel ? 9 : 6,
+            vertical: 5,
+          ),
           decoration: BoxDecoration(
             border: Border.all(color: Palette.line),
             borderRadius: AppRadii.brSm,
@@ -873,25 +898,30 @@ class _HideButton extends StatelessWidget {
             spacing: 5,
             children: [
               Icon(
-                hidden
+                _isHidden
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
                 size: 14,
                 color: color,
               ),
-              Text(
-                hidden ? l10n.show : l10n.hide,
-                style: AppText.label.copyWith(
-                  fontSize: 11,
-                  letterSpacing: 0,
-                  color: color,
+              if (_hasLabel)
+                Text(
+                  label,
+                  style: AppText.label.copyWith(
+                    fontSize: 11,
+                    letterSpacing: 0,
+                    color: color,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
       ),
     );
+
+    if (_hasLabel) return button;
+
+    return Tooltip(message: label, child: button);
   }
 }
 

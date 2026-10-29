@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/camera_tile.dart';
@@ -135,6 +136,7 @@ class _LiveVideo extends HookConsumerWidget {
       connectionError: connectionError,
       isConnecting: roomState.isConnecting,
       isRecording: _isRecording,
+      isScreenCapable: ref.watch(isScreenCaptureSupportedProvider),
       onVisibilityChanged: (isVisible) => isVisible
           ? ref.read(videoHiddenProvider(_gameId).notifier).show()
           : ref.read(videoHiddenProvider(_gameId).notifier).hide(),
@@ -162,6 +164,9 @@ class _LoadingVideoPanel extends StatelessWidget {
   Widget build(BuildContext context) => const _VideoPanelLayout(
     isConnecting: true,
     isRecording: false,
+    // A placeholder, drawn as the desktop this wide panel mostly sits on
+    // draws it once the game arrives.
+    isScreenCapable: true,
     showVideo: true,
     white: CameraTile(nickname: '', isConnecting: true),
     black: CameraTile(nickname: '', isConnecting: true),
@@ -176,6 +181,7 @@ class _VideoPanelLayout extends StatelessWidget {
     required this._black,
     required this.isConnecting,
     required this.isRecording,
+    required this._isScreenCapable,
     required this._showVideo,
     this._connectionError,
     this._onVisibilityChanged,
@@ -185,6 +191,11 @@ class _VideoPanelLayout extends StatelessWidget {
   final String? _connectionError;
   final bool isConnecting;
   final bool isRecording;
+
+  /// Whether this device shares a screen in a Full game, so the chip draws
+  /// that channel too.
+  final bool _isScreenCapable;
+
   final ValueChanged<bool>? _onVisibilityChanged;
   final bool _showVideo;
   final Widget _white;
@@ -207,7 +218,11 @@ class _VideoPanelLayout extends StatelessWidget {
               crossAxisAlignment: .stretch,
               spacing: 8,
               children: [
-                RecModeChip(isOn: true, isLive: isRecording),
+                RecModeChip(
+                  isOn: true,
+                  isScreenCapable: _isScreenCapable,
+                  isLive: isRecording,
+                ),
                 ShowHideSegment(
                   showVideo: _showVideo,
                   onChanged: _onVisibilityChanged,
