@@ -121,6 +121,8 @@
       "filterRated": "Rated",
       "filterTournament": "Tournament",
       "filterBookmarks": "Bookmarks",
+      "bookmarkAdd": "Bookmark this game",
+      "bookmarkRemove": "Remove bookmark",
       "colPlayers": "Players",
       "colResult": "Result",
       "colMoney": "Money",

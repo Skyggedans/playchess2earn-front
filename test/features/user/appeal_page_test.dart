@@ -128,6 +128,12 @@ class _Session extends AuthController {
 
 /// The player's own history, and whatever the export then asked for.
 class _HistoryRepository implements ProfileGamesRepository {
+  @override
+  Future<void> bookmark(String gameId) async {}
+
+  @override
+  Future<void> unbookmark(String gameId) async {}
+
   List<String>? exported;
 
   @override

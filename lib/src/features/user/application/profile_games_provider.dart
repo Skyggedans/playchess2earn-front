@@ -77,6 +77,44 @@ ExportGamesPgnUseCase exportGamesPgnUseCase(Ref ref) =>
 Future<List<ProfileGame>> profileGames(Ref ref, int userId) =>
     ref.read(getProfileGamesUseCaseProvider).call(userId: userId);
 
+/// Marking and unmarking a game in one's own history (EG-655).
+///
+/// Writes, then re-reads the history rather than patching the row in place: a
+/// star is a rare, deliberate tap, the list it belongs to is a single request,
+/// and a local patch would be a second copy of the truth to keep in step. A
+/// refused write changes nothing, so the star stays where the server has it.
+///
+/// keepAlive for the same reason as `ProfileActions`: this is fired from
+/// `ref.read(...notifier)` with nothing listening, and an autoDispose notifier
+/// would be disposed while the request was still in flight.
+@Riverpod(keepAlive: true)
+class GameBookmarkActions extends _$GameBookmarkActions {
+  @override
+  void build() {}
+
+  Future<void> toggle({
+    required int userId,
+    required String gameId,
+    required bool isBookmarked,
+  }) async {
+    final repository = ref.read(profileGamesRepositoryProvider);
+
+    try {
+      if (isBookmarked) {
+        await repository.unbookmark(gameId);
+      } else {
+        await repository.bookmark(gameId);
+      }
+    } catch (_) {
+      // Nothing was written, so nothing is re-read: the star stays as it was
+      // rather than claiming a mark the server refused.
+      return;
+    }
+
+    ref.invalidate(profileGamesProvider(userId));
+  }
+}
+
 /// Downloading a history as PGN.
 ///
 /// keepAlive for the same reason as `ProfileActions`: this is fired from

@@ -5,9 +5,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 
 /// Adapts a domain [ProfileGame] to the [RecentGame] row view-model the profile
-/// UI renders. Fields the backend doesn't track yet (bookmark, and the
-/// tournament's NAME) default to empty. The round is named only for a match
-/// that had more than one.
+/// UI renders. The round is named only for a match that had more than one.
 RecentGame recentGameFromProfile(ProfileGame game) {
   return (
     id: game.id,
@@ -32,12 +30,8 @@ RecentGame recentGameFromProfile(ProfileGame game) {
     ratingDelta: game.ratingDelta,
     playedAt: game.playedAt,
     date: _formatDate(game.playedAt),
-    // Deliberately still null. This slot draws a tournament's NAME under a
-    // trophy, and only the fact is on the wire — the row already says
-    // TOURNAMENT on its chip, and writing the word "Tournament" where a name
-    // goes would read as one.
-    tournament: null,
-    isBookmarked: false,
+    tournament: game.tournamentName,
+    isBookmarked: game.isBookmarked,
     fairPlay: _fairPlay(game),
   );
 }

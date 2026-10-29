@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
@@ -48,6 +49,7 @@ class GamesTab extends ConsumerWidget {
           data: (games) => _GamesView(
             user: user,
             isOwn: isOwn,
+            userId: userId,
             games: games.map(recentGameFromProfile).toList(),
           ),
           loading: () => const _GamesPlaceholder(child: _Loading()),
@@ -176,11 +178,15 @@ class _GamesView extends HookConsumerWidget {
     required this.user,
     required this.games,
     required this.isOwn,
+    required this.userId,
   });
 
   final ProfileUser user;
   final List<RecentGame> games;
   final bool isOwn;
+
+  /// Whose history this is — the bookmark star writes against it.
+  final int userId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -323,6 +329,7 @@ class _GamesView extends HookConsumerWidget {
                       me: user.name,
                       myRating: user.rating,
                       isStriped: e.$1.isOdd,
+                      userId: userId,
                     ),
                     ?switch (e.$2.fairPlay) {
                       final refund? => FairPlayRefundCard(refund: refund),
@@ -896,12 +903,16 @@ class _GameRow extends StatelessWidget {
     required this.me,
     required this.myRating,
     required this.isStriped,
+    required this.userId,
   });
 
   final RecentGame game;
   final String me;
   final int? myRating;
   final bool isStriped;
+
+  /// Whose history this is — the star writes against it.
+  final int userId;
 
   @override
   Widget build(BuildContext context) {
@@ -925,7 +936,7 @@ class _GameRow extends StatelessWidget {
               result: GameResultText(game: game),
               money: GameMoney(amount: game.money),
               kind: _KindCell(game: game),
-              date: _DateCell(game: game),
+              date: _DateCell(game: game, userId: userId),
             ),
           ),
         );
@@ -987,10 +998,51 @@ class _KindCell extends StatelessWidget {
   }
 }
 
-class _DateCell extends StatelessWidget {
-  const _DateCell({required this.game});
+/// The bookmark star: a mark on a game to come back to.
+///
+/// The mockup draws it as a passive glyph beside the date, because its data is
+/// fabricated. A mark nobody can set would be as dead as the column that did
+/// not exist before EG-655, so here the glyph is the control — outlined when
+/// the game is not marked, filled when it is.
+class _BookmarkStar extends ConsumerWidget {
+  const _BookmarkStar({required this.game, required this.userId});
 
   final RecentGame game;
+  final int userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.user.profile.games;
+
+    return Tooltip(
+      message: game.isBookmarked ? t.bookmarkRemove : t.bookmarkAdd,
+      child: InkResponse(
+        key: E2eKeys.gameBookmark(game.id),
+        // A tear-off would capture a notifier the autoDispose scope has already
+        // thrown away by the time the star is tapped.
+        onTap: () => ref
+            .read(gameBookmarkActionsProvider.notifier)
+            .toggle(
+              userId: userId,
+              gameId: game.id,
+              isBookmarked: game.isBookmarked,
+            ),
+        radius: 14,
+        child: Icon(
+          game.isBookmarked ? Icons.star_rounded : Icons.star_outline_rounded,
+          size: 14,
+          color: game.isBookmarked ? Palette.yellow : Palette.inkFaint,
+        ),
+      ),
+    );
+  }
+}
+
+class _DateCell extends StatelessWidget {
+  const _DateCell({required this.game, required this.userId});
+
+  final RecentGame game;
+  final int userId;
 
   @override
   Widget build(BuildContext context) {
@@ -1001,13 +1053,8 @@ class _DateCell extends StatelessWidget {
         Row(
           mainAxisSize: .min,
           children: [
-            if (game.isBookmarked) ...[
-              const Text(
-                '★',
-                style: TextStyle(fontSize: 11, color: Palette.yellow),
-              ),
-              const SizedBox(width: 4),
-            ],
+            _BookmarkStar(game: game, userId: userId),
+            const SizedBox(width: 4),
             Flexible(
               child: Text(
                 game.date,

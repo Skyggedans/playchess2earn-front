@@ -19,6 +19,12 @@ const int _userId = 7;
 
 /// Records what the button asked the server for, and answers with [pgn].
 class _RecordingRepository implements ProfileGamesRepository {
+  @override
+  Future<void> bookmark(String gameId) async {}
+
+  @override
+  Future<void> unbookmark(String gameId) async {}
+
   _RecordingRepository({
     this.pgn = '[Event "x"]\n\n1. e4 *\n',
     this.isBroken = false,
