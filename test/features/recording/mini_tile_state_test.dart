@@ -7,6 +7,7 @@ const PlayerMedia _cameraOn = (
   isMicOn: true,
   isSpeaking: false,
   isScreenOn: false,
+  isPrivate: false,
 );
 
 const PlayerMedia _cameraOff = (
@@ -14,6 +15,17 @@ const PlayerMedia _cameraOff = (
   isMicOn: false,
   isSpeaking: false,
   isScreenOn: false,
+  isPrivate: false,
+);
+
+/// A player whose camera is on and who keeps it from spectators, as one of
+/// them sees it.
+const PlayerMedia _cameraOnPrivate = (
+  isCameraOn: true,
+  isMicOn: true,
+  isSpeaking: false,
+  isScreenOn: false,
+  isPrivate: true,
 );
 
 void main() {
@@ -79,6 +91,32 @@ void main() {
     expect(
       miniTileStateOf(isHidden: false, isConnecting: false, hasError: true),
       MiniTileState.unavailable,
+    );
+  });
+
+  test('a player who keeps their video private reads so', () {
+    // Their camera is on — a spectator just may not subscribe to it — so it
+    // must not read as live and spin for a feed that never comes.
+    expect(
+      miniTileStateOf(
+        isHidden: false,
+        isConnecting: false,
+        hasError: false,
+        media: _cameraOnPrivate,
+      ),
+      MiniTileState.keptPrivate,
+    );
+  });
+
+  test("the viewer's own Hide still comes first", () {
+    expect(
+      miniTileStateOf(
+        isHidden: true,
+        isConnecting: false,
+        hasError: false,
+        media: _cameraOnPrivate,
+      ),
+      MiniTileState.hiddenByMe,
     );
   });
 }

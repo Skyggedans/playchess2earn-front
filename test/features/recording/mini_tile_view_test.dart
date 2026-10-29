@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/mini_tile_view.dart';
 
+final _t = AppLocale.en.buildSync().recording.videoPanel;
+
 Future<void> _pump(WidgetTester tester, MiniTileView tile) async {
   await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(body: Center(child: tile)),
+    TranslationProvider(
+      child: MaterialApp(
+        home: Scaffold(body: Center(child: tile)),
+      ),
     ),
   );
 }
@@ -179,5 +184,27 @@ void main() {
     await tester.tap(find.byType(MiniTileView));
 
     expect(taps, 1);
+  });
+
+  testWidgets('a private tile says why and opens nothing', (tester) async {
+    var taps = 0;
+
+    await _pump(
+      tester,
+      MiniTileView(
+        state: .keptPrivate,
+        name: 'qwerty56',
+        size: 44,
+        onTap: () => taps++,
+      ),
+    );
+
+    expect(find.byTooltip(_t.keptPrivate), findsOneWidget);
+    expect(_iconColor(tester, Icons.lock_outline), Palette.inkFaint);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    await tester.tap(find.byType(MiniTileView));
+
+    expect(taps, 0);
   });
 }

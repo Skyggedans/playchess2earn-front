@@ -17,6 +17,7 @@ void main() {
           isMicOn: false,
           isSpeaking: false,
           isScreenOn: false,
+          isPrivate: false,
         ),
       ),
       OpponentMediaNote.hidCameraAndMic,
@@ -32,6 +33,7 @@ void main() {
           isMicOn: true,
           isSpeaking: false,
           isScreenOn: false,
+          isPrivate: false,
         ),
       ),
       OpponentMediaNote.cameraOff,
@@ -44,6 +46,7 @@ void main() {
       MiniTileState.connecting,
       MiniTileState.hiddenByMe,
       MiniTileState.unavailable,
+      MiniTileState.keptPrivate,
     ]) {
       expect(opponentMediaNoteOf(state: state), isNull, reason: '$state');
     }
