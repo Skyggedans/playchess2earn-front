@@ -244,11 +244,16 @@ class RecordingRoom extends _$RecordingRoom {
   /// again, that this player's screen in [room] still shows the whole screen.
   ///
   /// Whatever screen is published at the time is checked — the one granted in
-  /// the seating click, or one Share again brought back. A check that fails
-  /// is left for the next: the screen stays published until one succeeds.
+  /// the seating click, or one Share again brought back. An unpublish that
+  /// throws is reported, not retried: the screen is already gone from the
+  /// player's side, so the next check finds nothing to drop.
   void _watchScreen(Room room) {
     final participant = room.localParticipant;
     final devices = ref.read(captureDevicesRepositoryProvider);
+
+    // A check runs long after connect(), maybe as the page is leaving, so the
+    // watch holds the sink rather than a ref it might find unmounted.
+    final sink = ref.read(clientErrorSinkProvider);
 
     _screenWatch?.cancel();
     _screenWatch = participant == null
@@ -256,8 +261,21 @@ class RecordingRoom extends _$RecordingRoom {
         : Timer.periodic(const Duration(seconds: 2), (_) async {
             try {
               await dropScreenIfNotWhole(participant, devices);
-            } catch (_) {
-              // Retried two seconds on, while the screen is still published.
+            } catch (error, stack) {
+              // livekit lets the publication go before its first await, so a
+              // throw means the unpublish ran only partway — a stop or a
+              // renegotiation that failed. Nothing is left to retry, and
+              // without this nobody would learn of it.
+              if (!isExpectedClientError(error)) {
+                sink.report(
+                  ClientErrorReport.fromError(
+                    .realtime,
+                    error,
+                    stack,
+                    source: 'livekit:drop-screen',
+                  ),
+                );
+              }
             }
           });
   }
