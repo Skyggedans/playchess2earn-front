@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
@@ -12,27 +13,16 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_presence.d
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/info_bar_block.dart';
+import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
-import 'package:playchess2earn/src/features/recording/domain/usecases/probe_media_devices_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+
+import '../../support/fake_capture.dart';
 
 const _gameId = 'g1';
 
 final _l10n = AppLocale.en.buildSync().game.infoBar;
-
-class _StubProbe implements ProbeMediaDevicesUseCase {
-  const _StubProbe({this.isGranted = true});
-
-  final bool isGranted;
-
-  @override
-  Future<CameraProbe> camera() async => (isGranted: isGranted, track: null);
-
-  @override
-  Future<MicrophoneProbe> microphone() async =>
-      (isGranted: isGranted, track: null);
-}
 
 class _StubGameStateFeed extends GameStateFeed {
   _StubGameStateFeed(this._gameState);
@@ -49,7 +39,10 @@ class _StubSpectatorsFeed extends SpectatorsFeed {
       Stream.value(const GameAudience());
 }
 
-GameState _waitingGame({GameSide ownSide = GameSide.white}) => GameState(
+GameState _waitingGame({
+  GameSide ownSide = GameSide.white,
+  bool isRecordable = true,
+}) => GameState(
   id: _gameId,
   receivedAt: DateTime.now(),
   timersUpdatedAt: DateTime.now(),
@@ -62,7 +55,7 @@ GameState _waitingGame({GameSide ownSide = GameSide.white}) => GameState(
   lobbyGame: Game.defaults().copyWith(
     id: _gameId,
     timeLimit: .limited,
-    recordable: false,
+    recordable: isRecordable,
     bet: Money.fromNum(10, isoCode: 'USDT'),
     whitePlayer: ownSide == .white
         ? const User(id: 1, nickname: 'you', rating: 1163)
@@ -73,10 +66,13 @@ GameState _waitingGame({GameSide ownSide = GameSide.white}) => GameState(
   ),
 );
 
+/// Pumps [child] over a waiting table; [isHeld] first asks for a grant and
+/// holds it for this table, as the click that created it does.
 Future<void> _pump(
   WidgetTester tester, {
   GameSide ownSide = GameSide.white,
-  ProbeMediaDevicesUseCase probe = const _StubProbe(),
+  bool isRecordable = true,
+  bool isHeld = true,
   double width = 1440,
   Widget child = const InfoBarBlock(gameId: _gameId),
 }) async {
@@ -89,7 +85,9 @@ Future<void> _pump(
       overrides: [
         currentUserProvider.overrideWith((ref) async => null),
         gameStateFeedProvider(_gameId).overrideWith(
-          () => _StubGameStateFeed(_waitingGame(ownSide: ownSide)),
+          () => _StubGameStateFeed(
+            _waitingGame(ownSide: ownSide, isRecordable: isRecordable),
+          ),
         ),
         gamePresenceFeedProvider(_gameId).overrideWith(
           (ref) => Stream.value(const GamePresence(gameId: _gameId)),
@@ -97,7 +95,9 @@ Future<void> _pump(
         spectatorsFeedProvider(
           _gameId,
         ).overrideWith(() => _StubSpectatorsFeed()),
-        probeMediaDevicesUseCaseProvider.overrideWithValue(probe),
+        captureDevicesRepositoryProvider.overrideWithValue(
+          FakeCaptureDevices(),
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -111,24 +111,55 @@ Future<void> _pump(
   );
 
   await tester.pump();
+
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(Scaffold).first),
+  );
+
+  // Listened for the whole test, as bootstrap keeps it in the app.
+  container.listen(captureGrantProvider, (_, _) {});
+
+  if (isHeld) {
+    final grants = container.read(captureGrantProvider.notifier);
+
+    await grants.request();
+    grants.holdFor(const .waiting(_gameId));
+  }
+
   await tester.pump();
   await tester.pump();
 }
 
+/// The colour the seat tag draws [label] in.
+Color? _tagColor(WidgetTester tester, String label) =>
+    tester.widget<Text>(find.text(label.toUpperCase())).style?.color;
+
 void main() {
   // The tag used to be a constant green ✓ READY drawn whenever the phase was
-  // "waiting", pinned to the White seat.
-  testWidgets('a ready camera earns the READY tag', (tester) async {
+  // "waiting", pinned to the White seat. It now reads the capture the click
+  // that created the table granted: nothing is probed any more.
+  testWidgets('a Full seat whose grant is held reads ready', (tester) async {
     await _pump(tester);
 
     expect(find.text(_l10n.ready.toUpperCase()), findsOneWidget);
+    expect(_tagColor(tester, _l10n.ready), Palette.green);
+    expect(find.text(_l10n.notShared.toUpperCase()), findsNothing);
   });
 
-  testWidgets('a refused camera is not called ready', (tester) async {
-    await _pump(tester, probe: const _StubProbe(isGranted: false));
+  testWidgets('a Full seat without a grant reads not shared', (tester) async {
+    // A reload let the click's tracks go.
+    await _pump(tester, isHeld: false);
 
     expect(find.text(_l10n.ready.toUpperCase()), findsNothing);
-    expect(find.text(_l10n.noCamera.toUpperCase()), findsOneWidget);
+    expect(find.text(_l10n.notShared.toUpperCase()), findsOneWidget);
+    expect(_tagColor(tester, _l10n.notShared), Palette.red);
+  });
+
+  testWidgets('an Off seat carries no readiness tag', (tester) async {
+    await _pump(tester, isRecordable: false, isHeld: false);
+
+    expect(find.text(_l10n.ready.toUpperCase()), findsNothing);
+    expect(find.text(_l10n.notShared.toUpperCase()), findsNothing);
   });
 
   testWidgets('a creator who took black gets the tag on their own seat', (
@@ -176,7 +207,7 @@ void main() {
     // The other seat is still empty; it gets the waiting placeholder, not a
     // verdict about devices nothing here can see.
     expect(find.text(_l10n.ready.toUpperCase()), findsOneWidget);
-    expect(find.text(_l10n.checkingCamera.toUpperCase()), findsNothing);
+    expect(find.text(_l10n.notShared.toUpperCase()), findsNothing);
   });
 
   testWidgets('the phone bar leaves the seats to the board', (tester) async {

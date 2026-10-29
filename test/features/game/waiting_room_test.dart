@@ -14,27 +14,19 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/waiting_room_block.dart';
+import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
-import 'package:playchess2earn/src/features/recording/domain/usecases/probe_media_devices_use_case.dart';
+import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+
+import '../../support/fake_capture.dart';
 
 const _gameId = 'aZ9K2mQ7';
 
-final _l10n = AppLocale.en.buildSync().game.waitingRoom;
-
-/// Devices whose answers are declared by the test.
-class _StubProbe implements ProbeMediaDevicesUseCase {
-  const _StubProbe({this.isGranted = true});
-
-  final bool isGranted;
-
-  @override
-  Future<CameraProbe> camera() async => (isGranted: isGranted, track: null);
-
-  @override
-  Future<MicrophoneProbe> microphone() async =>
-      (isGranted: isGranted, track: null);
-}
+final _translations = AppLocale.en.buildSync();
+final _l10n = _translations.game.waitingRoom;
+final _capture = _translations.recording.capture;
 
 /// A spectator list fixed by the test — no REST snapshot, no STOMP.
 class _StubSpectatorsFeed extends SpectatorsFeed {
@@ -93,15 +85,29 @@ GameState _waitingGame({
   ),
 );
 
-Future<void> _pump(
+class _Harness {
+  _Harness(this.container, this.devices);
+
+  final ProviderContainer container;
+  final FakeCaptureDevices devices;
+
+  CaptureGrant? get grant => container.read(captureGrantProvider);
+}
+
+/// Pumps the card for [gameState]; [isHeld] first asks for a grant and holds
+/// it for this table, as the click that created it does.
+Future<_Harness> _pump(
   WidgetTester tester, {
   GameState? gameState,
-  ProbeMediaDevicesUseCase probe = const _StubProbe(),
+  FakeCaptureDevices? devices,
+  bool isHeld = false,
   int spectatorCount = 0,
 }) async {
   tester.view.physicalSize = const Size(900, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
+
+  final capture = devices ?? FakeCaptureDevices();
 
   await tester.pumpWidget(
     ProviderScope(
@@ -109,7 +115,10 @@ Future<void> _pump(
         gameStateFeedProvider(
           _gameId,
         ).overrideWith(() => _StubGameStateFeed(gameState ?? _waitingGame())),
-        probeMediaDevicesUseCaseProvider.overrideWithValue(probe),
+        captureDevicesRepositoryProvider.overrideWithValue(capture),
+        currentUserProvider.overrideWith(
+          (ref) async => const User(id: 1, nickname: 'you', rating: 1163),
+        ),
         spectatorsFeedProvider(
           _gameId,
         ).overrideWith(() => _StubSpectatorsFeed(spectatorCount)),
@@ -126,17 +135,39 @@ Future<void> _pump(
   );
 
   await tester.pump();
+
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(WaitingRoomBlock)),
+  );
+
+  // Listened for the whole test, as bootstrap keeps it in the app.
+  container.listen(captureGrantProvider, (_, _) {});
+
+  if (isHeld) {
+    final grants = container.read(captureGrantProvider.notifier);
+
+    await grants.request();
+    grants.holdFor(const .waiting(_gameId));
+  }
+
+  await tester.pump();
+
+  return _Harness(container, capture);
 }
 
-/// Lets the device probe resolve.
+/// Presses Share again, then lets the grant and the snack's slide-in settle.
 ///
 /// Not `pumpAndSettle`: the matchmaking spinner animates for as long as the
 /// table is open, so nothing on this card ever settles.
-Future<void> _probeSettles(WidgetTester tester) async {
+Future<void> _shareAgain(WidgetTester tester) async {
+  await tester.tap(find.text(_l10n.shareAgain));
   await tester.pump();
-  await tester.pump();
-  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 750));
 }
+
+/// The sentence a refusal of [sources] is said in.
+String _requires(String sources) =>
+    '${_capture.requires(sources: sources)} ${_capture.howToAllow}';
 
 /// The icon colour of the checklist row carrying [label].
 ///
@@ -201,47 +232,135 @@ void main() {
   });
 
   group('readiness checklist', () {
-    testWidgets('asks the devices before claiming anything', (tester) async {
-      await _pump(tester);
+    testWidgets(
+      'a Full table whose grant is held says camera & mic ready and screen capture allowed',
+      (tester) async {
+        await _pump(tester, isHeld: true);
 
-      expect(find.text(_l10n.cameraChecking), findsOneWidget);
+        expect(find.text(_l10n.cameraReady), findsOneWidget);
+        expect(find.text(_l10n.screenReady), findsOneWidget);
+        expect(_rowIconColor(tester, _l10n.cameraReady), Palette.green);
+        expect(_rowIconColor(tester, _l10n.screenReady), Palette.green);
+        expect(find.text(_l10n.shareAgain), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'a Full table on a device without a screen says the screen cannot be shared',
+      (tester) async {
+        await _pump(
+          tester,
+          devices: FakeCaptureDevices(isScreenCaptureSupported: false),
+          isHeld: true,
+        );
+
+        expect(find.text(_l10n.cameraReady), findsOneWidget);
+        expect(find.text(_l10n.screenUnavailable), findsOneWidget);
+        expect(find.text(_l10n.screenReady), findsNothing);
+        // A note about the device, not a fault to fix: drawn muted.
+        expect(
+          _rowIconColor(tester, _l10n.screenUnavailable),
+          Palette.inkFaint,
+        );
+      },
+    );
+
+    testWidgets('a Full table after a reload offers to share again', (
+      tester,
+    ) async {
+      // A reload let the click's tracks go: nothing is held for this table.
+      final app = await _pump(tester);
+
+      expect(find.text(_l10n.captureMissing), findsOneWidget);
+      expect(find.text(_l10n.captureMissingHint), findsOneWidget);
+      expect(find.text(_l10n.shareAgain), findsOneWidget);
+      expect(_rowIconColor(tester, _l10n.captureMissing), Palette.red);
+      expect(find.text(_l10n.cameraReady), findsNothing);
+
+      // Offering is not asking: the browser hears nothing until the click.
+      expect(app.devices.asked, isEmpty);
+    });
+
+    testWidgets(
+      'a device without a screen, after a reload, names the camera and the mic alone',
+      (tester) async {
+        await _pump(
+          tester,
+          devices: FakeCaptureDevices(isScreenCaptureSupported: false),
+        );
+
+        expect(find.text(_l10n.captureMissingNoScreen), findsOneWidget);
+        expect(find.text(_l10n.captureMissing), findsNothing);
+        expect(find.text(_l10n.shareAgain), findsOneWidget);
+      },
+    );
+
+    testWidgets('a grant held for another table does not make this one ready', (
+      tester,
+    ) async {
+      final app = await _pump(tester);
+      final grants = app.container.read(captureGrantProvider.notifier);
+
+      await grants.request();
+      grants.holdFor(const .waiting('another'));
+      await tester.pump();
+
+      expect(find.text(_l10n.captureMissing), findsOneWidget);
       expect(find.text(_l10n.cameraReady), findsNothing);
     });
 
-    testWidgets('a working camera and mic report ready', (tester) async {
-      await _pump(tester);
-      await _probeSettles(tester);
+    testWidgets(
+      'sharing again asks in the click and holds the grant for this table',
+      (tester) async {
+        final app = await _pump(tester);
 
-      expect(find.text(_l10n.cameraReady), findsOneWidget);
-      expect(_rowIconColor(tester, _l10n.cameraReady), Palette.green);
-    });
+        await _shareAgain(tester);
 
-    testWidgets('a refused camera says so instead of claiming ready', (
+        expect(app.devices.asked, [
+          CaptureSource.screen,
+          CaptureSource.camera,
+          CaptureSource.microphone,
+        ]);
+        expect(app.grant?.seat, const CaptureSeat.waiting(_gameId));
+        expect(find.text(_l10n.cameraReady), findsOneWidget);
+        expect(find.text(_l10n.screenReady), findsOneWidget);
+        expect(find.text(_l10n.shareAgain), findsNothing);
+      },
+    );
+
+    testWidgets('sharing again refused says which source and how', (
       tester,
     ) async {
-      await _pump(tester, probe: const _StubProbe(isGranted: false));
-      await _probeSettles(tester);
+      final app = await _pump(
+        tester,
+        devices: FakeCaptureDevices(isCameraGranted: false),
+      );
 
-      expect(find.text(_l10n.cameraDenied), findsOneWidget);
+      await _shareAgain(tester);
+
+      expect(find.text(_requires(_capture.sourceCamera)), findsOneWidget);
+      expect(find.text(_l10n.shareAgain), findsOneWidget);
+      expect(app.grant, isNull);
+    });
+
+    testWidgets('an Off table never turns a device on', (tester) async {
+      final app = await _pump(
+        tester,
+        gameState: _waitingGame(isRecordable: false),
+      );
+
+      expect(app.devices.asked, isEmpty);
+      expect(find.text(_l10n.recordingOff), findsOneWidget);
       expect(find.text(_l10n.cameraReady), findsNothing);
-      expect(_rowIconColor(tester, _l10n.cameraDenied), Palette.red);
-    });
-
-    testWidgets('a refusal explains the way out and offers another go', (
-      tester,
-    ) async {
-      await _pump(tester, probe: const _StubProbe(isGranted: false));
-      await _probeSettles(tester);
-
-      expect(find.text(_l10n.cameraDeniedHint), findsOneWidget);
-      expect(find.text(_l10n.cameraRetry), findsOneWidget);
+      expect(find.text(_l10n.screenReady), findsNothing);
+      expect(find.text(_l10n.captureMissing), findsNothing);
+      expect(find.text(_l10n.shareAgain), findsNothing);
     });
 
     testWidgets('the recording line follows the table, not a constant', (
       tester,
     ) async {
-      await _pump(tester);
-      await _probeSettles(tester);
+      await _pump(tester, isHeld: true);
 
       expect(find.text(_l10n.recordingReady), findsOneWidget);
       expect(find.text(_l10n.recordingOff), findsNothing);
@@ -251,7 +370,6 @@ void main() {
       tester,
     ) async {
       await _pump(tester, gameState: _waitingGame(isRecordable: false));
-      await _probeSettles(tester);
 
       expect(find.text(_l10n.recordingOff), findsOneWidget);
       expect(find.text(_l10n.recordingReady), findsNothing);
@@ -261,7 +379,6 @@ void main() {
   group('spectators line', () {
     testWidgets('an empty table keeps the mockup note', (tester) async {
       await _pump(tester);
-      await _probeSettles(tester);
 
       expect(find.text(_l10n.spectatorsNote), findsOneWidget);
     });
@@ -270,7 +387,6 @@ void main() {
       tester,
     ) async {
       await _pump(tester, spectatorCount: 3);
-      await _probeSettles(tester);
 
       expect(find.text(_l10n.spectatorsWatching(count: 3)), findsOneWidget);
       expect(find.text(_l10n.spectatorsNote), findsNothing);
