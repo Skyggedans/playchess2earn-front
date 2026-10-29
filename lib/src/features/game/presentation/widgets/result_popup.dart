@@ -19,6 +19,7 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart'
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_action_button.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_stake_gate.dart';
+import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/user/integration/pgn.dart';
 
 /// The four endings the card has to tell apart.
@@ -366,6 +367,9 @@ class _ResultFigure extends StatelessWidget {
 /// A rematch of a game that never started is not a thing to offer, so an abort
 /// gets the lobby and a fresh search instead — seeded from the terms of the
 /// board that just failed, because "one more like that" is what the button means.
+/// A Full board's search asks for the screen, the camera and the microphone in
+/// that press, since the search page has no click to ask in; a source refused
+/// there is said in a toast and the card stays.
 class _ResultActions extends ConsumerWidget {
   const _ResultActions({
     required this.gameId,
@@ -410,14 +414,23 @@ class _ResultActions extends ConsumerWidget {
               label: l10n.result.findNewGame,
               icon: Icons.search,
               isPrimary: true,
-              onPressed: () {
+              onPressed: () async {
                 final terms = gameState.lobbyGame;
 
                 if (terms != null) {
                   ref.read(newGameDraftProvider.notifier).replace(terms);
                 }
 
-                const PlayRoute().go(context);
+                // A Full game's terms make a Full search, and the search page
+                // cannot ask for its capture: nothing awaited before this, so
+                // the picker gets the click.
+                final isRecordable = ref.read(newGameDraftProvider).recordable;
+
+                if (isRecordable && !await askForSearchCapture(context, ref)) {
+                  return;
+                }
+
+                if (context.mounted) const PlayRoute().go(context);
               },
             ),
           ],
