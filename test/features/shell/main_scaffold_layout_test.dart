@@ -7,11 +7,17 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
+import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_pawn.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_scaffold.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_tab_bar.dart';
+
+const _withdrawnGame =
+    'You stopped sharing your screen, so your game left the lobby and any '
+    'stake is back in your balance.';
 
 GoRouter _buildRouter({bool hasOwnBottomBar = false}) => GoRouter(
   routes: [
@@ -118,5 +124,22 @@ void main() {
     await _pumpAt(tester, 834);
 
     expect(find.byType(MainTabBar), findsNothing);
+  });
+
+  testWidgets('the shell says why a waiting table left the lobby, whatever '
+      'page is under it', (tester) async {
+    // The share can stop on any page — the browser's own "Stop sharing" bar is
+    // not part of the app — so the sentence is the shell's to say, not a
+    // page's. The notice mounted on its own proves nothing about that.
+    await _pumpAt(tester, 1440);
+
+    expect(find.byType(CaptureWithdrawnNotice), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(MainScaffold)),
+    ).read(captureWithdrawnProvider.notifier).announce(.lobbyGame);
+    await tester.pump();
+
+    expect(find.text(_withdrawnGame), findsOneWidget);
   });
 }
