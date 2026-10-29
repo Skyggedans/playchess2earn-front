@@ -102,6 +102,11 @@ class FakeLocalParticipant extends Fake implements LocalParticipant {
   /// The source whose publish the SFU refuses, every time it is tried.
   TrackSource? failPublishOf;
 
+  /// What [removePublishedTrack] throws, every time, once it has let the
+  /// publication go: livekit's drops it before its first await, so a stop or
+  /// a renegotiation that fails after that leaves it gone all the same.
+  Object? unpublishFailure;
+
   @override
   LocalTrackPublication? getTrackPublicationBySource(TrackSource source) =>
       _publications.firstWhereOrNull(
@@ -143,6 +148,10 @@ class FakeLocalParticipant extends Fake implements LocalParticipant {
   }) async {
     calls.add('removePublishedTrack:$trackSid');
     _publications.removeWhere((publication) => publication.sid == trackSid);
+
+    final failure = unpublishFailure;
+
+    if (failure != null) throw failure;
   }
 
   @override

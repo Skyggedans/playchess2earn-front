@@ -4,6 +4,9 @@ import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
 import 'package:livekit_client/livekit_client.dart'
     as livekit
     show ConnectionState;
+import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
+import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
+import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
@@ -75,6 +78,40 @@ class _Tokens implements RecordingRepository {
   Future<String> getRoomToken(String gameId) async => 'token';
 }
 
+class _RecordingSink implements ClientErrorSink {
+  final List<ClientErrorReport> reports = [];
+
+  @override
+  void report(ClientErrorReport report) => reports.add(report);
+}
+
+/// A player's game whose room joins [participant] over [devices], reporting
+/// what fails to [sink]; watched for the whole test, as the game page keeps it.
+ProviderContainer _playerGame(
+  FakeCaptureDevices devices,
+  FakeLocalParticipant participant, {
+  ClientErrorSink sink = const SilentClientErrorSink(),
+}) {
+  final container = ProviderContainer(
+    overrides: [
+      captureDevicesRepositoryProvider.overrideWithValue(devices),
+      clientErrorSinkProvider.overrideWithValue(sink),
+      currentUserProvider.overrideWith((ref) async => _me),
+      liveKitUrlProvider.overrideWithValue('wss://livekit.test'),
+      getRecordingRoomTokenUseCaseProvider.overrideWithValue(
+        GetRecordingRoomTokenUseCase(recordingRepository: _Tokens()),
+      ),
+      recordingRoomProvider(
+        _gameId,
+      ).overrideWith(() => _JoiningRoom(_JoinableRoom(participant))),
+    ],
+  );
+
+  container.listen(recordingRoomProvider(_gameId), (_, _) {});
+
+  return container;
+}
+
 /// A desktop player with everything a Full game asks on the air: [screen],
 /// the camera and the microphone.
 FakeLocalParticipant _sharing(LocalVideoTrack screen) => FakeLocalParticipant(
@@ -128,22 +165,7 @@ void main() {
       final devices = FakeCaptureDevices();
       final screen = fakeVideoTrack(.screenShareVideo);
       final participant = _sharing(screen);
-      final container = ProviderContainer(
-        overrides: [
-          captureDevicesRepositoryProvider.overrideWithValue(devices),
-          currentUserProvider.overrideWith((ref) async => _me),
-          liveKitUrlProvider.overrideWithValue('wss://livekit.test'),
-          getRecordingRoomTokenUseCaseProvider.overrideWithValue(
-            GetRecordingRoomTokenUseCase(recordingRepository: _Tokens()),
-          ),
-          recordingRoomProvider(
-            _gameId,
-          ).overrideWith(() => _JoiningRoom(_JoinableRoom(participant))),
-        ],
-      );
-
-      // Watched for the whole test, as the game page keeps it.
-      container.listen(recordingRoomProvider(_gameId), (_, _) {});
+      final container = _playerGame(devices, participant);
 
       await container
           .read(recordingRoomProvider(_gameId).notifier)
@@ -168,6 +190,45 @@ void main() {
 
       // Disposed inside the test, before its pending-timer check: a watch
       // that outlived the room would fail it.
+      container.dispose();
+    },
+  );
+
+  testWidgets(
+    'an unpublish that fails partway is reported once and not tried again, the screen being gone from the room already',
+    (tester) async {
+      final devices = FakeCaptureDevices();
+      final screen = fakeVideoTrack(.screenShareVideo);
+      final sink = _RecordingSink();
+
+      final participant = _sharing(screen)
+        ..unpublishFailure = Exception('renegotiation failed');
+
+      final container = _playerGame(devices, participant, sink: sink);
+
+      await container
+          .read(recordingRoomProvider(_gameId).notifier)
+          .connect(isSpectator: false);
+
+      devices.switchToTabOrWindow(screen);
+      await tester.pump(const Duration(seconds: 2));
+
+      final report = sink.reports.single;
+
+      expect(report.kind, ClientErrorKind.realtime);
+      expect(report.source, 'livekit:drop-screen');
+      expect(report.message, contains('renegotiation failed'));
+
+      // The next check finds no screen published, so there is nothing to
+      // drop again and nothing more to report.
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(
+        participant.calls.where((call) => call.startsWith('removePublished')),
+        ['removePublishedTrack:pub-screenShareVideo'],
+      );
+      expect(sink.reports, hasLength(1));
+
       container.dispose();
     },
   );
