@@ -272,4 +272,27 @@ void main() {
       expect(app.grant, isNull);
     },
   );
+
+  testWidgets(
+    'a recorded challenge withdrawn in the meantime says it is no longer available and opens nothing',
+    (tester) async {
+      final app = await _pump(tester, failure: challengeWithdrawnError());
+
+      await _pressAccept(tester);
+
+      expect(app.lobby.accepted, [('c1', true)]);
+      expect(
+        find.text(t.user.profile.overview.challengeUnavailable),
+        findsOneWidget,
+      );
+
+      expect(find.text(capture.fullTableHeld), findsNothing);
+      expect(app.location, '/');
+
+      // The grant asked in the click had no seat to go to.
+      expect(app.devices.opened, hasLength(3));
+      expect(app.devices.opened.values.every(app.devices.isStopped), isTrue);
+      expect(app.grant, isNull);
+    },
+  );
 }

@@ -601,6 +601,27 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a recorded accept of a challenge withdrawn in the meantime says it could not accept, puts the invite back and opens nothing',
+    (tester) async {
+      final lobby = _Lobby(failure: challengeWithdrawnError());
+      final app = await _pump(tester, lobby: lobby);
+
+      await _pressAccept(tester);
+
+      expect(lobby.accepted, [('g3', true)]);
+      expect(find.text(_acceptError), findsOneWidget);
+      expect(find.text(capture.fullTableHeld), findsNothing);
+      expect(_accept, findsOneWidget);
+      expect(app.location, '/');
+
+      // The grant asked in the click had no seat to go to.
+      expect(app.devices.opened, hasLength(3));
+      expect(app.devices.opened.values.every(app.devices.isStopped), isTrue);
+      expect(app.grant, isNull);
+    },
+  );
+
   testWidgets('an unrecorded invite is accepted as before', (tester) async {
     final lobby = _Lobby();
     final app = await _pump(

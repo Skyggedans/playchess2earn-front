@@ -176,6 +176,18 @@ DioException fullTableHeldError() {
   );
 }
 
+/// The server's answer to an accept of a challenge withdrawn in the meantime:
+/// a plain 404, with no code of a second table.
+DioException challengeWithdrawnError() {
+  final request = RequestOptions(path: '/lobby');
+
+  return DioException(
+    requestOptions: request,
+    type: .badResponse,
+    response: Response<dynamic>(requestOptions: request, statusCode: 404),
+  );
+}
+
 int _nextTrackId = 0;
 
 class _FakeMediaStreamTrack extends rtc.MediaStreamTrack {
