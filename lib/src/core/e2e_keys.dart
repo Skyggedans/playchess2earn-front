@@ -149,6 +149,12 @@ abstract final class E2eKeys {
   /// The media overlay's close button.
   static const gameMediaClose = ValueKey<String>('e2e-game-media-close');
 
+  /// Share again on the red banner of a Full game whose capture lapsed, or is
+  /// not shared yet: asks for what is missing in its click.
+  static const gameRestoreCapture = ValueKey<String>(
+    'e2e-game-restore-capture',
+  );
+
   /// A crazyhouse hand's slot for [role] (`pawn` … `queen`) of [side]
   /// (`white`/`black`): drag it onto a square, or tap it and then the square.
   static ValueKey<String> pocketSlot(String side, String role) =>
