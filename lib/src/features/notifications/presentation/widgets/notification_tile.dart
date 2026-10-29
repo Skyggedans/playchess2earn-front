@@ -34,47 +34,58 @@ abstract class NotificationTile extends ConsumerWidget {
   });
 
   factory NotificationTile.create({
+    Key? key,
     required Notification notification,
     VoidCallback? onNavigated,
   }) {
     return switch (notification.type) {
       .inviteToGame => _InviteToGameNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
       .gameAccepted => _GameAcceptedNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
       .gameDeclined => _GameDeclinedNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
       .yourMove => _YourMoveNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
       .friendshipRequested => _FriendshipRequestedNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
       .friendshipAccepted => _FriendshipAcceptedNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
       .friendshipRemoved => _FriendshipRemovedNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
       .friendshipDeclined => _FriendshipDeclinedNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
       .followed => _FollowedNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
       .directMessage => _DirectMessageNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
@@ -100,6 +111,7 @@ abstract class NotificationTile extends ConsumerWidget {
       .kycRejected ||
       .lobbyGameOutbid ||
       .unknown => _InfoNotificationTile(
+        key: key,
         notification: notification,
         onNavigated: onNavigated,
       ),
@@ -337,6 +349,7 @@ class _SenderTileContent extends StatelessWidget {
 
 class _InviteToGameNotificationTile extends NotificationTile {
   const _InviteToGameNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   });
@@ -362,6 +375,7 @@ class _GameAcceptedNotificationTile extends NotificationTile {
   // No accept/decline footer: the game has already been accepted, and the
   // buttons offered the challenger a choice they no longer have.
   const _GameAcceptedNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   }) : super(hasFooter: false);
@@ -377,6 +391,7 @@ class _GameAcceptedNotificationTile extends NotificationTile {
 
 class _GameDeclinedNotificationTile extends NotificationTile {
   const _GameDeclinedNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   }) : super(hasFooter: false);
@@ -392,6 +407,7 @@ class _GameDeclinedNotificationTile extends NotificationTile {
 
 class _YourMoveNotificationTile extends NotificationTile {
   const _YourMoveNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   }) : super(hasFooter: false);
@@ -407,6 +423,7 @@ class _YourMoveNotificationTile extends NotificationTile {
 
 class _FriendshipRequestedNotificationTile extends NotificationTile {
   const _FriendshipRequestedNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   });
@@ -430,6 +447,7 @@ class _FriendshipRequestedNotificationTile extends NotificationTile {
 
 class _FriendshipAcceptedNotificationTile extends NotificationTile {
   const _FriendshipAcceptedNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   }) : super(hasFooter: false);
@@ -445,6 +463,7 @@ class _FriendshipAcceptedNotificationTile extends NotificationTile {
 
 class _FriendshipRemovedNotificationTile extends NotificationTile {
   const _FriendshipRemovedNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   }) : super(hasFooter: false);
@@ -460,6 +479,7 @@ class _FriendshipRemovedNotificationTile extends NotificationTile {
 
 class _FriendshipDeclinedNotificationTile extends NotificationTile {
   const _FriendshipDeclinedNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   }) : super(hasFooter: false);
@@ -475,6 +495,7 @@ class _FriendshipDeclinedNotificationTile extends NotificationTile {
 
 class _FollowedNotificationTile extends NotificationTile {
   const _FollowedNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   }) : super(hasFooter: false);
@@ -496,6 +517,7 @@ class _FollowedNotificationTile extends NotificationTile {
 /// line of the burst, not the last.
 class _DirectMessageNotificationTile extends NotificationTile {
   const _DirectMessageNotificationTile({
+    super.key,
     required super.notification,
     super.onNavigated,
   }) : super(hasFooter: false);
@@ -528,8 +550,11 @@ class _DirectMessageNotificationTile extends NotificationTile {
 /// build doesn't recognise at all, which still renders whatever message it
 /// carried rather than showing nothing.
 class _InfoNotificationTile extends NotificationTile {
-  const _InfoNotificationTile({required super.notification, super.onNavigated})
-    : super(hasFooter: false);
+  const _InfoNotificationTile({
+    super.key,
+    required super.notification,
+    super.onNavigated,
+  }) : super(hasFooter: false);
 
   @override
   Widget buildContent(BuildContext context, Notification notification) {
@@ -665,30 +690,34 @@ class _NotificationFooter extends HookConsumerWidget {
   /// Seats the player at the recorded game [gameId] through the capture
   /// grant, asked for before anything is awaited.
   ///
-  /// The tile leaves the bell the moment the accept goes out, so after the
-  /// first await its context is gone: the board is opened and the toast said
-  /// through what outlives it, taken here — the router, the app's messenger,
-  /// and the root navigator's context for the sentences.
+  /// The tile can be gone before the accept is: the bell closed while the
+  /// browser asked, or the tile left it the moment the accept went out. So
+  /// everything used after the first await is taken here, from what outlives
+  /// the tile — the app's container for the accept, the router, the app's
+  /// messenger, and the root navigator's context for the sentences.
   Future<void> _acceptRecorded(
     BuildContext context,
     WidgetRef ref, {
     required String gameId,
   }) async {
+    final container = ProviderScope.containerOf(context, listen: false);
     final router = GoRouter.of(context);
     final snack = AppSnack.of(context);
     final host = Navigator.of(context, rootNavigator: true).context;
     final onNavigated = _onNavigated;
+    final CaptureSeating<void> seating;
 
     try {
       // Nothing is awaited before this: the screen is asked for first, in the
       // click's user activation.
-      final seating = await ref
+      seating = await ref
           .read(captureGrantProvider.notifier)
           .seat(
             isRecordable: true,
-            // Read inside the call, once the grant is in: the browser's
-            // prompts can outlast the bell and its controller.
-            call: (screenCapable) => ref
+            // Through the app's container, not this tile's ref, which is dead
+            // once the tile is: bootstrap keeps the controller for the whole
+            // session.
+            call: (screenCapable) => container
                 .read(notificationsControllerProvider.notifier)
                 .acceptRecordedChallenge(
                   _notification,
@@ -696,16 +725,6 @@ class _NotificationFooter extends HookConsumerWidget {
                 ),
             seatOf: (_) => .seated(gameId),
           );
-
-      if (!host.mounted) return;
-
-      switch (seating) {
-        case CaptureSeatRefused(:final refusal):
-          snack.error(captureRefusalText(host, refusal));
-        case CaptureSeated():
-          router.go('/$gameId');
-          onNavigated?.call();
-      }
     } catch (error) {
       if (host.mounted) {
         snack.error(
@@ -713,6 +732,20 @@ class _NotificationFooter extends HookConsumerWidget {
               host.t.notifications.notificationTile.acceptError,
         );
       }
+
+      return;
+    }
+
+    // Outside the try: whatever goes wrong from here on, the seat was taken,
+    // and it is never told as a refused accept.
+    if (!host.mounted) return;
+
+    switch (seating) {
+      case CaptureSeatRefused(:final refusal):
+        snack.error(captureRefusalText(host, refusal));
+      case CaptureSeated():
+        router.go('/$gameId');
+        onNavigated?.call();
     }
   }
 

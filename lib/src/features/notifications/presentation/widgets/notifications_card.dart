@@ -21,8 +21,12 @@ class NotificationsCard extends ConsumerWidget {
 
     // Anything the row does that draws over the page — following a link,
     // opening Settings — has to take the overlay down with it, or the user
-    // lands on the new screen with the dropdown still hanging over it.
-    void closeDropdown() => Navigator.of(context).pop();
+    // lands on the new screen with the dropdown still hanging over it. A row
+    // can finish after the card is already gone — its barrier closed it while
+    // an accept was still out — and then there is nothing left to close.
+    void closeDropdown() {
+      if (context.mounted) Navigator.of(context).pop();
+    }
 
     return ConstrainedBox(
       constraints: BoxConstraints(

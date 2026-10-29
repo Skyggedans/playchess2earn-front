@@ -50,18 +50,24 @@ class _Groups extends StatelessWidget {
     final today = notifications.where((n) => _isToday(n.createdAt, now));
     final earlier = notifications.where((n) => !_isToday(n.createdAt, now));
 
+    // The groups and their tiles are keyed, so a notification arriving over
+    // STOMP — or Today opening above Earlier — never hands a tile's state to
+    // another notification. An Accept busy while the browser asks for the
+    // capture stays with its own invite, and its tile stays mounted.
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
         if (today.isNotEmpty)
           _Group(
+            key: const ValueKey('today'),
             label: t.today,
             notifications: today,
             onNavigated: onNavigated,
           ),
         if (earlier.isNotEmpty)
           _Group(
+            key: const ValueKey('earlier'),
             label: t.earlier,
             notifications: earlier,
             onNavigated: onNavigated,
@@ -85,6 +91,7 @@ class _Groups extends StatelessWidget {
 
 class _Group extends StatelessWidget {
   const _Group({
+    super.key,
     required this.label,
     required this.notifications,
     required this.onNavigated,
@@ -113,6 +120,7 @@ class _Group extends StatelessWidget {
         ),
         for (final notification in notifications)
           NotificationTile.create(
+            key: ValueKey(notification.id),
             notification: notification,
             onNavigated: onNavigated,
           ),
