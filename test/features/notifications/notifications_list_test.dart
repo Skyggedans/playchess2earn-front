@@ -58,9 +58,6 @@ class _FakeRepository implements NotificationsRepository {
   Future<void> accept(Notification notification) async {}
 
   @override
-  Future<void> clearAll() async {}
-
-  @override
   Future<void> decline(Notification notification) async {}
 
   @override

@@ -22,11 +22,6 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   }
 
   @override
-  Future<void> clearAll() async {
-    await _remoteDataSource.clearAll();
-  }
-
-  @override
   Future<void> decline(Notification notification) async {
     await _remoteDataSource.decline(id: notification.id);
   }

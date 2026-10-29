@@ -1,7 +1,6 @@
 {
   "notificationsCard": {
     "allSettings": "All notification settings ↗",
-    "clearAll": "Clear all",
     "empty": "You're all caught up",
     "emptyCta": "Find a game",
     "emptySub": "Moves, challenges, settled stakes and tournament alerts will land here.",

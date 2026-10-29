@@ -4,8 +4,6 @@ import 'package:playchess2earn/src/features/notifications/domain/entities/notifi
 abstract interface class NotificationsRepository {
   Future<void> accept(Notification notification);
 
-  Future<void> clearAll();
-
   Future<void> decline(Notification notification);
 
   Future<void> delete(Notification notification);

@@ -11,7 +11,6 @@ import 'package:playchess2earn/src/features/notifications/data/repositories/noti
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
 import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/accept_notification_use_case.dart';
-import 'package:playchess2earn/src/features/notifications/domain/usecases/clear_all_notifications_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/decline_notification_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/delete_notification_use_case.dart';
 import 'package:playchess2earn/src/features/notifications/domain/usecases/fetch_notifications_page_use_case.dart';
@@ -66,12 +65,6 @@ DeclineNotificationUseCase declineNotificationUseCase(Ref ref) =>
 @riverpod
 DeleteNotificationUseCase deleteNotificationUseCase(Ref ref) =>
     DeleteNotificationUseCase(
-      repository: ref.read(notificationsRepositoryProvider),
-    );
-
-@riverpod
-ClearAllNotificationsUseCase clearAllNotificationsUseCase(Ref ref) =>
-    ClearAllNotificationsUseCase(
       repository: ref.read(notificationsRepositoryProvider),
     );
 
@@ -147,11 +140,6 @@ class NotificationsController extends _$NotificationsController {
     () => ref
         .read(deleteNotificationUseCaseProvider)
         .call(notification: notification),
-  );
-
-  Future<void> clearAll() => _optimistic(
-    (_) => List<Notification>.empty().lock,
-    () => ref.read(clearAllNotificationsUseCaseProvider).call(),
   );
 
   /// Marks one notification read, leaving it in the list.

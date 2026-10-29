@@ -15,10 +15,6 @@ class NotificationsRemoteDataSource {
     );
   }
 
-  Future<void> clearAll() {
-    return _notificationsApi.clearAllNotifications(cancelToken: _cancelToken);
-  }
-
   Future<void> decline({required int id}) {
     return _notificationsApi.declineNotification(
       id: id,
