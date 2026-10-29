@@ -274,9 +274,11 @@ CaptureRefusal _refused(CaptureGrantOutcome outcome) => switch (outcome) {
   CaptureGranted(:final grant) => fail('expected a refusal, got $grant'),
 };
 
+/// The tracks [grant] still carries: a waiting seat or a search holds only the
+/// screen.
 List<LocalTrack> _tracksOf(CaptureGrant grant) => [
-  grant.camera,
-  grant.microphone,
+  ?grant.camera,
+  ?grant.microphone,
   ?grant.screen,
 ];
 
@@ -350,7 +352,7 @@ void main() {
     () async {
       final app = await _app();
 
-      final grant = await app.granted();
+      await app.granted();
 
       app.notifier.holdFor(const .waiting('g1'));
 
@@ -361,7 +363,7 @@ void main() {
       expect(refusal.isTableHeld, isTrue);
       expect(app.devices.asked, hasLength(3));
       expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
-      expect(_tracksOf(grant).where(app.devices.isStopped), isEmpty);
+      expect(_tracksOf(app.grant!).where(app.devices.isStopped), isEmpty);
     },
   );
 
@@ -699,7 +701,7 @@ void main() {
   test('releasing for a game the grant is not held for keeps it', () async {
     final app = await _app();
 
-    final grant = await app.granted();
+    await app.granted();
 
     app.notifier.holdFor(const .waiting('g1'));
 
@@ -709,7 +711,7 @@ void main() {
     await pumpEventQueue();
 
     expect(app.grant, held);
-    expect(_tracksOf(grant).where(app.devices.isStopped), isEmpty);
+    expect(_tracksOf(held!).where(app.devices.isStopped), isEmpty);
   });
 
   test('a waiting seat whose game was cancelled elsewhere is let go', () async {
@@ -734,7 +736,7 @@ void main() {
 
     app.lobby.statuses['g1'] = .accepted;
 
-    final grant = await app.granted();
+    await app.granted();
 
     app.notifier.holdFor(const .waiting('g1'));
 
@@ -744,7 +746,7 @@ void main() {
     await pumpEventQueue();
 
     expect(app.grant, held);
-    expect(_tracksOf(grant).where(app.devices.isStopped), isEmpty);
+    expect(_tracksOf(held!).where(app.devices.isStopped), isEmpty);
   });
 
   test('a held-table refusal re-checks the table it is held for', () async {
@@ -905,7 +907,7 @@ void main() {
 
       app.lobby.statuses['g1'] = .accepted;
 
-      final grant = _granted(await app.notifier.request());
+      _granted(await app.notifier.request());
 
       app.notifier.holdFor(const .waiting('g1'));
       await tester.pump(const Duration(seconds: 60));
@@ -921,7 +923,7 @@ void main() {
 
       expect(app.lobby.statusReads, 1);
       expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
-      expect(_tracksOf(grant).where(app.devices.isStopped), isEmpty);
+      expect(_tracksOf(app.grant!).where(app.devices.isStopped), isEmpty);
     },
   );
 
@@ -968,7 +970,7 @@ void main() {
       expect(secondCalls, 0);
       expect(app.devices.asked, hasLength(3));
       expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
-      expect(app.devices.opened.values.where(app.devices.isStopped), isEmpty);
+      expect(_tracksOf(app.grant!).where(app.devices.isStopped), isEmpty);
     },
   );
 
@@ -1086,7 +1088,71 @@ void main() {
 
       expect(app.devices.asked, hasLength(3));
       expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
-      expect(app.devices.opened.values.where(app.devices.isStopped), isEmpty);
+      expect(_tracksOf(app.grant!).where(app.devices.isStopped), isEmpty);
     },
   );
+
+  test(
+    'a waiting seat keeps only the screen — camera and microphone stop at once',
+    () async {
+      final app = await _app();
+
+      await app.granted();
+      app.notifier.holdFor(const .waiting('g1'));
+      await pumpEventQueue();
+
+      final camera = app.devices.opened[CaptureSource.camera]!;
+      final microphone = app.devices.opened[CaptureSource.microphone]!;
+      final screen = app.devices.opened[CaptureSource.screen]!;
+
+      expect(app.devices.isStopped(camera), isTrue);
+      expect(app.devices.isStopped(microphone), isTrue);
+      expect(app.devices.isStopped(screen), isFalse);
+      expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
+
+      // Its room is handed only what is still live: the screen. The room
+      // opens the camera and the microphone itself when the game starts.
+      final handed = app.notifier.handOver('g1');
+
+      expect(handed?.screen, same(screen));
+      expect(handed?.isScreenCapable, isTrue);
+      expect(_tracksOf(handed!), [screen]);
+    },
+  );
+
+  test('a search keeps only the screen', () async {
+    final app = await _app();
+
+    await app.granted();
+    app.notifier.holdFor(const .searching());
+    await pumpEventQueue();
+
+    final camera = app.devices.opened[CaptureSource.camera]!;
+    final microphone = app.devices.opened[CaptureSource.microphone]!;
+    final screen = app.devices.opened[CaptureSource.screen]!;
+
+    expect(app.devices.isStopped(camera), isTrue);
+    expect(app.devices.isStopped(microphone), isTrue);
+    expect(app.devices.isStopped(screen), isFalse);
+    expect(app.grant?.seat, const CaptureSeat.searching());
+    expect(_tracksOf(app.grant!), [screen]);
+  });
+
+  test('a seated grant keeps all three for its room', () async {
+    final app = await _app();
+
+    await app.granted();
+    app.notifier.holdFor(const .seated('g1'));
+    await pumpEventQueue();
+
+    final handed = app.notifier.handOver('g1');
+
+    expect(app.devices.opened.values.where(app.devices.isStopped), isEmpty);
+    expect(handed?.camera, same(app.devices.opened[CaptureSource.camera]));
+    expect(
+      handed?.microphone,
+      same(app.devices.opened[CaptureSource.microphone]),
+    );
+    expect(handed?.screen, same(app.devices.opened[CaptureSource.screen]));
+  });
 }
