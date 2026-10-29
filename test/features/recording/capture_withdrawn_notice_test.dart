@@ -23,9 +23,15 @@ const _balance = WalletBalance(
 
 /// Mounts the notice the way the shell does — inside a page, under the app's
 /// messenger — over a container the test announces through.
+///
+/// [pending] is announced before the notice mounts, as one is while the shell
+/// is behind a full-bleed page or a gate; [isBalanceShown] has the balance
+/// read by then, as the header pill reads it.
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   void Function()? onBalanceBuilt,
+  bool isBalanceShown = false,
+  CaptureWithdrawal? pending,
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -38,6 +44,10 @@ Future<ProviderContainer> _pump(
   );
 
   addTearDown(container.dispose);
+
+  if (isBalanceShown) container.listen(walletBalanceProvider, (_, _) {});
+
+  if (pending != null) _announce(container, pending);
 
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -113,5 +123,43 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
 
     expect(builds, 2);
+  });
+  testWidgets('a withdrawal announced while no notice was mounted is said, '
+      'and the balance refreshed, once one mounts', (tester) async {
+    var builds = 0;
+    final container = await _pump(
+      tester,
+      onBalanceBuilt: () => builds++,
+      isBalanceShown: true,
+      pending: .lobbyGame,
+    );
+
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(find.text(_withdrawnGame), findsOneWidget);
+    expect(container.read(captureWithdrawnProvider), isNull);
+    expect(builds, 2);
+  });
+
+  testWidgets('a withdrawal said late does not swallow the next one of its '
+      'kind', (tester) async {
+    final container = await _pump(tester, pending: .search);
+
+    await tester.pump();
+
+    expect(find.text(_withdrawnSearch), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_withdrawnSearch), findsNothing);
+
+    // Left announced, the old one would make this the same value again, which
+    // notifies nobody: no sentence here, and no way home for the search page.
+    _announce(container, .search);
+    await tester.pump();
+
+    expect(find.text(_withdrawnSearch), findsOneWidget);
   });
 }
