@@ -85,7 +85,7 @@ class RecordingRoom extends _$RecordingRoom {
     // and no video ever appears.
     ref.watch(getRecordingRoomTokenUseCaseProvider);
 
-    final room = Room();
+    final room = createRoom();
 
     _isJoined = false;
 
@@ -130,6 +130,13 @@ class RecordingRoom extends _$RecordingRoom {
     return RecordingRoomState(room: room);
   }
 
+  /// The LiveKit room this game's media goes through, made once per build.
+  ///
+  /// A seam: a test hands in a room that joins nothing, and the rest — the
+  /// join, the grant's hand-over, the publish — runs as it does in the app.
+  @visibleForTesting
+  Room createRoom() => Room();
+
   /// Connect and, for players, publish the camera, the microphone and the
   /// screen the seating click granted (see [publishPlayerMedia]). Idempotent —
   /// the first caller wins while the room is joined or being joined, so any
@@ -165,12 +172,19 @@ class RecordingRoom extends _$RecordingRoom {
 
       final error = isSpectator ? null : await _publishMedia(room);
 
+      // The page left while the room was joining: nobody reads its state.
+      if (!ref.mounted) return;
+
       state = state._copyWith(
         isConnecting: false,
         error: error,
         clearError: error == null,
       );
     } catch (error, stack) {
+      // The page left mid-join, and its teardown is what cut the join short:
+      // nothing to show, and nothing to report.
+      if (!ref.mounted) return;
+
       // A failed attempt leaves the room disconnected, so the next consumer to
       // ask drives a retry rather than the panel staying dark forever.
       state = state._copyWith(isConnecting: false, error: .streamUnavailable);
