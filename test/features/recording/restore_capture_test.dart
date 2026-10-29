@@ -10,12 +10,18 @@ import 'package:playchess2earn/src/features/recording/application/player_media.d
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
+import 'package:playchess2earn/src/features/recording/domain/repositories/recording_repository.dart';
+import 'package:playchess2earn/src/features/recording/domain/usecases/get_recording_room_token_use_case.dart';
 import 'package:playchess2earn/src/features/recording/domain/usecases/restore_capture_use_case.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 import '../../support/fake_capture.dart';
 import 'support/fake_local_participant.dart';
 
 const _gameId = 'g1';
+
+const _me = User(id: 7, nickname: 'player');
 
 /// The room as the game page holds it: joined or not, with the player's side
 /// of it. Nothing else of it is read here.
@@ -40,6 +46,63 @@ class _HeldRoom extends RecordingRoom {
   RecordingRoomState build(String gameId) => RecordingRoomState(room: _room);
 }
 
+/// A LiveKit room that joins nothing: connected from its join on, with
+/// [localParticipant] as the player's side of it.
+class _JoinableRoom extends Fake implements Room {
+  _JoinableRoom(this.localParticipant);
+
+  @override
+  final LocalParticipant localParticipant;
+
+  final EventsEmitter<RoomEvent> _events = EventsEmitter<RoomEvent>();
+
+  bool _isJoined = false;
+
+  @override
+  livekit.ConnectionState get connectionState =>
+      _isJoined ? .connected : .disconnected;
+
+  @override
+  Future<void> connect(
+    String url,
+    String token, {
+    ConnectOptions? connectOptions,
+    RoomOptions? roomOptions,
+    FastConnectOptions? fastConnectOptions,
+  }) async {
+    _isJoined = true;
+  }
+
+  @override
+  EventsListener<RoomEvent> createListener({bool synchronized = false}) =>
+      EventsListener(_events, synchronized: synchronized);
+
+  @override
+  Future<void> disconnect() async {
+    _isJoined = false;
+  }
+
+  @override
+  Future<bool> dispose() async => true;
+}
+
+/// The game's room joining [_room] rather than a LiveKit server; the rest of
+/// it — the join, the first publish, the restore — is the real one.
+class _JoiningRoom extends RecordingRoom {
+  _JoiningRoom(this._room);
+
+  final Room _room;
+
+  @override
+  Room createRoom() => _room;
+}
+
+/// The token endpoint, minus the network.
+class _Tokens implements RecordingRepository {
+  @override
+  Future<String> getRoomToken(String gameId) async => 'token';
+}
+
 /// The player's live publications of [sources]: what the room has on the air.
 List<FakeLocalPublication> _live(Iterable<TrackSource> sources) =>
     sources.map(FakeLocalPublication.new).toList();
@@ -54,12 +117,21 @@ Future<CaptureRefusal?> _restore(
   isScreenCapable: isScreenCapable,
 );
 
-/// The game's room over [room] in one app whose browser is [devices].
-RecordingRoom _roomNotifier(FakeCaptureDevices devices, Room room) {
+/// The game's room, as [notifier] makes it, in one app whose browser is
+/// [devices] and whose player is signed in.
+RecordingRoom _roomNotifier(
+  FakeCaptureDevices devices,
+  RecordingRoom Function() notifier,
+) {
   final container = ProviderContainer(
     overrides: [
       captureDevicesRepositoryProvider.overrideWithValue(devices),
-      recordingRoomProvider(_gameId).overrideWith(() => _HeldRoom(room)),
+      currentUserProvider.overrideWith((ref) async => _me),
+      liveKitUrlProvider.overrideWithValue('wss://livekit.test'),
+      getRecordingRoomTokenUseCaseProvider.overrideWithValue(
+        GetRecordingRoomTokenUseCase(recordingRepository: _Tokens()),
+      ),
+      recordingRoomProvider(_gameId).overrideWith(notifier),
     ],
   );
 
@@ -289,19 +361,67 @@ void main() {
   });
 
   group("the game's room", () {
-    test('a room not joined asks for nothing', () async {
+    test('a room not joined asks for nothing, and says so', () async {
       final devices = FakeCaptureDevices();
       final participant = FakeLocalParticipant();
 
       final room = _roomNotifier(
         devices,
-        _Room(connectionState: .reconnecting, localParticipant: participant),
+        () => _HeldRoom(
+          _Room(connectionState: .reconnecting, localParticipant: participant),
+        ),
       );
 
-      expect(await room.restoreCapture(), isNull);
+      expect(
+        await room.restoreCapture(),
+        const CaptureRestoreOutcome.notAsked(),
+      );
       expect(devices.asked, isEmpty);
       expect(participant.calls, isEmpty);
     });
+
+    test(
+      'a room still on its first publish asks for nothing, and says so, so the camera and the microphone go on the air once',
+      () async {
+        final devices = FakeCaptureDevices();
+        final cameraPrompt = Completer<void>();
+        final participant = FakeLocalParticipant(cameraGate: cameraPrompt);
+        final liveKit = _JoinableRoom(participant);
+        final room = _roomNotifier(devices, () => _JoiningRoom(liveKit));
+        final joining = room.connect(isSpectator: false);
+
+        await pumpEventQueue();
+
+        // Joined, with the first publish waiting on the camera prompt: only
+        // that publish stands between this press and a second camera and
+        // microphone on the air.
+        expect(liveKit.connectionState, livekit.ConnectionState.connected);
+        expect(participant.calls, ['setCameraEnabled:true']);
+
+        expect(
+          await room.restoreCapture(),
+          const CaptureRestoreOutcome.notAsked(),
+        );
+        expect(devices.asked, isEmpty);
+        expect(participant.calls, ['setCameraEnabled:true']);
+
+        cameraPrompt.complete();
+        await joining;
+
+        // That publish brought the camera and the microphone; Share again now
+        // asks for what it never carries without a grant, the screen alone.
+        expect(
+          await room.restoreCapture(),
+          const CaptureRestoreOutcome.restored(),
+        );
+        expect(devices.asked, [CaptureSource.screen]);
+        expect(participant.calls, [
+          'setCameraEnabled:true',
+          'setMicrophoneEnabled:true',
+          'publishVideoTrack:screenShareVideo',
+        ]);
+      },
+    );
 
     test(
       'a joined room restores what this browser can share, in the click',
@@ -314,7 +434,9 @@ void main() {
 
         final room = _roomNotifier(
           devices,
-          _Room(connectionState: .connected, localParticipant: participant),
+          () => _HeldRoom(
+            _Room(connectionState: .connected, localParticipant: participant),
+          ),
         );
 
         final restoring = room.restoreCapture();
@@ -323,10 +445,30 @@ void main() {
 
         screenGate.complete();
 
-        expect(await restoring, isNull);
+        expect(await restoring, const CaptureRestoreOutcome.restored());
         expect(participant.calls, ['publishVideoTrack:screenShareVideo']);
       },
     );
+
+    test('a joined room names what the browser still refuses', () async {
+      final devices = FakeCaptureDevices(isCameraGranted: false);
+      final participant = FakeLocalParticipant(
+        publications: _live([.microphone]),
+      );
+
+      final room = _roomNotifier(
+        devices,
+        () => _HeldRoom(
+          _Room(connectionState: .connected, localParticipant: participant),
+        ),
+      );
+
+      expect(
+        await room.restoreCapture(),
+        const CaptureRestoreOutcome.refused(CaptureRefusal(missing: {.camera})),
+      );
+      expect(participant.calls, ['publishVideoTrack:screenShareVideo']);
+    });
 
     test(
       'a joined room on a device that cannot share a screen does not ask for one',
@@ -338,10 +480,15 @@ void main() {
 
         final room = _roomNotifier(
           devices,
-          _Room(connectionState: .connected, localParticipant: participant),
+          () => _HeldRoom(
+            _Room(connectionState: .connected, localParticipant: participant),
+          ),
         );
 
-        expect(await room.restoreCapture(), isNull);
+        expect(
+          await room.restoreCapture(),
+          const CaptureRestoreOutcome.restored(),
+        );
         expect(devices.asked, [CaptureSource.microphone]);
         expect(participant.calls, ['publishAudioTrack']);
       },

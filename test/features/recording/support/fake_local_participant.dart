@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -62,14 +64,20 @@ class FakeLocalPublication<T extends LocalTrack> extends Fake
 /// Only what that code calls is here; anything else is a miswiring and
 /// throws, as a [Fake] does.
 class FakeLocalParticipant extends Fake implements LocalParticipant {
-  FakeLocalParticipant({List<FakeLocalPublication> publications = const []})
-    : _publications = [...publications] {
+  FakeLocalParticipant({
+    List<FakeLocalPublication> publications = const [],
+    this._cameraGate,
+  }) : _publications = [...publications] {
     for (final publication in _publications) {
       publication._owner = this;
     }
   }
 
   final List<FakeLocalPublication> _publications;
+
+  /// Holds [setCameraEnabled]'s answer until the test completes it, the way
+  /// the browser's camera prompt stays open for as long as the player takes.
+  final Completer<void>? _cameraGate;
 
   /// What was asked, in order: `publishVideoTrack:<source>`,
   /// `publishAudioTrack`, `unmute:<source>`, `removePublishedTrack:<sid>`,
@@ -140,6 +148,8 @@ class FakeLocalParticipant extends Fake implements LocalParticipant {
     lastPermissions = trackPermissions;
   }
 
+  /// Logged when asked; enabling puts the camera on the air once the camera
+  /// gate, if any, lets it through.
   @override
   Future<LocalTrackPublication?> setCameraEnabled(
     bool enabled, {
@@ -147,9 +157,12 @@ class FakeLocalParticipant extends Fake implements LocalParticipant {
   }) async {
     calls.add('setCameraEnabled:$enabled');
 
-    return null;
+    await _cameraGate?.future;
+
+    return enabled ? _enable(.camera) : null;
   }
 
+  /// Logged when asked; enabling puts the microphone on the air.
   @override
   Future<LocalTrackPublication?> setMicrophoneEnabled(
     bool enabled, {
@@ -157,8 +170,14 @@ class FakeLocalParticipant extends Fake implements LocalParticipant {
   }) async {
     calls.add('setMicrophoneEnabled:$enabled');
 
-    return null;
+    return enabled ? _enable(.microphone) : null;
   }
+
+  /// The live publication of [source], held from now on as livekit's own
+  /// enable publishes one when none is there.
+  LocalTrackPublication _enable(TrackSource source) =>
+      getTrackPublicationBySource(source) ??
+      _hold(FakeLocalPublication(source));
 
   /// Keeps [publication] as the room would, so its source reads as published
   /// from now on.
