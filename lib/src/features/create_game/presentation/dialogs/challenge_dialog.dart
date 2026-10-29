@@ -3,13 +3,16 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
+import 'package:playchess2earn/src/features/create_game/domain/fair_play_default.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
+import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// Opens the challenge dialog aimed at [nickname]. Resolves when it closes.
@@ -24,8 +27,15 @@ Future<void> showChallengeDialog(
 }
 
 /// A compact create-game form for challenging [nickname] directly: stake,
-/// variant + side and time control. Submitting sends the challenge — the
-/// opponent gets a notification and the game starts only when they accept.
+/// variant + side, time control and fair play. Submitting sends the challenge
+/// — the opponent gets a notification and the game starts only when they
+/// accept.
+///
+/// Fair play follows the form's rule: Full once staked and Off while free,
+/// until the challenger picks one, which no stake edit moves again. A Full
+/// challenge asks for the screen, the camera and the microphone in the press,
+/// before anything is sent, and the grant is held for the challenge while it
+/// waits for an answer.
 class ChallengeDialog extends HookConsumerWidget {
   const ChallengeDialog({super.key, required this.nickname});
 
@@ -33,7 +43,12 @@ class ChallengeDialog extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final draft = useState(Game.smartDefaults());
+    final draft = useState(_freshChallenge());
+
+    // Whether Off or Full is the challenger's own pick, which from then on no
+    // longer follows the stake — the form's draft keeps the same flag.
+    final isFairPlayChosen = useRef(false);
+
     final isSending = useState(false);
     final balance =
         ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
@@ -57,37 +72,70 @@ class ChallengeDialog extends HookConsumerWidget {
       WalletDepositRoute(amount: prefill).push<void>(context);
     }
 
+    // Until fair play is chosen, Full turns on as a stake is set and off as it
+    // is taken back to zero; a new amount on the same side leaves it alone.
+    void update(Game game) => draft.value = isFairPlayChosen.value
+        ? game
+        : withFairPlayDefault(draft.value, game);
+
+    void chooseFairPlay(Game game) {
+      isFairPlayChosen.value = true;
+      draft.value = game;
+    }
+
+    void say(String message) => ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+
     Future<void> submit() async {
       if (isSending.value) return;
 
+      // Busy from the press, before the grant is asked for: a second press
+      // while the picker is open must neither ask again nor be refused as a
+      // second table.
       isSending.value = true;
 
-      try {
-        await ref
-            .read(createGameControllerProvider.notifier)
-            .createChallenge(draft.value, nickname: nickname);
+      final game = draft.value;
 
-        if (context.mounted) {
-          Navigator.of(context).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                context.t.home.cg.challengeSent(nickname: nickname),
-              ),
-            ),
-          );
+      try {
+        // Nothing is awaited before this: the screen is asked for first, in
+        // the click's user activation.
+        final seating = await ref
+            .read(captureGrantProvider.notifier)
+            .seat(
+              isRecordable: game.recordable,
+              // Read inside the call, once the grant is in: the controller is
+              // autoDispose, and the browser's prompts can outlast it.
+              call: (screenCapable) => ref
+                  .read(createGameControllerProvider.notifier)
+                  .createChallenge(
+                    game,
+                    nickname: nickname,
+                    screenCapable: screenCapable,
+                  ),
+              seatOf: (created) => .waiting(created.id),
+            );
+
+        if (!context.mounted) return;
+
+        switch (seating) {
+          case CaptureSeatRefused(:final refusal):
+            isSending.value = false;
+
+            say(captureRefusalText(context, refusal));
+          case CaptureSeated():
+            Navigator.of(context).pop();
+
+            say(context.t.home.cg.challengeSent(nickname: nickname));
         }
       } catch (error) {
         if (context.mounted) {
           isSending.value = false;
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
+          say(
+            fullTableHeldText(context, error) ??
                 responsibleRefusalText(context, error) ??
-                    context.t.home.cg.challengeError,
-              ),
-            ),
+                context.t.home.cg.challengeError,
           );
         }
       }
@@ -111,17 +159,18 @@ class ChallengeDialog extends HookConsumerWidget {
               _DialogHeader(nickname: nickname),
               BalanceAndStakeSection(
                 game: draft.value,
-                onGameUpdated: (game) => draft.value = game,
+                onGameUpdated: update,
                 balance: balance,
                 onAddFunds: addFunds,
               ),
-              ModeAndSideSection(
+              ModeAndSideSection(game: draft.value, onGameUpdated: update),
+              TimeControlSection(game: draft.value, onGameUpdated: update),
+              FairPlaySection(
                 game: draft.value,
-                onGameUpdated: (game) => draft.value = game,
-              ),
-              TimeControlSection(
-                game: draft.value,
-                onGameUpdated: (game) => draft.value = game,
+                // A tap here is the challenger's choice, which the stake must
+                // not move again.
+                onGameUpdated: chooseFairPlay,
+                isScreenCapable: ref.watch(isScreenCaptureSupportedProvider),
               ),
               GoldButton(
                 onPressed: isSending.value || isInsufficient ? null : submit,
@@ -139,6 +188,13 @@ class ChallengeDialog extends HookConsumerWidget {
       ),
     );
   }
+}
+
+/// A fresh challenge: the form's starting terms, on the record when staked.
+Game _freshChallenge() {
+  final draft = Game.smartDefaults();
+
+  return draft.copyWith(recordable: !draft.bet.isZero);
 }
 
 class _DialogHeader extends StatelessWidget {

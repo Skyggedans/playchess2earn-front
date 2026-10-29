@@ -15,7 +15,10 @@ export 'package:playchess2earn/src/features/recording/application/providers.dart
 export 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart'
     show
         CaptureGrant,
+        CaptureGrantOutcome,
+        CaptureGranted,
         CaptureRefusal,
+        CaptureRefused,
         CaptureSeat,
         CaptureSource,
         CaptureWithdrawal,

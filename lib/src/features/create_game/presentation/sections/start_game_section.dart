@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -9,6 +11,8 @@ import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -26,6 +30,13 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 /// under: both actions send them to sign-in, which returns them to the lobby,
 /// and the shortfall — a sentence about a wallet they do not have — is not
 /// shown to them.
+///
+/// A Full draft asks for the screen, the camera and the microphone in the
+/// press itself, before anything is sent: the screen picker needs the click's
+/// user activation. A source the browser refused sends nothing, keeps the
+/// form as it is, and says beside the button what is missing and how to allow
+/// it. Both actions stay dark from the press until the browser and the server
+/// have both answered, so an impatient second press never asks twice.
 class StartGameSection extends HookConsumerWidget {
   const StartGameSection({
     super.key,
@@ -55,6 +66,15 @@ class StartGameSection extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final creating = useState(false);
+
+    // Find an opponent's own busy flag: it asks in its click too, and the
+    // picker stays open for as long as the player takes.
+    final isAsking = useState(false);
+
+    // What the browser refused at the last press, said until the next one.
+    final captureRefusal = useState<CaptureRefusal?>(null);
+
+    final isBusy = creating.value || isAsking.value;
     final amount = _game.betAmount;
     final isSignedIn = ref.watch(currentUserProvider).value != null;
     final isInsufficient = isSignedIn && amount > _balance;
@@ -77,7 +97,7 @@ class StartGameSection extends HookConsumerWidget {
     void signIn() => SignInRoute(from: const HomeRoute().location).go(context);
 
     Future<void> submit() async {
-      if (creating.value || isRefused) {
+      if (creating.value || isAsking.value || isRefused) {
         return;
       }
 
@@ -87,36 +107,58 @@ class StartGameSection extends HookConsumerWidget {
         return;
       }
 
+      // Busy from the press, before the grant is asked for: a second press
+      // while the picker is open must neither ask again nor be refused as a
+      // second table.
       creating.value = true;
+      captureRefusal.value = null;
+
+      final game = _game;
 
       try {
-        final created = await ref
-            .read(createGameControllerProvider.notifier)
-            .create(_game);
+        // Nothing is awaited before this: the screen is asked for first, in
+        // the click's user activation.
+        final seating = await ref
+            .read(captureGrantProvider.notifier)
+            .seat(
+              isRecordable: game.recordable,
+              // Read inside the call, once the grant is in: the controller is
+              // autoDispose, and the browser's prompts can outlast it.
+              call: (screenCapable) => ref
+                  .read(createGameControllerProvider.notifier)
+                  .create(game, screenCapable: screenCapable),
+              seatOf: (created) => .waiting(created.id),
+            );
 
-        if (context.mounted) {
-          // The player stays here. The form goes back to offering the next
-          // game, and the lobby beside it gains the row and the strip.
-          creating.value = false;
+        if (!context.mounted) return;
 
-          final position = created.position;
+        // The player stays here. The form goes back to offering the next
+        // game, and the lobby beside it gains the row and the strip.
+        creating.value = false;
 
-          // Where it landed, when the server said — the row's rank is what
-          // decides how long it waits, and "waiting for an opponent" alone left
-          // the one number that predicts that unsaid. Falls back to the plain
-          // sentence rather than guessing a place.
-          final confirmation = position == null
-              ? context.t.home.cg.created
-              : context.t.home.cg.createdAt(pos: position);
+        switch (seating) {
+          case CaptureSeatRefused(:final refusal):
+            captureRefusal.value = refusal;
+          case CaptureSeated(result: final created):
+            final position = created.position;
 
-          AppSnack.of(context).confirm(confirmation);
+            // Where it landed, when the server said — the row's rank is what
+            // decides how long it waits, and "waiting for an opponent" alone
+            // left the one number that predicts that unsaid. Falls back to the
+            // plain sentence rather than guessing a place.
+            final confirmation = position == null
+                ? context.t.home.cg.created
+                : context.t.home.cg.createdAt(pos: position);
+
+            AppSnack.of(context).confirm(confirmation);
         }
       } catch (error) {
         if (context.mounted) {
           creating.value = false;
 
           AppSnack.of(context).error(
-            responsibleRefusalText(context, error) ??
+            fullTableHeldText(context, error) ??
+                responsibleRefusalText(context, error) ??
                 context.t.home.cg.createError,
           );
         }
@@ -127,10 +169,14 @@ class StartGameSection extends HookConsumerWidget {
     /// [newGameDraftProvider] and enters the queue. Deliberately not a second
     /// creation path: an automatic pairing is not a board posting, and the two
     /// must not both write a lobby row.
-    void findOpponent() {
+    ///
+    /// A Full draft asks for its capture here, because the pre-game screen
+    /// cannot: its search starts with no click behind it. The grant stays
+    /// pending until the search is under way.
+    Future<void> findOpponent() async {
       // Quick pair enters the queue with this very stake, so every reason the
       // board posting is refused refuses the pairing too.
-      if (isRefused) return;
+      if (creating.value || isAsking.value || isRefused) return;
 
       if (!isSignedIn) {
         signIn();
@@ -138,7 +184,34 @@ class StartGameSection extends HookConsumerWidget {
         return;
       }
 
-      ref.read(newGameDraftProvider.notifier).update(_game);
+      captureRefusal.value = null;
+
+      final game = _game;
+
+      if (game.recordable) {
+        isAsking.value = true;
+
+        final grants = ref.read(captureGrantProvider.notifier);
+        final outcome = await grants.request();
+
+        if (!context.mounted) {
+          // Nobody is left to take the search there: a grant asked for it is
+          // let go rather than left sharing.
+          unawaited(grants.abandon());
+
+          return;
+        }
+
+        isAsking.value = false;
+
+        if (outcome case CaptureRefused(:final refusal)) {
+          captureRefusal.value = refusal;
+
+          return;
+        }
+      }
+
+      ref.read(newGameDraftProvider.notifier).update(game);
 
       const PlayRoute().go(context);
     }
@@ -187,9 +260,14 @@ class StartGameSection extends HookConsumerWidget {
               message: context.t.responsible.createGame.breatherPaused(
                 left: '${pausedUntil.difference(DateTime.now()).inMinutes + 1}',
               ),
-            ),
+            )
+          // Said only while the draft still asks for a capture: switched to
+          // Off, the sources it names are no longer needed.
+          else if (captureRefusal.value case final refusal?
+              when _game.recordable)
+            _RefusalNotice(message: captureRefusalText(context, refusal)),
           GoldButton(
-            onPressed: creating.value || isRefused ? null : submit,
+            onPressed: isBusy || isRefused ? null : submit,
             expand: true,
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
@@ -200,7 +278,7 @@ class StartGameSection extends HookConsumerWidget {
           ),
           const SizedBox(height: 9),
           GhostButton(
-            onPressed: creating.value || isRefused ? null : findOpponent,
+            onPressed: isBusy || isRefused ? null : findOpponent,
             expand: true,
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Text(context.t.matchmaking.entry.quickPair),
