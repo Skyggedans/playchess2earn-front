@@ -157,6 +157,11 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
   /// pending grant go before the error is rethrown — even when the page that
   /// asked is already gone. A seat taken holds the grant for [seatOf] its
   /// result.
+  ///
+  /// Unlike [request], a second seat does not share a request still in the
+  /// browser's prompts: it is refused as held too. A control that seats must
+  /// therefore turn busy in its press, before calling this — otherwise an
+  /// impatient double press tells its player they already hold a Full table.
   Future<CaptureSeating<T>> seat<T>({
     required bool isRecordable,
     required Future<T> Function(bool? screenCapable) call,
