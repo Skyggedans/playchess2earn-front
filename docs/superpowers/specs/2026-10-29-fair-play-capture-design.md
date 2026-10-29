@@ -91,8 +91,13 @@ closed and expire.**
 ## Decisions (the owner's)
 
 1. The creator chooses **Off** or **Full** at **any** stake. The back rule
-   "a staked game must be recordable" goes. (It was Andrii's deliberate August
-   decision; he is to hear it from the owner before the back changes.)
+   "a staked game must be recordable" is switched **off, not deleted**: the
+   owner wants to see whether players ask for it back. The back already has the
+   switch — `LOBBY_RECORDING_ENFORCE=false` (and `LOBBY_RECORDING_MIN_STAKE` for
+   a threshold later) — so `RecordingPolicy` and its tests stay. The front
+   still offers Off at every stake; if the rule is turned back on, the form has
+   to learn the threshold from the server instead of hard-coding it. (It was
+   Andrii's deliberate August decision; he is to hear it from the owner.)
 2. **Full** = camera + microphone + screen for both players, granted *before*
    seating.
 3. A joiner who refuses any required source is not seated. The server never
@@ -293,7 +298,10 @@ in both repos.
 - Andrii documented the opposite stance in the back
   (`chess/livekit/CameraPresence.kt`: a dropped connection and a covered
   camera look identical, "so this feeds a report and a moderator, never an
-  automatic forfeit"). Decision 6 reverses it, so it needs his sign-off
+  automatic forfeit"). The owner weighed that stance — under it the game
+  simply plays on to mate or the flag, unrecorded, and the honest player can
+  only complain afterwards — and kept the forfeit: a capture that stays down
+  past the 30 s banner loses the game. Andrii should hear it from the owner
   alongside decision 1.
 - **Undeclared seats** — a client that sends no `screenCapable`: during the
   rollout nothing is enforced for them. Once the front is deployed a cutover
