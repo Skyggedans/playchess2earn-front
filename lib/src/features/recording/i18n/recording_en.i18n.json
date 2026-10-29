@@ -1,4 +1,16 @@
 {
+  "capture": {
+    "and": "and",
+    "fullTableHeld": "You already have a recorded game open. Finish or cancel it before taking another.",
+    "howToAllow": "Allow them for this site in your browser's site settings, then try again.",
+    "requires": "This game requires {sources}.",
+    "sourceCamera": "camera",
+    "sourceMicrophone": "microphone",
+    "sourceScreen": "screen",
+    "wholeScreenOnly": "Share your entire screen, not a tab or a window.",
+    "withdrawnGame": "You stopped sharing your screen, so your game left the lobby and any stake is back in your balance.",
+    "withdrawnSearch": "You stopped sharing your screen, so your search was stopped."
+  },
   "overlay": {
     "cameraOff": "Camera off",
     "cameraOn": "Camera on",
