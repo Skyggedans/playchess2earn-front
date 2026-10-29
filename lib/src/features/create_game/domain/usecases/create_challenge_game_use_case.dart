@@ -7,11 +7,17 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 class CreateChallengeGameUseCase {
   const CreateChallengeGameUseCase({required this._createGame});
 
-  final Future<Game> Function(Game) _createGame;
+  final Future<Game> Function(Game, {bool? screenCapable}) _createGame;
 
   /// Stamps [draft] as a challenge to [nickname], submits it and returns the
-  /// created entity.
-  Future<Game> call(Game draft, {required String nickname}) => _createGame(
+  /// created entity. [screenCapable] is the challenger's declaration for a
+  /// recorded game and passes through unchanged; null declares nothing.
+  Future<Game> call(
+    Game draft, {
+    required String nickname,
+    bool? screenCapable,
+  }) => _createGame(
     draft.copyWith(type: .challenge, nicknameToChallenge: nickname),
+    screenCapable: screenCapable,
   );
 }

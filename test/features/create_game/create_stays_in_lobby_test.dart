@@ -63,7 +63,8 @@ Future<void> _pump(WidgetTester tester) async {
         ),
         createPublicGameUseCaseProvider.overrideWith(
           (ref) => CreatePublicGameUseCase(
-            createGame: (game) async => game.copyWith(id: 'g7', position: 5),
+            createGame: (game, {screenCapable}) async =>
+                game.copyWith(id: 'g7', position: 5),
           ),
         ),
       ],

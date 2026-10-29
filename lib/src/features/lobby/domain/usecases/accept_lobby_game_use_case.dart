@@ -6,5 +6,8 @@ class AcceptLobbyGameUseCase {
 
   final LobbyRepository _repository;
 
-  Future<Game> call({required String id}) => _repository.acceptGame(id);
+  /// [screenCapable] is the joiner's declaration for a recorded game; null for
+  /// an unrecorded one, which declares nothing.
+  Future<Game> call({required String id, bool? screenCapable}) =>
+      _repository.acceptGame(id, screenCapable: screenCapable);
 }

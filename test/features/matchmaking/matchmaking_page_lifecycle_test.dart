@@ -101,7 +101,8 @@ class _SlowRepository
   void fail() => _search.completeError(Exception('rejected'));
 
   @override
-  Future<MatchmakingState> startSearch(Game draft) => _search.future;
+  Future<MatchmakingState> startSearch(Game draft, {bool? screenCapable}) =>
+      _search.future;
 
   @override
   Future<MatchmakingState> current() async => MatchmakingState.idle;

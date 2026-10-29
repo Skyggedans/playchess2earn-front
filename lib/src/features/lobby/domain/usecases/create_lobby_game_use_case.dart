@@ -6,5 +6,8 @@ class CreateLobbyGameUseCase {
 
   final LobbyRepository _repository;
 
-  Future<Game> call({required Game game}) => _repository.createGame(game);
+  /// [screenCapable] is the creator's declaration for a recorded game; null
+  /// for an unrecorded one, which declares nothing.
+  Future<Game> call({required Game game, bool? screenCapable}) =>
+      _repository.createGame(game, screenCapable: screenCapable);
 }

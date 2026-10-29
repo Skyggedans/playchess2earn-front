@@ -16,8 +16,11 @@ class LobbyRepositoryImpl implements LobbyRepository {
   final LobbyRemoteDataSource _remoteDataSource;
 
   @override
-  Future<Game> acceptGame(String id) async {
-    final response = await _remoteDataSource.acceptGame(id: id);
+  Future<Game> acceptGame(String id, {bool? screenCapable}) async {
+    final response = await _remoteDataSource.acceptGame(
+      id: id,
+      screenCapable: screenCapable,
+    );
 
     return decodeRestGame(response);
   }
@@ -32,10 +35,14 @@ class LobbyRepositoryImpl implements LobbyRepository {
     await _remoteDataSource.cancelGame(id: id);
   }
 
+  /// The declaration is set after mapping: the draft does not carry it, and
+  /// auto_mappr leaves a target field with no source at its default.
   @override
-  Future<Game> createGame(Game game) async {
+  Future<Game> createGame(Game game, {bool? screenCapable}) async {
     final response = await _remoteDataSource.createGame(
-      request: gameToCreateGameRequest(game),
+      request: gameToCreateGameRequest(
+        game,
+      ).copyWith(screenCapable: screenCapable),
     );
 
     return decodeRestGame(response);

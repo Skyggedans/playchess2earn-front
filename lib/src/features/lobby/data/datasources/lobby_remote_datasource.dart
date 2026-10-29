@@ -17,8 +17,8 @@ class LobbyRemoteDataSource {
   final LobbyApi _lobbyApi;
   final CancelToken? _cancelToken;
 
-  Future<GameModel> acceptGame({required String id}) {
-    return _lobbyApi.acceptGame(id: id);
+  Future<GameModel> acceptGame({required String id, bool? screenCapable}) {
+    return _lobbyApi.acceptGame(id: id, screenCapable: screenCapable);
   }
 
   Future<void> cancelAllChallenges() {

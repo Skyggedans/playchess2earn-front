@@ -56,9 +56,13 @@ abstract class LobbyApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// [screenCapable] is the joiner's declaration for a recorded game. The
+  /// accept has no body, so it travels as a query parameter, and a null — an
+  /// unrecorded game — is dropped from the URL rather than sent.
   @PUT('/lobby/{id}/accept')
   Future<GameModel> acceptGame({
     @Path() required String id,
+    @Query('screenCapable') bool? screenCapable,
     @CancelRequest() CancelToken? cancelToken,
   });
 

@@ -7,5 +7,8 @@ class StartMatchmakingUseCase {
 
   final MatchmakingRepository _repository;
 
-  Future<MatchmakingState> call(Game draft) => _repository.startSearch(draft);
+  /// [screenCapable] is the searcher's declaration for a recorded search; null
+  /// for an unrecorded one, which declares nothing.
+  Future<MatchmakingState> call(Game draft, {bool? screenCapable}) =>
+      _repository.startSearch(draft, screenCapable: screenCapable);
 }

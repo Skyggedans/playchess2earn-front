@@ -7,7 +7,10 @@ abstract interface class MatchmakingRepository {
 
   /// Enters the queue on the terms of [draft], the create-game form's game.
   /// Returns a pairing straight away when someone was already waiting.
-  Future<MatchmakingState> startSearch(Game draft);
+  ///
+  /// [screenCapable] is the searcher's declaration for a recorded search —
+  /// whether this browser can share a whole screen. Null declares nothing.
+  Future<MatchmakingState> startSearch(Game draft, {bool? screenCapable});
 
   /// Leaves the queue, or withdraws from an offer that is on the table.
   Future<MatchmakingState> cancelSearch();

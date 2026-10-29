@@ -14,7 +14,8 @@ part 'providers.g.dart';
 @riverpod
 CreatePublicGameUseCase createPublicGameUseCase(Ref ref) {
   return CreatePublicGameUseCase(
-    createGame: (game) => createLobbyGame(ref, game),
+    createGame: (game, {screenCapable}) =>
+        createLobbyGame(ref, game, screenCapable: screenCapable),
   );
 }
 
@@ -24,7 +25,8 @@ CreatePublicGameUseCase createPublicGameUseCase(Ref ref) {
 @riverpod
 CreateChallengeGameUseCase createChallengeGameUseCase(Ref ref) {
   return CreateChallengeGameUseCase(
-    createGame: (game) => createLobbyGame(ref, game),
+    createGame: (game, {screenCapable}) =>
+        createLobbyGame(ref, game, screenCapable: screenCapable),
   );
 }
 
@@ -35,16 +37,27 @@ class CreateGameController extends _$CreateGameController {
   void build() {}
 
   /// Creates a public game from [game] and returns the created entity.
-  Future<Game> create(Game game) {
-    return ref.read(createPublicGameUseCaseProvider)(game);
+  ///
+  /// [screenCapable] is the creator's declaration for a recorded game; null
+  /// for an unrecorded one.
+  Future<Game> create(Game game, {bool? screenCapable}) {
+    return ref.read(createPublicGameUseCaseProvider)(
+      game,
+      screenCapable: screenCapable,
+    );
   }
 
   /// Creates a challenge to [nickname] from [game] and returns the created
-  /// entity.
-  Future<Game> createChallenge(Game game, {required String nickname}) {
+  /// entity. [screenCapable] is declared as in [create].
+  Future<Game> createChallenge(
+    Game game, {
+    required String nickname,
+    bool? screenCapable,
+  }) {
     return ref.read(createChallengeGameUseCaseProvider)(
       game,
       nickname: nickname,
+      screenCapable: screenCapable,
     );
   }
 }

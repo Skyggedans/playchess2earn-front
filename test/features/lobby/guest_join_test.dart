@@ -64,7 +64,7 @@ class _GuestRepository implements LobbyRepository {
   }) async => owner == null ? _rows : _page([]);
 
   @override
-  Future<Game> acceptGame(String id) async {
+  Future<Game> acceptGame(String id, {bool? screenCapable}) async {
     accepted.add(id);
 
     return _game(0);

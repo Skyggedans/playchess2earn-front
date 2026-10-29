@@ -45,11 +45,12 @@ class _CountingRepository implements LobbyRepository {
   }
 
   @override
-  Future<Game> acceptGame(String id) async =>
+  Future<Game> acceptGame(String id, {bool? screenCapable}) async =>
       Game.defaults().copyWith(id: id, status: .accepted);
 
   @override
-  Future<Game> createGame(Game game) async => game.copyWith(id: 'g2');
+  Future<Game> createGame(Game game, {bool? screenCapable}) async =>
+      game.copyWith(id: 'g2');
 
   @override
   Future<void> cancelGame(String id) async {}

@@ -293,7 +293,10 @@ class _FakeRepository
   Future<MatchmakingState> cancelSearch() async => MatchmakingState.idle;
 
   @override
-  Future<MatchmakingState> startSearch(Game draft) async {
+  Future<MatchmakingState> startSearch(
+    Game draft, {
+    bool? screenCapable,
+  }) async {
     if (isStartFailing) {
       throw Exception('rejected');
     }

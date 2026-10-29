@@ -179,11 +179,14 @@ class IncomingChallengesController extends _$IncomingChallengesController {
   /// starts the game. Returns the accepted game so the caller can navigate to
   /// it. On failure the list refetches — the usual cause is a challenge that
   /// was cancelled while the panel showed it.
-  Future<Game> accept(Game challenge) async {
+  ///
+  /// [screenCapable] is the declaration for a recorded challenge; null for an
+  /// unrecorded one.
+  Future<Game> accept(Game challenge, {bool? screenCapable}) async {
     try {
       final game = await ref
           .read(acceptLobbyGameUseCaseProvider)
-          .call(id: challenge.id);
+          .call(id: challenge.id, screenCapable: screenCapable);
 
       _remove(challenge.id);
       dismissChallenge(ref, challenge.id);
@@ -232,8 +235,13 @@ class LobbyController extends _$LobbyController {
   /// The row leaves the waiting list, so every position below it shifts and the
   /// lobby is one game shorter. Neither number is on this controller's state,
   /// which is why the two side reads have to be told.
-  Future<Game> acceptGame(String id) async {
-    final game = await ref.read(acceptLobbyGameUseCaseProvider).call(id: id);
+  ///
+  /// [screenCapable] is the joiner's declaration for a recorded game; null for
+  /// an unrecorded one.
+  Future<Game> acceptGame(String id, {bool? screenCapable}) async {
+    final game = await ref
+        .read(acceptLobbyGameUseCaseProvider)
+        .call(id: id, screenCapable: screenCapable);
 
     _invalidateSideReads();
 

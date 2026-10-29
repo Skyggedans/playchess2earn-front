@@ -6,10 +6,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 /// Public adapter: create [game] through the lobby — the backend places it in
 /// the lobby's waiting list and broadcasts it over the lobby topic.
-Future<Game> createLobbyGame(Ref ref, Game game) async {
+///
+/// [screenCapable] is the creator's declaration for a recorded game — whether
+/// this browser can share a whole screen. Null, for an unrecorded game,
+/// declares nothing.
+Future<Game> createLobbyGame(Ref ref, Game game, {bool? screenCapable}) async {
   final created = await ref
       .read(createLobbyGameUseCaseProvider)
-      .call(game: game);
+      .call(game: game, screenCapable: screenCapable);
 
   // The realtime frame puts the new row on the board's page, but the two reads
   // that describe the *whole* list — the viewer's own waiting game and the top
@@ -20,6 +24,24 @@ Future<Game> createLobbyGame(Ref ref, Game game) async {
   ref.read(lobbyListRevisionProvider.notifier).bump();
 
   return created;
+}
+
+/// Public adapter: seat the caller in the lobby game [id] and return the
+/// started game — how a challenge is accepted from outside the lobby.
+///
+/// [screenCapable] is the joiner's declaration for a recorded game, sent as
+/// the accept's query parameter; null, for an unrecorded game, sends nothing.
+Future<Game> acceptLobbyGame(Ref ref, String id, {bool? screenCapable}) async {
+  final accepted = await ref
+      .read(acceptLobbyGameUseCaseProvider)
+      .call(id: id, screenCapable: screenCapable);
+
+  // Same reason as [createLobbyGame]: the accepted game leaves the waiting
+  // list, and the your-position strip and the top rows are refetched rather
+  // than merged.
+  ref.read(lobbyListRevisionProvider.notifier).bump();
+
+  return accepted;
 }
 
 /// Public adapter: cancel the waiting lobby game [id] — the backend removes it

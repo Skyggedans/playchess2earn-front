@@ -100,9 +100,14 @@ class MatchmakingController extends _$MatchmakingController {
   /// Unlike [accept] and [decline], a failure here is published to [state]:
   /// there is no live offer to protect, and a player whose search never started
   /// is owed the failure rather than a spinner that never resolves.
-  Future<void> start(Game draft) async {
+  ///
+  /// [screenCapable] is the searcher's declaration for a recorded search; null
+  /// for an unrecorded one.
+  Future<void> start(Game draft, {bool? screenCapable}) async {
     try {
-      final next = await ref.read(startMatchmakingUseCaseProvider).call(draft);
+      final next = await ref
+          .read(startMatchmakingUseCaseProvider)
+          .call(draft, screenCapable: screenCapable);
 
       _publish(AsyncData(next));
     } catch (error, stackTrace) {

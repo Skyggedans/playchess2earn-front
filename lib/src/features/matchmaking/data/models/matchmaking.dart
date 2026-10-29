@@ -34,7 +34,11 @@ enum MatchmakingModelPhase {
 }
 
 /// The terms a search runs on. Travels outward only.
-@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+///
+/// [screenCapable] is the searcher's declaration for a recorded search, set by
+/// the repository after mapping: true when this browser can share a whole
+/// screen. An unrecorded search leaves it null, and the body omits it.
+@Freezed(copyWith: true, equal: false, fromJson: false, toJson: true)
 abstract class MatchmakingSearchRequest with _$MatchmakingSearchRequest {
   const factory MatchmakingSearchRequest({
     required double bet,
@@ -44,6 +48,7 @@ abstract class MatchmakingSearchRequest with _$MatchmakingSearchRequest {
     @Default(0) int time,
     @Default(0) int timeIncrement,
     @Default(false) bool recordable,
+    @JsonKey(includeIfNull: false) bool? screenCapable,
   }) = _MatchmakingSearchRequest;
 }
 

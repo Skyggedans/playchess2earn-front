@@ -39,7 +39,14 @@ abstract class LobbyResponse with _$LobbyResponse {
       _$LobbyResponseFromJson(json);
 }
 
-@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+/// Body of `POST /lobby`.
+///
+/// [screenCapable] is the creator's declaration for a recorded game: true when
+/// this browser can share a whole screen, so the server requires the screen
+/// beside the camera and the microphone. It is set by the repository after
+/// mapping, because the draft does not carry it, and an unrecorded game leaves
+/// it null — which the body omits rather than sending as a null.
+@Freezed(copyWith: true, equal: false, fromJson: false, toJson: true)
 abstract class CreateGameRequest with _$CreateGameRequest {
   const factory CreateGameRequest({
     required double bet,
@@ -53,6 +60,7 @@ abstract class CreateGameRequest with _$CreateGameRequest {
     int? ratingRangeMin,
     int? ratingRangeMax,
     String? nicknameToChallenge,
+    @JsonKey(includeIfNull: false) bool? screenCapable,
   }) = _CreateGameRequest;
 }
 

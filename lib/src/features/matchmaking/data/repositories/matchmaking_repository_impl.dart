@@ -17,10 +17,17 @@ class MatchmakingRepositoryImpl implements MatchmakingRepository {
     return matchmakingStateModelToEntity(response);
   }
 
+  /// The declaration is set after mapping: the draft does not carry it, and
+  /// auto_mappr leaves a target field with no source at its default.
   @override
-  Future<MatchmakingState> startSearch(Game draft) async {
+  Future<MatchmakingState> startSearch(
+    Game draft, {
+    bool? screenCapable,
+  }) async {
     final response = await _remoteDataSource.startSearch(
-      gameToMatchmakingSearchRequest(draft),
+      gameToMatchmakingSearchRequest(
+        draft,
+      ).copyWith(screenCapable: screenCapable),
     );
 
     return matchmakingStateModelToEntity(response);

@@ -4,14 +4,17 @@ import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.d
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 
+/// [screenCapable] on [acceptGame] and [createGame] is the seat's declaration
+/// for a recorded game — whether this browser can share a whole screen. It is
+/// passed only for a recorded game; null declares nothing.
 abstract interface class LobbyRepository {
-  Future<Game> acceptGame(String id);
+  Future<Game> acceptGame(String id, {bool? screenCapable});
 
   Future<void> cancelAllChallenges();
 
   Future<void> cancelGame(String id);
 
-  Future<Game> createGame(Game game);
+  Future<Game> createGame(Game game, {bool? screenCapable});
 
   Future<Game> getGameById(String id);
 
