@@ -1,9 +1,14 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
+import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 
 import 'support/game_page_harness.dart';
+
+final _t = AppLocale.en.buildSync().recording.videoPanel;
 
 /// A player who muted the opponent before the page was drawn.
 class _OpponentAlreadyMuted extends MutedPlayers {
@@ -116,5 +121,34 @@ void main() {
 
     expect(find.byType(VideoHiddenNote), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the narrowest phone fits three channels with Hide as an icon', (
+    tester,
+  ) async {
+    // The first row was already full at 320px (EG-568). The screen glyph's
+    // room comes from Hide's word: the eye and its colour still say Show or
+    // Hide, and the word moves into the tooltip.
+    final room = await roomOutsideFakeClock(tester);
+
+    await pumpGamePage(
+      tester,
+      width: 320,
+      state: harnessGame(),
+      room: room,
+      overrides: [isScreenCaptureSupportedProvider.overrideWithValue(true)],
+    );
+
+    final hideTooltip = find
+        .ancestor(
+          of: find.byKey(E2eKeys.gameHideVideo),
+          matching: find.byType(Tooltip),
+        )
+        .first;
+
+    expect(tester.takeException(), isNull);
+    expect(find.byIcon(Icons.desktop_windows_outlined), findsOneWidget);
+    expect(tester.widget<Tooltip>(hideTooltip).message, _t.hide);
+    expect(find.text(_t.hide), findsNothing);
   });
 }
