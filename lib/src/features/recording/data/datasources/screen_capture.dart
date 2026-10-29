@@ -18,3 +18,7 @@ bool isWholeScreen(LocalVideoTrack track) => false;
 /// listening. A no-op here: nothing is shared that a browser could end.
 void Function() whenTrackEnded(LocalTrack track, void Function() onEnded) =>
     () {};
+
+/// Whether the browser has already ended [track]. Never here: nothing is
+/// shared that a browser could end.
+bool hasTrackEnded(LocalTrack track) => false;

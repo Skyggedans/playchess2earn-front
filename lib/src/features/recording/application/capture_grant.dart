@@ -296,11 +296,15 @@ class CaptureGrantNotifier extends _$CaptureGrantNotifier {
 
     final screen = grant.screen;
 
-    _stopWatchingScreen = screen == null
-        ? null
-        : ref
-              .read(captureDevicesRepositoryProvider)
-              .whenEnded(screen, _onScreenEnded);
+    if (screen == null) return;
+
+    final devices = ref.read(captureDevicesRepositoryProvider);
+
+    _stopWatchingScreen = devices.whenEnded(screen, _onScreenEnded);
+
+    // Stopped during the camera or the microphone prompt, before anything
+    // listened: its `ended` has fired and will not fire again.
+    if (devices.hasEnded(screen)) _onScreenEnded();
   }
 
   void _onScreenEnded() {

@@ -32,6 +32,11 @@ abstract interface class CaptureDevicesRepository {
   Future<MicrophoneCapture> openMicrophone();
 
   /// Calls [onEnded] when the browser ends [track]; returns the call that
-  /// stops listening.
+  /// stops listening. A track the browser ended before this was called is
+  /// never reported here — ask [hasEnded].
   void Function() whenEnded(LocalTrack track, void Function() onEnded);
+
+  /// Whether the browser has already ended [track], heard or not: its one
+  /// `ended` may have fired while nothing listened, during a later prompt.
+  bool hasEnded(LocalTrack track);
 }

@@ -71,3 +71,12 @@ void Function() whenTrackEnded(LocalTrack track, void Function() onEnded) {
 
   return () => jsTrack.removeEventListener('ended', listener);
 }
+
+/// Whether the browser has already ended [track] — read off its state, since
+/// an `ended` fired before anything listened is not fired again.
+bool hasTrackEnded(LocalTrack track) {
+  final mediaStreamTrack = track.mediaStreamTrack;
+
+  return mediaStreamTrack is MediaStreamTrackWeb &&
+      mediaStreamTrack.jsTrack.readyState == 'ended';
+}

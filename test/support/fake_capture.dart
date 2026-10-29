@@ -72,7 +72,7 @@ class FakeCaptureDevices implements CaptureDevicesRepository {
     [...?_endedListeners[screen]].forEach((onEnded) => onEnded());
   }
 
-  /// Whether the browser has ended [track], heard or not.
+  @override
   bool hasEnded(LocalTrack track) => _ended.contains(track);
 
   @override

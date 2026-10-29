@@ -53,6 +53,9 @@ class CaptureDevicesRepositoryImpl implements CaptureDevicesRepository {
   @override
   void Function() whenEnded(LocalTrack track, void Function() onEnded) =>
       whenTrackEnded(track, onEnded);
+
+  @override
+  bool hasEnded(LocalTrack track) => hasTrackEnded(track);
 }
 
 /// The picker opened on the entire screen, this tab left out of it.
