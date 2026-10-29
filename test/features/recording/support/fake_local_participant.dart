@@ -1,0 +1,158 @@
+import 'package:collection/collection.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:livekit_client/livekit_client.dart';
+
+/// One of the player's own publications in the room, minus LiveKit: its
+/// source, the track behind it when the test gives one, and whether it is
+/// muted.
+///
+/// Generic over its track as livekit's is, so a publish can hand one back as
+/// the `LocalTrackPublication<LocalVideoTrack>` it promises; written without a
+/// type argument it is any local track's.
+class FakeLocalPublication<T extends LocalTrack> extends Fake
+    implements LocalTrackPublication<T> {
+  FakeLocalPublication(this.source, {this.track, this._isMuted = false});
+
+  @override
+  final TrackSource source;
+
+  @override
+  final T? track;
+
+  /// How often [unmute] was called.
+  int unmuteCount = 0;
+
+  bool _isMuted;
+
+  /// The participant whose log an unmute lands in, once one holds this.
+  FakeLocalParticipant? _owner;
+
+  @override
+  String get sid => 'pub-${source.name}';
+
+  @override
+  bool get muted => _isMuted;
+
+  @override
+  Future<void> unmute({bool stopOnMute = true}) async {
+    unmuteCount++;
+    _isMuted = false;
+    _owner?.calls.add('unmute:${source.name}');
+  }
+}
+
+/// The player's side of the room, minus LiveKit: the publications it holds,
+/// and one log, in order, of what the code under test asked of it.
+///
+/// Only what that code calls is here; anything else is a miswiring and
+/// throws, as a [Fake] does.
+class FakeLocalParticipant extends Fake implements LocalParticipant {
+  FakeLocalParticipant({List<FakeLocalPublication> publications = const []})
+    : _publications = [...publications] {
+    for (final publication in _publications) {
+      publication._owner = this;
+    }
+  }
+
+  final List<FakeLocalPublication> _publications;
+
+  /// What was asked, in order: `publishVideoTrack:<source>`,
+  /// `publishAudioTrack`, `unmute:<source>`, `removePublishedTrack:<sid>`,
+  /// `setTrackSubscriptionPermissions`, `setCameraEnabled:<enabled>` and
+  /// `setMicrophoneEnabled:<enabled>`. A publish the SFU refused published
+  /// nothing and is not in it.
+  final List<String> calls = [];
+
+  /// What the last [setTrackSubscriptionPermissions] named.
+  List<ParticipantTrackPermission>? lastPermissions;
+
+  /// What the last [setTrackSubscriptionPermissions] allowed everyone.
+  bool? lastAllParticipantsAllowed;
+
+  /// The source whose publish the SFU refuses, every time it is tried.
+  TrackSource? failPublishOf;
+
+  @override
+  LocalTrackPublication? getTrackPublicationBySource(TrackSource source) =>
+      _publications.firstWhereOrNull(
+        (publication) => publication.source == source,
+      );
+
+  @override
+  Future<LocalTrackPublication<LocalVideoTrack>> publishVideoTrack(
+    LocalVideoTrack track, {
+    VideoPublishOptions? publishOptions,
+  }) async {
+    if (track.source == failPublishOf) throw Exception('publish refused');
+
+    calls.add('publishVideoTrack:${track.source.name}');
+
+    return _hold(
+      FakeLocalPublication<LocalVideoTrack>(track.source, track: track),
+    );
+  }
+
+  @override
+  Future<LocalTrackPublication<LocalAudioTrack>> publishAudioTrack(
+    LocalAudioTrack track, {
+    AudioPublishOptions? publishOptions,
+  }) async {
+    if (track.source == failPublishOf) throw Exception('publish refused');
+
+    calls.add('publishAudioTrack');
+
+    return _hold(
+      FakeLocalPublication<LocalAudioTrack>(track.source, track: track),
+    );
+  }
+
+  @override
+  Future<void> removePublishedTrack(
+    String trackSid, {
+    bool notify = true,
+  }) async {
+    calls.add('removePublishedTrack:$trackSid');
+    _publications.removeWhere((publication) => publication.sid == trackSid);
+  }
+
+  @override
+  void setTrackSubscriptionPermissions({
+    required bool allParticipantsAllowed,
+    List<ParticipantTrackPermission> trackPermissions = const [],
+  }) {
+    calls.add('setTrackSubscriptionPermissions');
+    lastAllParticipantsAllowed = allParticipantsAllowed;
+    lastPermissions = trackPermissions;
+  }
+
+  @override
+  Future<LocalTrackPublication?> setCameraEnabled(
+    bool enabled, {
+    CameraCaptureOptions? cameraCaptureOptions,
+  }) async {
+    calls.add('setCameraEnabled:$enabled');
+
+    return null;
+  }
+
+  @override
+  Future<LocalTrackPublication?> setMicrophoneEnabled(
+    bool enabled, {
+    AudioCaptureOptions? audioCaptureOptions,
+  }) async {
+    calls.add('setMicrophoneEnabled:$enabled');
+
+    return null;
+  }
+
+  /// Keeps [publication] as the room would, so its source reads as published
+  /// from now on.
+  FakeLocalPublication<T> _hold<T extends LocalTrack>(
+    FakeLocalPublication<T> publication,
+  ) {
+    publication._owner = this;
+    _publications.add(publication);
+
+    return publication;
+  }
+}
