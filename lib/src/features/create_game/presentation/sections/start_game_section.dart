@@ -289,12 +289,14 @@ class StartGameSection extends HookConsumerWidget {
   }
 }
 
-/// Why the start button is dark.
+/// Why both actions are dark, or why the last press went nowhere.
 ///
-/// A disabled CTA with no sentence beside it is the same dead end as a live one
-/// that fails on submit — the player is told nothing either way. [onAction] is
-/// null where there is nothing to go and change: a cap the platform sets is not
-/// the player's to review.
+/// The stake cap and the breather darken Start the battle and Find an
+/// opponent; a capture the browser refused leaves them live but sent nothing.
+/// A CTA with no sentence beside it is a dead end either way — dark, or live
+/// and failing on submit, the player is told nothing. [onAction] is null where
+/// there is nothing to go and change: a cap the platform sets is not the
+/// player's to review.
 class _RefusalNotice extends StatelessWidget {
   const _RefusalNotice({
     required this.message,
