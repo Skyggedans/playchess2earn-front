@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
@@ -12,7 +13,7 @@ import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_
 
 import '../../support/pump_at.dart';
 
-/// The two frames the design hands over: desktop 1440 and mobile 390.
+/// The two frames the design hands over: a desktop 1440 and a mobile 390.
 ///
 /// `design/Puzzles Frames.html` renders the hub at hard pixels on exactly these
 /// two widths so Figma and Flutter can be held against each other. What is
@@ -20,10 +21,19 @@ import '../../support/pump_at.dart';
 /// sit beside which, and the ratios the mockup's `fr` units work out to — not
 /// the presence of widgets, which `puzzles_page_test.dart` already covers.
 ///
-/// Content width is `AppLayout.contentMaxWidth` (1344) at 1440, and `390 − 32`
-/// at 390.
-const _desktopContent = 1344.0;
-const _mobileContent = 358.0;
+/// **The widths are the device's; the numbers they produce are the layout's.**
+/// The app lays out inside [GlobalUiScale], so a 1440 desktop reaches the page
+/// as 1200 logical pixels and a 390 phone as 325, and the content column is
+/// what the gutter leaves of those — never the mockup's own 1344 and 358,
+/// which are real pixels that the zoom goes on to render these at. The ratios
+/// and the column counts read the same in either unit, which is why they are
+/// what this file pins; the absolute numbers are the mockup's divided by
+/// [GlobalUiScale.factor].
+///
+/// Every number below is therefore logical: `1200 − 44` of content at 1440,
+/// and `325 − 32` at 390.
+const _desktopContent = 1156.0;
+const _mobileContent = 293.0;
 
 PuzzleModeInfo _mode(PuzzleMode key) => PuzzleModeInfo(
   key: key,
@@ -92,38 +102,50 @@ PuzzleHub _hubWithModes() => _hub.copyWith(
   ],
 );
 
-Future<void> _pumpFrame(
-  WidgetTester tester,
-  double width, {
-  PuzzleHub? hub,
-}) => pumpAtWidth(
-  tester,
-  width,
-  const PuzzlesPage(),
-  // An unscaled baseline, predating the discovery that the app lays out inside
-  // `GlobalUiScale`. The overflow that came with turning it on is fixed; what
-  // remains is that every width in this file describes the logical space rather
-  // than a device, which is a puzzles-zone re-base rather than a test edit.
-  isScaled: false,
-  height: width > 1000 ? 2200 : 2900,
-  settle: const Duration(milliseconds: 200),
-  scope: (shell) => ProviderScope(
-    // Riverpod 3 retries a failed provider, which would hang pumpAndSettle.
-    retry: (_, _) => null,
-    overrides: [
-      puzzleHubProvider.overrideWith((ref) async => hub ?? _hubWithModes()),
-    ],
-    child: shell,
-  ),
-);
+Future<void> _pumpFrame(WidgetTester tester, double width, {PuzzleHub? hub}) =>
+    pumpAtWidth(
+      tester,
+      width,
+      const PuzzlesPage(),
+      height: width > 1000 ? 2640 : 3480,
+      settle: const Duration(milliseconds: 200),
+      scope: (shell) => ProviderScope(
+        // Riverpod 3 retries a failed provider, which would hang pumpAndSettle.
+        retry: (_, _) => null,
+        overrides: [
+          puzzleHubProvider.overrideWith((ref) async => hub ?? _hubWithModes()),
+        ],
+        child: shell,
+      ),
+    );
 
 const _statLabels = ['Solved', 'Win rate', 'Best streak', 'Net earned'];
+
+/// Where a widget sits, in the space the app lays out in.
+///
+/// [WidgetTester.getTopLeft] walks out to the real window, so it comes back
+/// multiplied by [GlobalUiScale.factor], while [WidgetTester.getSize] is the
+/// render object's own and does not. Mixing the two in one expectation — a gap
+/// between two measured rects, a width against a named constant — is the way
+/// this file read 28.8 where the design says 24. Everything here goes through
+/// [_at] and [_rect] so that every number in an expectation is logical.
+///
+/// Dividing by 1.2 does not land exactly, so a gap between two of these
+/// carries float noise (an 18 arrives as 18.000000000000057) and is asserted
+/// with a tolerance. A tolerance of a hundredth still fails a position that is
+/// out by the factor, which is the mistake worth catching.
+Offset _at(WidgetTester tester, Finder finder) =>
+    tester.getTopLeft(finder) / GlobalUiScale.factor;
+
+/// A widget's logical box: [_at] for where it is, `getSize` for how big.
+Rect _rect(WidgetTester tester, Finder finder) =>
+    _at(tester, finder) & tester.getSize(finder);
 
 Finder _tile(String label) =>
     find.ancestor(of: find.text(label), matching: find.byType(Container)).first;
 
 Iterable<double> _tileTops(WidgetTester tester) =>
-    _statLabels.map((label) => tester.getTopLeft(_tile(label)).dy);
+    _statLabels.map((label) => _at(tester, _tile(label)).dy);
 
 double _tileWidth(WidgetTester tester, String label) =>
     tester.getSize(_tile(label)).width;
@@ -147,14 +169,14 @@ double _bottomInset(WidgetTester tester) => tester
     .bottom;
 
 Iterable<double> _tops(WidgetTester tester, Finder finder) =>
-    finder.evaluate().map((e) => tester.getTopLeft(find.byWidget(e.widget)).dy);
+    finder.evaluate().map((e) => _at(tester, find.byWidget(e.widget)).dy);
 
 /// How far the hero's top edge sits below the frame's content top — the
 /// `.app-wrap` inset plus `.puz-hero`'s own top margin, which the mockup
 /// stacks rather than merging.
 double _heroInset(WidgetTester tester) =>
-    tester.getTopLeft(find.byType(PuzzleHeroBlock)).dy -
-    tester.getTopLeft(find.byType(PageContent)).dy;
+    _at(tester, find.byType(PuzzleHeroBlock)).dy -
+    _at(tester, find.byType(PageContent)).dy;
 
 /// The inset a block's outermost box paints — the [Container] a
 /// [SurfaceCard] or a card renders, read off the widget rather than measured.
@@ -169,8 +191,9 @@ EdgeInsets _boxInset(WidgetTester tester, Finder block) => tester
 double _baselineOf(WidgetTester tester, Finder finder) {
   final box = tester.renderObject<RenderBox>(finder);
 
-  // Dry, because the wet one may only be asked during the parent's layout.
-  return tester.getTopLeft(finder).dy +
+  // Dry, because the wet one may only be asked during the parent's layout —
+  // and logical, because the baseline it returns is, while the offset is not.
+  return _at(tester, finder).dy +
       box.getDryBaseline(box.constraints, .alphabetic)!;
 }
 
@@ -191,7 +214,7 @@ void main() {
 
       expect(cards, findsNWidgets(4));
       expect(_tops(tester, cards).toSet(), hasLength(1));
-      expect(tester.getSize(cards.first).width, closeTo(324, .5));
+      expect(tester.getSize(cards.first).width, closeTo(277, .5));
     });
 
     testWidgets('the headline is the frame\'s 54, not the phone\'s 36', (
@@ -213,7 +236,7 @@ void main() {
       (tester) async {
         await _pumpFrame(tester, 1440);
 
-        expect(_heroInset(tester), 52);
+        expect(_heroInset(tester), closeTo(52, .01));
       },
     );
 
@@ -239,8 +262,8 @@ void main() {
     ) async {
       await _pumpFrame(tester, 1440);
 
-      final hero = tester.getRect(find.byType(PuzzleHeroBlock));
-      final free = tester.getRect(find.byType(FreePuzzleCard));
+      final hero = _rect(tester, find.byType(PuzzleHeroBlock));
+      final free = _rect(tester, find.byType(FreePuzzleCard));
 
       expect(free.top, hero.top);
       expect(free.left, greaterThan(hero.left));
@@ -251,8 +274,8 @@ void main() {
     testWidgets('the week and the leaders split 1.1fr to 1fr', (tester) async {
       await _pumpFrame(tester, 1440);
 
-      final stats = tester.getRect(find.byType(MyPuzzleStatsBlock));
-      final earners = tester.getRect(find.byType(TopEarnersBlock));
+      final stats = _rect(tester, find.byType(MyPuzzleStatsBlock));
+      final earners = _rect(tester, find.byType(TopEarnersBlock));
 
       expect(earners.top, stats.top);
       expect(stats.width / earners.width, closeTo(1.1, .01));
@@ -263,9 +286,9 @@ void main() {
       await _pumpFrame(tester, 1440);
 
       expect(_tileTops(tester).toSet(), hasLength(1));
-      // The panel is 694.57 wide less its 20px inset and the 1px border CSS
-      // counts too, so four tiles at a 12 gap come to 154.14 each.
-      expect(_tileWidth(tester, 'Solved'), closeTo(154.14, .1));
+      // The panel is 596.10 wide less its 20px inset and the 1px border CSS
+      // counts too, so four tiles at a 12 gap come to 129.52 each.
+      expect(_tileWidth(tester, 'Solved'), closeTo(129.52, .1));
     });
 
     testWidgets('the live seats come last, after the week and the leaders', (
@@ -273,15 +296,12 @@ void main() {
     ) async {
       await _pumpFrame(tester, 1440);
 
-      final live = tester.getTopLeft(find.byType(LiveSeatsBlock)).dy;
+      final live = _at(tester, find.byType(LiveSeatsBlock)).dy;
 
+      expect(live, greaterThan(_at(tester, find.byType(TopEarnersBlock)).dy));
       expect(
         live,
-        greaterThan(tester.getTopLeft(find.byType(TopEarnersBlock)).dy),
-      );
-      expect(
-        live,
-        greaterThan(tester.getTopLeft(find.byType(MyPuzzleStatsBlock)).dy),
+        greaterThan(_at(tester, find.byType(MyPuzzleStatsBlock)).dy),
       );
     });
 
@@ -340,10 +360,10 @@ void main() {
         hub: _hubWithModes().copyWith(resumableSessionId: 'abc'),
       );
 
-      final strip = tester.getRect(find.byType(PuzzleResumeStrip));
-      final hero = tester.getRect(find.byType(PuzzleHeroBlock));
+      final strip = _rect(tester, find.byType(PuzzleResumeStrip));
+      final hero = _rect(tester, find.byType(PuzzleHeroBlock));
 
-      expect(hero.top - strip.bottom, 24);
+      expect(hero.top - strip.bottom, closeTo(24, .01));
     });
   });
 
@@ -377,7 +397,7 @@ void main() {
       (tester) async {
         await _pumpFrame(tester, 390);
 
-        expect(_heroInset(tester), 36);
+        expect(_heroInset(tester), closeTo(36, .01));
       },
     );
 
@@ -407,8 +427,8 @@ void main() {
     ) async {
       await _pumpFrame(tester, 390);
 
-      final hero = tester.getRect(find.byType(PuzzleHeroBlock));
-      final free = tester.getRect(find.byType(FreePuzzleCard));
+      final hero = _rect(tester, find.byType(PuzzleHeroBlock));
+      final free = _rect(tester, find.byType(FreePuzzleCard));
 
       expect(free.left, hero.left);
       expect(free.top, greaterThan(hero.top));
@@ -418,8 +438,8 @@ void main() {
     testWidgets('the week and the leaders stack too', (tester) async {
       await _pumpFrame(tester, 390);
 
-      final stats = tester.getRect(find.byType(MyPuzzleStatsBlock));
-      final earners = tester.getRect(find.byType(TopEarnersBlock));
+      final stats = _rect(tester, find.byType(MyPuzzleStatsBlock));
+      final earners = _rect(tester, find.byType(TopEarnersBlock));
 
       expect(earners.left, stats.left);
       expect(earners.top, greaterThan(stats.top));
@@ -434,8 +454,8 @@ void main() {
       expect(tops[1], tops[0]);
       expect(tops[2], greaterThan(tops[0]));
       expect(tops[3], tops[2]);
-      // 358 less the 16px inset and the border, two tiles at a 10 gap.
-      expect(_tileWidth(tester, 'Solved'), closeTo(157, .1));
+      // 293 less the 16px inset and the border, two tiles at a 10 gap.
+      expect(_tileWidth(tester, 'Solved'), closeTo(124.5, .1));
     });
 
     testWidgets('the live seats are still the last thing on the page', (
@@ -444,8 +464,8 @@ void main() {
       await _pumpFrame(tester, 390);
 
       expect(
-        tester.getTopLeft(find.byType(LiveSeatsBlock)).dy,
-        greaterThan(tester.getTopLeft(find.byType(TopEarnersBlock)).dy),
+        _at(tester, find.byType(LiveSeatsBlock)).dy,
+        greaterThan(_at(tester, find.byType(TopEarnersBlock)).dy),
       );
     });
 
@@ -458,10 +478,10 @@ void main() {
         hub: _hubWithModes().copyWith(resumableSessionId: 'abc'),
       );
 
-      final strip = tester.getRect(find.byType(PuzzleResumeStrip));
-      final hero = tester.getRect(find.byType(PuzzleHeroBlock));
+      final strip = _rect(tester, find.byType(PuzzleResumeStrip));
+      final hero = _rect(tester, find.byType(PuzzleHeroBlock));
 
-      expect(hero.top - strip.bottom, 18);
+      expect(hero.top - strip.bottom, closeTo(18, .01));
     });
   });
 }

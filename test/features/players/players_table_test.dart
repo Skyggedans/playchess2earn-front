@@ -39,6 +39,9 @@ void main() {
       ),
       scope: (shell) =>
           UncontrolledProviderScope(container: container, child: shell),
+      // The table decides by its own box — `_formCutoffWidth`, which is the
+      // columns' arithmetic and not a rung — so this width is the room it is
+      // handed, never a device. The narrow case goes through `pumpAtArea`.
       isScaled: false,
     );
   }

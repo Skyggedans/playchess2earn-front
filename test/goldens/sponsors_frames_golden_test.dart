@@ -26,7 +26,15 @@ import '../support/pump_at.dart';
 ///
 /// The view is set to the full frame height rather than scrolled — the page is
 /// a scroll view, and a shorter viewport would photograph the top of it and
-/// silently drop the directory off the bottom.
+/// silently drop the directory off the bottom. Which is what it was doing:
+/// both frames were captured a pixel or four short of their own content, and
+/// the directory this file exists to photograph was not in either picture.
+///
+/// **Both numbers passed to [_shoot] are the window's, and the page lays out
+/// inside [GlobalUiScale]** — a 1440 desktop reaches it as 1200 logical
+/// pixels, so the height must be the logical page's times the factor. There is
+/// no assertion that can catch a frame that is too short; after changing
+/// anything about this page, check that the bottom of each picture is empty.
 ///
 /// The listings' `logoUrl` stays null: `BrandLogo` would reach for the network.
 FakeSponsorRepository _repository() => FakeSponsorRepository()
@@ -50,8 +58,6 @@ Future<void> _shoot(WidgetTester tester, double width, double height) async {
     tester,
     width,
     const SponsorsPage(),
-    // The goldens are captured without the app's global scale.
-    isScaled: false,
     height: height,
     settle: const Duration(milliseconds: 200),
     scope: (shell) => ProviderScope(
@@ -73,7 +79,7 @@ Future<void> _shoot(WidgetTester tester, double width, double height) async {
 
 void main() {
   testWidgets('desktop 1440', (tester) async {
-    await _shoot(tester, 1440, 1900);
+    await _shoot(tester, 1440, 2460);
 
     await expectLater(
       find.byType(SponsorsPage),
@@ -82,7 +88,7 @@ void main() {
   });
 
   testWidgets('mobile 390', (tester) async {
-    await _shoot(tester, 390, 3900);
+    await _shoot(tester, 390, 5580);
 
     await expectLater(
       find.byType(SponsorsPage),

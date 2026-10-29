@@ -56,14 +56,12 @@ Future<void> _pump(
   WidgetTester tester,
   FakeSponsorRepository repository, {
   double width = 1440,
-  bool isScaled = true,
 }) async {
   await pumpAtWidth(
     tester,
     width,
     const SponsorsPage(),
     height: 4000,
-    isScaled: isScaled,
     settle: const Duration(milliseconds: 200),
     scope: (shell) => ProviderScope(
       retry: (_, _) => null,
@@ -188,7 +186,7 @@ void main() {
   testWidgets(
     'the dashboard spans the row and the other tiles take a third of it',
     (tester) async {
-      await _pump(tester, _repository(), isScaled: false);
+      await _pump(tester, _repository());
 
       final blockWidth = tester.getSize(find.byType(PlacementsBlock)).width;
 

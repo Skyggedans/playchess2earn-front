@@ -27,6 +27,8 @@ void main() {
       onNext: () {},
       onPage: (_) {},
     ),
+    // The pager reads no width at all: the number is room to render in
+    // rather than a device, so the scale would only move it.
     isScaled: false,
   );
 

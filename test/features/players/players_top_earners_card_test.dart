@@ -25,6 +25,7 @@ void main() {
           ],
           child: shell,
         ),
+        // The rail reads no width: this is room to render in, not a device.
         isScaled: false,
       );
 

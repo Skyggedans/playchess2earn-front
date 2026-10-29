@@ -36,6 +36,8 @@ void main() {
       ),
       scope: (shell) =>
           UncontrolledProviderScope(container: container, child: shell),
+      // What is asserted is that the header survives an empty page, not what
+      // a device of this width gets: room to render in, not a device.
       isScaled: false,
     );
 
@@ -57,6 +59,7 @@ void main() {
       tester,
       400,
       const EmptyState.line('No players match these filters'),
+      // The line form's own composition, at room enough to render it.
       isScaled: false,
     );
 

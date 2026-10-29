@@ -24,6 +24,7 @@ void main() {
           ],
           child: shell,
         ),
+        // The card reads no width: this is room to render in, not a device.
         isScaled: false,
       );
 
@@ -57,6 +58,7 @@ void main() {
         ],
         child: shell,
       ),
+      // Room to render in, not a device — as above.
       isScaled: false,
     );
 

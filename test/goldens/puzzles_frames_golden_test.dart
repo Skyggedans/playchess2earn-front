@@ -25,6 +25,13 @@ import '../support/pump_at.dart';
 ///
 /// The view is set to the full frame height rather than scrolled — the page is
 /// a scroll view, and a shorter viewport would photograph the top of it.
+///
+/// **Both numbers passed to [_shoot] are the window's, and the page lays out
+/// inside [GlobalUiScale].** A 1440 desktop reaches it as 1200 logical pixels,
+/// so the picture is 1200 wide, and the height has to be the logical page's
+/// times the factor or the tail of the page is cropped away without failing
+/// anything. Narrowing the frame made the page taller, which is how the
+/// sponsors pair next door turned out to have been clipping its directory.
 /// The server clock the fixture is frozen at; the open seats' waits are
 /// measured from it, so the picture never depends on the wall clock.
 final _serverNow = DateTime(2026, 9, 11, 12);
@@ -143,8 +150,6 @@ Future<void> _shoot(WidgetTester tester, double width, double height) async {
     tester,
     width,
     const PuzzlesPage(),
-    // The goldens were captured without the app's global scale.
-    isScaled: false,
     height: height,
     settle: const Duration(milliseconds: 200),
     scope: (shell) => ProviderScope(
@@ -166,7 +171,7 @@ Future<void> _shoot(WidgetTester tester, double width, double height) async {
 
 void main() {
   testWidgets('desktop 1440', (tester) async {
-    await _shoot(tester, 1440, 2200);
+    await _shoot(tester, 1440, 2640);
 
     await expectLater(
       find.byType(PuzzlesPage),
@@ -175,7 +180,7 @@ void main() {
   });
 
   testWidgets('mobile 390', (tester) async {
-    await _shoot(tester, 390, 2900);
+    await _shoot(tester, 390, 3480);
 
     await expectLater(
       find.byType(PuzzlesPage),
