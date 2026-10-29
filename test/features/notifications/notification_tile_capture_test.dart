@@ -16,6 +16,9 @@ import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repo
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
 import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_tile.dart';
+import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications_button.dart';
+import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications_card.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notifications_list.dart';
 import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
@@ -38,29 +41,74 @@ const _sender = User(
   rating: 1600,
 );
 
-Game _game({required bool isRecordable}) => Game.defaults().copyWith(
-  id: 'g3',
-  bet: Money.fromNum(10, isoCode: 'USDT'),
-  type: .challenge,
-  recordable: isRecordable,
+const _otherSender = User(
+  id: 3,
+  email: 'carol@test',
+  nickname: 'carol',
+  rating: 1550,
 );
 
-Notification _invite({bool isRecordable = true}) => Notification(
-  id: 7,
+Game _game({required bool isRecordable, String id = 'g3'}) =>
+    Game.defaults().copyWith(
+      id: id,
+      bet: Money.fromNum(10, isoCode: 'USDT'),
+      type: .challenge,
+      recordable: isRecordable,
+    );
+
+Notification _invite({
+  bool isRecordable = true,
+  int id = 7,
+  String gameId = 'g3',
+  User sender = _sender,
+  DateTime? createdAt,
+}) => Notification(
+  id: id,
   type: .inviteToGame,
-  createdAt: DateTime(2026, 10, 29, 14, 30),
-  fromUser: _sender,
-  lobbyGame: _game(isRecordable: isRecordable),
+  createdAt: createdAt ?? DateTime(2026, 10, 29, 14, 30),
+  fromUser: sender,
+  lobbyGame: _game(isRecordable: isRecordable, id: gameId),
 );
 
-/// The bell's own feed: one page holding [_page], and every accept made
-/// through `/notification/{id}/accept`.
+/// A credited deposit: a tile of another kind than an invite's, with no
+/// footer.
+Notification _deposit({required DateTime createdAt}) => Notification(
+  id: 9,
+  type: .depositCredited,
+  createdAt: createdAt,
+  message: '+10 USDT',
+);
+
+/// [minute] minutes past midnight today, by the reader's calendar: the bell's
+/// Today.
+DateTime _today({int minute = 0}) {
+  final now = DateTime.now();
+
+  return DateTime(now.year, now.month, now.day, 0, minute);
+}
+
+/// Noon yesterday, by the reader's calendar: the bell's Earlier.
+DateTime _yesterday() {
+  final now = DateTime.now();
+
+  return DateTime(now.year, now.month, now.day - 1, 12);
+}
+
+/// The bell's own feed: one page holding [_page], what the STOMP topic pushes
+/// after it, and every accept made through `/notification/{id}/accept`.
 class _Notifications implements NotificationsRepository {
   _Notifications(this._page);
 
   final List<Notification> _page;
 
+  final _pushed = StreamController<IList<Notification>>.broadcast();
+
   final accepted = <int>[];
+
+  /// [notification] arrives over STOMP.
+  void arrive(Notification notification) => _pushed.add([notification].lock);
+
+  Future<void> close() => _pushed.close();
 
   @override
   Future<IList<Notification>> fetchPage({
@@ -69,8 +117,7 @@ class _Notifications implements NotificationsRepository {
   }) async => (page == 0 ? _page : <Notification>[]).lock;
 
   @override
-  Stream<IList<Notification>> watchForUser(int userId) =>
-      const Stream<IList<Notification>>.empty();
+  Stream<IList<Notification>> watchForUser(int userId) => _pushed.stream;
 
   @override
   Future<void> accept(Notification notification) async {
@@ -142,24 +189,37 @@ class _Harness {
   String get location => router.routerDelegate.currentConfiguration.uri.path;
 }
 
+/// Pumps the feed on its own page, or, [isInBell], behind the header bell on
+/// a desktop window, where it is drawn in the dropdown.
 Future<_Harness> _pump(
   WidgetTester tester, {
   required _Lobby lobby,
   Notification? invite,
   FakeCaptureDevices? devices,
+  bool isInBell = false,
 }) async {
-  await tester.binding.setSurfaceSize(const Size(500, 900));
-  addTearDown(() => tester.binding.setSurfaceSize(null));
+  if (isInBell) {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  } else {
+    await tester.binding.setSurfaceSize(const Size(500, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+  }
 
   final capture = devices ?? FakeCaptureDevices();
   final notifications = _Notifications([invite ?? _invite()]);
+
+  addTearDown(notifications.close);
 
   final router = GoRouter(
     routes: [
       GoRoute(
         path: '/',
-        builder: (_, _) => const Scaffold(
-          body: SingleChildScrollView(child: NotificationsList()),
+        builder: (_, _) => Scaffold(
+          body: isInBell
+              ? const Align(alignment: .topRight, child: NotificationsButton())
+              : const SingleChildScrollView(child: NotificationsList()),
         ),
       ),
       GoRoute(
@@ -190,6 +250,18 @@ Future<_Harness> _pump(
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
           routerConfig: router,
+          // The dropdown's card is a fixed 404px, and the invite's Accept and
+          // Decline name no font family, so the test draws them in the
+          // placeholder face, about twice as wide as the product's: scaled
+          // back to the product's width, the footer fits as it does there.
+          builder: isInBell
+              ? (context, child) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: const TextScaler.linear(0.6)),
+                  child: child!,
+                )
+              : null,
         ),
       ),
     ),
@@ -198,17 +270,48 @@ Future<_Harness> _pump(
   await tester.pumpAndSettle();
 
   final container = ProviderScope.containerOf(
-    tester.element(find.byType(NotificationsList)),
+    tester.element(
+      find.byType(isInBell ? NotificationsButton : NotificationsList),
+    ),
   );
 
-  // Listened for the whole test, as bootstrap keeps it in the app.
-  container.listen(captureGrantProvider, (_, _) {});
+  // Listened for the whole test, as bootstrap keeps them in the app.
+  container
+    ..listen(captureGrantProvider, (_, _) {})
+    ..listen(notificationsControllerProvider, (_, _) {});
 
   return _Harness(container, router, capture, notifications);
 }
 
 /// The invite's Accept.
 Finder get _accept => find.text(t.common.accept);
+
+/// The Accept on the tile of the notification [id].
+Finder _acceptOn(int id) => find.descendant(
+  of: find.byWidgetPredicate(
+    (widget) => widget is NotificationTile && widget.notification.id == id,
+  ),
+  matching: _accept,
+);
+
+/// What the bell says when an accept was refused.
+String get _acceptError => t.notifications.notificationTile.acceptError;
+
+/// Opens the header bell's dropdown.
+Future<void> _openBell(WidgetTester tester) async {
+  await tester.tap(find.byType(NotificationsButton));
+  await tester.pumpAndSettle();
+
+  expect(find.byType(NotificationsCard), findsOneWidget);
+}
+
+/// Clicks outside the dropdown, whose barrier closes it.
+Future<void> _closeBell(WidgetTester tester) async {
+  await tester.tapAt(const Offset(20, 880));
+  await tester.pumpAndSettle();
+
+  expect(find.byType(NotificationsCard), findsNothing);
+}
 
 /// Presses Accept, then lets the grant, the accept and the snack's slide-in
 /// settle.
@@ -300,6 +403,144 @@ void main() {
 
       // The player's own double press is not a second table.
       expect(find.text(capture.fullTableHeld), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a notification arriving while the picker is open leaves the busy Accept with its own invite',
+    (tester) async {
+      final gate = Completer<void>();
+      final lobby = _Lobby();
+      final app = await _pump(
+        tester,
+        lobby: lobby,
+        invite: _invite(createdAt: _today()),
+        devices: FakeCaptureDevices(screenGate: gate),
+      );
+
+      await tester.tap(_acceptOn(7));
+      await tester.pump();
+
+      // Another invite lands above it in Today while the picker is open.
+      app.notifications.arrive(
+        _invite(
+          id: 8,
+          gameId: 'g4',
+          sender: _otherSender,
+          createdAt: _today(minute: 1),
+        ),
+      );
+
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+
+      expect(_accept, findsNWidgets(2));
+
+      await tester.tap(_acceptOn(7));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      // The player's own second press is not a second table.
+      expect(find.text(capture.fullTableHeld), findsNothing);
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      expect(app.devices.asked, hasLength(3));
+      expect(lobby.accepted, [('g3', true)]);
+      expect(app.location, '/g3');
+      expect(find.text(capture.fullTableHeld), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'an invite from yesterday is still accepted when a notification arrives today while the picker is open',
+    (tester) async {
+      final gate = Completer<void>();
+      final lobby = _Lobby();
+      final app = await _pump(
+        tester,
+        lobby: lobby,
+        invite: _invite(createdAt: _yesterday()),
+        devices: FakeCaptureDevices(screenGate: gate),
+      );
+
+      await tester.tap(_accept);
+      await tester.pump();
+
+      // A Today group opens above Earlier, where the invite is.
+      app.notifications.arrive(_deposit(createdAt: _today()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      expect(lobby.accepted, [('g3', true)]);
+      expect(find.text(_acceptError), findsNothing);
+      expect(app.location, '/g3');
+      expect(app.grant?.seat, const CaptureSeat.seated('g3'));
+    },
+  );
+
+  testWidgets(
+    'an invite is still accepted once everything is granted though the bell closed while the browser asked',
+    (tester) async {
+      final gate = Completer<void>();
+      final lobby = _Lobby();
+      final app = await _pump(
+        tester,
+        lobby: lobby,
+        devices: FakeCaptureDevices(screenGate: gate),
+        isInBell: true,
+      );
+
+      await _openBell(tester);
+
+      await tester.tap(_accept);
+      await tester.pump();
+
+      await _closeBell(tester);
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      expect(lobby.accepted, [('g3', true)]);
+      expect(find.text(_acceptError), findsNothing);
+      expect(app.location, '/g3');
+      expect(app.grant?.seat, const CaptureSeat.seated('g3'));
+    },
+  );
+
+  testWidgets(
+    'a bell closed while the accept is in flight opens the board without calling the accept refused',
+    (tester) async {
+      final gate = Completer<void>();
+      final lobby = _Lobby(gate: gate);
+      final app = await _pump(tester, lobby: lobby, isInBell: true);
+
+      await _openBell(tester);
+
+      await tester.tap(_accept);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+
+      // The tile has left the bell with the accept out.
+      expect(lobby.accepted, [('g3', true)]);
+      expect(_accept, findsNothing);
+
+      await _closeBell(tester);
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+
+      expect(find.text(_acceptError), findsNothing);
+      expect(app.location, '/g3');
+      expect(app.grant?.seat, const CaptureSeat.seated('g3'));
     },
   );
 
