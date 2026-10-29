@@ -771,4 +771,169 @@ void main() {
       expect(_tracksOf(grant).every(app.devices.isStopped), isTrue);
     },
   );
+
+  test(
+    'a seat asked for while another is with the server is refused as held, and the first keeps its grant',
+    () async {
+      final app = await _app();
+      final answer = Completer<String>();
+      var secondCalls = 0;
+
+      final first = app.notifier.seat<String>(
+        isRecordable: true,
+        call: (_) => answer.future,
+        seatOf: CaptureSeat.waiting,
+      );
+
+      await pumpEventQueue();
+
+      // The bell's Accept, pressed while Start the battle's create is still in
+      // flight: were it handed the same grant, its 409 would let the grant go
+      // under the table the create is about to seat.
+      final second = await app.notifier.seat<String>(
+        isRecordable: true,
+        call: (_) async {
+          secondCalls++;
+
+          throw fullTableHeldError();
+        },
+        seatOf: CaptureSeat.seated,
+      );
+
+      answer.complete('g1');
+      await first;
+      await pumpEventQueue();
+
+      expect(
+        second,
+        isA<CaptureSeatRefused<String>>().having(
+          (s) => s.refusal.isTableHeld,
+          'isTableHeld',
+          isTrue,
+        ),
+      );
+      expect(secondCalls, 0);
+      expect(app.devices.asked, hasLength(3));
+      expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
+      expect(app.devices.opened.values.where(app.devices.isStopped), isEmpty);
+    },
+  );
+
+  test(
+    'a request while a seat is with the server is refused as held',
+    () async {
+      final app = await _app();
+      final answer = Completer<String>();
+
+      final seating = app.notifier.seat<String>(
+        isRecordable: true,
+        call: (_) => answer.future,
+        seatOf: CaptureSeat.waiting,
+      );
+
+      await pumpEventQueue();
+
+      final refusal = _refused(await app.notifier.request());
+
+      answer.complete('g1');
+      await seating;
+
+      expect(refusal.isTableHeld, isTrue);
+      expect(app.devices.asked, hasLength(3));
+      expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
+    },
+  );
+
+  test(
+    'a second seat while the screen picker is still open opens nothing and is refused as held',
+    () async {
+      final gate = Completer<void>();
+      final app = await _app(devices: FakeCaptureDevices(screenGate: gate));
+      var secondCalls = 0;
+
+      final first = app.notifier.seat<String>(
+        isRecordable: true,
+        call: (_) async => 'g1',
+        seatOf: CaptureSeat.waiting,
+      );
+
+      final second = app.notifier.seat<String>(
+        isRecordable: true,
+        call: (_) async {
+          secondCalls++;
+
+          return 'g2';
+        },
+        seatOf: CaptureSeat.waiting,
+      );
+
+      expect(app.devices.asked, [CaptureSource.screen]);
+
+      gate.complete();
+      await first;
+
+      expect(
+        await second,
+        isA<CaptureSeatRefused<String>>().having(
+          (s) => s.refusal.isTableHeld,
+          'isTableHeld',
+          isTrue,
+        ),
+      );
+      expect(secondCalls, 0);
+      expect(app.devices.asked, hasLength(3));
+      expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
+    },
+  );
+
+  test('a seat the server refused leaves the next one free to ask', () async {
+    final app = await _app();
+
+    await expectLater(
+      app.notifier.seat<String>(
+        isRecordable: true,
+        call: (_) => Future.error(fullTableHeldError()),
+        seatOf: CaptureSeat.waiting,
+      ),
+      throwsA(isA<DioException>()),
+    );
+
+    final seating = await app.notifier.seat<String>(
+      isRecordable: true,
+      call: (_) async => 'g2',
+      seatOf: CaptureSeat.waiting,
+    );
+
+    expect(seating, isA<CaptureSeated<String>>());
+    expect(app.devices.asked, hasLength(6));
+    expect(app.grant?.seat, const CaptureSeat.waiting('g2'));
+  });
+
+  test(
+    'a grant a seat is taking is not let go by an abandon from elsewhere',
+    () async {
+      final app = await _app();
+      final answer = Completer<String>();
+
+      // Asked outside any seat, then taken up by one.
+      await app.granted();
+
+      final seating = app.notifier.seat<String>(
+        isRecordable: true,
+        call: (_) => answer.future,
+        seatOf: CaptureSeat.waiting,
+      );
+
+      await pumpEventQueue();
+      await app.notifier.abandon();
+
+      answer.complete('g1');
+      await seating;
+      await pumpEventQueue();
+
+      expect(app.devices.asked, hasLength(3));
+      expect(app.grant?.seat, const CaptureSeat.waiting('g1'));
+      expect(app.devices.opened.values.where(app.devices.isStopped), isEmpty);
+    },
+  );
 }
