@@ -43,10 +43,14 @@ class FriendsTab extends StatelessWidget {
       builder: (context, constraints) {
         final isStacked = constraints.isNarrowerThan(Breakpoints.laptop);
 
+        // Each column is headed by a card that draws nothing when it has
+        // nothing to say, so the gap below those two belongs to them rather
+        // than to the column: a spacer written here would survive the card it
+        // follows and start one column 18px below the other (EG-665).
         final main = Column(
           crossAxisAlignment: .stretch,
           children: [
-            if (isOwn) ...[const _RequestsCard(), const SizedBox(height: 18)],
+            if (isOwn) const _RequestsCard(),
             _FriendsListCard(userId: id, ownerName: user.name, isOwn: isOwn),
           ],
         );
@@ -54,10 +58,7 @@ class FriendsTab extends StatelessWidget {
         final rail = Column(
           crossAxisAlignment: .stretch,
           children: [
-            if (!isOwn) ...[
-              _MutualCard(userId: id),
-              const SizedBox(height: 18),
-            ],
+            if (!isOwn) _MutualCard(userId: id),
             const _HowFriendsWork(),
             if (isOwn) ...[const SizedBox(height: 18), const _GrowCircle()],
           ],
@@ -95,12 +96,15 @@ class _RequestsCard extends ConsumerWidget {
 
     if (requests.isEmpty) return const SizedBox.shrink();
 
-    return PfCard(
-      isPadded: false,
-      title: context.t.user.profile.friends.requests,
-      action: _CountPill(count: requests.length),
-      child: Column(
-        children: [for (final r in requests) _RequestRow(request: r)],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: PfCard(
+        isPadded: false,
+        title: context.t.user.profile.friends.requests,
+        action: _CountPill(count: requests.length),
+        child: Column(
+          children: [for (final r in requests) _RequestRow(request: r)],
+        ),
       ),
     );
   }
@@ -480,36 +484,39 @@ class _MutualCard extends ConsumerWidget {
 
     if (mutual.isEmpty) return const SizedBox.shrink();
 
-    return PfCard(
-      title: context.t.user.profile.friends.mutualTitle,
-      child: GridView.count(
-        crossAxisCount: 4,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.82,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [
-          for (final f in mutual)
-            Column(
-              mainAxisSize: .min,
-              children: [
-                _PresenceAvatar(
-                  name: f.nickname,
-                  imageUrl: f.avatarUrl,
-                  presence: f.presence,
-                  size: 46,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  f.nickname,
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: AppText.captionMedium.copyWith(fontSize: 11.5),
-                ),
-              ],
-            ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: PfCard(
+        title: context.t.user.profile.friends.mutualTitle,
+        child: GridView.count(
+          crossAxisCount: 4,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 0.82,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            for (final f in mutual)
+              Column(
+                mainAxisSize: .min,
+                children: [
+                  _PresenceAvatar(
+                    name: f.nickname,
+                    imageUrl: f.avatarUrl,
+                    presence: f.presence,
+                    size: 46,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    f.nickname,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: AppText.captionMedium.copyWith(fontSize: 11.5),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
