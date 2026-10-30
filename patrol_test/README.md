@@ -302,6 +302,12 @@ watch). CI runs it from the next night on.
   // e2e-needs: fairplay moderator
   ```
 
+  or
+
+  ```dart
+  // e2e-needs: fairplay panelist
+  ```
+
   For these files the backend boots with money enforced (`E2E_MONEY_ENFORCE=true`).
   Once the players exist, the script runs the back repo's `scripts/e2e-fairplay.sh`:
 
@@ -319,6 +325,14 @@ watch). CI runs it from the next night on.
   the case are reviewer names that belong to no account, so the whole fine is
   theirs — the seed prints the figure (`E2E_FAIRPLAY_MOD_FEE`) rather than the
   test computing it, and refuses to seed at all if the fine collected nothing.
+  With `panelist` the seed goes one step further than `accused` and stops: the
+  convicted player files the appeal over the API and **nobody votes on it**, so
+  its four seats are still open. The test signs in as one of them
+  (`E2E_FAIRPLAY_PANEL`'s first address) and reads the re-hearing line and the
+  appellant's statement — which the server sends to a seated reviewer and to
+  nobody else, so this is the one place that gate can be driven (EG-670). Match
+  `E2E_FAIRPLAY_STATEMENT` on its first clause: a `--dart-define` value does not
+  survive commas through the web toolchain.
 
   The seed's `E2E_FAIRPLAY_*` values reach the test as `--dart-define`s
   (`support/fairplay.dart` reads them). Black does not run for these files.
