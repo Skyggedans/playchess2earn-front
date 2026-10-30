@@ -159,7 +159,10 @@ void main() {
       ],
     );
 
-    await tester.tap(find.text('Review case').first);
+    final review = find.text('Review case');
+
+    await tester.ensureVisible(review.first);
+    await tester.tap(review.first);
     await tester.pumpAndSettle();
 
     expect(find.byType(DashedBorder), findsOneWidget);

@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/core/widgets/dashed_border.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
@@ -500,122 +501,131 @@ class _VoteBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.user.profile.tribunal;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Palette.navy1,
-        borderRadius: AppRadii.brMd,
-        border: Border.all(color: Palette.line),
-      ),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          Text(
-            t.voteQuestion(type: caseTitle),
-            style: AppText.captionStrong.copyWith(fontSize: 13),
-          ),
-          // The forty characters the appellant was required to write — the
-          // whole point of an appeal being a re-hearing rather than a second
-          // look at the same file. Absent when this viewer is not on the
-          // panel, and then the label goes with it.
-          if (statement case final appellant?) ...[
-            const SizedBox(height: 10),
+    // Dashed on the stronger line, as the design draws it
+    // (design/profile.css:283): this surface is open only until the vote is
+    // sealed, and a solid border reads as a panel that is simply there.
+    return DashedBorder(
+      color: Palette.lineStrong,
+      radius: AppRadii.brMd,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: const BoxDecoration(
+          color: Palette.navy1,
+          borderRadius: AppRadii.brMd,
+        ),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
             Text(
-              t.appellantStatement,
-              style: AppText.statusLabel.copyWith(fontSize: 11.5),
+              t.voteQuestion(type: caseTitle),
+              style: AppText.captionStrong.copyWith(fontSize: 13),
             ),
-            const SizedBox(height: 4),
-            Text(
-              appellant,
-              style: AppText.caption.copyWith(fontSize: 12.5, height: 1.45),
-            ),
-          ],
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _ChoiceChip(
-                label: t.guilty,
-                isSelected: choice == .guilty,
-                onTap: () => onChoice(.guilty),
+            // The forty characters the appellant was required to write — the
+            // whole point of an appeal being a re-hearing rather than a second
+            // look at the same file. Absent when this viewer is not on the
+            // panel, and then the label goes with it.
+            if (statement case final appellant?) ...[
+              const SizedBox(height: 10),
+              Text(
+                t.appellantStatement,
+                style: AppText.statusLabel.copyWith(fontSize: 11.5),
               ),
-              _ChoiceChip(
-                label: t.notGuilty,
-                isSelected: choice == .notGuilty,
-                onTap: () => onChoice(.notGuilty),
-              ),
-              _ChoiceChip(
-                label: t.abstain,
-                isSelected: choice == .abstain,
-                onTap: () => onChoice(.abstain),
+              const SizedBox(height: 4),
+              Text(
+                appellant,
+                style: AppText.caption.copyWith(fontSize: 12.5, height: 1.45),
               ),
             ],
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            onChanged: onRationale,
-            minLines: 2,
-            maxLines: 4,
-            style: AppText.body.copyWith(fontSize: 13),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Palette.navy2,
-              hintText: t.rationaleHint,
-              hintStyle: AppText.caption.copyWith(
-                fontSize: 12,
-                color: Palette.inkFaint,
-              ),
-              contentPadding: const EdgeInsets.all(12),
-              border: OutlineInputBorder(
-                borderRadius: AppRadii.brMd,
-                borderSide: const BorderSide(color: Palette.line),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _ChoiceChip(
+                  label: t.guilty,
+                  isSelected: choice == .guilty,
+                  onTap: () => onChoice(.guilty),
+                ),
+                _ChoiceChip(
+                  label: t.notGuilty,
+                  isSelected: choice == .notGuilty,
+                  onTap: () => onChoice(.notGuilty),
+                ),
+                _ChoiceChip(
+                  label: t.abstain,
+                  isSelected: choice == .abstain,
+                  onTap: () => onChoice(.abstain),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              onChanged: onRationale,
+              minLines: 2,
+              maxLines: 4,
+              style: AppText.body.copyWith(fontSize: 13),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: Palette.navy2,
+                hintText: t.rationaleHint,
+                hintStyle: AppText.caption.copyWith(
+                  fontSize: 12,
+                  color: Palette.inkFaint,
+                ),
+                contentPadding: const EdgeInsets.all(12),
+                border: OutlineInputBorder(
+                  borderRadius: AppRadii.brMd,
+                  borderSide: const BorderSide(color: Palette.line),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              GoldButton(
-                onPressed: canSeal && !isSealing ? onSeal : null,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 9,
-                ),
-                child: Text(
-                  t.sealMyVote,
-                  style: AppText.captionStrong.copyWith(
-                    color: Palette.onPrimary,
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                GoldButton(
+                  onPressed: canSeal && !isSealing ? onSeal : null,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 9,
+                  ),
+                  child: Text(
+                    t.sealMyVote,
+                    style: AppText.captionStrong.copyWith(
+                      color: Palette.onPrimary,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              GhostButton(
-                onPressed: onCancel,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9,
+                const SizedBox(width: 8),
+                GhostButton(
+                  onPressed: onCancel,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 9,
+                  ),
+                  child: Text(
+                    context.t.user.profile.actions.cancel,
+                    style: AppText.captionStrong,
+                  ),
                 ),
-                child: Text(
-                  context.t.user.profile.actions.cancel,
-                  style: AppText.captionStrong,
+              ],
+            ),
+            if (errorText case final message?) ...[
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: AppText.caption.copyWith(
+                  fontSize: 12,
+                  color: Palette.red,
                 ),
               ),
             ],
-          ),
-          if (errorText case final message?) ...[
             const SizedBox(height: 8),
             Text(
-              message,
-              style: AppText.caption.copyWith(fontSize: 12, color: Palette.red),
+              t.blindHint,
+              style: AppText.captionFaint.copyWith(fontSize: 11.5, height: 1.4),
             ),
           ],
-          const SizedBox(height: 8),
-          Text(
-            t.blindHint,
-            style: AppText.captionFaint.copyWith(fontSize: 11.5, height: 1.4),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -840,6 +850,24 @@ class _ResolvedCaseTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: .stretch,
                 children: [
+                  // What the panel actually read. Sent all along and shown
+                  // nowhere, so an expanded verdict gave the penalty and not
+                  // the case for it.
+                  if (c.evidence != null) ...[
+                    Text(
+                      t.archiveEvidence,
+                      style: AppText.statusLabel.copyWith(fontSize: 11.5),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      c.evidence!,
+                      style: AppText.caption.copyWith(
+                        fontSize: 12.5,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -857,24 +885,6 @@ class _ResolvedCaseTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // What the panel actually read. Sent all along and shown
-                  // nowhere, so an expanded verdict gave the penalty and not
-                  // the case for it.
-                  if (c.evidence != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      t.archiveEvidence,
-                      style: AppText.statusLabel.copyWith(fontSize: 11.5),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      c.evidence!,
-                      style: AppText.caption.copyWith(
-                        fontSize: 12.5,
-                        height: 1.45,
-                      ),
-                    ),
-                  ],
                   // Where this case came from, when it is an appeal: the
                   // original is the other half of the record (EG-671).
                   if (c.appealOfCaseId case final original?) ...[
@@ -1091,7 +1101,16 @@ class _BecomeModeratorCard extends ConsumerWidget {
         t.reqAge(months: e.accountAgeMonthsNeed),
         e.accountAgeMonthsHave >= e.accountAgeMonthsNeed,
       ),
-      (t.reqCalibration, e.calibrationPassed),
+      (
+        // The bar, in the numbers the server is actually configured with —
+        // the mockup's own "≥85% of 20" disagrees with them, and a published
+        // figure rides the DTO here rather than being restated (EG-674).
+        t.reqCalibration(
+          pass: e.calibrationPassMark,
+          total: e.calibrationQuestions,
+        ),
+        e.calibrationPassed,
+      ),
       (t.reqBond(amount: bondAmount), e.bondHeldUsd >= e.bondRequiredUsd),
     ];
 
@@ -1446,13 +1465,34 @@ class _VoteBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final fraction = needed == 0 ? 0.0 : (votesIn / needed).clamp(0.0, 1.0);
 
+    // The mockup fills this sideways with the amber ramp
+    // (design/profile.css:251); a LinearProgressIndicator can only take one
+    // flat colour, so the fill is a fraction of the track's own width.
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
-      child: LinearProgressIndicator(
-        value: fraction,
-        minHeight: 6,
-        backgroundColor: Palette.navy1,
-        valueColor: const AlwaysStoppedAnimation(Palette.yellow),
+      child: ColoredBox(
+        color: Palette.navy1,
+        child: SizedBox(
+          height: 6,
+          // Stretch, because a childless box in a row is zero-height.
+          child: Row(
+            crossAxisAlignment: .stretch,
+            children: [
+              Expanded(
+                flex: (fraction * 1000).round(),
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(gradient: amberBarGradient),
+                ),
+              ),
+              // No Expanded with flex 0: a full bar leaves nothing to space.
+              if (fraction < 1)
+                Expanded(
+                  flex: ((1 - fraction) * 1000).round(),
+                  child: const SizedBox(),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

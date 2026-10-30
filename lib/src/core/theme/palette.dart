@@ -152,6 +152,16 @@ const LinearGradient amberDiagonalGradient = LinearGradient(
   colors: [Palette.yellowSoft, Palette.yellowBright],
 );
 
+/// The same amber ramp, left to right — the design's 90° (`profile.css:251`),
+/// for a bar that fills sideways. [primaryGradient] stays vertical for
+/// controls and [amberDiagonalGradient] diagonal for panels; a bar drawn with
+/// either of those bands along the wrong axis.
+const LinearGradient amberBarGradient = LinearGradient(
+  begin: Alignment.centerLeft,
+  end: Alignment.centerRight,
+  colors: [Palette.yellowSoft, Palette.yellowBright],
+);
+
 /// Blue gradient for the secondary ("place bet" / "add funds") action.
 const LinearGradient secondaryGradient = LinearGradient(
   begin: Alignment.topLeft,

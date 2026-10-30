@@ -163,7 +163,14 @@ void main() {
     await _pumpRail(tester, status: demoReadyNonModerator);
 
     expect(find.text('5/5 requirements'), findsOneWidget);
-    expect(find.text('Good-faith bond of \$20 (refundable)'), findsOneWidget);
+    // The line now carries the half that stings as well, as the mockup does
+    // (EG-674) — the figure still rides the DTO.
+    expect(
+      find.text(
+        'Good-faith bond of \$20 (refundable, slashed for careless voting)',
+      ),
+      findsOneWidget,
+    );
   });
 
   // The button used to say "Take the calibration test" and grant the role
