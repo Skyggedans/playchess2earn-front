@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/recording/application/player_media.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
 import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
@@ -143,8 +144,11 @@ class _LiveVideo extends HookConsumerWidget {
       .streamUnavailable => l10n.streamUnavailable,
     };
 
+    final white = recordingParticipantFor(room, _whiteNickname);
+    final black = recordingParticipantFor(room, _blackNickname);
+
     // A tile opens its player's share, as the compact tiles do; a seat still
-    // waiting has nobody to show.
+    // waiting has nobody to show, and a private tile ignores it.
     VoidCallback? opensMediaOf(String? nickname) => nickname == null
         ? null
         : () => showPlayerMediaOverlay(
@@ -164,17 +168,19 @@ class _LiveVideo extends HookConsumerWidget {
           : ref.read(videoHiddenProvider(_gameId).notifier).hide(),
       showVideo: !isHidden,
       white: CameraTile(
-        participant: recordingParticipantFor(room, _whiteNickname),
+        participant: white,
         nickname: _whiteNickname ?? '',
         isConnecting: roomState.isConnecting,
         waiting: _whiteNickname == null,
+        isPrivate: playerMediaOf(white)?.isPrivate ?? false,
         onTap: opensMediaOf(_whiteNickname),
       ),
       black: CameraTile(
-        participant: recordingParticipantFor(room, _blackNickname),
+        participant: black,
         nickname: _blackNickname ?? '',
         isConnecting: roomState.isConnecting,
         waiting: _blackNickname == null,
+        isPrivate: playerMediaOf(black)?.isPrivate ?? false,
         onTap: opensMediaOf(_blackNickname),
       ),
     );

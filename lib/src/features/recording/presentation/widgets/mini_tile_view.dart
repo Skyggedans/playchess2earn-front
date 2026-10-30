@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/mini_tile_state.dart';
 
@@ -87,6 +88,7 @@ class MiniTileView extends StatelessWidget {
         ),
         .cameraOff => _Eye(size: size, color: Palette.red),
         .hiddenByMe => _Eye(size: size, color: Palette.inkFaint),
+        .keptPrivate => _Lock(size: size),
         .unavailable => _Initials(name: name),
         .connecting => _Spinner(size: size),
       },
@@ -117,6 +119,28 @@ class _Eye extends StatelessWidget {
         Icons.visibility_off_outlined,
         size: size * 0.42,
         color: color,
+      ),
+    );
+  }
+}
+
+/// A player who keeps their video from spectators: a lock, with the reason
+/// in its tooltip, since the tile has no room for the sentence.
+class _Lock extends StatelessWidget {
+  const _Lock({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: context.t.recording.videoPanel.keptPrivate,
+      child: Center(
+        child: Icon(
+          Icons.lock_outline,
+          size: size * 0.42,
+          color: Palette.inkFaint,
+        ),
       ),
     );
   }

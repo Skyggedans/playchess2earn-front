@@ -10,6 +10,9 @@ import 'package:playchess2earn/src/features/recording/domain/entities/player_med
 /// publication that is not muted — not from whether this viewer's
 /// subscription has a track yet: a feed still subscribing is not a camera
 /// turned off.
+///
+/// A camera the SFU will not let this viewer subscribe to is private: the
+/// player holds it back from spectators (EG-639), so no track will come.
 PlayerMedia? playerMediaOf(Participant? participant) {
   if (participant == null) return null;
 
@@ -23,6 +26,7 @@ PlayerMedia? playerMediaOf(Participant? participant) {
     ),
     isSpeaking: participant.isSpeaking,
     isScreenOn: screen != null && !screen.muted,
+    isPrivate: camera is RemoteTrackPublication && !camera.subscriptionAllowed,
   );
 }
 

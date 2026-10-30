@@ -5,7 +5,8 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// `vid` — one camera feed: video with a name badge and a mic indicator, or
-/// the "hid video & sound" / waiting fallbacks.
+/// the "hid video & sound", "keeps their video private" and waiting
+/// fallbacks.
 class CameraTile extends StatelessWidget {
   const CameraTile({
     super.key,
@@ -13,6 +14,7 @@ class CameraTile extends StatelessWidget {
     required this.isConnecting,
     this.participant,
     this.waiting = false,
+    this.isPrivate = false,
     this.onTap,
   });
 
@@ -25,8 +27,13 @@ class CameraTile extends StatelessWidget {
   /// feed.
   final bool waiting;
 
+  /// Whether the player keeps their video from spectators and this viewer is
+  /// one: the tile says so instead of waiting on a feed that never comes.
+  final bool isPrivate;
+
   /// Opens the player's media; without it the tile is not tappable. A slot
-  /// still [waiting] never is.
+  /// still [waiting] never is, and nor is a [isPrivate] one, which has
+  /// nothing to open.
   final VoidCallback? onTap;
 
   VideoTrack? get _track =>
@@ -64,11 +71,15 @@ class CameraTile extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             _SilhouetteBackdrop(nickname: nickname),
-            if (hasVideo)
+            if (isPrivate)
+              const _PrivateOverlay()
+            else if (hasVideo)
               VideoTrackRenderer(track)
             else if (!isConnecting && participant != null)
               _HiddenOverlay(nickname: nickname),
-            if (!hasVideo && (isConnecting || participant == null))
+            if (!isPrivate &&
+                !hasVideo &&
+                (isConnecting || participant == null))
               const Positioned(
                 right: 7,
                 bottom: 7,
@@ -126,7 +137,7 @@ class CameraTile extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) return tile;
+    if (onTap == null || isPrivate) return tile;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -284,6 +295,47 @@ class _HiddenOverlay extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A player who keeps their video from spectators, as a spectator sees their
+/// tile: the camera is on, and the SFU will not hand it to this viewer.
+class _PrivateOverlay extends StatelessWidget {
+  const _PrivateOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Palette.overlayScrim,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Column(
+          mainAxisAlignment: .center,
+          spacing: 4,
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Palette.yellowFill08,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.lock_outline,
+                size: 15,
+                color: Palette.inkDim,
+              ),
+            ),
+            Text(
+              context.t.recording.videoPanel.keptPrivate,
+              textAlign: .center,
+              style: AppText.label.copyWith(fontSize: 10, letterSpacing: 0),
+            ),
+          ],
+        ),
       ),
     );
   }

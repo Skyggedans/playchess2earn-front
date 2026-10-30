@@ -19,12 +19,17 @@ enum MiniTileState {
   /// This viewer hid the feeds on their own screen.
   hiddenByMe,
 
+  /// The player keeps their video from spectators, and this viewer is one: the
+  /// camera is on, and no feed will ever arrive here.
+  keptPrivate,
+
   /// The room could not be joined at all (no LiveKit, permissions refused).
   unavailable,
 }
 
 /// Decides the tile from plain facts, in order of what a viewer most needs to
-/// know: their own Hide first, then a working camera, then why there is none.
+/// know: their own Hide first, then a player who keeps their video private,
+/// then a working camera, then why there is none.
 MiniTileState miniTileStateOf({
   required bool isHidden,
   required bool isConnecting,
@@ -32,6 +37,9 @@ MiniTileState miniTileStateOf({
   PlayerMedia? media,
 }) {
   if (isHidden) return .hiddenByMe;
+
+  // Before live: a private camera is on, it is only not ours to watch.
+  if (media?.isPrivate ?? false) return .keptPrivate;
 
   // A camera that is on wins over an error: the error is about this viewer's
   // own devices, and the opponent's feed can be perfectly fine.
