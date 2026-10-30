@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
@@ -358,10 +360,13 @@ class _EventRow extends StatelessWidget {
                     color: Palette.ink,
                   ),
                 ),
-                if (event.caseId != null)
-                  _Tag(
-                    text: rep.caseRef(id: event.caseId!),
-                    color: Palette.yellow,
+                // The case the event names, as the address the archive has
+                // always been able to open — the mockup marks this very tag
+                // clickable, and it was a static label (EG-673).
+                if (event.caseId case final caseId?)
+                  _CaseTag(
+                    caseId: caseId,
+                    text: rep.caseRef(id: caseId),
                   ),
                 _Tag(text: sourceLabel, color: Palette.inkFaint),
               ],
@@ -586,6 +591,35 @@ class _Tag extends StatelessWidget {
     return Text(
       text,
       style: AppText.statusLabel.copyWith(fontSize: 11, color: color),
+    );
+  }
+}
+
+class _CaseTag extends StatelessWidget {
+  const _CaseTag({required this.caseId, required this.text});
+
+  final int caseId;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => context.go(MyProfileTabRoute.tribunalCase(caseId)),
+      borderRadius: AppRadii.brSm,
+      child: Padding(
+        // Room for the hand to land on, without moving the row: the tag sits
+        // in a Wrap with the source label beside it.
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Text(
+          text,
+          style: AppText.statusLabel.copyWith(
+            fontSize: 11,
+            color: Palette.yellow,
+            decoration: .underline,
+            decorationColor: Palette.yellow,
+          ),
+        ),
+      ),
     );
   }
 }
