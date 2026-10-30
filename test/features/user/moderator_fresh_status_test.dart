@@ -129,6 +129,46 @@ void main() {
     expect(find.textContaining('Accuracy 0%'), findsNothing);
   });
 
+  testWidgets(
+    'the ring reads against the threshold the card itself publishes',
+    (tester) async {
+      // 94% and 70% are the same colour: at the floor the bond still comes back
+      // in full, so the reading is not a sanction.
+      await _pumpRail(tester, demoModeratorStatus.copyWith(accuracyPct: 70));
+
+      expect(_statusRing(tester).color, Palette.green);
+    },
+  );
+
+  testWidgets('below it, the ring stops saying the score is a good one', (
+    tester,
+  ) async {
+    // 45% under a green ring, two lines above "accuracy < 70% slashes your
+    // bond", was the one place this screen contradicted itself (EG-672).
+    await _pumpRail(tester, demoModeratorStatus.copyWith(accuracyPct: 45));
+
+    final ring = _statusRing(tester);
+
+    expect(ring.label, '45%');
+    expect(ring.color, isNot(Palette.green));
+  });
+
+  testWidgets('the threshold is the one the server shipped, not a literal 70', (
+    tester,
+  ) async {
+    // A bond returned at 80% makes 75% a failing score, and the ring has to
+    // move with the config rather than with a number written in the widget.
+    await _pumpRail(
+      tester,
+      demoModeratorStatus.copyWith(
+        accuracyPct: 75,
+        bond: demoHeldBond.copyWith(returnAccuracyPct: 80),
+      ),
+    );
+
+    expect(_statusRing(tester).color, isNot(Palette.green));
+  });
+
   testWidgets('a moderator with a record still reads it, ring and all', (
     tester,
   ) async {
