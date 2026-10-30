@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/h_strip.dart';
 
 /// One entry in the profile tab bar.
 typedef ProfileTab = ({String key, String label, String? count});
@@ -25,18 +26,16 @@ class ProfileTabs extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: .horizontal,
-        child: Row(
-          children: [
-            for (final tab in tabs)
-              _Tab(
-                tab: tab,
-                isSelected: tab.key == selected,
-                onTap: () => onSelect(tab.key),
-              ),
-          ],
-        ),
+      child: HStrip(
+        selected: tabs.indexWhere((tab) => tab.key == selected),
+        children: [
+          for (final tab in tabs)
+            _Tab(
+              tab: tab,
+              isSelected: tab.key == selected,
+              onTap: () => onSelect(tab.key),
+            ),
+        ],
       ),
     );
   }

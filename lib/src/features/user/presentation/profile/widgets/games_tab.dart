@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/h_strip.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/core/widgets/sortable_header_label.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
@@ -493,26 +494,24 @@ class _ModeTabs extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: .horizontal,
+      child: HStrip(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            ...gameModeFilters.map(
-              (m) => _ModeTab(
-                mode: m,
-                isSelected: m == selected,
-                onTap: () => onSelect(m),
-              ),
+        selected: gameModeFilters.indexOf(selected),
+        children: [
+          ...gameModeFilters.map(
+            (m) => _ModeTab(
+              mode: m,
+              isSelected: m == selected,
+              onTap: () => onSelect(m),
             ),
-            const SizedBox(width: 12),
-            _IconTab(
-              icon: Icons.search,
-              isSelected: isSearchOpen,
-              onTap: onToggleSearch,
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 12),
+          _IconTab(
+            icon: Icons.search,
+            isSelected: isSearchOpen,
+            onTap: onToggleSearch,
+          ),
+        ],
       ),
     );
   }
@@ -699,21 +698,19 @@ class _StatFilters extends StatelessWidget {
         color: Palette.navy1,
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: .horizontal,
+      child: HStrip(
         padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Row(
-          children: stats
-              .map(
-                (s) => _StatFilter(
-                  label: s.$2,
-                  count: s.$3,
-                  isSelected: s.$1 == selected,
-                  onTap: () => onSelect(s.$1),
-                ),
-              )
-              .toList(),
-        ),
+        selected: stats.indexWhere((s) => s.$1 == selected),
+        children: stats
+            .map(
+              (s) => _StatFilter(
+                label: s.$2,
+                count: s.$3,
+                isSelected: s.$1 == selected,
+                onTap: () => onSelect(s.$1),
+              ),
+            )
+            .toList(),
       ),
     );
   }
