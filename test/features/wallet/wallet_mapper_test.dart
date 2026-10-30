@@ -229,6 +229,24 @@ void main() {
     );
   });
 
+  /// The share of a confirmed-case fine the Tribunal pays a reviewer (EG-667).
+  test('a moderator review fee decodes as its own movement', () {
+    final model = WalletTransactionModel.fromJson(const {
+      'type': 'MODERATOR_FEE',
+      'amount': 0.4,
+      'balanceAfter': 86.9,
+      'referenceType': 'TribunalCase',
+      'referenceId': '1531',
+      'createdAt': 1735689600000,
+    });
+
+    expect(model.type, WalletTransactionModelType.MODERATOR_FEE);
+    expect(
+      walletTransactionModelToEntity(model).type,
+      WalletTxType.moderatorFee,
+    );
+  });
+
   test('a movement type this build does not know decodes as unknown', () {
     final model = WalletTransactionModel.fromJson(const {
       'type': 'PUZZLE_WIN',

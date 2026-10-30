@@ -61,4 +61,23 @@ void main() {
     expect(find.text('Fair play — returned on appeal'), findsOneWidget);
     expect(find.text('Other'), findsNothing);
   });
+
+  /// A moderator is paid for reviewing cases (EG-667), and the wallet is where
+  /// they check the figure their profile card quotes. Filed under "Other" it
+  /// reads as money from nowhere.
+  testWidgets('a Tribunal review fee is named in the ledger', (tester) async {
+    await _pump(tester, [
+      WalletTransaction(
+        type: .moderatorFee,
+        amount: 0.4,
+        balanceAfter: 86.9,
+        referenceType: 'TribunalCase',
+        referenceId: '1531',
+        createdAt: DateTime(2026, 6, 16, 9, 12),
+      ),
+    ]);
+
+    expect(find.text('Tribunal review fee'), findsOneWidget);
+    expect(find.text('Other'), findsNothing);
+  });
 }
