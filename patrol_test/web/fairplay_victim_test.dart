@@ -73,6 +73,26 @@ void main() {
         await tapInView($, $(E2eKeys.fairPlayRefundArchive));
         await $(t.user.profile.tribunal.overturned).waitUntilExists();
 
+        // The record of a consensus now carries the game it was about, with a
+        // replay anybody auditing it can open (EG-671).
+        logStep('the archived verdict shows the game it was about');
+        await waitUntil(
+          $,
+          () => find.textContaining(fairPlayGameId).evaluate().isNotEmpty,
+          () => 'the expanded verdict does not name game $fairPlayGameId',
+        );
+        await $(E2eKeys.archiveReplay).waitUntilExists();
+
+        // And the mark leads to the appeal that made it, instead of saying a
+        // verdict was undone without saying by what (EG-671).
+        logStep('the overturned mark opens the appeal that overturned it');
+        await tapInView($, $(t.user.profile.tribunal.overturned));
+        await waitUntil(
+          $,
+          () => find.textContaining('#$fairPlayAppealId').evaluate().isNotEmpty,
+          () => 'the mark did not open appeal #$fairPlayAppealId',
+        );
+
         logStep('white was told the verdict was overturned');
         await openPath($, '/notifications');
         await $(

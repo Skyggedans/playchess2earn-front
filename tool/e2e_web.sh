@@ -36,7 +36,7 @@
 # --dart-defines.
 #
 # A file whose header has the line
-#   // e2e-needs: fairplay accused|victim|moderator
+#   // e2e-needs: fairplay accused|victim|moderator|panelist
 # runs on a backend with money enforced, and gets a guilty engine verdict
 # seeded before Patrol starts (the back repo's scripts/e2e-fairplay.sh) about a
 # real $10 round: with `accused` white is the one convicted and locked, with
@@ -274,7 +274,7 @@ if grep -qE "$FAIRPLAY_MARKER" "$FRONT_DIR/$target"; then
     # Anything but a word the seed knows is read as `accused` rather than
     # refused, so a mistyped role still seeds a verdict instead of nothing.
     case "$fairplay_role" in
-        victim | moderator) ;;
+        victim | moderator | panelist) ;;
         *) fairplay_role=accused ;;
     esac
     money_enforce=true

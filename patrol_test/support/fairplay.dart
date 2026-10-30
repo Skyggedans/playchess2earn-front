@@ -29,6 +29,12 @@ const fairPlayModeratorNickname = String.fromEnvironment(
 const fairPlayFine = String.fromEnvironment('E2E_FAIRPLAY_FINE');
 const fairPlayModFee = String.fromEnvironment('E2E_FAIRPLAY_MOD_FEE');
 
+/// The appeal the `panelist` seed leaves open in front of its panel, and what
+/// the appellant wrote on it — which the server sends to a seated reviewer and
+/// to nobody else (EG-670, EG-572).
+const fairPlayAppealId = String.fromEnvironment('E2E_FAIRPLAY_APPEAL_ID');
+const fairPlayStatement = String.fromEnvironment('E2E_FAIRPLAY_STATEMENT');
+
 const fairPlayAccusedAvailable = String.fromEnvironment(
   'E2E_FAIRPLAY_ACCUSED_AVAILABLE',
 );
@@ -55,6 +61,22 @@ void requireFairPlayModerator() {
         'pass --dart-define E2E_FAIRPLAY_MODERATOR, '
         'E2E_FAIRPLAY_MODERATOR_NICKNAME, E2E_FAIRPLAY_FINE and '
         'E2E_FAIRPLAY_MOD_FEE (scripts/e2e-fairplay.sh moderator prints them)',
+  );
+}
+
+/// Fails at once, by name, when the panel half of the seed did not reach the
+/// test (EG-670).
+void requireFairPlayPanel() {
+  expect(
+    [
+      fairPlayPanel,
+      fairPlayAppealId,
+      fairPlayStatement,
+    ].every((v) => v.isNotEmpty),
+    isTrue,
+    reason:
+        'pass --dart-define E2E_FAIRPLAY_PANEL, E2E_FAIRPLAY_APPEAL_ID and '
+        'E2E_FAIRPLAY_STATEMENT (scripts/e2e-fairplay.sh panelist prints them)',
   );
 }
 

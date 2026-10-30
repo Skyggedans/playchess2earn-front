@@ -357,6 +357,11 @@ abstract final class E2eKeys {
     'e2e-fair-play-refund-archive',
   );
 
+  /// "Review case" on one open Tribunal case, by its id: the control that
+  /// opens the vote box (EG-670).
+  static ValueKey<String> tribunalReview(int caseId) =>
+      ValueKey<String>('e2e-tribunal-review-$caseId');
+
   /// The replay link on the game row of an expanded archive verdict — the
   /// lockout screen's own link keeps [lockoutReplay] (EG-671).
   static const archiveReplay = ValueKey<String>('e2e-archive-replay');

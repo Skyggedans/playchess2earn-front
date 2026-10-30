@@ -448,6 +448,7 @@ class _CaseAction extends StatelessWidget {
 
     if (tribunalCase.canReview) {
       return GoldButton(
+        key: E2eKeys.tribunalReview(tribunalCase.id),
         onPressed: onReview,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Text(
