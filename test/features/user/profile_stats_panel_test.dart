@@ -72,12 +72,25 @@ ProfileStats _stats({
   worstDefeats: worst,
 );
 
+/// The height of the bordered card a tag sits in.
+///
+/// The nearest `Container` above the tag is the card itself — every tile in the
+/// panel writes its tag as a direct child of the Column inside its own
+/// `Container`. Measured with `getSize`, which is logical pixels; `getRect`
+/// would be window pixels and the two must never meet in one expectation.
+double _cardHeight(WidgetTester tester, String tag) => tester
+    .getSize(
+      find.ancestor(of: find.text(tag), matching: find.byType(Container)).first,
+    )
+    .height;
+
 Future<void> _pump(
   WidgetTester tester,
   Future<ProfileStats> Function(Ref ref) answer, {
   bool isSettled = true,
+  Size size = const Size(1100, 1600),
 }) async {
-  await tester.binding.setSurfaceSize(const Size(1100, 1600));
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   await tester.pumpWidget(
@@ -257,5 +270,57 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Victories'), findsOneWidget);
+  });
+
+  testWidgets(
+    'the rated-games pair shares a height when only one of them is empty',
+    (tester) async {
+      // The commonest shape of this row, and the one that shows it worst: a
+      // mode where a rated game has been lost and none won. The empty card is
+      // a muted line in 24px of padding, the card beside it a single 13px row.
+      await _pump(
+        tester,
+        (ref) async => _stats(
+          worst: [
+            ProfileStatGame(
+              gameId: 'g2',
+              opponentNickname: 'Moykin',
+              ratingDelta: -52,
+              playedAt: DateTime(2026, 8, 13),
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('No rated games in this mode yet'), findsOneWidget);
+      expect(
+        _cardHeight(tester, 'Worst rated defeats'),
+        _cardHeight(tester, 'Best rated victories'),
+      );
+    },
+  );
+
+  testWidgets('the games and results cards share a height', (tester) async {
+    // Three bar rows and a footer against four bar rows: never the same height
+    // on their own.
+    await _pump(tester, (ref) async => _stats());
+
+    expect(
+      _cardHeight(tester, 'Results · avg opponent 1584'),
+      _cardHeight(tester, 'Games · 100 total'),
+    );
+  });
+
+  testWidgets('an extremes label that wraps lifts the tile beside it too', (
+    tester,
+  ) async {
+    // Two columns of 172px: "Games in a row" takes two lines where "Max
+    // session" takes one.
+    await _pump(tester, (ref) async => _stats(), size: const Size(390, 2400));
+
+    expect(
+      _cardHeight(tester, 'Max session'),
+      _cardHeight(tester, 'Games in a row'),
+    );
   });
 }
