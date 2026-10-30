@@ -982,6 +982,7 @@ class _ModeratorStatusCard extends StatelessWidget {
     // accepted an hour ago that they are the bad moderator the card's own rule
     // slashes the bond of (EG-668).
     final accuracy = status.accuracyPct;
+    final returnsBondAt = status.bond?.returnAccuracyPct ?? 0;
     final reviewed = status.reviewedCount ?? 0;
     final earned = _money(status.earningsThisMonthUsd ?? 0);
 
@@ -1007,7 +1008,15 @@ class _ModeratorStatusCard extends StatelessWidget {
             children: [
               Ring(
                 pct: (accuracy ?? 0) / 100,
-                color: accuracy == null ? Palette.inkDim : Palette.green,
+                // Against the threshold this very card publishes two lines
+                // below, off the bond the server shipped rather than a literal
+                // 70: a score that costs the bond must not be drawn in the
+                // colour of one that keeps it (EG-672).
+                color: switch (accuracy) {
+                  null => Palette.inkDim,
+                  final scored when scored >= returnsBondAt => Palette.green,
+                  _ => Palette.red,
+                },
                 label: accuracy == null ? '—' : '$accuracy%',
                 size: 64,
                 stroke: 7,
