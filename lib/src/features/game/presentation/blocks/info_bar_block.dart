@@ -216,11 +216,24 @@ class _CompactBar extends ConsumerWidget {
       isPhone: width <= Breakpoints.phone,
     );
 
+    // Whether spectators may see this player, for the switch beside Hide. Read
+    // only where the switch is drawn — a player's recorded game, once it is
+    // under way — so a spectator or an unrecorded game never loads a choice.
+    final hasSpectatorSwitch =
+        !_gameState.isSpectator &&
+        _gameState.lobbyGame!.recordable &&
+        _phase != .waiting;
+
+    final isVisibleToSpectators = hasSpectatorSwitch
+        ? ref.watch(spectatorAccessProvider(_gameId))
+        : null;
+
     return _CompactRows(
       gameId: _gameId,
       gameState: _gameState,
       phase: _phase,
       isHidden: isHidden,
+      isVisibleToSpectators: isVisibleToSpectators,
       isScreenCapable: ref.watch(isScreenCaptureSupportedProvider),
       hasPlayerRows: layout == .stacked,
       metrics: SeatMetrics.of(width),
@@ -236,6 +249,11 @@ class _CompactBar extends ConsumerWidget {
       // autoDispose, and a tear-off taken at build time goes stale the moment
       // the board watching it is rebuilt, as the move card's flip found out.
       onFlip: () => ref.read(boardFlippedProvider(_gameId).notifier).toggle(),
+      // Resolved on tap too, and from the choice as it stands then rather
+      // than as this build saw it.
+      onToggleSpectators: () => ref
+          .read(spectatorAccessProvider(_gameId).notifier)
+          .set(isVisible: !ref.read(spectatorAccessProvider(_gameId))),
     );
   }
 }
@@ -247,18 +265,24 @@ class _CompactRows extends StatelessWidget {
     required this._gameState,
     required this._phase,
     required this._isHidden,
+    required this._isVisibleToSpectators,
     required this._isScreenCapable,
     required this._hasPlayerRows,
     required this._metrics,
     required this._seats,
     required this._onToggleHidden,
     required this._onFlip,
+    required this._onToggleSpectators,
   });
 
   final String _gameId;
   final GameState _gameState;
   final _Phase _phase;
   final bool _isHidden;
+
+  /// Whether spectators may see this player; null where the bar draws no
+  /// switch for it — for a spectator, an unrecorded game, or one not started.
+  final bool? _isVisibleToSpectators;
 
   /// Whether this device shares a screen in a Full game, so the recording
   /// chip draws that channel too.
@@ -276,6 +300,9 @@ class _CompactRows extends StatelessWidget {
   /// move card that carries the wide layout's flip is not mounted, and the
   /// move bar that replaces it is gone once the game ends (EG-568).
   final VoidCallback _onFlip;
+
+  /// Lets spectators see this player, or stops them, for this game.
+  final VoidCallback _onToggleSpectators;
 
   /// The player across the board, whose camera is news to this one; none for
   /// a spectator, who has no opponent.
@@ -351,6 +378,13 @@ class _CompactRows extends StatelessWidget {
                       isHidden: _isHidden,
                       hasLabel: !isTinyPhone,
                       onTap: _onToggleHidden,
+                    ),
+                  // Its room on phones comes from Hide's word on the
+                  // narrowest, and from the chip's glyphs closing up.
+                  if (_isVisibleToSpectators case final isVisible?)
+                    _SpectatorsButton(
+                      isVisible: isVisible,
+                      onTap: _onToggleSpectators,
                     ),
                 ],
               ),
@@ -922,6 +956,53 @@ class _HideButton extends StatelessWidget {
     if (_hasLabel) return button;
 
     return Tooltip(message: label, child: button);
+  }
+}
+
+/// A player's Spectators can see me in the compact bar, after Hide: icon only,
+/// like the flip, since the row has no width for the words. Gold while
+/// spectators see the player, dim while only the opponent and the recording
+/// do; the tooltip says which.
+class _SpectatorsButton extends StatelessWidget {
+  const _SpectatorsButton({required this._isVisible, required this._onTap});
+
+  final bool _isVisible;
+  final VoidCallback _onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.recording.videoPanel;
+
+    return Tooltip(
+      message: _isVisible ? l10n.spectatorsOnHint : l10n.spectatorsOffHint,
+      child: Semantics(
+        label: l10n.spectatorsCanSee,
+        toggled: _isVisible,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: AppRadii.brSm,
+          child: InkWell(
+            key: E2eKeys.gameSpectatorAccess,
+            onTap: _onTap,
+            borderRadius: AppRadii.brSm,
+            child: Container(
+              width: 22,
+              height: 22,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                border: Border.all(color: Palette.line),
+                borderRadius: AppRadii.brSm,
+              ),
+              child: Icon(
+                _isVisible ? Icons.groups_outlined : Icons.group_off_outlined,
+                size: 14,
+                color: _isVisible ? Palette.yellow : Palette.inkDim,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

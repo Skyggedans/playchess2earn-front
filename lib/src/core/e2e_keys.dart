@@ -134,6 +134,13 @@ abstract final class E2eKeys {
   /// only, while recording and publishing keep running.
   static const gameHideVideo = ValueKey<String>('e2e-game-hide-video');
 
+  /// A player's Spectators can see me, next to Hide: the wide video panel's
+  /// switch, or the compact bar's icon. One key for both, since the two are
+  /// never mounted together.
+  static const gameSpectatorAccess = ValueKey<String>(
+    'e2e-game-spectator-access',
+  );
+
   /// Turns the board around on the compact tiers, where the move card that
   /// carries the wide layout's flip is not mounted (EG-568).
   static const gameFlipBoard = ValueKey<String>('e2e-game-flip-board');

@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/recording/application/player_media.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/application/recording_room.dart';
+import 'package:playchess2earn/src/features/recording/application/spectator_access.dart';
 import 'package:playchess2earn/src/features/recording/application/video_hidden.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/camera_tile.dart';
 import 'package:playchess2earn/src/features/recording/presentation/widgets/player_media_overlay.dart';
@@ -144,6 +147,12 @@ class _LiveVideo extends HookConsumerWidget {
       .streamUnavailable => l10n.streamUnavailable,
     };
 
+    // Whether spectators may see this player, for the switch under Hide. A
+    // spectator has no such choice, and never loads one.
+    final isVisibleToSpectators = _isSpectator
+        ? null
+        : ref.watch(spectatorAccessProvider(_gameId));
+
     final white = recordingParticipantFor(room, _whiteNickname);
     final black = recordingParticipantFor(room, _blackNickname);
 
@@ -167,6 +176,10 @@ class _LiveVideo extends HookConsumerWidget {
           ? ref.read(videoHiddenProvider(_gameId).notifier).show()
           : ref.read(videoHiddenProvider(_gameId).notifier).hide(),
       showVideo: !isHidden,
+      isVisibleToSpectators: isVisibleToSpectators,
+      onSpectatorAccessChanged: (isVisible) => ref
+          .read(spectatorAccessProvider(_gameId).notifier)
+          .set(isVisible: isVisible),
       white: CameraTile(
         participant: white,
         nickname: _whiteNickname ?? '',
@@ -203,8 +216,9 @@ class _LoadingVideoPanel extends StatelessWidget {
   );
 }
 
-/// The design's video card: a REC chip with a Show/Hide segment on top, then
-/// either the two camera tiles or the "video hidden" explainer.
+/// The design's video card: a REC chip with a Show/Hide segment on top, and
+/// for a player Spectators can see me under it, then either the two camera
+/// tiles or the "video hidden" explainer.
 class _VideoPanelLayout extends StatelessWidget {
   const _VideoPanelLayout({
     required this._white,
@@ -215,6 +229,8 @@ class _VideoPanelLayout extends StatelessWidget {
     required this._showVideo,
     this._connectionError,
     this._onVisibilityChanged,
+    this._isVisibleToSpectators,
+    this._onSpectatorAccessChanged,
   });
 
   final Widget _black;
@@ -227,6 +243,12 @@ class _VideoPanelLayout extends StatelessWidget {
   final bool _isScreenCapable;
 
   final ValueChanged<bool>? _onVisibilityChanged;
+
+  /// Whether spectators may see this player; null for a spectator, who gets
+  /// no switch.
+  final bool? _isVisibleToSpectators;
+
+  final ValueChanged<bool>? _onSpectatorAccessChanged;
   final bool _showVideo;
   final Widget _white;
 
@@ -257,6 +279,11 @@ class _VideoPanelLayout extends StatelessWidget {
                   showVideo: _showVideo,
                   onChanged: _onVisibilityChanged,
                 ),
+                if (_isVisibleToSpectators case final isVisible?)
+                  _SpectatorAccessRow(
+                    isVisible: isVisible,
+                    onChanged: _onSpectatorAccessChanged,
+                  ),
               ],
             ),
           ),
@@ -283,6 +310,51 @@ class _VideoPanelLayout extends StatelessWidget {
             const _VideoHidden(),
         ],
       ),
+    );
+  }
+}
+
+/// A player's Spectators can see me, under Hide: their camera, microphone and
+/// screen together, for this game. The line under it says who sees them as
+/// it stands; the opponent and the recording always do.
+class _SpectatorAccessRow extends StatelessWidget {
+  const _SpectatorAccessRow({required this._isVisible, this._onChanged});
+
+  final bool _isVisible;
+  final ValueChanged<bool>? _onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.recording.videoPanel;
+
+    return Row(
+      spacing: 8,
+      children: [
+        Icon(
+          _isVisible ? Icons.groups_outlined : Icons.group_off_outlined,
+          size: 16,
+          color: _isVisible ? Palette.yellow : Palette.inkDim,
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            spacing: 2,
+            children: [
+              Text(l10n.spectatorsCanSee, style: AppText.captionStrong),
+              Text(
+                _isVisible ? l10n.spectatorsOnHint : l10n.spectatorsOffHint,
+                style: AppText.statusLabel.copyWith(color: Palette.inkDim),
+              ),
+            ],
+          ),
+        ),
+        MiniSwitch(
+          key: E2eKeys.gameSpectatorAccess,
+          value: _isVisible,
+          onChanged: _onChanged,
+        ),
+      ],
     );
   }
 }

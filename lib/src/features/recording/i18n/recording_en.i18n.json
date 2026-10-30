@@ -51,6 +51,9 @@
     "opponentHidCameraAndMic": "{nickname} hid camera & mic.",
     "rec": "REC",
     "show": "Show",
+    "spectatorsCanSee": "Spectators can see me",
+    "spectatorsOffHint": "Only your opponent and the recording see you",
+    "spectatorsOnHint": "Spectators see your camera, microphone and screen",
     "streamUnavailable": "Recording stream is unavailable",
     "waitingForOpponent": "Waiting for opponent"
   },

@@ -44,6 +44,15 @@ class RecModeChip extends StatelessWidget {
   /// way at the same leftover space with three glyphs as with two.
   static const double _screenGlyphWidth = 21;
 
+  /// The gap between two glyphs.
+  static const double _glyphGap = 7;
+
+  /// The gap once the chip is down to its glyphs (below
+  /// [_steadyLabelMinWidth]): the glyphs close up rather than run into the
+  /// REC dot. The compact bar's row is that tight on phones, where it also
+  /// carries a player's spectator switch beside Hide (EG-639).
+  static const double _tightGlyphGap = 3;
+
   /// Whether this game is recorded at all.
   final bool isOn;
 
@@ -87,15 +96,19 @@ class RecModeChip extends StatelessWidget {
 
           final hasRecLabel = width >= _recLabelMinWidth + screenGlyphWidth;
 
+          final glyphGap = width < _steadyLabelMinWidth + screenGlyphWidth
+              ? _tightGlyphGap
+              : _glyphGap;
+
           return Row(
             children: [
               // Captured channels, pinned left.
               if (isScreenCapable) ...[
                 Icon(Icons.desktop_windows_outlined, size: 14, color: color),
-                const SizedBox(width: 7),
+                SizedBox(width: glyphGap),
               ],
               Icon(Icons.mic_none_outlined, size: 14, color: color),
-              const SizedBox(width: 7),
+              SizedBox(width: glyphGap),
               Icon(Icons.videocam_outlined, size: 14, color: color),
               if (hasSteadyLabel) ...[
                 const SizedBox(width: 8),
