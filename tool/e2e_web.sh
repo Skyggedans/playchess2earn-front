@@ -36,7 +36,7 @@
 # --dart-defines.
 #
 # A file whose header has the line
-#   // e2e-needs: fairplay accused|victim
+#   // e2e-needs: fairplay accused|victim|moderator
 # runs on a backend with money enforced, and gets a guilty engine verdict
 # seeded before Patrol starts (the back repo's scripts/e2e-fairplay.sh) about a
 # real $10 round: with `accused` white is the one convicted and locked, with
@@ -270,7 +270,13 @@ money_enforce=false
 
 if grep -qE "$FAIRPLAY_MARKER" "$FRONT_DIR/$target"; then
     fairplay_role="$(grep -m1 -E "$FAIRPLAY_MARKER" "$FRONT_DIR/$target" | awk '{print $4}')"
-    [[ "$fairplay_role" == victim ]] || fairplay_role=accused
+
+    # Anything but a word the seed knows is read as `accused` rather than
+    # refused, so a mistyped role still seeds a verdict instead of nothing.
+    case "$fairplay_role" in
+        victim | moderator) ;;
+        *) fairplay_role=accused ;;
+    esac
     money_enforce=true
 fi
 
@@ -410,7 +416,11 @@ if [[ -n "$fairplay_role" ]]; then
     fairplay="$(env -u GITHUB_ENV HTTP_URL="http://localhost:$HTTP_PORT" scripts/e2e-fairplay.sh "$fairplay_role" 2> "$RUN/seed.log")" \
         || { cat "$RUN/seed.log" >&2; die "seeding the fair-play verdict failed"; }
     eval "$fairplay"
-    log "fair-play verdict seeded: case #$E2E_FAIRPLAY_CASE_ID against $E2E_FAIRPLAY_ACCUSED (white as $fairplay_role)"
+    if [[ "$fairplay_role" == moderator ]]; then
+        log "fair-play verdict seeded: case #$E2E_FAIRPLAY_CASE_ID against $E2E_FAIRPLAY_ACCUSED (the test signs in as $E2E_FAIRPLAY_MODERATOR_NICKNAME, paid $E2E_FAIRPLAY_MOD_FEE of the $E2E_FAIRPLAY_FINE fine)"
+    else
+        log "fair-play verdict seeded: case #$E2E_FAIRPLAY_CASE_ID against $E2E_FAIRPLAY_ACCUSED (white as $fairplay_role)"
+    fi
 
     for name in $(compgen -v E2E_FAIRPLAY_); do
         fairplay_defines+=("--dart-define=$name=${!name}")

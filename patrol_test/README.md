@@ -296,6 +296,12 @@ watch). CI runs it from the next night on.
   // e2e-needs: fairplay victim
   ```
 
+  or
+
+  ```dart
+  // e2e-needs: fairplay moderator
+  ```
+
   For these files the backend boots with money enforced (`E2E_MONEY_ENFORCE=true`).
   Once the players exist, the script runs the back repo's `scripts/e2e-fairplay.sh`:
 
@@ -307,7 +313,12 @@ watch). CI runs it from the next night on.
   files the appeal; the test casts the fresh panel's votes itself
   (`panelVotes` in `support/fairplay.dart`). With `victim`, white is the one
   refunded, and the seed has already had black appeal and a fresh panel
-  overturn the verdict.
+  overturn the verdict. With `moderator` the players are beside the point: the
+  test signs in as `e2eMod1`, the reviewer whose fifth vote passed the sentence,
+  and reads what the verdict's fine paid them (EG-667). The other four seats on
+  the case are reviewer names that belong to no account, so the whole fine is
+  theirs — the seed prints the figure (`E2E_FAIRPLAY_MOD_FEE`) rather than the
+  test computing it, and refuses to seed at all if the fine collected nothing.
 
   The seed's `E2E_FAIRPLAY_*` values reach the test as `--dart-define`s
   (`support/fairplay.dart` reads them). Black does not run for these files.

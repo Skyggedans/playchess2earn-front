@@ -25,12 +25,17 @@ void requireCredentials() {
 }
 
 /// From the signed-out lobby to the signed-in one, as white.
-Future<void> signInAsWhite(PatrolIntegrationTester $) async {
+Future<void> signInAsWhite(PatrolIntegrationTester $) async =>
+    signInAs($, whiteEmail);
+
+/// The same, for a seeded account that is not one of the two players — a
+/// moderator, a brand's member — whose password is the players' [password].
+Future<void> signInAs(PatrolIntegrationTester $, String email) async {
   logStep('signed out in the lobby; opening the sign-in page');
   await $(E2eKeys.signInEntry).tap();
 
-  logStep('signing in as $whiteEmail');
-  await $(E2eKeys.signInEmail).enterText(whiteEmail);
+  logStep('signing in as $email');
+  await $(E2eKeys.signInEmail).enterText(email);
   await $(E2eKeys.signInPassword).enterText(password);
   await $(E2eKeys.signInSubmit).tap();
 }

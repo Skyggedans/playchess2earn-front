@@ -19,6 +19,16 @@ const fairPlayClawback = String.fromEnvironment('E2E_FAIRPLAY_CLAWBACK');
 const fairPlayRefund = String.fromEnvironment('E2E_FAIRPLAY_REFUND');
 const fairPlayPanel = String.fromEnvironment('E2E_FAIRPLAY_PANEL');
 
+/// The moderator whose vote passed the sentence, what the verdict's fine took
+/// for the panel, and what of it reached them (EG-667). The other four seats
+/// on the case are names that belong to nobody, so the fee is the whole fine.
+const fairPlayModerator = String.fromEnvironment('E2E_FAIRPLAY_MODERATOR');
+const fairPlayModeratorNickname = String.fromEnvironment(
+  'E2E_FAIRPLAY_MODERATOR_NICKNAME',
+);
+const fairPlayFine = String.fromEnvironment('E2E_FAIRPLAY_FINE');
+const fairPlayModFee = String.fromEnvironment('E2E_FAIRPLAY_MOD_FEE');
+
 const fairPlayAccusedAvailable = String.fromEnvironment(
   'E2E_FAIRPLAY_ACCUSED_AVAILABLE',
 );
@@ -29,6 +39,24 @@ const fairPlayOpponentAvailable = String.fromEnvironment(
 
 /// The backend the app talks to, from `patrol_test/e2e.json`.
 const _baseUrl = String.fromEnvironment('baseUrl');
+
+/// Fails at once, by name, when the moderator half of the seed did not reach
+/// the test (EG-667).
+void requireFairPlayModerator() {
+  expect(
+    [
+      fairPlayModerator,
+      fairPlayModeratorNickname,
+      fairPlayFine,
+      fairPlayModFee,
+    ].every((v) => v.isNotEmpty),
+    isTrue,
+    reason:
+        'pass --dart-define E2E_FAIRPLAY_MODERATOR, '
+        'E2E_FAIRPLAY_MODERATOR_NICKNAME, E2E_FAIRPLAY_FINE and '
+        'E2E_FAIRPLAY_MOD_FEE (scripts/e2e-fairplay.sh moderator prints them)',
+  );
+}
 
 /// Fails at once, by name, when the seed did not reach the test — before a
 /// wait for a lock screen that would time out a minute later for no visible
