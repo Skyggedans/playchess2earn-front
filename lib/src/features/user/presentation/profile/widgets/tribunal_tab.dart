@@ -267,9 +267,26 @@ class _OpenCaseCard extends HookConsumerWidget {
               ),
               if (c.stake != null) _StakePill(stake: c.stake!),
               const SizedBox(width: 10),
-              Text(
-                t.closesIn(time: _closesIn(c.closesAt)),
-                style: AppText.caption.copyWith(fontSize: 12.5),
+              // The clock the mockup leads the deadline with (EG-669): on a row
+              // that also carries an id, a title and a stake pill, this is the
+              // only thing with a time in it and nothing marked it as one.
+              //
+              // Flexible, because the icon and its gap are 16px the row did not
+              // have to spare: with the id and the pill fixed and the title
+              // already taking the slack, a narrow card had nowhere left to put
+              // them and overflowed. The deadline is short enough that this
+              // never fades in practice; it is the give the row needs rather
+              // than a width measured off one viewport.
+              const Icon(Icons.schedule, size: 12, color: Palette.inkDim),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  t.closesIn(time: _closesIn(c.closesAt)),
+                  style: AppText.caption.copyWith(fontSize: 12.5),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: .fade,
+                ),
               ),
             ],
           ),
@@ -926,6 +943,22 @@ class _ModeratorStatusCard extends StatelessWidget {
                       stats,
                       style: AppText.caption.copyWith(
                         fontSize: 12.5,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    // The consequence, beside the number it is about (EG-669).
+                    // It is on the integrity card and in the bond card too, but
+                    // both of those address a candidate — a sitting moderator
+                    // looking at their own accuracy saw no rule attached to it.
+                    // The percentage rides the bond the server shipped, so the
+                    // rule and the settlement cannot drift apart.
+                    Text(
+                      t.moderatorAccuracyRule(
+                        accuracy: status.bond?.returnAccuracyPct ?? 0,
+                      ),
+                      style: AppText.captionFaint.copyWith(
+                        fontSize: 12,
                         height: 1.5,
                       ),
                     ),
