@@ -543,6 +543,14 @@ class MyProfileRoute extends GoRouteData with $MyProfileRoute {
 class MyProfileTabRoute extends GoRouteData with $MyProfileTabRoute {
   const MyProfileTabRoute(this.tab);
 
+  /// One archived verdict, by the `?case=` key the tab below already reads.
+  ///
+  /// Hand-built rather than a typed field: `case` is a Dart keyword, so it
+  /// cannot be one, and the key is a shipped address people may already hold.
+  /// Every producer goes through here so the two cannot drift (EG-671).
+  static String tribunalCase(int caseId) =>
+      '${const MyProfileTabRoute('tribunal').location}?case=$caseId';
+
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 

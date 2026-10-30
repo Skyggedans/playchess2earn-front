@@ -118,6 +118,12 @@ abstract class TribunalResolvedCase with _$TribunalResolvedCase {
     DateTime? overturnedAt,
     int? overturnedByCaseId,
 
+    /// Decided because the clock ran out rather than because the panel
+    /// finished. [total] counts only the reviewers who sealed a vote, so a
+    /// timed-out case honestly reads "2 of 2" — and a reader cannot tell that
+    /// from a panel of two unless this is shown beside it (EG-671).
+    @Default(false) bool timedOut,
+
     /// [gameId] as a row: who the accused played, at what clock, for what.
     /// Null whenever [gameId] is.
     TribunalCaseGame? game,

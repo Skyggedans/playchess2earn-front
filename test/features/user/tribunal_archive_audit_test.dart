@@ -93,8 +93,9 @@ Future<void> _pump(WidgetTester tester, TribunalResolvedCase row) async {
           ),
         ),
       ),
+      // The real board route is the bare `/:id` (routes.dart:123).
       GoRoute(
-        path: '/game/:id',
+        path: '/:id',
         builder: (_, state) => Text('replay ${state.pathParameters['id']}'),
       ),
     ],
@@ -126,15 +127,6 @@ Future<void> _pump(WidgetTester tester, TribunalResolvedCase row) async {
   await tester.pumpAndSettle();
 }
 
-/// Expands the archive row, which is what carries the body.
-Future<void> _expand(WidgetTester tester) async {
-  final head = find.text('Engine assistance');
-
-  await tester.ensureVisible(head.first);
-  await tester.tap(head.first);
-  await tester.pumpAndSettle();
-}
-
 Future<void> _tapText(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder.first);
   await tester.tap(finder.first);
@@ -147,7 +139,7 @@ void main() {
   ) async {
     await _pump(tester, _row(isTimedOut: true));
 
-    expect(find.text('2 of 2 agreed'), findsOneWidget);
+    expect(find.text('2/2 agreed'), findsOneWidget);
     expect(find.textContaining('timed out'), findsOneWidget);
   });
 
@@ -172,7 +164,6 @@ void main() {
   ) async {
     await _pump(tester, _row(appealOf: 1400));
 
-    await _expand(tester);
     await _tapText(tester, find.textContaining('Re-hearing of case #1400'));
 
     expect(find.text('case=1400'), findsOneWidget);
@@ -183,12 +174,10 @@ void main() {
   ) async {
     await _pump(tester, _row(game: _game));
 
-    await _expand(tester);
-
     expect(find.textContaining('g-4087'), findsOneWidget);
     expect(find.textContaining('frosted_bishop'), findsOneWidget);
 
-    await _tapText(tester, find.text('Replay'));
+    await _tapText(tester, find.text('Replay →'));
 
     expect(find.text('replay g-4087'), findsOneWidget);
   });
@@ -198,9 +187,7 @@ void main() {
   ) async {
     await _pump(tester, _row());
 
-    await _expand(tester);
-
-    expect(find.text('Replay'), findsNothing);
+    expect(find.text('Replay →'), findsNothing);
   });
 
   test('the archive model carries the timeout flag to the entity', () {

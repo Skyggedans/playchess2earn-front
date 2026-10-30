@@ -16,8 +16,8 @@ import 'package:playchess2earn/src/features/user/application/tribunal_provider.d
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/presentation/dialogs/fair_play_rules_dialog.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/case_game_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/lockout_shell.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
@@ -338,7 +338,10 @@ class _Evidence extends StatelessWidget {
           ?switch ((game, gameId)) {
             (final caseGame?, _) => Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: _CaseGameRow(game: caseGame),
+              child: CaseGameRow(
+                game: caseGame,
+                replayKey: E2eKeys.lockoutReplay,
+              ),
             ),
             // A backend that sends the id without the row: the reference
             // alone, and no link promising more than it can show.
@@ -363,54 +366,6 @@ class _Evidence extends StatelessWidget {
 /// Replay opens the game's own page on the case's round. The lock gate lets
 /// that page through: it shows a board and seats nobody, and the server
 /// refuses a locked account anything more.
-class _CaseGameRow extends StatelessWidget {
-  const _CaseGameRow({required this.game});
-
-  final TribunalCaseGame game;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.user.lockout.happened;
-
-    return Wrap(
-      crossAxisAlignment: .center,
-      spacing: 12,
-      runSpacing: 6,
-      children: [
-        Text(
-          t.flaggedGame(id: game.gameId),
-          style: AppText.captionStrong.copyWith(color: Palette.inkDim),
-        ),
-        Text(
-          t.versus(
-            opponent: game.opponentNickname,
-            timeControl: timeControlLabel(game.timeBase, game.timeIncrement),
-          ),
-          style: AppText.caption.copyWith(fontSize: 13),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-          decoration: BoxDecoration(
-            color: Palette.navy2,
-            borderRadius: const BorderRadius.all(Radius.circular(999)),
-            border: Border.all(color: Palette.line),
-          ),
-          child: Text(
-            t.stake(amount: game.stake.toStringAsFixed(2)),
-            style: AppText.captionStrong.copyWith(fontSize: 11.5),
-          ),
-        ),
-        PfCardLink(
-          key: E2eKeys.lockoutReplay,
-          label: t.replay,
-          onTap: () =>
-              GameRoute(game.gameId, round: game.roundNumber).go(context),
-        ),
-      ],
-    );
-  }
-}
-
 class _ConfirmedBadge extends StatelessWidget {
   const _ConfirmedBadge({required this.agree, required this.total});
 

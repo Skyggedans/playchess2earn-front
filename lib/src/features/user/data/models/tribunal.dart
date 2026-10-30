@@ -108,6 +108,7 @@ abstract class TribunalResolvedCaseModel with _$TribunalResolvedCaseModel {
     int? appealOfCaseId,
     int? overturnedAt,
     int? overturnedByCaseId,
+    @Default(false) bool timedOut,
     TribunalCaseGameModel? game,
   }) = _TribunalResolvedCaseModel;
 

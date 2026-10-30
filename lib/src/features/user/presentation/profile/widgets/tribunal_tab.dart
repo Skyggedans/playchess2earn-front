@@ -3,7 +3,10 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
@@ -16,6 +19,7 @@ import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_re
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/calibration_sheet.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/dossier_panel.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/case_game_row.dart';
 
 /// The Tribunal tab: how community moderation works, open cases with the blind
 /// moderator vote box, the public verdict archive, and the become-a-moderator
@@ -773,7 +777,11 @@ class _ResolvedCaseTile extends StatelessWidget {
                             // The verdict stays on the public record, and so
                             // does the appeal that undid it — or it reads as
                             // one that stood.
-                            if (c.overturnedAt != null) const _OverturnedChip(),
+                            // The chip said a verdict had been undone without
+                            // saying by what. It opens the appeal now, over
+                            // the address the router already parses (EG-671).
+                            if (c.overturnedAt != null)
+                              _OverturnedChip(caseId: c.overturnedByCaseId),
                           ],
                         ),
                         const SizedBox(height: 2),
@@ -803,6 +811,19 @@ class _ResolvedCaseTile extends StatelessWidget {
                     t.agreed(agree: c.agree, total: c.total),
                     style: AppText.caption.copyWith(fontSize: 12.5),
                   ),
+                  // `total` counts the reviewers who sealed a vote, so a case
+                  // the sweeper closed reads "2 of 2" honestly — and a reader
+                  // cannot tell it from a panel of two without this (EG-671).
+                  if (c.timedOut) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      t.timedOut,
+                      style: AppText.caption.copyWith(
+                        fontSize: 12,
+                        color: Palette.inkDim,
+                      ),
+                    ),
+                  ],
                   const SizedBox(width: 8),
                   Icon(
                     isExpanded ? Icons.expand_less : Icons.expand_more,
@@ -853,6 +874,32 @@ class _ResolvedCaseTile extends StatelessWidget {
                         height: 1.45,
                       ),
                     ),
+                  ],
+                  // Where this case came from, when it is an appeal: the
+                  // original is the other half of the record (EG-671).
+                  if (c.appealOfCaseId case final original?) ...[
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: .centerLeft,
+                      child: PfCardLink(
+                        label: t.archiveReHearing(id: original),
+                        onTap: () => context.go(
+                          MyProfileTabRoute.tribunalCase(original),
+                        ),
+                      ),
+                    ),
+                  ],
+                  // The game the consensus was about. The DTO has always been
+                  // documented as being for this screen as well as the lockout
+                  // one, and only the lockout one drew it (EG-671).
+                  if (c.game case final game?) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      t.archiveGame,
+                      style: AppText.statusLabel.copyWith(fontSize: 11.5),
+                    ),
+                    const SizedBox(height: 4),
+                    CaseGameRow(game: game, replayKey: E2eKeys.archiveReplay),
                   ],
                   const SizedBox(height: 10),
                   for (final p in c.panel)
@@ -1439,11 +1486,16 @@ class _ChoiceChip extends StatelessWidget {
 }
 
 class _OverturnedChip extends StatelessWidget {
-  const _OverturnedChip();
+  const _OverturnedChip({required this.caseId});
+
+  /// The appeal that overturned the verdict, when the server named it. Null
+  /// on an older row, and then the chip is a mark rather than a link — never a
+  /// link that leads nowhere.
+  final int? caseId;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
       decoration: const BoxDecoration(
         color: Palette.yellowFill16,
@@ -1454,6 +1506,16 @@ class _OverturnedChip extends StatelessWidget {
         style: AppText.pill.copyWith(fontSize: 11, color: Palette.yellow),
       ),
     );
+
+    if (caseId case final appeal?) {
+      return InkWell(
+        onTap: () => context.go(MyProfileTabRoute.tribunalCase(appeal)),
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        child: chip,
+      );
+    }
+
+    return chip;
   }
 }
 

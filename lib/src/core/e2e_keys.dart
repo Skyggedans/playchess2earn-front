@@ -357,6 +357,10 @@ abstract final class E2eKeys {
     'e2e-fair-play-refund-archive',
   );
 
+  /// The replay link on the game row of an expanded archive verdict — the
+  /// lockout screen's own link keeps [lockoutReplay] (EG-671).
+  static const archiveReplay = ValueKey<String>('e2e-archive-replay');
+
   /// The withdrawal form's destination-address field.
   static const withdrawAddress = ValueKey<String>('e2e-withdraw-address');
 
