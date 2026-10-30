@@ -47,6 +47,17 @@ abstract class TribunalCase with _$TribunalCase {
     required DateTime closesAt,
     required bool canReview,
     required bool hasVoted,
+
+    /// The case this one re-hears, when it is an appeal. The panel is deciding
+    /// whether a verdict was wrong, not whether an accusation carries, and the
+    /// server sends this precisely so they can be told which (EG-670).
+    int? appealOfCaseId,
+
+    /// The appellant's own evidence, on an appeal — and only for a reviewer
+    /// seated on this panel: the server withholds it from everyone else on a
+    /// public endpoint (EG-572). Null therefore means "not yours to read",
+    /// never "the appellant wrote nothing".
+    String? statement,
   }) = _TribunalCase;
 }
 

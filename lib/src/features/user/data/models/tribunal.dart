@@ -50,6 +50,8 @@ abstract class TribunalCaseModel with _$TribunalCaseModel {
     required int closesAt,
     required bool canReview,
     required bool hasVoted,
+    int? appealOfCaseId,
+    String? statement,
   }) = _TribunalCaseModel;
 
   factory TribunalCaseModel.fromJson(Map<String, dynamic> json) =>

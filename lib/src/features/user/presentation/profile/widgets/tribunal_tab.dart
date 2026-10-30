@@ -312,6 +312,19 @@ class _OpenCaseCard extends HookConsumerWidget {
               ],
             ),
           ),
+          // Which question is in front of the panel, before they read a word
+          // of the evidence: a re-hearing asks whether a verdict was wrong,
+          // which is not what a fresh accusation asks (EG-670).
+          if (c.appealOfCaseId case final appealOf?) ...[
+            const SizedBox(height: 6),
+            Text(
+              t.reHearing(id: appealOf),
+              style: AppText.captionStrong.copyWith(
+                fontSize: 12.5,
+                color: Palette.yellow,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Row(
             children: [
@@ -360,6 +373,7 @@ class _OpenCaseCard extends HookConsumerWidget {
               padding: const EdgeInsets.only(top: 12),
               child: _VoteBox(
                 caseTitle: c.title,
+                statement: c.statement,
                 choice: choice.value,
                 onChoice: (v) => choice.value = v,
                 onRationale: (v) => rationale.value = v,
@@ -452,6 +466,7 @@ class _CaseAction extends StatelessWidget {
 class _VoteBox extends StatelessWidget {
   const _VoteBox({
     required this.caseTitle,
+    required this.statement,
     required this.choice,
     required this.onChoice,
     required this.onRationale,
@@ -463,6 +478,11 @@ class _VoteBox extends StatelessWidget {
   });
 
   final String caseTitle;
+
+  /// The appellant's own evidence, or null when the server did not send it —
+  /// which it does only for a reviewer seated on this panel (EG-572).
+  final String? statement;
+
   final VoteChoice? choice;
   final ValueChanged<VoteChoice> onChoice;
   final ValueChanged<String> onRationale;
@@ -490,6 +510,22 @@ class _VoteBox extends StatelessWidget {
             t.voteQuestion(type: caseTitle),
             style: AppText.captionStrong.copyWith(fontSize: 13),
           ),
+          // The forty characters the appellant was required to write — the
+          // whole point of an appeal being a re-hearing rather than a second
+          // look at the same file. Absent when this viewer is not on the
+          // panel, and then the label goes with it.
+          if (statement case final appellant?) ...[
+            const SizedBox(height: 10),
+            Text(
+              t.appellantStatement,
+              style: AppText.statusLabel.copyWith(fontSize: 11.5),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              appellant,
+              style: AppText.caption.copyWith(fontSize: 12.5, height: 1.45),
+            ),
+          ],
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,

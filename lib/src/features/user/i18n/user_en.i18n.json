@@ -398,6 +398,8 @@
       "noOpenCases": "No open cases right now",
       "stakeLabel": "stake",
       "closesIn": "closes in {time}",
+      "reHearing": "Re-hearing of case #{id} — a decided case, not a fresh accusation.",
+      "appellantStatement": "What the appellant added",
       "accused": "Accused: {nickname} (anonymized until verdict)",
       "votesIn": "{votes}/{needed} votes in",
       "reviewCase": "Review case",
