@@ -73,9 +73,11 @@ void main() {
     // The card is there — this is a moderator, and they are active.
     expect(find.text('You are an active moderator'), findsOneWidget);
 
-    // But nothing on it claims a measurement.
-    expect(find.textContaining('0%'), findsNothing);
-    expect(find.textContaining('Accuracy'), findsNothing);
+    // But nothing on it claims a measurement. Scoped to the sentences the card
+    // writes about this person: "accuracy < 70%" and the bond rule say 0% too,
+    // and both are rules rather than readings.
+    expect(find.textContaining('Accuracy 0%'), findsNothing);
+    expect(find.textContaining('0 reviewed cases'), findsNothing);
     expect(
       find.text(
         'No reviewed cases yet · earnings this month \$0 from the fine pool.',
@@ -124,7 +126,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('0%'), findsNothing);
+    expect(find.textContaining('Accuracy 0%'), findsNothing);
   });
 
   testWidgets('a moderator with a record still reads it, ring and all', (

@@ -874,7 +874,29 @@ class _ModeratorStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.user.profile.tribunal;
-    final accuracy = status.accuracyPct ?? 0;
+
+    // Null accuracy is the server saying no panel this reviewer sat on has
+    // reached a verdict yet (abstains never score either) — not a score of
+    // zero. The two must not render the same: a ring drawn empty in the colour
+    // of a good score, under "Accuracy 0% over 0 reviewed cases", told somebody
+    // accepted an hour ago that they are the bad moderator the card's own rule
+    // slashes the bond of (EG-668).
+    final accuracy = status.accuracyPct;
+    final reviewed = status.reviewedCount ?? 0;
+    final earned = _money(status.earningsThisMonthUsd ?? 0);
+
+    final stats = switch (accuracy) {
+      final scored? => t.moderatorStats(
+        accuracy: scored,
+        count: reviewed,
+        amount: earned,
+      ),
+      _ when reviewed > 0 => t.moderatorStatsUnscored(
+        count: reviewed,
+        amount: earned,
+      ),
+      _ => t.moderatorStatsFresh(amount: earned),
+    };
 
     return PfCard(
       title: t.moderatorStatusTitle,
@@ -884,9 +906,9 @@ class _ModeratorStatusCard extends StatelessWidget {
           Row(
             children: [
               Ring(
-                pct: accuracy / 100,
-                color: Palette.green,
-                label: '$accuracy%',
+                pct: (accuracy ?? 0) / 100,
+                color: accuracy == null ? Palette.inkDim : Palette.green,
+                label: accuracy == null ? '—' : '$accuracy%',
                 size: 64,
                 stroke: 7,
               ),
@@ -901,11 +923,7 @@ class _ModeratorStatusCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      t.moderatorStats(
-                        accuracy: accuracy,
-                        count: status.reviewedCount ?? 0,
-                        amount: _money(status.earningsThisMonthUsd ?? 0),
-                      ),
+                      stats,
                       style: AppText.caption.copyWith(
                         fontSize: 12.5,
                         height: 1.5,
