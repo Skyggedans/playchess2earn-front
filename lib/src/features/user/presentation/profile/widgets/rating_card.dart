@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/h_strip.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/application/ratings_provider.dart';
@@ -416,40 +417,40 @@ class _ModeTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final modeNames = context.t.user.profile.modes;
 
-    return SingleChildScrollView(
-      scrollDirection: .horizontal,
+    // "All" leads, so a mode's tab sits one past its place in the list; an
+    // unknown selection falls back to it rather than to nothing.
+    final index = modes.indexWhere((m) => m.name == selected) + 1;
+
+    return HStrip(
       padding: const EdgeInsets.fromLTRB(18, 4, 18, 14),
-      child: Row(
-        children: [
-          _ModeTab(
-            name: allModeKey,
-            label: modeNames[allModeKey] ?? allModeKey,
-            rating: overallRating == null ? unknownStat : '$overallRating',
-            sub: context.t.user.profile.rating.overview,
-            color: Palette.yellow,
-            isSelected: selected == allModeKey,
-            isPlayed: true,
-            onTap: () => onSelect(allModeKey),
+      spacing: 6,
+      selected: index,
+      children: [
+        _ModeTab(
+          name: allModeKey,
+          label: modeNames[allModeKey] ?? allModeKey,
+          rating: overallRating == null ? unknownStat : '$overallRating',
+          sub: context.t.user.profile.rating.overview,
+          color: Palette.yellow,
+          isSelected: selected == allModeKey,
+          isPlayed: true,
+          onTap: () => onSelect(allModeKey),
+        ),
+        ...modes.map(
+          (m) => _ModeTab(
+            name: m.name,
+            label: modeNames[m.name] ?? m.name,
+            rating: '${m.series.last ?? 1500}',
+            sub: m.isPlayed
+                ? context.t.user.profile.rating.gamesCount(games: m.games)
+                : context.t.user.profile.rating.notPlayed,
+            color: m.color,
+            isSelected: selected == m.name,
+            isPlayed: m.isPlayed,
+            onTap: () => onSelect(m.name),
           ),
-          ...modes.expand(
-            (m) => [
-              const SizedBox(width: 6),
-              _ModeTab(
-                name: m.name,
-                label: modeNames[m.name] ?? m.name,
-                rating: '${m.series.last ?? 1500}',
-                sub: m.isPlayed
-                    ? context.t.user.profile.rating.gamesCount(games: m.games)
-                    : context.t.user.profile.rating.notPlayed,
-                color: m.color,
-                isSelected: selected == m.name,
-                isPlayed: m.isPlayed,
-                onTap: () => onSelect(m.name),
-              ),
-            ],
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
