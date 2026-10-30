@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/app_colors_theme.dart';
 import 'package:playchess2earn/src/core/theme/app_text_theme.dart';
+import 'package:playchess2earn/src/core/theme/page_transitions.dart';
 import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/core/theme/radii.dart';
 import 'package:playchess2earn/src/core/theme/text_styles.dart';
@@ -172,6 +173,7 @@ final darkTheme = ThemeData(
     tileColor: _primaryColor,
     textColor: _backgroundColor,
   ),
+  pageTransitionsTheme: instantPageTransitions,
   popupMenuTheme: PopupMenuThemeData(
     color: Colors.transparent,
     // The family too: a menu label's default style is this one, not the
