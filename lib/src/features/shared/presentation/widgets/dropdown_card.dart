@@ -4,6 +4,10 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 /// Chrome for the header dropdown menus: a dark rounded card dropped 10px
 /// below its trigger, with an optional title row (`Notifications`, `My games`)
 /// and a trailing action or counter.
+///
+/// The card passes whatever height it is given straight through to [child], so
+/// a `Flexible` or a scroll view inside the child is capped by the window the
+/// way its author meant it to be (EG-666).
 class DropdownCard extends StatelessWidget {
   const DropdownCard({
     super.key,
@@ -47,7 +51,13 @@ class DropdownCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                child,
+                // Flexible, not the bare child: a Column lays a non-flexible
+                // child out with an unbounded main axis whatever its own
+                // constraints are, which left the notification feed sizing
+                // itself to every row it had and painting through the card's
+                // bottom border. Loose, not Expanded — a menu of four rows
+                // still takes only the height of four rows.
+                Flexible(child: child),
               ],
             ),
           ),

@@ -28,17 +28,18 @@ class RunningGamesCard extends ConsumerWidget {
           context.t.runningGames.runningGamesCard.active(count: count),
           style: AppText.caption,
         ),
+        // DropdownCard makes its child flexible itself (EG-666), so the list
+        // is capped by the ConstrainedBox above without a second Flexible —
+        // which, nested inside the card's, would not be a Flex child at all.
         child: runningGamesAsync.maybeWhen(
           data: (gameStates) => gameStates.isNotEmpty
-              ? Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: gameStates.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 6),
-                    itemBuilder: (context, index) =>
-                        RunningGameTile(gameState: gameStates[index]),
-                  ),
+              ? ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: gameStates.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 6),
+                  itemBuilder: (context, index) =>
+                      RunningGameTile(gameState: gameStates[index]),
                 )
               : const _EmptyText(),
           loading: () => const _Loading(),
