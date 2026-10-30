@@ -30,6 +30,7 @@ enum WalletTransactionModelType {
   ADJUSTMENT,
   CANCEL_PENALTY,
   FAIRPLAY_CLAWBACK_RETURN,
+  MODERATOR_FEE,
   UNKNOWN,
 }
 

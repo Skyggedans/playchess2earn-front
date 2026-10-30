@@ -499,7 +499,8 @@ bool _matches(_TxFilter filter, WalletTxType type) => switch (filter) {
         type == .cryptoWithdrawal ||
         type == .fiatDeposit ||
         type == .fiatWithdrawal,
-  _TxFilter.bonuses => type == .referralBonus || type == .adjustment,
+  _TxFilter.bonuses =>
+    type == .referralBonus || type == .adjustment || type == .moderatorFee,
 };
 
 String _filterLabel(BuildContext context, _TxFilter filter) {
@@ -530,6 +531,7 @@ String _txLabel(BuildContext context, WalletTxType type) {
     .adjustment => t.txLabel.adjustment,
     .cancelPenalty => t.txLabel.cancelPenalty,
     .fairPlayClawbackReturn => t.txLabel.fairPlayClawbackReturn,
+    .moderatorFee => t.txLabel.moderatorFee,
     .unknown => t.txLabel.unknown,
   };
 }
@@ -548,5 +550,6 @@ IconData _txIcon(WalletTxType type) => switch (type) {
   .adjustment => Icons.tune,
   .cancelPenalty => Icons.event_busy_outlined,
   .fairPlayClawbackReturn => Icons.settings_backup_restore,
+  .moderatorFee => Icons.gavel_outlined,
   .unknown => Icons.receipt_long_outlined,
 };

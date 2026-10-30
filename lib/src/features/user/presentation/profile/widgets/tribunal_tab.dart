@@ -904,6 +904,7 @@ class _ModeratorStatusCard extends StatelessWidget {
                       t.moderatorStats(
                         accuracy: accuracy,
                         count: status.reviewedCount ?? 0,
+                        amount: _money(status.earningsThisMonthUsd ?? 0),
                       ),
                       style: AppText.caption.copyWith(
                         fontSize: 12.5,

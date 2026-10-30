@@ -173,6 +173,7 @@ WalletTxType decodeWalletTxType(WalletTransactionModelType wire) =>
       .ADJUSTMENT => .adjustment,
       .CANCEL_PENALTY => .cancelPenalty,
       .FAIRPLAY_CLAWBACK_RETURN => .fairPlayClawbackReturn,
+      .MODERATOR_FEE => .moderatorFee,
       .UNKNOWN => .unknown,
     };
 

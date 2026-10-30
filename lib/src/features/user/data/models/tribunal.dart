@@ -169,6 +169,7 @@ abstract class TribunalModeratorStatusModel
     required bool isModerator,
     int? accuracyPct,
     int? reviewedCount,
+    double? earningsThisMonthUsd,
     required EligibilityModel eligibility,
     ModeratorBondModel? bond,
     CalibrationStateModel? calibration,

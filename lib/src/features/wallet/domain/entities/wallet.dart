@@ -28,6 +28,10 @@ enum WalletTxType {
   /// What a fair-play verdict took, given back when an appeal overturned it.
   fairPlayClawbackReturn,
 
+  /// A Tribunal reviewer's share of a confirmed case's fine — pay for the
+  /// review, which is why it is not filed with the game movements.
+  moderatorFee,
+
   /// A movement type this client build does not know about yet.
   unknown,
 }

@@ -19,6 +19,19 @@ const _neverSat =
     '"meetsBaseline":false,"meetsAll":false},'
     '"bond":{"requiredUsd":20.00,"heldUsd":0,"returnAccuracyPct":70}}';
 
+/// `GET /tribunal/moderator/me` for a reviewer who is already a moderator,
+/// written to the contract the backend's V150 ships (EG-667) while the stand is
+/// rebuilt — replace it with a capture once it runs.
+const _sittingModerator =
+    '{"isModerator":true,"accuracyPct":94,"reviewedCount":117,'
+    '"earningsThisMonthUsd":18.50,'
+    '"eligibility":{"reputationHave":95,"reputationNeed":90,"gamesHave":4101,"gamesNeed":500,'
+    '"accountAgeMonthsHave":60,"accountAgeMonthsNeed":6,"calibrationPassed":true,'
+    '"calibrationScore":7,"calibrationPassMark":6,"calibrationQuestions":8,'
+    '"bondHeldUsd":20.00,"bondRequiredUsd":20.00,"meetsBaseline":true,"meetsAll":true},'
+    '"bond":{"requiredUsd":20.00,"heldUsd":20.00,"state":"HELD",'
+    '"postedAt":1781190000000,"returnAccuracyPct":70}}';
+
 /// An archive row for a verdict the accused won on appeal, as the backend
 /// shapes it from 2026-10-14 (EG-576, EG-578): the case's game from the
 /// accused's side, and the overturn the server always sent and the client
@@ -86,6 +99,28 @@ void main() {
     expect(status.bond?.state, isNull);
     expect(status.bond?.requiredUsd, 20);
     expect(status.bond?.returnAccuracyPct, 70);
+
+    // A candidate is told nothing about moderator earnings: the key is absent
+    // for them, which is the difference between "not a moderator" and "a
+    // moderator who earned nothing" (EG-667).
+    expect(json.containsKey('earningsThisMonthUsd'), isFalse);
+    expect(status.earningsThisMonthUsd, isNull);
+  });
+
+  /// A sitting moderator, to the contract the backend's V150 ships (EG-667):
+  /// the month's fine-pool earnings are a BigDecimal, serialised with their
+  /// cents like every other money field on this endpoint.
+  test('a sitting moderator is told what the fine pool paid them', () {
+    final status = tribunalModeratorStatusModelToEntity(
+      TribunalModeratorStatusModel.fromJson(
+        jsonDecode(_sittingModerator) as Map<String, dynamic>,
+      ),
+    );
+
+    expect(status.isModerator, isTrue);
+    expect(status.accuracyPct, 94);
+    expect(status.reviewedCount, 117);
+    expect(status.earningsThisMonthUsd, 18.50);
   });
 
   test('the published figures ride the wire rather than the copy', () {

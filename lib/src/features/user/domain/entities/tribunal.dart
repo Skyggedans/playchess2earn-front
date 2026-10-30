@@ -300,6 +300,12 @@ abstract class TribunalModeratorStatus with _$TribunalModeratorStatus {
     required bool isModerator,
     int? accuracyPct,
     int? reviewedCount,
+
+    /// What the fine pool paid this reviewer since the first of the month, UTC
+    /// (EG-667). Null for anyone who is not a moderator — their card has no
+    /// earnings line, and a 0 on it would read as a moderator who earned
+    /// nothing.
+    double? earningsThisMonthUsd,
     required TribunalEligibility eligibility,
     ModeratorBond? bond,
     CalibrationState? calibration,

@@ -482,7 +482,7 @@
       "signInToModerate": "Sign in to become a moderator.",
       "moderatorStatusTitle": "Moderator status",
       "activeModerator": "You are an active moderator",
-      "moderatorStats": "Accuracy {accuracy}% over {count} reviewed cases · a share of confirmed-case fines goes to the fine pool.",
+      "moderatorStats": "Accuracy {accuracy}% over {count} reviewed cases · earnings this month {amount} from the fine pool.",
       "panelTitle": "Panel integrity",
       "panel1": "Reviewers are drawn at random — you can't pick your cases.",
       "panel2": "A reviewer who played the accused in the last 90 days is auto-excluded.",

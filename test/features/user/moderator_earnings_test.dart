@@ -32,26 +32,26 @@ Future<void> _pumpRail(
       overrides: [
         currentUserProvider.overrideWith((ref) async => _user),
         openCasesProvider.overrideWith((ref) async => const <TribunalCase>[]),
+        verdictArchiveProvider.overrideWith(() => _StubArchive(const [])),
         moderatorStatusProvider.overrideWith((ref) async => status),
       ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
-          locale: const Locale('en'),
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
           home: const Scaffold(
-            body: SingleChildScrollView(child: TribunalTab()),
+            body: SingleChildScrollView(
+              // Narrow -> single column, so the rail stacks into view.
+              child: SizedBox(width: 420, child: TribunalTab()),
+            ),
           ),
         ),
       ),
     ),
   );
 
-  await tester.pump(const Duration(milliseconds: 16));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -120,4 +120,14 @@ void main() {
       18.5,
     );
   });
+}
+
+class _StubArchive extends VerdictArchive {
+  _StubArchive(this._cases);
+
+  final List<TribunalResolvedCase> _cases;
+
+  @override
+  Future<TribunalArchivePage> build() async =>
+      TribunalArchivePage(items: _cases, hasMore: false);
 }
