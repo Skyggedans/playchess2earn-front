@@ -73,6 +73,13 @@ class ProfileStatsPanel extends ConsumerWidget {
   }
 }
 
+/// The panel's body: the head line, then three grids of cards.
+///
+/// Every grid is stretched. Left on its default a [SteppedColumns] measures
+/// each card against its own content, and two cards side by side almost never
+/// hold the same number of lines — worst on the rated-games pair, where an
+/// empty card is a muted line in 24px of padding and the card beside it is one
+/// 13px row, and the shorter of the two stops two fifths of the way down.
 class _Body extends StatelessWidget {
   const _Body({required this.stats, required this.modeLabel});
 
@@ -95,6 +102,7 @@ class _Body extends StatelessWidget {
           narrower: {Breakpoints.phone: 1},
           spacing: 14,
           runSpacing: 14,
+          isStretched: true,
           children: [
             _Cell(
               tag: t.gamesTag(count: games.total),
@@ -136,6 +144,7 @@ class _Body extends StatelessWidget {
             narrower: {Breakpoints.phone: 1},
             spacing: 14,
             runSpacing: 14,
+            isStretched: true,
             children: [
               _NamedGames(
                 tag: t.bestVictories,
@@ -403,6 +412,7 @@ class _Extremes extends StatelessWidget {
       narrower: {Breakpoints.phone: 2},
       spacing: 10,
       runSpacing: 10,
+      isStretched: true,
       children: [
         for (final tile in tiles)
           _ExtremeTile(
