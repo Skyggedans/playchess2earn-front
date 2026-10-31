@@ -74,6 +74,7 @@
   },
   "notifications": {
     "title": "Notifications",
+    "previewCenter": "Preview the center →",
     "push": "Push",
     "email": "Email",
     "types": {

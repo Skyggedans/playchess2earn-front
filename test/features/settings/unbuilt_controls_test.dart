@@ -132,12 +132,17 @@ void main() {
     expect(find.byType(SettingsToggle), findsNWidgets(4));
   });
 
-  testWidgets('payments claims no KYC, because there is no KYC', (
+  // The inverse of what this used to assert, for the same reason the password
+  // row flipped: identity verification has a backend now — `/kyc`, a standing,
+  // a page and a reviewer — and a card that hides a built check is as much a
+  // lie as a badge asserting one that never ran. It says what is true of the
+  // account rather than "verified".
+  testWidgets('payments names the verification standing in its header', (
     tester,
   ) async {
     await _pump(tester, PaymentsSection(onOpenResponsiblePlay: () {}));
 
-    expect(find.byType(SettingsChip), findsNothing);
-    expect(find.textContaining('KYC'), findsNothing);
+    expect(find.byType(SettingsChip), findsOneWidget);
+    expect(find.text('Not verified'), findsOneWidget);
   });
 }

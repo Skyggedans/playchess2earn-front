@@ -133,23 +133,25 @@ class UnbuiltControl extends StatelessWidget {
 }
 
 /// The small status chip in a card header (mockup `.st-chip.ok`).
+///
+/// [color] carries the standing the chip reports, tinting both the text and
+/// the fill. No default: the mockup only ever drew the good news, and a chip
+/// that is green whatever it says is worse than no chip at all.
 class SettingsChip extends StatelessWidget {
-  const SettingsChip({super.key, required this.text});
+  const SettingsChip({super.key, required this.text, required this.color});
 
   final String text;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Palette.greenFill16,
+        color: color.withValues(alpha: 0.16),
         borderRadius: const BorderRadius.all(Radius.circular(999)),
       ),
-      child: Text(
-        text,
-        style: AppText.captionStrong.copyWith(color: Palette.green),
-      ),
+      child: Text(text, style: AppText.captionStrong.copyWith(color: color)),
     );
   }
 }
