@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/settings/presentation/settings_section.dart';
 
@@ -70,6 +71,7 @@ class _NavItem extends StatelessWidget {
         : Palette.inkDim;
 
     return GestureDetector(
+      key: E2eKeys.settingsNav(section.slug),
       onTap: onTap,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,

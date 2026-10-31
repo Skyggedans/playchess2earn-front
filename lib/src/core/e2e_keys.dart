@@ -112,6 +112,17 @@ abstract final class E2eKeys {
   /// The game controls' abort cross, shown only before both sides have moved.
   static const gameAbort = ValueKey<String>('e2e-game-abort');
 
+  /// The settings sidebar's entry for the section at `/settings/<slug>` — on
+  /// the vertical card of a wide layout and the horizontal strip of a compact
+  /// one alike, since both are the same widget.
+  static ValueKey<String> settingsNav(String slug) =>
+      ValueKey<String>('e2e-settings-nav:$slug');
+
+  /// A settings switch, named by the field it writes (`premove`). A switch has
+  /// no text of its own, so this is the only way to press one.
+  static ValueKey<String> settingsToggle(String setting) =>
+      ValueKey<String>('e2e-settings-toggle:$setting');
+
   /// The plate of [nickname]'s seat on the compact tiers — in the bar on a
   /// tablet, hugging the board on a phone.
   static ValueKey<String> gameSeat(String nickname) =>
