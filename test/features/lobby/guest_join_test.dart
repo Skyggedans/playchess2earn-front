@@ -20,13 +20,22 @@ import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dar
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_board.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
+/// Who Join sends to sign-in, and who it seats.
+///
 /// The lobby is the front door for guests too. Taking somebody's game seats
 /// the taker at a board under their own account, so a guest pressing Join is
 /// sent to sign-in — which brings them back here — rather than to a request the
 /// server can only refuse.
+///
+/// The question is about the session, though, not about the user object: for
+/// the moments after a login lands the account is real and `currentUser` is
+/// still on its first fetch, and a presser in that window must be seated, not
+/// sent back to the form they have just filled in (EG-682).
 Game _game(int index) => Game.defaults().copyWith(
   id: 'g$index',
   creatorNickname: 'player$index',
@@ -78,6 +87,8 @@ class _GuestRepository implements LobbyRepository {
 Future<_GuestRepository> _pump(
   WidgetTester tester, {
   double width = 1100,
+  String? token,
+  bool isUserPending = false,
 }) async {
   tester.view.physicalSize = Size(width, 1600);
   tester.view.devicePixelRatio = 1;
@@ -124,7 +135,15 @@ Future<_GuestRepository> _pump(
         lobbyRepositoryProvider.overrideWith((ref) => repository),
         lobbyProvider.overrideWith((ref) => Stream.value(rows)),
         lobbyUpdatesProvider.overrideWith((ref) => updates.stream),
-        currentUserProvider.overrideWith((ref) async => null),
+        // Always declared: a press now asks the session whether anybody is
+        // signed in, and the provider has no default implementation.
+        sessionAccessTokenProvider.overrideWithValue(token),
+        currentUserProvider.overrideWith(
+          (ref) => isUserPending
+              // Never answers: the user is still on its way.
+              ? Completer<User?>().future
+              : Future.value(null),
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp.router(
@@ -162,4 +181,28 @@ void main() {
       },
     );
   }
+
+  testWidgets('a player whose user has not arrived yet is seated, not sent '
+      'back to the form', (tester) async {
+    // The window between the login storing the token and `/user/@me` coming
+    // back. The account is real — the socket is already connected under it —
+    // so the press must take the seat.
+    final repository = await _pump(
+      tester,
+      token: 'a.real.token',
+      isUserPending: true,
+    );
+
+    final join = find.byKey(E2eKeys.lobbyJoin('player0'));
+
+    await tester.ensureVisible(join);
+    await tester.pump();
+
+    await tester.tap(join);
+    await tester.pumpAndSettle();
+
+    expect(repository.accepted, ['g0']);
+    expect(find.text('the board of g0'), findsOneWidget);
+    expect(find.textContaining('sign-in'), findsNothing);
+  });
 }
