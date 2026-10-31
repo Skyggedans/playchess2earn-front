@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/kyc_standing_chip.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_fields.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
@@ -29,6 +30,10 @@ class PaymentsSection extends ConsumerWidget {
       children: [
         SettingsCard(
           title: t.title,
+          // Where the mockup puts it, and where it is read: the question this
+          // card answers is "can I withdraw?", and verification is half of
+          // that answer. Security keeps the row with the way in.
+          trailing: const KycStandingChip(),
           children: [
             configAsync.when(
               data: (config) => _AutoWithdraw(config: config),

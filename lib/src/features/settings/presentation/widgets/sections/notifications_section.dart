@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
@@ -91,6 +92,7 @@ class NotificationsSection extends ConsumerWidget {
 
             return SettingsCard(
               title: t.title,
+              trailing: const _PreviewCenterLink(),
               children: [
                 _ColumnHeaders(push: t.push, email: t.email),
                 ...types.map(
@@ -118,6 +120,30 @@ class NotificationsSection extends ConsumerWidget {
           loading: () => const SettingsLoadingCard(),
           error: (_, _) => const SettingsErrorCard(),
         );
+  }
+}
+
+/// The header's way into the centre this matrix governs (mockup
+/// `.st-card-h .hint`, in brand gold).
+///
+/// The bell in the shell header reaches the same place, so this is not the
+/// only door — but it is the one in the hand of somebody who has just decided
+/// which notifications they want, and it answers "what will they look like?".
+class _PreviewCenterLink extends StatelessWidget {
+  const _PreviewCenterLink();
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => const NotificationsRoute().go(context),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: Text(
+          context.t.settings.notifications.previewCenter,
+          style: AppText.captionStrong.copyWith(color: Palette.yellow),
+        ),
+      ),
+    );
   }
 }
 

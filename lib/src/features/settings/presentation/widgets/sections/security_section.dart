@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/kyc/integration/providers.dart';
 import 'package:playchess2earn/src/features/settings/application/sessions_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/entities/active_session.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/kyc_standing_chip.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
 
 /// Settings → Security: verification, 2FA, password and active sessions.
@@ -62,23 +63,20 @@ class _VerificationRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.kyc;
-    final status = ref.watch(kycStandingProvider).asData?.value.status;
 
-    final (label, color) = switch (status) {
-      KycStatus.approved => (t.settingsApproved, Palette.green),
-      KycStatus.inReview => (t.settingsInReview, Palette.caution),
-      KycStatus.rejected => (t.settingsRejected, Palette.red),
-      _ => (t.settingsNotStarted, Palette.inkDim),
-    };
+    final standing = kycStandingTone(
+      context,
+      ref.watch(kycStandingProvider).asData?.value.status,
+    );
 
     return SettingsRow(
       label: t.settingsRow,
-      description: label,
+      description: standing.label,
       control: GestureDetector(
         onTap: () => const VerificationRoute().go(context),
         child: Text(
           t.settingsOpen,
-          style: AppText.captionStrong.copyWith(color: color),
+          style: AppText.captionStrong.copyWith(color: standing.color),
         ),
       ),
     );
