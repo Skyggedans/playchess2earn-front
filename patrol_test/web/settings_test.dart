@@ -20,6 +20,12 @@
 //    header's link, which lands on the centre.
 //  * Move sounds says "Coming soon" rather than offering a switch (EG-676),
 //    and the close-account card names a balance (EG-679).
+//
+// A green run of this file logs only its first steps: `logStep` goes through
+// `debugPrint`, which throttles, and everything here passes fast enough that
+// the queue is still unflushed when the process exits. A failing run is slow
+// enough to print the lot, which is when the steps are wanted.
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -34,6 +40,24 @@ import '../support/waits.dart';
 
 /// `/settings/<slug>`, for the section the sidebar calls [section].
 String _path(SettingsSection section) => '/settings/${section.slug}';
+
+/// How far faded in the autosave toast reading [text] is, or null while it is
+/// not in the tree at all.
+///
+/// Read rather than waited for: the toast is drawn inside an `IgnorePointer`,
+/// so it is never hit-testable and `waitUntilVisible` can never pass on it;
+/// and both toasts are always built, the hidden one at zero opacity, so
+/// `exists` says nothing either. The opacity is what the player sees.
+double? _toastOpacity(PatrolIntegrationTester $, String text) {
+  final fade = find.ancestor(
+    of: find.text(text),
+    matching: find.byType(FadeTransition),
+  );
+
+  if (fade.evaluate().isEmpty) return null;
+
+  return $.tester.widget<FadeTransition>(fade.first).opacity.value;
+}
 
 void main() {
   patrolTest(
@@ -54,6 +78,11 @@ void main() {
       await runRealApp($, () async {
         await signInAsWhite($);
 
+        // The shell first: signing in only submits the form, and its own
+        // redirect to the lobby would overwrite a route asked for before it
+        // lands — which is exactly what it did the first time this ran.
+        await $(E2eKeys.navTournaments).waitUntilExists();
+
         logStep('opening Game preferences by its address');
         await openPath($, _path(.game));
         await $(t.game.title).waitUntilVisible();
@@ -66,11 +95,17 @@ void main() {
         await $(E2eKeys.settingsToggle('premove')).tap();
 
         logStep('waiting for the server\'s receipt');
-        await $(t.savedToast).waitUntilVisible();
+        await waitUntil(
+          $,
+          () => _toastOpacity($, t.savedToast) == 1,
+          () => 'the "Saved" toast to be faded in',
+        );
+        // Null, not a faded-out zero: one widget carries both outcomes, so
+        // the word for a failed save is not on the page at all.
         expect(
-          $(t.saveFailedToast).exists,
-          isFalse,
-          reason: 'the PUT was accepted, so the error toast must stay away',
+          _toastOpacity($, t.saveFailedToast),
+          isNull,
+          reason: 'the PUT was accepted, so nothing says it was not',
         );
 
         logStep('the notifications header links to the centre');
@@ -90,13 +125,14 @@ void main() {
 
         logStep('back to the matrix, and down to the end of it');
         await openPath($, _path(.notifications));
-        await $(t.notifications.weeklyDigest).waitUntilVisible();
-        await $.tester.dragUntilVisible(
-          $(t.notifications.weeklyDigest).first,
-          $(t.notifications.types.yourMove.label).first,
-          const Offset(0, -120),
+        // Exists, then scrolled to: the digest is the row under eight matrix
+        // rows and starts below the fold, which is the point.
+        await $(t.notifications.weeklyDigest).waitUntilExists();
+        await $.tester.ensureVisible(
+          find.text(t.notifications.weeklyDigest).first,
         );
         await $.pump();
+        await $(t.notifications.weeklyDigest).waitUntilVisible();
 
         logStep('the sidebar is still there at the bottom of it');
         await $(E2eKeys.settingsNav(SettingsSection.payments.slug)).tap();
