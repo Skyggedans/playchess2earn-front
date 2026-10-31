@@ -160,6 +160,8 @@
     "title": "Close account",
     "withdrawFirst": "Withdraw remaining balance first",
     "withdrawFirstDesc": "Funds must be withdrawn before the account can be closed.",
+    "withdrawFirstDescAmount": "Your balance is {balance}. Funds must be withdrawn before the account can be closed.",
+    "withdrawFirstDescFrozen": "Your balance is {balance} (+{frozen} frozen). Funds must be withdrawn before the account can be closed.",
     "goToBalance": "Go to balance",
     "close": "Close account permanently",
     "closeDesc": "Games and Tribunal records stay public (rules require an audit trail); your profile and personal data are removed within 30 days.",
