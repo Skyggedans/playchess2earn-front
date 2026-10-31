@@ -36,8 +36,9 @@ import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 /// the moments after a login lands the account is real and `currentUser` is
 /// still on its first fetch, and a presser in that window must be seated, not
 /// sent back to the form they have just filled in (EG-682).
-Game _game(int index) => Game.defaults().copyWith(
+Game _game(int index, {bool isRecordable = true}) => Game.defaults().copyWith(
   id: 'g$index',
+  recordable: isRecordable,
   creatorNickname: 'player$index',
   bet: Money.fromNum(10, isoCode: 'USDT'),
   createdAt: DateTime.utc(2026, 8, 23, 11),
@@ -89,6 +90,7 @@ Future<_GuestRepository> _pump(
   double width = 1100,
   String? token,
   bool isUserPending = false,
+  bool isRecordable = true,
 }) async {
   tester.view.physicalSize = Size(width, 1600);
   tester.view.devicePixelRatio = 1;
@@ -99,7 +101,10 @@ Future<_GuestRepository> _pump(
 
   addTearDown(updates.close);
 
-  final rows = _page([_game(0), _game(1)]);
+  final rows = _page([
+    _game(0, isRecordable: isRecordable),
+    _game(1, isRecordable: isRecordable),
+  ]);
   final repository = _GuestRepository(rows);
 
   final router = GoRouter(
@@ -191,6 +196,10 @@ void main() {
       tester,
       token: 'a.real.token',
       isUserPending: true,
+      // Off rows: what the browser makes of a recorded seat is
+      // lobby_join_capture_test's subject, and this one is about who the
+      // press takes to be signed in.
+      isRecordable: false,
     );
 
     final join = find.byKey(E2eKeys.lobbyJoin('player0'));

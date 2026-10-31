@@ -33,6 +33,7 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_tab
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 
 /// One chip in the row above the board — a single question, asked of the server.
 ///
@@ -201,7 +202,16 @@ class LobbyBoard extends HookConsumerWidget {
     Future<void> join(LobbyRow row) async {
       // A guest browses the lobby freely, but taking a game seats them at a
       // board under an account: sign-in first, which returns them here.
-      if (ref.read(currentUserProvider).value == null) {
+      //
+      // The session answers this, not the user object. `currentUser` waits for
+      // the token and then fetches `/user/@me`, so for the moments after a
+      // login lands it is on its first fetch with the signed-out null still as
+      // its value — and a press in that window used to send the player back to
+      // the form they had just filled in, with the seat untaken, while the
+      // server already held an authenticated socket for them (EG-682). The
+      // token is there the moment the login stores it, and reading it costs no
+      // await, which the grant below cannot afford.
+      if (ref.read(sessionAccessTokenProvider) == null) {
         SignInRoute(from: const HomeRoute().location).go(context);
 
         return;

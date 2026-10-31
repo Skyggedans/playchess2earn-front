@@ -30,6 +30,7 @@ import 'package:playchess2earn/src/features/recording/application/capture_grant.
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -168,6 +169,9 @@ Future<_Harness> _pump(
         lobbyRepositoryProvider.overrideWith((ref) => repository),
         lobbyProvider.overrideWith((ref) => Stream.value(rows)),
         lobbyUpdatesProvider.overrideWith((ref) => updates.stream),
+        sessionAccessTokenProvider.overrideWithValue(
+          isSignedIn ? 'a.real.token' : null,
+        ),
         currentUserProvider.overrideWith(
           (ref) async =>
               isSignedIn ? const User(id: 7, nickname: 'winged004') : null,
