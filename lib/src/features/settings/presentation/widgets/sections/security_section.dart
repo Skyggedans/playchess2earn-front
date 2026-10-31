@@ -36,7 +36,7 @@ class SecuritySection extends StatelessWidget {
         SettingsRow(
           label: t.twoFa,
           description: t.twoFaDesc,
-          control: const _Unbuilt(),
+          control: const UnbuiltControl(),
         ),
         SettingsRow(
           label: t.password,
@@ -81,19 +81,6 @@ class _VerificationRow extends ConsumerWidget {
           style: AppText.captionStrong.copyWith(color: color),
         ),
       ),
-    );
-  }
-}
-
-/// Stands in for a control that has nothing behind it yet.
-class _Unbuilt extends StatelessWidget {
-  const _Unbuilt();
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      context.t.settings.security.soon,
-      style: AppText.caption.copyWith(color: Palette.inkFaint),
     );
   }
 }

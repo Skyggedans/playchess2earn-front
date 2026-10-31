@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// The danger card's red hairline (mockup `.st-danger`, red @ 40%).
@@ -108,6 +109,25 @@ class SettingsRow extends StatelessWidget {
           control,
         ],
       ),
+    );
+  }
+}
+
+/// Stands in a row's control slot for a feature that has nothing behind it
+/// yet.
+///
+/// A row keeps its place in the section — the player can see the setting is
+/// coming — without being handed a switch that flips and changes nothing. The
+/// reverse lie matters just as much: never leave this on a row whose feature
+/// has since been built.
+class UnbuiltControl extends StatelessWidget {
+  const UnbuiltControl({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      context.t.settings.comingSoon,
+      style: AppText.caption.copyWith(color: Palette.inkFaint),
     );
   }
 }

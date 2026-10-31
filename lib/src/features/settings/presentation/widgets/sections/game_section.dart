@@ -55,12 +55,14 @@ class GameSection extends ConsumerWidget {
                   onChanged: (v) => save(settings.copyWith(confirmResign: v)),
                 ),
               ),
+              // No audio in the app at all — no package, no playback — so the
+              // row says so rather than offering a switch that would promise
+              // a sound nothing can make. The stored flag stays on the wire:
+              // the preference is the player's as soon as there is sound.
               SettingsRow(
                 label: t.moveSounds,
-                control: SettingsToggle(
-                  isOn: settings.moveSounds,
-                  onChanged: (v) => save(settings.copyWith(moveSounds: v)),
-                ),
+                description: t.moveSoundsDesc,
+                control: const UnbuiltControl(),
               ),
               SettingsRow(
                 label: t.showToSpectators,

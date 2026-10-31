@@ -4,6 +4,7 @@
   "savedToast": "Saved",
   "saveFailedToast": "Couldn't save — try again",
   "loadFailed": "Can't load settings",
+  "comingSoon": "Coming soon",
   "nav": {
     "profile": "Profile",
     "game": "Game preferences",
@@ -44,6 +45,7 @@
     "confirmResign": "Confirm resign & draw offers",
     "confirmResignDesc": "Adds a second tap — protects your stake from missclicks.",
     "moveSounds": "Move sounds",
+    "moveSoundsDesc": "The board makes no sound yet.",
     "showToSpectators": "Spectators can see me",
     "showToSpectatorsDesc": "In recorded games, spectators watch your camera, microphone and screen live. Off: only your opponent and the recording see you. You can change it during a game.",
     "pieceSet": "Piece set",
@@ -140,7 +142,6 @@
     "password": "Password",
     "passwordDesc": "We'll e-mail you a link to set a new one.",
     "changePassword": "Change password",
-    "soon": "Coming soon",
     "sessions": "Active sessions",
     "thisDevice": "This device",
     "revoke": "Revoke",

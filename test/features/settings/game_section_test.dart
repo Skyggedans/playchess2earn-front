@@ -126,9 +126,10 @@ void main() {
 
     expect(find.text('Spectators can see me'), findsOneWidget);
 
-    // Section order: premove, autoQueen, confirmResign, moveSounds, then
-    // Spectators can see me where the two record-by-default toggles were.
-    await tester.tap(find.byType(SettingsToggle).at(4));
+    // Section order: premove, autoQueen, confirmResign, then Spectators can
+    // see me where the two record-by-default toggles were. Move sounds sits
+    // between them with no switch at all — the app has no audio to switch.
+    await tester.tap(find.byType(SettingsToggle).at(3));
     await tester.pumpAndSettle();
 
     expect(repo.saved.single.isShownToSpectators, isTrue);
