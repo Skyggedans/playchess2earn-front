@@ -3,3 +3,7 @@
 // access starts a new game from it.
 export 'package:playchess2earn/src/features/settings/application/spectator_default_provider.dart'
     show isShownToSpectatorsByDefaultProvider;
+// Whether a resignation and a draw offer ask before they are sent ("Confirm
+// resign & draw offers"). Consumer: the game feature's controls.
+export 'package:playchess2earn/src/features/settings/application/stake_actions_provider.dart'
+    show areStakeActionsConfirmedProvider;

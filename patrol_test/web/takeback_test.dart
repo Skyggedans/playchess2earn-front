@@ -69,8 +69,7 @@ void main() {
         await playMove($, 'd2', 'd4');
         await waitForPlacement($, _afterD4D5);
 
-        logStep('offering a draw');
-        await $(E2eKeys.gameOfferDraw).tap();
+        await offerDraw($);
         await $(t.game.drawOffer.sentTitle).waitUntilVisible();
 
         logStep('resigning over the standing offer');

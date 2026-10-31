@@ -74,6 +74,7 @@ void main() {
         logStep('offering a draw from the "…" menu');
         await tapInView($, $(E2eKeys.gameMoreMenu));
         await $(E2eKeys.gameOfferDraw).tap();
+        await $(E2eKeys.gameOfferDrawConfirm).tap();
         await $(t.game.drawOffer.sentTitle).waitUntilVisible();
 
         logStep('resigning from the phase button');

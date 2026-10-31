@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
+import 'package:playchess2earn/src/features/settings/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// How the controls are laid out.
@@ -156,6 +157,21 @@ class GameControls extends HookConsumerWidget {
     );
   }
 
+  Widget _renderOfferDrawConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+    ValueNotifier<Widget?> holder,
+  ) {
+    return _renderConfirmation(
+      context,
+      ref,
+      context.t.game.gameControls.offerDraw,
+      holder: holder,
+      confirmKey: E2eKeys.gameOfferDrawConfirm,
+      () => ref.read(gameControllerProvider(_gameId).notifier).offerDraw(),
+    );
+  }
+
   Widget _renderRevertMoveConfirmation(
     BuildContext context,
     WidgetRef ref,
@@ -178,6 +194,7 @@ class GameControls extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authUserAsync = ref.watch(currentUserProvider);
     final gameStateAsync = ref.watch(gameStateFeedProvider(_gameId));
+    final areActionsConfirmed = ref.watch(areStakeActionsConfirmedProvider);
     final confirmationHolder = useState<Widget?>(null);
     final authUser = authUserAsync.value;
 
@@ -207,8 +224,36 @@ class GameControls extends HookConsumerWidget {
         GameController controller() =>
             ref.read(gameControllerProvider(_gameId).notifier);
 
-        void askResign() => confirmationHolder.value =
-            _renderResignConfirmation(context, ref, confirmationHolder);
+        // "Confirm resign & draw offers": the player's own choice about
+        // whether the two actions that can hand a staked game over cost one
+        // tap or two.
+        void askResign() {
+          if (!areActionsConfirmed) {
+            controller().resign();
+
+            return;
+          }
+
+          confirmationHolder.value = _renderResignConfirmation(
+            context,
+            ref,
+            confirmationHolder,
+          );
+        }
+
+        void askOfferDraw() {
+          if (!areActionsConfirmed) {
+            controller().offerDraw();
+
+            return;
+          }
+
+          confirmationHolder.value = _renderOfferDrawConfirmation(
+            context,
+            ref,
+            confirmationHolder,
+          );
+        }
 
         void askTakeback() =>
             confirmationHolder.value = _renderOfferRevertMoveConfirmation(
@@ -233,7 +278,7 @@ class GameControls extends HookConsumerWidget {
               availability: availability,
               onAbort: () => controller().abort(),
               onResign: askResign,
-              onOfferDraw: () => controller().offerDraw(),
+              onOfferDraw: askOfferDraw,
               onAddTime: onAddTime,
               onTakeback: askTakeback,
             ),
@@ -253,13 +298,11 @@ class GameControls extends HookConsumerWidget {
                   ),
                 TextButton(
                   key: E2eKeys.gameOfferDraw,
-                  // Sent straight away, like the "…" menu's entry: the board
-                  // now shows the sender their pending offer with a way to
-                  // take it back, which is a plainer safety net than a
-                  // five-second timer in a side panel.
-                  onPressed: availability.canOfferDraw
-                      ? () => controller().offerDraw()
-                      : null,
+                  // Asks first, like the "…" menu's entry, while the player
+                  // keeps "Confirm resign & draw offers" on. With it off it
+                  // is sent straight away and the board's own pending-offer
+                  // row — which can be taken back — is the safety net.
+                  onPressed: availability.canOfferDraw ? askOfferDraw : null,
                   child: Text(
                     '½',
                     style: AppText.bodyStrong.copyWith(color: Palette.yellow),

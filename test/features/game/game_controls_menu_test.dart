@@ -144,12 +144,19 @@ void main() {
     expect(commands.resignCalls, 1);
   });
 
-  testWidgets('the menu offers a draw', (tester) async {
+  testWidgets('the menu offers a draw, after a confirmation', (tester) async {
     final commands = await _pump(tester, _game());
 
     await _openMenu(tester);
     await tester.tap(find.byKey(E2eKeys.gameOfferDraw));
-    await tester.pumpAndSettle();
+
+    // Long enough for the menu to animate away, well short of the
+    // confirmation's own five-second countdown. Settling would outlive it.
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(commands.offerDrawCalls, 0);
+
+    await tester.tap(find.byKey(E2eKeys.gameOfferDrawConfirm));
 
     expect(commands.offerDrawCalls, 1);
   });
