@@ -98,8 +98,16 @@ abstract final class E2eKeys {
     'e2e-game-takeback-confirm',
   );
 
-  /// The game controls' half button: offers a draw, sent straight away.
+  /// The game controls' half button: offers a draw. Sent straight away, unless
+  /// the player's "Confirm resign & draw offers" preference is on — the
+  /// server's default — in which case it opens [gameOfferDrawConfirm] first.
   static const gameOfferDraw = ValueKey<String>('e2e-game-offer-draw');
+
+  /// The Send button of the draw confirmation the half button opens while
+  /// "Confirm resign & draw offers" is on.
+  static const gameOfferDrawConfirm = ValueKey<String>(
+    'e2e-game-offer-draw-confirm',
+  );
 
   /// The game controls' abort cross, shown only before both sides have moved.
   static const gameAbort = ValueKey<String>('e2e-game-abort');

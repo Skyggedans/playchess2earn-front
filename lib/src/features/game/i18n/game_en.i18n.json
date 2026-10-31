@@ -8,6 +8,7 @@
   "draw": "Draw",
   "gameAborted": "Game aborted",
   "gameControls": {
+    "offerDraw": "Offer a draw",
     "offerRevertMove": "Offer revert move",
     "resign": "Resign",
     "revertMoveOfferReceived": "Your opponent proposes a takeback"
