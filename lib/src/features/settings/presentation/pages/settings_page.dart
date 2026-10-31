@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:playchess2earn/src/core/widgets/page_content.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -8,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/presentation/settings_section.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/saved_toast.dart';
@@ -32,6 +32,18 @@ const double _compactBreakpoint = Breakpoints.tablet;
 
 /// How long the "Saved" toast stays visible after an autosave.
 const Duration _toastDuration = Duration(milliseconds: 1800);
+
+/// The width [PageContent] will give the section column, from the width the
+/// page itself was handed.
+///
+/// The tier is decided on the content column rather than on the window: the
+/// gutter is a width ladder of its own, and a layout that flipped on the
+/// window would change tier at a different size than the column it describes.
+double _contentWidthOf(BuildContext context, BoxConstraints constraints) {
+  final side = AppLayout.sidePaddingFor(MediaQuery.sizeOf(context).width);
+
+  return (constraints.maxWidth - side * 2).clamp(0, _pageMaxWidth);
+}
 
 /// The Settings page: hero, section sidebar and the active section's cards,
 /// with a fixed "Saved" toast confirming every autosave. The active section is
@@ -81,52 +93,81 @@ class SettingsPage extends HookConsumerWidget {
       color: Palette.navy1,
       child: Stack(
         children: [
-          SingleChildScrollView(
-            child: PageContent(
-              top: 0,
-              maxWidth: _pageMaxWidth,
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  const _Hero(),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isCompact =
-                          constraints.maxWidth <= _compactBreakpoint;
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isCompact =
+                  _contentWidthOf(context, constraints) <= _compactBreakpoint;
 
-                      final nav = SettingsNav(
-                        selected: section,
-                        onSelect: (s) => context.go('/settings/${s.slug}'),
-                        isCompact: isCompact,
-                      );
+              final nav = SettingsNav(
+                selected: section,
+                onSelect: (s) => context.go('/settings/${s.slug}'),
+                isCompact: isCompact,
+              );
 
-                      final body = _SectionBody(
-                        section: section,
-                        onOpenResponsiblePlay: () => context.go(
-                          '/settings/${SettingsSection.responsiblePlay.slug}',
-                        ),
-                      );
+              final body = _SectionBody(
+                section: section,
+                onOpenResponsiblePlay: () => context.go(
+                  '/settings/${SettingsSection.responsiblePlay.slug}',
+                ),
+              );
 
-                      if (isCompact) {
-                        return Column(
-                          crossAxisAlignment: .stretch,
-                          children: [nav, const SizedBox(height: 18), body],
-                        );
-                      }
+              // Compact: one page scroll, the strip above the section and
+              // scrolling away with it — the mockup turns the sticky off
+              // below 860px, and a strip pinned over a phone screen eats the
+              // top of it.
+              if (isCompact) {
+                return SingleChildScrollView(
+                  child: PageContent(
+                    top: 0,
+                    maxWidth: _pageMaxWidth,
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        const _Hero(),
+                        nav,
+                        const SizedBox(height: 18),
+                        body,
+                      ],
+                    ),
+                  ),
+                );
+              }
 
-                      return Row(
+              // Wide: the section scrolls inside its own column and the
+              // sidebar sits outside that scroll view, so it is in reach at
+              // every depth of the longest section rather than only at the
+              // top. The hero stays with it — the mockup's `top: 84px` lets
+              // the hero leave first, but reproducing that needs the hero's
+              // height, the sidebar's and the section's measured every frame,
+              // and three measurements buy nothing the player can see.
+              return PageContent(
+                top: 0,
+                maxWidth: _pageMaxWidth,
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    const _Hero(),
+                    Expanded(
+                      child: Row(
                         crossAxisAlignment: .start,
                         children: [
-                          SizedBox(width: _navWidth, child: nav),
+                          // Scrollable on its own account: eight sections of
+                          // sidebar outgrow a short window, and a sidebar
+                          // whose last entry cannot be reached is the defect
+                          // this layout exists to fix.
+                          SizedBox(
+                            width: _navWidth,
+                            child: SingleChildScrollView(child: nav),
+                          ),
                           const SizedBox(width: 22),
-                          Expanded(child: body),
+                          Expanded(child: SingleChildScrollView(child: body)),
                         ],
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
           Positioned(
             right: 18,
