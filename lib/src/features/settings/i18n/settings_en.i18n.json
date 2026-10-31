@@ -63,7 +63,7 @@
     "challengeDesc": "Friends can always challenge casual (no stake) games.",
     "message": "Who can message you",
     "online": "Show online status to",
-    "onlineDesc": "Others see you as offline.",
+    "onlineDesc": "Anyone outside it sees no status at all, not even a last-seen time.",
     "showRatings": "Show my ratings on the public profile",
     "showRatingsDesc": "Game history stays visible — hiding ratings only blurs the charts.",
     "audience": {
