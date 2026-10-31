@@ -4,6 +4,7 @@ import 'package:patrol/patrol.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 
 import 'board.dart';
+import 'finders.dart' show waitGone;
 import 'waits.dart';
 
 /// The three defines every web E2E is compiled with; `tool/e2e_web.sh` passes
@@ -43,6 +44,14 @@ Future<void> signInAs(PatrolIntegrationTester $, String email) async {
 /// Joins the free public game black posted and waits for its board, in the
 /// start position and taking white's moves.
 Future<void> joinBlacksGame(PatrolIntegrationTester $) async {
+  // The session first, read off the header: the lobby is public, so black's
+  // row and its Join are on the page for a signed-out visitor too, and a press
+  // before the login has stored its token is a guest's press — it goes to the
+  // sign-in form and takes no seat. The header stops offering Sign in the
+  // moment the token lands, which is the moment the press works (EG-682).
+  logStep('waiting for the header to stop offering Sign in');
+  await waitGone($, find.byKey(E2eKeys.signInEntry), 'the signed-out header');
+
   logStep('waiting for $blackNickname\'s game in the lobby');
 
   final join = $(E2eKeys.lobbyJoin(blackNickname));
