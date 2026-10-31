@@ -6,13 +6,22 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/settings/application/sessions_provider.dart';
+import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/entities/active_session.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/game_section.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/payments_section.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/security_section.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+
+import '../../support/settings_fixture.dart';
+
+/// Settings are a signed-in player's: signed out, none are fetched.
+const _player = User(id: 1, email: 'me@test', nickname: 'winged004');
 
 /// Settings must not dress an unbuilt feature as a working one: a switch that
 /// flips and protects nothing, or a badge asserting a check that never ran,
@@ -45,6 +54,8 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        currentUserProvider.overrideWith((ref) async => _player),
+        settingsRepositoryProvider.overrideWithValue(StubSettingsRepository()),
         activeSessionsProvider.overrideWith((ref) async => <ActiveSession>[]),
         walletAutoWithdrawalProvider.overrideWith(
           (ref) async => const WalletAutoWithdrawal(
@@ -104,6 +115,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(visited, ['/forgot-password']);
+  });
+
+  // The app has no audio at all — no package in `pubspec.yaml`, no playback
+  // anywhere in `lib/` — so a switch here promised a sound nothing could make,
+  // and a player who turned it on could not tell it from a muted speaker.
+  testWidgets('move sounds are named as unbuilt, never offered as a switch', (
+    tester,
+  ) async {
+    await _pump(tester, const GameSection());
+
+    expect(find.text('Move sounds'), findsOneWidget);
+    expect(find.text('Coming soon'), findsOneWidget);
+    // Premove, auto-queen, the resign confirmation and "Spectators can see
+    // me" all do something, and all stay switches.
+    expect(find.byType(SettingsToggle), findsNWidgets(4));
   });
 
   testWidgets('payments claims no KYC, because there is no KYC', (

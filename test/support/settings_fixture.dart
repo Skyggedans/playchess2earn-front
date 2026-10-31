@@ -1,4 +1,5 @@
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
+import 'package:playchess2earn/src/features/settings/domain/repositories/settings_repository.dart';
 
 /// One category's channels: push on, email off.
 const _channel = ChannelPrefs(push: true, email: false);
@@ -35,3 +36,28 @@ const userSettingsFixture = UserSettings(
   notifications: notificationPrefsFixture,
   weeklyDigest: false,
 );
+
+/// A settings repository that serves one stored row and accepts every write,
+/// keeping what it was asked to persist.
+///
+/// Only the repository boundary is stubbed: the real use cases and the real
+/// `UserSettingsNotifier` still run above it, so a field dropped anywhere
+/// between a control and the wire shows up in [saved].
+class StubSettingsRepository implements SettingsRepository {
+  StubSettingsRepository([this._stored = userSettingsFixture]);
+
+  final UserSettings _stored;
+
+  /// Every settings object a control asked to persist, in order.
+  final List<UserSettings> saved = [];
+
+  @override
+  Future<UserSettings> get() async => _stored;
+
+  @override
+  Future<UserSettings> update(UserSettings settings) async {
+    saved.add(settings);
+
+    return settings;
+  }
+}
