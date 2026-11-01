@@ -43,6 +43,8 @@
     "online": "online",
     "offline": "offline",
     "lastSeen": "seen {ago} ago",
+    "promoted": "Promoted",
+    "promotedHint": "The creator paid to place this game higher",
     "colRank": "#",
     "colRankSemantics": "Rank",
     "colPlayer": "Player",
