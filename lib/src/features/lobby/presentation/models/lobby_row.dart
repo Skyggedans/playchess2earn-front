@@ -84,3 +84,8 @@ LobbyRow lobbyRowFrom(
     position: rankedPosition ?? game.position ?? fallbackPosition,
   );
 }
+
+extension LobbyRowPromotion on LobbyRow {
+  /// Whether this row's place was paid for: any standing boost at all.
+  bool get isPromoted => commission > 0;
+}

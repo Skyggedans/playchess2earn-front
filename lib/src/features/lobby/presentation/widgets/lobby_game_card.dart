@@ -121,10 +121,11 @@ class LobbyGameCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    PresenceLabel(
+                    PresenceLine(
                       isOnline: _game.isOnline,
                       lastSeen: _game.lastSeen,
                       now: _now,
+                      isPromoted: _game.isPromoted,
                     ),
                   ],
                 ),

@@ -55,6 +55,69 @@ class PresenceLabel extends StatelessWidget {
   }
 }
 
+/// The line under a player's name: whether they are at the board, and the
+/// [PromotedMark] when the row's place was paid for.
+class PresenceLine extends StatelessWidget {
+  const PresenceLine({
+    super.key,
+    required this._isOnline,
+    required this._lastSeen,
+    required this._now,
+    required this._isPromoted,
+  });
+
+  final bool _isOnline;
+  final DateTime? _lastSeen;
+  final DateTime _now;
+  final bool _isPromoted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: .min,
+      children: [
+        Flexible(
+          child: PresenceLabel(
+            isOnline: _isOnline,
+            lastSeen: _lastSeen,
+            now: _now,
+          ),
+        ),
+        if (_isPromoted) ...[const SizedBox(width: 8), const PromotedMark()],
+      ],
+    );
+  }
+}
+
+/// Says a row sits where it does because its creator paid to move it there —
+/// the order alone said so before, to nobody but the creator.
+///
+/// No amount: the bid is the creator's business, and printing it tells the
+/// next bidder exactly what to clear.
+class PromotedMark extends StatelessWidget {
+  const PromotedMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final board = context.t.lobby.board;
+
+    return Tooltip(
+      message: board.promotedHint,
+      child: Row(
+        mainAxisSize: .min,
+        children: [
+          const Icon(Icons.bolt, size: 12, color: Palette.yellow),
+          const SizedBox(width: 2),
+          Text(
+            board.promoted,
+            style: AppText.statusLabel.copyWith(color: Palette.yellow),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Variant glyph + localized name + time control.
 class ModeCell extends StatelessWidget {
   const ModeCell({super.key, required this._mode, required this._tc});
