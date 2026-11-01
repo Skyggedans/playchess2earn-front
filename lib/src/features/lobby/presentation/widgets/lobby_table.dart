@@ -70,7 +70,21 @@ const _mineEdgeWidth = 3.0;
 
 /// The clear space on the right of every cell but the action, so a cell that
 /// fills its column never runs into the next one's content.
-const _cellGutter = 12.0;
+const _cellGutter = 10.0;
+
+// Each column's share of the row, read by the header and the rows alike so the
+// two cannot drift. Weighted to what a cell has to hold: the player cell
+// carries an avatar, a name, YOU and a rating, and the mode a glyph, a variant
+// and a time control, while reputation, stake and the action are short and
+// fixed. At the 840px board of the prod lobby the old split cut both to
+// "Moy…" and "Classic C…" while the stake column stood two-thirds empty.
+const _playerFlex = 33;
+const _reputationFlex = 14;
+const _modeFlex = 25;
+const _awaitingFlex = 16;
+const _stakeFlex = 10;
+const _videoFlex = 12;
+const _actionFlex = 16;
 
 /// The dense, wide-layout lobby table: a header row followed by one row per
 /// game. [boostPanel], when given, is inserted just under the viewer's own row;
@@ -178,17 +192,20 @@ class _TableHeader extends StatelessWidget {
               ),
             ),
           ),
-          _HeaderCell(label: l10n.lobby.board.colPlayer, flex: 30),
+          _HeaderCell(label: l10n.lobby.board.colPlayer, flex: _playerFlex),
           if (_density.hasOptionalColumns)
-            _HeaderCell(label: l10n.lobby.board.colReputation, flex: 16),
-          _HeaderCell(label: l10n.lobby.board.colMode, flex: 22),
-          _HeaderCell(label: l10n.lobby.board.colAwaiting, flex: 16),
-          _HeaderCell(label: l10n.lobby.board.colStake, flex: 12),
+            _HeaderCell(
+              label: l10n.lobby.board.colReputation,
+              flex: _reputationFlex,
+            ),
+          _HeaderCell(label: l10n.lobby.board.colMode, flex: _modeFlex),
+          _HeaderCell(label: l10n.lobby.board.colAwaiting, flex: _awaitingFlex),
+          _HeaderCell(label: l10n.lobby.board.colStake, flex: _stakeFlex),
           if (_density.hasOptionalColumns)
-            _HeaderCell(label: l10n.lobby.board.colVideo, flex: 12),
+            _HeaderCell(label: l10n.lobby.board.colVideo, flex: _videoFlex),
           _HeaderCell(
             label: l10n.lobby.board.colAction,
-            flex: 18,
+            flex: _actionFlex,
             align: TextAlign.right,
           ),
         ],
@@ -210,14 +227,26 @@ class _HeaderCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTrailing = _align == TextAlign.right;
+
+    // The rows' gutter, so a heading stops where its cells do, and scaled
+    // down rather than wrapped: REPUTATION is the widest word over the
+    // narrowest content, and at 720 it broke over two lines.
     return Expanded(
       flex: _flex,
-      child: Text(
-        _label.toUpperCase(),
-        textAlign: _align,
-        style: AppText.label.copyWith(
-          letterSpacing: .5,
-          color: Palette.inkFaint,
+      child: Padding(
+        padding: EdgeInsets.only(right: isTrailing ? 0 : _cellGutter),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: isTrailing ? Alignment.centerRight : Alignment.centerLeft,
+          child: Text(
+            _label.toUpperCase(),
+            textAlign: _align,
+            style: AppText.label.copyWith(
+              letterSpacing: .5,
+              color: Palette.inkFaint,
+            ),
+          ),
         ),
       ),
     );
@@ -297,12 +326,12 @@ class _TableRow extends StatelessWidget {
             ),
           ),
           _RowCell(
-            flex: 30,
+            flex: _playerFlex,
             child: _PlayerCell(game: _game, now: _now),
           ),
           if (_density.hasOptionalColumns)
             _RowCell(
-              flex: 16,
+              flex: _reputationFlex,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
@@ -310,11 +339,11 @@ class _TableRow extends StatelessWidget {
               ),
             ),
           _RowCell(
-            flex: 22,
+            flex: _modeFlex,
             child: ModeCell(mode: _game.mode, tc: _game.tc),
           ),
           _RowCell(
-            flex: 16,
+            flex: _awaitingFlex,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -322,7 +351,7 @@ class _TableRow extends StatelessWidget {
             ),
           ),
           _RowCell(
-            flex: 12,
+            flex: _stakeFlex,
             child: CoinAmount(
               amount: _game.stake,
               size: 13,
@@ -331,14 +360,14 @@ class _TableRow extends StatelessWidget {
           ),
           if (_density.hasOptionalColumns)
             _RowCell(
-              flex: 12,
+              flex: _videoFlex,
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: VideoCell(rec: _game.rec),
               ),
             ),
           Expanded(
-            flex: 18,
+            flex: _actionFlex,
             child: Align(
               alignment: Alignment.centerRight,
               // Your own row offers the action it is about. The strip above
