@@ -69,8 +69,9 @@ const _rowInset = 20.0;
 const _mineEdgeWidth = 3.0;
 
 /// The clear space on the right of every cell but the action, so a cell that
-/// fills its column never runs into the next one's content.
-const _cellGutter = 10.0;
+/// fills its column never runs into the next one's content — the mockup's
+/// `gap: 12px` on `.lt-head, .lt-row` (`design/homepage.css:259`).
+const _cellGutter = 12.0;
 
 // Each column's share of the row, read by the header and the rows alike so the
 // two cannot drift. Weighted to what a cell has to hold: the player cell
