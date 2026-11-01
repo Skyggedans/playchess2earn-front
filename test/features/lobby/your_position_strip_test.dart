@@ -248,4 +248,27 @@ void main() {
     expect(find.text(t.lobby.boost.topAlready), findsNothing);
     expect(find.text(t.lobby.boost.cannotPrice), findsNothing);
   });
+
+  testWidgets('boost opens from your row before your own read has it', (
+    tester,
+  ) async {
+    // The prod lobby: a game posted seconds ago is on the page — YOU, Boost —
+    // while the `owner: '@me'` read came back empty. The panel was built from
+    // that read alone, so the button flipped its flag and drew nothing.
+    final mine = _game(5, nickname: _me, position: 6);
+
+    await _pump(
+      tester,
+      _ThreeReadRepository(
+        board: _page([...topThree().page.content, mine], totalElements: 6),
+        top: topThree(),
+        mine: _page(const [], totalElements: 0),
+      ),
+    );
+
+    await tester.tap(find.text(t.lobby.lobbyGrid.boost));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(BoostPanel), findsOneWidget);
+  });
 }
