@@ -62,6 +62,16 @@ enum LobbyDensity {
   bool get hasOptionalColumns => this == .full;
 }
 
+/// The table's inset from the board edge, on both sides, header and rows alike.
+const _rowInset = 20.0;
+
+/// The yellow edge that marks your own row.
+const _mineEdgeWidth = 3.0;
+
+/// The clear space on the right of every cell but the action, so a cell that
+/// fills its column never runs into the next one's content.
+const _cellGutter = 12.0;
+
 /// The dense, wide-layout lobby table: a header row followed by one row per
 /// game. [boostPanel], when given, is inserted just under the viewer's own row;
 /// [onClearFilter] shapes the empty state (see [LobbyEmptyState]).
@@ -144,7 +154,7 @@ class _TableHeader extends StatelessWidget {
     final l10n = context.t;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: _rowInset, vertical: 12),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
@@ -239,7 +249,15 @@ class _TableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      // The yellow edge is a border, and a border insets what it holds: without
+      // giving its width back here, every cell of your row sat to the right of
+      // the same cell one row up.
+      padding: EdgeInsets.fromLTRB(
+        _game.mine ? _rowInset - _mineEdgeWidth : _rowInset,
+        12,
+        _rowInset,
+        12,
+      ),
       decoration: BoxDecoration(
         gradient: _game.mine
             ? const LinearGradient(
@@ -250,7 +268,7 @@ class _TableRow extends StatelessWidget {
         border: Border(
           bottom: const BorderSide(color: Palette.line),
           left: _game.mine
-              ? const BorderSide(color: Palette.yellow, width: 3)
+              ? const BorderSide(color: Palette.yellow, width: _mineEdgeWidth)
               : BorderSide.none,
         ),
       ),
@@ -278,12 +296,12 @@ class _TableRow extends StatelessWidget {
               ],
             ),
           ),
-          Expanded(
+          _RowCell(
             flex: 30,
             child: _PlayerCell(game: _game, now: _now),
           ),
           if (_density.hasOptionalColumns)
-            Expanded(
+            _RowCell(
               flex: 16,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -291,11 +309,11 @@ class _TableRow extends StatelessWidget {
                 child: ReputationPill(reputation: _game.reputation),
               ),
             ),
-          Expanded(
+          _RowCell(
             flex: 22,
             child: ModeCell(mode: _game.mode, tc: _game.tc),
           ),
-          Expanded(
+          _RowCell(
             flex: 16,
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -303,7 +321,7 @@ class _TableRow extends StatelessWidget {
               child: WaitCell(wait: _game.wait),
             ),
           ),
-          Expanded(
+          _RowCell(
             flex: 12,
             child: CoinAmount(
               amount: _game.stake,
@@ -312,7 +330,7 @@ class _TableRow extends StatelessWidget {
             ),
           ),
           if (_density.hasOptionalColumns)
-            Expanded(
+            _RowCell(
               flex: 12,
               child: Align(
                 alignment: Alignment.centerLeft,
@@ -339,6 +357,27 @@ class _TableRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One column of a table row, keeping [_cellGutter] clear on its right. The
+/// header's columns take the same flex with no gutter, which moves no cell's
+/// start — only where its content has to stop.
+class _RowCell extends StatelessWidget {
+  const _RowCell({required this._flex, required this._child});
+
+  final int _flex;
+  final Widget _child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      flex: _flex,
+      child: Padding(
+        padding: const EdgeInsets.only(right: _cellGutter),
+        child: _child,
       ),
     );
   }
