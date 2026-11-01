@@ -350,9 +350,16 @@ class LobbyBoard extends HookConsumerWidget {
           // A player may hold several waiting games, each with its own stake
           // in escrow, so the panel belongs to the one whose button was
           // pressed rather than to "the player's game".
-          final boosted = mine.firstWhereOrNull(
-            (row) => row.id == boostingId.value,
-          );
+          //
+          // The page is asked too: a game posted a moment ago reaches it over
+          // the realtime frame before the own-games read has it, and the read
+          // can come back empty outright. The row's Boost button was drawn
+          // either way, and pressing it opened nothing.
+          final boosted =
+              mine.firstWhereOrNull((row) => row.id == boostingId.value) ??
+              rows.firstWhereOrNull(
+                (row) => row.mine && row.id == boostingId.value,
+              );
 
           final controller = ref.read(lobbyControllerProvider.notifier);
 
