@@ -15,6 +15,8 @@ Game _game({
   Duration time = const Duration(minutes: 3),
   Duration increment = const Duration(seconds: 2),
   bool isRecordable = false,
+  DateTime? createdAt,
+  double commission = 0,
 }) => Game.defaults().copyWith(
   id: id,
   variant: variant,
@@ -22,17 +24,25 @@ Game _game({
   timeIncrement: increment,
   recordable: isRecordable,
   bet: Money.fromNum(10, isoCode: 'USDT'),
+  createdAt: createdAt,
+  commission: Money.fromNum(commission, isoCode: 'USDT'),
 );
 
-Lobby _lobby(List<Game> content) => Lobby(
-  filteredTopic: '/topic/lobby/filter/1',
-  page: Page<Game, LobbySorting>(
-    content: content.lock,
-    number: 0,
-    totalPages: 1,
-    totalElements: content.length,
-  ),
-);
+Lobby _lobby(List<Game> content, {LobbySorting? sorting, int number = 0}) =>
+    Lobby(
+      filteredTopic: '/topic/lobby/filter/1',
+      page: Page<Game, LobbySorting>(
+        content: content.lock,
+        number: number,
+        totalPages: number + 1,
+        totalElements: content.length,
+        sorting: sorting,
+      ),
+    );
+
+/// Hours ago, so a test reads as the lobby's own Awaiting column.
+DateTime _postedAgo(int hours) =>
+    DateTime.utc(2026, 11, 1, 12).subtract(Duration(hours: hours));
 
 /// The page came back from a filtered query, but `/topic/lobby` is the
 /// unfiltered firehose. Without a check here a game the viewer excluded appears
@@ -197,6 +207,76 @@ void main() {
         previous: _lobby([_game(id: 'a')]),
         update: _game(id: 'b'),
         pageSize: 1,
+      ),
+      isNull,
+    );
+  });
+
+  test('a new game lands where the list ranks it, not at the end', () {
+    // The prod lobby, sorted by Newest: games waiting for months, and one
+    // posted seconds ago drawn as the last row while it read #1.
+    final merged = merge(
+      previous: _lobby([
+        _game(id: 'old', createdAt: _postedAgo(1980)),
+        _game(id: 'older', createdAt: _postedAgo(3932)),
+      ], sorting: .newest),
+      update: _game(id: 'new', createdAt: _postedAgo(0)),
+      pageSize: 16,
+    );
+
+    expect(merged?.page.content.map((game) => game.id), [
+      'new',
+      'old',
+      'older',
+    ]);
+  });
+
+  test('a boost outranks a newer game, as it does on the server', () {
+    final merged = merge(
+      previous: _lobby([
+        _game(id: 'boosted', createdAt: _postedAgo(50), commission: 5),
+        _game(id: 'old', createdAt: _postedAgo(40)),
+      ], sorting: .newest),
+      update: _game(id: 'new', createdAt: _postedAgo(0)),
+      pageSize: 16,
+    );
+
+    expect(merged?.page.content.map((game) => game.id), [
+      'boosted',
+      'new',
+      'old',
+    ]);
+  });
+
+  test('a list sorted by longest waiting puts a new game last', () {
+    final merged = merge(
+      previous: _lobby([
+        _game(id: 'older', createdAt: _postedAgo(3932)),
+        _game(id: 'old', createdAt: _postedAgo(1980)),
+      ], sorting: .awaiting),
+      update: _game(id: 'new', createdAt: _postedAgo(0)),
+      pageSize: 16,
+    );
+
+    expect(merged?.page.content.map((game) => game.id), [
+      'older',
+      'old',
+      'new',
+    ]);
+  });
+
+  test('a new game ranked above a later page waits for the next refetch', () {
+    // Its place is on an earlier page, and the row it pushes onto this one is
+    // a row this page has never seen.
+    expect(
+      merge(
+        previous: _lobby(
+          [_game(id: 'old', createdAt: _postedAgo(1980))],
+          sorting: .newest,
+          number: 1,
+        ),
+        update: _game(id: 'new', createdAt: _postedAgo(0)),
+        pageSize: 16,
       ),
       isNull,
     );
