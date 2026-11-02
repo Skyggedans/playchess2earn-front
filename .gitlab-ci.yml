@@ -13,9 +13,16 @@
 
 workflow:
   rules:
+    # A schedule or a run started by hand is never cancelled by a push to
+    # master: the web E2E would otherwise die in the queue whenever someone
+    # pushes during it, which on a busy day is every time.
     - if: $CI_PIPELINE_SOURCE == "schedule"
+      auto_cancel:
+        on_new_commit: none
     # "Run pipeline" in the UI, or the same through the API.
     - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
+      auto_cancel:
+        on_new_commit: none
     # `changes` lists what the jobs read, so a push of docs, deploy files or
     # platform runners alone runs nothing. docs/game-rules.md because the
     # contract test reads it; web/ because the SEO tests read it.
@@ -38,7 +45,7 @@ workflow:
         - docs/game-rules.md
         - ci/**/*
         - .gitlab-ci.yml
-  # A newer push to master supersedes the pipeline in flight.
+  # A newer push to master supersedes the push pipeline in flight.
   auto_cancel:
     on_new_commit: interruptible
 
