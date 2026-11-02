@@ -181,11 +181,13 @@ replay:
 # tool/e2e_web.sh --all, the command a developer runs.
 #
 # Nightly in spirit, in working hours in fact (the schedule whose description
-# starts "Web E2E"): the runner is a workstation. It tests the newest green backend — the `test`
-# job's artifacts of the latest successful pipeline on the back's main: the
-# jar, and the scripts/ and e2e/ of that same commit, so the two players and
-# the server always speak the same protocol. The back project lets this one's
-# job token read them (deploy/gitlab-runner/README.md there).
+# starts "Web E2E"): the runner is a workstation. It tests the newest green
+# backend: the jar, and the scripts/ and e2e/ of that same commit, so the two
+# players and the server always speak the same protocol. The back's `e2e` job
+# leaves them in the runner's /ci-cache/back-green after every green pipeline
+# on main — not an artifact, because on GitLab Free a job token cannot
+# download another project's artifacts (deploy/gitlab-runner/README.md in the
+# back repo).
 e2e-web:
   stage: e2e
   # Not behind `test`: by hand, it starts as soon as the image is there.
@@ -208,7 +210,6 @@ e2e-web:
       when: manual
       allow_failure: true
   variables:
-    BACK_PROJECT: playchess2earn%2Fplaychess2earn-back
     BACK_DIR: back
     E2E_RUN_DIR: build/e2e
     # Black gets 20 minutes to be joined and 25 for its game.
@@ -219,10 +220,10 @@ e2e-web:
     LC_ALL: C.UTF-8
   script:
     - |
-      curl -fsSL --retry 3 --header "JOB-TOKEN: $CI_JOB_TOKEN" --output back.zip \
-        "$CI_API_V4_URL/projects/$BACK_PROJECT/jobs/artifacts/main/download?job=test"
-      unzip -q back.zip -d "$BACK_DIR" && rm back.zip
-      chmod +x "$BACK_DIR"/scripts/*.sh
+      green=/ci-cache/back-green
+      [ -f "$green/build/back-commit" ] \
+        || { echo "no green backend in $green: run the back's pipeline on main first"; exit 1; }
+      cp -a "$green" "$BACK_DIR"
       export JAR="$(ls "$CI_PROJECT_DIR/$BACK_DIR"/build/libs/playchess2earn-back-*-SNAPSHOT.jar)"
       echo "newest green backend: $(cat "$BACK_DIR/build/back-commit"), $JAR"
     - flutter pub get --enforce-lockfile
