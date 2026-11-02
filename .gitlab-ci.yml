@@ -14,7 +14,8 @@
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
-    - if: $CI_PIPELINE_SOURCE == "web"
+    # "Run pipeline" in the UI, or the same through the API.
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
     # `changes` lists what the jobs read, so a push of docs, deploy files or
     # platform runners alone runs nothing. docs/game-rules.md because the
     # contract test reads it; web/ because the SEO tests read it.
@@ -52,11 +53,9 @@ variables:
   GIT_SUBMODULE_STRATEGY: recursive
   # Persistent on the runner.
   PUB_CACHE: /ci-cache/pub-cache
-  # Not PC2E_REPLAY_GAMES itself: that one would reach `test` too, whose
-  # replay test reads it and plays twenty games per variant without it.
-  REPLAY_GAMES:
-    value: '100'
-    description: Games per variant for the manual `replay` job.
+  # No `description:` variables here, and the schedules carry none: the
+  # project keeps GitLab's default that nobody may set pipeline variables, and
+  # a "Run pipeline" form prefilled with one would be refused outright.
 
 default:
   interruptible: true
@@ -147,17 +146,19 @@ test:
 
 # The long form of test/features/game/random_game_replay_test.dart: a hundred
 # random games per variant instead of the twenty every push runs. Twice a week
-# by schedule (PC2E_SCHEDULE=replay), or by hand.
+# by the schedule whose description starts "Replay", or by hand.
 replay:
   stage: test
   timeout: 60m
   rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule" && $PC2E_SCHEDULE == "replay"
-    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_PIPELINE_SCHEDULE_DESCRIPTION =~ /^Replay/
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
       when: manual
       allow_failure: true
+  # Here and not at the top: `test` runs the same test file, and reads this
+  # too; without it that one plays twenty games per variant.
   variables:
-    PC2E_REPLAY_GAMES: $REPLAY_GAMES
+    PC2E_REPLAY_GAMES: '100'
   script:
     - flutter pub get --enforce-lockfile
     - dart run slang
@@ -179,8 +180,8 @@ replay:
 # does: the client and the server in the same game. The run itself is
 # tool/e2e_web.sh --all, the command a developer runs.
 #
-# Nightly in spirit, in working hours in fact (PC2E_SCHEDULE=e2e-web): the
-# runner is a workstation. It tests the newest green backend — the `test`
+# Nightly in spirit, in working hours in fact (the schedule whose description
+# starts "Web E2E"): the runner is a workstation. It tests the newest green backend — the `test`
 # job's artifacts of the latest successful pipeline on the back's main: the
 # jar, and the scripts/ and e2e/ of that same commit, so the two players and
 # the server always speak the same protocol. The back project lets this one's
@@ -202,8 +203,8 @@ e2e-web:
   resource_group: e2e-web
   interruptible: false
   rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule" && $PC2E_SCHEDULE == "e2e-web"
-    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_PIPELINE_SCHEDULE_DESCRIPTION =~ /^Web E2E/
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
       when: manual
       allow_failure: true
   variables:
