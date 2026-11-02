@@ -21,7 +21,7 @@ if [ "${1:-}" = "auth" ]; then
 fi
 
 : "${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN}"
-: "${GITHUB_TOKEN:?set GITHUB_TOKEN}"
+: "${GITLAB_TOKEN:?set GITLAB_TOKEN}"
 : "${TELEGRAM_ALLOW_FROM:?set TELEGRAM_ALLOW_FROM (your numeric Telegram user id)}"
 if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ -z "${ANTHROPIC_API_KEY:-}" ]; then
   echo "[bot] NOT AUTHENTICATED — set CLAUDE_CODE_OAUTH_TOKEN in .env"
@@ -52,8 +52,8 @@ export LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 FRONT_BRANCH="${FRONT_BRANCH:-master}"
 BACK_BRANCH="${BACK_BRANCH:-main}"
-FRONT_URL="https://github.com/playchess2earn-com/playchess2earn-front"
-BACK_URL="https://github.com/playchess2earn-com/playchess2earn-back"
+FRONT_URL="https://gitlab.com/playchess2earn/playchess2earn-front.git"
+BACK_URL="https://gitlab.com/playchess2earn/playchess2earn-back.git"
 SYNC_INTERVAL="${SYNC_INTERVAL:-900}"
 CLAUDE_MODEL="${CLAUDE_MODEL:-claude-opus-4-8}"
 API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
@@ -91,13 +91,17 @@ PROMPT
 )
 
 # --- git auth via credential helper (token never lands in repo configs) --------
+# A personal access token takes any username; a deploy token needs its own.
+GITLAB_TOKEN_USER="${GITLAB_TOKEN_USER:-oauth2}"
 git config --global credential.helper \
-  '!f() { echo username=x-access-token; echo "password=${GITHUB_TOKEN}"; }; f'
+  '!f() { echo "username=${GITLAB_TOKEN_USER}"; echo "password=${GITLAB_TOKEN}"; }; f'
 git config --global advice.detachedHead false
 
 sync_repo() {  # url dir branch
   local url="$1" dir="$2" br="$3"
   if [ -d "$dir/.git" ]; then
+    # A clone made before the move to GitLab still points at GitHub.
+    git -C "$dir" remote set-url origin "$url"
     git -C "$dir" fetch --depth 1 origin "$br" && git -C "$dir" reset --hard "origin/$br"
   else
     git clone --depth 1 --branch "$br" "$url" "$dir"

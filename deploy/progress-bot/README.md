@@ -69,7 +69,7 @@ than stacking a second one. Delete the registry to start every page fresh.
 ## Setup
 
 ```sh
-cp .env.example .env                      # TELEGRAM_BOT_TOKEN, GITHUB_TOKEN, TELEGRAM_ALLOW_FROM
+cp .env.example .env                      # TELEGRAM_BOT_TOKEN, GITLAB_TOKEN, TELEGRAM_ALLOW_FROM
 docker compose build
 docker compose run --rm -it bot auth      # 1) prints a Claude OAuth token (sk-ant-oat01-…)
 # 2) paste that token into .env as CLAUDE_CODE_OAUTH_TOKEN
@@ -91,7 +91,7 @@ is answered; everything else is dropped (logged as `dropped message from …`).
 | Var | Notes |
 |-----|-------|
 | `TELEGRAM_BOT_TOKEN` | The bot's BotFather token. Dedicate this bot to the container — see the one-consumer warning above. |
-| `GITHUB_TOKEN` | Read access to the two private repos; used via a credential helper, never persisted to repo configs. |
+| `GITLAB_TOKEN` | `read_repository` on the two private projects in gitlab.com/playchess2earn — a group deploy token (set `GITLAB_TOKEN_USER` to its username) or a personal access token; used via a credential helper, never persisted to repo configs. |
 | `CLAUDE_CODE_OAUTH_TOKEN` | Claude subscription token from the `auth` step (`sk-ant-oat01-…`). Or use `ANTHROPIC_API_KEY` instead for API billing. |
 | `TELEGRAM_ALLOW_FROM` | Your numeric Telegram user id — the only sender the bot answers. |
 

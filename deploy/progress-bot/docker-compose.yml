@@ -6,7 +6,7 @@ services:
     image: pc2e-progress-bot:latest
     container_name: pc2e-progress-bot
     restart: unless-stopped
-    env_file: .env            # TELEGRAM_BOT_TOKEN, GITHUB_TOKEN, CLAUDE_CODE_OAUTH_TOKEN
+    env_file: .env            # TELEGRAM_BOT_TOKEN, GITLAB_TOKEN, CLAUDE_CODE_OAUTH_TOKEN
     environment:
       FRONT_BRANCH: master
       BACK_BRANCH: main
