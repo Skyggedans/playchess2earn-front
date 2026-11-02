@@ -3,7 +3,7 @@
 # The web E2E in one command, locally or in CI: a throwaway backend beside the
 # dev stack, two fresh players, black (k6) in the background when the test
 # plays against it, the Patrol test as white, black's verdict, and the stack
-# torn down again. The nightly .github/workflows/e2e-web.yml runs
+# torn down again. The scheduled `e2e-web` job of .gitlab-ci.yml runs
 # `tool/e2e_web.sh --all`; patrol_test/README.md explains the pieces and the
 # by-hand recipe.
 #
@@ -217,12 +217,6 @@ if ((is_all)); then
     table="$(printf '%s\n' '| Test | Result | Time |' '| --- | --- | --- |' "${rows[@]}")"
 
     printf '\n%s\n\n' "$table" >&2
-
-    if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-        # shellcheck disable=SC2016 # the backticks are Markdown, not a command
-        printf '### Web E2E\n\n%s\n\nLogs, and on a failure the video and trace: the `e2e-web-failure` artifact.\n' \
-            "$table" >> "$GITHUB_STEP_SUMMARY"
-    fi
 
     if ((failed)); then
         log "FAILED: $failed of ${#files[@]} files (logs: $base)"

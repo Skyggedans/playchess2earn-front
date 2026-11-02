@@ -1,0 +1,248 @@
+# Formatting, feature boundaries, analysis and the whole test suite on every
+# push to master that touches what they read, and on demand (Build →
+# Pipelines → Run pipeline). On a schedule, or by hand from a "Run pipeline"
+# run: the long replay property test and the web E2E against the newest green
+# backend.
+#
+# Runs on the self-hosted runner described in the back repo's
+# deploy/gitlab-runner/README.md: two runner entries on one machine, `pc2e`
+# (bridge network) and `pc2e-host` (host network, for the web E2E's stack),
+# both with the Docker socket and a persistent /ci-cache volume. GitHub
+# Actions ran this until 2026-10-23, when the org's billing stopped it
+# (EG-689).
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    # `changes` lists what the jobs read, so a push of docs, deploy files or
+    # platform runners alone runs nothing. docs/game-rules.md because the
+    # contract test reads it; web/ because the SEO tests read it.
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - lib/**/*
+        - test/**/*
+        - packages/**/*
+        - patrol_test/**/*
+        - tool/**/*
+        - web/**/*
+        - assets/**/*
+        - fonts/**/*
+        - pubspec.yaml
+        - pubspec.lock
+        - analysis_options.yaml
+        - dart_test.yaml
+        - slang.yaml
+        - .gitmodules
+        - docs/game-rules.md
+        - ci/**/*
+        - .gitlab-ci.yml
+  # A newer push to master supersedes the pipeline in flight.
+  auto_cancel:
+    on_new_commit: interruptible
+
+stages: [image, check, test, e2e]
+
+variables:
+  # Built by `ci-image` from ci/Dockerfile, on the runner itself.
+  CI_IMAGE: pc2e-front-ci:latest
+  # packages/dartchess is a path dependency_override; without it `flutter pub
+  # get` has nothing to resolve it to. A relative URL in .gitmodules, so the
+  # runner clones it with the job token.
+  GIT_SUBMODULE_STRATEGY: recursive
+  # Persistent on the runner.
+  PUB_CACHE: /ci-cache/pub-cache
+  # Not PC2E_REPLAY_GAMES itself: that one would reach `test` too, whose
+  # replay test reads it and plays twenty games per variant without it.
+  REPLAY_GAMES:
+    value: '100'
+    description: Games per variant for the manual `replay` job.
+
+default:
+  interruptible: true
+  tags: [pc2e]
+  image:
+    name: $CI_IMAGE
+    # Local only: there is no registry to pull it from.
+    pull_policy: if-not-present
+
+# The push jobs; a schedule runs only the job it names.
+.on-push:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - when: on_success
+
+ci-image:
+  stage: image
+  image: docker:29-cli
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  script:
+    - docker build --tag "$CI_IMAGE" ci/
+
+# Fails if any feature imports another feature's presentation/ directly
+# instead of going through its integration/ barrel. Pure bash.
+boundaries:
+  stage: check
+  extends: .on-push
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  script:
+    - tool/check_feature_boundaries.sh
+
+test:
+  stage: test
+  extends: .on-push
+  timeout: 45m
+  script:
+    - flutter --version
+    # Fails loudly when pubspec.yaml and the tracked lockfile disagree,
+    # instead of resolving something the lockfile does not say.
+    - flutter pub get --enforce-lockfile
+    # Before code generation, on purpose: only tracked files exist at this
+    # point, so a generator's output style can never fail the gate. The
+    # vendored flutter_context_dtx and the dartchess submodule are not ours to
+    # format.
+    - >
+      dart format --output=none --set-exit-if-changed
+      lib test tool packages/pc2e_responsive packages/pc2e_ui_kit
+      || { echo "Run: dart format lib test tool packages/pc2e_responsive packages/pc2e_ui_kit"; exit 1; }
+    # slang is run from its CLI, not build_runner (no slang_build_runner in
+    # the pubspec); tool/gen_config.dart is NOT run here — it rewrites the
+    # tracked lib/app_config.dart and the tests do not need config.json.
+    - dart run slang
+    - dart run build_runner build --delete-conflicting-outputs
+    - flutter analyze
+    # The game-rules contract on its own line: docs/game-rules.md and the
+    # tests it names, in seconds, before the whole suite. A redesign that
+    # deleted or renamed a contract test fails here by the rule's id.
+    - flutter test --tags game-rules --reporter expanded
+    # From the repo root: test/web/*_seo_test.dart and piece_mark_test.dart
+    # read web/ and lib/ relative to the working directory. A fixed
+    # concurrency: the default follows the host's 32 cores, not the job's
+    # memory cap.
+    - mkdir -p build/test-results
+    - >
+      flutter test --concurrency=6 --reporter expanded
+      --file-reporter json:build/test-results/flutter-test.json
+    # A root `flutter test` does not descend into workspace members.
+    - cd packages/pc2e_responsive && flutter test --reporter expanded
+  after_script:
+    - |
+      if [ -f build/test-results/flutter-test.json ]; then
+        dart pub global activate junitreport > /dev/null \
+          && "$PUB_CACHE/bin/tojunit" --input build/test-results/flutter-test.json \
+               --output build/test-results/junit.xml \
+          || true
+      fi
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - test/**/failures/
+      - build/test-results/
+    reports:
+      junit: build/test-results/junit.xml
+
+# The long form of test/features/game/random_game_replay_test.dart: a hundred
+# random games per variant instead of the twenty every push runs. Twice a week
+# by schedule (PC2E_SCHEDULE=replay), or by hand.
+replay:
+  stage: test
+  timeout: 60m
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $PC2E_SCHEDULE == "replay"
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+      allow_failure: true
+  variables:
+    PC2E_REPLAY_GAMES: $REPLAY_GAMES
+  script:
+    - flutter pub get --enforce-lockfile
+    - dart run slang
+    - dart run build_runner build --delete-conflicting-outputs
+    - mkdir -p build/test-results
+    - >
+      flutter test test/features/game/random_game_replay_test.dart --reporter expanded
+      --file-reporter json:build/test-results/replay.json
+  artifacts:
+    when: on_failure
+    expire_in: 2 weeks
+    paths:
+      - build/test-results/replay.json
+
+# The web client end to end: Patrol drives the real Flutter app in Chromium
+# (every patrol_test/web/*_test.dart) against the backend jar, while k6 plays
+# the other side of the board over REST and STOMP (e2e/black.js in the back
+# repo) for the files that need an opponent. The one thing no other job here
+# does: the client and the server in the same game. The run itself is
+# tool/e2e_web.sh --all, the command a developer runs.
+#
+# Nightly in spirit, in working hours in fact (PC2E_SCHEDULE=e2e-web): the
+# runner is a workstation. It tests the newest green backend — the `test`
+# job's artifacts of the latest successful pipeline on the back's main: the
+# jar, and the scripts/ and e2e/ of that same commit, so the two players and
+# the server always speak the same protocol. The back project lets this one's
+# job token read them (deploy/gitlab-runner/README.md there).
+e2e-web:
+  stage: e2e
+  # Not behind `test`: by hand, it starts as soon as the image is there.
+  needs: [ci-image]
+  # Host network: scripts/e2e-stack.sh starts Postgres, Redis and Anvil
+  # through the socket on 127.0.0.1 ports, and the jar, Patrol and black all
+  # reach them there. The same ports and container names as a local run, so
+  # the two cannot overlap on that machine.
+  tags: [pc2e-host]
+  # Setup (download, codegen) takes a few minutes, then each E2E file ~2-3
+  # min on its own stack, with a 20-minute ceiling of Patrol's per file.
+  # Raise the wall as files are added, so a hang is reported by Patrol and
+  # the evidence still gets collected.
+  timeout: 60m
+  resource_group: e2e-web
+  interruptible: false
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $PC2E_SCHEDULE == "e2e-web"
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+      allow_failure: true
+  variables:
+    BACK_PROJECT: playchess2earn%2Fplaychess2earn-back
+    BACK_DIR: back
+    E2E_RUN_DIR: build/e2e
+    # Black gets 20 minutes to be joined and 25 for its game.
+    ACCEPT_TIMEOUT_MS: '1200000'
+    TIMEOUT_MS: '1500000'
+    PLAYWRIGHT_BROWSERS_PATH: /ci-cache/ms-playwright
+    LANG: C.UTF-8
+    LC_ALL: C.UTF-8
+  script:
+    - |
+      curl -fsSL --retry 3 --header "JOB-TOKEN: $CI_JOB_TOKEN" --output back.zip \
+        "$CI_API_V4_URL/projects/$BACK_PROJECT/jobs/artifacts/main/download?job=test"
+      unzip -q back.zip -d "$BACK_DIR" && rm back.zip
+      chmod +x "$BACK_DIR"/scripts/*.sh
+      export JAR="$(ls "$CI_PROJECT_DIR/$BACK_DIR"/build/libs/playchess2earn-back-*-SNAPSHOT.jar)"
+      echo "newest green backend: $(cat "$BACK_DIR/build/back-commit"), $JAR"
+    - flutter pub get --enforce-lockfile
+    - dart run slang
+    - dart run build_runner build --delete-conflicting-outputs
+    - dart pub global activate patrol_cli 4.8.0
+    - export PATH="$PATH:$PUB_CACHE/bin"
+    - tool/e2e_web.sh --all
+  # On a timeout or a cancel too: that is the run most in need of its
+  # evidence, and the containers must not outlive the job.
+  after_script:
+    - |
+      if [ "$CI_JOB_STATUS" != success ]; then
+        for dir in build/e2e/*/; do
+          echo "--- $dir black"; tail -n 80 "$dir/black.log" 2> /dev/null || true
+          echo "--- $dir backend"; tail -n 300 "$dir/app.log" 2> /dev/null || true
+        done
+      fi
+    - (cd "$BACK_DIR" && scripts/e2e-stack.sh down) || true
+  artifacts:
+    when: on_failure
+    expire_in: 1 week
+    paths:
+      - build/e2e/

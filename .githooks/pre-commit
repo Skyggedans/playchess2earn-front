@@ -9,8 +9,8 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 # 1. Formatting — the same command over the same paths that CI runs FIRST
-#    (.github/workflows/tests.yml, "Formatting"); nothing after it runs there,
-#    so an unformatted line costs the whole 27-minute job. ~4 s.
+#    (.gitlab-ci.yml, job `test`); nothing after it runs there, so an
+#    unformatted line costs the whole job. ~4 s.
 dart format --output=none --set-exit-if-changed \
   lib test tool packages/pc2e_responsive packages/pc2e_ui_kit \
   || { echo "Run: dart format lib test tool packages/pc2e_responsive packages/pc2e_ui_kit" >&2; exit 1; }
