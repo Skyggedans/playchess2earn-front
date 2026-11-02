@@ -1,6 +1,6 @@
 # playchess2earn — Flutter client
 
-Flutter **3.44.2** / Dart 3.12, trunk-based on `master`, remote `playchess2earn-com/playchess2earn-front`. The Kotlin backend is a separate repo (`playchess2earn-back`, branch `main`). ~1700 Dart files in `lib/`, 472 test files in `test/`.
+Flutter **3.44.2** / Dart 3.12, trunk-based on `master`, remote `gitlab.com/playchess2earn/playchess2earn-front`. The Kotlin backend is a separate repo (`playchess2earn-back`, branch `main`). ~1700 Dart files in `lib/`, 472 test files in `test/`.
 
 ## Before you write Dart
 
@@ -15,7 +15,7 @@ Flutter **3.44.2** / Dart 3.12, trunk-based on `master`, remote `playchess2earn-
 - `packages/dartchess` is a submodule *and* a `dependency_overrides` path, so `flutter pub get` fails outright until it is initialised — that is why the script does it first.
 - `dart run tool/gen_config.dart dev|prod` rewrites the **tracked** `lib/app_config.dart` with unformatted generator output on every launch. `clean_setup.sh` restores it for you; after a manual run do `git checkout -- lib/app_config.dart` yourself, or the next commit fails the format gate.
 - `pubspec.lock` is tracked and CI resolves with `--enforce-lockfile`; a dependency change commits the lockfile in the same commit.
-- The Flutter version is hardcoded in `Dockerfile` (`ARG FLUTTER_VERSION`) and in `.github/workflows/{tests,e2e-web,replay}.yml`. Run 3.44.2 locally and change all four together.
+- The Flutter version is hardcoded in `Dockerfile` and `ci/Dockerfile` (`ARG FLUTTER_VERSION` in both). Run 3.44.2 locally and change the two together.
 
 ## The agent harness
 
@@ -81,7 +81,7 @@ Flutter **3.44.2** / Dart 3.12, trunk-based on `master`, remote `playchess2earn-
 - **Never add a `Co-Authored-By:` trailer.**
 - Stage by explicit path. Never `git add -A` or `git add .` — the tree also holds generated files and the other developer's work in progress.
 - Jira project **EG** (site `e2e4.atlassian.net`), **English only** in summary, description and comments. Epics: Игра EG-4, Лобби EG-3, Турниры EG-5, Кошелек EG-7, General UI EG-44 (cross-cutting shell/theme/shared UI), Tooling EG-49, Puzzles EG-156, Sponsorship EG-257.
-- Closing a ticket: assign it to yourself, transition to **Done** (id 41 — its category is yellow; the green one is "Ready to deply"), and put commit **links** (`https://github.com/playchess2earn-com/playchess2earn-front/commit/<sha>`) in the description.
+- Closing a ticket: assign it to yourself, transition to **Done** (id 41 — its category is yellow; the green one is "Ready to deply"), and put commit **links** (`https://gitlab.com/playchess2earn/playchess2earn-front/-/commit/<sha>`) in the description.
 
 ## Two developers, one trunk
 
@@ -95,4 +95,4 @@ Flutter **3.44.2** / Dart 3.12, trunk-based on `master`, remote `playchess2earn-
 - `design/` — 79 MB of mockups, gitignored, and the input the tracked `.claude/skills/progress/SKILL.md` scores the app against. The responsive source of truth is the mockup CSS (`design/homepage.css`, `design/game-improved/styles.css`), not the two "Responsive" HTML harnesses. Without the bundle you cannot judge a layout against the design.
 - Secrets and environment: `config.json` / `lib/config.json` are generated and ignored, as are `web/firebase-config.js` and the `.certs/` material.
 - The prod host, the deploy stand, and the backend fixtures the E2E stack seeds.
-- CI has been dead in both repos since 2026-10-23 (org billing), so the workflows above do not run: the local format and boundary checks are the only gates there are.
+- CI is GitLab CI (`.gitlab-ci.yml`) on a self-hosted runner, a developer's workstation (the back repo's `deploy/gitlab-runner/README.md`): `master` only, and only while that machine is on — a pipeline nobody picks up within the hour is dropped. The local format and boundary checks stay the gates you can count on. GitHub Actions died on 2026-10-23 (org billing) and the repos moved to GitLab with EG-689.

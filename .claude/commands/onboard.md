@@ -230,7 +230,7 @@ This is the client half. The Kotlin backend is a **separate repository** and the
 side:
 
 ```bash
-cd .. && git clone git@github.com:playchess2earn-com/playchess2earn-back.git
+cd .. && git clone git@gitlab.com:playchess2earn/playchess2earn-back.git
 ```
 
 The directory name matters: it has no `settings.gradle`, so the folder name becomes the Gradle
@@ -246,17 +246,16 @@ project name and the boot jar's filename, and `tool/e2e_web.sh` looks for the ba
   Optional — without them web push is simply off.
 - A **Jira account** on `e2e4.atlassian.net` with write access to project **EG**. The Atlassian
   plugin installs but authenticates per person.
-- **Which EG ticket to claim first**, and whether `master` is green right now. There is no CI badge
-  to look at — see below.
+- **Which EG ticket to claim first**, and whether `master` is green right now — the last pipeline
+  on GitLab says, if the runner was on for it (see below).
 
 ## Before the first commit
 
-**CI does not run.** GitHub Actions has been dead in both repos since 2026-10-23 on an org billing
-failure. Every push still creates workflow runs and every one goes red in 4–11 seconds with *"The
-job was not started because recent account payments have failed…"*. Neither trunk is
-branch-protected, so the red blocks nothing — and it is not your code. The **only** gates are the
-local pre-commit hook and the suites you run by hand, so `--no-verify` is not skipping a formality,
-it is skipping everything.
+**CI runs on one workstation.** GitLab CI (`.gitlab-ci.yml`) runs on a self-hosted runner (the back
+repo's `deploy/gitlab-runner/README.md`), for `master` only and only while that machine is on: a
+pipeline nobody picks up within the hour is dropped. A push can therefore land with no CI at all, so
+the gates you can count on are the local pre-commit hook and the suites you run by hand —
+`--no-verify` is not skipping a formality, it is skipping everything.
 
 **After every pull that touches `lib/`**: `dart run slang && dart run build_runner build --delete-conflicting-outputs`.
 A stale generated tree looks like hundreds of unrelated compile errors.

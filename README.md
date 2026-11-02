@@ -3,18 +3,18 @@
 The PlayChess2Earn client: Flutter 3.44.2 / Dart 3.12, web first, feature-sliced
 under `lib/src/features/`, with Riverpod, go_router, Freezed + auto_mappr and
 slang. The Kotlin server lives in a **separate repository**,
-[`playchess2earn-back`](https://github.com/playchess2earn-com/playchess2earn-back)
+[`playchess2earn-back`](https://gitlab.com/playchess2earn/playchess2earn-back)
 (default branch `main`, not `master`). `playchess2earn-web` is a dead 2024
 experiment — ignore it.
 
-This repository's GitHub name is `playchess2earn-front`; the working directory
+This repository's GitLab name is `playchess2earn-front`; the working directory
 is usually just `playchess2earn`. Trunk-based: commit straight to `master`, no
 feature branches.
 
 ## Getting started
 
 ```bash
-git clone git@github.com:playchess2earn-com/playchess2earn-front.git playchess2earn
+git clone git@gitlab.com:playchess2earn/playchess2earn-front.git playchess2earn
 cd playchess2earn
 bash clean_setup.sh
 cp .vscode/settings.json.example .vscode/settings.json   # set playchess2earn.lanHost

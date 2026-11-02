@@ -6,8 +6,9 @@ the back repo's jar. The pilot's reasoning and exit criteria are on Confluence:
 *Patrol E2E Research — Verdict and Pilot Plan*.
 
 These tests live outside `test/`, so `flutter test` never runs them. They run
-with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and nightly in
-`.github/workflows/e2e-web.yml`, which runs every file under `web/`.
+with `patrol test -d chrome` through `tool/e2e_web.sh`, locally and on a
+schedule in the `e2e-web` job of `.gitlab-ci.yml`, which runs every file under
+`web/`.
 
 ## What is here
 
@@ -228,7 +229,7 @@ void main() {
 ```
 
 Run it with `tool/e2e_web.sh -t patrol_test/web/<file>` (add `--headed` to
-watch). CI runs it from the next night on.
+watch). CI runs it from the next scheduled `e2e-web` run on.
 
 - **Start the app with `runRealApp`, never `main()`.** It builds the app
   through `lib/bootstrap.dart` and gives uncaught errors the verdict `main()`'s
