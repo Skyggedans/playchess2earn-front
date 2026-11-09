@@ -308,6 +308,12 @@ bookmark stays current and the page carries the history of past measurements.
    `overall` when the run produced no score. The bot reads this file to update
    the registry and append today's point to the history.
 
+**File delivery.** A bot that runs on an API key has no Artifact tool: the CLI
+offers it only under a claude.ai login. Its system prompt then says reports go
+into the chat as a file. In that case steps 1–3 stay as they are, step 4
+(cross-links) and step 5 (publish) are skipped, and `last-result.json` carries
+no `url`. The bot sends `/state/bot/render/<target>.html` itself.
+
 Обратную сторону — «зона появилась, а обзор про неё ещё не знает» — закрывает
 сам бот: после прогона он дописывает `url` в сохранённый `overview.html` и
 переиздаёт его. Просить это у аналитического прогона бесполезно — последним

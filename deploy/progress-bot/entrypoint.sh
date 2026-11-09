@@ -4,12 +4,13 @@
 # answer back via the Bot API. No --channels / telegram plugin (its headless
 # inbound injection doesn't fire), so this poller is the only getUpdates consumer.
 #
-# Reports do not go into the chat: claude renders them into an Artifact page on
-# claude.ai and the chat gets a two-line summary plus the link. Each target
-# (zone/screen, or "overview") keeps ONE permanent URL that is re-published in
-# place, so a bookmark stays current and the page carries the measurement
-# history. The bot owns that state in /state/bot; claude only reads it and
-# reports back through last-result.json.
+# Reports do not go into the chat text: claude renders them into an HTML page and
+# the chat gets a short summary. How the page travels is REPORT_DELIVERY (below):
+# published as an Artifact on claude.ai with a link, or sent into the chat as an
+# .html file. On an Artifact each target (zone/screen, or "overview") keeps ONE
+# permanent URL that is re-published in place, so a bookmark stays current. Either
+# way the page carries the measurement history. The bot owns that state in
+# /state/bot; claude only reads it and reports back through last-result.json.
 set -euo pipefail
 
 export HOME=/root
@@ -24,7 +25,7 @@ fi
 : "${GITLAB_TOKEN:?set GITLAB_TOKEN}"
 : "${TELEGRAM_ALLOW_FROM:?set TELEGRAM_ALLOW_FROM (your numeric Telegram user id)}"
 if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ -z "${ANTHROPIC_API_KEY:-}" ]; then
-  echo "[bot] NOT AUTHENTICATED — set CLAUDE_CODE_OAUTH_TOKEN in .env"
+  echo "[bot] NOT AUTHENTICATED — set CLAUDE_CODE_OAUTH_TOKEN (or ANTHROPIC_API_KEY) in .env"
   echo "[bot] (generate it once with:  docker compose run --rm -it bot auth )"
   echo "[bot] sleeping 60s to avoid a restart loop…"
   sleep 60
@@ -60,31 +61,67 @@ API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
 # Comma-separated allowlist of Telegram user ids (spaces ignored), comma-bounded
 # for exact membership tests below.
 ALLOWLIST=",${TELEGRAM_ALLOW_FROM// /},"
-# Read-only analysis + the /progress fan-out, plus what publishing needs:
-# Write to fill the report template, Artifact to publish it.
-ALLOWED_TOOLS="Read,Grep,Glob,Bash,Task,WebFetch,WebSearch,TodoWrite,Write,Edit,Artifact"
 CLAUDE_TIMEOUT="${CLAUDE_TIMEOUT:-900}"
 
-SYS_PROMPT=$(cat <<PROMPT
-You are the playchess2earn progress assistant, reached over Telegram. The working directory is the frontend Flutter repo (branch ${FRONT_BRANCH}); the backend repo is at ${PC2E_BACKEND_DIR}. Use the /progress skill for any progress or coverage question. Reports are written in Russian.
+# Where a rendered report goes:
+#   artifact — published onto claude.ai with the Artifact tool; the chat gets the link.
+#   file     — the bot sends the rendered page into the chat as an .html document.
+# The Artifact tool exists only under a claude.ai login: the CLI drops it whenever
+# the auth source is ANTHROPIC_API_KEY, even with CLAUDE_CODE_OAUTH_TOKEN set
+# beside it, and no flag brings it back. So `auto` means `file` under an API key.
+REPORT_DELIVERY="${REPORT_DELIVERY:-auto}"
+case "$REPORT_DELIVERY" in
+  artifact|file) ;;
+  *)
+    [ "$REPORT_DELIVERY" = auto ] || echo "[bot] unknown REPORT_DELIVERY=$REPORT_DELIVERY — using auto"
+    if [ -n "${ANTHROPIC_API_KEY:-}" ]; then REPORT_DELIVERY=file; else REPORT_DELIVERY=artifact; fi
+    ;;
+esac
 
-OUTPUT CONTRACT — a report goes onto an Artifact page, never into the chat.
+# Read-only analysis + the /progress fan-out, plus what delivery needs: Write to
+# fill the report template, and Artifact to publish it when that is the route.
+ALLOWED_TOOLS="Read,Grep,Glob,Bash,Task,WebFetch,WebSearch,TodoWrite,Write,Edit"
 
-Short answers (the /progress menu, a one-paragraph question, an error, a clarification) stay inline as plain text. Do not publish anything for those.
-
-For anything that is a report, an audit, a scored table, or longer than about 1200 characters:
-
-1. Read ${REGISTRY} — the registry of pages already published:
-   {"targets": {"<id>": {"url": "...", "title": "...", "history": [{"date": "YYYY-MM-DD", "overall": NN}]}}}
-2. Decide the target id this run is about: a zone or screen id from the design catalog, or "overview" for a full run. Find its entry in the registry.
-3. Copy .claude/skills/progress/report-template.html to ${RENDER_DIR}/<target>.html. Replace its <title> and the JSON fenced by the BEGIN REPORT DATA / END REPORT DATA marker comments — anchor the edit on those markers, not on the <script> tag, then re-read the file to confirm the data landed between them. A run that writes anywhere else leaves the seed JSON in place and publishes an empty page. Change nothing else — the page renders itself from that JSON. The field reference is in the /progress skill under "Отчёт-артефакт".
-   Fill "history" with the registry entry's history as-is. Do NOT add this run's own number to it; the template appends today's point itself.
+if [ "$REPORT_DELIVERY" = artifact ]; then
+  ALLOWED_TOOLS="$ALLOWED_TOOLS,Artifact"
+  CONTRACT="a report goes onto an Artifact page, never into the chat"
+  STEPS_DELIVERY=$(cat <<PROMPT
 4. Cross-link from the registry so the pages form a set: on the overview, give each zones[] and screens[] entry the url of that target's own page when the registry has one (the row becomes a link); on a zone or screen page, set overviewUrl to the overview's url (adds a back-link). Leave the field out when the registry has nothing.
 5. Publish with the Artifact tool: file_path=${RENDER_DIR}/<target>.html, favicon="♟️", description=<one Russian sentence>. If the registry already holds a url for this target, pass it as url= so the SAME page is updated in place and its link keeps working. Omit url only for a target that has none yet.
 6. Write ${RESULT} with exactly this shape:
    {"target": "<id>", "overall": <integer 0-100>, "url": "<url returned by Artifact>", "title": "<page title>"}
    Use "target": null for a one-off answer that should not claim a permanent link, and omit "overall" when the run produced no score.
-6. Reply in the chat with at most six short Russian lines: the headline number with its change since the previous measurement, one line on what moved, and the URL on a line of its own. Never paste the report body into the reply.
+7. Reply in the chat with at most six short Russian lines: the headline number with its change since the previous measurement, one line on what moved, and the URL on a line of its own. Never paste the report body into the reply.
+PROMPT
+)
+else
+  CONTRACT="a report goes into a standalone HTML page that the bot sends to the chat as a file, never into the chat text"
+  STEPS_DELIVERY=$(cat <<PROMPT
+4. Do not cross-link: leave every url and overviewUrl out of the JSON, even where the registry holds one. The page travels as a standalone file, so a link to another page would lead nowhere.
+5. Do not publish. This deployment has no Artifact tool; the bot itself attaches ${RENDER_DIR}/<target>.html to the chat right after your reply. This replaces the publish step of the skill's "Отчёт-артефакт".
+6. Write ${RESULT} with exactly this shape:
+   {"target": "<id>", "overall": <integer 0-100>, "title": "<page title>"}
+   The bot sends the page only when "target" names it, so a scored report must carry its target id. Use "target": null only for a one-off answer that rendered no page, and omit "overall" when the run produced no score.
+7. Reply in the chat with at most six short Russian lines: the headline number with its change since the previous measurement, one line on what moved, and a nudge towards the next run. No URL: the page follows as a file. Never paste the report body into the reply.
+PROMPT
+)
+fi
+
+SYS_PROMPT=$(cat <<PROMPT
+You are the playchess2earn progress assistant, reached over Telegram. The working directory is the frontend Flutter repo (branch ${FRONT_BRANCH}); the backend repo is at ${PC2E_BACKEND_DIR}. Use the /progress skill for any progress or coverage question. Reports are written in Russian.
+
+OUTPUT CONTRACT — ${CONTRACT}.
+
+Short answers (the /progress menu, a one-paragraph question, an error, a clarification) stay inline as plain text. Do not publish or render anything for those.
+
+For anything that is a report, an audit, a scored table, or longer than about 1200 characters:
+
+1. Read ${REGISTRY} — the registry of pages already rendered:
+   {"targets": {"<id>": {"url": "...", "title": "...", "history": [{"date": "YYYY-MM-DD", "overall": NN}]}}}
+2. Decide the target id this run is about: a zone or screen id from the design catalog, or "overview" for a full run. Find its entry in the registry.
+3. Copy .claude/skills/progress/report-template.html to ${RENDER_DIR}/<target>.html. Replace its <title> and the JSON fenced by the BEGIN REPORT DATA / END REPORT DATA marker comments — anchor the edit on those markers, not on the <script> tag, then re-read the file to confirm the data landed between them. A run that writes anywhere else leaves the seed JSON in place and delivers an empty page. Change nothing else — the page renders itself from that JSON. The field reference is in the /progress skill under "Отчёт-артефакт".
+   Fill "history" with the registry entry's history as-is. Do NOT add this run's own number to it; the template appends today's point itself.
+${STEPS_DELIVERY}
 
 Keep chat replies readable on a phone.
 PROMPT
@@ -197,12 +234,16 @@ result_field() {  # key -> value from claude's handoff, empty if absent/broken
 
 # Fold claude's handoff into the registry: remember the target's permanent URL
 # and append today's score. Re-running a target the same day replaces that
-# day's point rather than stacking a second one.
+# day's point rather than stacking a second one. A file run has no URL, so it
+# keeps whatever URL the target already had: switching back to Artifacts then
+# re-publishes onto the same page instead of minting a new one.
 merge_result() {
   local target url title overall today tmp
   target=$(result_field target)
   url=$(result_field url)
-  if [ -z "$target" ] || [ -z "$url" ]; then return 0; fi   # nothing to remember
+  [ -z "$target" ] && return 0                              # a one-off answer
+  # An artifact run that came back without a url never published: remember nothing.
+  if [ "$REPORT_DELIVERY" = artifact ] && [ -z "$url" ]; then return 0; fi
   title=$(result_field title)
   overall=$(result_field overall)
   today=$(date -I)
@@ -210,7 +251,7 @@ merge_result() {
   jq --arg t "$target" --arg url "$url" --arg title "$title" \
      --arg overall "$overall" --arg date "$today" '
        .targets[$t] = ((.targets[$t] // {})
-         | .url = $url
+         | if $url == "" then . else .url = $url end
          | .title = (if $title == "" then (.title // $t) else $title end)
          | .history = ((.history // [] | map(select(.date != $date)))
              + (if $overall == "" then [] else [{date: $date, overall: ($overall | tonumber | round)}] end)
@@ -282,6 +323,43 @@ republish() {  # file url
     || echo "[bot] overview re-publish failed (its link will refresh on the next overview run)"
 }
 
+# File delivery: send the rendered page into the chat as an .html document. The
+# template is a page fragment, made to be hosted by claude.ai: it opens straight
+# on <title>, with no doctype and no charset. Opened from a downloads folder, a
+# browser would guess the encoding (Cyrillic turns to mojibake) and lay it out in
+# quirks mode. So the copy that is sent gets both, plus the ♟️ favicon the
+# Artifact tool used to add, and a dated name so a downloads folder sorts by run.
+send_report_file() {  # chat
+  local chat="$1" target src out resp
+  [ "$REPORT_DELIVERY" = file ] || return 0
+  target=$(result_field target)
+  [ -z "$target" ] && return 0                              # nothing was rendered
+  case "$target" in
+    *[!A-Za-z0-9_-]*) echo "[bot] refusing to send a page for target '$target'"; return 0 ;;
+  esac
+  src="$RENDER_DIR/$target.html"
+  if [ ! -f "$src" ]; then
+    echo "[bot] no rendered page for $target"
+    send_tg "$chat" "⚠️ Страница отчёта не отрендерилась — файла нет."
+    return 0
+  fi
+  mkdir -p "$RENDER_DIR/out"
+  out="$RENDER_DIR/out/progress-$target-$(date -I).html"
+  {
+    printf '<!doctype html>\n<meta charset="utf-8">\n'
+    printf '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    printf '%s\n' '<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♟️</text></svg>">'
+    cat "$src"
+  } > "$out"
+  resp=$(curl -s "$API/sendDocument" \
+    -F "chat_id=${chat}" \
+    -F "document=@${out};type=text/html") || resp=""
+  if ! printf '%s' "$resp" | jq -e '.ok == true' >/dev/null 2>&1; then
+    echo "[bot] sendDocument failed for $target: $(printf '%s' "$resp" | jq -r '.description // empty' 2>/dev/null)"
+    send_tg "$chat" "⚠️ Не удалось отправить файл отчёта."
+  fi
+}
+
 # Safety net: if claude published but left the link out of its reply, add it.
 with_link() {  # answer -> answer
   local ans="$1" url
@@ -294,6 +372,7 @@ with_link() {  # answer -> answer
 }
 
 # --- poll loop ----------------------------------------------------------------
+echo "[bot] reports are delivered as: $REPORT_DELIVERY"
 echo "[bot] polling Telegram as the only consumer…"
 offset=0
 while true; do
@@ -322,10 +401,11 @@ while true; do
     if ! render_carries_data; then
       echo "[bot] WARNING: rendered page does not carry this run's data"
       ans="$ans
-⚠️ Страница могла отрендериться пустой — проверь по ссылке."
+⚠️ Страница могла отрендериться пустой — проверь $( [ "$REPORT_DELIVERY" = file ] && echo "файл" || echo "по ссылке" )."
     fi
     merge_result
     refresh_overview_links
     send_tg "$chat" "$(with_link "$ans")"
+    send_report_file "$chat"
   done < <(echo "$resp" | jq -c '.result[]')
 done

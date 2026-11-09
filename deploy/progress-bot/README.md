@@ -66,6 +66,23 @@ than stacking a second one. Delete the registry to start every page fresh.
 > `TELEGRAM_ALLOW_FROM` lists several people, the others get a link they can't
 > open until the artifact is shared from claude.ai.
 
+### File delivery (API key)
+
+The Artifact tool exists only under a claude.ai login. The CLI drops it whenever
+`ANTHROPIC_API_KEY` is the auth source, even with `CLAUDE_CODE_OAUTH_TOKEN` set
+beside it, and no flag brings it back. So the bot has a second route,
+`REPORT_DELIVERY=file`. It renders the same page from the same template and sends
+it into the chat as `progress-<target>-<date>.html`, right after the summary. The
+page is meant to be opened in a desktop browser. The sent copy gets the
+`<!doctype>`, the UTF-8 `charset` and the ♟️ favicon that a claude.ai host used to
+supply. Without them a page opened from disk turns its Cyrillic into mojibake.
+
+`REPORT_DELIVERY` defaults to `auto`: `file` when `ANTHROPIC_API_KEY` is set, and
+`artifact` otherwise. A file page has no cross-links, because nothing to link to
+exists. The history and the sparkline still work: the bot keeps the registry
+either way and leaves a target's old URL in place, so switching back to Artifacts
+updates the same page instead of creating a new one.
+
 ## Setup
 
 ```sh
@@ -92,7 +109,8 @@ is answered; everything else is dropped (logged as `dropped message from …`).
 |-----|-------|
 | `TELEGRAM_BOT_TOKEN` | The bot's BotFather token. Dedicate this bot to the container — see the one-consumer warning above. |
 | `GITLAB_TOKEN` | `read_repository` on the two private projects in gitlab.com/playchess2earn — a group deploy token (set `GITLAB_TOKEN_USER` to its username) or a personal access token; used via a credential helper, never persisted to repo configs. |
-| `CLAUDE_CODE_OAUTH_TOKEN` | Claude subscription token from the `auth` step (`sk-ant-oat01-…`). Or use `ANTHROPIC_API_KEY` instead for API billing. |
+| `CLAUDE_CODE_OAUTH_TOKEN` | Claude subscription token from the `auth` step (`sk-ant-oat01-…`). Or use `ANTHROPIC_API_KEY` instead, billed per token. Reports then arrive as files, see [File delivery](#file-delivery-api-key). A Team/Enterprise org can block subscriptions in Claude Code, and the bot then answers "Your organization has disabled Claude subscription access for Claude Code". |
+| `REPORT_DELIVERY` | Optional: `auto` (default), `artifact` or `file`. |
 | `TELEGRAM_ALLOW_FROM` | Your numeric Telegram user id — the only sender the bot answers. |
 
 ## Usage
