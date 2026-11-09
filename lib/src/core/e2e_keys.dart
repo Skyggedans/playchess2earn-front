@@ -507,6 +507,20 @@ abstract final class E2eKeys {
     'e2e-user-menu-sponsor-review',
   );
 
+  /// The admin menu's way to the test-money page (EG-709).
+  static const userMenuTestMoney = ValueKey<String>('e2e-user-menu-test-money');
+
+  /// The test-money page's nickname, amount and submit (EG-709).
+  static const adminTestMoneyNickname = ValueKey<String>(
+    'e2e-admin-test-money-nickname',
+  );
+  static const adminTestMoneyAmount = ValueKey<String>(
+    'e2e-admin-test-money-amount',
+  );
+  static const adminTestMoneyCredit = ValueKey<String>(
+    'e2e-admin-test-money-credit',
+  );
+
   /// "Verify" on one brand waiting for review ([slug]).
   static ValueKey<String> adminSponsorsBrandVerify(String slug) =>
       ValueKey<String>('e2e-admin-sponsors-brand-verify:$slug');

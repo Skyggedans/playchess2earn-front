@@ -124,7 +124,7 @@
     "continueToSummary": "Continue",
     "back": "Back",
     "confirmTitle": "Confirm withdrawal",
-    "confirmNote": "One last check \u2014 this is exactly what will be sent.",
+    "confirmNote": "One last check — this is exactly what will be sent.",
     "confirmWait": "You can still cancel for free while the request is queued.",
     "codePrompt": "Enter the 6-digit code we sent to {email}.",
     "codeDigit": "Digit {position}",
@@ -133,8 +133,8 @@
     "codeExpired": "That code has expired. Ask for a new one.",
     "codeInvalid": "That code is not right.",
     "codeThrottled": "Too many codes asked for. Wait a moment.",
-    "codeSending": "Sending a code\u2026",
-    "allowanceLeft": "No verification needed \u2014 {left} left of your {allowance} no-KYC allowance.",
+    "codeSending": "Sending a code…",
+    "allowanceLeft": "No verification needed — {left} left of your {allowance} no-KYC allowance.",
     "allowancePast": "This takes you past the {allowance} no-verification allowance ({left} left). A one-time identity check unlocks it.",
     "verifyToContinue": "Verify identity to continue",
     "deferredNote": "This withdrawal waits for your identity check and goes out by itself the moment you're verified. Your {amount} stays reserved until then.",
@@ -147,7 +147,7 @@
     "queued": "Withdrawal requested — track it in your history.",
     "addressNeutral": "Paste the address of a wallet you control. Double-check the network matches.",
     "addressValid": "Address format is valid for {network}",
-    "addressInvalid": "This doesn't look like an address for {network} \u2014 check the first characters and the length",
+    "addressInvalid": "This doesn't look like an address for {network} — check the first characters and the length",
     "amountRequired": "Enter a valid amount.",
     "noNetworks": "Withdrawals are temporarily unavailable.",
     "failed": "Withdrawal failed: {error}"
@@ -267,5 +267,17 @@
     "reviewNothing": "Nothing is needed from you.",
     "history": "View history",
     "close": "Close"
+  },
+  "testMoney": {
+    "title": "Test money",
+    "subtitle": "Credit a test balance to any account on this stand. Off before launch.",
+    "nickname": "Nickname",
+    "amount": "Amount, USD",
+    "credit": "Credit",
+    "credited": "Credited. {nickname} now has ${balance} available",
+    "noSuchPlayer": "No player with that nickname",
+    "badAmount": "A positive amount, at most 10000, whole cents",
+    "unavailable": "Test money is switched off on this server",
+    "failed": "Could not credit. Try again"
   }
 }
