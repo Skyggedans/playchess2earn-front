@@ -88,6 +88,7 @@ Future<void> _pump(
   List<WalletWithdrawal> withdrawals = const [],
   List<WalletNetworkInfo> networks = _networks,
   double width = 1000,
+  bool isWithdrawalsFailing = false,
 }) async {
   await tester.binding.setSurfaceSize(Size(width, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -97,7 +98,10 @@ Future<void> _pump(
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => networks),
         walletDepositsProvider.overrideWith((ref) async => deposits),
-        walletWithdrawalsProvider.overrideWith((ref) async => withdrawals),
+        walletWithdrawalsProvider.overrideWith(
+          (ref) async =>
+              isWithdrawalsFailing ? throw Exception('offline') : withdrawals,
+        ),
         walletBalanceProvider.overrideWith(
           (ref) async => const WalletBalance(
             availableUsd: 100,
@@ -333,5 +337,20 @@ void main() {
 
     expect(find.byKey(E2eKeys.walletHistoryWithdrawal(7)), findsOneWidget);
     expect(find.byKey(E2eKeys.walletHistoryWithdrawal(8)), findsNothing);
+  });
+
+  /// EG-712: a failed load used to draw an empty history, which tells a
+  /// player whose withdrawal is on its way that there is none.
+  testWidgets('a history that fails to load says so, not that it is empty', (
+    tester,
+  ) async {
+    await _pump(tester, deposits: const [], isWithdrawalsFailing: true);
+
+    expect(
+      find.text('Could not load your deposits and withdrawals'),
+      findsOneWidget,
+    );
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('No deposits or withdrawals yet'), findsNothing);
   });
 }

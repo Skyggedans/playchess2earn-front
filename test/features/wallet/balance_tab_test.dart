@@ -16,8 +16,9 @@ const _balance = WalletBalance(
 
 Future<void> _pump(
   WidgetTester tester,
-  List<WalletTransaction> transactions,
-) async {
+  List<WalletTransaction> transactions, {
+  bool isHistoryFailing = false,
+}) async {
   await tester.binding.setSurfaceSize(const Size(1000, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -25,7 +26,10 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         walletBalanceProvider.overrideWith((ref) async => _balance),
-        walletTransactionsProvider.overrideWith((ref) async => transactions),
+        walletTransactionsProvider.overrideWith(
+          (ref) async =>
+              isHistoryFailing ? throw Exception('offline') : transactions,
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -79,5 +83,18 @@ void main() {
 
     expect(find.text('Tribunal review fee'), findsOneWidget);
     expect(find.text('Other'), findsNothing);
+  });
+
+  /// EG-712: a failed load used to draw an empty ledger and $0 totals, which
+  /// tells a player whose deposit went through that it never did.
+  testWidgets('a history that fails to load says so, not that it is empty', (
+    tester,
+  ) async {
+    await _pump(tester, const [], isHistoryFailing: true);
+
+    expect(find.text('Could not load your transactions'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('No transactions yet'), findsNothing);
+    expect(find.text('Your winnings'), findsNothing);
   });
 }
