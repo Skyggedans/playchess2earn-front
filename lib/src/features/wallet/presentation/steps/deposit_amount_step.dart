@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/cents_input_formatter.dart';
 import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
+import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
@@ -166,6 +167,7 @@ class DepositAmountStep extends HookConsumerWidget {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
+                  inputFormatters: const [CentsInputFormatter()],
                   style: AppText.body,
                   decoration: const InputDecoration(prefixText: r'$ '),
                 ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/cents_input_formatter.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 
 /// A money input, prefixed with the coin so nobody has to guess the currency.
@@ -46,9 +46,7 @@ class MoneyInput extends StatelessWidget {
           // A zero starts empty: a "0" already in the box turns a typed 5 into 05.
           initialValue: _value == 0 ? '' : formatCoinAmount(_value),
           keyboardType: .number,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-          ],
+          inputFormatters: [const CentsInputFormatter()],
           decoration: InputDecoration(
             errorText: _errorText,
             prefixIcon: const Padding(

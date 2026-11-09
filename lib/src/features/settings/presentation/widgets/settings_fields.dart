@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
 /// The uppercase micro-label above a field (mockup `.flb`).
@@ -29,6 +30,7 @@ class SettingsTextField extends StatelessWidget {
     this.maxLines = 1,
     this.tooltip,
     this.keyboardType,
+    this.inputFormatters,
     this.onChanged,
     this.onSubmitted,
   });
@@ -41,6 +43,7 @@ class SettingsTextField extends StatelessWidget {
   final String? tooltip;
 
   final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
 
   /// Fires once on commit (the submit action), not per keystroke — for a
@@ -55,6 +58,7 @@ class SettingsTextField extends StatelessWidget {
       enabled: isEnabled,
       maxLines: maxLines,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       cursorColor: Palette.yellow,

@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/cents_input_formatter.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
@@ -463,6 +464,7 @@ class _WithdrawForm extends HookConsumerWidget {
           key: E2eKeys.withdrawAmount,
           controller: amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: const [CentsInputFormatter()],
           style: AppText.body,
           decoration: InputDecoration(
             prefixText: r'$ ',

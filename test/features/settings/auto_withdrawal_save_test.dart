@@ -753,7 +753,9 @@ void main() {
 
     expect(belowMinimumHint.style?.color, Palette.red);
 
-    await tester.enterText(find.byType(TextField), 'abc');
+    // Letters never reach the field since EG-713; a lone decimal point is
+    // what still gets there without being a number.
+    await tester.enterText(find.byType(TextField), '.');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 

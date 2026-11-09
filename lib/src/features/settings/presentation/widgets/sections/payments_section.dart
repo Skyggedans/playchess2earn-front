@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/cents_input_formatter.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/kyc_standing_chip.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
@@ -364,7 +365,8 @@ class _AutoWithdraw extends HookConsumerWidget {
           SettingsFieldLabel(text: t.threshold),
           SettingsTextField(
             controller: thresholdController,
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [CentsInputFormatter()],
             onSubmitted: (v) => submitThreshold(v),
           ),
           Padding(

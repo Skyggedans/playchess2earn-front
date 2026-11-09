@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/cents_input_formatter.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/enums/sponsor_enums.dart';
@@ -207,13 +208,15 @@ class _MissionAddDialog extends HookConsumerWidget {
                 const SizedBox(height: 14),
                 TextField(
                   controller: reward,
-                  keyboardType: .number,
+                  keyboardType: const .numberWithOptions(decimal: true),
+                  inputFormatters: const [CentsInputFormatter()],
                   decoration: InputDecoration(labelText: t.reward),
                 ),
                 const SizedBox(height: 14),
                 TextField(
                   controller: budget,
-                  keyboardType: .number,
+                  keyboardType: const .numberWithOptions(decimal: true),
+                  inputFormatters: const [CentsInputFormatter()],
                   decoration: InputDecoration(labelText: t.budget),
                 ),
               ],
