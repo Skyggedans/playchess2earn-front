@@ -65,6 +65,7 @@ RUN V="${BUILD_ID:-$(date +%s)}" \
 FROM nginx:1.30-alpine AS runner
 
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY nginx-security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=builder /app/build/web /usr/share/nginx/html
 
 # The source map, outside the nginx root on purpose (see the builder stage),

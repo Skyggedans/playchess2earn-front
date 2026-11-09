@@ -35,7 +35,8 @@ void main() {
       );
     }
 
-    expect(snippet, contains("frame-ancestors 'none'"));
+    // Another site may not frame it; its own origin may, for auth.html.
+    expect(snippet, contains("frame-ancestors 'self'"));
   });
 
   test('the server block includes the snippet', () {
