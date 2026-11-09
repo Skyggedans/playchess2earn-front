@@ -39,6 +39,10 @@ class _SilentMaintenanceReporter implements MaintenanceReporter {
   void reportSuccess() {}
 }
 
+const requestConnectTimeout = Duration(seconds: 15);
+const requestReceiveTimeout = Duration(seconds: 30);
+const requestSendTimeout = Duration(seconds: 60);
+
 Dio createDio(Ref ref, {Iterable<Interceptor> interceptors = const []}) {
   final dio = Dio(
     BaseOptions(
@@ -48,6 +52,12 @@ Dio createDio(Ref ref, {Iterable<Interceptor> interceptors = const []}) {
       },
       followRedirects: false,
       maxRedirects: 0,
+      // Every request has a deadline (EG-711): a server that accepts the
+      // connection and never answers left its screen spinning for good. Send
+      // is the longest, for the KYC documents and avatars that are uploads.
+      connectTimeout: requestConnectTimeout,
+      receiveTimeout: requestReceiveTimeout,
+      sendTimeout: requestSendTimeout,
       validateStatus: (status) {
         return (status ?? 0) >= 200 && (status ?? 0) < 400;
       },
