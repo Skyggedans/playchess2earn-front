@@ -69,10 +69,20 @@ class GoogleSignInDataSource {
   }
 
   /// The popup lands on the same page whether the sign-in worked or not — it
-  /// has no other way to report back to the opener — so the query carries
-  /// either the tokens or an `error` code, never both.
+  /// has no other way to report back to the opener — so it carries either the
+  /// tokens or an `error` code, never both.
+  ///
+  /// In the fragment, where the server puts them (EG-694): a fragment never
+  /// reaches a server, so the tokens stay out of access logs and Referer
+  /// headers. The query is still read, for a server that has not moved yet and
+  /// for the desktop loopback, whose local listener never sees a fragment.
   SignInResponse _parseCallback(String callback) {
-    final query = Uri.parse(callback).queryParameters;
+    final uri = Uri.parse(callback);
+    final query = {
+      ...uri.queryParameters,
+      if (uri.fragment.isNotEmpty) ...Uri.splitQueryString(uri.fragment),
+    };
+
     final code = query['error'];
 
     if (code != null) throw AuthErrorMapper.fromOAuthCallbackError(code);
