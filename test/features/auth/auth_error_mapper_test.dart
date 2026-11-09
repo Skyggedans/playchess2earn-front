@@ -100,6 +100,18 @@ void main() {
         isA<EmailAlreadyInUseException>(),
       );
     });
+
+    // The server budgets sign-in, sign-up and the account mails (EG-695).
+    // "Wrong password" would be the wrong advice: the next try is refused
+    // whatever is typed.
+    test('429 is too many attempts, not a credentials failure', () {
+      expect(
+        AuthErrorMapper.map(
+          _response(429, {'code': 429, 'message': 'Too many attempts'}),
+        ),
+        isA<TooManyAttemptsException>(),
+      );
+    });
   });
 
   group('bodies we did not write', () {

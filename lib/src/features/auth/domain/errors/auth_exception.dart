@@ -77,6 +77,12 @@ class ExpiredTokenException extends AuthException {
   const ExpiredTokenException([super.cause]);
 }
 
+/// HTTP 429: the server budgets sign-in, sign-up and the account mails per
+/// address and per account, and this caller is over it for now.
+class TooManyAttemptsException extends AuthException {
+  const TooManyAttemptsException([super.cause]);
+}
+
 /// No connectivity, or the request timed out before reaching the server.
 class NetworkException extends AuthException {
   const NetworkException([super.cause]);
