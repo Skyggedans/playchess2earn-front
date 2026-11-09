@@ -24,3 +24,12 @@ abstract interface class SessionGateway {
   /// End the session — clear all tokens.
   Future<void> clearSession();
 }
+
+/// A refresh that could not reach a verdict -- no network, a timeout, a 5xx
+/// while a replica restarts. Not a refusal: the session may well be alive, so
+/// nothing that catches this signs the player out (EG-710).
+class SessionRefreshUnavailable implements Exception {
+  const SessionRefreshUnavailable([this.cause]);
+
+  final Object? cause;
+}

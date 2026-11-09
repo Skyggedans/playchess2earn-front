@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
 import 'package:playchess2earn/src/core/diagnostics/client_error_sink.dart';
 import 'package:playchess2earn/src/core/network/api/client_error_interceptor.dart';
 import 'package:playchess2earn/src/core/network/session/token_interceptor.dart';
+import 'package:playchess2earn/src/features/shared/domain/session/session_gateway.dart';
 
 class _RecordingSink implements ClientErrorSink {
   final List<ClientErrorReport> reports = [];
@@ -56,6 +57,7 @@ _harness({
   required String? refreshedToken,
   int retryStatus = 401,
   bool isReporting = false,
+  Object? refreshError,
 }) {
   final events = <String>[];
   final retryAdapter = _StatusAdapter(retryStatus);
@@ -71,6 +73,8 @@ _harness({
         readAccessToken: () async => 'stale',
         refreshAccessToken: () async {
           events.add('refresh');
+
+          if (refreshError != null) throw refreshError;
 
           return refreshedToken;
         },
@@ -107,6 +111,32 @@ void main() {
       );
 
       expect(harness.retryAdapter.calls, 1, reason: 'retried exactly once');
+      expect(harness.events, ['refresh']);
+    },
+  );
+
+  // EG-710: the Wi-Fi blinking, or a deploy restarting the replicas, as the
+  // access token expires used to sign the player out.
+  test(
+    'a refresh that could not reach the server fails the request, keeps the session',
+    () async {
+      final harness = _harness(
+        refreshedToken: null,
+        refreshError: const SessionRefreshUnavailable(),
+      );
+
+      await expectLater(
+        harness.dio.get<void>('/wallet/balance'),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.response?.statusCode,
+            'statusCode',
+            401,
+          ),
+        ),
+      );
+
+      expect(harness.retryAdapter.calls, 0);
       expect(harness.events, ['refresh']);
     },
   );
