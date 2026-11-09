@@ -50,12 +50,19 @@ void main() {
     ($) async {
       requireCredentials();
       requireFairPlay();
+      requireFairPlayModerator();
 
       final t = AppLocale.en.buildSync();
       final available = dollars(fairPlayAccusedAvailable);
       final taken = dollars(fairPlayClawback);
+      // An overturn gives back the clawback AND the fine the verdict took for
+      // the panel (EG-667, ModeratorFeeService.returnFine); the panel's fees
+      // stay paid. This expected the clawback alone, from before the fine
+      // existed, and read the returned fine as 2.00 too many (EG-690).
       final restored = pillFigure(
-        double.parse(fairPlayAccusedAvailable) + double.parse(fairPlayClawback),
+        double.parse(fairPlayAccusedAvailable) +
+            double.parse(fairPlayClawback) +
+            double.parse(fairPlayFine),
       );
 
       await runRealApp($, () async {
@@ -196,7 +203,7 @@ void main() {
           () => find.textContaining(restored).evaluate().isNotEmpty,
           () =>
               'the balance pill shows $fairPlayAccusedAvailable plus the '
-              '$fairPlayClawback returned',
+              '$fairPlayClawback and the $fairPlayFine fine returned',
         );
       });
     },
