@@ -26,6 +26,7 @@ import 'package:playchess2earn/src/features/sponsor/integration/pages.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/pages.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
+import 'package:playchess2earn/src/features/wallet/integration/pages.dart';
 import 'package:playchess2earn/src/features/watch/integration/pages.dart';
 
 part 'routes.g.dart';
@@ -133,6 +134,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // The platform reviewers' queue. Two segments, so it cannot collide with
     // the game catch-all above.
     TypedGoRoute<AdminSponsorsRoute>(path: '/admin/sponsors'),
+    TypedGoRoute<AdminTestMoneyRoute>(path: '/admin/test-money'),
   ],
 )
 class RootShellRouteData extends ShellRouteData {
@@ -842,6 +844,20 @@ class AdminSponsorsRoute extends GoRouteData with $AdminSponsorsRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const AdminSponsorsPage();
+  }
+}
+
+/// Test money for the stand (EG-709). Authenticated; the page itself answers
+/// not-found to anyone who is not an administrator.
+class AdminTestMoneyRoute extends GoRouteData with $AdminTestMoneyRoute {
+  const AdminTestMoneyRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AdminTestMoneyPage();
   }
 }
 

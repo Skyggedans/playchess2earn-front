@@ -145,6 +145,7 @@ class _UserMenuCard extends ConsumerWidget {
     final profileLocation = const MyProfileRoute().location;
     final settingsLocation = const SettingsRoute().location;
     final adminLocation = const AdminSponsorsRoute().location;
+    final testMoneyLocation = const AdminTestMoneyRoute().location;
     final isAdmin = ref.watch(authControllerProvider).value?.isAdmin ?? false;
 
     void close() => Navigator.of(context).pop();
@@ -183,6 +184,17 @@ class _UserMenuCard extends ConsumerWidget {
               onTap: () {
                 close();
                 router.go(adminLocation);
+              },
+            ),
+          if (isAdmin)
+            _MenuRow(
+              key: E2eKeys.userMenuTestMoney,
+              icon: Icons.savings,
+              label: menu.testMoney,
+              active: location == testMoneyLocation,
+              onTap: () {
+                close();
+                router.go(testMoneyLocation);
               },
             ),
           Container(
