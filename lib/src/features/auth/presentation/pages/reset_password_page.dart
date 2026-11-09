@@ -161,6 +161,7 @@ String? _errorMessage(BuildContext context, Object? error) {
   return switch (error) {
     ExpiredTokenException() || InvalidTokenException() => t.invalidToken,
     WeakPasswordException() => t.weakPassword,
+    TooManyAttemptsException() => t.errorTooManyAttempts,
     NetworkException() => t.errorNetwork,
     ServerException() => t.errorServer,
     _ => t.errorUnknown,

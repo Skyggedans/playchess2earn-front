@@ -56,6 +56,10 @@ abstract final class AuthErrorMapper {
 
         if (status == 409) return EmailAlreadyInUseException(error);
 
+        // Budgeted per address and per account (EG-695): the next try is
+        // refused whatever is typed, so this is no credentials failure.
+        if (status == 429) return TooManyAttemptsException(error);
+
         if (status == 410) return ExpiredTokenException(error);
 
         return UnknownAuthException(error);

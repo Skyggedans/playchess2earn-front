@@ -12,6 +12,7 @@
     "invalidEmail": "Enter a valid e-mail",
     "passwordRequired": "Enter your password",
     "errorInvalidCredentials": "Incorrect e-mail or password",
+    "errorTooManyAttempts": "Too many attempts. Wait a few minutes and try again",
     "errorNetwork": "No connection. Check your internet and try again",
     "errorServer": "Server error. Please try again later",
     "errorUnknown": "Couldn't sign in. Please try again",
@@ -47,6 +48,7 @@
     "wrongEmail": "Wrong email?",
     "changeIt": "Change it",
     "consentRequired": "Accept the Terms and confirm you're 18 or older to continue",
+    "errorTooManyAttempts": "Too many attempts. Wait a few minutes and try again",
     "errorNetwork": "No connection. Check your internet and try again",
     "errorServer": "Server error. Please try again later",
     "errorUnknown": "Couldn't create your account. Please try again",
@@ -89,6 +91,7 @@
     "backToSignIn": "Back to sign in",
     "errorUnknown": "Couldn't change your password. Please try again",
     "weakPassword": "Password is too weak — complete the checklist above.",
+    "errorTooManyAttempts": "Too many attempts. Wait a few minutes and try again",
     "errorNetwork": "No connection. Check your internet and try again",
     "errorServer": "Server error. Please try again later"
   },

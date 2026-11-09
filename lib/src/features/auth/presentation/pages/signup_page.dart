@@ -343,6 +343,7 @@ class SignUpPage extends HookConsumerWidget {
       EmailAlreadyInUseException() => t.errorEmailTaken,
       NicknameAlreadyInUseException() => t.errorNicknameTaken,
       WeakPasswordException() => t.passwordTooWeak,
+      TooManyAttemptsException() => t.errorTooManyAttempts,
       NetworkException() => t.errorNetwork,
       ServerException() => t.errorServer,
       SignInCancelledException() => null,

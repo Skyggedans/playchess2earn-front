@@ -253,6 +253,7 @@ class SignInPage extends HookConsumerWidget {
       WalletProviderException() => t.errorWalletProvider,
       WalletSignatureRejectedException() => null,
       InvalidCredentialsException() => t.errorInvalidCredentials,
+      TooManyAttemptsException() => t.errorTooManyAttempts,
       NetworkException() => t.errorNetwork,
       ServerException() => t.errorServer,
       SignInCancelledException() => null,
