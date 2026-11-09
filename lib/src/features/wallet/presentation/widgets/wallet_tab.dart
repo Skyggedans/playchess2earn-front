@@ -60,6 +60,9 @@ class WalletTab extends ConsumerWidget {
         depositsAsync.asData == null &&
         withdrawalsAsync.asData == null &&
         (depositsAsync.isLoading || withdrawalsAsync.isLoading);
+    final isFailed =
+        (depositsAsync.hasError && !depositsAsync.hasValue) ||
+        (withdrawalsAsync.hasError && !withdrawalsAsync.hasValue);
 
     return Padding(
       padding: const EdgeInsets.only(top: 18),
@@ -81,12 +84,23 @@ class WalletTab extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 18),
-          _HistoryCard(
-            deposits: depositsAsync.asData?.value ?? const [],
-            withdrawals: withdrawalsAsync.asData?.value ?? const [],
-            networks: networksAsync.asData?.value ?? const [],
-            isLoading: isLoading,
-          ),
+          // A half of the history that failed to load is not an empty half: the
+          // whole card says so rather than show the other half as complete
+          // (EG-712).
+          if (isFailed)
+            PfError(
+              t.walletTab.loadFailed,
+              onRetry: () => ref
+                ..invalidate(walletDepositsProvider)
+                ..invalidate(walletWithdrawalsProvider),
+            )
+          else
+            _HistoryCard(
+              deposits: depositsAsync.asData?.value ?? const [],
+              withdrawals: withdrawalsAsync.asData?.value ?? const [],
+              networks: networksAsync.asData?.value ?? const [],
+              isLoading: isLoading,
+            ),
           const SizedBox(height: 18),
           Text(
             t.walletTab.disclaimer,

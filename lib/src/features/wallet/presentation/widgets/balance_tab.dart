@@ -59,8 +59,27 @@ class _BalanceView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final transactions =
-        ref.watch(walletTransactionsProvider).asData?.value ?? const [];
+    final history = ref.watch(walletTransactionsProvider);
+    final transactions = history.asData?.value ?? const [];
+
+    // A load that failed is not an empty ledger: sums over nothing are not
+    // zeros, so neither the totals nor the chart are drawn (EG-712).
+    if (history.hasError && !history.hasValue) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 18),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            _BalanceHero(balance: balance),
+            const SizedBox(height: 18),
+            PfError(
+              context.t.wallet.balanceTab.loadFailed,
+              onRetry: () => ref.invalidate(walletTransactionsProvider),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.only(top: 18),

@@ -18,7 +18,8 @@
     "cantLoad": "Couldn't load your balance",
     "disclaimer": "Every game stake is frozen in escrow when the game starts and settled the moment it ends. Balance history is private — visitors never see this tab.",
     "signIn": "Sign in to see your balance",
-    "withdrawing": "Withdrawing {amount} — reserved until the payout lands"
+    "withdrawing": "Withdrawing {amount} — reserved until the payout lands",
+    "loadFailed": "Could not load your transactions"
   },
   "walletTab": {
     "addFunds": "Add funds",
@@ -39,7 +40,8 @@
     "empty": "No deposits or withdrawals yet",
     "cantLoad": "Couldn't load your wallet",
     "disclaimer": "Game wins, losses and escrow movements live in the Balance tab.",
-    "signIn": "Sign in to see your wallet"
+    "signIn": "Sign in to see your wallet",
+    "loadFailed": "Could not load your deposits and withdrawals"
   },
   "deposit": {
     "title": "Add funds",
