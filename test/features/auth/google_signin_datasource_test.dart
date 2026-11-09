@@ -76,6 +76,24 @@ void main() {
       expect(response.refreshToken, 'r');
     });
 
+    // Where the server puts them now (EG-694): a fragment never reaches a
+    // server, so the tokens stay out of access logs and Referer headers.
+    test('both tokens are read off the fragment', () async {
+      final response = await _landingOn(
+        'http://app/auth.html#accessToken=a&refreshToken=r',
+      ).signIn();
+
+      expect(response.accessToken, 'a');
+      expect(response.refreshToken, 'r');
+    });
+
+    test('a code in the fragment names the failure as in the query', () {
+      expect(
+        _landingOn('http://app/auth.html#error=ACCOUNT_DISABLED').signIn(),
+        throwsA(isA<AccountDisabledException>()),
+      );
+    });
+
     // The JSON cast used to throw a bare TypeError here, which every layer
     // above reads as "unknown error" but none can log usefully.
     test('a callback with neither tokens nor a code is a typed unknown', () {
