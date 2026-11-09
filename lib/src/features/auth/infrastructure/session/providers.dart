@@ -34,7 +34,12 @@ class _AuthSessionGateway implements SessionGateway {
 
     if (token == null || !JwtDecoder.isExpired(token)) return token;
 
-    await _ref.read(accessTokenStateProvider.notifier).refreshTokens();
+    try {
+      await _ref.read(accessTokenStateProvider.notifier).refreshTokens();
+    } on SessionRefreshUnavailable {
+      // No verdict yet (EG-710): the socket retries with what it has.
+      return token;
+    }
 
     return _ref.read(accessTokenStateProvider).value;
   }

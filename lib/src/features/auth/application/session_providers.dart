@@ -16,6 +16,7 @@ import 'package:playchess2earn/src/features/auth/domain/usecases/refresh_tokens_
 import 'package:playchess2earn/src/features/auth/domain/usecases/set_access_token_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/set_refresh_token_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_out_use_case.dart';
+import 'package:playchess2earn/src/features/shared/domain/session/session_gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'session_providers.g.dart';
@@ -55,17 +56,25 @@ class AccessTokenState extends _$AccessTokenState {
     });
   }
 
+  /// Throws [SessionRefreshUnavailable] when the refresh never reached a
+  /// verdict, with the previous token kept: the player is still signed in,
+  /// only this attempt failed (EG-710).
   Future<void> refreshTokens() async {
+    final previous = state;
+
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(() async {
-      try {
-        return await ref.read(refreshTokensUseCaseProvider).call();
-      } catch (error, stackTrace) {
-        ref.read(talkerProvider).handle(error, stackTrace);
-        return null;
-      }
-    });
+    try {
+      state = AsyncData(await ref.read(refreshTokensUseCaseProvider).call());
+    } on SessionRefreshUnavailable catch (error, stackTrace) {
+      ref.read(talkerProvider).handle(error, stackTrace);
+      state = previous;
+
+      rethrow;
+    } catch (error, stackTrace) {
+      ref.read(talkerProvider).handle(error, stackTrace);
+      state = const AsyncData(null);
+    }
   }
 
   @override

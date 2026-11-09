@@ -64,7 +64,17 @@ class TokenInterceptor extends Interceptor {
 
     requestOptions.headers[_retryHeader] = 1;
 
-    final accessToken = await _refreshOnce();
+    final String? accessToken;
+
+    try {
+      accessToken = await _refreshOnce();
+    } on Object {
+      // The refresh never reached a verdict (EG-710): the session may well be
+      // alive, so only this request fails.
+      handler.next(err);
+
+      return;
+    }
 
     if (accessToken == null) {
       await _clearSession();

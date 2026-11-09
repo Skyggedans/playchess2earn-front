@@ -68,9 +68,13 @@ ChanneledStompClient authorizedChanneledStompClient(Ref ref) {
 /// over and its tokens go, as they do when a refresh cannot cure an HTTP 401.
 /// The tokens gone, the client is rebuilt signed out and stops reconnecting.
 Future<void> _endRevokedSession(SessionGateway session) async {
-  final token = await session.refreshAccessToken();
+  try {
+    final token = await session.refreshAccessToken();
 
-  if (token == null) await session.clearSession();
+    if (token == null) await session.clearSession();
+  } on SessionRefreshUnavailable {
+    // No verdict (EG-710): the next reconnect asks again.
+  }
 }
 
 @riverpod

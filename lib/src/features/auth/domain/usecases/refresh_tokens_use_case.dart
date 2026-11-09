@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/signin_repository.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/token_repository.dart';
+import 'package:playchess2earn/src/features/shared/domain/session/session_gateway.dart';
 
 class RefreshTokensUseCase {
   const RefreshTokensUseCase({
@@ -37,10 +39,18 @@ class RefreshTokensUseCase {
       }
 
       return tokens.$1;
-    } catch (_) {
+    } on DioException catch (error) {
+      // Only the server's refusal ends the session. Anything that never
+      // reached a verdict -- no connection, a timeout, a 5xx while a replica
+      // restarts -- keeps the tokens for the next try (EG-710).
+      if (!_isRefusal(error)) throw SessionRefreshUnavailable(error);
+
       await _tokenRepository.clearAllTokens();
 
       rethrow;
     }
   }
+
+  static bool _isRefusal(DioException error) =>
+      const {400, 401, 403}.contains(error.response?.statusCode);
 }
