@@ -70,7 +70,7 @@ void main() {
         await $(BalancePill).waitUntilExists();
 
         logStep('white opens "Sponsor review" from the account menu');
-        await $(whiteNickname).first.tap();
+        await $(E2eKeys.userAccountButton).tap();
         await $(E2eKeys.userMenuSponsorReview).tap();
 
         logStep('the brand and the quiz are waiting');

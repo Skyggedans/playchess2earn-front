@@ -28,10 +28,21 @@ Future<void> _resize(
 /// Taps [finder] once it exists, scrolled into view first: Patrol's `tap()`
 /// waits for visibility but does not scroll, and a narrow window puts the
 /// controls under the board below the fold.
+///
+/// Scrolled again until the target can be hit: a form that is still growing —
+/// a quote's fee lines, a banner — pushes a button back under the fold after
+/// the first scroll, and the tap then waited a minute for a button that was
+/// one scroll away (EG-717).
 Future<void> tapInView(PatrolIntegrationTester $, PatrolFinder finder) async {
   await finder.waitUntilExists();
-  await $.tester.ensureVisible(finder.first);
-  await $.pump();
+
+  for (var attempt = 0; attempt < 10; attempt++) {
+    await $.tester.ensureVisible(finder.first);
+    await $.pump(const Duration(milliseconds: 200));
+
+    if (finder.hitTestable().evaluate().isNotEmpty) break;
+  }
+
   await finder.tap();
 }
 

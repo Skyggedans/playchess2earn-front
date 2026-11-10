@@ -57,6 +57,7 @@ class UserAccountButton extends ConsumerWidget {
               duration: const Duration(milliseconds: 200),
               overlayChild: const _UserMenuCard(),
               child: _AccountButton(
+                key: E2eKeys.userAccountButton,
                 nickname: authUser.nickname,
                 avatarUrl: authUser.avatarUrl,
                 hasName: hasName,
@@ -72,6 +73,7 @@ class UserAccountButton extends ConsumerWidget {
 /// `.avatar-btn`: a rounded navy fill (`--bg-3`) fades in while hovered.
 class _AccountButton extends HookWidget {
   const _AccountButton({
+    super.key,
     required this._nickname,
     this._avatarUrl,
     this._hasName = true,

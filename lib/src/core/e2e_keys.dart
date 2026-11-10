@@ -502,6 +502,11 @@ abstract final class E2eKeys {
   /// The escrow meter at the top of the player's missions card.
   static const missionFundMeter = ValueKey<String>('e2e-mission-fund-meter');
 
+  /// The signed-in account button in the app bar. The nickname beside the
+  /// avatar is hidden whenever the bar holds the main menu inline, so a test
+  /// cannot find the button by the name (EG-717).
+  static const userAccountButton = ValueKey<String>('e2e-user-account-button');
+
   /// "Sponsor review" in the account menu — drawn for administrators only.
   static const userMenuSponsorReview = ValueKey<String>(
     'e2e-user-menu-sponsor-review',
