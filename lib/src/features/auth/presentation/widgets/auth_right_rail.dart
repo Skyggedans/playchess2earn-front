@@ -231,20 +231,13 @@ class _RailFooter extends StatelessWidget {
               t.tagline,
               style: AppText.display.copyWith(fontSize: 29, height: 1.25),
             ),
-            const SizedBox(height: 13),
-            Text(t.stat, style: AppText.body.copyWith(color: Palette.inkDim)),
             const SizedBox(height: 22),
-            Wrap(
-              spacing: 22,
-              runSpacing: 12,
-              children: [
-                _RailMark(
-                  icon: Icons.verified_user_outlined,
-                  label: t.markAntiCheat,
-                ),
-                _RailMark(icon: Icons.bolt_outlined, label: t.markWithdrawals),
-                _RailMark(icon: Icons.public, label: t.markLicensed),
-              ],
+            // One mark, and no figures: the player count, the payout total,
+            // the instant withdrawals and the licence that stood here were
+            // none of them true (EG-719).
+            _RailMark(
+              icon: Icons.verified_user_outlined,
+              label: t.markAntiCheat,
             ),
           ],
         ),

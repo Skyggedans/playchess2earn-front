@@ -119,7 +119,6 @@ class AuthLegalNote extends HookWidget {
       TextSpan(
         style: baseStyle,
         children: [
-          TextSpan(text: '${t.note}  '),
           TextSpan(
             text: t.jurisdictions,
             style: linkStyle,

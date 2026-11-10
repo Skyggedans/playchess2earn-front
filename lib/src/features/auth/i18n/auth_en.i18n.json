@@ -131,17 +131,13 @@
     "number": "A number or symbol"
   },
   "legal": {
-    "note": "Real-money play is available only in eligible jurisdictions and to players 18+. By continuing you confirm your local laws permit skill-based gaming.",
     "jurisdictions": "Eligible jurisdictions",
     "terms": "Terms",
     "privacy": "Privacy"
   },
   "rail": {
     "tagline": "Skill is the only house edge.",
-    "stat": "12,408 verified players · $1.2M paid out fairly",
-    "markAntiCheat": "Provably fair anti-cheat",
-    "markWithdrawals": "Instant withdrawals",
-    "markLicensed": "Licensed in 40+ jurisdictions"
+    "markAntiCheat": "Fair-play anti-cheat"
   },
   "userMenu": {
     "inbox": "Inbox",
