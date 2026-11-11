@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/domain/refunded_stakes.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 
 /// The Balance tab: the money ledger — available balance and escrow, a
@@ -203,7 +204,7 @@ class _BreakdownGrid extends StatelessWidget {
       (label: t.balanceTab.losses, value: _sum(.gameLoss), color: Palette.red),
       (
         label: t.balanceTab.refunded,
-        value: _sum(.gameReserveRelease),
+        value: refundedStakes(transactions),
         color: Palette.ink,
       ),
       (
