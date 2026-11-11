@@ -96,7 +96,9 @@ GameState _game({
   blackPlayerTime: const Duration(seconds: 200),
   lobbyGame: Game.defaults().copyWith(
     timeLimit: timeLimit,
-    bet: Money.parse('10', isoCode: 'USDT'),
+    // A free board: a takeback and a gift of time are a casual game's, and
+    // a staked one offers neither (GR-INTER-22).
+    bet: Money.parse('0', isoCode: 'USDT'),
   ),
 );
 

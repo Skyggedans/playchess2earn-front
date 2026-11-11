@@ -94,6 +94,7 @@ half of that table.
 | GR-INTER-19 | A granted takeback takes back exactly the last ply — in the record, on the board and on the clocks — however soon it comes after that ply. | — | — |
 | GR-INTER-20 | A move is judged on the saved game's position: a cached board that lags behind it or runs ahead of it is rebuilt from the game's moves, and the move is played on that. | — | — |
 | GR-INTER-21 | On an untimed board, a move has nudged the player now on move by the time the move is accepted: the nudge commits with the move, never left for a resubmission minutes later. | — | — |
+| GR-INTER-22 | A board with money on it takes no gift of time and no takeback: asking for either is refused before anything is written, and the client offers neither. | test/features/game/game_controls_staked_test.dart | `a staked game offers no takeback and no gift of time` |
 | GR-PRES-01 | A player's last session dropping arms one grace window in every live game they sit in. | test/features/game/game_deadline_test.dart | `the grace window binds when it ends before the flag falls` |
 | GR-PRES-02 | Coming back before the window expires cancels the forfeit; nothing counts down against a connected player. | test/features/game/game_deadline_test.dart | `nothing counts down while the player is connected` |
 | GR-PRES-03 | The clock keeps running while offline: a flag that falls before the window is the deadline. | test/features/game/game_deadline_test.dart | `a short clock beats the grace window` |

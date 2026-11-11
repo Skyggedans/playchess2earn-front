@@ -33,10 +33,15 @@ typedef ControlsAvailability = ({
   bool hasClock,
   bool canAddTime,
   bool canTakeback,
+
+  /// Whether money is on the board. A staked game has no takeback and no gift
+  /// of time (GR-INTER-22): neither is offered, and the server refuses both.
+  bool isStaked,
 });
 
 ControlsAvailability controlsAvailabilityOf(GameState gameState) {
   final firstMovesAreMade = gameState.fullMoves >= 2;
+  final isStaked = !(gameState.lobbyGame?.bet.isZero ?? true);
 
   return (
     // An abort is for a game neither player has committed a move to; after
@@ -49,8 +54,9 @@ ControlsAvailability controlsAvailabilityOf(GameState gameState) {
     hasClock: gameState.lobbyGame?.timeLimit == .limited,
     // Nothing is generous about giving time to a game nobody has committed a
     // move to.
-    canAddTime: firstMovesAreMade,
-    canTakeback: firstMovesAreMade,
+    canAddTime: firstMovesAreMade && !isStaked,
+    canTakeback: firstMovesAreMade && !isStaked,
+    isStaked: isStaked,
   );
 }
 
@@ -315,7 +321,8 @@ class GameControls extends HookConsumerWidget {
                 ),
                 // The mockup's fourth action. Only on a board with a clock to
                 // credit, and never before the game is under way.
-                if (availability.hasClock) _AddTimeButton(onPressed: onAddTime),
+                if (availability.hasClock && !availability.isStaked)
+                  _AddTimeButton(onPressed: onAddTime),
               ],
             ),
           },
@@ -473,7 +480,7 @@ class _MenuControls extends StatelessWidget {
                 label: l10n.infoBar.offerDraw,
               ),
             ),
-            if (_availability.hasClock)
+            if (_availability.hasClock && !_availability.isStaked)
               PopupMenuItem(
                 value: .addTime,
                 enabled: _onAddTime != null,
@@ -486,15 +493,20 @@ class _MenuControls extends StatelessWidget {
                   label: l10n.controls.addTimeOffer,
                 ),
               ),
-            PopupMenuItem(
-              key: E2eKeys.gameTakeback,
-              value: .takeback,
-              enabled: _availability.canTakeback,
-              child: _MenuItemRow(
-                lead: const Icon(Icons.reply, size: 16, color: Palette.yellow),
-                label: l10n.infoBar.proposeMoveBack,
+            if (!_availability.isStaked)
+              PopupMenuItem(
+                key: E2eKeys.gameTakeback,
+                value: .takeback,
+                enabled: _availability.canTakeback,
+                child: _MenuItemRow(
+                  lead: const Icon(
+                    Icons.reply,
+                    size: 16,
+                    color: Palette.yellow,
+                  ),
+                  label: l10n.infoBar.proposeMoveBack,
+                ),
               ),
-            ),
           ],
         ),
       ],
