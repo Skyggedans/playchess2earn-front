@@ -48,6 +48,15 @@ NotificationsRepository notificationsRepository(Ref ref) {
         authorizedStompChannelProvider('/topic/user/$userId/notifications'),
       ),
     ),
+    // Under the user's own topic, so the server's subscribe rule for
+    // `/topic/user/{id}/**` already covers it.
+    removedIds: (userId) => ref
+        .watch(
+          authorizedStompChannelProvider(
+            '/topic/user/$userId/notifications/removed',
+          ),
+        )
+        .stream,
   );
 }
 
@@ -466,6 +475,37 @@ class NotificationsController extends _$NotificationsController {
     }
   }
 
+  /// Drops the rows the server takes back while the centre is open.
+  ///
+  /// The live topic only ever adds, so an invite whose challenge was
+  /// withdrawn stayed on an open page with an Accept that could only fail,
+  /// until a reload (EG-736). Only a repository that can say so is listened
+  /// to.
+  void _listenForRetractions(int userId) {
+    // Read into an `Object`: the two interfaces are unrelated, so the check
+    // has to be on a type that can be either.
+    final Object repository = ref.read(notificationsRepositoryProvider);
+
+    if (repository is! NotificationRetractions) return;
+
+    final retractions = repository.watchRemovedForUser(userId).listen((ids) {
+      final current = state.value;
+
+      if (current == null || !ref.mounted) return;
+
+      state = AsyncData(
+        current
+            .where((notification) => !ids.contains(notification.id))
+            .toIList(),
+      );
+
+      // The count is the server's: asked again now that it has changed.
+      ref.read(notificationsSettledRevisionProvider.notifier).bump();
+    });
+
+    ref.onDispose(retractions.cancel);
+  }
+
   @override
   Stream<IList<Notification>> build() async* {
     final authUserAsync = ref.watch(currentUserProvider);
@@ -492,6 +532,8 @@ class NotificationsController extends _$NotificationsController {
           _hasMore = seed.length >= notificationsPageSize;
 
           yield seed;
+
+          _listenForRetractions(authUser.id);
 
           yield* ref
               .read(watchNotificationsUseCaseProvider)

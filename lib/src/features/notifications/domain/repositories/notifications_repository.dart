@@ -26,3 +26,15 @@ abstract interface class NotificationsRepository {
 
   Stream<IList<Notification>> watchForUser(int userId);
 }
+
+/// A source that can also say which rows the server took back.
+///
+/// Its own interface rather than a method on [NotificationsRepository]: the
+/// centre works without it — a row merely stays until a reload — so a
+/// repository that cannot say it need not pretend to.
+abstract interface class NotificationRetractions {
+  /// The ids of [userId]'s notifications the server has deleted of its own
+  /// accord: an invite whose challenge was withdrawn or answered elsewhere, a
+  /// friend request answered from another screen (EG-736).
+  Stream<IList<int>> watchRemovedForUser(int userId);
+}
