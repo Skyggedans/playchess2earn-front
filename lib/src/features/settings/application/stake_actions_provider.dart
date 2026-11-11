@@ -19,3 +19,16 @@ bool areStakeActionsConfirmed(Ref ref) {
 
   return settings?.confirmResign ?? true;
 }
+
+/// Whether the board makes sounds ("Move sounds").
+///
+/// On while the settings load, on an error and for a signed-out viewer: it is
+/// the server's default, and a game that starts silent because a fetch was
+/// slow reads as a board that is broken.
+@riverpod
+bool areMoveSoundsOn(Ref ref) {
+  final user = ref.watch(currentUserProvider).value;
+  final settings = user == null ? null : ref.watch(userSettingsProvider).value;
+
+  return settings?.moveSounds ?? true;
+}

@@ -21,6 +21,7 @@ import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart
 import 'package:playchess2earn/src/features/game/presentation/controllers/analysis_board_position.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_refusal_listener.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/game_sound_effects.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/pocket_bar.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/seat_order.dart';
@@ -86,6 +87,9 @@ class GamePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     _useLinkedRound(context, ref, _gameId, _round);
+
+    // A piece set down, a piece taken, a check, the end (EG-733).
+    listenForGameSounds(ref, _gameId);
 
     final feed = ref.watch(gameStateFeedProvider(_gameId));
 

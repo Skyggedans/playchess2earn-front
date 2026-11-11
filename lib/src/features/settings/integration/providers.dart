@@ -4,6 +4,7 @@
 export 'package:playchess2earn/src/features/settings/application/spectator_default_provider.dart'
     show isShownToSpectatorsByDefaultProvider;
 // Whether a resignation and a draw offer ask before they are sent ("Confirm
-// resign & draw offers"). Consumer: the game feature's controls.
+// resign & draw offers"), and whether the board makes sounds ("Move sounds").
+// Consumer: the game feature's controls and its sound effects.
 export 'package:playchess2earn/src/features/settings/application/stake_actions_provider.dart'
-    show areStakeActionsConfirmedProvider;
+    show areMoveSoundsOnProvider, areStakeActionsConfirmedProvider;

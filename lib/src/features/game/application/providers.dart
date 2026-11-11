@@ -33,6 +33,7 @@ import 'package:playchess2earn/src/features/game/data/repositories/game_command_
 import 'package:playchess2earn/src/features/game/data/repositories/game_presence_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/spectators_repository_impl.dart';
+import 'package:playchess2earn/src/features/game/data/sounds/audioplayers_game_sound_player.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
@@ -41,6 +42,7 @@ import 'package:playchess2earn/src/features/game/domain/repositories/game_comman
 import 'package:playchess2earn/src/features/game/domain/repositories/game_presence_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/game_repository.dart';
 import 'package:playchess2earn/src/features/game/domain/repositories/spectators_repository.dart';
+import 'package:playchess2earn/src/features/game/domain/sounds/game_sound.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/assign_player_side_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/cancel_waiting_game_use_case.dart';
 import 'package:playchess2earn/src/features/game/domain/usecases/fetch_spectators_snapshot_use_case.dart';
@@ -60,6 +62,17 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
+
+/// What plays the board's sounds. Kept alive: its players are made on first
+/// use, and a sound must not wait for one to be made again on every board.
+@Riverpod(keepAlive: true)
+GameSoundPlayer gameSoundPlayer(Ref ref) {
+  final player = AudioplayersGameSoundPlayer();
+
+  ref.onDispose(player.dispose);
+
+  return player;
+}
 
 @riverpod
 GameRepository gameRepository(Ref ref, String gameId) {
