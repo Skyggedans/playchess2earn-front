@@ -24,6 +24,23 @@ void main() {
       expect(merged.serverNow, fixtureNow.add(const Duration(minutes: 5)));
     });
 
+    test('keeps a snapshot fetched after the frame was sent', () {
+      // Joining refetches the tournament, and the refetch is then folded with
+      // the last frame the socket delivered. That frame predates the join, so
+      // it must not put the old count back: the page said "seeded #1 of 0"
+      // over a list of one until it was reloaded (EG-724).
+      final merged = mergeTournamentLive(
+        tournamentFixture(playerCount: 1),
+        liveFrameFixture(
+          serverNow: fixtureNow.subtract(const Duration(seconds: 30)),
+          playerCount: 0,
+        ),
+      );
+
+      expect(merged.playerCount, 1);
+      expect(merged.serverNow, fixtureNow);
+    });
+
     test('lets a finished arena finish on screen', () {
       // The whole point of the exercise: a viewer used to sit on a running
       // header for an hour after the tournament had ended.
