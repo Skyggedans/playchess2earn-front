@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -16,7 +17,11 @@ import 'package:playchess2earn/src/features/tournaments/domain/entities/tourname
 ///
 /// Listens on the player's own channel rather than the shared scoreboard: which
 /// board is yours, and which colour, is nobody else's business.
-class PairingBannerBlock extends ConsumerWidget {
+///
+/// A player the arena paused for not coming to their board (GR-ROUND-12) is
+/// told that instead, with the one press that puts them back: "stand by" would
+/// have them wait for a pairing that is not coming.
+class PairingBannerBlock extends HookConsumerWidget {
   const PairingBannerBlock({
     super.key,
     required this._tournament,
@@ -40,9 +45,15 @@ class PairingBannerBlock extends ConsumerWidget {
     ref.listen(tournamentUserEventsProvider(_userId), (_, next) {
       final event = next.value;
 
-      if (event?.kind != TournamentUserEventKind.paired) return;
-
       if (event?.tournamentId != _tournament.id) return;
+
+      // A scored game may have been a no-show, which pauses the player: the
+      // standing frame does not say so, the tournament itself does.
+      if (event?.kind == TournamentUserEventKind.rank) {
+        ref.invalidate(tournamentProvider(_tournament.id));
+      }
+
+      if (event?.kind != TournamentUserEventKind.paired) return;
 
       ref.invalidate(tournamentBoardsProvider(_tournament.id));
     });
@@ -51,6 +62,61 @@ class PairingBannerBlock extends ConsumerWidget {
       tournamentBoardByUserProvider(_tournament.id),
     )[_userId];
     final gameId = board?.gameId;
+    final isResuming = useState(false);
+
+    // Paused, and not at a board: a game already open is still theirs to play.
+    final isPaused = gameId == null && _tournament.me?.status == .paused;
+
+    Future<void> resume() async {
+      if (isResuming.value) return;
+
+      isResuming.value = true;
+
+      try {
+        await ref
+            .read(resumeTournamentEntryUseCaseProvider)
+            .call(_tournament.id);
+
+        ref.invalidate(tournamentProvider(_tournament.id));
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(t.resumeError)));
+        }
+      } finally {
+        if (context.mounted) isResuming.value = false;
+      }
+    }
+
+    if (isPaused) {
+      return SurfaceCard(
+        padding: const EdgeInsets.all(20),
+        color: Palette.cautionFill12,
+        child: Row(
+          children: [
+            const GlyphBadge(icon: Icons.pause_circle_outline_rounded),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: .start,
+                mainAxisSize: .min,
+                children: [
+                  Text(t.pausedTitle, style: AppText.bodyBold),
+                  const SizedBox(height: 3),
+                  Text(t.pausedSub, style: AppText.captionFaint),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            GoldButton(
+              onPressed: isResuming.value ? null : resume,
+              child: Text(t.imBack),
+            ),
+          ],
+        ),
+      );
+    }
 
     return SurfaceCard(
       padding: const EdgeInsets.all(20),
