@@ -29,8 +29,10 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_fla
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_skeleton.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_game_card.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
+import 'package:playchess2earn/src/features/players/integration/providers.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -450,6 +452,12 @@ class LobbyBoard extends HookConsumerWidget {
                     window: MediaQuery.sizeOf(context).width,
                   );
 
+                  // Nobody waiting and no filter hiding them: say who is
+                  // here instead (EG-733).
+                  if (rows.isEmpty && filter.isEmpty) {
+                    return const _EmptyLobby();
+                  }
+
                   return density == .cards
                       ? _LobbyCardList(
                           rows: rows,
@@ -491,13 +499,26 @@ class LobbyBoard extends HookConsumerWidget {
             ],
           );
         },
-        loading: () => const Padding(
-          padding: EdgeInsets.all(48),
-          child: Center(child: CircularProgressIndicator()),
-        ),
+        loading: () => const LobbySkeleton(),
         error: (_, _) =>
             _LoadError(onRetry: () => ref.invalidate(lobbyControllerProvider)),
       ),
+    );
+  }
+}
+
+/// The empty waiting list, with the count of players online under it.
+///
+/// A widget of its own so that only an empty lobby asks for the count: the
+/// board with games on it has no use for the request.
+class _EmptyLobby extends ConsumerWidget {
+  const _EmptyLobby();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return LobbyEmptyState(
+      onClearFilter: null,
+      onlineCount: ref.watch(playersStatsProvider).value?.online,
     );
   }
 }

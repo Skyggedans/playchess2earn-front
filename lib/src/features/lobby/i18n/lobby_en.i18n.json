@@ -47,6 +47,10 @@
     "noMatchHint": "Widen the filter, or clear it to see the whole lobby.",
     "noGames": "No one is waiting right now.",
     "noGamesHint": "Create a game above and yours will be the first in line.",
+    "playersOnline(param=n)": {
+      "one": "{count} player online right now",
+      "other": "{count} players online right now"
+    },
     "clearFilter": "Clear filter",
     "showing": "Showing {from}–{to} of {total}",
     "rec": "Rec",

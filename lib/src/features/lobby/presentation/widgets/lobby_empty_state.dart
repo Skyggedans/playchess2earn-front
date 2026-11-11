@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
@@ -11,17 +12,28 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 /// way back. The wide table used to render neither — just a bare header — so
 /// both layouts route through this one widget.
 class LobbyEmptyState extends StatelessWidget {
-  const LobbyEmptyState({super.key, required this._onClearFilter});
+  const LobbyEmptyState({
+    super.key,
+    required this._onClearFilter,
+    this._onlineCount,
+  });
 
   /// Null when the waiting list itself is empty; otherwise clears the filter
   /// that hid every row.
   final VoidCallback? _onClearFilter;
+
+  /// How many players are online, when the host knows. Said under an empty
+  /// waiting list only, and only when it counts somebody besides the viewer:
+  /// "nobody is waiting" otherwise reads as "nobody is here", and the people
+  /// who are here are the reason to post a game.
+  final int? _onlineCount;
 
   @override
   Widget build(BuildContext context) {
     final board = context.t.lobby.board;
     final onClearFilter = _onClearFilter;
     final isFiltered = onClearFilter != null;
+    final online = _onlineCount ?? 0;
 
     return EmptyState(
       title: isFiltered ? board.noMatch : board.noGames,
@@ -39,6 +51,12 @@ class LobbyEmptyState extends StatelessWidget {
               onPressed: onClearFilter,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               child: Text(board.clearFilter),
+            )
+          : null,
+      footnote: !isFiltered && online > 1
+          ? board.playersOnline(
+              n: online,
+              count: NumberFormat.decimalPattern().format(online),
             )
           : null,
     );

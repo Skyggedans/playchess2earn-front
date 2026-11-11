@@ -18,6 +18,8 @@ import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.d
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_board.dart';
+import 'package:playchess2earn/src/features/players/application/providers.dart';
+import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_game_card.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
@@ -107,6 +109,11 @@ Future<(PatrolTester, _StaticRepository)> _pump(
         lobbyRepositoryProvider.overrideWith((ref) => repository),
         lobbyProvider.overrideWith((ref) => Stream.value(page)),
         currentUserProvider.overrideWith((ref) async => null),
+        // An empty lobby asks how many players are online; the real provider
+        // goes to the network and re-arms a timer.
+        playersStatsProvider.overrideWith(
+          (ref) async => const PlayersStats(total: 40, online: 1),
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(
