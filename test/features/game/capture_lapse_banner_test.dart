@@ -158,13 +158,16 @@ void main() {
   testWidgets(
     'GR-PRES-17: a lapsed capture counts down to the deadline the frame carries, for the player who must restore it and for the opponent',
     (tester) async {
-      // White's capture lapsed: 20.5 s are left, which reads 0:21 — the last
-      // second is shown until it has gone, as on the game clocks.
+      // White's capture lapsed: 20.9 s are left, which reads 0:21 — the last
+      // second is shown until it has gone, as on the game clocks. Not 20.5:
+      // the banner reads the real clock, and on a loaded CI machine the pump
+      // took more than the half second that left before the reading turned
+      // to 0:20 (EG-729).
       await _pump(
         tester,
         presence: GamePresence(
           gameId: _gameId,
-          whiteCaptureDeadline: _in(20.5),
+          whiteCaptureDeadline: _in(20.9),
         ),
       );
 
@@ -180,7 +183,7 @@ void main() {
         gameState: harnessGame(ownSide: .black),
         presence: GamePresence(
           gameId: _gameId,
-          whiteCaptureDeadline: _in(20.5),
+          whiteCaptureDeadline: _in(20.9),
         ),
       );
 
@@ -232,7 +235,7 @@ void main() {
         tester,
         presence: GamePresence(
           gameId: _gameId,
-          whiteCaptureDeadline: _in(20.5),
+          whiteCaptureDeadline: _in(20.9),
         ),
         isScreenCapable: false,
       );
