@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
+import 'package:playchess2earn/src/features/game/presentation/move_time.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_ending_text.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/move_cell.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_score_text.dart';
@@ -22,6 +27,43 @@ class HistoryBlock extends HookConsumerWidget {
 
     // Just for keeping it alive
     ref.watch(bishopNavigatorProvider(_gameId));
+
+    // Left and Right step through the game, Home and End jump to its ends
+    // (EG-732). Heard for the whole page rather than from a focus of the
+    // list's own, which nothing ever gives it; a text field keeps its arrows.
+    useEffect(() {
+      bool onKey(KeyEvent event) {
+        if (event is KeyUpEvent) return false;
+
+        final focused = FocusManager.instance.primaryFocus?.context;
+
+        if (focused?.findAncestorWidgetOfExactType<EditableText>() != null) {
+          return false;
+        }
+
+        final history = ref.read(
+          gameHistoryControllerProvider(_gameId).notifier,
+        );
+
+        final step = switch (event.logicalKey) {
+          LogicalKeyboardKey.arrowLeft => history.previous,
+          LogicalKeyboardKey.arrowRight => history.next,
+          LogicalKeyboardKey.home => history.first,
+          LogicalKeyboardKey.end => history.last,
+          _ => null,
+        };
+
+        if (step == null) return false;
+
+        unawaited(step());
+
+        return true;
+      }
+
+      HardwareKeyboard.instance.addHandler(onKey);
+
+      return () => HardwareKeyboard.instance.removeHandler(onKey);
+    }, [_gameId]);
 
     return Container(
       clipBehavior: .antiAlias,
@@ -55,6 +97,7 @@ class HistoryBlock extends HookConsumerWidget {
                                     index: index,
                                     gameId: _gameId,
                                     movePair: moves,
+                                    history: gameState.history.unlock,
                                   ),
                                 ),
                             _GameStatus(gameState: gameState),
@@ -146,11 +189,16 @@ class _MoveRow extends ConsumerWidget {
     required this._index,
     required this._gameId,
     required this._movePair,
+    required this._history,
   });
 
   final String _gameId;
   final int _index;
   final List<Move> _movePair;
+
+  /// The whole game, for the time each move took: a move is measured from
+  /// the ply before it, which may sit in the row above.
+  final List<Move> _history;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -174,12 +222,16 @@ class _MoveRow extends ConsumerWidget {
               style: AppText.statusLabel.copyWith(fontSize: 12.5),
             ),
           ),
-          ..._movePair.map(
-            (move) => Expanded(
+          ..._movePair.indexed.map(
+            (cell) => Expanded(
               child: MoveCell(
                 gameId: _gameId,
-                move: move,
-                isSelected: currentNumber == move.number,
+                move: cell.$2,
+                isSelected: currentNumber == cell.$2.number,
+                // White's move is the row's first.
+                isWhite: cell.$1 == 0,
+                spent: moveTimeOf(_history, _index * 2 + cell.$1),
+                isKeptInView: true,
               ),
             ),
           ),

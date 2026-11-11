@@ -81,6 +81,10 @@ abstract class StompMoveModel with _$StompMoveModel {
     @JsonKey(name: 'd') bool? isDrop,
     @JsonKey(name: 'n') int? number,
 
+    /// When the server took the move, in epoch milliseconds. Read, never
+    /// sent: the client does not get to say when it moved.
+    @JsonKey(name: 'tm', includeToJson: false) int? playedAtMs,
+
     /// The round the move is played in, as the last frame named it; left out
     /// when there is none to name. Only a sent move carries it — a frame
     /// names its round once, as its own `rn`.

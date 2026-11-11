@@ -12,6 +12,10 @@ abstract class Move with _$Move {
     String? uci,
     String? san,
     PositionEvaluation? evaluation,
+
+    /// When the server took the move, in epoch milliseconds. The difference
+    /// from the ply before it is how long the move took (EG-732).
+    int? playedAtMs,
     // Piece? capturedPiece,
     // Piece? promotedPiece,
     // Piece? piece,

@@ -350,7 +350,23 @@ class GameStateFeed extends _$GameStateFeed {
           .read(bishopNavigatorProvider(gameId).notifier)
           .handleGameUpdated(bishopGame);
 
-      newState = enrichFromBishop(state: newState, bishopGame: bishopGame);
+      // The times of this round's plies, as far as earlier frames said: the
+      // enrichment rebuilds the list from the board, which knows none. A new
+      // round starts with none — its plies reuse the numbers.
+      final knownTimes =
+          previousState?.currentRoundNumber == gameState.currentRoundNumber
+          ? {
+              for (final move in previousState!.history)
+                if (move.number != null && move.playedAtMs != null)
+                  move.number!: move.playedAtMs!,
+            }
+          : const <int, int>{};
+
+      newState = enrichFromBishop(
+        state: newState,
+        bishopGame: bishopGame,
+        knownTimes: knownTimes,
+      );
 
       final authUser = await ref.read(currentUserProvider.future);
 
