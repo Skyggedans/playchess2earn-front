@@ -20,7 +20,10 @@
   "title": "Lobby",
   "board": {
     "loadError": "Couldn’t load the lobby.",
-    "gamesWaiting": "{count} games waiting for you",
+    "gamesWaiting(param=count)": {
+      "one": "{count} game waiting for you",
+      "other": "{count} games waiting for you"
+    },
     "liveUpdates": "live games update in real time",
     "sortPrefix": "Sort:",
     "sortNewest": "Newest",

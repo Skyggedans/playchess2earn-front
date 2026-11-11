@@ -279,7 +279,7 @@
     "opponentStake": "{opponent}'s stake",
     "pot": "Pot",
     "rake": "Platform rake",
-    "rakePercent": "Platform rake ({percent}%)",
+    "rakePercent": "Platform rake ({percent}% of the winnings)",
     "paidToOpponent": "Paid to {opponent}",
     "creditedToBalance": "Credited to balance",
     "refunded": "Stakes refunded",

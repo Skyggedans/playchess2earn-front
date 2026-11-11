@@ -60,11 +60,11 @@
     "escrowAmount": "$20",
     "escrowSub": "Locked until the game ends. Neither side can touch it.",
     "payoutTag": "Payout",
-    "payoutAmount": "$19",
-    "payoutSub": "Goes to the winner, instantly.",
-    "payoutFee": "− $1 platform fee (5%)",
+    "payoutAmount": "$19.50",
+    "payoutSub": "Goes to the winner's balance as the game ends.",
+    "payoutFee": "− $0.50 platform fee (5% of the winnings)",
     "pointDraw": "Draw? Both stakes come back in full — no fee.",
-    "pointWithdraw": "Withdraw any time. Winnings are yours the moment the game ends.",
+    "pointWithdraw": "Winnings reach your balance the moment the game ends. A withdrawal is checked before it is sent.",
     "pointEscrow": "Never peer-to-peer. Money moves through escrow, not through your opponent."
   },
   "fairPlay": {
@@ -87,7 +87,7 @@
     "freeGameTitle": "Play a free game",
     "freeGameDesc": "Unranked, no stakes. Just chess.",
     "depositTitle": "Make a deposit",
-    "depositDesc": "Stake from $1 · withdraw instantly, any time.",
+    "depositDesc": "Stake from $1 · winnings reach your balance as the game ends.",
     "note": "You can do all of these later — nothing here is a one-time offer.",
     "explore": "I'll explore on my own →"
   }
