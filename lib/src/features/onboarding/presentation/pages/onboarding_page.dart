@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/onboarding/application/onboarding_providers.dart';
 import 'package:playchess2earn/src/features/onboarding/domain/entities/onboarding.dart';
 import 'package:playchess2earn/src/features/onboarding/domain/enums/strength_level.dart';
@@ -93,7 +94,14 @@ class OnboardingPage extends HookConsumerWidget {
         // /puzzles stick: the router bounces a signed-in user with no completion
         // date straight back to /onboarding.
         onPuzzle: () => finish(() => const PuzzlesRoute().go(context)),
-        onFreeGame: () => finish(() => const HomeRoute().go(context)),
+        // The card promises no stakes, so the form it lands on is already
+        // free: left at the default 10 with an empty wallet, its only action
+        // was "Add funds" (EG-720).
+        onFreeGame: () => finish(() {
+          ref.read(newGameDraftProvider.notifier).playFree();
+
+          const HomeRoute().go(context);
+        }),
         // The real deposit lives in the wallet: hand the fresh player over to
         // their Wallet tab (balance, Add funds / Withdraw, history) rather than
         // to a bare `/add-funds` dialog with no page under it.

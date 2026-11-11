@@ -184,8 +184,8 @@ class BalanceAndStakeSection extends HookWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          for (final b in [5, 10, 25]) ...[
-                            if (b != 5) const SizedBox(width: 6),
+                          for (final b in [0, 5, 10, 25]) ...[
+                            if (b != 0) const SizedBox(width: 6),
                             Expanded(
                               child: _StakePreset(
                                 value: b,
@@ -306,7 +306,11 @@ class _StakePreset extends StatelessWidget {
           ),
         ),
         child: Text(
-          '$_value',
+          // Zero is said in a word: it is the free game, and a bare 0 beside
+          // 5, 10 and 25 reads as a stake nobody would pick.
+          _value == 0 ? context.t.home.cg.stakeFree : '$_value',
+          maxLines: 1,
+          overflow: .ellipsis,
           style: AppText.captionStrong.copyWith(
             fontSize: 12,
             color: _selected ? Palette.yellow : Palette.inkDim,

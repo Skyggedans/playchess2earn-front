@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/home/application/home_marketing_provider.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -28,6 +29,30 @@ class HomePage extends HookConsumerWidget {
 
     final balance =
         ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
+
+    final available = ref
+        .watch(walletBalanceProvider)
+        .asData
+        ?.value
+        .availableUsd;
+
+    // Once the wallet has answered: a form still on its default stake opens
+    // free for a signed-in player who cannot cover it. Not while it loads, when
+    // the zero above is a placeholder, and not for a guest, who has no wallet.
+    // After the frame, since a provider may not be written while this builds.
+    useEffect(() {
+      if (available == null || nickname == null) return null;
+
+      unawaited(
+        Future.microtask(() {
+          if (!context.mounted) return;
+
+          ref.read(newGameDraftProvider.notifier).fitBalance(available);
+        }),
+      );
+
+      return null;
+    }, [available, nickname]);
 
     final isMarketingExpanded = ref.watch(marketingSectionsExpandedProvider);
 

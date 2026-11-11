@@ -1,4 +1,5 @@
 import 'package:money2/money2.dart';
+import 'package:playchess2earn/src/core/network/converters.dart';
 import 'package:playchess2earn/src/features/create_game/domain/fair_play_default.dart';
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_challenge_game_use_case.dart';
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_public_game_use_case.dart';
@@ -85,6 +86,10 @@ class NewGameDraft extends _$NewGameDraft {
   /// default, which from then on no longer follows the stake.
   bool _isFairPlayChosen = false;
 
+  /// Whether the player has edited this draft. Until they have, the stake is
+  /// still the default, which [fitBalance] may lower.
+  bool _isEdited = false;
+
   @override
   Game build() => _seed();
 
@@ -92,6 +97,7 @@ class NewGameDraft extends _$NewGameDraft {
   /// stake is set and off as it is taken back to zero (see
   /// [withFairPlayDefault]); once it has, the choice stands.
   void update(Game game) {
+    _isEdited = true;
     state = _isFairPlayChosen ? game : withFairPlayDefault(state, game);
   }
 
@@ -101,6 +107,7 @@ class NewGameDraft extends _$NewGameDraft {
   /// zero twice, and following the stake would turn Off into Full without a
   /// tap.
   void chooseFairPlay(Game game) {
+    _isEdited = true;
     _isFairPlayChosen = true;
     state = game;
   }
@@ -110,12 +117,30 @@ class NewGameDraft extends _$NewGameDraft {
   /// differs from the draft it replaces and as the stake is edited later, just
   /// as one tapped in the form does.
   void replace(Game terms) {
+    _isEdited = true;
     _isFairPlayChosen = true;
     state = terms;
   }
 
   void reset() {
     state = _seed();
+  }
+
+  /// Makes this a free game, as asked for by name: the onboarding's "Play a
+  /// free game" and anything else that promises one. Recording follows the
+  /// stake to Off unless the creator already chose.
+  void playFree() => update(state.copyWith(bet: _free));
+
+  /// Opens the form free when [balance] cannot cover the default stake.
+  ///
+  /// A newcomer's wallet is empty, and a form staked at 10 showed them one
+  /// action, "Add funds", with the free game hidden behind a zero they had to
+  /// think of typing (EG-720). Only the default gives way: a stake the player
+  /// set stays, and the shortfall notice says what it lacks.
+  void fitBalance(double balance) {
+    if (_isEdited || moneyToDouble(state.bet) <= balance) return;
+
+    state = withFairPlayDefault(state, state.copyWith(bet: _free));
   }
 
   /// A fresh draft.
@@ -132,12 +157,13 @@ class NewGameDraft extends _$NewGameDraft {
   /// is nobody's choice yet.
   Game _seed() {
     _isFairPlayChosen = false;
+    _isEdited = false;
 
     final draft = Game.smartDefaults();
-    final bet = ref.read(isRealMoneyAllowedProvider)
-        ? draft.bet
-        : Money.fromNum(0, isoCode: 'USDT');
+    final bet = ref.read(isRealMoneyAllowedProvider) ? draft.bet : _free;
 
     return draft.copyWith(bet: bet, recordable: !bet.isZero);
   }
 }
+
+final _free = Money.fromNum(0, isoCode: 'USDT');
