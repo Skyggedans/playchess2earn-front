@@ -212,6 +212,16 @@ Future<void> _pressJoin(WidgetTester tester, String creator) async {
 
   await tester.tap(_join(creator));
   await tester.pump();
+
+  // A Rec row says what is recorded first (EG-730); going through with it is
+  // the press the browser's prompts follow.
+  final confirm = find.byKey(E2eKeys.lobbyRecordedJoinConfirm);
+
+  if (confirm.evaluate().isNotEmpty) {
+    await tester.tap(confirm);
+    await tester.pump();
+  }
+
   await tester.pump(const Duration(milliseconds: 750));
 }
 
@@ -243,11 +253,52 @@ void main() {
     expect(app.grant?.seat, const CaptureSeat.seated('g0'));
   });
 
+  testWidgets('Join on a Rec row says what is recorded before the browser is '
+      'asked for anything', (tester) async {
+    // The browser's prompt used to be the first the player heard of it, with
+    // the create form beside the row saying Fair-play: Off (EG-730).
+    final app = await _pump(tester);
+
+    await tester.ensureVisible(_join('player0'));
+    await tester.pump();
+    await tester.tap(_join('player0'));
+    await tester.pump();
+
+    expect(find.text(t.lobby.recordedJoin.title), findsOneWidget);
+    expect(find.text(t.lobby.recordedJoin.body), findsOneWidget);
+    expect(app.devices.asked, isEmpty);
+    expect(app.repository.accepted, isEmpty);
+  });
+
+  testWidgets('declining that leaves the row, asks for nothing and seats '
+      'nobody', (tester) async {
+    final app = await _pump(tester);
+
+    await tester.ensureVisible(_join('player0'));
+    await tester.pump();
+    await tester.tap(_join('player0'));
+    await tester.pump();
+    await tester.tap(find.byKey(E2eKeys.lobbyRecordedJoinCancel));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 750));
+
+    expect(find.text(t.lobby.recordedJoin.title), findsNothing);
+    expect(app.devices.asked, isEmpty);
+    expect(app.repository.accepted, isEmpty);
+    expect(app.location, '/');
+
+    // The row can be pressed again: declining is not a held Join.
+    await _pressJoin(tester, 'player0');
+
+    expect(app.repository.accepted, [('g0', true)]);
+  });
+
   testWidgets('Join on an Off row asks for nothing', (tester) async {
     final app = await _pump(tester);
 
     await _pressJoin(tester, 'player1');
 
+    expect(find.text(t.lobby.recordedJoin.title), findsNothing);
     expect(app.devices.asked, isEmpty);
     expect(app.repository.accepted, [('g1', null)]);
     expect(app.location, '/g1');
@@ -344,6 +395,9 @@ void main() {
 
       await tester.tap(_join('player0'));
       await tester.pump();
+      await tester.tap(find.byKey(E2eKeys.lobbyRecordedJoinConfirm));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
       await tester.tap(_join('player0'));
       await tester.pump();
