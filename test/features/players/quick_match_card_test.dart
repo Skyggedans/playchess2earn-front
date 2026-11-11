@@ -70,4 +70,12 @@ void main() {
 
     expect(find.byType(GoldButton), findsOneWidget);
   });
+
+  testWidgets('one player online is one player, not "1 players"', (
+    tester,
+  ) async {
+    await pumpCard(tester, online: 1);
+
+    expect(find.text('1 player online right now'), findsOneWidget);
+  });
 }

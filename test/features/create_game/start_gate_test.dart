@@ -115,4 +115,14 @@ void main() {
     expect(_isLive(tester, 'Start the battle & win'), isTrue);
     expect(_isLive(tester, 'Find an opponent'), isTrue);
   });
+
+  // A table with nothing on it promised "& win" (EG-721).
+  testWidgets('a free table is started as a free game, with no win promised', (
+    tester,
+  ) async {
+    await _pump(tester, bet: 0);
+
+    expect(_isLive(tester, 'Start a free game'), isTrue);
+    expect(find.text('Start the battle & win'), findsNothing);
+  });
 }
