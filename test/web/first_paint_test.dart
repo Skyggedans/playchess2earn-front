@@ -20,9 +20,48 @@ void main() {
     expect(index, contains('<meta name="theme-color" content="#0A0F29">'));
   });
 
-  test('a mark stands in the middle until the app draws', () {
-    expect(index, contains('id="pc2e-splash"'));
-    expect(index, contains('icons/Icon-192.png'));
+  test('the brand\'s pawn stands in the middle until the app draws', () {
+    final start = index.indexOf('id="pc2e-splash"');
+
+    expect(start, isNot(-1));
+
+    final splash = index.substring(start, index.indexOf('</div>', start));
+
+    // Drawn in the page itself: nothing to fetch, so it is there with the
+    // first paint. It used to be `icons/Icon-192.png`, which was still the
+    // Flutter template's own logo — every load opened on somebody else's mark.
+    expect(splash, contains('<svg'));
+    expect(splash, contains('#E3B172'));
+    expect(splash, isNot(contains('Icon-192.png')));
+  });
+
+  test('no icon the site serves is still the Flutter template\'s', () {
+    final sdk = Platform.environment['FLUTTER_ROOT'];
+    final template = Directory('$sdk/packages/flutter_tools/templates/app/web');
+
+    // Where the SDK keeps the files `flutter create` copies in. Not found
+    // means the SDK moved them, and this would then be comparing with nothing.
+    expect(template.existsSync(), isTrue, reason: template.path);
+
+    // The maskable pair is not here to compare with — the SDK takes those
+    // from a package — and is drawn from the same pawn as these three.
+    const icons = [
+      'favicon.png.copy.tmpl',
+      'icons/Icon-192.png.copy.tmpl',
+      'icons/Icon-512.png.copy.tmpl',
+    ];
+
+    for (final icon in icons) {
+      final ours = File('web/${icon.replaceAll('.copy.tmpl', '')}');
+      final theirs = File('${template.path}/$icon');
+
+      expect(theirs.existsSync(), isTrue, reason: theirs.path);
+      expect(
+        ours.readAsBytesSync(),
+        isNot(equals(theirs.readAsBytesSync())),
+        reason: '${ours.path} is the Flutter logo',
+      );
+    }
   });
 
   test('and leaves at the first frame, or a boot that fails would keep it', () {
