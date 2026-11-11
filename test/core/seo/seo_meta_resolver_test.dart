@@ -98,4 +98,41 @@ void main() {
       expect(meta.canonicalUrl, isNull);
     });
   });
+
+  // Every one-segment path that is not a known screen was taken for a game id,
+  // so a newcomer on /onboarding had a tab called "Live chess game" (EG-721).
+  test('an app screen is never titled as a live game', () {
+    const screens = {
+      '/onboarding': 'Get started — PlayChess2Earn',
+      '/play': 'Play — PlayChess2Earn',
+      '/messages': 'Messages — PlayChess2Earn',
+      '/referrals': 'Referrals — PlayChess2Earn',
+      '/notifications': 'Notifications — PlayChess2Earn',
+      '/settings': 'Settings — PlayChess2Earn',
+      '/puzzles': 'Puzzles — PlayChess2Earn',
+      '/signin': 'Sign in — PlayChess2Earn',
+      '/signup': 'Create your account — PlayChess2Earn',
+      '/appeal': 'Appeal — PlayChess2Earn',
+      '/fair-play': 'Fair play — PlayChess2Earn',
+      '/eligible-jurisdictions': 'Where you can play — PlayChess2Earn',
+    };
+
+    for (final MapEntry(key: path, value: title) in screens.entries) {
+      expect(resolveSeoMeta(Uri.parse(path)).title, title, reason: path);
+    }
+  });
+
+  test('a tournament page is titled as a tournament', () {
+    expect(
+      resolveSeoMeta(Uri.parse('/tournament/42')).title,
+      'Chess tournament — PlayChess2Earn',
+    );
+  });
+
+  test('a one-segment path that is no screen is still a game', () {
+    expect(
+      resolveSeoMeta(Uri.parse('/a1b2c3')).title,
+      'Live chess game — PlayChess2Earn',
+    );
+  });
 }
