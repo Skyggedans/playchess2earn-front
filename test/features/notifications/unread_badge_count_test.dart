@@ -65,6 +65,47 @@ class _CountlessRepository extends _BacklogRepository {
   Future<int> fetchUnreadCount() async => throw Exception('offline');
 }
 
+/// A server that counts for itself: what it answers is what it has written,
+/// and a "read" is only written once its request has finished — a moment
+/// after the client asked.
+class _ServerRepository extends _BacklogRepository {
+  _ServerRepository({required int unread})
+    : _unread = unread,
+      super(unreadTotal: unread);
+
+  int _unread;
+
+  @override
+  Future<IList<Notification>> fetchPage({
+    required int page,
+    required int size,
+  }) async => List.generate(
+    page == 0 ? _unread : 0,
+    (index) => Notification(
+      id: index + 1,
+      type: .yourMove,
+      createdAt: DateTime.utc(2026, 8, 20),
+    ),
+  ).lock;
+
+  @override
+  Future<int> fetchUnreadCount() async => _unread;
+
+  @override
+  Future<void> markRead(Notification notification) async {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    _unread -= 1;
+  }
+
+  @override
+  Future<void> markAllRead() async {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    _unread = 0;
+  }
+}
+
 ProviderContainer _container(NotificationsRepository repository, {User? user}) {
   final container = ProviderContainer(
     overrides: [
@@ -124,5 +165,33 @@ void main() {
 
     expect(await container.read(unreadNotificationsCountProvider.future), 0);
     expect(repo.unreadCountCalls, 0);
+  });
+
+  // On the stand: four notifications opened one by one lost their dots, and
+  // the bell still said 4. The list is updated before the request is sent,
+  // the count is re-asked the moment the list changes — so it asked a server
+  // that had not written the read yet, and was never asked again.
+  test('reading a notification takes it off the badge', () async {
+    final container = _container(_ServerRepository(unread: 4), user: _viewer);
+    final list = await container.read(notificationsControllerProvider.future);
+
+    expect(await container.read(unreadNotificationsCountProvider.future), 4);
+
+    await container
+        .read(notificationsControllerProvider.notifier)
+        .markRead(list.first);
+
+    expect(await container.read(unreadNotificationsCountProvider.future), 3);
+  });
+
+  test('"Mark all read" clears the badge', () async {
+    final container = _container(_ServerRepository(unread: 4), user: _viewer);
+
+    await container.read(notificationsControllerProvider.future);
+    await container
+        .read(notificationsControllerProvider.notifier)
+        .markAllRead();
+
+    expect(await container.read(unreadNotificationsCountProvider.future), 0);
   });
 }
