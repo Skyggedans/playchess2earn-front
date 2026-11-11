@@ -126,7 +126,7 @@ class _Side extends StatelessWidget {
     return Column(
       mainAxisSize: .min,
       children: [
-        UserAvatar(avatarUrl: avatarUrl, size: 44),
+        UserAvatar(avatarUrl: avatarUrl, nickname: nickname, size: 44),
         const SizedBox(height: 8),
         Text(
           nickname,

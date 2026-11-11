@@ -123,7 +123,11 @@ class _StandingRow extends StatelessWidget {
               ),
             ),
           ),
-          UserAvatar(avatarUrl: player.avatarUrl, size: 26),
+          UserAvatar(
+            avatarUrl: player.avatarUrl,
+            nickname: player.nickname,
+            size: 26,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

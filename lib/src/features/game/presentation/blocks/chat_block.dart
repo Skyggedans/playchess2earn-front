@@ -104,7 +104,11 @@ class _ChatHeader extends ConsumerWidget {
                 ),
               ]
             : [
-                UserAvatar(avatarUrl: currentUser?.avatarUrl, size: 26),
+                UserAvatar(
+                  avatarUrl: currentUser?.avatarUrl,
+                  nickname: currentUser?.nickname,
+                  size: 26,
+                ),
                 Text(currentUser?.nickname ?? '', style: AppText.bodyBold),
               ],
       ),

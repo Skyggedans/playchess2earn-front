@@ -33,7 +33,7 @@ class MyRecordBlock extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const UserAvatar(size: 30),
+              UserAvatar(nickname: record.nickname, size: 30),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

@@ -143,7 +143,11 @@ class _Status extends StatelessWidget {
       return Row(
         mainAxisSize: .min,
         children: [
-          UserAvatar(avatarUrl: event.winnerAvatarUrl, size: 22),
+          UserAvatar(
+            avatarUrl: event.winnerAvatarUrl,
+            nickname: winner,
+            size: 22,
+          ),
           const SizedBox(width: 7),
           Flexible(
             child: Text(

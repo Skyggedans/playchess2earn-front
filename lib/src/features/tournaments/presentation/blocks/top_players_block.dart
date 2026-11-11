@@ -92,7 +92,11 @@ class _LeaderRow extends StatelessWidget {
         child: Row(
           children: [
             RankMedal(rank: row.rank),
-            UserAvatar(avatarUrl: row.avatarUrl, size: 24),
+            UserAvatar(
+              avatarUrl: row.avatarUrl,
+              nickname: row.nickname,
+              size: 24,
+            ),
             const SizedBox(width: 10),
             Flexible(
               child: Text(

@@ -95,7 +95,11 @@ class _MemberRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          UserAvatar(avatarUrl: member.avatarUrl, size: 32),
+          UserAvatar(
+            avatarUrl: member.avatarUrl,
+            nickname: member.nickname,
+            size: 32,
+          ),
           const SizedBox(width: 12),
           Expanded(child: Text('@${member.nickname}', style: AppText.bodyBold)),
           if (member.isBilling) ...[

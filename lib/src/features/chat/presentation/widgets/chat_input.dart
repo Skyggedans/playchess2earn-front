@@ -242,7 +242,11 @@ class _MentionRow extends StatelessWidget {
         child: Row(
           spacing: 8,
           children: [
-            UserAvatar(avatarUrl: _candidate.avatarUrl, size: 18),
+            UserAvatar(
+              avatarUrl: _candidate.avatarUrl,
+              nickname: _candidate.nickname,
+              size: 18,
+            ),
             Expanded(
               child: Text(
                 _candidate.nickname,

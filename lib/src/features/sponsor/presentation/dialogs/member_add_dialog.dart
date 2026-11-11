@@ -189,7 +189,11 @@ class _Suggestions extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
-                  UserAvatar(avatarUrl: suggestion.avatarUrl, size: 24),
+                  UserAvatar(
+                    avatarUrl: suggestion.avatarUrl,
+                    nickname: suggestion.nickname,
+                    size: 24,
+                  ),
                   const SizedBox(width: 10),
                   Text(suggestion.nickname, style: AppText.bodyBold),
                 ],

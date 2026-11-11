@@ -207,7 +207,11 @@ class _PlayerLine extends StatelessWidget {
 
     return Row(
       children: [
-        UserAvatar(avatarUrl: player.avatarUrl, size: 20),
+        UserAvatar(
+          avatarUrl: player.avatarUrl,
+          nickname: player.nickname,
+          size: 20,
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(

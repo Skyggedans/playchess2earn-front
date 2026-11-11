@@ -295,7 +295,11 @@ class _MessageRow extends HookWidget {
               mainAxisSize: .min,
               spacing: 6,
               children: [
-                UserAvatar(avatarUrl: _message.fromUser?.avatarUrl, size: 20),
+                UserAvatar(
+                  avatarUrl: _message.fromUser?.avatarUrl,
+                  nickname: sender,
+                  size: 20,
+                ),
                 Text(
                   sender,
                   style: AppText.caption.copyWith(

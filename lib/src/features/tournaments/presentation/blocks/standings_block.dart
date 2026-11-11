@@ -175,7 +175,11 @@ class _Rows extends StatelessWidget {
             child: StandingsRow(
               standing: standing,
               isUpcoming: isUpcoming,
-              avatar: UserAvatar(avatarUrl: standing.avatarUrl, size: 28),
+              avatar: UserAvatar(
+                avatarUrl: standing.avatarUrl,
+                nickname: standing.nickname,
+                size: 28,
+              ),
             ),
           ),
           if (isDivider)

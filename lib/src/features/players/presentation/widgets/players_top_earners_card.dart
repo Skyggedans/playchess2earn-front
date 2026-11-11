@@ -114,7 +114,11 @@ class _EarnerRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 11),
-            UserAvatar(avatarUrl: row.avatarUrl, size: 32),
+            UserAvatar(
+              avatarUrl: row.avatarUrl,
+              nickname: row.nickname,
+              size: 32,
+            ),
             const SizedBox(width: 11),
             Expanded(
               child: Column(

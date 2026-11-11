@@ -97,7 +97,11 @@ class _FollowRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          UserAvatar(avatarUrl: _user.avatarUrl, size: 24),
+          UserAvatar(
+            avatarUrl: _user.avatarUrl,
+            nickname: _user.nickname,
+            size: 24,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: ProfileLink(

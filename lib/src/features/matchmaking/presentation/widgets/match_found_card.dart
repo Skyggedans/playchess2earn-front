@@ -160,7 +160,11 @@ class _Player extends StatelessWidget {
               width: 2,
             ),
           ),
-          child: UserAvatar(avatarUrl: _avatarUrl, size: 50),
+          child: UserAvatar(
+            avatarUrl: _avatarUrl,
+            nickname: _nickname,
+            size: 50,
+          ),
         ),
         Text(
           _nickname,
