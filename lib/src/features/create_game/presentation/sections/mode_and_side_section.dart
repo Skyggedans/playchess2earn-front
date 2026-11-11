@@ -21,26 +21,14 @@ class ModeAndSideSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final type = Column(
-      crossAxisAlignment: .start,
-      children: [
-        FieldLabel(context.t.home.cg.gameType),
-        GameVariantSelect(
-          variant: _game.variant,
-          onSelect: (value) => _onGameUpdated(_game.copyWith(variant: value)),
-        ),
-      ],
+    final typeSelect = GameVariantSelect(
+      variant: _game.variant,
+      onSelect: (value) => _onGameUpdated(_game.copyWith(variant: value)),
     );
 
-    final side = Column(
-      crossAxisAlignment: .start,
-      children: [
-        FieldLabel(context.t.home.cg.side),
-        _SidePicker(
-          side: _game.side,
-          onChanged: (s) => _onGameUpdated(_game.copyWith(side: s)),
-        ),
-      ],
+    final sidePicker = _SidePicker(
+      side: _game.side,
+      onChanged: (s) => _onGameUpdated(_game.copyWith(side: s)),
     );
 
     // On a small phone the side picker drops under the type selector, as in
@@ -56,17 +44,43 @@ class ModeAndSideSection extends StatelessWidget {
     if (isTinyPhone) {
       return Column(
         crossAxisAlignment: .stretch,
-        children: [type, const SizedBox(height: 12), side],
+        children: [
+          FieldLabel(context.t.home.cg.gameType),
+          typeSelect,
+          const SizedBox(height: 12),
+          FieldLabel(context.t.home.cg.side),
+          sidePicker,
+        ],
       );
     }
 
-    return Row(
-      crossAxisAlignment: .start,
-      children: [
-        Expanded(child: type),
-        const SizedBox(width: 10),
-        side,
-      ],
+    // One row, one height. Each box used to be as tall as its own content — a
+    // two-line variant name against three discs — so the side box ended a few
+    // pixels above the type box. The row takes the taller of the two and both
+    // boxes fill it.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: .stretch,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                FieldLabel(context.t.home.cg.gameType),
+                Expanded(child: typeSelect),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: .start,
+            children: [
+              FieldLabel(context.t.home.cg.side),
+              Expanded(child: sidePicker),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -85,7 +99,9 @@ class _SidePicker extends StatelessWidget {
     final isTiny = _isTiny(context);
 
     return Container(
+      key: const ValueKey('create-game-side'),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+      alignment: .center,
       decoration: BoxDecoration(
         color: Palette.navy3,
         borderRadius: AppRadii.brMd,
