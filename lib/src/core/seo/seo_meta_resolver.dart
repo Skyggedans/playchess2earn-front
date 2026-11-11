@@ -9,30 +9,50 @@ const _homeDescription =
     'matches for real stakes, climb Glicko-2 ratings, follow players and '
     'compete on the global leaderboard.';
 
-/// Single-segment paths that are app screens, not game ids — so `/settings`
-/// never resolves as a game while `/abc123` does.
+/// The tab title of every one-segment app screen that has no head of its own
+/// below.
+///
+/// It is also the list that keeps a screen from being read as a game id: a
+/// path missing here is `/abc123` to this resolver, which is how a newcomer on
+/// `/onboarding` came to have a tab called "Live chess game" (EG-721). A route
+/// added to `routes.dart` with a single segment belongs here.
+const _screenTitles = {
+  'onboarding': 'Get started',
+  'play': 'Play',
+  'puzzles': 'Puzzles',
+  'messages': 'Messages',
+  'notifications': 'Notifications',
+  'referrals': 'Referrals',
+  'signin': 'Sign in',
+  'signup': 'Create your account',
+  'forgot-password': 'Reset your password',
+  'settings': 'Settings',
+  'appeal': 'Appeal',
+  'fair-play': 'Fair play',
+  'eligible-jurisdictions': 'Where you can play',
+  'add-funds': 'Add funds',
+  // The brand's own workspace. Never a game id, and never indexed.
+  'brand': 'Brand workspace',
+  '404': 'Page not found',
+};
+
+/// One-segment paths that are never a game id but are either handled by a
+/// branch of their own or only ever the first segment of a longer path.
 const _reservedTopLevel = {
   'welcome',
   'watch',
   'players',
-  'puzzles',
-  'notifications',
-  'signin',
-  'signup',
-  'forgot-password',
-  'reset-password',
-  'add-funds',
-  'emailconfirm',
-  'settings',
-  'tournament',
   'tournaments',
-  'sponsor',
   'sponsors',
-  // The brand's own workspace. Never a game id, and never indexed.
-  'brand',
+  'reset-password',
+  'emailconfirm',
+  'tournament',
+  'sponsor',
+  'wallet',
+  'join',
+  'admin',
   // The `/t/{code}` invite link's first segment.
   't',
-  '404',
 };
 
 /// Maps a routed [uri] to the SEO metadata for that screen. Pure — the web head
@@ -135,6 +155,29 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
     );
   }
 
+  if (segments.length == 2 && segments.first == 'tournament') {
+    // The id is all a pure resolver has; the page names the event itself.
+    return SeoMeta(
+      title: 'Chess tournament — $_siteName',
+      description:
+          'Standings, pairings and the prize pool of this arena tournament on '
+          '$_siteName.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (segments.length == 1) {
+    if (_screenTitles[segments.first] case final screen?) {
+      return SeoMeta(
+        title: '$screen — $_siteName',
+        description: _homeDescription,
+        canonicalUrl: canonical,
+        ogImageUrl: _defaultOgImage,
+      );
+    }
+  }
+
   final nickname = _profileNickname(segments);
 
   if (nickname != null) {
@@ -200,5 +243,6 @@ bool _isGamePath(List<String> segments) {
 
   if (segment.startsWith('@')) return false;
 
-  return !_reservedTopLevel.contains(segment);
+  return !_reservedTopLevel.contains(segment) &&
+      !_screenTitles.containsKey(segment);
 }
