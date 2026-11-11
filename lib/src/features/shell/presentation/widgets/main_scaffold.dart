@@ -24,6 +24,7 @@ import 'package:playchess2earn/src/features/shell/presentation/widgets/main_icon
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_logo.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_tab_bar.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/blocks.dart';
 
 /// The app bar's leading slot on a compact window, where the burger sits in
 /// it. Tighter than AppBar's default [kToolbarHeight]: the slot is centred on
@@ -217,7 +218,13 @@ class MainScaffold extends ConsumerWidget {
         // share stopped is explained on whatever page the player is on.
         child: Stack(
           children: [
-            child,
+            // An arena pairing reaches the player on whatever page this is:
+            // the new game's first-move clock is already running.
+            ArenaBoardCall(
+              userId: authUser.value?.id,
+              onPaired: (gameId) => router.go(GameRoute(gameId).location),
+              child: child,
+            ),
             const FairPlayRefundToast(),
             const CaptureWithdrawnNotice(),
           ],

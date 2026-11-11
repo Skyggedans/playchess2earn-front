@@ -32,7 +32,9 @@ void main() {
     final events = StreamController<TournamentUserEvent>();
     final called = <String>[];
 
-    addTearDown(events.close);
+    // Not awaited: a controller nobody subscribed to, as in the guest's case,
+    // never delivers its done event, and a tear-down waiting on it never ends.
+    addTearDown(() => unawaited(events.close()));
 
     await tester.pumpWidget(
       ProviderScope(
