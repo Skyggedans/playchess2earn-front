@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
@@ -27,8 +28,6 @@ import 'package:playchess2earn/src/features/user/integration/follows.dart';
 import '../../support/bundled_fonts.dart';
 
 const _gameId = 'g1';
-
-final _l10n = AppLocale.en.buildSync().game.infoBar;
 
 const _me = User(id: 1, nickname: 'you', rating: 1600);
 
@@ -142,16 +141,24 @@ void main() {
   // it. The labels take the theme's family, which the bundle carries.
   setUpAll(loadBundledFonts);
 
-  testWidgets("the menu's Request move-back sends the take-back request", (
-    tester,
-  ) async {
+  // The bar carries the game's one set of controls (EG-731): the same phase
+  // button, menu and questions the phone tiers show beside the move bar. It
+  // used to have a simpler set of its own, in which a move-back went out
+  // unasked and there was no fifteen seconds.
+  testWidgets("the menu's Request move-back asks first, then sends the "
+      'take-back request', (tester) async {
     final commands = _RecordingCommands();
 
     await _pump(tester, _live(), commands);
     await _openMenu(tester);
-    await tester.tap(find.text(_l10n.proposeMoveBack));
+    await tester.tap(find.byKey(E2eKeys.gameTakeback));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+
+    expect(commands.offerRevertMoveCalls, 0);
+
+    await tester.tap(find.byKey(E2eKeys.gameTakebackConfirm));
+    await tester.pump();
 
     expect(commands.offerRevertMoveCalls, 1);
     expect(commands.offerDrawCalls, 0);
@@ -162,25 +169,42 @@ void main() {
 
     await _pump(tester, _live(), commands);
     await _openMenu(tester);
-    await tester.tap(find.text(_l10n.offerDraw));
+    await tester.tap(find.byKey(E2eKeys.gameOfferDraw));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+
+    // Asked first while "Confirm resign & draw offers" is on, as it is by
+    // default; sent at once with it off.
+    final confirm = find.byKey(E2eKeys.gameOfferDrawConfirm);
+
+    if (confirm.evaluate().isNotEmpty) {
+      await tester.tap(confirm);
+      await tester.pump();
+    }
 
     expect(commands.offerDrawCalls, 1);
     expect(commands.offerRevertMoveCalls, 0);
   });
 
-  testWidgets('Resign asks first, and Yes sends it', (tester) async {
+  testWidgets('the menu offers the fifteen seconds on a board with a clock', (
+    tester,
+  ) async {
+    await _pump(tester, _live(), _RecordingCommands());
+    await _openMenu(tester);
+
+    expect(find.text(t.game.controls.addTimeOffer), findsOneWidget);
+  });
+
+  testWidgets('Resign asks first, and confirming sends it', (tester) async {
     final commands = _RecordingCommands();
 
     await _pump(tester, _live(), commands);
-    await tester.tap(find.text(_l10n.resign));
+    await tester.tap(find.byKey(E2eKeys.gameResign));
     await tester.pump();
 
-    expect(find.text(_l10n.resignConfirm), findsOneWidget);
     expect(commands.resignCalls, 0);
 
-    await tester.tap(find.text(_l10n.resignConfirmYes));
+    await tester.tap(find.byKey(E2eKeys.gameResignConfirm));
     await tester.pump();
 
     expect(commands.resignCalls, 1);
@@ -214,17 +238,20 @@ void main() {
     expect(find.byType(PieceIcon), findsNothing);
   });
 
-  testWidgets('Cancel on the resign question sends nothing', (tester) async {
+  testWidgets('declining the resign question sends nothing and brings the '
+      'button back', (tester) async {
     final commands = _RecordingCommands();
 
     await _pump(tester, _live(), commands);
-    await tester.tap(find.text(_l10n.resign));
+    await tester.tap(find.byKey(E2eKeys.gameResign));
     await tester.pump();
-    await tester.tap(find.text(_l10n.cancel));
+
+    expect(find.byKey(E2eKeys.gameResign), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.close));
     await tester.pump();
 
     expect(commands.resignCalls, 0);
-    expect(find.text(_l10n.resignConfirm), findsNothing);
-    expect(find.text(_l10n.resign), findsOneWidget);
+    expect(find.byKey(E2eKeys.gameResign), findsOneWidget);
   });
 }
