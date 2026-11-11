@@ -59,6 +59,13 @@
   },
   "privacy": {
     "title": "Privacy",
+    "blocked": {
+      "title": "Blocked players",
+      "desc": "They cannot message you, send you a friend request or challenge you, and their chat messages are hidden from you.",
+      "empty": "You have not blocked anyone.",
+      "loadError": "Could not load your blocked players",
+      "unblock": "Unblock"
+    },
     "challenge": "Who can challenge you",
     "challengeDesc": "Friends can always challenge casual (no stake) games.",
     "message": "Who can message you",

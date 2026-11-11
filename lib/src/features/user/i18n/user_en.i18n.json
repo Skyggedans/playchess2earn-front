@@ -27,6 +27,26 @@
       "memberSince": "Member since {date}",
       "reputationChip": "{score} · {band}"
     },
+    "block": {
+      "title": "Block {nickname}?",
+      "body": "They will not be able to message you, send you a friend request or challenge you, and you will stop seeing their messages in chats. If you are friends, the friendship ends. They are not told.",
+      "note": "You may still meet at a board: a block does not choose your opponents. You can unblock them from this menu or in Settings → Privacy.",
+      "confirm": "Block",
+      "done": "{nickname} is blocked",
+      "undone": "{nickname} is unblocked"
+    },
+    "report": {
+      "title": "Report {nickname}",
+      "body": "A report is reviewed against a game. Choose the game it is about and say what happened.",
+      "noGames": "You have not played {nickname}. A report needs a game or a message — to report something said in a chat, use Report under that message.",
+      "hint": "What happened?",
+      "send": "Send report",
+      "sent": "Reported — the Tribunal will review this game.",
+      "failed": "The report could not be sent",
+      "resultWon": "Won",
+      "resultLost": "Lost",
+      "resultDraw": "Draw"
+    },
     "actions": {
       "createTournament": "Create tournament",
       "settings": "Settings",
@@ -38,6 +58,10 @@
       "areFriends": "✓ Friends",
       "actionFailed": "Couldn't do that — please try again",
       "removeFriend": "Remove friend",
+      "report": "Report player",
+      "block": "Block",
+      "unblock": "Unblock",
+      "blocked": "Blocked",
       "follow": "Follow",
       "following": "✓ Following",
       "unfollow": "Unfollow",

@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
 import 'package:playchess2earn/src/features/settings/domain/enums/settings_enums.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/blocked_players_card.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_segmented.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_status_cards.dart';
@@ -85,6 +86,8 @@ class PrivacySection extends ConsumerWidget {
               loading: () => const SettingsLoadingCard(),
               error: (_, _) => const SettingsErrorCard(),
             ),
+        const SizedBox(height: 18),
+        const BlockedPlayersCard(),
         const SizedBox(height: 18),
         const SponsorConsentsBlock(),
       ],

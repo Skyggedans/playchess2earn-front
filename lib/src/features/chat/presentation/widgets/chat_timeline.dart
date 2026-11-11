@@ -17,6 +17,7 @@ import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_menti
 import 'package:playchess2earn/src/features/chat/presentation/widgets/chat_mentions.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/integration/blocks.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// `chat-body` — the scrolling list of messages, or the centered "no messages"
@@ -51,15 +52,21 @@ class ChatTimeline extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The players the viewer has blocked: their messages are left out of the
+    // rooms everybody shares, which a block on the server cannot reach — the
+    // room is the same for everyone in it (EG-734).
+    final blockedIds = ref.watch(blockedUserIdsProvider);
+
     final messagesAsync = ref
         .watch(chatControllerProvider(_room))
         .whenData(
-          (messages) => _hiddenSystemCodes.isEmpty
+          (messages) => _hiddenSystemCodes.isEmpty && blockedIds.isEmpty
               ? messages
               : messages
                     .where(
                       (message) =>
-                          !_hiddenSystemCodes.contains(message.systemCode),
+                          !_hiddenSystemCodes.contains(message.systemCode) &&
+                          !blockedIds.contains(message.fromUser?.id),
                     )
                     .toIList(),
         );

@@ -12,11 +12,14 @@ import 'package:playchess2earn/src/features/create_game/integration/widgets.dart
 import 'package:playchess2earn/src/features/messages/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/dialogs.dart';
+import 'package:playchess2earn/src/features/user/application/block_provider.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/dialogs/block_player_dialog.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/dialogs/report_player_dialog.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 
@@ -385,6 +388,29 @@ class _VisitorActions extends ConsumerWidget {
         : ref.watch(friendshipStatusProvider(id)).value ??
               FriendshipRelation.none;
 
+    final isBlocked =
+        id != null && ref.watch(blockedUserIdsProvider).contains(id);
+
+    // A blocked player has no friend request, challenge or message to offer:
+    // the server refuses all three across a block, so the header says where
+    // things stand and leaves the menu, which is the way back (EG-734).
+    if (isBlocked) {
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const _BlockedPill(),
+          _MoreButton(
+            relation: relation,
+            userId: id,
+            nickname: nickname,
+            isBlocked: true,
+          ),
+        ],
+      );
+    }
+
     return Wrap(
       spacing: 10,
       runSpacing: 10,
@@ -415,7 +441,7 @@ class _VisitorActions extends ConsumerWidget {
         // spinner and the refusal when the recipient's privacy setting does not
         // admit the viewer — none of which the header should know about.
         MessageButton(userId: id),
-        _MoreButton(relation: relation, userId: id),
+        _MoreButton(relation: relation, userId: id, nickname: nickname),
       ],
     );
   }
@@ -497,11 +523,52 @@ class _FriendButton extends HookConsumerWidget {
   }
 }
 
+/// Says a profile is one the viewer has blocked, in place of the buttons that
+/// would reach its owner.
+class _BlockedPill extends StatelessWidget {
+  const _BlockedPill();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Palette.navy1,
+        border: Border.all(color: Palette.line),
+        borderRadius: AppRadii.brMd,
+      ),
+      child: Row(
+        mainAxisSize: .min,
+        spacing: 8,
+        children: [
+          const Icon(Icons.block, size: 16, color: Palette.inkDim),
+          Text(
+            context.t.user.profile.actions.blocked,
+            style: AppText.bodyStrong.copyWith(color: Palette.inkDim),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _MoreButton extends HookConsumerWidget {
-  const _MoreButton({required this.relation, required this.userId});
+  const _MoreButton({
+    required this.relation,
+    required this.userId,
+    required this.nickname,
+    this.isBlocked = false,
+  });
 
   final FriendshipRelation relation;
   final int? userId;
+
+  /// Whose profile it is — what a block and a report name.
+  final String nickname;
+
+  /// Whether the viewer has blocked this player: the menu then offers the way
+  /// back and nothing that reaches them.
+  final bool isBlocked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -525,24 +592,25 @@ class _MoreButton extends HookConsumerWidget {
         side: const BorderSide(color: Palette.line),
       ),
       itemBuilder: (context) => [
-        PopupMenuItem(
-          value: 'follow',
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              Icon(
-                isFollowing ? Icons.favorite : Icons.favorite_border,
-                size: 16,
-                color: Palette.yellow,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                isFollowing ? t.unfollow : t.follow,
-                style: AppText.bodyStrong,
-              ),
-            ],
+        if (!isBlocked)
+          PopupMenuItem(
+            value: 'follow',
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                Icon(
+                  isFollowing ? Icons.favorite : Icons.favorite_border,
+                  size: 16,
+                  color: Palette.yellow,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isFollowing ? t.unfollow : t.follow,
+                  style: AppText.bodyStrong,
+                ),
+              ],
+            ),
           ),
-        ),
         if (relation == .friends)
           PopupMenuItem(
             value: 'remove',
@@ -562,16 +630,80 @@ class _MoreButton extends HookConsumerWidget {
               ],
             ),
           ),
+        PopupMenuItem(
+          value: 'report',
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              const Icon(Icons.flag_outlined, size: 16, color: Palette.inkDim),
+              const SizedBox(width: 8),
+              Text(t.report, style: AppText.bodyStrong),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: isBlocked ? 'unblock' : 'block',
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              Icon(
+                isBlocked ? Icons.lock_open_outlined : Icons.block,
+                size: 16,
+                color: isBlocked ? Palette.inkDim : Palette.red,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                isBlocked ? t.unblock : t.block,
+                style: AppText.bodyStrong.copyWith(
+                  color: isBlocked ? Palette.ink : Palette.red,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
-      onSelected: (value) {
+      onSelected: (value) async {
         final follow = ref.read(followActionsProvider.notifier);
         final friends = ref.read(friendActionsProvider.notifier);
+        final blocks = ref.read(blockActionsProvider.notifier);
+        final messenger = ScaffoldMessenger.of(context);
+        final block = context.t.user.profile.block;
 
-        runProfileAction(context, isBusy, () async {
-          if (value == 'follow') {
-            await (isFollowing ? follow.unfollow(id) : follow.follow(id));
-          } else if (value == 'remove') {
-            await friends.remove(id);
+        if (value == 'report') {
+          await showReportPlayerDialog(context, nickname: nickname);
+
+          return;
+        }
+
+        // Asked first: a block ends a friendship, and the menu is one slip of
+        // the finger away from it.
+        if (value == 'block') {
+          final isConfirmed = await showBlockPlayerDialog(
+            context,
+            nickname: nickname,
+          );
+
+          if (!isConfirmed || !context.mounted) return;
+        }
+
+        await runProfileAction(context, isBusy, () async {
+          switch (value) {
+            case 'follow':
+              await (isFollowing ? follow.unfollow(id) : follow.follow(id));
+            case 'remove':
+              await friends.remove(id);
+            case 'block':
+              await blocks.block(id);
+
+              messenger.showSnackBar(
+                SnackBar(content: Text(block.done(nickname: nickname))),
+              );
+            case 'unblock':
+              await blocks.unblock(id);
+
+              messenger.showSnackBar(
+                SnackBar(content: Text(block.undone(nickname: nickname))),
+              );
           }
         });
       },
