@@ -101,3 +101,16 @@ DateTime? _flagFallsAt(GameState gameState) {
 
   return since.add(left);
 }
+
+/// Never more than the window the server keeps: a device clock that is behind
+/// would otherwise show a longer countdown than the round actually has.
+Duration clampedToWindow(Duration? window, Duration left) =>
+    window != null && left > window ? window : left;
+
+extension FirstMoveDeadline on GameState {
+  /// The first move now due, or null when none is: the frame named a deadline
+  /// and fewer than two plies of the round are on the board. The deadline is
+  /// kept from the frame that named it, so the ply count is what ends it.
+  DateTime? get pendingFirstMoveDueAt =>
+      firstMoveDueAt != null && fullMoves < 2 ? firstMoveDueAt : null;
+}

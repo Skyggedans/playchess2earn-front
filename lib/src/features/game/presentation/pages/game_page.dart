@@ -21,6 +21,7 @@ import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart
 import 'package:playchess2earn/src/features/game/presentation/controllers/analysis_board_position.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_refusal_listener.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/first_move_call.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_sound_effects.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/pocket_bar.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
@@ -336,6 +337,8 @@ class _Board extends StatelessWidget {
         Stack(
           children: [
             BoardBlock(gameId: _gameId),
+            // Under the overlay: a waiting room or a result covers it.
+            FirstMoveCall(gameId: _gameId),
             Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
           ],
         ),

@@ -261,6 +261,9 @@
     "filed": "Filed — we will look at the server's record of this game.",
     "failed": "The dispute could not be filed"
   },
+  "firstMoveCall": {
+    "title": "Make your first move"
+  },
   "turnBanner": {
     "yourMove": "Your move",
     "thinking": "{nickname} is thinking…",

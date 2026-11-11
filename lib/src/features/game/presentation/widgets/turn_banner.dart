@@ -6,7 +6,6 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/game_deadline.dart';
 
@@ -62,7 +61,7 @@ class TurnBanner extends HookConsumerWidget {
     final firstMoveLeft = firstMoveDueAt == null
         ? null
         : formatCountdown(
-            _clampedTo(
+            clampedToWindow(
               gameState.firstMoveWindow,
               firstMoveDueAt.difference(DateTime.now()),
             ),
@@ -104,17 +103,4 @@ class TurnBanner extends HookConsumerWidget {
       ),
     );
   }
-}
-
-/// Never more than the window the server keeps: a device clock that is behind
-/// would otherwise show a longer countdown than the round actually has.
-Duration _clampedTo(Duration? window, Duration left) =>
-    window != null && left > window ? window : left;
-
-extension on GameState {
-  /// The first move now due, or null when none is: the frame named a deadline
-  /// and fewer than two plies of the round are on the board. The deadline is
-  /// kept from the frame that named it, so the ply count is what ends it.
-  DateTime? get pendingFirstMoveDueAt =>
-      firstMoveDueAt != null && fullMoves < 2 ? firstMoveDueAt : null;
 }
