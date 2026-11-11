@@ -67,7 +67,7 @@ Future<_FakeBlockRepository> _pump(
         friendshipStatusProvider(
           _userId,
         ).overrideWith((ref) async => FriendshipRelation.none),
-        profileGamesProvider(_viewer.id!).overrideWith((ref) async => const []),
+        profileGamesProvider(_viewer.id).overrideWith((ref) async => const []),
       ],
       child: TranslationProvider(
         child: MaterialApp(
