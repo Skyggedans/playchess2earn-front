@@ -64,6 +64,20 @@
 # other word is refused. The seed's E2E_WALLET_* values reach the test as
 # --dart-defines.
 #
+# A file whose header has the line
+#   // e2e-needs: tournament
+# gets one free public arena seeded before Patrol starts (the back repo's
+# scripts/e2e-tournament.sh): black created it and it starts two hours out, so
+# it stays scheduled for the whole run — white can take a seat in it and nobody
+# is paired. No money and no chain. The seed's E2E_TOURNAMENT_* values reach
+# the test as --dart-defines.
+#
+# A file whose header has the line
+#   // e2e-needs: signup
+# runs on a backend that asks for no e-mail confirmation
+# (EMAIL_CONFIRMATION_REQUIRED=false), so the account a visitor creates in the
+# form is usable at once. Nothing is seeded: the newcomer is the test's own.
+#
 # Environment:
 #   BACK_DIR     the back repo (default: playchess2earn-back beside this one)
 #   JAR          the backend jar (default: the one in BACK_DIR/build/libs)
@@ -97,6 +111,8 @@ SPONSOR_MARKER='^// e2e-needs: sponsor'
 FAIRPLAY_MARKER='^// e2e-needs: fairplay'
 WALLET_MARKER='^// e2e-needs: wallet'
 PROFILE_MARKER='^// e2e-needs: profile'
+TOURNAMENT_MARKER='^// e2e-needs: tournament'
+SIGNUP_MARKER='^// e2e-needs: signup'
 
 target=patrol_test/web/first_game_test.dart
 is_all=0
@@ -367,6 +383,14 @@ started=$SECONDS
 
 # --- the backend and the two players ----------------------------------------
 
+# A tournament file gets its arena seeded; a sign-up file gets a backend that
+# lets the account it creates be used without an e-mail link.
+is_tournament=0
+grep -qE "$TOURNAMENT_MARKER" "$FRONT_DIR/$target" && is_tournament=1
+
+email_confirmation=true
+grep -qE "$SIGNUP_MARKER" "$FRONT_DIR/$target" && email_confirmation=false
+
 cd "$BACK_DIR"
 
 # A fresh database every run: a game left over from a failed run would greet
@@ -375,7 +399,7 @@ docker rm -f "$BLACK_NAME" > /dev/null 2>&1 || true
 scripts/e2e-stack.sh down > /dev/null 2>&1 || true
 
 log "starting the backend ($(basename "$jar")) for $target$([[ "$money_enforce" == true ]] && echo ', money enforced')$([[ -n "$chain" ]] && echo ", on a chain of its own ($chain)")"
-E2E_MONEY_ENFORCE="$money_enforce" E2E_SPONSOR_ENFORCE="$sponsor_enforce" E2E_CHAIN="$chain" JAR="$jar" CORS_SUBDOMAINS="http://localhost:$WEB_PORT" \
+E2E_MONEY_ENFORCE="$money_enforce" E2E_SPONSOR_ENFORCE="$sponsor_enforce" E2E_EMAIL_CONFIRMATION_REQUIRED="$email_confirmation" E2E_CHAIN="$chain" JAR="$jar" CORS_SUBDOMAINS="http://localhost:$WEB_PORT" \
     scripts/e2e-stack.sh up > "$RUN/stack.log" 2>&1 \
     || { cat "$RUN/stack.log" >&2; die "the backend did not come up (log: $RUN/stack.log)"; }
 stack_done=$SECONDS
@@ -450,6 +474,21 @@ if [[ -n "$profile_role" ]]; then
     done
 fi
 
+# The arena a tournament test takes a seat in. No chain and no enforcement:
+# it is free, and nothing in it is played.
+tournament_defines=()
+
+if ((is_tournament)); then
+    tournament="$(env -u GITHUB_ENV HTTP_URL="http://localhost:$HTTP_PORT" scripts/e2e-tournament.sh 2> "$RUN/seed.log")" \
+        || { cat "$RUN/seed.log" >&2; die "seeding the tournament failed"; }
+    eval "$tournament"
+    log "tournament seeded: \"$E2E_TOURNAMENT_NAME\" ($E2E_TOURNAMENT_ID)"
+
+    for name in $(compgen -v E2E_TOURNAMENT_); do
+        tournament_defines+=("--dart-define=$name=${!name}")
+    done
+fi
+
 if ((is_black)); then
     # Black posts its game at once and waits for white (fifteen minutes unless
     # ACCEPT_TIMEOUT_MS says otherwise).
@@ -496,6 +535,7 @@ patrol_args=(
     "${fairplay_defines[@]}"
     "${wallet_defines[@]}"
     "${profile_defines[@]}"
+    "${tournament_defines[@]}"
     --web-port "$WEB_PORT" --web-workers 1 --web-locale en-US
     --web-server-timeout 600 --web-timeout 600000 --web-global-timeout 1200000
     --web-browser-timeout 180000 --web-viewport '{"width":1440,"height":900}'

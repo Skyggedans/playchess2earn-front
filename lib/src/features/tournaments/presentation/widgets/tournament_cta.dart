@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -73,7 +74,11 @@ class TournamentCta extends StatelessWidget {
 
     if (_tournament.isJoined) {
       return (
-        GhostButton(onPressed: _isBusy ? null : _onLeave, child: Text(t.leave)),
+        GhostButton(
+          key: E2eKeys.tournamentLeave,
+          onPressed: _isBusy ? null : _onLeave,
+          child: Text(t.leave),
+        ),
         _tournament.status == .scheduled ? t.noteFreeToLeave : t.noteJoined,
       );
     }
@@ -95,6 +100,7 @@ class TournamentCta extends StatelessWidget {
     if (_tournament.status.isLive) {
       return (
         GoldButton(
+          key: E2eKeys.tournamentJoin,
           onPressed: _isBusy ? null : _onJoin,
           child: Text(fee > 0 ? '${t.joinNow}$feeLabel' : t.joinLate),
         ),
@@ -104,6 +110,7 @@ class TournamentCta extends StatelessWidget {
 
     return (
       GoldButton(
+        key: E2eKeys.tournamentJoin,
         onPressed: _isBusy ? null : _onJoin,
         child: Text(fee > 0 ? '${t.joinWithFee}$feeLabel' : t.join),
       ),

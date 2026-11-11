@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
@@ -273,6 +274,7 @@ class SignUpPage extends HookConsumerWidget {
                       : null,
                 ),
               AuthTextField(
+                key: E2eKeys.signUpEmail,
                 label: t.signUp.email,
                 controller: emailController,
                 hint: 'you@example.com',
@@ -288,6 +290,7 @@ class SignUpPage extends HookConsumerWidget {
               ),
               const SizedBox(height: 14),
               AuthTextField(
+                key: E2eKeys.signUpNickname,
                 label: t.signUp.userName,
                 controller: userNameController,
                 keyboardType: .name,
@@ -302,6 +305,7 @@ class SignUpPage extends HookConsumerWidget {
               ),
               const SizedBox(height: 14),
               AuthPasswordField(
+                key: E2eKeys.signUpPassword,
                 label: t.signUp.password,
                 controller: passwordController,
                 hint: '8+ characters',
@@ -317,18 +321,21 @@ class SignUpPage extends HookConsumerWidget {
               ),
               const SizedBox(height: 19),
               ConsentCheckbox(
+                key: E2eKeys.signUpAgreeTerms,
                 label: t.signUp.agreeTerms,
                 isChecked: hasAgreedTerms.value,
                 onChanged: (v) => hasAgreedTerms.value = v,
               ),
               const SizedBox(height: 11),
               ConsentCheckbox(
+                key: E2eKeys.signUpConfirmAdult,
                 label: t.signUp.confirmAdult,
                 isChecked: hasConfirmedAdult.value,
                 onChanged: (v) => hasConfirmedAdult.value = v,
               ),
               const SizedBox(height: 20),
               GoldButton(
+                key: E2eKeys.signUpSubmit,
                 expand: true,
                 onPressed: canSubmit ? submit : null,
                 child: isBusy.value && pendingAction.value == .password

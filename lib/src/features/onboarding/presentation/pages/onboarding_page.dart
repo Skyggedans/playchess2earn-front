@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/onboarding/application/onboarding_providers.dart';
@@ -112,6 +113,7 @@ class OnboardingPage extends HookConsumerWidget {
     };
 
     return Scaffold(
+      key: E2eKeys.onboardingPage,
       backgroundColor: Palette.navy1,
       body: SafeArea(
         child: Column(

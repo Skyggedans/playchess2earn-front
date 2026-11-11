@@ -70,6 +70,36 @@ abstract final class E2eKeys {
   /// The sign-in page's password submit button.
   static const signInSubmit = ValueKey<String>('e2e-sign-in-submit');
 
+  /// The sign-up page's e-mail field.
+  static const signUpEmail = ValueKey<String>('e2e-sign-up-email');
+
+  /// The sign-up page's username field.
+  static const signUpNickname = ValueKey<String>('e2e-sign-up-nickname');
+
+  /// The sign-up page's password field.
+  static const signUpPassword = ValueKey<String>('e2e-sign-up-password');
+
+  /// The sign-up page's "I agree to the terms" box.
+  static const signUpAgreeTerms = ValueKey<String>('e2e-sign-up-agree-terms');
+
+  /// The sign-up page's "I am an adult" box.
+  static const signUpConfirmAdult = ValueKey<String>(
+    'e2e-sign-up-confirm-adult',
+  );
+
+  /// The sign-up page's "Create account" button.
+  static const signUpSubmit = ValueKey<String>('e2e-sign-up-submit');
+
+  /// The first-steps page a new account is taken to.
+  static const onboardingPage = ValueKey<String>('e2e-onboarding-page');
+
+  /// A tournament page's Join, in any of its wordings (free, with a fee,
+  /// late).
+  static const tournamentJoin = ValueKey<String>('e2e-tournament-join');
+
+  /// The same button once the viewer has a seat: Leave.
+  static const tournamentLeave = ValueKey<String>('e2e-tournament-leave');
+
   /// The Join button on the lobby row of the game [creatorNickname] waits in.
   static ValueKey<String> lobbyJoin(String creatorNickname) =>
       ValueKey<String>('e2e-lobby-join:$creatorNickname');
