@@ -53,14 +53,17 @@ abstract class Game with _$Game {
   );
 
   /// A ready-to-play starting point for composing a new game: a small USDT
-  /// stake, a 3+2 blitz clock and a ±250 opponent-rating band. Used to seed the
+  /// stake, a 3+2 blitz clock and an opponent-rating range open both ways. Used to seed the
   /// new-game draft so the create-game form opens with sensible values.
   factory Game.smartDefaults() => Game.defaults().copyWith(
     bet: Money.fromNum(10, isoCode: 'USDT'),
     timeLimit: .limited,
     time: const Duration(minutes: 3),
     timeIncrement: const Duration(seconds: 2),
-    opponentRatingRangeMin: -250,
-    opponentRatingRangeMax: 250,
+    // Open both ways: the range is now a rule the server enforces
+    // (GR-PRES-19), so narrowing it is the creator's choice, never a default
+    // that quietly shuts players out of a lobby with few of them in it.
+    opponentRatingRangeMin: -750,
+    opponentRatingRangeMax: 750,
   );
 }

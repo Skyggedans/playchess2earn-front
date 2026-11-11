@@ -72,6 +72,8 @@
     "colAction": "Action",
     "filterAll": "All",
     "joinError": "Could not join the game",
+    "joinRatingClosed": "This game is not open to your rating",
+    "ratingClosedHint": "Open to ratings {range}. Yours is outside it.",
     "boostApplied": "Boosted — your game is now #{pos}",
     "boostError": "Could not boost the game",
     "filterButton": "Filter games",

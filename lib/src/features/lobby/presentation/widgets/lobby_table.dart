@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_flash.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_rating_closed.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
@@ -380,10 +381,15 @@ class _TableRow extends StatelessWidget {
                       onTap: () => _onBoost(_game.id),
                       isDense: true,
                     )
-                  : JoinButton(
-                      key: E2eKeys.lobbyJoin(_game.name),
-                      onTap: () => _onJoin(_game),
-                    ),
+                  : switch (LobbyRatingClosed.labelOf(context, _game.id)) {
+                      // GR-PRES-19: not the viewer's to join, so no button
+                      // that would only be refused.
+                      final range? => RatingClosedPill(label: range),
+                      null => JoinButton(
+                        key: E2eKeys.lobbyJoin(_game.name),
+                        onTap: () => _onJoin(_game),
+                      ),
+                    },
             ),
           ),
         ],

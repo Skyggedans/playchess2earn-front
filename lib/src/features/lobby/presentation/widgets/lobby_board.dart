@@ -9,6 +9,7 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/network/api/api_error_code.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
@@ -24,11 +25,13 @@ import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dar
 import 'package:playchess2earn/src/features/lobby/presentation/dialogs/lobby_filter_dialog.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/dialogs/recorded_join_dialog.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/boost_quote.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_rating_band.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_flash.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_rating_closed.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_skeleton.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_game_card.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
@@ -176,6 +179,9 @@ class LobbyBoard extends HookConsumerWidget {
     final topRowsAsync = ref.watch(lobbyTopRowsProvider);
     final myGameAsync = ref.watch(myWaitingGameProvider);
     final myNick = ref.watch(currentUserProvider).value?.nickname;
+    // GR-PRES-19: a board seats only a rating inside the range its creator
+    // set, so the rows outside the viewer's are shown closed, not joinable.
+    final myRating = ref.watch(currentUserProvider).value?.rating;
     // A ticking clock, not a build-time snapshot: read once per build, the
     // Awaiting column froze between realtime frames — which for a lobby nobody
     // is joining is minutes at a time.
@@ -265,7 +271,11 @@ class LobbyBoard extends HookConsumerWidget {
         if (context.mounted) {
           AppSnack.of(context).error(
             fullTableHeldText(context, error) ??
-                context.t.lobby.board.joinError,
+                // A press that got through anyway: a page loaded before a
+                // rating moved (GR-PRES-19).
+                (apiErrorCodeOf(error) == 'RATING_OUT_OF_RANGE'
+                    ? context.t.lobby.board.joinRatingClosed
+                    : context.t.lobby.board.joinError),
           );
         }
       } finally {
@@ -335,6 +345,11 @@ class LobbyBoard extends HookConsumerWidget {
           // global, so pairing it with the page's total read "#20 of 6"
           // whenever a chip was on.
           final lobbyTotal = topRowsAsync.value?.page.totalElements ?? total;
+
+          final closedByRating = {
+            for (final game in page.content)
+              game.id: ?ratingBandClosedTo(game, viewerRating: myRating),
+          };
 
           final allRows = page.content.indexed
               .map(
@@ -458,28 +473,31 @@ class LobbyBoard extends HookConsumerWidget {
                     return const _EmptyLobby();
                   }
 
-                  return density == .cards
-                      ? _LobbyCardList(
-                          rows: rows,
-                          now: now,
-                          flashedId: flashedId.value,
-                          onJoin: join,
-                          onBoost: toggleBoost,
-                          boostingId: boostingId.value,
-                          onClearFilter: filter.isEmpty ? null : clearFilter,
-                          boostPanel: boost,
-                        )
-                      : LobbyTable(
-                          rows: rows,
-                          now: now,
-                          flashedId: flashedId.value,
-                          onJoin: join,
-                          onBoost: toggleBoost,
-                          boostingId: boostingId.value,
-                          onClearFilter: filter.isEmpty ? null : clearFilter,
-                          density: density,
-                          boostPanel: boost,
-                        );
+                  return LobbyRatingClosed(
+                    labels: closedByRating,
+                    child: density == .cards
+                        ? _LobbyCardList(
+                            rows: rows,
+                            now: now,
+                            flashedId: flashedId.value,
+                            onJoin: join,
+                            onBoost: toggleBoost,
+                            boostingId: boostingId.value,
+                            onClearFilter: filter.isEmpty ? null : clearFilter,
+                            boostPanel: boost,
+                          )
+                        : LobbyTable(
+                            rows: rows,
+                            now: now,
+                            flashedId: flashedId.value,
+                            onJoin: join,
+                            onBoost: toggleBoost,
+                            boostingId: boostingId.value,
+                            onClearFilter: filter.isEmpty ? null : clearFilter,
+                            density: density,
+                            boostPanel: boost,
+                          ),
+                  );
                 },
               ),
               // One page is not a pager: "Showing 1-3 of 3" beside a lone "1"
