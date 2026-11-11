@@ -79,6 +79,9 @@
 # form is usable at once. Nothing is seeded: the newcomer is the test's own.
 #
 # Environment:
+#   E2E_VIDEO    Playwright's video mode for the run: `on` keeps the recording
+#                of a passing test too (default retain-on-failure), for a run
+#                that is made to be watched
 #   BACK_DIR     the back repo (default: playchess2earn-back beside this one)
 #   JAR          the backend jar (default: the one in BACK_DIR/build/libs)
 #   E2E_RUN_DIR  where a run writes (default: build/e2e/<time>)
@@ -530,6 +533,7 @@ patrol_args=(
     --dart-define=E2E_WHITE_EMAIL="${E2E_WHITE%%:*}"
     --dart-define=E2E_PASSWORD="${E2E_WHITE#*:}"
     --dart-define=E2E_BLACK_NICKNAME="$E2E_BLACK_NICKNAME"
+    --dart-define=E2E_BLACK_EMAIL="${E2E_BLACK%%:*}"
     --dart-define=E2E_WHITE_NICKNAME="$E2E_WHITE_NICKNAME"
     "${sponsor_defines[@]}"
     "${fairplay_defines[@]}"
@@ -540,7 +544,7 @@ patrol_args=(
     --web-server-timeout 600 --web-timeout 600000 --web-global-timeout 1200000
     --web-browser-timeout 180000 --web-viewport '{"width":1440,"height":900}'
     --web-permissions '["clipboard-read","clipboard-write"]'
-    --web-video retain-on-failure --web-trace retain-on-failure
+    --web-video "${E2E_VIDEO:-retain-on-failure}" --web-trace retain-on-failure
     --web-results-dir "$RUN/test-results" --web-report-dir "$RUN/playwright-report"
     --show-flutter-logs
 )
