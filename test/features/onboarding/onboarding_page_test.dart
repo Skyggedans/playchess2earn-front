@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/onboarding/application/onboarding_providers.dart';
 import 'package:playchess2earn/src/features/onboarding/domain/entities/onboarding.dart';
 import 'package:playchess2earn/src/features/onboarding/domain/enums/strength_level.dart';
@@ -175,6 +176,20 @@ void main() {
 
     expect(wizard.onboarding.isCompleted, isTrue);
     expect(find.text('lobby'), findsOneWidget);
+  });
+
+  testWidgets('"Play a free game" opens the lobby with the form already on a '
+      'free game', (tester) async {
+    final wizard = await _pumpLastStep(tester);
+
+    await tester.tap(find.text('Play a free game'));
+    await tester.pumpAndSettle();
+
+    final scope = ProviderScope.containerOf(tester.element(find.text('lobby')));
+
+    expect(wizard.onboarding.isCompleted, isTrue);
+    expect(scope.read(newGameDraftProvider).bet.isZero, isTrue);
+    expect(scope.read(newGameDraftProvider).recordable, isFalse);
   });
 
   testWidgets('finishing onboarding with spectators allowed stores it', (
