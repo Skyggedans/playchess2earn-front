@@ -10,7 +10,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 /// [screenCapable] is the creator's declaration for a recorded game — whether
 /// this browser can share a whole screen. Null, for an unrecorded game,
 /// declares nothing.
+///
+/// The revision is bumped through the container, taken before the request: the
+/// callers are use-case providers nothing listens to, disposed long before a
+/// real request returns, and their [ref] throws when used after that. The
+/// server had created the game and the form said it could not (EG-722).
 Future<Game> createLobbyGame(Ref ref, Game game, {bool? screenCapable}) async {
+  final container = ref.container;
+
   final created = await ref
       .read(createLobbyGameUseCaseProvider)
       .call(game: game, screenCapable: screenCapable);
@@ -21,7 +28,7 @@ Future<Game> createLobbyGame(Ref ref, Game game, {bool? screenCapable}) async {
   // the first of them, and since the player now stays in the lobby to read the
   // confirmation, "added to the lobby at #5" would otherwise be said over a
   // lobby that showed them no place at all.
-  ref.read(lobbyListRevisionProvider.notifier).bump();
+  container.read(lobbyListRevisionProvider.notifier).bump();
 
   return created;
 }
@@ -38,6 +45,7 @@ Future<Game> createLobbyGame(Ref ref, Game game, {bool? screenCapable}) async {
 /// listens to is disposed at the next frame — its cancel token taking the
 /// accept with it.
 Future<Game> acceptLobbyGame(Ref ref, String id, {bool? screenCapable}) async {
+  final container = ref.container;
   final repository = ref.listen(lobbyRepositoryProvider, (_, _) {});
   final Game accepted;
 
@@ -52,7 +60,7 @@ Future<Game> acceptLobbyGame(Ref ref, String id, {bool? screenCapable}) async {
   // Same reason as [createLobbyGame]: the accepted game leaves the waiting
   // list, and the your-position strip and the top rows are refetched rather
   // than merged.
-  ref.read(lobbyListRevisionProvider.notifier).bump();
+  container.read(lobbyListRevisionProvider.notifier).bump();
 
   return accepted;
 }
@@ -71,6 +79,7 @@ Future<Game> acceptLobbyGame(Ref ref, String id, {bool? screenCapable}) async {
 /// lobby page keeping the repository up, and a repository nothing listens to
 /// is disposed at the next frame — its cancel token taking the DELETE with it.
 Future<void> cancelLobbyGame(Ref ref, String id) async {
+  final container = ref.container;
   final repository = ref.listen(lobbyRepositoryProvider, (_, _) {});
 
   try {
@@ -82,7 +91,7 @@ Future<void> cancelLobbyGame(Ref ref, String id) async {
   // Same reason as [createLobbyGame]: the your-position strip and the top rows
   // are refetched rather than merged, so without this the strip for a game
   // that no longer exists can outlive it — offering a Boost on nothing.
-  ref.read(lobbyListRevisionProvider.notifier).bump();
+  container.read(lobbyListRevisionProvider.notifier).bump();
 }
 
 /// Public adapter: what became of the lobby game [id] — still waiting,
