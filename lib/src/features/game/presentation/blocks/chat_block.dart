@@ -55,6 +55,11 @@ class ChatBlock extends ConsumerWidget {
                 ? ChatRoom.spectators(_gameId)
                 : ChatRoom.game(_gameId),
             mentionCandidates: mentionCandidates,
+            // The room keeps the line the server wrote while the board was
+            // open; once somebody has sat down it is no longer true.
+            hiddenSystemCodes: waiting
+                ? const {}
+                : const {'waitingForOpponent'},
             disabledHint: switch (mute) {
               final mute? =>
                 mute.until == null

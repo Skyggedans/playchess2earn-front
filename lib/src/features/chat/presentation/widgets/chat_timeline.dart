@@ -27,6 +27,7 @@ class ChatTimeline extends HookConsumerWidget {
     required this._room,
     this._onReply,
     this._mentionCandidates = const [],
+    this._hiddenSystemCodes = const {},
     this._isFilling = false,
   });
 
@@ -37,13 +38,31 @@ class ChatTimeline extends HookConsumerWidget {
   /// people who have posted) to recognise mentions when highlighting text.
   final List<ChatMentionCandidate> _mentionCandidates;
 
+  /// System lines that have stopped being true and are left out.
+  ///
+  /// The server writes a line into the room and never takes it back, so the
+  /// host that knows the state names the codes it has outlived: a game that
+  /// has begun no longer says it is waiting for an opponent.
+  final Set<String> _hiddenSystemCodes;
+
   /// Fill the parent rather than sizing to content — see
   /// [ChatConversation] for why the two modes both have to exist.
   final bool _isFilling;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final messagesAsync = ref.watch(chatControllerProvider(_room));
+    final messagesAsync = ref
+        .watch(chatControllerProvider(_room))
+        .whenData(
+          (messages) => _hiddenSystemCodes.isEmpty
+              ? messages
+              : messages
+                    .where(
+                      (message) =>
+                          !_hiddenSystemCodes.contains(message.systemCode),
+                    )
+                    .toIList(),
+        );
 
     final currentUser = ref.watch(currentUserProvider).value;
 

@@ -16,6 +16,7 @@ class ChatConversation extends HookWidget {
     required this._room,
     this._mentionCandidates = const [],
     this._disabledHint,
+    this._hiddenSystemCodes = const {},
     this._isFilling = false,
   });
 
@@ -29,6 +30,9 @@ class ChatConversation extends HookWidget {
   /// timeline (incl. any system messages) stays visible. Used e.g. while a game
   /// waits for an opponent, for a signed-out viewer, or while a mute stands.
   final String? _disabledHint;
+
+  /// System lines the host has outlived — see [ChatTimeline].
+  final Set<String> _hiddenSystemCodes;
 
   /// Whether the conversation should fill its parent instead of sizing to its
   /// content.
@@ -47,6 +51,7 @@ class ChatConversation extends HookWidget {
       room: _room,
       onReply: (message) => replyTo.value = message,
       mentionCandidates: _mentionCandidates,
+      hiddenSystemCodes: _hiddenSystemCodes,
       isFilling: _isFilling,
     );
 
