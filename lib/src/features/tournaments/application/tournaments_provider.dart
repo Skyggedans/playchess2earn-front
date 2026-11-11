@@ -244,7 +244,16 @@ class TournamentNotifier extends _$TournamentNotifier {
 
       if (frame == null || current == null) return;
 
-      state = AsyncData(mergeTournamentLive(current, frame));
+      final merged = mergeTournamentLive(current, frame);
+
+      // The frame carries the count but not the rows of an arena that has not
+      // started, so somebody else registering or leaving refetches the list
+      // the count is printed over.
+      if (merged.playerCount != current.playerCount) {
+        ref.invalidate(tournamentStandingsProvider(tournamentId, 0));
+      }
+
+      state = AsyncData(merged);
     });
 
     // The viewer's own channel carries what the public one may not — their

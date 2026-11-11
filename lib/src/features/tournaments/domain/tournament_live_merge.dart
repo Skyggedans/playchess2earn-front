@@ -24,6 +24,12 @@ Tournament mergeTournamentLive(
   // a stranger's clock. Cheap to rule out, impossible to debug if it happens.
   if (frame.id != snapshot.id) return snapshot;
 
+  // A frame stamped before the snapshot is older news. The page refetches the
+  // tournament after a join and folds the refetch with the last frame the
+  // socket delivered, which predates the join — and that put the old player
+  // count back over the new one (EG-724).
+  if (frame.serverNow.isBefore(snapshot.serverNow)) return snapshot;
+
   return snapshot.copyWith(
     status: frame.status,
     serverNow: frame.serverNow,
